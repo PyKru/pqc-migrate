@@ -72,3 +72,35 @@ Applications interact with an abstraction layer supporting OpenSSL providers, PQ
 An open-source, enterprise-grade Post-Quantum Migration Framework that enables organizations to protect existing cryptographic infrastructure, adopt quantum-resistant cryptography, and transition from RSA without disrupting their existing technology ecosystems.
 
 **Strategic decision:** this is a **migration platform**, not just a cryptography product.
+
+## 14. Definition of Done
+
+The project must not be considered production-ready merely because the cryptographic algorithms work.
+
+Production readiness requires evidence that:
+
+- Existing RSA infrastructure has been accurately inventoried.
+- Legacy encrypted data remains recoverable.
+- PQC operations use standardized algorithms.
+- Cryptographic implementations are independently vetted.
+- Hybrid operations follow established specifications.
+- Existing applications can continue operating during migration.
+- Certificate interoperability has been tested.
+- API compatibility has been demonstrated.
+- Migration operations are auditable.
+- Rollback procedures have been tested.
+- Private keys are adequately protected.
+- Performance and scalability have been evaluated.
+- Security documentation has been independently reviewed.
+
+In-repo evidence lives under `docs/security-evidence.md`, `docs/performance.md`, `docs/certificate-interop.md`, and `npm run evidence`. External signed attestation belongs in `docs/evidence/external/`.
+
+## 15. Final Development Objective
+
+Build a practical, modular, open-source framework that makes post-quantum cryptographic adoption achievable for organizations regardless of their size, industry, geography, or existing technology stack.
+
+The framework must not require organizations to replace their entire infrastructure at once.
+
+Instead, it must provide a controlled transition from classical cryptography to post-quantum cryptography, preserving operational continuity while progressively reducing exposure to quantum computing threats.
+
+The ultimate objective is to make post-quantum readiness an achievable infrastructure upgrade rather than a disruptive infrastructure replacement.
