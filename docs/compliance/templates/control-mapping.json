@@ -1,0 +1,30 @@
+{
+  "title": "PQC Migrate configurable compliance mapping template",
+  "disclaimer": "Using standardized algorithms does not make a deployment certified or compliant. Operators must map controls to their validated modules and jurisdictional requirements.",
+  "frameworks": [
+    {
+      "id": "nist-pqc",
+      "name": "NIST PQC",
+      "controls": [
+        { "id": "FIPS-203", "mapping": "ML-KEM via approved/vetted provider", "evidence": "algorithm-registry + provider id" },
+        { "id": "FIPS-204", "mapping": "ML-DSA signatures", "evidence": "hybrid-sign + tests" },
+        { "id": "FIPS-205", "mapping": "SLH-DSA evaluation path only unless promoted", "evidence": "slh-dsa-eval status=evaluation" }
+      ]
+    },
+    {
+      "id": "fips-140-3",
+      "name": "FIPS 140-3",
+      "controls": [
+        { "id": "module-validation", "mapping": "Out of band — use validated HSM/KMS modules where required", "evidence": "provider adapter choice + operator attestation" }
+      ]
+    },
+    {
+      "id": "gdpr-like",
+      "name": "Data protection (configurable)",
+      "controls": [
+        { "id": "long-lived-confidentiality", "mapping": "HNDL prioritization + hybrid re-wrap", "evidence": "encrypted-data assessment + migration jobs" },
+        { "id": "auditability", "mapping": "Migration and policy audit events", "evidence": "orchestrator checkpoints + policy auditLog" }
+      ]
+    }
+  ]
+}

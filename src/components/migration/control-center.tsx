@@ -121,6 +121,13 @@ export function ControlCenter() {
       policy?: { deniedDowngrade: { ok: boolean }; allowedExplicitDowngrade: { ok: boolean } };
     };
   } | null>(null);
+  const [enterpriseReport, setEnterpriseReport] = useState<{
+    certSummary?: Record<string, number>;
+    tlsStacks?: number;
+    orchestratorStatus?: string;
+    securityPass?: number;
+    securityPartial?: number;
+  } | null>(null);
 
   const refresh = useCallback(() => {
     startTransition(async () => {
@@ -209,6 +216,32 @@ export function ControlCenter() {
         refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : "Phase report failed");
+      }
+    });
+  };
+
+  const runEnterprise = () => {
+    startTransition(async () => {
+      try {
+        const result = await api<{
+          certificateLifecycle?: { summary: Record<string, number> };
+          tlsHybrid?: { stackProfiles: unknown[] };
+          orchestrator?: { completedView: { status: string } };
+          securityAssessment?: { scorecard: { pass: number; partial: number } };
+        }>("/api/enterprise", {
+          method: "POST",
+          body: JSON.stringify({ action: "all", path: "examples/sample-estate" }),
+        });
+        setEnterpriseReport({
+          certSummary: result.certificateLifecycle?.summary,
+          tlsStacks: result.tlsHybrid?.stackProfiles.length,
+          orchestratorStatus: result.orchestrator?.completedView.status,
+          securityPass: result.securityAssessment?.scorecard.pass,
+          securityPartial: result.securityAssessment?.scorecard.partial,
+        });
+        refresh();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Enterprise report failed");
       }
     });
   };
@@ -426,6 +459,9 @@ export function ControlCenter() {
             <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
               Run Phase 2–3 report
             </Button>
+            <Button variant="outline" onClick={runEnterprise} disabled={pending}>
+              Run Phase 4–5 enterprise
+            </Button>
           </div>
         </div>
 
@@ -624,7 +660,29 @@ export function ControlCenter() {
                 <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
                   Phase 2–3 full report
                 </Button>
+                <Button variant="outline" onClick={runEnterprise} disabled={pending}>
+                  Phase 4–5 enterprise
+                </Button>
               </div>
+              {enterpriseReport ? (
+                <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800">
+                  <p className="font-medium">Phase 4–5 enterprise</p>
+                  {enterpriseReport.certSummary ? (
+                    <p>
+                      Certificate lifecycle (non-forced):{" "}
+                      {Object.entries(enterpriseReport.certSummary)
+                        .map(([k, v]) => `${k}=${v}`)
+                        .join(", ") || "no certs in sample estate"}
+                    </p>
+                  ) : null}
+                  <p>TLS hybrid stack profiles: {enterpriseReport.tlsStacks ?? 0}</p>
+                  <p>Orchestrator dry-run status: {enterpriseReport.orchestratorStatus}</p>
+                  <p>
+                    Security self-assessment: {enterpriseReport.securityPass} pass /{" "}
+                    {enterpriseReport.securityPartial} partial (not an external audit)
+                  </p>
+                </div>
+              ) : null}
               {phaseReport ? (
                 <div className="space-y-3 rounded-xl border border-teal-100 bg-teal-50/60 p-4 text-sm text-slate-800">
                   <p className="font-medium">Sequencing summary</p>

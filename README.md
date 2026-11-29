@@ -20,15 +20,16 @@ npm run test
 npm run dev -- --port 3457
 ```
 
-Open the dashboard, run **Discover sample estate**, then simulate / authorize a legacy RSA re-wrap.
+Open the dashboard and run **Discover**, **Phase 2–3 report**, and **Phase 4–5 enterprise**.
 
 CLI:
 
 ```bash
 npm run pqc -- discover --path ./examples/sample-estate
-npm run pqc -- assess --path ./examples/sample-estate
+npm run pqc -- report --path ./examples/sample-estate
+npm run pqc -- enterprise all --path ./examples/sample-estate
+npm run pqc -- security assess
 npm run pqc -- migration simulate --phase hybrid-dual
-npm run pqc -- migration execute --message "pilot" --authorize YES
 ```
 
 ## Repository layout
@@ -40,6 +41,8 @@ npm run pqc -- migration execute --message "pilot" --authorize YES
 | `cli/` | `pqc-migrate` |
 | `src/` | Enterprise dashboard (Next.js) — no private keys rendered |
 | `docs/` | Architecture, threat model, migration & compliance notes |
+| `integrations/` | TypeScript / Python / Go / Java / .NET API SDKs |
+| `deployment/` | Docker, Kubernetes, Terraform packs |
 | `examples/sample-estate/` | Synthetic RSA/TLS/SSH estate for demos |
 | `SKILL.md` | Project skill / mission statement |
 

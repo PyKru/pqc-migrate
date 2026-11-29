@@ -29,13 +29,17 @@
 
 ## Phase 4 — Enterprise migration
 
-- [ ] Certificate lifecycle integration (non-forced)
-- [ ] TLS hybrid assessment against supported stacks
-- [ ] Language SDKs (Python, Java, Go, .NET)
-- [ ] Orchestrator with canary / rollback
+- [x] Certificate lifecycle integration (non-forced planning)
+- [x] TLS hybrid assessment against supported stacks (conservative matrix)
+- [x] Language SDKs (TypeScript, Python, Go, Java, .NET)
+- [x] Orchestrator with canary / rollback
 
 ## Phase 5 — Global deployment
 
-- [ ] Kubernetes / Terraform deployment packs
-- [ ] Compliance reporting templates (configurable, non-certified-by-default)
-- [ ] Independent security assessment
+- [x] Kubernetes / Terraform / Docker deployment packs
+- [x] Compliance reporting templates (configurable, non-certified-by-default)
+- [x] Independent security assessment checklist (self-assessment; external audit still recommended)
+
+## Assurance
+
+- [x] Focused negative/edge suite (tamper, authz, downgrade, API 400/403, path escape)

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pqc-migrate
+  labels:
+    app: pqc-migrate
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pqc-migrate
+  template:
+    metadata:
+      labels:
+        app: pqc-migrate
+    spec:
+      containers:
+        - name: pqc-migrate
+          image: pqc-migrate:0.1.0
+          ports:
+            - containerPort: 3457
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "3457"
+          readinessProbe:
+            httpGet:
+              path: /api/status
+              port: 3457
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/status
+              port: 3457
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pqc-migrate
+spec:
+  selector:
+    app: pqc-migrate
+  ports:
+    - port: 80
+      targetPort: 3457
+  type: ClusterIP

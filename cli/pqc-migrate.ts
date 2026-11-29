@@ -77,6 +77,13 @@ Crypto / providers:
   providers
   phase3 evaluate
 
+Enterprise (phases 4–5):
+  certificates plan --path <dir>
+  tls hybrid
+  orchestrate [--authorize YES]
+  security assess
+  enterprise all --path <dir>
+
 Migration:
   migration simulate [--message <text>] [--phase <phase>]
   migration execute --message <text> --authorize YES [--phase <phase>]
@@ -193,6 +200,85 @@ async function main() {
   if (cmd === "certificates" && sub === "inspect") {
     print(
       await inventoryCertificates(argValue(args, "--path") || "./examples/sample-estate"),
+      format,
+    );
+    return;
+  }
+
+  if (cmd === "certificates" && sub === "plan") {
+    const { planCertificateLifecycle } = await import(
+      "../infrastructure/certificates/lifecycle"
+    );
+    const inventory = await inventoryCertificates(
+      argValue(args, "--path") || "./examples/sample-estate",
+    );
+    print(planCertificateLifecycle(inventory), format);
+    return;
+  }
+
+  if (cmd === "tls" && sub === "hybrid") {
+    const { assessHybridTlsStacks } = await import(
+      "../infrastructure/tls/hybrid-stacks"
+    );
+    const tls = await assessTlsConfigs(
+      argValue(args, "--path") || "./examples/sample-estate",
+    );
+    print(assessHybridTlsStacks(tls.summary.total), format);
+    return;
+  }
+
+  if (cmd === "orchestrate") {
+    const { createOrchestratorJob, advanceOrchestrator, orchestratorStatusView, rollbackOrchestrator } =
+      await import("../migration/orchestration/orchestrator");
+    const authorize = argValue(args, "--authorize") === "YES";
+    let job = createOrchestratorJob({
+      dryRun: !authorize,
+      authorize,
+      actor: "cli",
+    });
+    for (let i = 0; i < 10 && job.status === "active"; i++) {
+      job = advanceOrchestrator(job);
+    }
+    print(
+      {
+        final: orchestratorStatusView(job),
+        rollback: orchestratorStatusView(rollbackOrchestrator({ ...job })),
+      },
+      format,
+    );
+    return;
+  }
+
+  if (cmd === "security" && sub === "assess") {
+    const { runSecurityAssessment } = await import("../core/security-assessment");
+    print(runSecurityAssessment(), format);
+    return;
+  }
+
+  if (cmd === "enterprise" && (sub === "all" || !sub)) {
+    const root = argValue(args, "--path") || "./examples/sample-estate";
+    const { planCertificateLifecycle } = await import(
+      "../infrastructure/certificates/lifecycle"
+    );
+    const { assessHybridTlsStacks } = await import(
+      "../infrastructure/tls/hybrid-stacks"
+    );
+    const { createOrchestratorJob, advanceOrchestrator, orchestratorStatusView } =
+      await import("../migration/orchestration/orchestrator");
+    const { runSecurityAssessment } = await import("../core/security-assessment");
+    const inventory = await inventoryCertificates(root);
+    const tls = await assessTlsConfigs(root);
+    let job = createOrchestratorJob({ dryRun: true });
+    for (let i = 0; i < 10 && job.status === "active"; i++) {
+      job = advanceOrchestrator(job);
+    }
+    print(
+      {
+        certificateLifecycle: planCertificateLifecycle(inventory),
+        tlsHybrid: assessHybridTlsStacks(tls.summary.total),
+        orchestrator: orchestratorStatusView(job),
+        securityAssessment: runSecurityAssessment(),
+      },
       format,
     );
     return;

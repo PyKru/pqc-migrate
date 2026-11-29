@@ -1,0 +1,12 @@
+services:
+  pqc-migrate:
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile
+    ports:
+      - "3457:3457"
+    environment:
+      NODE_ENV: production
+      PORT: "3457"
+    read_only: false
+    restart: unless-stopped
