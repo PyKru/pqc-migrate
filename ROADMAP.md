@@ -1,6 +1,6 @@
 # Roadmap
 
-## Phase 1 — Foundation (current)
+## Phase 1 — Foundation
 
 - [x] Repository architecture and security documentation
 - [x] Algorithm registry (ML-KEM / ML-DSA / SLH-DSA evaluation hooks)
@@ -15,17 +15,17 @@
 
 ## Phase 2 — Legacy protection
 
-- [ ] Broader certificate and TLS configuration inventory
-- [ ] Encrypted-data assessment across backups and databases
-- [ ] Configurable risk scoring methodology
-- [ ] Dependency maps and migration sequencing reports
+- [x] Broader certificate and TLS configuration inventory
+- [x] Encrypted-data assessment across backups and databases
+- [x] Configurable risk scoring methodology (weights JSON + HNDL factor)
+- [x] Dependency maps and migration sequencing reports
 
 ## Phase 3 — Deeper PQC integration
 
-- [ ] SLH-DSA production path evaluation
-- [ ] ECDH + ML-KEM hybrid KEM composition per IETF drafts
-- [ ] HSM / cloud KMS provider adapters
-- [ ] Cryptographic policy engine with downgrade controls
+- [x] SLH-DSA evaluation (FIPS 205 SHA2-128s)
+- [x] ECDH + ML-KEM hybrid KEM composition (X25519 + ML-KEM-768 via HKDF)
+- [x] HSM / cloud KMS provider adapters (simulated, public-material only APIs)
+- [x] Cryptographic policy engine with downgrade controls + audit log
 
 ## Phase 4 — Enterprise migration
 

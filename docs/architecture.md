@@ -49,3 +49,12 @@ Payload confidentiality uses AES-256-GCM. Either unwrap path recovers the same D
 - Automatic certificate invalidation
 - Destructive key deletion without validated cutover
 - Claiming FIPS module validation of the whole framework
+
+## Phase 2–3 additions
+
+- Certificate inventory: `infrastructure/certificates`
+- TLS assessment: `infrastructure/tls`
+- Encrypted-data / HNDL assessment + configurable weights + sequencing: `migration/`
+- X25519+ML-KEM hybrid KEM, SLH-DSA evaluation, HSM/KMS adapters, policy downgrade controls: `core/`
+- CLI: `certificates inspect`, `tls assess`, `data inspect`, `plan`, `phase3 evaluate`
+- Dashboard: **Run Phase 2–3 report**

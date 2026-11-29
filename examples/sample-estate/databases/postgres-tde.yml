@@ -1,0 +1,6 @@
+# Synthetic DB encryption inventory
+engine: postgres
+transparent_data_encryption: enabled
+column_encryption: AES-256
+key_wrapping: RSA-2048 KEK in cloud KMS
+confidentiality_lifetime: 12-year retention for customer PII

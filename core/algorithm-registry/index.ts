@@ -67,6 +67,14 @@ export const ALGORITHM_REGISTRY: AlgorithmRecord[] = [
     notes: "Hash-based signature; evaluate for firmware/code-signing niches.",
   },
   {
+    id: "X25519+ML-KEM-768",
+    family: "kem",
+    standard: "FIPS 203 + RFC 7748 / IETF hybrid-KEM guidance",
+    status: "approved",
+    notes:
+      "Hybrid key establishment via HKDF combiner (not naive secret concatenation).",
+  },
+  {
     id: "RSA-OAEP-SHA256",
     family: "key-transport",
     standard: "PKCS #1 / SP 800-56B",

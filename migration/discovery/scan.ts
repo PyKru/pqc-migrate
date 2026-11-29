@@ -11,6 +11,7 @@ const TEXT_EXTENSIONS = new Set([
   ".pub",
   ".conf",
   ".cnf",
+  ".cfg",
   ".json",
   ".yml",
   ".yaml",

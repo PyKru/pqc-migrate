@@ -3,20 +3,44 @@
  * pqc-migrate — enterprise CLI for post-quantum migration operations.
  * Destructive / mutating commands require --authorize YES.
  */
-import { promises as fs } from "node:fs";
-import path from "node:path";
-import { assessDiscovery } from "../migration/assessment";
-import { discoverCryptoEstate } from "../migration/discovery";
+import { assessDiscovery, loadRiskWeights } from "../migration/assessment";
+import {
+  assessEncryptedData,
+  discoverCryptoEstate,
+} from "../migration/discovery";
+import { buildSequencingReport } from "../migration/planning/dependency-map";
 import {
   migrateLegacyBlob,
   sealLegacyRsaDemo,
   simulateNewWrite,
 } from "../migration/execution";
 import { roundTripProof } from "../migration/validation";
-import { createHybridKeyring, utf8Encode } from "../core/crypto";
-import { MIGRATION_PHASES, type MigrationPhase } from "../core/policy-engine";
+import { inventoryCertificates } from "../infrastructure/certificates/inventory";
+import { assessTlsConfigs } from "../infrastructure/tls/assess";
+import {
+  createHybridKeyring,
+  evaluateSlhDsa,
+  generateHybridKemKeyPair,
+  hybridKemDecapsulate,
+  hybridKemEncapsulate,
+  toBase64,
+  utf8Encode,
+} from "../core/crypto";
+import {
+  createDefaultPolicy,
+  enforceNegotiation,
+  MIGRATION_PHASES,
+  type MigrationPhase,
+} from "../core/policy-engine";
 import { ALGORITHM_REGISTRY } from "../core/algorithm-registry";
-import { listProviders } from "../core/providers";
+import {
+  hsmProvisionKey,
+  hsmPublicMaterial,
+  kmsCreateKey,
+  kmsDecapsulate,
+  kmsEncapsulate,
+  listProviders,
+} from "../core/providers";
 
 type Format = "json" | "text";
 
@@ -26,46 +50,66 @@ function argValue(args: string[], name: string): string | undefined {
   return args[idx + 1];
 }
 
-function hasFlag(args: string[], name: string): boolean {
-  return args.includes(name);
-}
-
 function print(data: unknown, format: Format) {
-  if (format === "json") {
+  if (format === "json" || typeof data !== "string") {
     console.log(JSON.stringify(data, null, 2));
-  } else if (typeof data === "string") {
-    console.log(data);
   } else {
-    console.log(JSON.stringify(data, null, 2));
+    console.log(data);
   }
 }
 
 function usage() {
   return `pqc-migrate — Post-Quantum Migration Framework CLI
 
-Commands:
+Discovery & assessment:
   discover --path <dir>
   inventory --path <dir>
-  assess --path <dir>
-  report --path <dir>
+  assess --path <dir> [--weights <json>]
+  report --path <dir> [--weights <json>]
+  certificates inspect --path <dir>
+  tls assess --path <dir>
+  data inspect --path <dir>
+  plan --path <dir> [--weights <json>]
+
+Crypto / providers:
   compatibility
   algorithms
   providers
+  phase3 evaluate
+
+Migration:
   migration simulate [--message <text>] [--phase <phase>]
   migration execute --message <text> --authorize YES [--phase <phase>]
   migration proof [--phase <phase>]
 
 Global:
   --format json|text
-  --authorize YES   required for mutating execute paths
+  --authorize YES
 
 Phases: ${MIGRATION_PHASES.join(", ")}
 `;
 }
 
+async function fullReport(root: string, weightsPath?: string) {
+  const weights = await loadRiskWeights(weightsPath);
+  const discovery = await discoverCryptoEstate(root);
+  const encrypted = await assessEncryptedData(root);
+  const certificates = await inventoryCertificates(root);
+  const tls = await assessTlsConfigs(root);
+  const assessment = assessDiscovery(discovery, weights, encrypted);
+  const sequencing = buildSequencingReport({
+    discovery,
+    assessment,
+    certificates,
+    tls,
+    encrypted,
+  });
+  return { discovery, encrypted, certificates, tls, assessment, sequencing };
+}
+
 async function main() {
   const args = process.argv.slice(2);
-  const format = (argValue(args, "--format") as Format) || "text";
+  const format = (argValue(args, "--format") as Format) || "json";
   const cmd = args[0];
   const sub = args[1];
 
@@ -96,19 +140,105 @@ async function main() {
     return;
   }
 
-  if (cmd === "discover" || cmd === "inventory" || cmd === "assess" || cmd === "report") {
+  if (cmd === "phase3" && sub === "evaluate") {
+    const slh = evaluateSlhDsa();
+    const keys = generateHybridKemKeyPair();
+    const enc = hybridKemEncapsulate({
+      recipientEcdhPublicKey: keys.ecdhPublicKey,
+      recipientMlkemPublicKey: keys.mlkemPublicKey,
+    });
+    const dec = hybridKemDecapsulate({
+      ciphertext: enc.ciphertext,
+      recipientEcdhSecretKey: keys.ecdhSecretKey,
+      recipientMlkemSecretKey: keys.mlkemSecretKey,
+    });
+    const handle = hsmProvisionKey("cli-eval");
+    const alias = `cli/${Date.now()}`;
+    kmsCreateKey(alias);
+    const kmsCt = kmsEncapsulate(alias);
+    kmsDecapsulate(alias, kmsCt.cipherText);
+
+    const policy = createDefaultPolicy();
+    const denied = enforceNegotiation(policy, {
+      requested: "ML-KEM-768",
+      negotiated: "RSA-OAEP-SHA256",
+    });
+    policy.allowExplicitDowngrade = true;
+    policy.allowedDowngrades.push({ from: "ML-KEM-768", to: "ML-KEM-512" });
+    const allowed = enforceNegotiation(policy, {
+      requested: "ML-KEM-768",
+      negotiated: "ML-KEM-512",
+      reason: "interop pilot",
+    });
+
+    const hsm = hsmPublicMaterial(handle);
+    print(
+      {
+        slhDsa: slh,
+        hybridKemOk: Buffer.from(enc.sharedSecret).equals(Buffer.from(dec)),
+        hsm: {
+          handle: hsm.handle,
+          label: hsm.label,
+          kemId: hsm.kemId,
+          kemPublicKeyB64: toBase64(hsm.kemPublicKey),
+        },
+        kmsAlias: alias,
+        policy: { denied, allowed, audit: policy.auditLog },
+      },
+      format,
+    );
+    return;
+  }
+
+  if (cmd === "certificates" && sub === "inspect") {
+    print(
+      await inventoryCertificates(argValue(args, "--path") || "./examples/sample-estate"),
+      format,
+    );
+    return;
+  }
+
+  if (cmd === "tls" && sub === "assess") {
+    print(
+      await assessTlsConfigs(argValue(args, "--path") || "./examples/sample-estate"),
+      format,
+    );
+    return;
+  }
+
+  if (cmd === "data" && sub === "inspect") {
+    print(
+      await assessEncryptedData(argValue(args, "--path") || "./examples/sample-estate"),
+      format,
+    );
+    return;
+  }
+
+  if (
+    cmd === "discover" ||
+    cmd === "inventory" ||
+    cmd === "assess" ||
+    cmd === "report" ||
+    cmd === "plan"
+  ) {
     const root = argValue(args, "--path") || "./examples/sample-estate";
-    const discovery = await discoverCryptoEstate(root);
+    const weightsPath = argValue(args, "--weights");
+
     if (cmd === "discover" || cmd === "inventory") {
-      print(discovery, format);
+      print(await discoverCryptoEstate(root), format);
       return;
     }
-    const assessment = assessDiscovery(discovery);
+
+    const report = await fullReport(root, weightsPath);
     if (cmd === "assess") {
-      print(assessment, format);
+      print(report.assessment, format);
       return;
     }
-    print({ discovery, assessment }, format);
+    if (cmd === "plan") {
+      print(report.sequencing, format);
+      return;
+    }
+    print(report, format);
     return;
   }
 
@@ -125,7 +255,6 @@ async function main() {
           ok: result.ok,
           phase,
           recovered: result.recovered,
-          envelopeMode: result.envelope.mode,
           hasRsa: Boolean(result.envelope.rsaWrappedDek),
           hasPq: Boolean(result.envelope.pqCiphertext),
           keyringId: result.keyring.id,
@@ -136,14 +265,13 @@ async function main() {
     }
 
     if (sub === "proof") {
-      const keyring = createHybridKeyring();
-      print(roundTripProof(keyring, phase, message), format);
+      print(roundTripProof(createHybridKeyring(), phase, message), format);
       return;
     }
 
     if (sub === "execute") {
       if (!authorize) {
-        console.error("Refusing execute without --authorize YES (non-destructive still requires explicit approval).");
+        console.error("Refusing execute without --authorize YES");
         process.exitCode = 2;
         return;
       }
@@ -158,22 +286,7 @@ async function main() {
         actor: "cli",
       });
       print(
-        {
-          job: result.job,
-          recovered: result.plaintext,
-          // Never print private keys
-          keyringId: keyring.id,
-        },
-        format,
-      );
-      return;
-    }
-
-    if (sub === "status") {
-      print(
-        {
-          note: "Use the dashboard /api/status for live session state; CLI is stateless by default.",
-        },
+        { job: result.job, recovered: result.plaintext, keyringId: keyring.id },
         format,
       );
       return;

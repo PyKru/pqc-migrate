@@ -110,6 +110,17 @@ export function ControlCenter() {
   const [migrateResult, setMigrateResult] = useState<string | null>(null);
   const [proofResult, setProofResult] = useState<string | null>(null);
   const [authorizePqOnly, setAuthorizePqOnly] = useState(false);
+  const [phaseReport, setPhaseReport] = useState<{
+    executiveSummary?: string[];
+    encryptedSummary?: { total: number; highHndl: number };
+    tlsSummary?: { total: number; classicalOnly: number };
+    waves?: Array<{ wave: number; title: string; rationale: string }>;
+    phase3?: {
+      slhDsa?: { roundTripOk: boolean; algorithm: string };
+      hybridKem?: { roundTripOk: boolean; algorithm: string };
+      policy?: { deniedDowngrade: { ok: boolean }; allowedExplicitDowngrade: { ok: boolean } };
+    };
+  } | null>(null);
 
   const refresh = useCallback(() => {
     startTransition(async () => {
@@ -159,6 +170,45 @@ export function ControlCenter() {
         refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : "Discovery failed");
+      }
+    });
+  };
+
+  const runPhaseReport = () => {
+    startTransition(async () => {
+      try {
+        const result = await api<{
+          sequencing: {
+            executiveSummary: string[];
+            waves: Array<{ wave: number; title: string; rationale: string }>;
+          };
+          encrypted: { summary: { total: number; highHndl: number } };
+          tls: { summary: { total: number; classicalOnly: number } };
+          phase3: {
+            slhDsa: { roundTripOk: boolean; algorithm: string };
+            hybridKem: { roundTripOk: boolean; algorithm: string };
+            policy: {
+              deniedDowngrade: { ok: boolean };
+              allowedExplicitDowngrade: { ok: boolean };
+            };
+          };
+        }>("/api/report", {
+          method: "POST",
+          body: JSON.stringify({
+            path: "examples/sample-estate",
+            includePhase3Demo: true,
+          }),
+        });
+        setPhaseReport({
+          executiveSummary: result.sequencing.executiveSummary,
+          encryptedSummary: result.encrypted.summary,
+          tlsSummary: result.tls.summary,
+          waves: result.sequencing.waves,
+          phase3: result.phase3,
+        });
+        refresh();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Phase report failed");
       }
     });
   };
@@ -373,8 +423,8 @@ export function ControlCenter() {
             >
               Discover sample estate
             </Button>
-            <Button variant="outline" onClick={() => runRewrap(false)} disabled={pending}>
-              Simulate legacy re-wrap
+            <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
+              Run Phase 2–3 report
             </Button>
           </div>
         </div>
@@ -563,13 +613,66 @@ export function ControlCenter() {
                 . Findings include RSA key sizes, certificates, TLS hints, and
                 SSH references — without modifying anything.
               </p>
-              <Button
-                className="bg-teal-800 text-teal-50 hover:bg-teal-700"
-                onClick={runDiscover}
-                disabled={pending}
-              >
-                Run discovery + assessment
-              </Button>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  className="bg-teal-800 text-teal-50 hover:bg-teal-700"
+                  onClick={runDiscover}
+                  disabled={pending}
+                >
+                  Run discovery + assessment
+                </Button>
+                <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
+                  Phase 2–3 full report
+                </Button>
+              </div>
+              {phaseReport ? (
+                <div className="space-y-3 rounded-xl border border-teal-100 bg-teal-50/60 p-4 text-sm text-slate-800">
+                  <p className="font-medium">Sequencing summary</p>
+                  <ul className="space-y-1">
+                    {(phaseReport.executiveSummary ?? []).map((line) => (
+                      <li key={line}>· {line}</li>
+                    ))}
+                  </ul>
+                  {phaseReport.encryptedSummary ? (
+                    <p>
+                      Encrypted-data assets: {phaseReport.encryptedSummary.total}{" "}
+                      (high/critical HNDL: {phaseReport.encryptedSummary.highHndl})
+                    </p>
+                  ) : null}
+                  {phaseReport.tlsSummary ? (
+                    <p>
+                      TLS findings: {phaseReport.tlsSummary.total} (classical-only:{" "}
+                      {phaseReport.tlsSummary.classicalOnly})
+                    </p>
+                  ) : null}
+                  {(phaseReport.waves ?? []).map((wave) => (
+                    <p key={wave.wave}>
+                      Wave {wave.wave}: {wave.title} — {wave.rationale}
+                    </p>
+                  ))}
+                  {phaseReport.phase3 ? (
+                    <div className="border-t border-teal-200 pt-3">
+                      <p className="font-medium">Phase 3 checks</p>
+                      <p>
+                        {phaseReport.phase3.slhDsa?.algorithm}: ok=
+                        {String(phaseReport.phase3.slhDsa?.roundTripOk)}
+                      </p>
+                      <p>
+                        {phaseReport.phase3.hybridKem?.algorithm}: ok=
+                        {String(phaseReport.phase3.hybridKem?.roundTripOk)}
+                      </p>
+                      <p>
+                        Policy denied silent downgrade=
+                        {String(!(phaseReport.phase3.policy?.deniedDowngrade.ok ?? true))}
+                        ; explicit allowlist ok=
+                        {String(
+                          phaseReport.phase3.policy?.allowedExplicitDowngrade.ok,
+                        )}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
               {status?.lastDiscovery ? (
                 <div className="space-y-3">
                   <p className="text-sm text-slate-800">

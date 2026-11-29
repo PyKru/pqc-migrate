@@ -1,0 +1,8 @@
+{
+  "rsaDependency": 0.2,
+  "sensitivity": 0.2,
+  "keySizePenalty": 0.1,
+  "exposureHint": 0.15,
+  "complexity": 0.1,
+  "hndlLifetime": 0.25
+}
