@@ -35,10 +35,10 @@ describe("phase 4 enterprise migration", () => {
   it("orchestrates canary flow and supports rollback", () => {
     let job = createOrchestratorJob({ dryRun: true, canaryPercent: 5 });
     expect(job.dryRun).toBe(true);
-    for (let i = 0; i < 10 && job.status === "active"; i++) {
+    for (let i = 0; i < 16 && job.status === "active"; i++) {
       job = advanceOrchestrator(job);
     }
-    expect(["completed", "blocked", "active"]).toContain(job.status);
+    expect(job.status).toBe("completed");
     const rolled = rollbackOrchestrator(job);
     expect(rolled.status).toBe("rolled-back");
   });

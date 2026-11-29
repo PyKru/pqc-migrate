@@ -57,8 +57,8 @@ export async function POST(request: Request) {
       actor: "dashboard",
       canaryPercent: 5,
     });
-    // Advance through canary in dry-run
-    for (let i = 0; i < 8 && job.status === "active"; i++) {
+    // Advance through all stages (including final completion transition).
+    for (let i = 0; i < 16 && job.status === "active"; i++) {
       job = advanceOrchestrator(job);
     }
     const rolled = rollbackOrchestrator({ ...job });

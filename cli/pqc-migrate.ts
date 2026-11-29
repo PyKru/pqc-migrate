@@ -236,7 +236,7 @@ async function main() {
       authorize,
       actor: "cli",
     });
-    for (let i = 0; i < 10 && job.status === "active"; i++) {
+    for (let i = 0; i < 16 && job.status === "active"; i++) {
       job = advanceOrchestrator(job);
     }
     print(
@@ -269,7 +269,7 @@ async function main() {
     const inventory = await inventoryCertificates(root);
     const tls = await assessTlsConfigs(root);
     let job = createOrchestratorJob({ dryRun: true });
-    for (let i = 0; i < 10 && job.status === "active"; i++) {
+    for (let i = 0; i < 16 && job.status === "active"; i++) {
       job = advanceOrchestrator(job);
     }
     print(
