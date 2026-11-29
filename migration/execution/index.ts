@@ -46,14 +46,16 @@ export function sealLegacyRsaDemo(
 ): LegacyRsaBlob {
   const dek = generateDek();
   const nonce = generateNonce();
-  const ciphertext = aesGcmEncrypt(dek, nonce, plaintext);
+  const aad = "pre-migration-rsa";
+  // AAD must match what migrateLegacyBlob passes into aesGcmDecrypt.
+  const ciphertext = aesGcmEncrypt(dek, nonce, plaintext, utf8Encode(aad));
   return {
     ciphertext: toBase64(rsaOaepWrap(keyring.rsa.publicKeyPem, dek)),
     padding: "oaep-sha256",
     nested: {
       nonce: toBase64(nonce),
       ciphertext: toBase64(ciphertext),
-      aad: "pre-migration-rsa",
+      aad,
     },
   };
 }

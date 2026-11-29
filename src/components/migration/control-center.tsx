@@ -444,7 +444,7 @@ export function ControlCenter() {
       ) : null}
 
       <main className="mx-auto grid w-full max-w-6xl gap-8 px-6 pb-20 lg:grid-cols-[0.9fr_1.1fr]">
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white/80 p-5 backdrop-blur">
             <div className="flex items-center justify-between">
               <h2 className="font-[family-name:var(--font-display)] text-xl text-slate-900">
@@ -544,7 +544,7 @@ export function ControlCenter() {
           </div>
         </aside>
 
-        <section className="space-y-6">
+        <section className="min-w-0 space-y-6 overflow-hidden">
           <Tabs
             defaultValue="discover"
             className="rounded-2xl border border-slate-200 bg-white/80 p-5 backdrop-blur"
@@ -658,7 +658,7 @@ export function ControlCenter() {
                 </p>
               ) : null}
               {lastEnvelope ? (
-                <pre className="max-h-64 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-teal-100">
+                <pre className="max-h-64 max-w-full overflow-x-auto overflow-y-auto break-all whitespace-pre-wrap rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-teal-100">
                   {JSON.stringify(lastEnvelope, null, 2)}
                 </pre>
               ) : null}
@@ -695,7 +695,7 @@ export function ControlCenter() {
                 </p>
               ) : null}
               {lastSignature ? (
-                <pre className="max-h-64 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-teal-100">
+                <pre className="max-h-64 max-w-full overflow-x-auto overflow-y-auto break-all whitespace-pre-wrap rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-teal-100">
                   {JSON.stringify(lastSignature, null, 2)}
                 </pre>
               ) : (
