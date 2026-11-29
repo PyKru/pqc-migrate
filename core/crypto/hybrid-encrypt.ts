@@ -129,6 +129,7 @@ export function decryptHybrid(options: {
     throw new CryptoMigrationError("Unsupported envelope version", "INVALID_ENVELOPE");
   }
 
+  // "rsa" / "pq" are exclusive force paths (no fallback). "auto" tries both.
   const prefer =
     options.prefer ??
     (envelope.mode === "pq-only" || envelope.mode === "pq-primary"
@@ -138,7 +139,11 @@ export function decryptHybrid(options: {
         : "auto");
 
   const order: Array<"rsa" | "pq"> =
-    prefer === "rsa" ? ["rsa", "pq"] : ["pq", "rsa"];
+    prefer === "rsa"
+      ? ["rsa"]
+      : prefer === "pq"
+        ? ["pq"]
+        : ["pq", "rsa"];
 
   let dek: Uint8Array | null = null;
   for (const path of order) {

@@ -50,6 +50,10 @@ Payload confidentiality uses AES-256-GCM. Either unwrap path recovers the same D
 - Destructive key deletion without validated cutover
 - Claiming FIPS module validation of the whole framework
 
+## Testing notes
+
+Unit tests live under `tests/unit/`. In addition to happy-path coverage, `negative-edge.test.ts` and `api-negative.test.ts` exercise tampered envelopes, wrong AAD/keyrings, unauthorized migration, policy downgrade denials, empty discovery roots, and API 400/403 paths. `prefer: "rsa" | "pq"` on decrypt is exclusive (no fallback); use `auto` for dual-path recovery.
+
 ## Phase 2–3 additions
 
 - Certificate inventory: `infrastructure/certificates`
