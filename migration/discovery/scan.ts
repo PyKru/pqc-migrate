@@ -234,6 +234,34 @@ function scanTextContent(
       integrationRisks: ["Discrete-log assumptions fall to CRQC"],
     });
   }
+
+  if (filePath.endsWith(".json") && content.includes("algorithm")) {
+    try {
+      const parsed = JSON.parse(content) as {
+        assets?: Array<{
+          algorithm?: string;
+          purpose?: string;
+          system?: string;
+        }>;
+      };
+      for (const asset of parsed.assets ?? []) {
+        if (!asset.algorithm) continue;
+        pushDep(deps, {
+          sourcePath: filePath,
+          algorithm: asset.algorithm,
+          keySize: Number(String(asset.algorithm).replace(/\D/g, "")) || undefined,
+          purpose: (asset.purpose as DiscoveredDependency["purpose"]) || "unknown",
+          system: asset.system || system,
+          dataSensitivity: sensitivity,
+          compatibilityNotes:
+            "Inventory fixture (no private key material in repository).",
+          integrationRisks: ["Confirm against live systems before cutover"],
+        });
+      }
+    } catch {
+      // ignore non-inventory JSON
+    }
+  }
 }
 
 /**
