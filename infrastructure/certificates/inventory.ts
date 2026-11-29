@@ -71,7 +71,11 @@ export async function inventoryCertificates(
 
     try {
       const cert = new X509Certificate(content);
-      const pub = createPublicKey(cert.publicKey);
+      // Node may already return a KeyObject from cert.publicKey.
+      const pub =
+        typeof cert.publicKey === "string" || Buffer.isBuffer(cert.publicKey)
+          ? createPublicKey(cert.publicKey)
+          : cert.publicKey;
       const keySize = pub.asymmetricKeyDetails?.modulusLength;
       const publicKeyAlgorithm =
         pub.asymmetricKeyType === "rsa"
