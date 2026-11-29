@@ -1,0 +1,8 @@
+{
+  "note": "Synthetic inventory fixture — no private key material",
+  "assets": [
+    {"algorithm": "RSA-2048", "purpose": "certificate-auth", "system": "edge-tls"},
+    {"algorithm": "RSA-2048", "purpose": "key-transport", "system": "backup-kek"},
+    {"algorithm": "RSA-3072", "purpose": "code-signing", "system": "release-pipeline"}
+  ]
+}
