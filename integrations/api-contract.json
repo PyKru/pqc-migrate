@@ -1,0 +1,55 @@
+{
+  "version": "0.1.0",
+  "basePath": "/api",
+  "compatibility": "additive-only within 0.x for required request fields",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/encrypt",
+      "requiredBody": ["plaintext"],
+      "optionalBody": ["phase", "aad"],
+      "successKeys": ["envelope", "paths", "phase"],
+      "errorStatuses": [400]
+    },
+    {
+      "method": "POST",
+      "path": "/api/decrypt",
+      "requiredBody": ["envelope"],
+      "optionalBody": ["prefer"],
+      "successKeys": ["plaintext", "prefer"],
+      "errorStatuses": [400]
+    },
+    {
+      "method": "POST",
+      "path": "/api/discover",
+      "requiredBody": [],
+      "optionalBody": ["path"],
+      "successKeys": ["report"],
+      "errorStatuses": [400]
+    },
+    {
+      "method": "POST",
+      "path": "/api/migrate",
+      "requiredBody": ["action"],
+      "optionalBody": ["authorize", "phase", "plaintext"],
+      "successKeys": ["job"],
+      "errorStatuses": [400, 403]
+    },
+    {
+      "method": "POST",
+      "path": "/api/enterprise",
+      "requiredBody": ["action"],
+      "optionalBody": ["path"],
+      "successKeys": [],
+      "errorStatuses": [400]
+    },
+    {
+      "method": "GET",
+      "path": "/api/status",
+      "requiredBody": [],
+      "optionalBody": [],
+      "successKeys": ["phase", "keyring"],
+      "errorStatuses": []
+    }
+  ]
+}

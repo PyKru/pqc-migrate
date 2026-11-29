@@ -1,0 +1,45 @@
+{
+  "createdAt": "2026-11-29T23:52:29.536Z",
+  "results": [
+    {
+      "name": "keyring.create",
+      "iterations": 8,
+      "p50Ms": 28.939,
+      "p95Ms": 100.721,
+      "opsPerSec": 22.1
+    },
+    {
+      "name": "encrypt.hybrid-dual",
+      "iterations": 40,
+      "p50Ms": 0.685,
+      "p95Ms": 2.032,
+      "opsPerSec": 1126.1
+    },
+    {
+      "name": "decrypt.hybrid-dual",
+      "iterations": 40,
+      "p50Ms": 1.475,
+      "p95Ms": 2.439,
+      "opsPerSec": 614.4
+    },
+    {
+      "name": "hybrid-kem.encapsulate",
+      "iterations": 30,
+      "p50Ms": 2.113,
+      "p95Ms": 2.788,
+      "opsPerSec": 456.8
+    },
+    {
+      "name": "hybrid-kem.decapsulate",
+      "iterations": 30,
+      "p50Ms": 1.762,
+      "p95Ms": 2.255,
+      "opsPerSec": 550.3
+    }
+  ],
+  "discovery": {
+    "files": 200,
+    "ms": 24.98,
+    "deps": 400
+  }
+}

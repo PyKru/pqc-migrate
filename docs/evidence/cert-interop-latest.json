@@ -1,0 +1,107 @@
+{
+  "createdAt": "2026-11-29T23:52:29.487Z",
+  "cases": [
+    {
+      "id": "inventory-count",
+      "category": "multi-size-rsa",
+      "status": "pass",
+      "detail": "inventoried 3/3 RSA certs"
+    },
+    {
+      "id": "record-RSA-2048",
+      "category": "x509-parse",
+      "status": "pass",
+      "detail": "CN=api-2048\nO=PQC-Migrate-Interop\nC=US days=30"
+    },
+    {
+      "id": "record-RSA-3072",
+      "category": "x509-parse",
+      "status": "pass",
+      "detail": "CN=api-3072\nO=PQC-Migrate-Interop\nC=US days=400"
+    },
+    {
+      "id": "record-RSA-4096",
+      "category": "x509-parse",
+      "status": "pass",
+      "detail": "CN=api-4096\nO=PQC-Migrate-Interop\nC=US days=10"
+    },
+    {
+      "id": "lifecycle-near-expiry",
+      "category": "lifecycle",
+      "status": "pass",
+      "detail": "renewClassical=2 (expect ≥2 for 10d and 30d certs)"
+    },
+    {
+      "id": "pem-api-2048-2048.crt",
+      "category": "pem-roundtrip",
+      "status": "pass",
+      "detail": "parsed RSA-2048 fp=5c62af4c18f1"
+    },
+    {
+      "id": "pem-api-3072-3072.crt",
+      "category": "pem-roundtrip",
+      "status": "pass",
+      "detail": "parsed RSA-3072 fp=3f425130b2bb"
+    },
+    {
+      "id": "pem-api-4096-4096.crt",
+      "category": "pem-roundtrip",
+      "status": "pass",
+      "detail": "parsed RSA-4096 fp=b66a713c1b5e"
+    },
+    {
+      "id": "tls-matrix-size",
+      "category": "tls-matrix",
+      "status": "pass",
+      "detail": "6 profiles"
+    },
+    {
+      "id": "tls-openssl-3.2+",
+      "category": "tls-matrix",
+      "status": "pass",
+      "detail": "OpenSSL: experimental"
+    },
+    {
+      "id": "tls-nginx-mainline",
+      "category": "tls-matrix",
+      "status": "pass",
+      "detail": "nginx: unknown"
+    },
+    {
+      "id": "tls-haproxy-2.8+",
+      "category": "tls-matrix",
+      "status": "pass",
+      "detail": "HAProxy: unknown"
+    },
+    {
+      "id": "tls-boringssl",
+      "category": "tls-matrix",
+      "status": "pass",
+      "detail": "BoringSSL: experimental"
+    },
+    {
+      "id": "tls-go-crypto-tls",
+      "category": "tls-matrix",
+      "status": "pass",
+      "detail": "Go crypto/tls: unsupported"
+    },
+    {
+      "id": "tls-jdk-tls",
+      "category": "tls-matrix",
+      "status": "pass",
+      "detail": "Java JSSE: unsupported"
+    },
+    {
+      "id": "pq-ca-issued-leaf",
+      "category": "x509-parse",
+      "status": "skip",
+      "detail": "Skipped: public CA PQ/hybrid leaf issuance is not universally available — pilot only after CA + client sign-off."
+    }
+  ],
+  "summary": {
+    "pass": 15,
+    "fail": 0,
+    "skip": 1
+  },
+  "disclaimer": "Classical X.509 multi-size + lifecycle + TLS matrix harness. Not a substitute for vendor CA/browser PQ certificate pilots."
+}

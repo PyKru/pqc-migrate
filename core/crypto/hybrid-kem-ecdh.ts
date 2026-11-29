@@ -4,6 +4,7 @@ import { x25519 } from "@noble/curves/ed25519.js";
 import { randomBytes } from "node:crypto";
 import { getProvider, type KemId } from "../providers";
 import { toBase64, fromBase64, utf8Encode } from "./encoding";
+import { HYBRID_KEM_DOMAIN } from "./hybrid-vectors";
 
 /**
  * Hybrid key establishment: X25519 ECDH + ML-KEM.
@@ -56,7 +57,7 @@ function combineSecrets(
     ikm,
     undefined,
     // Bind classical ephemeral + ML-KEM ciphertext into the info/transcript.
-    utf8Encode("pqmf/hybrid-kem/x25519-mlkem/v1|" + toBase64(transcript)),
+    utf8Encode(`${HYBRID_KEM_DOMAIN}|` + toBase64(transcript)),
     32,
   );
 }

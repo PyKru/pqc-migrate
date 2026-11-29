@@ -1,0 +1,89 @@
+{
+  "createdAt": "2026-11-29T23:52:29.482Z",
+  "checks": [
+    {
+      "id": "doc:SECURITY.md",
+      "claim": "Security documentation present: SECURITY.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "doc:docs/threat-model.md",
+      "claim": "Security documentation present: docs/threat-model.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "doc:docs/cryptographic-standards.md",
+      "claim": "Security documentation present: docs/cryptographic-standards.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "doc:docs/security-evidence.md",
+      "claim": "Security documentation present: docs/security-evidence.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "doc:docs/performance.md",
+      "claim": "Security documentation present: docs/performance.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "nist-algorithms",
+      "claim": "Registry includes FIPS 203/204/205 entries",
+      "status": "pass",
+      "evidence": "ML-KEM-512, ML-KEM-768, ML-KEM-1024, ML-DSA-44, ML-DSA-65, ML-DSA-87, SLH-DSA-SHA2-128s, X25519+ML-KEM-768"
+    },
+    {
+      "id": "hybrid-combiner-vectors",
+      "claim": "Hybrid KEM combiner matches documented HKDF vectors (not naive concat)",
+      "status": "pass",
+      "evidence": "3 vectors"
+    },
+    {
+      "id": "self-assessment-no-fail",
+      "claim": "Built-in security self-assessment has zero fail items",
+      "status": "pass",
+      "evidence": "{\"pass\":15,\"partial\":1,\"fail\":0}"
+    },
+    {
+      "id": "external-audit",
+      "claim": "Independent external security assessment completed",
+      "status": "partial",
+      "evidence": "Evidence pack + automated claim checks ready for external reviewer — attestation not yet obtained"
+    },
+    {
+      "id": "test:tests/unit/negative-edge.test.ts",
+      "claim": "Assurance test present: tests/unit/negative-edge.test.ts",
+      "status": "pass",
+      "evidence": "present"
+    },
+    {
+      "id": "test:tests/unit/negative-edge-rigorous.test.ts",
+      "claim": "Assurance test present: tests/unit/negative-edge-rigorous.test.ts",
+      "status": "pass",
+      "evidence": "present"
+    },
+    {
+      "id": "test:tests/unit/api-negative.test.ts",
+      "claim": "Assurance test present: tests/unit/api-negative.test.ts",
+      "status": "pass",
+      "evidence": "present"
+    },
+    {
+      "id": "test:tests/unit/dod-gaps.test.ts",
+      "claim": "Assurance test present: tests/unit/dod-gaps.test.ts",
+      "status": "pass",
+      "evidence": "present"
+    }
+  ],
+  "summary": {
+    "pass": 12,
+    "fail": 0,
+    "partial": 1
+  },
+  "readyForExternalReview": true
+}

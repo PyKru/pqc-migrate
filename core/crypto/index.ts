@@ -6,4 +6,6 @@ export * from "./hybrid-encrypt";
 export * from "./hybrid-sign";
 export * from "./keyring";
 export * from "./hybrid-kem-ecdh";
+export * from "./hybrid-vectors";
+export * from "./keyring-seal";
 export * from "./slh-dsa-eval";

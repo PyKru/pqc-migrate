@@ -17,6 +17,8 @@ RSA-2048 is widely deployed and **vulnerable to sufficiently capable quantum com
 ```bash
 npm install
 npm run test
+npm run bench
+npm run evidence
 npm run dev -- --port 3457
 ```
 
@@ -29,8 +31,13 @@ npm run pqc -- discover --path ./examples/sample-estate
 npm run pqc -- report --path ./examples/sample-estate
 npm run pqc -- enterprise all --path ./examples/sample-estate
 npm run pqc -- security assess
+npm run pqc -- security evidence
+npm run pqc -- certificates interop
+npm run pqc -- bench
 npm run pqc -- migration simulate --phase hybrid-dual
 ```
+
+Definition of Done evidence: see [docs/security-evidence.md](./docs/security-evidence.md), [docs/performance.md](./docs/performance.md), and [docs/certificate-interop.md](./docs/certificate-interop.md). An external signed audit is still required before production claims.
 
 ## Repository layout
 

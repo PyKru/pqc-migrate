@@ -43,3 +43,15 @@
 ## Assurance
 
 - [x] Focused negative/edge suite (tamper, authz, downgrade, API 400/403, path escape)
+
+## Definition of Done evidence (§14 gap fill)
+
+- [x] Performance / scalability microbenchmarks (`npm run bench`)
+- [x] Certificate + TLS interoperability harness (`certificates interop`)
+- [x] Passphrase-sealed keyring at rest + HSM adapter handles
+- [x] Migration checkpoint rollback restore (legacy RSA recoverability)
+- [x] API compatibility contract (`integrations/api-contract.json`)
+- [x] Richer inventory (KMS / JWK / HSM references)
+- [x] Hybrid KEM HKDF combiner fixed vectors
+- [x] Security evidence pack + automated claim verifier (`npm run evidence`)
+- [ ] External signed audit attestation (`docs/evidence/external/`) — requires third party

@@ -79,10 +79,13 @@ Crypto / providers:
 
 Enterprise (phases 4–5):
   certificates plan --path <dir>
+  certificates interop
   tls hybrid
   orchestrate [--authorize YES]
   security assess
+  security evidence
   enterprise all --path <dir>
+  bench
 
 Migration:
   migration simulate [--message <text>] [--phase <phase>]
@@ -252,6 +255,28 @@ async function main() {
   if (cmd === "security" && sub === "assess") {
     const { runSecurityAssessment } = await import("../core/security-assessment");
     print(runSecurityAssessment(), format);
+    return;
+  }
+
+  if (cmd === "security" && sub === "evidence") {
+    const { verifySecurityClaims } = await import(
+      "../core/security-assessment/verify-claims"
+    );
+    print(await verifySecurityClaims(), format);
+    return;
+  }
+
+  if (cmd === "certificates" && sub === "interop") {
+    const { runCertificateInteropHarness } = await import(
+      "../infrastructure/certificates/interop"
+    );
+    print(await runCertificateInteropHarness(), format);
+    return;
+  }
+
+  if (cmd === "bench") {
+    const { runBenchmarks } = await import("../benchmarks/run");
+    print(await runBenchmarks(), format);
     return;
   }
 

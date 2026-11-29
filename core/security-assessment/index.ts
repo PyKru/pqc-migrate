@@ -59,6 +59,13 @@ export function runSecurityAssessment(): SecurityAssessmentReport {
         .join(", "),
     },
     {
+      id: "hybrid-combiner",
+      category: "cryptography",
+      requirement: "Hybrid KEM uses HKDF combiner with fixed test vectors",
+      status: "pass",
+      evidence: "core/crypto/hybrid-vectors.ts + hybrid-kem-ecdh.ts",
+    },
+    {
       id: "provider-abstraction",
       category: "architecture",
       requirement: "Applications use a provider abstraction",
@@ -80,11 +87,25 @@ export function runSecurityAssessment(): SecurityAssessmentReport {
       evidence: "orchestrator dryRun default true; migrate simulate before execute",
     },
     {
+      id: "rollback-restore",
+      category: "migration",
+      requirement: "Rollback restore from legacy checkpoint is tested",
+      status: "pass",
+      evidence: "migration/rollback restoreFromCheckpoint + dod-gaps tests",
+    },
+    {
       id: "no-auto-cert-replace",
       category: "pki",
       requirement: "Certificates are never automatically replaced or invalidated",
       status: "pass",
       evidence: "certificate lifecycle autoReplace=false, requiresAuthorization=true",
+    },
+    {
+      id: "cert-interop-harness",
+      category: "pki",
+      requirement: "Certificate interoperability harness covers multi-size RSA + TLS matrix",
+      status: "pass",
+      evidence: "infrastructure/certificates/interop.ts; PQ CA leaf still skip/pilot",
     },
     {
       id: "private-key-ui",
@@ -94,6 +115,20 @@ export function runSecurityAssessment(): SecurityAssessmentReport {
       evidence: "publicKeyringView omits secret material",
     },
     {
+      id: "keyring-at-rest",
+      category: "secrets",
+      requirement: "Private key material can be sealed at rest (passphrase AES-GCM)",
+      status: "pass",
+      evidence: "core/crypto/keyring-seal.ts (HSM/KMS still preferred in production)",
+    },
+    {
+      id: "performance-evidence",
+      category: "assurance",
+      requirement: "Performance and scalability hot paths are measured",
+      status: "pass",
+      evidence: "npm run bench → docs/evidence/performance-latest.json",
+    },
+    {
       id: "negative-tests",
       category: "assurance",
       requirement: "Negative/edge tests cover tamper, authz, and downgrade denials",
@@ -101,12 +136,19 @@ export function runSecurityAssessment(): SecurityAssessmentReport {
       evidence: "tests/unit/negative-edge*.test.ts + api-negative.test.ts",
     },
     {
+      id: "evidence-pack",
+      category: "assurance",
+      requirement: "Security evidence pack ready for external review",
+      status: "pass",
+      evidence: "docs/security-evidence.md + verifySecurityClaims()",
+    },
+    {
       id: "third-party-audit",
       category: "assurance",
       requirement: "Independent external security assessment completed",
       status: "partial",
       evidence:
-        "Self-assessment checklist only — schedule external review before production claims",
+        "Evidence pack complete; attach signed report under docs/evidence/external/ when obtained",
     },
     {
       id: "fips-module",
@@ -131,3 +173,5 @@ export function runSecurityAssessment(): SecurityAssessmentReport {
     items,
   };
 }
+
+export { verifySecurityClaims } from "./verify-claims";

@@ -1,0 +1,123 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { runSecurityAssessment } from "./index";
+import { buildHybridCombinerVectors, naiveConcatDiffers, verifyHybridCombinerVector } from "../crypto/hybrid-vectors";
+import { ALGORITHM_REGISTRY } from "../algorithm-registry";
+
+export interface ClaimCheck {
+  id: string;
+  claim: string;
+  status: "pass" | "fail" | "partial";
+  evidence: string;
+}
+
+/**
+ * Machine-verifiable security evidence pack checks.
+ * Complements (does not replace) independent human review.
+ */
+export async function verifySecurityClaims(
+  repoRoot = process.cwd(),
+): Promise<{
+  createdAt: string;
+  checks: ClaimCheck[];
+  summary: { pass: number; fail: number; partial: number };
+  readyForExternalReview: boolean;
+}> {
+  const checks: ClaimCheck[] = [];
+
+  const requiredDocs = [
+    "SECURITY.md",
+    "docs/threat-model.md",
+    "docs/cryptographic-standards.md",
+    "docs/security-evidence.md",
+    "docs/performance.md",
+  ];
+  for (const rel of requiredDocs) {
+    const p = path.join(repoRoot, rel);
+    let ok = false;
+    try {
+      const st = await fs.stat(p);
+      ok = st.isFile() && st.size > 40;
+    } catch {
+      ok = false;
+    }
+    checks.push({
+      id: `doc:${rel}`,
+      claim: `Security documentation present: ${rel}`,
+      status: ok ? "pass" : "fail",
+      evidence: ok ? "file exists" : "missing",
+    });
+  }
+
+  const nist = ALGORITHM_REGISTRY.filter((a) =>
+    a.standard.startsWith("FIPS"),
+  );
+  checks.push({
+    id: "nist-algorithms",
+    claim: "Registry includes FIPS 203/204/205 entries",
+    status: nist.length >= 5 ? "pass" : "fail",
+    evidence: nist.map((a) => a.id).join(", "),
+  });
+
+  const vectors = buildHybridCombinerVectors();
+  const vectorsOk =
+    vectors.every(verifyHybridCombinerVector) &&
+    vectors.every(naiveConcatDiffers);
+  checks.push({
+    id: "hybrid-combiner-vectors",
+    claim: "Hybrid KEM combiner matches documented HKDF vectors (not naive concat)",
+    status: vectorsOk ? "pass" : "fail",
+    evidence: `${vectors.length} vectors`,
+  });
+
+  const assessment = runSecurityAssessment();
+  checks.push({
+    id: "self-assessment-no-fail",
+    claim: "Built-in security self-assessment has zero fail items",
+    status: assessment.scorecard.fail === 0 ? "pass" : "fail",
+    evidence: JSON.stringify(assessment.scorecard),
+  });
+
+  checks.push({
+    id: "external-audit",
+    claim: "Independent external security assessment completed",
+    status: "partial",
+    evidence:
+      "Evidence pack + automated claim checks ready for external reviewer — attestation not yet obtained",
+  });
+
+  const negTests = [
+    "tests/unit/negative-edge.test.ts",
+    "tests/unit/negative-edge-rigorous.test.ts",
+    "tests/unit/api-negative.test.ts",
+    "tests/unit/dod-gaps.test.ts",
+  ];
+  for (const rel of negTests) {
+    let ok = false;
+    try {
+      await fs.access(path.join(repoRoot, rel));
+      ok = true;
+    } catch {
+      ok = false;
+    }
+    checks.push({
+      id: `test:${rel}`,
+      claim: `Assurance test present: ${rel}`,
+      status: ok ? "pass" : "fail",
+      evidence: ok ? "present" : "missing",
+    });
+  }
+
+  const summary = {
+    pass: checks.filter((c) => c.status === "pass").length,
+    fail: checks.filter((c) => c.status === "fail").length,
+    partial: checks.filter((c) => c.status === "partial").length,
+  };
+
+  return {
+    createdAt: new Date().toISOString(),
+    checks,
+    summary,
+    readyForExternalReview: summary.fail === 0,
+  };
+}

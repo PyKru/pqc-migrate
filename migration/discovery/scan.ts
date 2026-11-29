@@ -118,7 +118,10 @@ function scanTextContent(
   if (/BEGIN CERTIFICATE/i.test(content)) {
     try {
       const cert = new X509Certificate(content);
-      const pub = createPublicKey(cert.publicKey);
+      const pub =
+        typeof cert.publicKey === "string" || Buffer.isBuffer(cert.publicKey)
+          ? createPublicKey(cert.publicKey)
+          : cert.publicKey;
       const bits = pub.asymmetricKeyDetails?.modulusLength;
       const alg =
         pub.asymmetricKeyType === "rsa"
@@ -218,6 +221,53 @@ function scanTextContent(
       dataSensitivity: sensitivity,
       compatibilityNotes: "SSH host/user key inventory hint.",
       integrationRisks: ["Client algorithm negotiation", "Bastion compatibility"],
+    });
+  }
+
+  if (
+    /aws_kms|arn:aws:kms|AzureKeyVault|projects\/[^/]+\/locations\/[^/]+\/keyRings/i.test(
+      content,
+    )
+  ) {
+    pushDep(deps, {
+      sourcePath: filePath,
+      algorithm: "Cloud KMS reference",
+      purpose: "key-transport",
+      system,
+      dataSensitivity: sensitivity === "low" ? "high" : sensitivity,
+      compatibilityNotes:
+        "Cloud KMS/Key Vault reference — map wrapping algorithms and PQ roadmap with the provider.",
+      integrationRisks: [
+        "Provider PQ algorithm availability varies by region",
+        "Customer-managed keys may still wrap classical DEKs",
+      ],
+      keyOwnership: "cloud-provider-or-cmk",
+    });
+  }
+
+  if (/"kty"\s*:\s*"RSA"|alg"\s*:\s*"RSA-OAEP/i.test(content) || /"kty"\s*:\s*"RSA"/i.test(content)) {
+    pushDep(deps, {
+      sourcePath: filePath,
+      algorithm: "JWK-RSA",
+      purpose: "key-transport",
+      system,
+      dataSensitivity: sensitivity,
+      compatibilityNotes: "JWK RSA material or algorithm reference discovered read-only.",
+      integrationRisks: ["JWK stores may mix public/private fields", "Confirm live key usage"],
+    });
+  }
+
+  if (/PKCS#?11|CKM_RSA|HSM_|nCipher|CloudHSM/i.test(content)) {
+    pushDep(deps, {
+      sourcePath: filePath,
+      algorithm: "HSM/PKCS#11 reference",
+      purpose: "key-transport",
+      system,
+      dataSensitivity: sensitivity === "low" ? "high" : sensitivity,
+      compatibilityNotes:
+        "HSM reference detected — prefer provider adapters; never extract raw private keys into logs.",
+      integrationRisks: ["Firmware PQ support", "Slot/partition ACLs"],
+      keyOwnership: "hsm",
     });
   }
 
