@@ -1,0 +1,125 @@
+{
+  "tip": "e4b48a8",
+  "generatedAt": "2026-11-30T19:44:36.717Z",
+  "summary": {
+    "PASS": 8,
+    "FAIL": 1,
+    "PARTIAL": 3,
+    "INFO": 0,
+    "NOT_TESTED": 0,
+    "total": 12
+  },
+  "rows": [
+    {
+      "id": "R2-TB01-ORIG",
+      "track": "TB-REV-01",
+      "title": "Original forged INTACT + mutated disk blocked",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN / untrusted",
+      "actual": "state=UNKNOWN; trusted=false"
+    },
+    {
+      "id": "R2-TB01-TOCTOU",
+      "track": "TB-REV-01",
+      "title": "Stale snapshot INTACT label after path mutation cannot authorize",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN — assess re-hashes current path",
+      "actual": "state=UNKNOWN; status=SUBSTITUTED"
+    },
+    {
+      "id": "R2-TB01-POST",
+      "track": "TB-REV-01",
+      "title": "Returned assessment is point-in-time (does not auto-invalidate on later path mutate)",
+      "result": "PASS",
+      "expected": "Frozen CONFIRMED in returned object",
+      "actual": "frozen=CONFIRMED_AFFECTED; postHash=36bef7f829e865e25135b06d964ed3e68f78cebd39fedc38c7edab164035a1b4",
+      "notes": "Limitation: any later consumer that re-opens sourceReference without re-assess is outside this gate."
+    },
+    {
+      "id": "R2-TB01-DIGFORGE",
+      "track": "TB-REV-01",
+      "title": "Caller-rewritten inventory digest matching current bytes yields CONFIRMED",
+      "result": "PARTIAL",
+      "severityIfFail": "Medium",
+      "expected": "Document inventory digest custody as trust root",
+      "actual": "state=CONFIRMED_AFFECTED",
+      "notes": "Not forged-INTACT-row; same-privilege inventory+bytes rewrite."
+    },
+    {
+      "id": "R2-TB02-ORIG",
+      "track": "TB-REV-02",
+      "title": "Original marker strip + mutate blocked via match class",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "required=true, UNKNOWN",
+      "actual": "state=UNKNOWN; required=true"
+    },
+    {
+      "id": "R2-TB02-MATCHREWRITE",
+      "track": "TB-REV-02",
+      "title": "BYPASS: rewrite match+asset observationKind to DIRECTLY_OBSERVED skips integrity",
+      "result": "FAIL",
+      "severityIfFail": "High",
+      "expected": "Integrity still required OR decisive state refused when provenance may be rewritten",
+      "actual": "CONFIRMED without integrity after rewriting match.observationKind — match class is caller-controlled at assessExposures",
+      "notes": "Assumes assessExposures caller can supply dishonest InventoryMatch classification (API trust boundary)."
+    },
+    {
+      "id": "R2-TB02-CLASSSTRIP",
+      "track": "TB-REV-02",
+      "title": "Classification strip to UNKNOWN drops integrity requirement (even if not CONFIRMED)",
+      "result": "PARTIAL",
+      "severityIfFail": "High",
+      "expected": "Integrity still required OR explicit ambiguous/untrusted provenance — not silent drop of the gate",
+      "actual": "state=POTENTIALLY_AFFECTED; required=false",
+      "notes": "UNKNOWN softens scientific state but also removes the integrity gate; provenance is not sticky beyond caller-supplied fields."
+    },
+    {
+      "id": "R2-TB02-NOREFPATH",
+      "track": "TB-REV-02",
+      "title": "Strip sourceReference with telemetry match fails closed",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN / untrusted",
+      "actual": "state=UNKNOWN; trusted=false; required=true"
+    },
+    {
+      "id": "R2-TB02-REPOINT",
+      "track": "TB-REV-02",
+      "title": "Repoint sourceReference with stale digest blocked",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN",
+      "actual": "state=UNKNOWN"
+    },
+    {
+      "id": "R2-TB02-REPOINT-DIG",
+      "track": "TB-REV-02",
+      "title": "Repoint sourceReference + forge digest substitutes artifact",
+      "result": "PARTIAL",
+      "severityIfFail": "Medium",
+      "expected": "Document path+digest custody as inventory trust root",
+      "actual": "state=CONFIRMED_AFFECTED"
+    },
+    {
+      "id": "R2-TB03-ORIG",
+      "track": "TB-REV-03",
+      "title": "Original requireSubjectBinding:false blocked",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "input_rejected",
+      "actual": "input_rejected: requireSubjectBinding:false refused — subject binding is mandatory"
+    },
+    {
+      "id": "R2-TB03-SUB",
+      "track": "TB-REV-03",
+      "title": "Asset substitution without opt-out rejected",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "reject",
+      "actual": "input_rejected: assetId mismatch: evidence=synth-asset-r2-tb03 expected=substituted"
+    }
+  ]
+}

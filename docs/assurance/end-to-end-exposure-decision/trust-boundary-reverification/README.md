@@ -20,3 +20,9 @@ Review-only assessment of tip `79e3a1a` against the three trust-boundary remedia
 Probe: `npm run review:e2e-trust-boundary` → `scripts/e2e-trust-boundary-independent-reverification.ts`
 
 The TB-REV remediation docs are implementer closure notes. They do not replace independent reverification.
+
+## Round 2
+
+Independent reverification of tip `e4b48a8` lives in [`round-2/`](./round-2/).  
+Round-2 verdict: **`READY_AFTER_REMEDIATION`** (original TB-REV-01/02/03 bypasses confirmed closed; new High residual **TB-REV-02-R2** match-classification rewrite).  
+This directory’s Round-1 `final-verdict.md` remains the historical verdict for its reviewed tip and is not rewritten.
