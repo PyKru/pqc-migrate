@@ -16,6 +16,19 @@
 5. Keep Community / Enterprise / Ecosystem on **one cryptographic core**.  
 6. Preserve **local-first** operation: Community releases must work on-prem / air-gapped without a vendor management plane.  
 7. Keep providers **replaceable**; Enterprise features remain optional add-ons.  
+8. Keep limitations **visible and measurable** ([`LIMITATIONS.md`](./LIMITATIONS.md)); never claim “no limitations.”  
+9. **Runtime visibility** and **HSM/KMS custody** are independent products with their own gates/versions under `gates/` — platform tags must not silently declare them complete.  
+
+### Independent release gates
+
+| Gate | Command | Blocks platform 0.x tag? |
+|------|---------|---------------------------|
+| PQC correctness | `npm run test:gate:pqc` | Yes |
+| Runtime visibility | `npm run test:gate:runtime` | No (independent product) |
+| HSM/KMS custody | `npm run test:gate:hsm-kms` | No (independent product) |
+| Security assurance | `npm run test:gate:security` | Yes (honesty/evidence) |
+
+Snapshot: `npm run limitations:status`
 
 ---
 

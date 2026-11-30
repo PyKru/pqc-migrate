@@ -1,0 +1,39 @@
+# Gate: Enterprise key custody (HSM/KMS)
+
+**Track:** 3  
+**Product id:** `enterprise-key-custody`  
+**Product version:** `0.1.0-software-sealed`  
+**Hardware/cloud custody release:** `not-released`  
+**Release-blocking for platform:** **no** (independent product)  
+**Command:** `npm run test:gate:hsm-kms`
+
+## Purpose
+
+Enable enterprise adoption via handle/alias key custody. Software-sealed adapters are a **deliberate** first product; PKCS#11 and cloud KMS are later product versions.
+
+## Exit criteria (software-sealed)
+
+1. HSM provision returns handle; public material has `exportable: false`.  
+2. Describe/public JSON contains no `secretKey` / `PRIVATE KEY` / sealed plaintext secrets.  
+3. Decapsulate/sign use resident secrets; caller-supplied secret ignored.  
+4. KMS alias encapsulate/decapsulate round-trip; describe has no secrets.  
+5. Store files written under `.pqc-migrate/**` with restrictive mode intent.  
+6. PKCS#11 probe returns structured result (pass or skip) without failing software gate.  
+7. Product version string in this file must match gate test expectation.
+
+## Promotion rules
+
+| Version | Requires |
+|---------|----------|
+| `0.1.0-software-sealed` | Exit criteria above |
+| `0.2.0-pkcs11` | Live PKCS#11 module integration tests (SoftHSM or vendor) in CI optional job **pass** |
+| `0.2.0-cloud` | At least one cloud KMS adapter with recorded account-less mock + one live soak evidence pack |
+| `1.0.0` | Customer-reference deployment + security assurance sign-off |
+
+## Limitations owned
+
+`L-HSM-01` … `L-HSM-04`
+
+## Status
+
+**software-sealed / partial** — do not describe as “real HSM done.”

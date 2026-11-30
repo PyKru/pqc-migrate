@@ -6,6 +6,7 @@ on:
   pull_request:
 
 jobs:
+  # Platform unit/integration suite
   test:
     runs-on: ubuntu-latest
     steps:
@@ -31,3 +32,59 @@ jobs:
             exit 1
           fi
           echo "No private key PEM markers in tracked sources"
+
+  # Track 1 — release-blocking
+  gate-pqc-correctness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:gate:pqc
+      - run: npm run pqc -- selftest
+      - run: npm run pqc -- kats
+
+  # Track 2 — independent product (non-blocking for platform tag policy, but CI still runs)
+  gate-runtime-visibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:gate:runtime
+
+  # Track 3 — independent product
+  gate-hsm-kms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:gate:hsm-kms
+
+  # Track 4 — release-blocking honesty/evidence
+  gate-security-assurance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:gate:security
+      - run: npm run evidence
+      - run: npm run limitations:status
+      - uses: actions/upload-artifact@v4
+        with:
+          name: limitations-status
+          path: docs/evidence/limitations-status.json

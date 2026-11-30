@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-11-30T00:21:27.503Z",
+  "createdAt": "2026-11-30T00:45:08.340Z",
   "checks": [
     {
       "id": "doc:SECURITY.md",
@@ -32,6 +32,42 @@
       "evidence": "file exists"
     },
     {
+      "id": "doc:docs/certification-readiness.md",
+      "claim": "Security documentation present: docs/certification-readiness.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "doc:LIMITATIONS.md",
+      "claim": "Security documentation present: LIMITATIONS.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "doc:gates/pqc-correctness/GATE.md",
+      "claim": "Security documentation present: gates/pqc-correctness/GATE.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "doc:gates/runtime-visibility/GATE.md",
+      "claim": "Security documentation present: gates/runtime-visibility/GATE.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "doc:gates/hsm-kms/GATE.md",
+      "claim": "Security documentation present: gates/hsm-kms/GATE.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
+      "id": "doc:gates/security-assurance/GATE.md",
+      "claim": "Security documentation present: gates/security-assurance/GATE.md",
+      "status": "pass",
+      "evidence": "file exists"
+    },
+    {
       "id": "nist-algorithms",
       "claim": "Registry includes FIPS 203/204/205 entries",
       "status": "pass",
@@ -54,6 +90,18 @@
       "claim": "Independent security assessment completed with remediation record",
       "status": "pass",
       "evidence": "docs/evidence/external/REVIEW.md present and marked Complete"
+    },
+    {
+      "id": "limitations-progressive",
+      "claim": "LIMITATIONS.md tracks four progressive tracks without claiming zero limitations",
+      "status": "pass",
+      "evidence": "four-track progressive model present"
+    },
+    {
+      "id": "no-false-certification",
+      "claim": "Project does not claim production certification or FIPS product validation",
+      "status": "pass",
+      "evidence": "certification-readiness honesty checks"
     },
     {
       "id": "test:tests/unit/negative-edge.test.ts",
@@ -81,7 +129,7 @@
     }
   ],
   "summary": {
-    "pass": 13,
+    "pass": 21,
     "fail": 0,
     "partial": 0
   },

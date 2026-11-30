@@ -1,0 +1,117 @@
+# LIMITATIONS.md — visible, measurable, progressive
+
+**Principle:** PQC Migrate does **not** claim “no limitations.”  
+Every material limitation is **named**, **measured**, and **gated** so it can be resolved over time without marketing theater.
+
+Companion: [`ROADMAP.md`](./ROADMAP.md) · [`docs/certification-readiness.md`](./docs/certification-readiness.md) · gate specs under [`gates/`](./gates/)
+
+---
+
+## How to read this file
+
+| Column | Meaning |
+|--------|---------|
+| **ID** | Stable limitation id |
+| **Track** | One of the four progressive tracks below |
+| **Metric** | How we measure remaining gap (must be automatable) |
+| **Gate** | Independent CI/release gate that owns the metric |
+| **Status** | `open` · `partial` · `mitigated` · `accepted-risk` |
+| **Next** | Concrete next resolution step |
+
+Statuses are updated only when the named **gate** passes its exit criteria (or explicitly records accepted risk).
+
+---
+
+## Four progressive tracks
+
+| Track | Goal | Product posture |
+|-------|------|-----------------|
+| **1. PQC correctness & interop** | Trust in the cryptographic foundation | Core platform gate — required for every Community release |
+| **2. Runtime discovery & TLS assessment** | Visibility and assessment accuracy | **Independent product slice** with its own tests/release gate |
+| **3. Real HSM/KMS integration** | Enterprise key custody | **Independent product slice** with its own tests/release gate |
+| **4. Independent security assurance** | Evidence for production deployment decisions | Assurance gate — never conflated with “certified” |
+
+**Important:** Tracks 2 and 3 are substantial products. Shipping Community discovery/assessment **must not** silently declare them complete. Their gates can lag the core release.
+
+---
+
+## Track 1 — PQC correctness & cryptographic interoperability
+
+| ID | Limitation | Metric | Gate | Status | Next |
+|----|------------|--------|------|--------|------|
+| L-PQC-01 | Provider KATs/self-tests may lag new algorithms | `selftest` + `kats` exit 0; gate test count ≥ floor | `gates/pqc-correctness` | **partial** | Expand official-vector coverage as NIST/vendor vectors are published |
+| L-PQC-02 | Cross-provider interop not universal (noble ↔ HSM ↔ OpenSSL PQ) | Round-trip matrix cells green in gate | `gates/pqc-correctness` | **partial** | Add OpenSSL PQ provider cell when module present |
+| L-PQC-03 | Hybrid constructions need continuous vector locking | Combiner vectors + naive-concat rejection | `gates/pqc-correctness` | **mitigated** | Keep vectors in CI; extend on format changes |
+| L-PQC-04 | No whole-product FIPS 140-3 claim | Claim verifier must report FIPS as not-claimed | `gates/security-assurance` | **accepted-risk** | Operator swaps validated module via provider interface |
+
+**Gate exit (Track 1):** `npm run test:gate:pqc` passes; `npm run pqc -- selftest` and `kats` pass.
+
+---
+
+## Track 2 — Runtime discovery & TLS assessment *(independent product)*
+
+**Product id:** `runtime-visibility`  
+**Current product version:** `0.1.0-alpha` (not implied by platform `0.1.0`)
+
+| ID | Limitation | Metric | Gate | Status | Next |
+|----|------------|--------|------|--------|------|
+| L-RT-01 | Filesystem discovery ≠ live process crypto use | Runtime findings count + `confidence` mix reported | `gates/runtime-visibility` | **partial** | Broader OS support beyond Linux `/proc` maps |
+| L-RT-02 | Runtime inspect is maps-only (not a full tracer) | Gate asserts no debugger/attach APIs used | `gates/runtime-visibility` | **accepted-risk** | Optional eBPF/agent product later — separate gate |
+| L-RT-03 | TLS config assess ≠ negotiated reality | Endpoint audit emits protocol/cipher accept/reject counts | `gates/runtime-visibility` | **partial** | Increase cipher dictionary; ALPN/SNI matrices |
+| L-RT-04 | Network TLS probes can disrupt targets if unbounded | `connectionBudget.used ≤ maxConnections` always | `gates/runtime-visibility` | **mitigated** | Keep budget/spacing; add org policy packs |
+
+**Gate exit (Track 2):** `npm run test:gate:runtime` passes.  
+**Release rule:** Do **not** tag platform release notes as “full runtime discovery complete” unless this gate’s product version is promoted from `-alpha` in `gates/runtime-visibility/GATE.md`.
+
+---
+
+## Track 3 — Real HSM/KMS integration *(independent product)*
+
+**Product id:** `enterprise-key-custody`  
+**Current product version:** `0.1.0-software-sealed` (local sealed adapters)  
+**Hardware/cloud custody:** `not-released`
+
+| ID | Limitation | Metric | Gate | Status | Next |
+|----|------------|--------|------|--------|------|
+| L-HSM-01 | Default backend is sealed **software** HSM, not validated hardware | `probePkcs11Module` + gate labels backend class | `gates/hsm-kms` | **partial** | Wire PKCS#11 module path when `PKCS11_MODULE` set |
+| L-HSM-02 | Cloud KMS is local sealed API-shape, not AWS/GCP/Azure | Describe API returns `provider: local-sealed-kms` | `gates/hsm-kms` | **partial** | Vendor adapters behind same alias interface |
+| L-HSM-03 | Secrets must never appear in describe/public APIs | Non-export asserts in gate | `gates/hsm-kms` | **mitigated** | Retain asserts across vendor adapters |
+| L-HSM-04 | SoftHSM/PKCS#11 optional — may be absent in CI | Optional soft-gate records `skipped` vs `pass` | `gates/hsm-kms` | **open** | CI image with SoftHSM for optional job |
+
+**Gate exit (Track 3 software):** `npm run test:gate:hsm-kms` passes.  
+**Release rule:** “Real HSM/KMS integration” marketing language requires product version ≥ `0.2.0-pkcs11` or `0.2.0-cloud` in `gates/hsm-kms/GATE.md`, **not** merely platform `0.1.0`.
+
+---
+
+## Track 4 — Independent security assurance
+
+| ID | Limitation | Metric | Gate | Status | Next |
+|----|------------|--------|------|--------|------|
+| L-SEC-01 | In-repo evidence ≠ third-party certification | `docs/certification-readiness.md` + claim verifier | `gates/security-assurance` | **mitigated** | Attach lab/pen-test under `docs/evidence/external/` |
+| L-SEC-02 | External REVIEW may age | REVIEW.md status + date freshness policy | `gates/security-assurance` | **partial** | Schedule re-review; track finding SLAs |
+| L-SEC-03 | Fuzzing is light coverage | Fuzz gate cases ≥ floor; parsers covered | `gates/security-assurance` | **partial** | Expand corpus for PEM/DER/TLS configs |
+| L-SEC-04 | Production deployment is an operator decision | No CI job sets `production-certified=true` | `gates/security-assurance` | **accepted-risk** | Keep claim verifier blocking false claims |
+
+**Gate exit (Track 4):** `npm run test:gate:security` and `npm run evidence` pass with zero `fail` on required checks (partials allowed where documented).
+
+---
+
+## Aggregate dashboard (update when gates change)
+
+| Track | Product / gate | Release-blocking for platform 0.x? | Current |
+|-------|----------------|--------------------------------------|---------|
+| 1 PQC correctness | `gates/pqc-correctness` | **Yes** | partial → run gate |
+| 2 Runtime visibility | `gates/runtime-visibility` | No (independent) | alpha |
+| 3 HSM/KMS custody | `gates/hsm-kms` | No (independent) | software-sealed |
+| 4 Security assurance | `gates/security-assurance` | **Yes** (honesty checks) | partial |
+
+Machine-readable snapshot: `npm run limitations:status` → `docs/evidence/limitations-status.json`
+
+---
+
+## Rules for agents and humans
+
+1. **Never** delete a limitation to “look done.” Move status only with gate evidence.  
+2. **Never** fold Track 2/3 release claims into core MVP without promoting their `GATE.md` versions.  
+3. When closing a gap, update: this file + the gate’s `GATE.md` + tests + `limitations-status` in one change.  
+4. Prefer **partial** over false **mitigated**.  

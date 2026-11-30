@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-11-30T00:46:03.371Z",
+  "principle": "Limitations remain visible and measurable; gates resolve them progressively.",
+  "claimsNoLimitations": false,
+  "limitationsDocBytes": 7763,
+  "tracks": [
+    {
+      "track": 1,
+      "gate": "pqc-correctness",
+      "releaseBlockingForPlatform": true,
+      "gateDoc": "gates/pqc-correctness/GATE.md",
+      "statusHint": "partial — core vectors locked; OpenSSL PQ module cell still optional."
+    },
+    {
+      "track": 2,
+      "gate": "runtime-visibility",
+      "productId": "`runtime-visibility`",
+      "productVersion": "`0.1.0-alpha`",
+      "releaseBlockingForPlatform": false,
+      "gateDoc": "gates/runtime-visibility/GATE.md",
+      "statusHint": "alpha / partial"
+    },
+    {
+      "track": 3,
+      "gate": "hsm-kms",
+      "productId": "`enterprise-key-custody`",
+      "productVersion": "`0.1.0-software-sealed`",
+      "releaseBlockingForPlatform": false,
+      "gateDoc": "gates/hsm-kms/GATE.md",
+      "statusHint": "software-sealed / partial — do not describe as “real HSM done.”"
+    },
+    {
+      "track": 4,
+      "gate": "security-assurance",
+      "releaseBlockingForPlatform": true,
+      "gateDoc": "gates/security-assurance/GATE.md",
+      "statusHint": "partial — evidence pack present; external attestation remains operator-supplied."
+    }
+  ],
+  "commands": {
+    "pqc": "npm run test:gate:pqc",
+    "runtime": "npm run test:gate:runtime",
+    "hsmKms": "npm run test:gate:hsm-kms",
+    "security": "npm run test:gate:security",
+    "all": "npm run test:gates"
+  }
+}

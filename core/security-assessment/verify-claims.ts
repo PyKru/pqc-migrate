@@ -31,6 +31,12 @@ export async function verifySecurityClaims(
     "docs/cryptographic-standards.md",
     "docs/security-evidence.md",
     "docs/performance.md",
+    "docs/certification-readiness.md",
+    "LIMITATIONS.md",
+    "gates/pqc-correctness/GATE.md",
+    "gates/runtime-visibility/GATE.md",
+    "gates/hsm-kms/GATE.md",
+    "gates/security-assurance/GATE.md",
   ];
   for (const rel of requiredDocs) {
     const p = path.join(repoRoot, rel);
@@ -97,6 +103,46 @@ export async function verifySecurityClaims(
     evidence: reviewOk
       ? "docs/evidence/external/REVIEW.md present and marked Complete"
       : "missing or incomplete REVIEW.md",
+  });
+
+  let limitationsOk = false;
+  try {
+    const lim = await fs.readFile(path.join(repoRoot, "LIMITATIONS.md"), "utf8");
+    limitationsOk =
+      /Track 1/i.test(lim) &&
+      /independent product/i.test(lim) &&
+      /does \*\*not\*\* claim/i.test(lim) &&
+      /no limitations/i.test(lim);
+  } catch {
+    limitationsOk = false;
+  }
+  checks.push({
+    id: "limitations-progressive",
+    claim: "LIMITATIONS.md tracks four progressive tracks without claiming zero limitations",
+    status: limitationsOk ? "pass" : "fail",
+    evidence: limitationsOk ? "four-track progressive model present" : "missing/incomplete",
+  });
+
+  let certReadyOk = false;
+  try {
+    const cert = await fs.readFile(
+      path.join(repoRoot, "docs/certification-readiness.md"),
+      "utf8",
+    );
+    certReadyOk =
+      /not a production-certified/i.test(cert) &&
+      /Not claimed/i.test(cert) &&
+      !/production-certified\s*=\s*true/i.test(cert);
+  } catch {
+    certReadyOk = false;
+  }
+  checks.push({
+    id: "no-false-certification",
+    claim: "Project does not claim production certification or FIPS product validation",
+    status: certReadyOk ? "pass" : "fail",
+    evidence: certReadyOk
+      ? "certification-readiness honesty checks"
+      : "missing or contradictory certification language",
   });
 
   const negTests = [

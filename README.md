@@ -79,6 +79,22 @@ npm run pqc -- kms create --alias lab-kek
 
 Certification readiness (what is / is not claimed): [`docs/certification-readiness.md`](./docs/certification-readiness.md)
 
+### Progressive limitations & gates
+
+We do **not** claim zero limitations. Track them in [`LIMITATIONS.md`](./LIMITATIONS.md).
+
+| Track | Gate | Command |
+|-------|------|---------|
+| PQC correctness / interop | `gates/pqc-correctness` | `npm run test:gate:pqc` |
+| Runtime discovery & TLS *(independent product)* | `gates/runtime-visibility` | `npm run test:gate:runtime` |
+| HSM/KMS custody *(independent product)* | `gates/hsm-kms` | `npm run test:gate:hsm-kms` |
+| Security assurance | `gates/security-assurance` | `npm run test:gate:security` |
+
+```bash
+npm run test:gates
+npm run limitations:status
+```
+
 ## Product lines
 
 1. **Community** — CLI, engines, reports, examples (standalone / local-first)  

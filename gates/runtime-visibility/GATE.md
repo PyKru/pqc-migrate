@@ -1,0 +1,36 @@
+# Gate: Runtime discovery & TLS assessment
+
+**Track:** 2  
+**Product id:** `runtime-visibility`  
+**Product version:** `0.1.0-alpha`  
+**Release-blocking for platform:** **no** (independent product)  
+**Command:** `npm run test:gate:runtime`
+
+## Purpose
+
+Improve visibility and accuracy of live crypto posture. This is a **substantial product** — not an incidental flag on discover.
+
+## Exit criteria (alpha)
+
+1. Deep filesystem discovery reports manifest and/or API-usage findings when fixtures present.  
+2. Runtime `/proc` discovery refuses to run without `authorize: true`.  
+3. TLS endpoint audit mode is `multi-connection-cipher-audit`.  
+4. `connectionBudget.used ≤ maxConnections`.  
+5. Assessment distinguishes configured (file) vs observed (endpoint) capabilities in notes/fields.  
+6. Gate records product version `0.1.0-alpha` explicitly (no silent “complete”).
+
+## Promotion rules
+
+| Version | Requires |
+|---------|----------|
+| `0.1.0-alpha` | Exit criteria above |
+| `0.2.0` | Non-Linux runtime backend **or** documented accepted-risk; broader cipher dictionary metrics |
+| `1.0.0` | Org soak tests + threat-model review for runtime inspect |
+
+## Limitations owned
+
+`L-RT-01` … `L-RT-04`
+
+## Status
+
+**alpha / partial**
