@@ -6,10 +6,11 @@ Thank you for helping build **PQC Migrate** — a post-quantum **migration platf
 
 1. Read [`SKILL.md`](./SKILL.md) (agent/contributor instructions).
 2. Follow [`ARCHITECTURE.md`](./ARCHITECTURE.md) as the technical blueprint.
-3. For security-impacting changes, read [`THREAT_MODEL.md`](./THREAT_MODEL.md).
-4. Check [`ROADMAP.md`](./ROADMAP.md) for milestone acceptance criteria.
-5. Follow [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md).
-6. Prefer changes through `engines/*` facades when adding agent-facing APIs.
+3. Follow [`CONTRACTS.md`](./CONTRACTS.md) for wire schemas, scoring, discovery rules, orchestrator, RBAC, and HTTP — do not invent alternatives.
+4. For security-impacting changes, read [`THREAT_MODEL.md`](./THREAT_MODEL.md).
+5. Check [`ROADMAP.md`](./ROADMAP.md) for milestone acceptance criteria.
+6. Follow [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md).
+7. Prefer changes through `engines/*` facades when adding agent-facing APIs.
 
 ## Rules
 

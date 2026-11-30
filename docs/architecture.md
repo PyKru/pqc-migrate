@@ -4,6 +4,10 @@ The authoritative technical blueprint lives at the repository root:
 
 **[`ARCHITECTURE.md`](../ARCHITECTURE.md)**
 
+Normative detail contracts (schemas, facades, formulas, orchestrator, RBAC, HTTP):
+
+**[`CONTRACTS.md`](../CONTRACTS.md)**
+
 It defines these ten areas:
 
 1. System architecture  

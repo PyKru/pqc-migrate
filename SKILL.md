@@ -11,10 +11,11 @@ description: Build PQC Migrate, an enterprise-grade, open-source post-quantum cr
 |------|------|
 | **`SKILL.md`** (this file) | **Development instructions** for AI coding agents and contributors — mission, principles, what to build |
 | **`ARCHITECTURE.md`** | **Technical blueprint** agents **must follow** — components, interfaces, data flows |
+| **`CONTRACTS.md`** | **Normative detail IDL** for v0.1.0 — schemas, facades, formulas, state machines, RBAC, HTTP |
 | **`THREAT_MODEL.md`** | Security boundaries, adversaries, risks, mitigations |
 | **`ROADMAP.md`** | Milestones, MVP acceptance criteria, release planning |
 
-**Rule:** Implement against `ARCHITECTURE.md`. Do not invent parallel architectures. If behavior changes, update the blueprint in the same change.
+**Rule:** Implement against `ARCHITECTURE.md` + `CONTRACTS.md`. Do not invent parallel architectures or alternate wire/scoring contracts. If behavior changes, update the blueprint/contracts and code SoT in the same change.
 
 ---
 
@@ -76,12 +77,13 @@ Before coding:
 
 1. Read this `SKILL.md`.  
 2. Read **`ARCHITECTURE.md`** and implement only within its components/interfaces.  
-3. For security-impacting work, read **`THREAT_MODEL.md`**.  
-4. Check **`ROADMAP.md`** for the active milestone’s acceptance criteria.  
-5. Inspect existing modules; do not rewrite working behavior without cause.  
-6. Write tests; never expose private keys; keep destructive paths opt-in.  
-7. Update docs when behavior changes.  
-8. Do not claim certification or unimplemented features.  
+3. Read **`CONTRACTS.md`** for schemas, scoring, discovery detectors, orchestrator, RBAC, and HTTP — do not invent alternatives.  
+4. For security-impacting work, read **`THREAT_MODEL.md`**.  
+5. Check **`ROADMAP.md`** for the active milestone’s acceptance criteria.  
+6. Inspect existing modules; do not rewrite working behavior without cause.  
+7. Write tests; never expose private keys; keep destructive paths opt-in.  
+8. Update docs/contracts when behavior changes.  
+9. Do not claim certification or unimplemented features.  
 
 ## 5. Maturity model (proposed — not NIST certification)
 

@@ -4,7 +4,9 @@
 **Role of `SKILL.md`:** development *instructions* and product requirements for agents.  
 Agents must follow **this blueprint** when implementing; if code and this file diverge, update both in the same change.
 
-Companions: [`THREAT_MODEL.md`](./THREAT_MODEL.md) · [`ROADMAP.md`](./ROADMAP.md) · [`SKILL.md`](./SKILL.md)
+Companions: [`THREAT_MODEL.md`](./THREAT_MODEL.md) · [`ROADMAP.md`](./ROADMAP.md) · [`SKILL.md`](./SKILL.md) · **[`CONTRACTS.md`](./CONTRACTS.md)** (normative v0.1.0 detail IDL)
+
+**Detail contracts:** schemas, facade signatures, discovery classifiers, risk formula, orchestrator state machine, RBAC matrix, and HTTP bodies are frozen in [`CONTRACTS.md`](./CONTRACTS.md). Do not invent alternate wire formats or scoring rules — change `CONTRACTS.md` + code SoT + tests together.
 
 ---
 
@@ -188,6 +190,8 @@ Facades in `engines/*` are the **stable interfaces**. Implementations may live u
 | Validation | keyring/phase → proofs / suite report |
 | Policy | pack id / negotiation → allow/deny + `auditLog` |
 
+**Exact facade export tables, TypeScript wire schemas, and error codes:** [`CONTRACTS.md` §1–§2](./CONTRACTS.md).
+
 ### 2.2 Cross-engine rules
 
 1. Discovery never calls Migration execute.  
@@ -282,6 +286,9 @@ Maturity levels are **proposed operational labels**, not NIST certification.
 | `CryptographicPolicy` | Min KEM/signature, downgrade allowlist, embedded audit entries |
 | Compatibility cells | `(client, phase) → compatible\|degraded\|breaking` |
 
+**Field-level schemas, Base64 encoding, checkpoint on-disk layout, prefer-mode decrypt rules:** [`CONTRACTS.md` §2](./CONTRACTS.md).  
+**Risk weight defaults and scoring formula:** [`CONTRACTS.md` §3](./CONTRACTS.md).
+
 ### 4.4 Audit records
 
 `AuditEvent` (`core/audit/log.ts`):
@@ -340,7 +347,8 @@ Flags: `--format json|yaml|html|csv|text` · `--out <file>` · mutations: `--aut
 
 ### 5.4 HTTP API
 
-Documented in `docs/api-reference.md` and `integrations/api-contract.json`.
+Documented in `docs/api-reference.md` and `integrations/api-contract.json`.  
+**Normative request/response contract table:** [`CONTRACTS.md` §8](./CONTRACTS.md).
 
 | Route family | Purpose |
 |--------------|---------|
@@ -390,6 +398,8 @@ rootPath
 | Cloud KMS / HSM hints | `infrastructure/cloud/*` | Declared KMS/HSM usage in configs |
 | Code signing / API auth / CA | discovery classifiers | Purpose tagging for prioritization |
 
+**Normative walk extensions, path-sensitivity rules, and content detectors:** [`CONTRACTS.md` §4](./CONTRACTS.md).
+
 ### 6.4 Outputs consumed by other engines
 
 Discovery → Risk (scoring) → Compatibility (client/phase planning) → Migration (sequencing). Discovery itself never executes migration.
@@ -418,6 +428,9 @@ plan (dependency map / sequencing)
   → status / canary (orchestrator)
   → rollback/restore → legacy plaintext + phaseBefore
 ```
+
+**Orchestrator stages, health gates, and transition rules:** [`CONTRACTS.md` §5](./CONTRACTS.md).  
+**`migrateLegacyBlob` / checkpoint restore contracts:** [`CONTRACTS.md` §2.5](./CONTRACTS.md).
 
 ### 7.3 Modules
 
@@ -502,7 +515,9 @@ Detail threat enumeration lives in [`THREAT_MODEL.md`](./THREAT_MODEL.md). This 
 ### 9.3 RBAC & audit
 
 Roles (`core/rbac`): `viewer` · `operator` · `approver` · `admin` — matrix via `can` / `assertCan`.  
-Destructive or policy-exception actions require appropriate role **and** audit.
+Destructive or policy-exception actions require appropriate role **and** audit.  
+
+**Full action×role matrix:** [`CONTRACTS.md` §7](./CONTRACTS.md).
 
 ### 9.4 Architecture-level quality gates
 
@@ -587,7 +602,8 @@ Operators attach PVC/secret volumes for audit trails, policy packs, and TLS term
 4. Check **`ROADMAP.md`** for milestone acceptance criteria.  
 5. Implement behind engine facades / existing modules.  
 6. Add tests; keep destructive paths opt-in.  
-7. Update the matching **ten-area** section (and the architectural stance) when interfaces or flows change.
+7. Update the matching **ten-area** section (and the architectural stance) when interfaces or flows change.  
+8. If a **detail contract** changes (schema, formula, stage machine, RBAC, HTTP), update [`CONTRACTS.md`](./CONTRACTS.md) + the named code SoT + a locking test in the same change.
 
 ---
 

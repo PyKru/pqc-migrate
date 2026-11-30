@@ -50,6 +50,7 @@ Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
 |------|------|
 | [`SKILL.md`](./SKILL.md) | Development instructions for AI coding agents |
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Technical blueprint (components, interfaces, flows) |
+| [`CONTRACTS.md`](./CONTRACTS.md) | Normative v0.1.0 detail contracts (schemas, formulas, RBAC, HTTP) |
 | [`THREAT_MODEL.md`](./THREAT_MODEL.md) | Security boundaries, adversaries, mitigations |
 | [`ROADMAP.md`](./ROADMAP.md) | Milestones, MVP acceptance criteria, releases |
 
