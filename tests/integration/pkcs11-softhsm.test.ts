@@ -5,6 +5,7 @@ import {
   pkcs11GenerateRsaKey,
   pkcs11Sign,
   pkcs11Verify,
+  pkcs11PrivateKeyExtractable,
   pkcs11CapabilityMatrix,
 } from "../../core/providers/pkcs11-softhsm";
 
@@ -25,9 +26,10 @@ describe("v0.1.0 real SoftHSM PKCS#11 integration", () => {
       expect(avail.notes.length).toBeGreaterThan(0);
       return;
     }
-    ensureSoftHsmToken({ label: "pqc-migrate", pin: "1234" });
+    ensureSoftHsmToken({ label: "pqc-migrate" });
     const key = pkcs11GenerateRsaKey(`e2e-${Date.now()}`);
     expect(key.exportable).toBe(false);
+    expect(pkcs11PrivateKeyExtractable(key.label)).toBe(false);
     expect(key.handle.startsWith("pkcs11:softhsm:")).toBe(true);
     const message = Buffer.from("pqc-migrate-softhsm-v010");
     const { signature, exportable } = pkcs11Sign(key.label, message);

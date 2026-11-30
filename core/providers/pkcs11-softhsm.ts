@@ -72,6 +72,11 @@ export function softhsmAvailable(): {
   };
 }
 
+/** SoftHSM lab PIN — SoftHSM docs default for ephemeral local tokens only. Override via SOFTHSM_PIN / SOFTHSM_SO_PIN. Never a production secret. */
+const LAB_PIN = process.env.SOFTHSM_PIN || process.env.PQC_SOFTHSM_PIN || "1234";
+const LAB_SO_PIN =
+  process.env.SOFTHSM_SO_PIN || process.env.PQC_SOFTHSM_SO_PIN || LAB_PIN;
+
 export function ensureSoftHsmToken(options?: {
   label?: string;
   pin?: string;
@@ -79,8 +84,8 @@ export function ensureSoftHsmToken(options?: {
 }): { label: string; pin: string; initialized: boolean } {
   ensureSoftHsmConf();
   const label = options?.label ?? "pqc-migrate";
-  const pin = options?.pin ?? "1234";
-  const soPin = options?.soPin ?? "1234";
+  const pin = options?.pin ?? LAB_PIN;
+  const soPin = options?.soPin ?? LAB_SO_PIN;
   const show = spawnSync("softhsm2-util", ["--show-slots"], { encoding: "utf8" });
   if (show.stdout?.includes(`Label:            ${label}`)) {
     return { label, pin, initialized: true };
@@ -258,6 +263,20 @@ export function pkcs11Verify(
     } catch {
       return false;
     }
+  });
+}
+
+/** Read CKA_EXTRACTABLE from the private key object on-token (not a typed claim). */
+export function pkcs11PrivateKeyExtractable(keyLabel: string): boolean {
+  return withSession((p11, session) => {
+    const priv = findByLabel(p11, session, pkcs11js.CKO_PRIVATE_KEY, keyLabel);
+    const attrs = p11.C_GetAttributeValue(session, priv, [
+      { type: pkcs11js.CKA_EXTRACTABLE },
+    ]);
+    const raw = attrs[0]?.value;
+    if (Buffer.isBuffer(raw)) return raw[0] === 1;
+    if (typeof raw === "boolean") return raw;
+    return Boolean(raw);
   });
 }
 
