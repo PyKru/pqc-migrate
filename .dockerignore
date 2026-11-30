@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.pqc-migrate
+coverage
+*.md
+!README.md
+.env*
+npm-debug.log*
+.DS_Store
+*.pem
+*.key
+*.db
+*.sqlite
+*.sqlite3

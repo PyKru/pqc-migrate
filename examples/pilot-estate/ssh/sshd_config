@@ -1,0 +1,2 @@
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKeyAlgorithms ssh-rsa,rsa-sha2-256,rsa-sha2-512

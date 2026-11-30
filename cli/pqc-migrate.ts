@@ -122,6 +122,7 @@ Enterprise (phases 4–5):
   security assess
   security evidence
   enterprise all --path <dir>
+  pilot validate [--path <dir>]
   bench
   audit [--out <file>]
 
@@ -262,6 +263,14 @@ async function main() {
     } else {
       print(getAuditTrail(), format);
     }
+    return;
+  }
+
+  if (cmd === "pilot" && (sub === "validate" || !sub)) {
+    const { runPilotValidation } = await import("../migration/pilot/validate");
+    const estate =
+      argValue(args, "--path") || "./examples/pilot-estate";
+    print(await runPilotValidation(estate), format);
     return;
   }
 

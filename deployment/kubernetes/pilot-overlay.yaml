@@ -1,0 +1,59 @@
+# Optional pilot overlay — attach durable audit storage and a read-only estate.
+# Apply after baseline: kubectl apply -f deployment/kubernetes/deployment.yaml
+#                       kubectl apply -f deployment/kubernetes/pilot-overlay.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pqc-audit
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pqc-checkpoints
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pilot-estate-readme
+data:
+  README.txt: |
+    Mount your representative estate as a read-only volume at /estate.
+    Do not place private keys in this ConfigMap.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pqc-migrate
+spec:
+  template:
+    spec:
+      containers:
+        - name: pqc-migrate
+          volumeMounts:
+            - name: audit
+              mountPath: /var/pqc/audit
+            - name: checkpoints
+              mountPath: /var/pqc/checkpoints
+            - name: pilot-estate
+              mountPath: /estate
+              readOnly: true
+      volumes:
+        - name: audit
+          persistentVolumeClaim:
+            claimName: pqc-audit
+        - name: checkpoints
+          persistentVolumeClaim:
+            claimName: pqc-checkpoints
+        - name: pilot-estate
+          configMap:
+            name: pilot-estate-readme

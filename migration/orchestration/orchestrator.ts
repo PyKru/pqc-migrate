@@ -183,3 +183,51 @@ export function orchestratorStatusView(job: OrchestratorJob) {
     rollback: rollbackGuidance(job.id),
   };
 }
+
+export type SerializedOrchestratorJob = OrchestratorJob;
+
+export function serializeOrchestratorJob(
+  job: OrchestratorJob,
+): SerializedOrchestratorJob {
+  return JSON.parse(JSON.stringify(job)) as SerializedOrchestratorJob;
+}
+
+export function deserializeOrchestratorJob(
+  raw: SerializedOrchestratorJob,
+): OrchestratorJob {
+  return {
+    ...raw,
+    checkpoints: [...(raw.checkpoints ?? [])],
+    health: { ...raw.health },
+  };
+}
+
+/**
+ * Resume after an interrupted run: if status was active mid-stage, keep position;
+ * if blocked with recoverable health, reopen as active for the next advance.
+ */
+export function resumeOrchestrator(job: OrchestratorJob): OrchestratorJob {
+  if (job.status === "completed" || job.status === "rolled-back") {
+    return job;
+  }
+  if (job.status === "blocked") {
+    const last = job.checkpoints[job.checkpoints.length - 1];
+    if (last?.status === "failed" && job.health.healthy) {
+      job.status = "active";
+      job.checkpoints.push({
+        stage: job.currentStage,
+        at: new Date().toISOString(),
+        status: "pending",
+        detail: "Resumed after interrupted/blocked state with healthy metrics",
+      });
+    }
+    return job;
+  }
+  job.checkpoints.push({
+    stage: job.currentStage,
+    at: new Date().toISOString(),
+    status: "pending",
+    detail: "Resumed after process interruption — continuing from last stage",
+  });
+  return job;
+}

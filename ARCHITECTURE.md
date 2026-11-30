@@ -561,13 +561,15 @@ Compose maps `3457:3457`, sets `NODE_ENV=production` and `PORT=3457`. Suitable f
 | Artifact | Path |
 |----------|------|
 | Deployment + Service | `deployment/kubernetes/deployment.yaml` |
+| Pilot overlay (PVC + estate) | `deployment/kubernetes/pilot-overlay.yaml` |
 
 - Replicas: 2 (baseline HA for control plane).  
 - Probes: HTTP `GET /api/status` on 3457 (readiness + liveness).  
 - Resources: request `100m`/`256Mi`, limit `1` CPU / `1Gi`.  
-- Service: `ClusterIP` port 80 → 3457.
+- Service: `ClusterIP` port 80 → 3457.  
+- Structural validation: `npm run deploy:validate` (no live cluster required).
 
-Operators attach PVC/secret volumes for audit trails, policy packs, and TLS termination via Ingress (environment-specific; not hardcoded).
+Operators attach PVC/secret volumes for audit trails, policy packs, and TLS termination via Ingress (environment-specific; not hardcoded). Pilot readiness pack: [`docs/pilot-readiness.md`](./docs/pilot-readiness.md).
 
 ### 10.4 Cloud & on-premises (customer-controlled topologies)
 

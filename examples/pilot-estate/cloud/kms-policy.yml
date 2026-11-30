@@ -1,0 +1,4 @@
+provider: aws-kms-shape
+key_spec: RSA_2048
+wrapping: RSAES_OAEP_SHA_256
+notes: Representative cloud KMS wrap reference for pilot discovery (no live credentials).

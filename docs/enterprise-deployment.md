@@ -1,5 +1,7 @@
 # Enterprise deployment
 
+See also [`pilot-readiness.md`](./pilot-readiness.md) and [`install.md`](./install.md) for the v0.1.0 pilot pack (Docker/K8s validation, install smoke, recovery).
+
 ## Recommended adoption path
 
 1. Deploy discovery against a non-production mirror or read-only mounts.

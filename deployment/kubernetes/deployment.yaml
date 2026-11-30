@@ -4,6 +4,7 @@ metadata:
   name: pqc-migrate
   labels:
     app: pqc-migrate
+    app.kubernetes.io/version: "0.1.0"
 spec:
   replicas: 2
   selector:
@@ -24,6 +25,10 @@ spec:
               value: production
             - name: PORT
               value: "3457"
+            - name: PQC_AUDIT_DIR
+              value: /var/pqc/audit
+            - name: PQC_CHECKPOINT_DIR
+              value: /var/pqc/checkpoints
           readinessProbe:
             httpGet:
               path: /api/status
@@ -43,11 +48,23 @@ spec:
             limits:
               cpu: "1"
               memory: "1Gi"
+          volumeMounts:
+            - name: audit
+              mountPath: /var/pqc/audit
+            - name: checkpoints
+              mountPath: /var/pqc/checkpoints
+      volumes:
+        - name: audit
+          emptyDir: {}
+        - name: checkpoints
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: pqc-migrate
+  labels:
+    app: pqc-migrate
 spec:
   selector:
     app: pqc-migrate
