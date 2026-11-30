@@ -105,15 +105,16 @@ function buildInventoryProbeTlsOptions(options: {
 }): tls.ConnectionOptions {
   // Inventory-only TLS cipher/protocol probe (operator-authorized). Peer trust is
   // reported via socket.authorized and is never used as application TLS policy.
-  // Semgrep flags rejectUnauthorized:false as MTM risk; that is intentional here —
-  // this is not app TLS policy. Suppression must sit immediately above `return`.
+  // Semgrep: suppression must sit immediately above `return`.
   // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
   return {
     host: options.host,
     port: options.port,
     servername: options.servername ?? options.host,
     // Inventory-only: observe peer even when the chain is untrusted.
-    rejectUnauthorized: false,
+
+    // codeql[js/disabling-certificate-validation]: intentional authorized TLS inventory probe; not app TLS policy; socket.authorized still recorded
+    rejectUnauthorized: false, // lgtm[js/disabling-certificate-validation]
     minVersion: options.minVersion,
     maxVersion: options.maxVersion,
     ciphers: options.ciphers,
