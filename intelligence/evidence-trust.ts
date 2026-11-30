@@ -1,12 +1,17 @@
 /**
- * Evidence integrity gate for exposure decisions (E2E-EXP-01 / TB-REV-01 / TB-REV-02).
+ * Evidence integrity gate for exposure decisions
+ * (E2E-EXP-01 / TB-REV-01 / TB-REV-02 / TB-REV-02-R2).
  *
  * TB-REV-01: Never trust caller-supplied `status: "INTACT"`. Re-hash the artifact
  * at assessment time against the digest recorded on the inventory evidence.
  *
- * TB-REV-02: Telemetry/passive evidentiary class is detected from match and
- * evidence observationKind — stripping discoverySources/collectorId cannot
- * upgrade trust or skip the integrity gate.
+ * TB-REV-02: Passive origin signals (collectorId, discoverySources, method) still
+ * require integrity even when stripable markers are removed from some fields.
+ *
+ * TB-REV-02-R2: Integrity requirements derive from authoritative artifact bindings
+ * and passive origin signals — NOT from mutable match/asset/evidence
+ * `observationKind`. Rewriting classification to DIRECTLY_OBSERVED (or UNKNOWN)
+ * cannot skip re-hash when a sourceReference+digest binding exists.
  *
  * A matching digest proves consistency with a recorded hash — not source
  * authenticity. Decisive exposure states require INTACT re-verification.
@@ -61,59 +66,120 @@ function asMap(
 
 const TELEMETRY_KINDS = new Set(["PARSED_FROM_TELEMETRY"]);
 
-export function evidenceLooksLikeTelemetry(ev: DiscoveryEvidence): boolean {
+/**
+ * Passive origin signals that do not rely solely on mutable observationKind.
+ * observationKind may still affirm telemetry, but rewriting it away must not
+ * erase other origin signals.
+ */
+export function evidenceHasPassiveOriginSignals(ev: DiscoveryEvidence): boolean {
   if (ev.collectorId === "passive-network") return true;
-  if (TELEMETRY_KINDS.has(ev.observationKind)) return true;
   if ((ev.method ?? "").includes("tls-handshake")) return true;
+  // Affirmative telemetry label still counts as a require-signal (never an exemption).
+  if (TELEMETRY_KINDS.has(ev.observationKind)) return true;
   return false;
 }
 
-export function assetUsesPassiveEvidence(asset: CryptographicAsset): boolean {
-  if (asset.discoverySources.some((s) => s.startsWith("passive-network"))) {
-    return true;
-  }
-  if (asset.observationKind === "PARSED_FROM_TELEMETRY") return true;
-  return asset.evidence.some((e) => evidenceLooksLikeTelemetry(e));
+/** @deprecated Prefer evidenceHasPassiveOriginSignals — name retained for callers. */
+export function evidenceLooksLikeTelemetry(ev: DiscoveryEvidence): boolean {
+  return evidenceHasPassiveOriginSignals(ev);
 }
 
 /**
- * TB-REV-02: integrity required when asset OR matches indicate telemetry/passive origin.
+ * Authoritative artifact binding: a path plus a recorded digest that must be
+ * re-hashed before decisive exposure states (TB-REV-02-R2).
+ * Classification metadata cannot waive this binding.
+ */
+export function evidenceHasArtifactIntegrityBinding(ev: DiscoveryEvidence): boolean {
+  return Boolean(ev.sourceReference && ev.contentFingerprint);
+}
+
+export function assetHasArtifactIntegrityBinding(asset: CryptographicAsset): boolean {
+  if (asset.evidence.some((e) => evidenceHasArtifactIntegrityBinding(e))) {
+    return true;
+  }
+  // Metadata digest with at least one sourceReference path
+  if (asset.metadata?.sourceArtifactHash) {
+    return asset.evidence.some((e) => Boolean(e.sourceReference));
+  }
+  return false;
+}
+
+export function assetHasPassiveOriginSignals(asset: CryptographicAsset): boolean {
+  if (asset.discoverySources.some((s) => s.startsWith("passive-network"))) {
+    return true;
+  }
+  return asset.evidence.some((e) => evidenceHasPassiveOriginSignals(e));
+}
+
+export function assetUsesPassiveEvidence(asset: CryptographicAsset): boolean {
+  // Affirmative observationKind still requires; rewritten-away kind does not exempt.
+  if (asset.observationKind === "PARSED_FROM_TELEMETRY") return true;
+  return assetHasPassiveOriginSignals(asset) || assetHasArtifactIntegrityBinding(asset);
+}
+
+/**
+ * Whether artifact integrity re-hash is required before decisive exposure states.
+ *
+ * TB-REV-02-R2: Authority is artifact bindings + passive origin signals +
+ * passive matching rules. Mutable match/asset observationKind cannot exempt.
+ * observationKind may only add requirements (telemetry label), never remove them.
  */
 export function requiresArtifactIntegrity(
   asset: CryptographicAsset | undefined,
   matchesForAsset: InventoryMatch[],
 ): boolean {
+  if (asset) {
+    // Authoritative: bound path+digest always requires re-hash (classification-independent).
+    if (assetHasArtifactIntegrityBinding(asset)) return true;
+    if (assetHasPassiveOriginSignals(asset)) return true;
+    if (asset.observationKind === "PARSED_FROM_TELEMETRY") return true;
+  }
+
   if (
     matchesForAsset.some(
       (m) =>
-        TELEMETRY_KINDS.has(m.observationKind) ||
-        m.matchingRule.includes("passive"),
+        m.matchingRule.includes("passive") ||
+        // Affirmative only — rewriting this away cannot skip when binding exists above.
+        TELEMETRY_KINDS.has(m.observationKind),
     )
   ) {
     return true;
   }
-  if (!asset) return false;
-  return assetUsesPassiveEvidence(asset);
+
+  // Orphan match (no asset): fail closed for telemetry-class matches.
+  if (!asset) {
+    return matchesForAsset.some(
+      (m) =>
+        TELEMETRY_KINDS.has(m.observationKind) ||
+        m.matchingRule.includes("passive"),
+    );
+  }
+
+  return false;
 }
 
 /**
- * Paths that must be integrity-verified when telemetry/passive evidence applies.
- * Uses all sourceReferences on evidence that looks like telemetry OR any
- * sourceReference when the match class requires integrity (marker-strip resistant).
+ * Paths that must be integrity-verified when integrity is required.
+ * When required, every sourceReference with a digest binding is included —
+ * classification on individual evidence rows cannot drop a path.
  */
 export function integritySourcePaths(
   asset: CryptographicAsset,
-  requireBecauseMatch: boolean,
+  requireIntegrity: boolean,
 ): string[] {
   const paths = new Set<string>();
   for (const ev of asset.evidence) {
     if (!ev.sourceReference) continue;
-    if (requireBecauseMatch || evidenceLooksLikeTelemetry(ev)) {
+    if (
+      requireIntegrity ||
+      evidenceHasArtifactIntegrityBinding(ev) ||
+      evidenceHasPassiveOriginSignals(ev)
+    ) {
       paths.add(ev.sourceReference);
     }
   }
   // Metadata fallback when evidence was partially stripped but hash remains
-  if (paths.size === 0 && requireBecauseMatch && asset.metadata?.sourceArtifactHash) {
+  if (paths.size === 0 && requireIntegrity && asset.metadata?.sourceArtifactHash) {
     // No path — cannot verify; caller gets UNVERIFIED via empty paths handling
   }
   return [...paths].sort();
