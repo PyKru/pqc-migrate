@@ -103,7 +103,16 @@ This readiness check is **not** a substitute for the next independent reverifica
 
 ## 10. Commits and changed files
 
-See git history on `main` after push. Primary code surfaces:
+| Commit | Summary |
+|---|---|
+| `0919b78` | `fix(tb-rev-01/02): authoritative re-hash and provenance-resistant integrity gate` |
+| `0e861f9` | `fix(tb-rev-03): refuse requireSubjectBinding:false on verification` |
+| `7f562d8` | `test(tb-rev): adversarial bypass closure and cross-track regressions` |
+| `8956e0d` | `docs(assurance): TB-REV remediation closure ready for independent verification` |
+
+Tip after remediation docs: `8956e0d` (plus any follow-up tip SHA for this section’s commit list refresh).
+
+Primary code surfaces:
 
 - `discovery/collectors/passive-network/verified-snapshot.ts`
 - `discovery/collectors/passive-network/index.ts`
