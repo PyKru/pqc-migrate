@@ -180,7 +180,6 @@ describe("INV-CUST inventory custody", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "inv-cust-wrong-"));
     const file = path.join(dir, "ssl.log");
     writeFileSync(file, "intact\n");
-    const hash = sha256("intact\n");
     const receipt = mintInventoryCustodyReceiptForArtifact(file);
     const out = assessExposures([finding()], [match("asset-inv")], {
       assets: [asset(file, "ff".repeat(32))],

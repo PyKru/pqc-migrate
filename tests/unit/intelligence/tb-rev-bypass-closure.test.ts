@@ -169,7 +169,7 @@ describe("TB-REV-01 forged integrity closure", () => {
     const a = asset(file, sha256("intact\n"));
     a.evidence[0]!.contentFingerprint = undefined as unknown as string;
     delete a.metadata!.sourceArtifactHash;
-    const exposures = assessExposures([finding()], [match(a.assetId)], {
+    void assessExposures([finding()], [match(a.assetId)], {
       assets: [a],
       artifactIntegrity: [
         {

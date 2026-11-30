@@ -6,8 +6,7 @@ import {
   mkdtempSync,
   writeFileSync,
   symlinkSync,
-  mkdirSync,
-  readFileSync,
+  unlinkSync,
   existsSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -124,7 +123,6 @@ describe("Phase 2 M1 — research ingestion", () => {
       ).toThrow(/oversized/i);
     } finally {
       try {
-        const { unlinkSync } = require("node:fs") as typeof import("node:fs");
         unlinkSync(big);
       } catch { /* ignore */ }
     }
@@ -243,7 +241,6 @@ describe("Phase 2 M1 — research ingestion", () => {
       ).toThrow(/symlink/i);
     } finally {
       try {
-        const { unlinkSync } = require("node:fs") as typeof import("node:fs");
         unlinkSync(linkInFix);
       } catch { /* ignore */ }
     }

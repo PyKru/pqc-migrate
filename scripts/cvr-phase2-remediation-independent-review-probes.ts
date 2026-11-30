@@ -5,12 +5,12 @@
  * COI: This harness may be executed by the same agent lineage that authored remediations —
  * treat results as conflicted independent verification, not third-party assurance.
  */
+import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
   readFileSync,
-  renameSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
@@ -21,7 +21,8 @@ import path from "node:path";
 import {
   CvrCaseService,
   CvrCaseStore,
-  CvrDomainError,
+  canonicalJson,
+  digestCanonical,
   newCvrId,
 } from "../cvr";
 import {
@@ -89,8 +90,7 @@ async function main(): Promise<void> {
 
   // --- META baseline ---
   {
-    const head = require("node:child_process")
-      .execSync("git rev-parse HEAD", { cwd: REPO })
+    const head = execSync("git rev-parse HEAD", { cwd: REPO })
       .toString()
       .trim();
     probe({
@@ -1686,10 +1686,6 @@ async function main(): Promise<void> {
     } catch {
       // Fall back to raw overwrite to test consumption under adversarial persistence
       forgeMode = "unsafeOverwriteRaw";
-      const { digestCanonical, canonicalJson } = require("../cvr/canonical") as {
-        digestCanonical: (a: unknown) => string;
-        canonicalJson: (a: unknown) => string;
-      };
       // Prefer simplest: mutate via enrich is blocked; use unsafeOverwriteRaw with valid digest envelope
       try {
         const digest = digestCanonical(forged);

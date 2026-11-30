@@ -7,6 +7,7 @@
 import {
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -22,8 +23,6 @@ import {
   allowedTransitions,
   CVR_CASE_STATES,
   newCvrId,
-  verifyHistoryChain,
-  computePlanApprovalBinding,
   isPlanApprovalBindingCurrent,
   type CvrCaseAggregate,
   type CvrCaseState,
@@ -479,11 +478,11 @@ function probeMandatoryCasAndRace() {
   const env = store.loadEnvelope(g.caseId);
   const agg = structuredClone(env.aggregate) as CvrCaseAggregate;
   const blind = throws(() => {
-    // @ts-expect-error
+    // @ts-expect-error intentional: save without expectedRevision must throw
     store.save(agg);
   });
   const empty = throws(() => {
-    // @ts-expect-error
+    // @ts-expect-error intentional: empty options object must throw
     store.save(agg, {});
   });
 
@@ -649,13 +648,6 @@ function probeStaleApprovalPersistedViaStore() {
     approvalBinding: structuredClone(plan.approvalBinding!),
   };
   closeForge.case.state = "CLOSED_WITH_RESIDUAL_RISK";
-  const prior = closeForge.history[closeForge.history.length - 1]!;
-  // walk history tip state
-  let tip: CvrCaseState = "INGESTED";
-  for (const h of closeForge.history) {
-    if (h.kind === "case_created") tip = "INGESTED";
-    if (h.kind === "state_transition") tip = h.payload.to as CvrCaseState;
-  }
   // Need valid transition path tip → CLOSED; if tip isn't VALIDATION_PENDING/PARTIALLY_RESOLVED, history check fails
   // Force tip to VALIDATION_PENDING via synthetic transitions if needed — skip if too heavy; use service path
   const closeBlocked = throws(() => {
@@ -829,9 +821,8 @@ function probeHistoricalTrackHonesty() {
     /IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION/.test(notes);
   const notVerifiedClaim = !/INV-CUST.*VERIFIED(?!_WITH)/.test(notes);
   // docs spot-check via reading README status strings in process — file check
-  const fs = require("node:fs") as typeof import("node:fs");
-  const readme = fs.readFileSync("docs/cvr-01/README.md", "utf8");
-  const residual = fs.readFileSync(
+  const readme = readFileSync("docs/cvr-01/README.md", "utf8");
+  const residual = readFileSync(
     "docs/cvr-01/phase-1-residual-remediation-report.md",
     "utf8",
   );

@@ -12,6 +12,7 @@ import {
   openSync,
   readFileSync,
   renameSync,
+  unlinkSync,
   writeSync,
   readdirSync,
   lstatSync,
@@ -106,7 +107,6 @@ function atomicWriteFile(filePath: string, body: string): void {
   } catch (err) {
     try {
       // best-effort cleanup
-      const { unlinkSync } = require("node:fs") as typeof import("node:fs");
       unlinkSync(tmp);
     } catch {
       /* ignore */

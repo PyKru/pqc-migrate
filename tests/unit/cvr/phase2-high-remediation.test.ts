@@ -3,7 +3,7 @@
  * Baseline reproductions were failing at 10017a9; these assert the remediations.
  */
 import { describe, expect, it, beforeEach } from "vitest";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
@@ -155,7 +155,6 @@ describe("Phase 2 High remediation F1–F4", () => {
       ).toThrow(/EXACT|expert review/i);
     } finally {
       try {
-        const { unlinkSync } = require("node:fs") as typeof import("node:fs");
         unlinkSync(inj);
       } catch {
         /* ignore */

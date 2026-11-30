@@ -3,7 +3,7 @@
  * Adversarial — not a re-run of the implementer suite.
  * Exit 0 always; prints PASS/FAIL/OPEN per probe for the review report.
  */
-import { mkdtempSync, symlinkSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, symlinkSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -17,7 +17,6 @@ import {
   CVR_CASE_STATES,
   newCvrId,
   verifyHistoryChain,
-  digestCanonical,
   type CvrCaseAggregate,
   type CvrCaseState,
 } from "../cvr";

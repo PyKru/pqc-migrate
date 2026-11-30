@@ -1142,8 +1142,9 @@ export class CvrCaseService {
     return result;
   }
 
-  private assertSameCase(_caseId: CvrId, _entityId: CvrId, _label: string): void {
+  private assertSameCase(..._args: [CvrId, CvrId, string]): void {
     // claimId is assigned by caller; collision checked via map membership
+    void _args;
   }
 
   private pushHistory(

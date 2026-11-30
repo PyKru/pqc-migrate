@@ -2,11 +2,12 @@
  * REVIEW-ONLY probes for CVR-01 Phase 2 independent review @ dd24a62.
  * Does not modify production modules. Writes results JSON under the review pack.
  */
+import { createHash } from "node:crypto";
 import {
   mkdtempSync,
   writeFileSync,
   mkdirSync,
-  readFileSync,
+  unlinkSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -14,6 +15,7 @@ import {
   CvrCaseService,
   CvrCaseStore,
   CvrDomainError,
+  newCvrId,
 } from "../cvr";
 import {
   ingestResearchArtifact,
@@ -243,7 +245,6 @@ function main() {
       });
     } finally {
       try {
-        const { unlinkSync } = require("node:fs") as typeof import("node:fs");
         unlinkSync(injPath);
       } catch {
         /* ignore */
@@ -267,10 +268,9 @@ function main() {
       content: "x",
       seed: "ind-r3-d",
     }).disclosure.disclosureId;
-    const claimId = `cvr-claim-${require("node:crypto").createHash("sha256").update("ind-r3-c").digest("hex").slice(0, 32)}`;
+    const claimId = `cvr-claim-${createHash("sha256").update("ind-r3-c").digest("hex").slice(0, 32)}`;
     // use extract path with structured
     // Actually use service.addClaim
-    const { newCvrId } = require("../cvr/ids") as typeof import("../cvr/ids");
     const cid = newCvrId("claim", { seed: "ind-r3-c" });
     service.addClaim(caseId, {
       claimId: cid,
@@ -316,7 +316,6 @@ function main() {
       content: "body",
       seed: "ind-r3-th-d",
     }).disclosure.disclosureId;
-    const { newCvrId } = require("../cvr/ids") as typeof import("../cvr/ids");
     const cid = newCvrId("claim", { seed: "ind-r3-th-c" });
     service.addClaim(caseId, {
       claimId: cid,

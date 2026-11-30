@@ -57,7 +57,6 @@ export function runSyntheticResearchDemo(options?: {
     scopeSeed: "phase2-demo-scope",
   });
 
-  const claim = result.extract?.claims[0];
   const normalized = result.normalized[0];
   const assessment = result.assessments[0]?.assessment;
 

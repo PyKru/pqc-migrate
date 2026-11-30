@@ -64,7 +64,8 @@ export function createLocalFixtureAdapter(
   return {
     id: sourceId,
     sourceType: registered?.sourceType ?? "synthetic-lab",
-    async fetchUpdates(_cursor?: string): Promise<ResearchSourceResult> {
+    async fetchUpdates(cursor?: string): Promise<ResearchSourceResult> {
+      void cursor;
       const failures: ResearchSourceResult["failures"] = [];
       if (!registered || !registered.enabled) {
         return {

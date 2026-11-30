@@ -110,7 +110,8 @@ export function detectProviderFromPath(filePath: string): "zeek" | "suricata" | 
 }
 
 /** TLS 1.3 cipher suites do not encode key exchange. */
-export function tls13CipherImpliesKeyExchange(_cipher: string): false {
+export function tls13CipherImpliesKeyExchange(cipher: string): false {
+  void cipher;
   return false;
 }
 

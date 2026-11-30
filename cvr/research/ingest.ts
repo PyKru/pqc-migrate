@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { CvrDomainError } from "../errors";
-import { contentSha256, newCvrId } from "../ids";
+import { contentSha256 } from "../ids";
 import type { CvrCaseService } from "../service";
 import type { CvrCaseStore } from "../store";
 import type {

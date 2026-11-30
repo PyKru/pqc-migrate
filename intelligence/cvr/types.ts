@@ -11,7 +11,6 @@ import type {
   IntelligenceRunResult,
   InventoryMatch,
   MigrationRecommendation,
-  PriorityTier,
   ResearchSourceReference,
 } from "../types";
 import type { CryptographicAsset } from "../../discovery/types";
