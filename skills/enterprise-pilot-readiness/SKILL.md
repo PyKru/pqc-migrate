@@ -18,7 +18,7 @@ Phase declaration: [`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](../../docs
 | Skill | This skill created and linked from root `SKILL.md` / roadmap / README |
 | Features | Expansion **intentionally deprioritized** |
 
-The next milestone is **not** feature development; it is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment.
+The next milestone is **not** feature development; it is an organization **independently evaluating** PQC Migrate as an **infrastructure visibility and migration-planning layer** — not as an RSA replacement or a claim that RSA-2048 is obsolete today.
 
 ## Mission
 
@@ -30,7 +30,7 @@ Prepare **PQC Migrate v0.1.0** for its first **controlled enterprise pilot** thr
 4. **Evidence integrity** — correlated, secret-free audit export with digests  
 5. **Security validation** — honest SoftHSM/software-token bounds; no false hardware or certification claims  
 
-**Primary achievement:** a successful **end-to-end demonstration** in a realistic enterprise environment — not a higher test count, not a version bump, not a feature pile-on.
+**Primary achievement:** one carefully selected organization independently evaluates the product and trusts outputs as **safe migration-planning** input — not a higher test count, version bump, feature pile-on, or “RSA is obsolete” marketing claim.
 
 ---
 

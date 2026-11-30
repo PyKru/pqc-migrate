@@ -4,7 +4,7 @@ Voice: edge-tts en-US-AndrewNeural
 
 ## 00_title
 
-Welcome to the PQC Migrate design-partner demo. This is version zero point one point zero, walking a synthetic sample estate only. We'll go from local install through discovery, risk scoring, a hybrid to pure post-quantum plan, and evidence export — with non-destructive defaults throughout.
+Welcome to the PQC Migrate design-partner demo. PQC Migrate is an infrastructure visibility and migration-planning layer for a safe transition toward standardized post-quantum cryptography — not an R S A drop-in replacement, and not a claim that R S A twenty forty eight is obsolete today. This is version zero point one point zero, walking a synthetic sample estate only. We'll go from local install through discovery, risk scoring, a hybrid to pure post-quantum plan, and evidence export — with non-destructive defaults throughout.
 
 ## 01_start
 
@@ -32,4 +32,4 @@ Step six: export the evidence report. Run report to write JSON or H T M L output
 
 ## 07_end
 
-That completes the synthetic walkthrough. PQC Migrate stays at version zero point one point zero for a controlled design-partner evaluation. See the design-partner invite for the four to six week window, entry and exit criteria, and feedback form. Thank you.
+That completes the synthetic walkthrough. PQC Migrate stays at version zero point one point zero. The next major achievement is an organization independently evaluating it in a controlled design-partner pilot — not another engineering milestone. See the design-partner invite for the four to six week window, entry and exit criteria, and feedback form. Thank you.

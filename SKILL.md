@@ -1,6 +1,6 @@
 ---
 name: pqc-migrate
-description: Build PQC Migrate, an enterprise-grade, open-source post-quantum cryptographic discovery, assessment, compatibility, and migration platform. Enable organizations worldwide to transition from RSA-dependent and other quantum-vulnerable cryptographic infrastructure to standardized post-quantum cryptography without disrupting existing applications, certificates, APIs, or integrations.
+description: Build PQC Migrate as an enterprise-grade, open-source infrastructure visibility and migration-planning layer for post-quantum readiness. Help organizations discover cryptographic exposure and plan a safe transition toward standardized PQC (NIST ML-KEM / ML-DSA) — not as an RSA drop-in replacement, and not as a claim that RSA-2048 is immediately obsolete.
 ---
 
 # PQC Migrate — SKILL.md
@@ -30,11 +30,11 @@ description: Build PQC Migrate, an enterprise-grade, open-source post-quantum cr
 
 **Project:** PQC Migrate  
 **Repository:** pqc-migrate  
-**Category:** Post-Quantum Cryptographic Migration Platform
+**Category:** Infrastructure visibility and PQC migration-planning layer
 
-**Mission:** Build an open-source, enterprise-grade platform that enables organizations worldwide to discover, assess, protect, and migrate existing cryptographic infrastructure to post-quantum cryptography.
+**Mission:** Build an open-source, enterprise-grade layer that helps organizations see cryptographic exposure and plan a safe transition toward standardized post-quantum cryptography — while classical systems continue to run.
 
-**Core objective:** Make post-quantum readiness an achievable infrastructure upgrade rather than a disruptive infrastructure replacement.
+**Core objective:** Make post-quantum readiness a planned infrastructure transition (visibility → hybrid coexistence → pure-PQ destination), not overnight RSA retirement and not a disruptive drop-in replacement product.
 
 ### Project philosophy
 
@@ -68,7 +68,9 @@ Support organizations regardless of size, geography, industry, or stack.
 - **Org control:** migration operations remain under the organization’s authority — no vendor-required remote mutate path.  
 - **Enterprise is optional:** core Community engines must work without an Enterprise management plane (important for government, banking, healthcare, and critical infrastructure).  
 
-**This project is a cryptographic migration platform, not a new cryptographic algorithm.**
+**This project is an infrastructure visibility and migration-planning layer for standardized PQC — not a new cryptographic algorithm, not an RSA drop-in replacement, and not a claim that RSA-2048 is obsolete today.**
+
+**Next major achievement:** an organization independently evaluating the product in a controlled design-partner pilot — not another engineering feature milestone.
 
 Blueprint detail: `docs/design/architecture.md` → *Architectural stance — modular, provider-independent, local-first*.
 

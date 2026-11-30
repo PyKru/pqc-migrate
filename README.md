@@ -4,7 +4,7 @@
 **Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)  
 **Suite:** 162 tests (floor ≥157) · four progressive gates
 
-PQC Migrate is an open-source, enterprise-oriented **infrastructure migration platform** — not another cryptographic library. It helps organizations make post-quantum readiness an **achievable upgrade** rather than a disruptive replacement.
+PQC Migrate is an open-source **infrastructure visibility and migration-planning layer** for post-quantum readiness — not a drop-in RSA replacement, and not a product that declares RSA-2048 immediately obsolete. It helps organizations see cryptographic exposure and plan a **safe transition** toward standardized PQC (NIST ML-KEM / ML-DSA) while classical systems continue to run.
 
 ![PQC Migrate social preview](./docs/media/social-preview.jpg)
 
@@ -85,7 +85,10 @@ flowchart LR
 - Migrate without disrupting business operations  
 - Measure readiness with a clear maturity model  
 
-RSA-2048 is treated as **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk). This project does **not** claim RSA-2048 is classically broken today. Public break rumors are **not** evidence — use operator-selected `--posture baseline|elevated|emergency` only as a planning dial ([`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md)).
+**Positioning:** visibility + planning first; hybrid coexistence is **transition-only**; pure-PQ is a destination profile — not an overnight RSA retirement.  
+RSA-2048 is treated as **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk). This project does **not** claim RSA-2048 is classically broken today, and does **not** market PQC Migrate as making RSA immediately obsolete. Public break rumors are **not** evidence — use operator-selected `--posture baseline|elevated|emergency` only as a planning dial ([`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md)).
+
+**Next major achievement:** one organization independently evaluating the product in a controlled design-partner pilot — not another engineering feature milestone ([`docs/pilot/design-partner-invite.md`](./docs/pilot/design-partner-invite.md)).
 
 ## Seven engines
 

@@ -27,7 +27,9 @@ These claims are **never** allowed to blur in docs, UI, or marketing:
 
 **How far along?** We do **not** use a numeric “percent ready.” Readiness is the stage table below: engineering is **pilot-ready**; custody is **adapter-ready** (not GATE-promoted `0.2.0-cloud` until soak evidence lands); certification remains **not claimed**.
 
-Enterprise *use* here means: deploy locally, assess a representative estate, produce an evidence-backed hybrid→pure-PQ plan, and operate without false security claims.
+Enterprise *use* here means: deploy locally, gain **visibility** into cryptographic exposure, produce an evidence-backed hybrid→pure-PQ **migration plan**, and operate without false security claims — not “replace RSA overnight” or “RSA-2048 is obsolete today.”
+
+**Next major achievement:** an organization independently evaluating PQC Migrate in a controlled design-partner pilot — not another engineering feature milestone.
 
 ---
 
@@ -113,9 +115,9 @@ Foundation ──▶ Pilot-ready ──▶ Design partner ──▶ Custody soak
 
 ## Shortest path from here
 
-1. Clean-machine verify ([`install.md`](../getting-started/install.md) verification matrix)  
-2. LocalStack/AWS soak → GATE `0.2.0-cloud` when evidence is honest  
-3. Invite one design partner ([`design-partner-invite.md`](./design-partner-invite.md))  
-4. Platform **0.2.0** / **1.0.0** for SSO/RBAC + external attestation  
+1. **Invite one design partner** for independent evaluation ([`design-partner-invite.md`](./design-partner-invite.md)) — the primary next achievement  
+2. Clean-machine verify remains available for their lab ([`install.md`](../getting-started/install.md))  
+3. Optional later: LocalStack/AWS soak → GATE `0.2.0-cloud` when evidence is honest  
+4. Platform **0.2.0** / **1.0.0** only after partner learning — SSO/RBAC + external attestation  
 
 Companions: [`production-custody.md`](./production-custody.md) · [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`../LIMITATIONS.md`](../../LIMITATIONS.md) · [`roadmap.md`](../design/roadmap.md)

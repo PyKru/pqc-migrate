@@ -8,7 +8,7 @@
 
 ## PQC Migrate v0.1.0 — Pilot preparation
 
-The Foundation Release (v0.1.0) is implemented. The next milestone is **not** shipping new product capabilities. It is proving that the **existing** product can be **deployed, operated, and trusted** in a realistic enterprise environment.
+The Foundation Release (v0.1.0) is implemented. The next milestone is **not** shipping new product capabilities. It is an organization **independently evaluating** PQC Migrate as an **infrastructure visibility and migration-planning** layer — safely transitioning toward standardized PQC, without marketing RSA drop-in replacement or immediate RSA-2048 obsolescence.
 
 | Item | Status |
 |------|--------|
@@ -28,7 +28,7 @@ The Foundation Release (v0.1.0) is implemented. The next milestone is **not** sh
 4. Evidence integrity (correlated, secret-free audit export)  
 5. Honest security bounds (SoftHSM ≠ hardware; pilot ≠ certified)  
 
-**Success metric:** a stranger can run an end-to-end estate assessment demo and trust the outputs — not a higher test count or a version bump.
+**Success metric:** one carefully selected organization independently evaluates the product and trusts the outputs as migration-planning input — not a higher test count, version bump, or “RSA is obsolete” claim.
 
 **After RSA urgency Waves 1–4:** refresh evidence with `estate:assess --posture elevated` + `pilot:acceptance-snapshot`, keep design-partner invite to **one** org, and treat `cloud-kms-mock` as optional custody-track scaffolding only (not `0.2.0-cloud` promotion). SoftHSM is required in `gate-hsm-kms` CI; fuzz corpus + TLS ALPN/SNI matrices landed under v0.1.0 without a version bump.
 

@@ -10,7 +10,7 @@ The skill recommends considering Rust/C++ for crypto cores and multiple language
 
 ## Decision
 
-- Implement the migration platform in **TypeScript on Node 22+**.
+- Implement the visibility and migration-planning layer in **TypeScript on Node 22+**.
 - Use **`@noble/post-quantum`** for ML-KEM/ML-DSA and **Node OpenSSL** for classical primitives.
 - Ship CLI via `tsx`, API/UI via **Next.js**, tests via **Vitest**.
 

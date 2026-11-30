@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping build **PQC Migrate** — a post-quantum **migration platform**.
+Thank you for helping build **PQC Migrate** — an open-source **infrastructure visibility and migration-planning layer** for a safe transition toward standardized post-quantum cryptography (not an RSA drop-in replacement).
 
 ## Before you code
 

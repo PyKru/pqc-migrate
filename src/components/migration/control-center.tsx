@@ -475,11 +475,12 @@ export function ControlCenter() {
             PQC Migrate
           </p>
           <h1 className="pqc-rise-delay max-w-xl font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--teal-deep)] md:text-3xl">
-            Quantum computers are coming. Your RSA stack isn&apos;t ready.
+            See your estate. Plan the PQC transition safely.
           </h1>
           <p className="max-w-lg text-base leading-relaxed text-[var(--slate-soft)]">
-            Find what&apos;s exposed. Flip to hybrid crypto without breaking
-            apps. SoftHSM demo baked in — no cloud keys needed to try it.
+            Infrastructure visibility and migration planning toward NIST
+            ML-KEM / ML-DSA — not an RSA drop-in replacement, and not a claim
+            that RSA-2048 is obsolete today. SoftHSM demo included for local labs.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button

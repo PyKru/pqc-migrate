@@ -1,6 +1,8 @@
 # Product lines
 
-PQC Migrate ships as one core with three product lenses:
+PQC Migrate is an **infrastructure visibility and migration-planning layer** for a safe transition toward standardized PQC — not an RSA drop-in replacement product line, and not a claim that RSA-2048 is immediately obsolete.
+
+It ships as one core with three product lenses:
 
 ## Community
 

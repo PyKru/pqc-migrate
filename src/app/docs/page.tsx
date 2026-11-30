@@ -76,8 +76,10 @@ export default function DocsLandingPage() {
           PQC Migrate
         </p>
         <p className="max-w-2xl text-lg text-[var(--slate-soft)] md:text-xl">
-          Local-first discovery, assessment, and hybrid→pure-PQ migration for
-          estates still running RSA and classical TLS — without false FIPS claims.
+          Local-first infrastructure visibility and migration planning for a
+          safe transition toward NIST ML-KEM / ML-DSA. Not an RSA drop-in
+          replacement, and not a claim that RSA-2048 is obsolete today —
+          without false FIPS claims.
         </p>
         <div className="flex flex-wrap gap-3">
           <a

@@ -7,6 +7,10 @@
 
 This is not a sales brochure and not a feature roadmap. It is the handoff from a reproducible engineering demonstration to a controlled adoption pilot.
 
+**Product proposition we invite them to evaluate:** PQC Migrate as an **infrastructure visibility and migration-planning layer** that helps organizations transition safely toward standardized post-quantum cryptography — **not** as an RSA drop-in replacement, and **not** as a product that makes RSA-2048 immediately obsolete.
+
+**Why this invite matters now:** the next major project achievement is an organization independently evaluating the tool — not another engineering milestone.
+
 ## What we are inviting them into
 
 A **local-first, non-production** design-partner pilot where the partner:
@@ -84,9 +88,9 @@ Prefer a partner who meets entry criteria above and will not demand day-one hard
 
 ## Suggested invite outline
 
-> We have a reproducible Enterprise Pilot demonstration on PQC Migrate v0.1.0: deploy locally, assess a representative cryptographic estate (including an optional elevated RSA urgency posture), and produce an evidence-backed hybrid-first plan toward a pure-PQ destination — without destructive defaults or false break claims.  
-> We would like your team as our **first** controlled design partner for a **4–6 week** evaluation: bring an authorized non-production mirror, run the same assessment path, and return structured FB-* feedback.  
-> Scope is discovery → assessment → plan/evidence. Hardware HSM certification, assuming mock cloud is live cloud, and production cutover are explicitly out of scope.
+> We have a reproducible Enterprise Pilot demonstration on PQC Migrate v0.1.0 — an infrastructure visibility and migration-planning layer for a safe transition toward NIST PQC. Deploy locally, assess a representative cryptographic estate (optional elevated RSA urgency posture for planning only), and produce an evidence-backed hybrid-first plan toward a pure-PQ destination — without destructive defaults, without claiming RSA-2048 is obsolete today, and without false break claims.  
+> We would like your team as our **first** controlled design partner for a **4–6 week** independent evaluation: bring an authorized non-production mirror, run the same assessment path, and return structured FB-* feedback. That evaluation is our next major achievement.  
+> Scope is discovery → assessment → plan/evidence. Not an RSA drop-in replacement. Hardware HSM certification, assuming mock cloud is live cloud, and production cutover are explicitly out of scope.
 
 ## Guardrails during the partner pilot
 

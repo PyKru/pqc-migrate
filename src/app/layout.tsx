@@ -15,16 +15,17 @@ const mono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "PQC Migrate — Quantum-ready migration without breaking your estate",
+    default:
+      "PQC Migrate — Infrastructure visibility and PQC migration planning",
     template: "%s · PQC Migrate",
   },
   description:
-    "Local-first post-quantum discovery, assessment, and hybrid→pure-PQ migration with NIST ML-KEM / ML-DSA. SoftHSM fixture included — not a FIPS product claim.",
+    "Local-first discovery and migration-planning for a safe transition to NIST ML-KEM / ML-DSA. Not an RSA drop-in replacement and not a claim that RSA-2048 is obsolete today. SoftHSM fixture included — not a FIPS product claim.",
   metadataBase: new URL("http://localhost:3457"),
   openGraph: {
     title: "PQC Migrate",
     description:
-      "Quantum-ready migration without breaking your estate. Discover → assess → hybrid → migrate → validate.",
+      "See cryptographic exposure and plan a safe PQC transition — visibility and migration planning, not overnight RSA retirement.",
     images: [{ url: "/og.jpg", width: 1200, height: 675, alt: "PQC Migrate social preview" }],
     type: "website",
   },
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "PQC Migrate",
     description:
-      "Local-first post-quantum migration toolkit — NIST ML-KEM / ML-DSA.",
+      "Infrastructure visibility and migration planning toward NIST PQC — local-first.",
     images: ["/og.jpg"],
   },
 };
