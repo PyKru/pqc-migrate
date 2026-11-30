@@ -54,6 +54,7 @@
     "demo:intelligence:adversarial": "tsx scripts/intelligence-adversarial-misleading.ts",
     "demo:cvr:anthropic": "tsx scripts/cvr-anthropic-exercise.ts",
     "test:cvr": "vitest run tests/unit/intelligence/emergency-cvr-anthropic-exercise.test.ts",
+    "test:cvr:phase1": "vitest run tests/unit/cvr/phase1-domain-lifecycle.test.ts",
     "demo:e2e-exposure-trust-boundary": "tsx scripts/e2e-exposure-trust-boundary-demo.ts",
     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",
     "test:passive-network": "vitest run tests/unit/discovery-engine/passive-network",

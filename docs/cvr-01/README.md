@@ -3,7 +3,7 @@
 **Milestone:** CVR-01  
 **Package:** `0.1.0` (preserve)  
 **Branch:** `main`  
-**Current phase:** **Phase 0 complete** — implementation coding not started  
+**Current phase:** **Phase 1 complete** — `PHASE_1_IMPLEMENTATION_COMPLETE_READY_FOR_REVIEW`  
 
 Target completion status (after Phases 1–7): `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
 **Not** `VERIFIED`. **Not** `PRODUCTION_READY`.
@@ -15,8 +15,8 @@ Target completion status (after Phases 1–7): `IMPLEMENTATION_COMPLETE_READY_FO
 | Phase | Status |
 |---|---|
 | 0 Baseline & reuse discovery | **Complete** — [phase-0-baseline.md](./phase-0-baseline.md), [architecture-reuse-map.md](./architecture-reuse-map.md) |
-| 1 Domain model & case lifecycle | Not started |
-| 2 Intelligence & exposure integration | Not started |
+| 1 Domain model & case lifecycle | **Complete — ready for review** — [domain-model.md](./domain-model.md), [case-state-machine.md](./case-state-machine.md), [phase-1-implementation-report.md](./phase-1-implementation-report.md) |
+| 2 Intelligence & exposure integration | Not started (await authorization) |
 | 3 Risk & migration planning | Not started |
 | 4 Controlled response integration | Not started |
 | 5 Reassessment & history | Not started |
@@ -37,19 +37,23 @@ Target completion status (after Phases 1–7): `IMPLEMENTATION_COMPLETE_READY_FO
 
 ---
 
-## Precursor (not CVR-01 completion)
+## Phase 1 module
 
-An early Emergency CVR spine exists at `intelligence/cvr/` (tip `57aba0f`) with Anthropic-announcement lab fixtures. That slice informs Phase 1+ design; it does **not** satisfy CVR-01 acceptance (CVR-AC-01..20) or independent verification.
+| Path | Role |
+|---|---|
+| `cvr/` | Durable domain + case lifecycle |
+| `npm run test:cvr:phase1` | Phase 1 domain tests |
 
-Related: `docs/assurance/cryptographic-vulnerability-response/` (precursor pack).
+Precursor emergency spine remains at `intelligence/cvr/` (lab workflow). Phase 1 does not replace it; later phases compose both.
 
 ---
 
-## Documents (Phase 0)
+## Documents
 
 | Document | Role |
 |---|---|
-| [phase-0-baseline.md](./phase-0-baseline.md) | Baseline commit, tests run, assurance statuses, coding gate |
-| [architecture-reuse-map.md](./architecture-reuse-map.md) | Existing components, APIs, tests, integration points |
-
-Later phases add architecture, domain model, state machine, threat model, acceptance matrix, test report, known limitations, and independent-review handoff as specified in the CVR-01 assignment.
+| [phase-0-baseline.md](./phase-0-baseline.md) | Baseline commit, tests, coding gate |
+| [architecture-reuse-map.md](./architecture-reuse-map.md) | Subsystem reuse map |
+| [domain-model.md](./domain-model.md) | Phase 1 entities & identity |
+| [case-state-machine.md](./case-state-machine.md) | Transitions & invalid paths |
+| [phase-1-implementation-report.md](./phase-1-implementation-report.md) | Persistence, tests, review handoff |
