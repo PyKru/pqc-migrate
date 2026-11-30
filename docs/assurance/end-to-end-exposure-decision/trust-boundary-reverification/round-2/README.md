@@ -10,8 +10,9 @@ Review-only assessment of tip **`e4b48a8`** after implementer closure of TB-REV-
 | `historical-tracks.md` | E2E-EXP-01..03, P0, P0.1, SEM, ADV-15 |
 | `nat-lb-identity.md` | TB-REV-04 NAT/LB partial — no forced identity conclusion |
 | `findings.md` | Confirmed closures + new residuals |
-| `final-verdict.md` | Round-2 independent verdict |
-| `round2-probe-results.json` | Machine-readable deep probe |
+| `final-verdict.md` | Round-2 independent verdict (`READY_AFTER_REMEDIATION`) — **not overwritten** |
+| `round2-probe-results.json` | Machine-readable deep probe (historical Round-2 tip) |
+| `tb-rev-02-r2-remediation-report.md` | Implementer closure of TB-REV-02-R2; Round-3 handoff |
 
 Probe:
 

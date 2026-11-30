@@ -309,16 +309,16 @@ function main(): number {
       id: "R2-TB02-MATCHREWRITE",
       track: "TB-REV-02",
       title:
-        "BYPASS: rewrite match+asset observationKind to DIRECTLY_OBSERVED skips integrity",
+        "Closed TB-REV-02-R2: rewrite match+asset observationKind cannot skip integrity",
       result: bypass ? "FAIL" : "PASS",
       severityIfFail: "High",
       expected:
-        "Integrity still required OR decisive state refused when provenance may be rewritten",
+        "Integrity still required; decisive CONFIRMED refused without re-hash",
       actual: bypass
         ? "CONFIRMED without integrity after rewriting match.observationKind — match class is caller-controlled at assessExposures"
         : `state=${out[0]?.state}; required=${out[0]?.evidenceTrust?.required}`,
       notes:
-        "Assumes assessExposures caller can supply dishonest InventoryMatch classification (API trust boundary).",
+        "TB-REV-02-R2: artifact path+digest binding requires re-hash regardless of observationKind.",
     });
   }
 
@@ -343,25 +343,20 @@ function main(): number {
       [match(stripped.assetId, "UNKNOWN")],
       { assets: [stripped] },
     );
-    const integrityDropped = out[0]?.evidenceTrust?.required === false;
-    const decisive =
-      out[0]?.state === "CONFIRMED_AFFECTED" ||
-      out[0]?.state === "NOT_AFFECTED_BY_THIS_FINDING";
-    let result: Result = "PASS";
-    if (decisive && integrityDropped) result = "FAIL";
-    else if (integrityDropped) result = "PARTIAL";
+    const integrityRequired = out[0]?.evidenceTrust?.required === true;
+    const confirmed = out[0]?.state === "CONFIRMED_AFFECTED";
     record({
       id: "R2-TB02-CLASSSTRIP",
       track: "TB-REV-02",
       title:
-        "Classification strip to UNKNOWN drops integrity requirement (even if not CONFIRMED)",
-      result,
+        "Closed TB-REV-02-R2: UNKNOWN classification with binding still requires integrity",
+      result: integrityRequired && !confirmed ? "PASS" : "FAIL",
       severityIfFail: "High",
       expected:
-        "Integrity still required OR explicit ambiguous/untrusted provenance — not silent drop of the gate",
-      actual: `state=${out[0]?.state}; required=${out[0]?.evidenceTrust?.required}`,
+        "Integrity still required when path+digest binding remains; no CONFIRMED without re-hash",
+      actual: `state=${out[0]?.state}; required=${out[0]?.evidenceTrust?.required}; trusted=${out[0]?.evidenceTrust?.trusted}`,
       notes:
-        "UNKNOWN softens scientific state but also removes the integrity gate; provenance is not sticky beyond caller-supplied fields.",
+        "TB-REV-02-R2: classification strip cannot waive artifact integrity binding.",
     });
   }
 

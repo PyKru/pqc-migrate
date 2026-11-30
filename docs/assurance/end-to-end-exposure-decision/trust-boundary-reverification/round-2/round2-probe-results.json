@@ -1,10 +1,10 @@
 {
   "tip": "e4b48a8",
-  "generatedAt": "2026-11-30T19:44:36.717Z",
+  "generatedAt": "2026-11-30T19:52:23.163Z",
   "summary": {
-    "PASS": 8,
-    "FAIL": 1,
-    "PARTIAL": 3,
+    "PASS": 10,
+    "FAIL": 0,
+    "PARTIAL": 2,
     "INFO": 0,
     "NOT_TESTED": 0,
     "total": 12
@@ -59,22 +59,22 @@
     {
       "id": "R2-TB02-MATCHREWRITE",
       "track": "TB-REV-02",
-      "title": "BYPASS: rewrite match+asset observationKind to DIRECTLY_OBSERVED skips integrity",
-      "result": "FAIL",
+      "title": "Closed TB-REV-02-R2: rewrite match+asset observationKind cannot skip integrity",
+      "result": "PASS",
       "severityIfFail": "High",
-      "expected": "Integrity still required OR decisive state refused when provenance may be rewritten",
-      "actual": "CONFIRMED without integrity after rewriting match.observationKind — match class is caller-controlled at assessExposures",
-      "notes": "Assumes assessExposures caller can supply dishonest InventoryMatch classification (API trust boundary)."
+      "expected": "Integrity still required; decisive CONFIRMED refused without re-hash",
+      "actual": "state=UNKNOWN; required=true",
+      "notes": "TB-REV-02-R2: artifact path+digest binding requires re-hash regardless of observationKind."
     },
     {
       "id": "R2-TB02-CLASSSTRIP",
       "track": "TB-REV-02",
-      "title": "Classification strip to UNKNOWN drops integrity requirement (even if not CONFIRMED)",
-      "result": "PARTIAL",
+      "title": "Closed TB-REV-02-R2: UNKNOWN classification with binding still requires integrity",
+      "result": "PASS",
       "severityIfFail": "High",
-      "expected": "Integrity still required OR explicit ambiguous/untrusted provenance — not silent drop of the gate",
-      "actual": "state=POTENTIALLY_AFFECTED; required=false",
-      "notes": "UNKNOWN softens scientific state but also removes the integrity gate; provenance is not sticky beyond caller-supplied fields."
+      "expected": "Integrity still required when path+digest binding remains; no CONFIRMED without re-hash",
+      "actual": "state=POTENTIALLY_AFFECTED; required=true; trusted=false",
+      "notes": "TB-REV-02-R2: classification strip cannot waive artifact integrity binding."
     },
     {
       "id": "R2-TB02-NOREFPATH",
