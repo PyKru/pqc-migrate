@@ -76,11 +76,15 @@ describe("gate:pqc-correctness", () => {
     const cell = opensslPqInteropCell();
     expect(cell.id).toBe("openssl-pq-interop");
     expect(cell.nobleKemOk).toBe(true);
-    expect(["skipped", "detected", "pass"]).toContain(cell.status);
+    expect(["skipped", "detected", "pass", "fail"]).toContain(cell.status);
+    expect(cell.executedThroughOpenSsl === true ? cell.status === "pass" : true).toBe(
+      true,
+    );
     if (!cell.openSslPqPresent) {
       expect(cell.status).toBe("skipped");
-    } else {
-      expect(["detected", "pass"]).toContain(cell.status);
+      expect(cell.executedThroughOpenSsl).not.toBe(true);
+    } else if (!cell.executedThroughOpenSsl) {
+      expect(["detected", "skipped"]).toContain(cell.status);
     }
   });
 });

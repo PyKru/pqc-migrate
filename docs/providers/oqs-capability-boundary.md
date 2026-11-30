@@ -72,6 +72,16 @@ Classification is table-driven (`core/interop/algorithm-classification.ts`). Pro
 
 ---
 
-## Future OQS execution
+## Opt-in OpenSSL OQS execution (v0.1.0)
 
-See [`future-cryptoprovider-bundle.md`](./future-cryptoprovider-bundle.md). Not implemented in this release.
+Execution routing is available **only** when:
+
+1. `oqs-provider` (or equivalent) is detectable, and  
+2. OpenSSL CLI supports `pkeyutl -encap/-decap` (typically ≥ 3.4), and  
+3. Operator sets `PQC_OPENSSL_PQ_EXEC=1`.
+
+Without those conditions the lifecycle stays `not_detected` / `detected` / `loaded` — **never** silently reported as `passed`.
+
+Default `getProvider()` / `pqcBackend` remains `noble-post-quantum`. Detection alone never switches dispatch.
+
+See also: [`future-cryptoprovider-bundle.md`](./future-cryptoprovider-bundle.md) · [`../evidence/external/README.md`](../evidence/external/README.md)

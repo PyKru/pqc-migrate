@@ -1,0 +1,135 @@
+[
+  {
+    "id": "noble-post-quantum",
+    "label": "@noble/post-quantum (active default execution)",
+    "library": "@noble/post-quantum",
+    "libraryVersion": "^0.7.1",
+    "implementationLineage": "noble / Paul Miller — pure JS FIPS 203/204",
+    "independentOfNoble": false,
+    "independenceRationale": "This is the repository baseline implementation.",
+    "algorithms": [
+      "ML-KEM-512",
+      "ML-KEM-768",
+      "ML-KEM-1024",
+      "ML-DSA-44",
+      "ML-DSA-65",
+      "ML-DSA-87"
+    ],
+    "operations": [
+      "kem-keygen",
+      "kem-encapsulate",
+      "kem-decapsulate",
+      "sig-keygen",
+      "sig-sign",
+      "sig-verify"
+    ],
+    "optionalDependency": false,
+    "fips1403ModuleValidated": false
+  },
+  {
+    "id": "mlkem-js",
+    "label": "mlkem (dajiaji/crystals-kyber-js)",
+    "library": "mlkem",
+    "libraryVersion": "3.0.0",
+    "implementationLineage": "Independent TypeScript ML-KEM (FIPS 203) — not a noble fork",
+    "independentOfNoble": true,
+    "independenceRationale": "Separate maintainer (dajiaji), separate repository crystals-kyber-js; byte-compatible FIPS 203 encodings verified by cross-tests.",
+    "algorithms": [
+      "ML-KEM-512",
+      "ML-KEM-768",
+      "ML-KEM-1024"
+    ],
+    "operations": [
+      "kem-keygen",
+      "kem-encapsulate",
+      "kem-decapsulate"
+    ],
+    "optionalDependency": true,
+    "fips1403ModuleValidated": false
+  },
+  {
+    "id": "mldsa-wasm",
+    "label": "mldsa-wasm (dchest/mldsa-native WASM)",
+    "library": "mldsa-wasm",
+    "libraryVersion": "0.0.4",
+    "implementationLineage": "Independent WASM ML-DSA (FIPS 204) via mldsa-native — not a noble fork",
+    "independentOfNoble": true,
+    "independenceRationale": "Separate maintainer (dchest); WebCrypto-style API with SPKI/JWK wrapping; cross-verified with noble raw encodings.",
+    "algorithms": [
+      "ML-DSA-44",
+      "ML-DSA-65",
+      "ML-DSA-87"
+    ],
+    "operations": [
+      "sig-keygen",
+      "sig-sign",
+      "sig-verify"
+    ],
+    "optionalDependency": true,
+    "fips1403ModuleValidated": false
+  },
+  {
+    "id": "hsm-sealed",
+    "label": "Sealed software HSM (custody facade)",
+    "library": "@noble/post-quantum (via hsm-adapter)",
+    "libraryVersion": "^0.7.1",
+    "implementationLineage": "Same cryptographic core as noble-post-quantum",
+    "independentOfNoble": false,
+    "independenceRationale": "Custody/handle semantics only — PQC ops still execute via noble. Not an independent cryptographic counterpart.",
+    "algorithms": [
+      "ML-KEM-768",
+      "ML-DSA-65"
+    ],
+    "operations": [
+      "kem-encapsulate",
+      "kem-decapsulate",
+      "sig-sign",
+      "sig-verify"
+    ],
+    "optionalDependency": false,
+    "fips1403ModuleValidated": false
+  },
+  {
+    "id": "openssl-provider",
+    "label": "OpenSSL classical + noble PQ (default openssl bundle)",
+    "library": "Node crypto / openssl CLI + @noble/post-quantum",
+    "libraryVersion": "3.5.9",
+    "implementationLineage": "Classical via OpenSSL-linked Node; PQ still noble unless oqs path opted in",
+    "independentOfNoble": false,
+    "independenceRationale": "PQ path is noble unless PQC_OPENSSL_PQ_EXEC routes through oqs-openssl-provider.",
+    "algorithms": [
+      "ML-KEM-*",
+      "ML-DSA-*",
+      "RSA-OAEP",
+      "AES-256-GCM",
+      "X25519"
+    ],
+    "operations": [
+      "classical + PQ via noble default"
+    ],
+    "optionalDependency": false,
+    "fips1403ModuleValidated": false
+  },
+  {
+    "id": "oqs-openssl-provider",
+    "label": "OpenSSL oqs-provider / liboqs (optional)",
+    "library": "oqs-provider + liboqs",
+    "libraryVersion": null,
+    "implementationLineage": "Open Quantum Safe C implementations via OpenSSL provider",
+    "independentOfNoble": true,
+    "independenceRationale": "liboqs is an independently maintained C library; independence holds only when operations execute through OpenSSL+oqs-provider — not when merely detected.",
+    "algorithms": [
+      "ML-KEM-*",
+      "ML-DSA-*",
+      "experimental OQS algs (not default)"
+    ],
+    "operations": [
+      "kem-encapsulate",
+      "kem-decapsulate",
+      "sig-sign",
+      "sig-verify"
+    ],
+    "optionalDependency": true,
+    "fips1403ModuleValidated": false
+  }
+]

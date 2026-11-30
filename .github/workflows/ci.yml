@@ -147,6 +147,50 @@ jobs:
           path: docs/evidence/cloud-kms-soak-latest.json
           if-no-files-found: error
 
+  # External interoperability (independent counterparts; OQS optional soft-skip)
+  external-interop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: External interop program + evidence verify
+        run: npm run interop:external
+      - name: Unit coverage for external interop harness
+        run: npx vitest run tests/unit/interop/external-interop.test.ts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: external-interop-latest
+          path: |
+            docs/evidence/external/runs/latest-manifest.json
+            docs/evidence/external/reports/latest.md
+            docs/evidence/external/provider-inventory.json
+            docs/evidence/external/compatibility-matrix.json
+          if-no-files-found: error
+
+  # Optional OpenSSL OQS execution (soft-skips unless module + OpenSSL≥3.4 present)
+  external-interop-openssl-oqs:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Probe OpenSSL OQS execution (opt-in; honest skip if absent)
+        env:
+          PQC_OPENSSL_PQ_EXEC: "1"
+        run: |
+          openssl version || true
+          openssl list -providers || true
+          npm run interop:external
+          echo "If oqs-provider is absent, lifecycle remains not_detected/skipped — not a silent pass."
+
   # Track 4 — release-blocking honesty/evidence
   gate-security-assurance:
     runs-on: ubuntu-latest

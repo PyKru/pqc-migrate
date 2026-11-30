@@ -24,6 +24,7 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [`provider-compatibility.md`](./provider-compatibility.md) | Interop lens (SoT remains migration/) |
 | [`providers/oqs-capability-boundary.md`](./providers/oqs-capability-boundary.md) | OQS detection ≠ execution |
 | [`providers/future-cryptoprovider-bundle.md`](./providers/future-cryptoprovider-bundle.md) | Requirements before OQS may execute |
+| [`evidence/external/`](./evidence/external/) | External interop evidence + verify |
 | [`evidence-package-specification.md`](./evidence-package-specification.md) | Design-partner evidence package |
 | [`interoperability-validation.md`](./interoperability-validation.md) | Interop validation matrix |
 

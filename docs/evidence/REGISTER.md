@@ -2,7 +2,7 @@
 
 **Authoritative register** for implementation and verification status.  
 **Package version:** `0.1.0` (do not bump for documentation-only work)  
-**Minimum test baseline:** ≥157 · **Exact observed suite:** **178** (`npm test`, 2026-11-30T06:21:00Z UTC)  
+**Minimum test baseline:** ≥157 · **Exact observed suite:** **184** (`npm test`, 2026-11-30T06:21:00Z UTC)  
 **Git commit (this refresh):** `0f02005a6b317e7a29d9cf58cf469985ef2510c4`  
 **Host:** Linux 6.12.113+ x86_64 · Node.js v22.23.4  
 
@@ -31,7 +31,7 @@ Evidence ID · product version · git SHA · UTC timestamp · OS · Node.js · c
 
 | ID | Claim | Command | Exit (this host) | Mode / provider | Artifact | Limitations |
 |----|-------|---------|------------------|-----------------|----------|-------------|
-| EV-BASE-178 | Unit/integration suite green — **178** tests (floor ≥157) | `npm test` | 0 | n/a | CI / `/tmp` log · this register | Floor is 157; do not document the exact count as the floor |
+| EV-BASE-184 | Unit/integration suite green — **184** tests (floor ≥157) | `npm test` | 0 | n/a | CI / `/tmp` log · this register | Floor is 157; do not document the exact count as the floor |
 | EV-GATES | Four progressive gates green | `npm run test:gates` | 0 | n/a | `gates/*/GATE.md` | Gate pass ≠ certification |
 | EV-E2E | Full lifecycle on synthetic estate | `npm run test:e2e` | 0 | synthetic | `examples/e2e-estate` | Synthetic only |
 | EV-PQC-SELF | ML-KEM/ML-DSA self-tests | `npm run pqc -- selftest` | (on demand) | `noble-post-quantum` | stdout JSON | ≠ FIPS |

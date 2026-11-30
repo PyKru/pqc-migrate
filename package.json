@@ -36,6 +36,8 @@
     "bench": "tsx benchmarks/run.ts",
     "evidence": "tsx scripts/evidence.ts",
     "evidence:package": "tsx scripts/evidence-package.ts",
+    "interop:external": "tsx scripts/external-interop.ts",
+    "interop:external:verify": "tsx scripts/external-interop.ts --verify",
     "provenance": "bash scripts/release-provenance.sh",
     "pqc": "tsx cli/pqc-migrate.ts"
   },
@@ -70,6 +72,8 @@
     "aws-sdk-client-mock-jest": "^4.1.0",
     "eslint": "^10.16.0",
     "eslint-config-next": "16.4.6",
+    "mldsa-wasm": "^0.0.4",
+    "mlkem": "^3.0.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5",

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pqc-migrate.local/schemas/external-interop-run.schema.json",
+  "title": "ExternalInteropRunManifest",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "runId",
+    "createdAt",
+    "packageVersion",
+    "commitSha",
+    "platform",
+    "results",
+    "summary",
+    "artifactHashes",
+    "opensslOqs"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "runId": { "type": "string", "minLength": 8 },
+    "createdAt": { "type": "string" },
+    "packageVersion": { "type": "string" },
+    "commitSha": { "type": "string" },
+    "opensslOqs": {
+      "type": "object",
+      "required": ["lifecycle", "executedThroughOpenSsl"],
+      "properties": {
+        "lifecycle": { "type": "string" },
+        "executedThroughOpenSsl": { "type": "boolean" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "passed",
+        "failed",
+        "skipped",
+        "unsupported",
+        "partiallyVerified",
+        "requiresExternalInfrastructure",
+        "blockedMissingCapability"
+      ]
+    },
+    "artifactHashes": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+    }
+  }
+}

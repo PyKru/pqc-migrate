@@ -18,6 +18,7 @@
 | 6 | Evidence preservation | evidence package + verify |
 | 7 | pqcscan adapter parsing | `tests/unit/interop/adapters.test.ts` + fixture |
 | 8 | OQS provider capability detection | `discoverOqsCapabilities` |
+| 8b | External independent interop + evidence | `npm run interop:external` (`mlkem` / `mldsa-wasm`; OQS execution opt-in) |
 | 9 | Unsupported algorithm / component handling | experimental OQS list; non-crypto CBOM components |
 | 10 | Missing / malformed input | missing file, bad JSON root, bad specVersion |
 | 11 | Assessment regression | full `npm test` (includes prior assessment tests) |

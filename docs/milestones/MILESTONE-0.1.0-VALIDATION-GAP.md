@@ -16,7 +16,7 @@ These workstreams came from the validation skill (E2E, PQC interop, historical R
 | 1 | Existing 0.1.0 functionality remains | **Met** | Preserve; regression via full suite |
 | 2 | End-to-end DISCOVER→…→AUDIT workflow | **Met** | Estate + `tests/integration/e2e-lifecycle.test.ts` |
 | 3 | PQC ops + applicable vectors | **Partial** | Selftest/KATs green; CAVP boundary documented |
-| 4 | Provider interoperability | **Partial** | noble↔sealed-HSM; SoftHSM PKCS#11 classical; OpenSSL PQ cell optional/skipped |
+| 4 | Provider interoperability | **Partial** | noble↔`mlkem`/`mldsa-wasm` (independent); noble↔sealed-HSM (same lineage); SoftHSM classical; OpenSSL PQ execution optional |
 | 5 | Hybrid configurations tested | **Partial** | See `docs/migration/interoperability.md` |
 | 6 | Historical RSA migration (synthetic) | **Met** | E2E rewrap + Waves 1–4 playbook / elevated posture |
 | 7 | Integrity independently validated | **Partial** | Checkpoint hash in E2E |
@@ -43,6 +43,6 @@ These workstreams came from the validation skill (E2E, PQC interop, historical R
 
 1. Live cloud KMS soak → GATE `0.2.0-cloud` (mock alone is not enough).  
 2. Vendor hardware PKCS#11 → GATE `0.2.0-pkcs11` (SoftHSM remains fixture-only).  
-3. OpenSSL OQS encapsulate/decapsulate routing when module present.  
-4. External attestation under `docs/evidence/external/`.  
+3. OpenSSL OQS encapsulate/decapsulate routing when module present — **implemented behind `PQC_OPENSSL_PQ_EXEC=1`**; default hosts soft-skip (`not_detected`).  
+4. External attestation under `docs/evidence/external/` — **local evidence program + schema shipped**; third-party attestation still open (REVIEW ≠ lab).  
 5. Human design-partner invite (`docs/pilot/design-partner-invite.md`).

@@ -16,7 +16,9 @@ Only combinations with automated evidence are listed as **tested**.
 
 | Combination | Status |
 |-------------|--------|
-| OpenSSL OQS PQ provider interop | optional cell via `opensslPqInteropCell()` — `skipped` without OQS; `detected` when provider listed (**execution remains `noble-post-quantum`**; see `docs/providers/oqs-capability-boundary.md`) |
+| Independent ML-KEM (`mlkem` JS) ↔ noble | `npm run interop:external` — both directions for 512/768/1024 |
+| Independent ML-DSA (`mldsa-wasm`) ↔ noble | same program — both directions for 44/65/87 |
+| OpenSSL OQS PQ provider | lifecycle ladder via `evaluateOpenSslOqsExecution()` — `not_detected`/`detected` without execution; `pass` only with `PQC_OPENSSL_PQ_EXEC=1` + working encap (see `docs/providers/oqs-capability-boundary.md`) |
 | SoftHSM ML-KEM/ML-DSA | unsupported by SoftHSM |
 | Public CA PQ leaf issuance | operator pilot |
 | Custom TLS hybrid handshake injection | out of scope (no custom TLS) |

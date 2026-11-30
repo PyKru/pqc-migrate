@@ -42,7 +42,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 | ID | Limitation | Metric | Gate | Status | Next |
 |----|------------|--------|------|--------|------|
 | L-PQC-01 | Provider KATs/self-tests may lag new algorithms | `selftest` + `kats` exit 0; gate test count ≥ floor | `gates/pqc-correctness` | **partial** | Expand official-vector coverage as NIST/vendor vectors are published |
-| L-PQC-02 | Cross-provider interop not universal (noble ↔ HSM ↔ OpenSSL PQ) | Round-trip matrix cells green in gate; optional OpenSSL PQ cell `skipped`/`detected`/`pass` | `gates/pqc-correctness` | **partial** | Optional cell soft-skips without OQS; route encapsulate when module present for `pass` |
+| L-PQC-02 | Cross-provider interop not universal (noble ↔ HSM ↔ OpenSSL PQ) | Independent `mlkem`/`mldsa-wasm` cells green; optional OpenSSL PQ cell `skipped`/`detected`/`pass` with lifecycle ladder | `gates/pqc-correctness` | **partial** | Independent JS counterparts in CI; OpenSSL OQS execution only with opt-in + module (`PQC_OPENSSL_PQ_EXEC=1`) |
 | L-PQC-03 | Hybrid constructions need continuous vector locking | Combiner vectors + naive-concat rejection | `gates/pqc-correctness` | **mitigated** | Keep vectors in CI; extend on format changes |
 | L-PQC-04 | No whole-product FIPS 140-3 claim | Claim verifier must report FIPS as not-claimed | `gates/security-assurance` | **accepted-risk** | Operator swaps validated module via provider interface |
 

@@ -1,7 +1,9 @@
 # Future requirements — registered OQS `CryptoProviderBundle`
 
-**Package version context:** `0.1.0` (documentation only — **not implemented**)  
-**Prerequisite reading:** [`oqs-capability-boundary.md`](./oqs-capability-boundary.md)
+**Package version context:** `0.1.0`  
+**Prerequisite reading:** [`oqs-capability-boundary.md`](./oqs-capability-boundary.md)  
+
+**Progress:** Opt-in OpenSSL CLI execution probe exists (`evaluateOpenSslOqsExecution`, `PQC_OPENSSL_PQ_EXEC=1`). A fully registered default-swappable `CryptoProviderBundle` for oqs still requires soak evidence per sections below — do not treat detection as registration complete.
 
 This describes what must be true before PQC Migrate may set  
 `pqcBackend` / active execution to `external-oqs-provider`.

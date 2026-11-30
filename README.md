@@ -2,7 +2,7 @@
 
 **Infrastructure visibility and PQC migration-planning layer**  
 **Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)  
-**Suite:** **178** tests exact (floor ≥157) · four progressive gates · [Evidence register](./docs/evidence/REGISTER.md)
+**Suite:** **184** tests exact (floor ≥157) · four progressive gates · [Evidence register](./docs/evidence/REGISTER.md)
 
 PQC Migrate is an open-source **infrastructure visibility and migration-planning layer** for post-quantum readiness — not a drop-in RSA replacement, and not a product that declares RSA-2048 immediately obsolete. It helps organizations see cryptographic exposure and plan a **safe transition** toward standardized PQC (NIST ML-KEM / ML-DSA) while classical systems continue to run.
 
@@ -183,7 +183,7 @@ Acceptance: discover estate → assess risk → emit migration plan/report — *
 
 ### Active phase: Enterprise Pilot Readiness
 
-The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **178-test** suite (floor ≥157) and four progressive gates.
+The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **184-test** suite (floor ≥157) and four progressive gates.
 
 | Pointer | |
 |---------|---|

@@ -50,14 +50,14 @@ Foundation (0.1.0) is implemented. Validation deepenings and pilot prep remain u
 | Pilot-prep gate | Expectation |
 |-----------------|-------------|
 | Version | Remains **0.1.0** |
-| Tests | **178** tests green (floor ≥157) |
+| Tests | **184** tests green (floor ≥157) |
 | Progressive gates | Four gates passing (`npm run test:gates`) |
 | Skill | Enterprise pilot skill created and linked |
 | Features | Expansion **intentionally deprioritized** |
 
 Success metric: coherent E2E estate demo (deploy / operate / trust) — not test-count inflation or a version bump.
 
-**Landed under v0.1.0 (keep version pinned):** RSA urgency Waves 1–4; pilot evidence + design-partner invite pack; SoftHSM required in `gate-hsm-kms` CI (L-HSM-04 mitigated); fuzz PEM/DER/TLS corpus; TLS ALPN/SNI matrices; optional OpenSSL PQ interop cell (soft-skip). **Still open:** human design-partner invite; live cloud KMS soak (`0.2.0-cloud`); vendor PKCS#11 (`0.2.0-pkcs11`).
+**Landed under v0.1.0 (keep version pinned):** RSA urgency Waves 1–4; pilot evidence + design-partner invite pack; SoftHSM required in `gate-hsm-kms` CI (L-HSM-04 mitigated); fuzz PEM/DER/TLS corpus; TLS ALPN/SNI matrices; external interop program (`mlkem`/`mldsa-wasm` + evidence under `docs/evidence/external/`); optional OpenSSL PQ execution behind `PQC_OPENSSL_PQ_EXEC=1`. **Still open:** human design-partner invite; live cloud KMS soak (`0.2.0-cloud`); vendor PKCS#11 (`0.2.0-pkcs11`); third-party lab attestation.
 
 ---
 
