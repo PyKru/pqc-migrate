@@ -19,7 +19,7 @@
 | PASS-ADV-12 | Malformed Suricata | **PASS** | |
 | PASS-ADV-13 | Oversized | **PASS** | |
 | PASS-ADV-14 | Symlink escape | **PASS** | |
-| PASS-ADV-15 | Artifact modified after import | **FAIL** | Hash stored; no re-verify — Medium |
+| PASS-ADV-15 | Artifact modified after import | **PASS** (post integrity impl.) | Historical FAIL; re-hash API detects mutation — Medium |
 | PASS-ADV-16 | Duplicate import idempotent | **PASS** | |
 | PASS-ADV-17 | Stale observation | **PARTIAL** | No recency preference |
 | PASS-ADV-18 | Passive-only vendor appliance | **PASS** | |

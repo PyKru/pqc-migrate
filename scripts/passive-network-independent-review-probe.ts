@@ -435,17 +435,55 @@ async function main(): Promise<void> {
     },
   );
 
-  // PASS-ADV-15 artifact mutation — capability absent
-  cases.push({
-    id: "PASS-ADV-15",
-    title: "Artifact modified after import",
-    expected: "Evidence mismatch detected or limitation documented",
-    actual:
-      "sourceArtifactHash stored at import; no re-validation/rehash API or staleness detector implemented",
-    result: "FAIL",
-    severityIfFailed: "Medium",
-    evidence: "types PassiveSourceRef.sourceArtifactHash; no verify path in collector",
-  });
+  // PASS-ADV-15 artifact mutation — re-hash verification
+  await withTempDir(
+    "mut",
+    {
+      "zeek/ssl.jsonl":
+        '{"uid":"Cmut","version":"TLSv13","cipher":"TLS_AES_128_GCM_SHA256","curve":"x25519","server_name":"mut.example","established":true,"id.resp_h":"10.9.15.1","id.resp_p":443}\n',
+    },
+    async (dir) => {
+      const { verifyPassiveArtifactManifest } = await import("../discovery");
+      const ingested = await ingestPassiveTelemetryRoots([dir], {
+        maxFileBytes: 1_000_000,
+        maxRecords: 100,
+        ingestedAt: "2026-06-02T00:00:00.000Z",
+      });
+      const manifest = ingested.artifactManifest;
+      const intact = manifest
+        ? await verifyPassiveArtifactManifest(manifest)
+        : null;
+      const sslPath = path.join(dir, "zeek", "ssl.jsonl");
+      await fs.writeFile(
+        sslPath,
+        '{"uid":"Cmut","version":"TLSv13","cipher":"TLS_AES_128_GCM_SHA256","curve":"x25519","server_name":"mut.example","established":true,"id.resp_h":"10.9.15.1","id.resp_p":443,"tampered":true}\n',
+      );
+      const after = manifest
+        ? await verifyPassiveArtifactManifest(manifest)
+        : null;
+      const detected =
+        Boolean(intact?.allIntact) &&
+        Boolean(after && !after.allIntact) &&
+        Boolean(
+          after?.checks.some(
+            (c) =>
+              c.status === "MODIFIED" ||
+              c.status === "SUBSTITUTED" ||
+              c.status === "TRUNCATED",
+          ),
+        );
+      cases.push({
+        id: "PASS-ADV-15",
+        title: "Artifact modified after import",
+        expected: "Evidence mismatch detected or limitation documented",
+        actual: `manifestDigests=${manifest?.digests.length}; intactBefore=${intact?.allIntact}; afterStatus=${after?.checks[0]?.status}; detected=${detected}`,
+        result: detected ? "PASS" : "FAIL",
+        severityIfFailed: "Medium",
+        evidence:
+          "buildPassiveArtifactManifest + verifyPassiveArtifactManifest re-hash (integrity.ts)",
+      });
+    },
+  );
 
   // PASS-ADV-16 duplicate import idempotency
   await withTempDir(

@@ -98,6 +98,7 @@ Discovery & assessment (first product):
   discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
   discovery run --path <dir> [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>]
   discovery passive import --input <telemetry-dir> [--out <file.json>]
+  discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>
   inventory --path <dir>
   assess --path <dir> [--weights <json>] [--posture baseline|elevated|emergency]
   report --path <dir> [--weights <json>] [--posture baseline|elevated|emergency] [--format json|yaml|html|csv] [--out <file>]
@@ -868,8 +869,43 @@ async function main() {
 
   if (cmd === "discovery" && sub === "passive") {
     const action = args[2];
+    if (action === "verify") {
+      const invPath = argValue(args, "--inventory");
+      const manPath = argValue(args, "--manifest");
+      if (!invPath && !manPath) {
+        console.error(
+          "Usage: discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>",
+        );
+        process.exitCode = 2;
+        return;
+      }
+      try {
+        const { readFileSync } = await import("node:fs");
+        const {
+          verifyPassiveInventoryArtifacts,
+          verifyPassiveArtifactManifest,
+        } = await import("../discovery");
+        let report;
+        if (manPath) {
+          const manifest = JSON.parse(readFileSync(manPath, "utf8"));
+          report = await verifyPassiveArtifactManifest(manifest);
+        } else {
+          const inventory = JSON.parse(readFileSync(invPath!, "utf8"));
+          report = await verifyPassiveInventoryArtifacts(inventory);
+        }
+        print(report, format);
+        if (!report.allIntact) process.exitCode = 4;
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : String(err));
+        process.exitCode = 3;
+      }
+      return;
+    }
     if (action !== "import") {
-      console.error("Usage: discovery passive import --input <dir> [--out file.json]");
+      console.error(
+        "Usage: discovery passive import --input <dir> [--out file.json]\n" +
+          "       discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>",
+      );
       process.exitCode = 2;
       return;
     }
@@ -877,14 +913,18 @@ async function main() {
       argValue(args, "--input") ||
       argValue(args, "--source-dir") ||
       "./examples/discovery-lab/passive-telemetry";
-    const { runDiscovery, discoveryInventoryToCbom } = await import(
-      "../discovery"
-    );
+    const { runDiscovery, discoveryInventoryToCbom, ingestPassiveTelemetryRoots } =
+      await import("../discovery");
     try {
       const inventory = await runDiscovery({
         filesystemRoots: [],
         passiveTelemetryRoots: [input],
         includeCollectors: ["passive-network"],
+      });
+      const ingested = await ingestPassiveTelemetryRoots([input], {
+        maxFileBytes: 8_000_000,
+        maxRecords: 50_000,
+        ingestedAt: inventory.finishedAt,
       });
       const out = argValue(args, "--out");
       if (out) {
@@ -894,6 +934,12 @@ async function main() {
           out.replace(/\.json$/i, "") + ".cbom.json",
           JSON.stringify(discoveryInventoryToCbom(inventory), null, 2),
         );
+        if (ingested.artifactManifest) {
+          writeFileSync(
+            out.replace(/\.json$/i, "") + ".artifact-manifest.json",
+            JSON.stringify(ingested.artifactManifest, null, 2),
+          );
+        }
       }
       print(
         {
@@ -903,8 +949,9 @@ async function main() {
           passiveAssets: inventory.assets.filter((a) =>
             a.discoverySources.some((s) => s.startsWith("passive-network")),
           ).length,
+          artifactDigests: ingested.artifactManifest?.digests.length ?? 0,
           limitations: inventory.limitations,
-          note: "Passive import is local-only; no outbound connections; flow-only NetFlow is not TLS evidence.",
+          note: "Passive import is local-only; no outbound connections; flow-only NetFlow is not TLS evidence. Use discovery passive verify to re-hash artifacts.",
         },
         format,
       );

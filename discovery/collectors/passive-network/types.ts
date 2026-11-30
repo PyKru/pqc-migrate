@@ -29,11 +29,77 @@ export interface PassiveSourceRef {
   sensorVersion?: string;
   sourceRecordId?: string;
   sourcePath: string;
+  /** SHA-256 of the full source artifact bytes at ingestion (hex). */
   sourceArtifactHash: string;
+  /** Byte length of the source artifact at ingestion. */
+  sourceArtifactByteLength?: number;
   originalTimestamp?: string;
   ingestedAt: string;
   parserVersion: string;
   normalizerVersion: string;
+}
+
+/**
+ * Explicit outcomes for post-ingest artifact integrity verification (PASS-ADV-15).
+ * Semantic correctness of TLS fields is independent of these statuses.
+ */
+export type ArtifactIntegrityStatus =
+  | "INTACT"
+  | "MISSING"
+  | "MODIFIED"
+  | "TRUNCATED"
+  | "SUBSTITUTED"
+  | "UNREADABLE"
+  | "SYMLINK_REFUSED"
+  | "HASH_MISSING"
+  | "PATH_MISSING";
+
+export interface PassiveArtifactDigest {
+  sourcePath: string;
+  sha256: string;
+  byteLength: number;
+  ingestedAt: string;
+  provider: PassiveProvider;
+  /** Distinct source record ids observed from this artifact during ingest. */
+  recordIds: string[];
+}
+
+export interface PassiveArtifactManifest {
+  kind: "pqc-migrate-passive-artifact-manifest";
+  schemaVersion: "1.0.0";
+  createdAt: string;
+  digests: PassiveArtifactDigest[];
+}
+
+export interface ArtifactIntegrityCheck {
+  sourcePath: string;
+  expectedSha256?: string;
+  expectedByteLength?: number;
+  currentSha256?: string;
+  currentByteLength?: number;
+  status: ArtifactIntegrityStatus;
+  checkedAt: string;
+  detail: string;
+  recordIds?: string[];
+}
+
+export interface ArtifactIntegrityReport {
+  kind: "pqc-migrate-passive-artifact-integrity";
+  schemaVersion: "1.0.0";
+  checkedAt: string;
+  checks: ArtifactIntegrityCheck[];
+  summary: {
+    intact: number;
+    missing: number;
+    modified: number;
+    truncated: number;
+    substituted: number;
+    unreadable: number;
+    other: number;
+    total: number;
+  };
+  /** True only when every check is INTACT. */
+  allIntact: boolean;
 }
 
 export interface PassiveConnection {
@@ -106,4 +172,6 @@ export interface PassiveIngestResult {
     flowOnlyEvents: number;
     skippedNonCrypto: number;
   };
+  /** Optional digest manifest produced after merge (set by ingest helper). */
+  artifactManifest?: PassiveArtifactManifest;
 }

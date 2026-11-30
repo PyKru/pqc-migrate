@@ -51,6 +51,7 @@ function flowToEvent(
   hash: string,
   ingestedAt: string,
   index: number,
+  byteLength?: number,
 ): NormalizedPassiveEvent {
   const dstPort = num(row.dst_port ?? row.destinationPort ?? row.dstport ?? row.l4_dst_port);
   const proto = (str(row.proto ?? row.protocol) ?? "tcp").toLowerCase();
@@ -68,6 +69,7 @@ function flowToEvent(
         sourceRecordId: str(row.flow_id),
         sourcePath,
         sourceArtifactHash: hash,
+        sourceArtifactByteLength: byteLength,
         ingestedAt,
         parserVersion: PASSIVE_PARSER_VERSION,
         normalizerVersion: PASSIVE_NORMALIZER_VERSION,
@@ -114,6 +116,7 @@ function flowToEvent(
       sourceRecordId: str(row.flow_id),
       sourcePath,
       sourceArtifactHash: hash,
+      sourceArtifactByteLength: byteLength,
       ingestedAt,
       parserVersion: PASSIVE_PARSER_VERSION,
       normalizerVersion: PASSIVE_NORMALIZER_VERSION,
@@ -177,7 +180,14 @@ export async function ingestNetflowRoot(
         continue;
       }
       recordsSeen += 1;
-      const ev = flowToEvent(row, file, read.hash, options.ingestedAt, i);
+      const ev = flowToEvent(
+        row,
+        file,
+        read.hash,
+        options.ingestedAt,
+        i,
+        read.byteLength,
+      );
       events.push(ev);
       if (ev.cryptographicEvidence) tlsEvents += 1;
       else {

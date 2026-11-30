@@ -34,9 +34,10 @@ This SEM-scoped verdict does **not** clear non-SEM items (e.g. PASS-ADV-15 artif
 - **Expected:** Offers recorded as offers; selected group authoritative for negotiation claims  
 - **Remediation:** Parse and persist offer lists with provenance `advertised`; never copy offers into `selectedKeyExchangeGroup`  
 
-### PN-IND-EV-01 — Medium — ADV-15 FAIL
+### PN-IND-EV-01 — Medium — ADV-15 (historical FAIL; remediated separately from SEM)
 
-No post-import artifact re-hash / mutation detection despite storing `sourceArtifactHash`.
+Original review: no post-import artifact re-hash / mutation detection despite storing `sourceArtifactHash`.  
+**Remediation track:** [`passive-network-evidence-integrity.md`](./passive-network-evidence-integrity.md) — manifest + `verifyPassiveArtifactManifest` / inventory verify. SEM verdict does **not** imply this property.
 
 ### PN-IND-ID-01 — Medium — ADV-10 PARTIAL
 

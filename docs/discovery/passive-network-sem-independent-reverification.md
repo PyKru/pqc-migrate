@@ -7,7 +7,7 @@
 **Package version:** `0.1.0`  
 **Node:** observed via local `npm` / `vitest` on review host  
 
-This review addresses **only** SEM-01 (offered vs selected groups) and SEM-02 (certificate public key vs negotiated key exchange). It does **not** re-open the full passive-network acceptance matrix as a new overall product verdict. Historical independent review finding PASS-ADV-15 (post-import artifact re-hash) remains out of SEM scope and still FAIL on the broader probe.
+This review addresses **only** SEM-01 (offered vs selected groups) and SEM-02 (certificate public key vs negotiated key exchange). It does **not** re-open the full passive-network acceptance matrix as a new overall product verdict. Historical independent review finding PASS-ADV-15 (post-import artifact re-hash) is **out of SEM scope** and is tracked as a separate assurance property — see [`passive-network-evidence-integrity.md`](./passive-network-evidence-integrity.md). Do not treat this SEM verdict as verification of artifact integrity.
 
 ## Phase 0 — Freeze & baseline reproduction
 
@@ -47,7 +47,7 @@ Evidence: `docs/evidence/discovery/passive-network-sem-reverification/`
 
 ### Broader historical probe (context only)
 
-`npm run review:passive-network`: PASS-ADV-05 **PASS**, PASS-REV-ALG-01 **PASS**; PASS-ADV-15 still **FAIL** (artifact re-hash — not SEM).
+`npm run review:passive-network` (at SEM review time): PASS-ADV-05 **PASS**, PASS-REV-ALG-01 **PASS**; PASS-ADV-15 was still **FAIL** then (artifact re-hash — not SEM). Later integrity work is separately documented.
 
 ## Answers to SEM decision questions
 

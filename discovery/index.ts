@@ -14,4 +14,9 @@ export {
   ingestPassiveTelemetryRoots,
   correlatePassiveEvents,
   hasExplicitTlsEnrichment,
+  buildPassiveArtifactManifest,
+  digestsFromInventory,
+  verifyPassiveArtifactDigests,
+  verifyPassiveArtifactManifest,
+  verifyPassiveInventoryArtifacts,
 } from "./collectors/passive-network";

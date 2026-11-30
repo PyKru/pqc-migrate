@@ -57,13 +57,13 @@ export async function listTelemetryFiles(
 export async function readBoundedText(
   filePath: string,
   maxFileBytes: number,
-): Promise<{ text: string; hash: string } | { error: string }> {
+): Promise<{ text: string; hash: string; byteLength: number } | { error: string }> {
   try {
     const buf = (await readFileNoFollow(filePath, {
       maxBytes: maxFileBytes,
     })) as Buffer;
     const text = buf.toString("utf8");
-    return { text, hash: sha256FileBuffer(buf) };
+    return { text, hash: sha256FileBuffer(buf), byteLength: buf.length };
   } catch (err) {
     const code = (err as { code?: string }).code;
     if (code === "FILE_TOO_LARGE") return { error: "FILE_TOO_LARGE" };

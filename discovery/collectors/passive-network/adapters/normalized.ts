@@ -93,6 +93,8 @@ export async function ingestNormalizedRoot(
           provider: row.source?.provider ?? row.provider,
           sourcePath: row.source?.sourcePath ?? file,
           sourceArtifactHash: row.source?.sourceArtifactHash ?? read.hash,
+          sourceArtifactByteLength:
+            row.source?.sourceArtifactByteLength ?? read.byteLength,
           ingestedAt: options.ingestedAt,
           parserVersion: row.source?.parserVersion ?? PASSIVE_PARSER_VERSION,
           normalizerVersion: PASSIVE_NORMALIZER_VERSION,

@@ -1,11 +1,11 @@
 {
   "commit": "482f113964c51b7158dff995f6a69e8b05138c4d",
   "packageVersion": "0.1.0",
-  "generatedAt": "2026-11-30T17:48:04.759Z",
+  "generatedAt": "2026-11-30T18:02:12.614Z",
   "counts": {
-    "PASS": 16,
+    "PASS": 17,
     "PARTIAL": 5,
-    "FAIL": 1,
+    "FAIL": 0,
     "NOT_COVERED": 0,
     "total": 22
   },
@@ -53,7 +53,7 @@
       "actual": "selected=x25519; advertised=[\"x25519\",\"X25519MLKEM768\"]; hasOfferField=true",
       "result": "PASS",
       "severityIfFailed": "High",
-      "evidence": "zeek.ts leaves advertisedKeyExchangeGroups always undefined (dead assignment); offers not modeled. Selected curve x25519 alone is OK if present, but offer visibility fails."
+      "evidence": "zeek.ts extractOfferedGroupsFromRecord → advertisedKeyExchangeGroups; selected curve remains independent of offers."
     },
     {
       "id": "PASS-ADV-06",
@@ -140,10 +140,10 @@
       "id": "PASS-ADV-15",
       "title": "Artifact modified after import",
       "expected": "Evidence mismatch detected or limitation documented",
-      "actual": "sourceArtifactHash stored at import; no re-validation/rehash API or staleness detector implemented",
-      "result": "FAIL",
+      "actual": "manifestDigests=1; intactBefore=true; afterStatus=SUBSTITUTED; detected=true",
+      "result": "PASS",
       "severityIfFailed": "Medium",
-      "evidence": "types PassiveSourceRef.sourceArtifactHash; no verify path in collector"
+      "evidence": "buildPassiveArtifactManifest + verifyPassiveArtifactManifest re-hash (integrity.ts)"
     },
     {
       "id": "PASS-ADV-16",
@@ -196,7 +196,7 @@
       "actual": "algorithm=X25519+ML-KEM; parameterSet=ML-KEM-768; kexMeta=X25519MLKEM768; family=ML-KEM",
       "result": "PASS",
       "severityIfFailed": "High",
-      "evidence": "to-observations.ts prefers certificatePublicKeyAlgorithm over kex.algorithm for asset.algorithm"
+      "evidence": "to-observations.ts: negotiatedKeyExchange / algorithm posture prefer selected KEX; certificatePublicKeyAlgorithm stored separately (SEM-02)."
     },
     {
       "id": "PASS-REV-NETFLOW-ENRICH",

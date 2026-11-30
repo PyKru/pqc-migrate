@@ -40,6 +40,7 @@ function eveToEvent(
   hash: string,
   ingestedAt: string,
   index: number,
+  byteLength?: number,
 ): NormalizedPassiveEvent | null {
   const eventType = str(row.event_type);
   if (eventType && eventType !== "tls" && eventType !== "flow") {
@@ -58,6 +59,7 @@ function eveToEvent(
         sourceRecordId: str(row.flow_id),
         sourcePath,
         sourceArtifactHash: hash,
+        sourceArtifactByteLength: byteLength,
         originalTimestamp: str(row.timestamp),
         ingestedAt,
         parserVersion: PASSIVE_PARSER_VERSION,
@@ -148,6 +150,7 @@ function eveToEvent(
       sourceRecordId: str(row.flow_id),
       sourcePath,
       sourceArtifactHash: hash,
+      sourceArtifactByteLength: byteLength,
       originalTimestamp: str(row.timestamp),
       ingestedAt,
       parserVersion: PASSIVE_PARSER_VERSION,
@@ -253,7 +256,14 @@ export async function ingestSuricataRoot(
     for (let i = 0; i < rows.length; i++) {
       if (events.length >= options.maxRecords) break;
       recordsSeen += 1;
-      const ev = eveToEvent(rows[i]!, file, read.hash, options.ingestedAt, i);
+      const ev = eveToEvent(
+        rows[i]!,
+        file,
+        read.hash,
+        options.ingestedAt,
+        i,
+        read.byteLength,
+      );
       if (!ev) {
         skippedNonCrypto += 1;
         continue;

@@ -240,6 +240,8 @@ export function correlatedToObservations(
         correlationId: corr.correlationId,
         unresolvedIdentity: corr.unresolvedIdentity.join("; "),
         sourceArtifactHash: ev.source.sourceArtifactHash,
+        sourceArtifactByteLength: String(ev.source.sourceArtifactByteLength ?? ""),
+        sourceRecordId: ev.source.sourceRecordId ?? ev.eventId,
         fieldProvenance: JSON.stringify(tls.fieldProvenance ?? {}),
       },
     });

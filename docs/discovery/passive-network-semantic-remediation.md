@@ -60,7 +60,7 @@ Zeek/Suricata adapters left `advertisedKeyExchangeGroups` on a dead code path (a
 
 ## Residual limitations
 
-- No post-import artifact re-hash verification (PASS-ADV-15 remains a known gap outside SEM scope).
+- Post-import artifact re-hash (PASS-ADV-15) is a **separate** assurance track — see [`passive-network-evidence-integrity.md`](./passive-network-evidence-integrity.md). SEM verification does not imply artifact integrity.
 - Merge does not prefer newer timestamps over older when scalars conflict (records conflict; does not auto-pick newest) — SEM-REG-12 asserts no silent overwrite.
 - Incomplete handshakes may still create TLS assets with unknown KEX (conservative; no fabricated negotiation).
 - Active TLS probe semantics unchanged (`algorithm` = peer cert PK).

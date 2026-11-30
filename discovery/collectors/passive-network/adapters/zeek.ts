@@ -94,6 +94,7 @@ function sslRowToEvent(
   hash: string,
   ingestedAt: string,
   index: number,
+  byteLength?: number,
 ): NormalizedPassiveEvent | null {
   const version = str(row.version) ?? str(row.ssl_version);
   const cipher = str(row.cipher);
@@ -167,6 +168,7 @@ function sslRowToEvent(
       sourceRecordId: str(row.uid),
       sourcePath,
       sourceArtifactHash: hash,
+      sourceArtifactByteLength: byteLength,
       originalTimestamp: str(row.ts),
       ingestedAt,
       parserVersion: PASSIVE_PARSER_VERSION,
@@ -213,6 +215,7 @@ function connRowToEvent(
   hash: string,
   ingestedAt: string,
   index: number,
+  byteLength?: number,
 ): NormalizedPassiveEvent {
   // conn.log alone is flow context — never TLS crypto evidence
   return {
@@ -228,6 +231,7 @@ function connRowToEvent(
       sourceRecordId: str(row.uid),
       sourcePath,
       sourceArtifactHash: hash,
+      sourceArtifactByteLength: byteLength,
       originalTimestamp: str(row.ts),
       ingestedAt,
       parserVersion: PASSIVE_PARSER_VERSION,
@@ -300,7 +304,14 @@ export async function ingestZeekRoot(
       recordsSeen += 1;
       const row = rows[i]!;
       if (isConn || (!isSsl && !isX509 && str(row.proto) && !str(row.cipher) && !str(row.version))) {
-        const ev = connRowToEvent(row, file, read.hash, options.ingestedAt, i);
+        const ev = connRowToEvent(
+          row,
+          file,
+          read.hash,
+          options.ingestedAt,
+          i,
+          read.byteLength,
+        );
         events.push(ev);
         flowOnlyEvents += 1;
         skippedNonCrypto += 1;
@@ -318,6 +329,7 @@ export async function ingestZeekRoot(
             sourceRecordId: str(row.id) ?? str(row.fingerprint),
             sourcePath: file,
             sourceArtifactHash: read.hash,
+            sourceArtifactByteLength: read.byteLength,
             ingestedAt: options.ingestedAt,
             parserVersion: PASSIVE_PARSER_VERSION,
             normalizerVersion: PASSIVE_NORMALIZER_VERSION,
@@ -337,7 +349,14 @@ export async function ingestZeekRoot(
         skippedNonCrypto += 1;
         continue;
       }
-      const ev = sslRowToEvent(row, file, read.hash, options.ingestedAt, i);
+      const ev = sslRowToEvent(
+        row,
+        file,
+        read.hash,
+        options.ingestedAt,
+        i,
+        read.byteLength,
+      );
       if (!ev) {
         failures.push({
           code: "MALFORMED_RECORD",

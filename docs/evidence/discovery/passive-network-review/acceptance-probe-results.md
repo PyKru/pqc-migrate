@@ -2,7 +2,7 @@
 
 Commit: `482f113964c51b7158dff995f6a69e8b05138c4d`
 
-PASS=16 PARTIAL=5 FAIL=1 NOT_COVERED=0
+PASS=17 PARTIAL=5 FAIL=0 NOT_COVERED=0
 
 | ID | Result | Title |
 |----|--------|-------|
@@ -20,7 +20,7 @@ PASS=16 PARTIAL=5 FAIL=1 NOT_COVERED=0
 | PASS-ADV-12 | **PASS** | Malformed Suricata JSON |
 | PASS-ADV-13 | **PASS** | Oversized telemetry record/file |
 | PASS-ADV-14 | **PASS** | Symlink outside import root |
-| PASS-ADV-15 | **FAIL** | Artifact modified after import |
+| PASS-ADV-15 | **PASS** | Artifact modified after import |
 | PASS-ADV-16 | **PASS** | Duplicate artifact imported twice (separate runs) |
 | PASS-ADV-17 | **PARTIAL** | Stale passive observation vs newer evidence |
 | PASS-ADV-18 | **PASS** | Passive-only vendor appliance |
@@ -53,7 +53,7 @@ PASS=16 PARTIAL=5 FAIL=1 NOT_COVERED=0
 ### PASS-ADV-05 — PASS
 - Expected: Record offer separately; selected classical; no negotiated PQC claim; offers visible
 - Actual: selected=x25519; advertised=["x25519","X25519MLKEM768"]; hasOfferField=true
-- Evidence: zeek.ts leaves advertisedKeyExchangeGroups always undefined (dead assignment); offers not modeled. Selected curve x25519 alone is OK if present, but offer visibility fails.
+- Evidence: zeek.ts extractOfferedGroupsFromRecord → advertisedKeyExchangeGroups; selected curve remains independent of offers.
 
 ### PASS-ADV-06 — PARTIAL
 - Expected: Offer/incomplete only; not presented as completed negotiation
@@ -100,10 +100,10 @@ PASS=16 PARTIAL=5 FAIL=1 NOT_COVERED=0
 - Actual: escapedEvent=false; filesRead=1; events=1
 - Evidence: Dirent symlink skip + O_NOFOLLOW reads
 
-### PASS-ADV-15 — FAIL
+### PASS-ADV-15 — PASS
 - Expected: Evidence mismatch detected or limitation documented
-- Actual: sourceArtifactHash stored at import; no re-validation/rehash API or staleness detector implemented
-- Evidence: types PassiveSourceRef.sourceArtifactHash; no verify path in collector
+- Actual: manifestDigests=1; intactBefore=true; afterStatus=SUBSTITUTED; detected=true
+- Evidence: buildPassiveArtifactManifest + verifyPassiveArtifactManifest re-hash (integrity.ts)
 
 ### PASS-ADV-16 — PASS
 - Expected: Stable idempotent asset identity
@@ -133,7 +133,7 @@ PASS=16 PARTIAL=5 FAIL=1 NOT_COVERED=0
 ### PASS-REV-ALG-01 — PASS
 - Expected: Negotiated KEX/hybrid visible as primary crypto posture; cert PK separate
 - Actual: algorithm=X25519+ML-KEM; parameterSet=ML-KEM-768; kexMeta=X25519MLKEM768; family=ML-KEM
-- Evidence: to-observations.ts prefers certificatePublicKeyAlgorithm over kex.algorithm for asset.algorithm
+- Evidence: to-observations.ts: negotiatedKeyExchange / algorithm posture prefer selected KEX; certificatePublicKeyAlgorithm stored separately (SEM-02).
 
 ### PASS-REV-NETFLOW-ENRICH — PASS
 - Expected: Port alone false; provenance+tls true

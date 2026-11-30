@@ -14,9 +14,13 @@ import {
   assertNoTlsFromFlowOnly,
   correlatedToObservations,
 } from "./to-observations";
+import { buildPassiveArtifactManifest } from "./integrity";
 import type { NormalizedPassiveEvent, PassiveIngestResult } from "./types";
 
-function mergeIngest(parts: PassiveIngestResult[]): PassiveIngestResult {
+function mergeIngest(
+  parts: PassiveIngestResult[],
+  ingestedAt: string,
+): PassiveIngestResult {
   const events: NormalizedPassiveEvent[] = [];
   const failures: PassiveIngestResult["failures"] = [];
   const stats = {
@@ -35,7 +39,12 @@ function mergeIngest(parts: PassiveIngestResult[]): PassiveIngestResult {
     stats.flowOnlyEvents += p.stats.flowOnlyEvents;
     stats.skippedNonCrypto += p.stats.skippedNonCrypto;
   }
-  return { events, failures, stats };
+  return {
+    events,
+    failures,
+    stats,
+    artifactManifest: buildPassiveArtifactManifest(events, ingestedAt),
+  };
 }
 
 export async function ingestPassiveTelemetryRoots(
@@ -49,7 +58,7 @@ export async function ingestPassiveTelemetryRoots(
     parts.push(await ingestNetflowRoot(root, options));
     parts.push(await ingestNormalizedRoot(root, options));
   }
-  return mergeIngest(parts);
+  return mergeIngest(parts, options.ingestedAt);
 }
 
 export const passiveNetworkCollector: DiscoveryCollector = {
@@ -119,3 +128,10 @@ export const passiveNetworkCollector: DiscoveryCollector = {
 export * from "./types";
 export { correlatePassiveEvents } from "./correlate";
 export { hasExplicitTlsEnrichment } from "./adapters/netflow";
+export {
+  buildPassiveArtifactManifest,
+  digestsFromInventory,
+  verifyPassiveArtifactDigests,
+  verifyPassiveArtifactManifest,
+  verifyPassiveInventoryArtifacts,
+} from "./integrity";
