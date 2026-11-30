@@ -427,38 +427,23 @@ export function ControlCenter() {
 
   return (
     <div className="relative">
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-24 top-0 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle_at_center,rgba(15,118,110,0.18),transparent_65%)] blur-2xl animate-[pulse_8s_ease-in-out_infinite]" />
-        <div className="absolute right-0 top-40 h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle_at_center,rgba(14,116,144,0.14),transparent_70%)] blur-2xl animate-[pulse_10s_ease-in-out_infinite]" />
-        <div
-          className="absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(15,23,42,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.04) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-            maskImage:
-              "radial-gradient(ellipse at top, black 30%, transparent 75%)",
-          }}
-        />
-      </div>
-
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 pt-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-teal-800 text-xs font-semibold tracking-tight text-teal-50 shadow-[0_10px_30px_rgba(15,118,110,0.35)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[var(--teal-deep)] text-xs font-semibold tracking-tight text-[#ecfdf8]">
             PQC
           </div>
           <div>
-            <p className="font-[family-name:var(--font-display)] text-xl tracking-tight text-slate-900">
+            <p className="font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--ink)]">
               PQC Migrate
             </p>
-            <p className="text-xs uppercase tracking-[0.18em] text-slate-500">
-              Post-quantum migration framework
+            <p className="text-xs uppercase tracking-[0.18em] text-[var(--slate-soft)]">
+              Local quantum-ready toolkit
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="rounded-md">
-            FIPS 203 · 204
+          <Badge className="rounded-md bg-[var(--citrus)] text-[var(--citrus-ink)] hover:bg-[var(--citrus)]">
+            NIST ready
           </Badge>
           <Button variant="outline" size="sm" onClick={refresh} disabled={pending}>
             Refresh
@@ -466,54 +451,67 @@ export function ControlCenter() {
         </div>
       </header>
 
-      <section className="mx-auto grid w-full max-w-6xl gap-10 px-6 pb-8 pt-16 md:grid-cols-[1.15fr_0.85fr] md:items-end">
+      <section className="mx-auto grid w-full max-w-6xl gap-10 px-6 pb-8 pt-14 md:grid-cols-[1.15fr_0.85fr] md:items-end">
         <div className="space-y-6">
-          <p className="font-[family-name:var(--font-display)] text-5xl leading-[0.95] tracking-tight text-slate-900 md:text-6xl">
+          <div className="pqc-rise flex flex-wrap gap-2">
+            <Badge className="rounded-md bg-[var(--teal-deep)] text-[#ecfdf8] hover:bg-[var(--teal-deep)]">
+              Runs on your machine
+            </Badge>
+            <Badge
+              variant="outline"
+              className="rounded-md border-[color-mix(in_oklab,var(--teal)_35%,white)] text-[var(--teal-deep)]"
+            >
+              Pilot-ready · v{status?.version ?? "0.1.0"}
+            </Badge>
+          </div>
+          <p className="pqc-rise font-[family-name:var(--font-display)] text-5xl leading-[0.95] tracking-tight text-[var(--ink)] md:text-7xl">
             PQC Migrate
           </p>
-          <h1 className="max-w-xl text-2xl leading-snug text-slate-700 md:text-3xl">
-            Protect RSA estates, adopt NIST PQC, and migrate without ripping out
-            certificates, APIs, or integrations.
+          <h1 className="pqc-rise-delay max-w-xl font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--teal-deep)] md:text-3xl">
+            Quantum computers are coming. Your RSA stack isn&apos;t ready.
           </h1>
-          <p className="max-w-lg text-base leading-relaxed text-slate-600">
-            RSA-2048 remains widely deployed and is{" "}
-            <span className="text-slate-800">
-              vulnerable to sufficiently capable quantum computers
-            </span>
-            . This framework inventories that risk, adds ML-KEM / ML-DSA beside
-            existing RSA paths, and retires classical dependencies only after
-            explicit validation.
+          <p className="max-w-lg text-base leading-relaxed text-[var(--slate-soft)]">
+            Find what&apos;s exposed. Flip to hybrid crypto without breaking
+            apps. SoftHSM demo baked in — no cloud keys needed to try it.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button
-              className="bg-teal-800 text-teal-50 hover:bg-teal-700"
+              className="pqc-cta border-0"
               onClick={runDiscover}
               disabled={pending}
             >
-              Discover sample estate
+              Scan the sample estate
             </Button>
-            <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
-              Run Phase 2–3 report
+            <Button
+              variant="outline"
+              className="border-[color-mix(in_oklab,var(--teal)_40%,white)]"
+              onClick={runPhaseReport}
+              disabled={pending}
+            >
+              Get the full report
             </Button>
-            <Button variant="outline" onClick={runEnterprise} disabled={pending}>
-              Run Phase 4–5 enterprise
+            <Button
+              className="bg-[var(--citrus)] text-[var(--citrus-ink)] hover:bg-[color-mix(in_oklab,var(--citrus)_85%,black)]"
+              onClick={runEnterprise}
+              disabled={pending}
+            >
+              Run enterprise pack
             </Button>
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 p-6 text-slate-100 shadow-[0_30px_80px_rgba(15,23,42,0.25)]">
-          <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-teal-400/20 blur-2xl" />
-          <p className="text-xs uppercase tracking-[0.2em] text-teal-200/80">
-            Live migration phase
+        <div className="pqc-phase-card relative overflow-hidden rounded-2xl border border-transparent p-6">
+          <p className="text-xs uppercase tracking-[0.2em] text-teal-100/80">
+            Where you are right now
           </p>
-          <p className="mt-3 font-[family-name:var(--font-display)] text-3xl tracking-tight">
+          <p className="mt-3 font-[family-name:var(--font-display)] text-3xl tracking-tight text-[#ecfdf8]">
             {activeMeta?.label ?? "Loading…"}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-slate-300">
-            {activeMeta?.summary ?? "Provisioning hybrid keyring…"}
+          <p className="mt-2 text-sm leading-relaxed text-teal-50/80">
+            {activeMeta?.summary ?? "Spinning up your hybrid keyring…"}
           </p>
           <div className="mt-6 space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-teal-100/70">
               <span>Cutover progress</span>
               <span>
                 {status ? `${PHASE_ORDER.indexOf(status.phase) + 1}/4` : "—"}
@@ -525,32 +523,32 @@ export function ControlCenter() {
                   ? ((PHASE_ORDER.indexOf(status.phase) + 1) / 4) * 100
                   : 0
               }
-              className="h-2 bg-slate-700"
+              className="h-2 bg-white/15"
             />
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-lg bg-white/5 p-3">
-              <p className="text-xs text-slate-400">RSA path</p>
-              <p className="mt-1 font-medium">
-                {status?.compatibility.canDecryptWithRsa ? "Available" : "Retired"}
+            <div className="rounded-lg bg-white/10 p-3">
+              <p className="text-xs text-teal-100/70">RSA path</p>
+              <p className="mt-1 font-medium text-[#ecfdf8]">
+                {status?.compatibility.canDecryptWithRsa ? "Still live" : "Retired"}
               </p>
             </div>
-            <div className="rounded-lg bg-white/5 p-3">
-              <p className="text-xs text-slate-400">PQ path</p>
-              <p className="mt-1 font-medium">
-                {status?.compatibility.canDecryptWithPq ? "Active" : "Not yet"}
+            <div className="rounded-lg bg-white/10 p-3">
+              <p className="text-xs text-teal-100/70">Quantum path</p>
+              <p className="mt-1 font-medium text-[#ecfdf8]">
+                {status?.compatibility.canDecryptWithPq ? "On" : "Not yet"}
               </p>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-xs text-slate-400">Role</span>
+            <span className="text-xs text-teal-100/70">Role</span>
             <Select
               value={role}
               onValueChange={(v) =>
                 setRole(v as "viewer" | "operator" | "approver" | "admin")
               }
             >
-              <SelectTrigger className="h-8 w-[130px] border-white/10 bg-white/5 text-white">
+              <SelectTrigger className="h-8 w-[130px] border-white/15 bg-white/10 text-white">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -562,32 +560,32 @@ export function ControlCenter() {
             </Select>
             <Button
               size="sm"
-              variant="secondary"
+              className="bg-[var(--citrus)] text-[var(--citrus-ink)] hover:bg-[color-mix(in_oklab,var(--citrus)_85%,black)]"
               disabled={pending || role === "viewer"}
               onClick={runMaturity}
             >
-              Assess maturity
+              Check maturity
             </Button>
           </div>
           {status?.lastAssessment ? (
-            <div className="mt-4 rounded-lg bg-white/5 p-3 text-sm">
-              <p className="text-xs text-slate-400">Readiness (sample scan)</p>
+            <div className="mt-4 rounded-lg bg-white/10 p-3 text-sm text-[#ecfdf8]">
+              <p className="text-xs text-teal-100/70">Sample scan score</p>
               <p className="mt-1">
                 Risk {status.lastAssessment.organizationScore} · Readiness{" "}
                 {status.lastAssessment.quantumReadiness}
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-teal-100/60">
                 {status.lastAssessment.disclaimer}
               </p>
             </div>
           ) : null}
           {maturity ? (
-            <div className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm">
+            <div className="mt-4 rounded-lg bg-[color-mix(in_oklab,var(--citrus)_18%,transparent)] p-3 text-sm text-[#ecfdf8]">
               <p className="font-medium">
-                Maturity Level {maturity.level} — {maturity.label}
+                Level {maturity.level} — {maturity.label}
               </p>
-              <p className="mt-1 text-xs text-slate-300">{maturity.disclaimer}</p>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-200">
+              <p className="mt-1 text-xs text-teal-50/80">{maturity.disclaimer}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-teal-50/90">
                 {maturity.why.slice(0, 3).map((w) => (
                   <li key={w}>{w}</li>
                 ))}
@@ -599,7 +597,7 @@ export function ControlCenter() {
 
       {error ? (
         <div className="mx-auto mb-6 w-full max-w-6xl px-6">
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <div className="rounded-lg border border-[color-mix(in_oklab,var(--coral)_35%,white)] bg-[color-mix(in_oklab,var(--coral)_12%,white)] px-4 py-3 text-sm text-[var(--ink)]">
             {error}
           </div>
         </div>
@@ -607,26 +605,26 @@ export function ControlCenter() {
 
       <main className="mx-auto grid w-full max-w-6xl gap-8 px-6 pb-20 lg:grid-cols-[0.9fr_1.1fr]">
         <aside className="min-w-0 space-y-6">
-          <div className="rounded-2xl border border-slate-200 bg-white/80 p-5 backdrop-blur">
+          <div className="pqc-panel rounded-2xl p-5">
             <div className="flex items-center justify-between">
-              <h2 className="font-[family-name:var(--font-display)] text-xl text-slate-900">
+              <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
                 Migration phases
               </h2>
               <Badge variant="outline" className="rounded-md">
-                gradual
+                go slow
               </Badge>
             </div>
-            <p className="mt-2 text-sm text-slate-600">
-              Hybrid dual is the safe default. PQ-only requires explicit
-              authorization after inventory clearance.
+            <p className="mt-2 text-sm text-[var(--slate-soft)]">
+              Hybrid dual is the safe default. PQ-only needs a yes after you
+              clear the inventory.
             </p>
-            <label className="mt-4 flex items-center gap-2 text-sm text-slate-700">
+            <label className="mt-4 flex items-center gap-2 text-sm text-[var(--ink)]">
               <input
                 type="checkbox"
                 checked={authorizePqOnly}
                 onChange={(e) => setAuthorizePqOnly(e.target.checked)}
               />
-              Authorize PQ-only (may break RSA-only clients)
+              Allow PQ-only (can break RSA-only clients)
             </label>
             <div className="mt-5 space-y-3">
               {(status?.phases ?? []).map((phase, index) => (
@@ -637,32 +635,32 @@ export function ControlCenter() {
                   disabled={pending}
                   className={`w-full rounded-xl border px-4 py-3 text-left transition ${
                     phase.active
-                      ? "border-teal-700 bg-teal-50 shadow-sm"
-                      : "border-slate-200 bg-slate-50/60 hover:border-slate-300"
+                      ? "border-[var(--teal)] bg-[var(--mist)]"
+                      : "border-[color-mix(in_oklab,var(--teal)_14%,white)] bg-[var(--foam)] hover:border-[color-mix(in_oklab,var(--teal)_35%,white)]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-medium text-slate-900">
+                    <span className="font-medium text-[var(--ink)]">
                       {index + 1}. {phase.label}
                     </span>
                     {phase.protectsAgainstQuantum ? (
-                      <Badge className="rounded-md bg-teal-800 text-teal-50">
-                        PQ-ready
+                      <Badge className="rounded-md bg-[var(--teal-deep)] text-[#ecfdf8]">
+                        Quantum-safe
                       </Badge>
                     ) : (
                       <Badge variant="secondary" className="rounded-md">
-                        Classical
+                        Old-school
                       </Badge>
                     )}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--slate-soft)]">
                     {phase.summary}
                   </p>
                 </button>
               ))}
             </div>
             <Separator className="my-5" />
-            <div className="space-y-2 text-sm text-slate-600">
+            <div className="space-y-2 text-sm text-[var(--slate-soft)]">
               {(status?.compatibility.notes ?? []).map((note) => (
                 <p key={note} className="leading-relaxed">
                   · {note}
@@ -671,24 +669,23 @@ export function ControlCenter() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white/80 p-5 backdrop-blur">
-            <h2 className="font-[family-name:var(--font-display)] text-xl text-slate-900">
-              Hybrid keyring
+          <div className="pqc-panel rounded-2xl p-5">
+            <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+              Your hybrid keys
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Public identifiers only — private keys never appear in the
-              dashboard.
+            <p className="mt-2 text-sm text-[var(--slate-soft)]">
+              IDs only — private keys never show up here.
             </p>
             <dl className="mt-4 space-y-3 text-sm">
               <div>
-                <dt className="text-slate-500">Keyring ID</dt>
-                <dd className="font-mono text-xs text-slate-800">
+                <dt className="text-[var(--slate-soft)]">Keyring ID</dt>
+                <dd className="font-mono text-xs text-[var(--ink)]">
                   {status?.keyring.id ?? "…"}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">Algorithms</dt>
-                <dd className="text-slate-800">
+                <dt className="text-[var(--slate-soft)]">Stack</dt>
+                <dd className="text-[var(--ink)]">
                   RSA-{status?.keyring.rsaBits ?? 2048} ·{" "}
                   {status?.keyring.kemId ?? "ML-KEM-768"} ·{" "}
                   {status?.keyring.signatureId ?? "ML-DSA-65"}
@@ -697,11 +694,11 @@ export function ControlCenter() {
             </dl>
             <Button
               variant="outline"
-              className="mt-4"
+              className="mt-4 border-[color-mix(in_oklab,var(--teal)_30%,white)]"
               onClick={rotateKeys}
               disabled={pending}
             >
-              Rotate keyring (explicit)
+              Rotate keys (you asked for it)
             </Button>
           </div>
         </aside>
@@ -709,40 +706,40 @@ export function ControlCenter() {
         <section className="min-w-0 space-y-6 overflow-hidden">
           <Tabs
             defaultValue="discover"
-            className="rounded-2xl border border-slate-200 bg-white/80 p-5 backdrop-blur"
+            className="pqc-panel rounded-2xl p-5"
           >
             <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="discover">Discover</TabsTrigger>
-              <TabsTrigger value="encrypt">Encrypt</TabsTrigger>
-              <TabsTrigger value="sign">Sign</TabsTrigger>
-              <TabsTrigger value="migrate">Migrate</TabsTrigger>
+              <TabsTrigger value="discover">Find risk</TabsTrigger>
+              <TabsTrigger value="encrypt">Lock data</TabsTrigger>
+              <TabsTrigger value="sign">Prove it</TabsTrigger>
+              <TabsTrigger value="migrate">Move over</TabsTrigger>
             </TabsList>
 
             <TabsContent value="discover" className="mt-5 space-y-4">
-              <p className="text-sm leading-relaxed text-slate-600">
-                Read-only discovery against{" "}
-                <code className="rounded bg-slate-100 px-1">examples/sample-estate</code>
-                . Findings include RSA key sizes, certificates, TLS hints, and
-                SSH references — without modifying anything.
+              <p className="text-sm leading-relaxed text-[var(--slate-soft)]">
+                Read-only scan of{" "}
+                <code className="rounded bg-[var(--mist)] px-1">examples/sample-estate</code>
+                . Spots RSA keys, certs, TLS vibes, and SSH refs — touches
+                nothing.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button
-                  className="bg-teal-800 text-teal-50 hover:bg-teal-700"
+                  className="pqc-cta border-0"
                   onClick={runDiscover}
                   disabled={pending}
                 >
-                  Run discovery + assessment
+                  Scan + score risk
                 </Button>
                 <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
-                  Phase 2–3 full report
+                  Full migration report
                 </Button>
                 <Button variant="outline" onClick={runEnterprise} disabled={pending}>
-                  Phase 4–5 enterprise
+                  Enterprise checklist
                 </Button>
               </div>
               {enterpriseReport ? (
-                <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800">
-                  <p className="font-medium">Phase 4–5 enterprise</p>
+                <div className="space-y-2 rounded-xl border border-[color-mix(in_oklab,var(--teal)_16%,white)] bg-[var(--mist)] p-4 text-sm text-[var(--ink)]">
+                  <p className="font-medium">Enterprise checklist</p>
                   {enterpriseReport.certSummary ? (
                     <p>
                       Certificate lifecycle (non-forced):{" "}
@@ -760,8 +757,8 @@ export function ControlCenter() {
                 </div>
               ) : null}
               {phaseReport ? (
-                <div className="space-y-3 rounded-xl border border-teal-100 bg-teal-50/60 p-4 text-sm text-slate-800">
-                  <p className="font-medium">Sequencing summary</p>
+                <div className="space-y-3 rounded-xl border border-[color-mix(in_oklab,var(--teal)_22%,white)] bg-[var(--mist)] p-4 text-sm text-[var(--ink)]">
+                  <p className="font-medium">What to do next</p>
                   <ul className="space-y-1">
                     {(phaseReport.executiveSummary ?? []).map((line) => (
                       <li key={line}>· {line}</li>
@@ -785,8 +782,8 @@ export function ControlCenter() {
                     </p>
                   ))}
                   {phaseReport.phase3 ? (
-                    <div className="border-t border-teal-200 pt-3">
-                      <p className="font-medium">Phase 3 checks</p>
+                    <div className="border-t border-[color-mix(in_oklab,var(--teal)_25%,white)] pt-3">
+                      <p className="font-medium">Extra crypto checks</p>
                       <p>
                         {phaseReport.phase3.slhDsa?.algorithm}: ok=
                         {String(phaseReport.phase3.slhDsa?.roundTripOk)}
@@ -809,8 +806,8 @@ export function ControlCenter() {
               ) : null}
               {status?.lastDiscovery ? (
                 <div className="space-y-3">
-                  <p className="text-sm text-slate-800">
-                    {status.lastDiscovery.summary.total} dependencies ·{" "}
+                  <p className="text-sm text-[var(--ink)]">
+                    {status.lastDiscovery.summary.total} deps ·{" "}
                     {status.lastDiscovery.summary.rsaCount} RSA ·{" "}
                     {status.lastDiscovery.summary.tlsHints} TLS hints ·{" "}
                     {status.lastDiscovery.summary.highPriority} high priority
@@ -819,17 +816,17 @@ export function ControlCenter() {
                     {status.lastDiscovery.top.map((dep) => (
                       <li
                         key={`${dep.sourcePath}-${dep.algorithm}-${dep.purpose}`}
-                        className="rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2 text-sm"
+                        className="rounded-lg border border-[color-mix(in_oklab,var(--teal)_14%,white)] bg-[var(--foam)] px-3 py-2 text-sm"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-medium text-slate-900">
+                          <span className="font-medium text-[var(--ink)]">
                             {dep.algorithm} · {dep.purpose}
                           </span>
                           <Badge variant="outline" className="rounded-md">
                             priority {dep.migrationPriority}
                           </Badge>
                         </div>
-                        <p className="mt-1 font-mono text-xs text-slate-500">
+                        <p className="mt-1 font-mono text-xs text-[var(--slate-soft)]">
                           {dep.sourcePath.includes("sample-estate")
                             ? dep.sourcePath.slice(
                                 dep.sourcePath.indexOf("sample-estate"),
@@ -841,16 +838,15 @@ export function ControlCenter() {
                   </ul>
                 </div>
               ) : (
-                <p className="text-sm text-slate-500">
-                  No scan yet. Discovery is the first deliverable of this
-                  migration platform.
+                <p className="text-sm text-[var(--slate-soft)]">
+                  Nothing scanned yet. Hit the button — finding risk is step one.
                 </p>
               )}
             </TabsContent>
 
             <TabsContent value="encrypt" className="mt-5 space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="plaintext">Application payload</Label>
+                <Label htmlFor="plaintext">Stuff to lock up</Label>
                 <Textarea
                   id="plaintext"
                   value={plaintext}
@@ -860,11 +856,11 @@ export function ControlCenter() {
               </div>
               <div className="flex flex-wrap gap-3">
                 <Button
-                  className="bg-teal-800 text-teal-50 hover:bg-teal-700"
+                  className="pqc-cta border-0"
                   onClick={runEncrypt}
                   disabled={pending}
                 >
-                  Seal with current phase
+                  Seal it (this phase)
                 </Button>
                 <Select
                   value={decryptPrefer}
@@ -876,9 +872,9 @@ export function ControlCenter() {
                     <SelectValue placeholder="Prefer path" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="auto">Prefer auto</SelectItem>
-                    <SelectItem value="rsa">Force RSA path</SelectItem>
-                    <SelectItem value="pq">Force PQ path</SelectItem>
+                    <SelectItem value="auto">Auto-pick path</SelectItem>
+                    <SelectItem value="rsa">Force RSA</SelectItem>
+                    <SelectItem value="pq">Force quantum</SelectItem>
                   </SelectContent>
                 </Select>
                 <Button
@@ -886,16 +882,16 @@ export function ControlCenter() {
                   onClick={runDecrypt}
                   disabled={pending || !lastEnvelope}
                 >
-                  Decrypt
+                  Unlock
                 </Button>
               </div>
               {decryptResult ? (
-                <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
-                  Recovered: {decryptResult}
+                <p className="rounded-lg bg-[var(--mist)] px-3 py-2 text-sm text-[var(--ink)]">
+                  Got it back: {decryptResult}
                 </p>
               ) : null}
               {lastEnvelope ? (
-                <pre className="max-h-64 max-w-full overflow-x-auto overflow-y-auto break-all whitespace-pre-wrap rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-teal-100">
+                <pre className="max-h-64 max-w-full overflow-x-auto overflow-y-auto break-all whitespace-pre-wrap rounded-xl bg-[var(--ink)] p-4 text-xs leading-relaxed text-[var(--citrus)]">
                   {JSON.stringify(lastEnvelope, null, 2)}
                 </pre>
               ) : null}
@@ -903,7 +899,7 @@ export function ControlCenter() {
 
             <TabsContent value="sign" className="mt-5 space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="sign-message">Message to attest</Label>
+                <Label htmlFor="sign-message">Message to vouch for</Label>
                 <Input
                   id="sign-message"
                   value={signMessage}
@@ -912,7 +908,7 @@ export function ControlCenter() {
               </div>
               <div className="flex flex-wrap gap-3">
                 <Button
-                  className="bg-teal-800 text-teal-50 hover:bg-teal-700"
+                  className="pqc-cta border-0"
                   onClick={runSign}
                   disabled={pending}
                 >
@@ -923,30 +919,30 @@ export function ControlCenter() {
                   onClick={runVerify}
                   disabled={pending || !lastSignature}
                 >
-                  Verify (accept either)
+                  Check (either path OK)
                 </Button>
               </div>
               {verifyResult ? (
-                <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
+                <p className="rounded-lg bg-[var(--mist)] px-3 py-2 text-sm text-[var(--ink)]">
                   {verifyResult}
                 </p>
               ) : null}
               {lastSignature ? (
-                <pre className="max-h-64 max-w-full overflow-x-auto overflow-y-auto break-all whitespace-pre-wrap rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-teal-100">
+                <pre className="max-h-64 max-w-full overflow-x-auto overflow-y-auto break-all whitespace-pre-wrap rounded-xl bg-[var(--ink)] p-4 text-xs leading-relaxed text-[var(--citrus)]">
                   {JSON.stringify(lastSignature, null, 2)}
                 </pre>
               ) : (
-                <p className="text-sm text-slate-500">
-                  Signature migration is separate from encryption migration.
+                <p className="text-sm text-[var(--slate-soft)]">
+                  Signing moves on its own track from encryption. Different vibe,
+                  same endgame.
                 </p>
               )}
             </TabsContent>
 
             <TabsContent value="migrate" className="mt-5 space-y-4">
-              <p className="text-sm leading-relaxed text-slate-600">
-                Non-destructive by default: simulate first, then authorize
-                execution. Original RSA blobs are retained until you retire them
-                under a separate, approved process.
+              <p className="text-sm leading-relaxed text-[var(--slate-soft)]">
+                Practice first, then green-light the real move. Old RSA blobs
+                stick around until you retire them on purpose.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button
@@ -954,57 +950,59 @@ export function ControlCenter() {
                   onClick={() => runRewrap(false)}
                   disabled={pending}
                 >
-                  Simulate re-wrap
+                  Dry-run re-wrap
                 </Button>
                 <Button
-                  className="bg-teal-800 text-teal-50 hover:bg-teal-700"
+                  className="pqc-cta border-0"
                   onClick={() => runRewrap(true)}
                   disabled={pending}
                 >
-                  Authorize re-wrap
+                  Do the re-wrap
                 </Button>
                 <Button variant="outline" onClick={runProof} disabled={pending}>
-                  Prove both decrypt paths
+                  Prove both unlock paths
                 </Button>
               </div>
               {migrateResult ? (
-                <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
+                <p className="rounded-lg bg-[var(--mist)] px-3 py-2 text-sm text-[var(--ink)]">
                   {migrateResult}
                 </p>
               ) : null}
               {proofResult ? (
-                <p className="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-800">
+                <p className="rounded-lg bg-[var(--foam)] px-3 py-2 text-sm text-[var(--ink)]">
                   {proofResult}
                 </p>
               ) : null}
             </TabsContent>
           </Tabs>
 
-          <div className="rounded-2xl border border-slate-200 bg-white/80 p-5 backdrop-blur">
+          <div className="pqc-panel rounded-2xl p-5">
             <div className="flex items-center justify-between">
-              <h2 className="font-[family-name:var(--font-display)] text-xl text-slate-900">
-                Audit activity
+              <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+                What just happened
               </h2>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--slate-soft)]">
                 {status?.envelopeCount ?? 0} envelopes ·{" "}
                 {status?.signatureCount ?? 0} signatures
               </span>
             </div>
             <ul className="mt-4 space-y-3">
               {(status?.recentEvents ?? []).length === 0 ? (
-                <li className="text-sm text-slate-500">No events yet.</li>
+                <li className="text-sm text-[var(--slate-soft)]">
+                  Quiet so far. Run a scan or seal something.
+                </li>
               ) : (
                 status?.recentEvents.map((event) => (
                   <li
                     key={event.id}
-                    className="flex gap-3 rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2"
+                    className="flex gap-3 rounded-lg border border-[color-mix(in_oklab,var(--teal)_14%,white)] bg-[var(--foam)] px-3 py-2"
                   >
                     <Badge variant="outline" className="h-fit rounded-md capitalize">
                       {event.kind}
                     </Badge>
                     <div>
-                      <p className="text-sm text-slate-800">{event.detail}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-sm text-[var(--ink)]">{event.detail}</p>
+                      <p className="text-xs text-[var(--slate-soft)]">
                         {new Date(event.at).toLocaleString()}
                       </p>
                     </div>

@@ -14,9 +14,9 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PQC Migrate — Post-Quantum Migration Framework",
+  title: "PQC Migrate — Quantum's coming. Your RSA stack isn't ready.",
   description:
-    "Protect existing RSA infrastructure, adopt NIST ML-KEM/ML-DSA, and migrate gradually without breaking certificates, APIs, or integrations.",
+    "Find quantum risk in your estate, flip to hybrid NIST crypto, and migrate without breaking apps. Local SoftHSM demo included.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${display.variable} ${mono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[oklch(0.985_0.01_200)] text-slate-900">
+      <body className="flex min-h-full flex-col text-[var(--ink)]">
         {children}
       </body>
     </html>
