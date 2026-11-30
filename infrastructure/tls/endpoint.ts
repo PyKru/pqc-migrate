@@ -128,7 +128,7 @@ function connectOnce(options: {
         authorized: socket.authorized,
         certRaw: peer.raw,
         peer,
-        alpn: socket.alpnProtocol,
+        alpn: socket.alpnProtocol ?? false,
         sni: options.servername ?? options.host,
       });
       socket.end();
