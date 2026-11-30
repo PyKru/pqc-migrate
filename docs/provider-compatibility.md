@@ -9,7 +9,8 @@ Product version: **0.1.0**. This matrix records **verified** capabilities — no
 | `hsm-sealed` | local sealed software HSM | via noble inside boundary | via noble | n/a | verified | **no** | local-first |
 | `local-sealed-kms` | local sealed KMS API shape | via noble | n/a | n/a | verified | **no** | local-first |
 | `softhsm2-pkcs11` | PKCS#11 SoftHSM2 | **unsupported** | **unsupported** | RSA-2048 sign/verify verified | verified (CKA_EXTRACTABLE=false) | **no** (software token) | real PKCS#11 (CI fixture) |
-| `cloud-kms-mock` | Account-less cloud KMS API shape | via noble path | n/a | n/a | describe has no secrets | **no** (`live: false`) | scaffolding only — not `0.2.0-cloud` |
+| `cloud-kms-mock` | Account-less cloud KMS API shape | via noble path | n/a | n/a | describe has no secrets | **no** (`live: false`) | scaffolding |
+| `aws-kms` | AWS KMS Encrypt/Decrypt wrap of ML-KEM secret | via noble + KMS wrap | n/a | n/a | describe has no secrets | **no** (cloud HSM/CMK; not our FIPS claim) | live adapter; LocalStack/AWS soak |
 
 ## Security assumptions
 

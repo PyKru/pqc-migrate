@@ -1,8 +1,13 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { pkcs11CapabilityMatrix, softhsmAvailable } from "./pkcs11-softhsm";
+import { awsKmsConfigFromEnv } from "./aws-kms-live";
+import { resolveCloudKmsBackend } from "./cloud-kms-adapter";
 
 /**
  * Wave 4 — custody & cutover realism (honest status, not marketing).
  * SoftHSM classical RSA is a fixture / software PKCS#11 token — not hardware validated.
+ * AWS KMS adapter is live-capable; promotion to GATE 0.2.0-cloud needs soak evidence.
  */
 
 export type CustodyClass =
@@ -10,12 +15,13 @@ export type CustodyClass =
   | "pkcs11-software-fixture"
   | "vendor-pkcs11-planned"
   | "cloud-kms-planned"
+  | "cloud-kms-aws-adapter"
   | "not-released";
 
 export interface CustodyStatusReport {
   productId: "enterprise-key-custody";
   productVersion: string;
-  hardwareCloudRelease: "not-released";
+  hardwareCloudRelease: "not-released" | "adapter-ready";
   softHsm: {
     available: boolean;
     hardwareBacked: false;
@@ -24,8 +30,8 @@ export interface CustodyStatusReport {
   };
   prioritizedAdapterPath: {
     id: "cloud-kms-alias-interface";
-    /** planned = not started; scaffolded-mock = account-less mock only (not live cloud). */
-    status: "planned" | "scaffolded-mock";
+    /** planned | scaffolded-mock | aws-configured | soak-recorded */
+    status: "planned" | "scaffolded-mock" | "aws-configured" | "soak-recorded";
     rationale: string;
   };
   certTlsPolicy: {
@@ -41,16 +47,45 @@ export interface CustodyStatusReport {
   disclaimer: string;
 }
 
+function soakRecorded(): boolean {
+  try {
+    const p = path.resolve(process.cwd(), "docs/evidence/cloud-kms-soak-latest.json");
+    if (!existsSync(p)) return false;
+    const j = JSON.parse(readFileSync(p, "utf8")) as { live?: boolean; roundTripOk?: boolean };
+    return j.live === true && j.roundTripOk === true;
+  } catch {
+    return false;
+  }
+}
+
 export function custodyStatusReport(
-  productVersion = "0.1.0-software-sealed+pkcs11-softhsm",
+  productVersion = "0.1.0-software-sealed+pkcs11-softhsm+cloud-kms",
 ): CustodyStatusReport {
   const soft = softhsmAvailable();
   const matrix = pkcs11CapabilityMatrix();
+  const aws = awsKmsConfigFromEnv();
+  const backend = resolveCloudKmsBackend();
+  const soak = soakRecorded();
+
+  let status: CustodyStatusReport["prioritizedAdapterPath"]["status"] =
+    "scaffolded-mock";
+  let rationale =
+    "Account-less cloud-kms-mock available (`npm run cloud-kms:mock-evidence`). Set PQC_CLOUD_KMS_* for AWS/LocalStack live path; promote GATE 0.2.0-cloud only with soak evidence.";
+
+  if (soak) {
+    status = "soak-recorded";
+    rationale =
+      "Live soak evidence present at docs/evidence/cloud-kms-soak-latest.json (AWS or LocalStack). Still not a FIPS whole-product claim; SoftHSM remains a software fixture.";
+  } else if (aws.configured || backend === "aws") {
+    status = "aws-configured";
+    rationale =
+      "AWS/LocalStack KMS credentials/endpoint configured — run `npm run cloud-kms:soak-evidence` to record live soak for GATE 0.2.0-cloud.";
+  }
 
   return {
     productId: "enterprise-key-custody",
     productVersion,
-    hardwareCloudRelease: "not-released",
+    hardwareCloudRelease: soak || aws.configured ? "adapter-ready" : "not-released",
     softHsm: {
       available: soft.available,
       hardwareBacked: false,
@@ -63,9 +98,8 @@ export function custodyStatusReport(
     },
     prioritizedAdapterPath: {
       id: "cloud-kms-alias-interface",
-      status: "scaffolded-mock",
-      rationale:
-        "Account-less cloud-kms-mock exists behind the alias interface (`npm run cloud-kms:mock-evidence`). Prefer one real cloud KMS for 0.2.0-cloud promotion; SoftHSM/vendor PKCS#11 remain alternate. Do not market live cloud custody from the mock alone.",
+      status,
+      rationale,
     },
     certTlsPolicy: {
       autoReplaceProductionCerts: false,
@@ -74,10 +108,10 @@ export function custodyStatusReport(
     fipsPosture: {
       wholeProductFips1403Claimed: false,
       preferProviderSwappableModules: true,
-      note: "Regulated pilots should swap in operator-validated FIPS modules via the provider interface; do not claim whole-product FIPS 140-3.",
+      note: "Regulated pilots should swap in operator-validated FIPS modules via the provider interface; do not claim whole-product FIPS 140-3. Production mode: PQC_PRODUCTION=1 + npm run custody:production-check.",
     },
     limitations: ["L-HSM-01", "L-HSM-02", "L-HSM-03", "L-HSM-04", "L-PQC-04"],
     disclaimer:
-      "Custody status is gate-backed honesty, not a claim that real HSM/KMS integration is complete. Limitation statuses move with gate evidence — not marketing copy.",
+      "Custody status is gate-backed honesty. AWS KMS adapter can be live; SoftHSM is not hardware. No certification claim is implied.",
   };
 }

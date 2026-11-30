@@ -11,9 +11,10 @@
 
 | Question | Answer |
 |----------|--------|
-| Ready for **unrestricted production / “enterprise certified”?** | **No** — and we do not claim that. |
-| Ready for a **controlled, local-first design-partner pilot?** | **Yes — CONDITIONAL ACCEPT** on the reference estate. |
-| How far along the enterprise path? | Roughly **pilot-ready / ~60–70%** of a honest “enterprise usable” bar; **not** hardware/cloud-custody or certified production. |
+| Ready for **unrestricted production / “enterprise certified”?** | **No FIPS/lab certification** — and we do not claim that. |
+| Ready for **production-usable custody** (AWS KMS / vendor PKCS#11)? | **Yes, when configured** — `PQC_PRODUCTION=1` + AWS KMS (or vendor module); see `docs/production-custody.md`. |
+| Ready for a **controlled design-partner pilot?** | **Yes — CONDITIONAL ACCEPT** on the reference estate. |
+| How far along the enterprise path? | Roughly **~75–80%** of a honest “enterprise usable” bar once AWS credentials + soak are in place; certification remains separate. |
 
 Enterprise *use* here means: an org can deploy locally, assess a representative estate, get an evidence-backed hybrid→pure-PQ plan, and operate without false security claims — **not** that live AWS KMS, vendor HSM, or FIPS whole-product certification are done.
 
@@ -74,7 +75,7 @@ Enterprise *use* here means: an org can deploy locally, assess a representative 
 | **A. Foundation product** | **Done** | Discover/assess/plan under v0.1.0 |
 | **B. Pilot readiness** | **Done (engineering)** | Estate demo + acceptance artifact + invite pack |
 | **C. First design partner** | **Open (human)** | One org runs authorized non-prod mirror |
-| **D. Enterprise custody** | **Partial** | SoftHSM fixture + cloud-kms-mock; **not** live cloud/hardware |
+| **D. Enterprise custody** | **Adapter-ready** | SoftHSM fixture + AWS KMS live wrap path; promote `0.2.0-cloud` after soak |
 | **E. Runtime visibility product** | **Alpha** | Maps-based runtime; TLS audit improved; not full tracer |
 | **F. Production enterprise** | **Not started as claim** | IdP/RBAC, soak, external pen-test/lab — roadmap 0.2→1.0 |
 
@@ -111,9 +112,10 @@ Enterprise *use* here means: an org can deploy locally, assess a representative 
 
 ## Shortest path from here to broader enterprise use
 
-1. **Invite one design partner** ([`design-partner-invite.md`](./design-partner-invite.md)) — validates operational usefulness  
-2. **One live cloud KMS soak** → promote custody GATE to `0.2.0-cloud`  
-3. Gather partner feedback into platform **0.2.0** assurance hardening (deeper KATs/fuzz, SSO hooks)  
-4. Only then treat **1.0.0** (RBAC/IdP, hardened audit export, runbooks) as the full enterprise product bar  
+1. Add AWS KMS values in Cursor secrets (`PQC_CLOUD_KMS_*`) — or rely on CI LocalStack soak  
+2. `npm run cloud-kms:soak-evidence` → promote GATE to `0.2.0-cloud`  
+3. Run with `PQC_PRODUCTION=1` + `npm run custody:production-check`  
+4. Invite one design partner ([`design-partner-invite.md`](./design-partner-invite.md))  
+5. Platform **0.2.0** / **1.0.0** for SSO/RBAC + external attestation  
 
-Companions: [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`PHASE-ENTERPRISE-PILOT-READINESS.md`](./PHASE-ENTERPRISE-PILOT-READINESS.md) · [`../LIMITATIONS.md`](../LIMITATIONS.md) · [`../ROADMAP.md`](../ROADMAP.md)
+Companions: [`production-custody.md`](./production-custody.md) · [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`../LIMITATIONS.md`](../LIMITATIONS.md) · [`../ROADMAP.md`](../ROADMAP.md)

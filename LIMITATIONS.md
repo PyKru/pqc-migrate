@@ -68,13 +68,13 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 ## Track 3 — Real HSM/KMS integration *(independent product)*
 
 **Product id:** `enterprise-key-custody`  
-**Current product version:** `0.1.0-software-sealed+pkcs11-softhsm` (local sealed adapters + SoftHSM fixture)  
-**Hardware/cloud custody:** `not-released`
+**Current product version:** `0.1.0-software-sealed+pkcs11-softhsm+cloud-kms` (local sealed + SoftHSM fixture + AWS KMS adapter)  
+**Hardware/cloud custody:** `adapter-ready` (promote to GATE `0.2.0-cloud` with soak evidence)
 
 | ID | Limitation | Metric | Gate | Status | Next |
 |----|------------|--------|------|--------|------|
 | L-HSM-01 | Sealed software HSM remains; SoftHSM PKCS#11 is a **software fixture** for classical RSA — not hardware validated | capability matrix + `hardwareBacked:false` + integration test | `gates/hsm-kms` | **partial** | Vendor hardware PKCS#11 still open; SoftHSM stays fixture-only |
-| L-HSM-02 | Cloud KMS is local sealed API-shape, not AWS/GCP/Azure; `cloud-kms-mock` is account-less scaffolding only | Describe returns `local-sealed-kms` or `cloud-kms-mock` with `live: false` | `gates/hsm-kms` | **partial** | **Prioritized path:** one real cloud KMS behind alias interface (`0.2.0-cloud`); mock evidence via `npm run cloud-kms:mock-evidence` — do not promote GATE on mock alone |
+| L-HSM-02 | Cloud path: mock + **AWS KMS live adapter**; soak may be LocalStack/AWS | Mock `live:false`; soak JSON `live:true` + roundTrip; production check with `PQC_PRODUCTION=1` | `gates/hsm-kms` | **partial** | Record soak (`npm run cloud-kms:soak-evidence`); promote GATE to `0.2.0-cloud` when soak on disk; real AWS for customer prod |
 | L-HSM-03 | Secrets must never appear in describe/public APIs | Non-export asserts in gate | `gates/hsm-kms` | **mitigated** | Retain asserts across vendor adapters |
 | L-HSM-04 | SoftHSM/PKCS#11 may be absent in some CI images | `gate-hsm-kms` installs SoftHSM2; `PQC_REQUIRE_SOFTHSM=1` fails if missing | `gates/hsm-kms` | **mitigated** | Keep apt packages documented; local/dev may still soft-skip without SoftHSM |
 
@@ -103,7 +103,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 |-------|----------------|--------------------------------------|---------|
 | 1 PQC correctness | `gates/pqc-correctness` | **Yes** | partial → run gate |
 | 2 Runtime visibility | `gates/runtime-visibility` | No (independent) | alpha |
-| 3 HSM/KMS custody | `gates/hsm-kms` | No (independent) | software-sealed+pkcs11-softhsm |
+| 3 HSM/KMS custody | `gates/hsm-kms` | No (independent) | software-sealed+pkcs11-softhsm+cloud-kms (adapter-ready) |
 | 4 Security assurance | `gates/security-assurance` | **Yes** (honesty checks) | partial |
 
 Machine-readable snapshot: `npm run limitations:status` → `docs/evidence/limitations-status.json`

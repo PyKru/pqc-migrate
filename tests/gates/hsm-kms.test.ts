@@ -27,16 +27,17 @@ import {
 } from "../../core/providers/cloud-kms-adapter";
 
 describe("gate:hsm-kms (independent product enterprise-key-custody)", () => {
-  it("declares software-sealed product version — not hardware release", () => {
+  it("declares software-sealed + cloud-kms adapter product version", () => {
     const body = readFileSync(
       path.resolve(__dirname, "../../gates/hsm-kms/GATE.md"),
       "utf8",
     );
     expect(body).toContain("0.1.0-software-sealed");
+    expect(body).toContain("cloud-kms");
     expect(body).toContain("Platform product version:** `0.1.0`");
-    expect(body).toContain("not-released");
+    expect(body).toMatch(/adapter-ready/);
     expect(body).toContain("Release-blocking for platform:** **no");
-    expect(body).toMatch(/do not describe as .*real HSM done/i);
+    expect(body).toMatch(/software fixture/i);
     expect(body).toContain("cloud-kms-mock");
     expect(body).toContain("0.2.0-cloud");
   });
@@ -86,27 +87,38 @@ describe("gate:hsm-kms (independent product enterprise-key-custody)", () => {
     expect(true).toBe(true);
   });
 
-  it("cloud KMS mock track is account-less scaffolding — not a live promotion", () => {
+  it("cloud KMS mock track is account-less scaffolding — not a live promotion", async () => {
+    process.env.PQC_CLOUD_KMS_PROVIDER = "mock";
     process.env.PQC_KMS_STORE_DIR = mkdtempSync(
       path.join(tmpdir(), "gate-cloud-kms-"),
     );
-    const status = cloudKmsTrackStatus();
+    const status = await cloudKmsTrackStatus();
     expect(status.liveIntegration).toBe(false);
-    expect(status.hardwareCloudRelease).toBe("not-released");
     expect(status.promotionTarget).toBe("0.2.0-cloud");
-    expect(CLOUD_KMS_TRACK.adapterId).toBe("cloud-kms-mock");
+    expect(CLOUD_KMS_TRACK.adapterId).toBe("cloud-kms");
+    expect(status.backend).toBe("mock");
 
     const alias = `gate-cloud-${Date.now()}`;
-    const created = cloudKmsCreateKey(alias);
+    const created = await cloudKmsCreateKey(alias);
     expect(created.live).toBe(false);
     expect(created.provider).toBe("cloud-kms-mock");
     expect(cloudKmsDescribeKey(alias).provider).toBe("cloud-kms-mock");
     expect(cloudKmsAssertDescribeHasNoSecrets(alias)).toBe(true);
-    const { cipherText, sharedSecret } = cloudKmsEncapsulate(alias);
+    const { cipherText, sharedSecret } = await cloudKmsEncapsulate(alias);
     expect(
-      Buffer.from(cloudKmsDecapsulate(alias, cipherText)).equals(
+      Buffer.from(await cloudKmsDecapsulate(alias, cipherText)).equals(
         Buffer.from(sharedSecret),
       ),
     ).toBe(true);
+  });
+
+  it("GATE documents live AWS/LocalStack soak path for 0.2.0-cloud", () => {
+    const body = readFileSync(
+      path.resolve(__dirname, "../../gates/hsm-kms/GATE.md"),
+      "utf8",
+    );
+    expect(body).toMatch(/aws-kms|LocalStack/i);
+    expect(body).toContain("cloud-kms-soak");
+    expect(body).toContain("production-custody");
   });
 });

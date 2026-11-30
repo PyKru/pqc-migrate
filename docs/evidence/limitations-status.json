@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-30T03:28:03.061Z",
+  "generatedAt": "2026-11-30T03:37:26.817Z",
   "principle": "Limitations remain visible and measurable; gates resolve them progressively.",
   "claimsNoLimitations": false,
-  "limitationsDocBytes": 8631,
+  "limitationsDocBytes": 8668,
   "tracks": [
     {
       "track": 1,
@@ -24,10 +24,10 @@
       "track": 3,
       "gate": "hsm-kms",
       "productId": "`enterprise-key-custody`",
-      "productVersion": "`0.1.0-software-sealed+pkcs11-softhsm`",
+      "productVersion": "`0.1.0-software-sealed+pkcs11-softhsm+cloud-kms`",
       "releaseBlockingForPlatform": false,
       "gateDoc": "gates/hsm-kms/GATE.md",
-      "statusHint": "software-sealed / partial — SoftHSM PKCS#11 classical RSA verified when available as a software fixture; do not describe as “hardware validated” or “real HSM done.”"
+      "statusHint": "software-sealed + cloud-kms adapter-ready / partial — SoftHSM PKCS#11 classical RSA verified as a software fixture; AWS KMS Encrypt/Decrypt wrap path implemented. Do not describe SoftHSM as “hardware validated.” Do not claim FIPS whole-product certification. Promote to `0.2.0-cloud` only when soak evidence is on disk."
     },
     {
       "track": 4,

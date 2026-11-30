@@ -492,7 +492,7 @@ interface CustodyStatusReport {
   };
   prioritizedAdapterPath: {
     id: "cloud-kms-alias-interface";
-    status: "planned" | "scaffolded-mock"; // default report emits scaffolded-mock
+    status: "planned" | "scaffolded-mock" | "aws-configured" | "soak-recorded";
     rationale: string;
   };
   certTlsPolicy: {

@@ -129,7 +129,8 @@ The next milestone is proving the existing product can be **deployed, operated, 
 | Pointer | |
 |---------|---|
 | Phase declaration | [`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md) |
-| Progress vs enterprise use | [`docs/progress-enterprise-readiness.md`](./docs/progress-enterprise-readiness.md) — pilot-ready; not production-certified |
+| Progress vs enterprise use | [`docs/progress-enterprise-readiness.md`](./docs/progress-enterprise-readiness.md) — pilot-ready; AWS KMS adapter live-capable |
+| Production custody | [`docs/production-custody.md`](./docs/production-custody.md) — `PQC_PRODUCTION=1` go/no-go; not a FIPS claim |
 | Pilot acceptance report | [`docs/enterprise-pilot-acceptance.md`](./docs/enterprise-pilot-acceptance.md) |
 | Design-partner invite | [`docs/design-partner-invite.md`](./docs/design-partner-invite.md) — reference estate passed; invite **one** org next |
 | Agent skill | [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) |

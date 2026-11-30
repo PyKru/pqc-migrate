@@ -79,7 +79,7 @@ describe("Enterprise pilot evidence refresh (v0.1.0)", () => {
     expect(cloud.live).toBe(false);
     expect(cloud.describeLive).toBe(false);
     expect(cloud.custodyTrack.promotionTarget).toBe("0.2.0-cloud");
-    expect(cloud.custodyTrack.hardwareCloudRelease).toBe("not-released");
+    expect(cloud.custodyTrack.hardwareCloudRelease).toBe("adapter-ready");
     expect(cloud.honesty).toMatch(/mock only/i);
   });
 

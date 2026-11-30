@@ -83,6 +83,44 @@ jobs:
           SOFTHSM2_CONF: ${{ github.workspace }}/.pqc-migrate/softhsm/softhsm2.conf
         run: npm run test:pkcs11
 
+  # Track 3 — live AWS KMS API soak via LocalStack (promotes toward 0.2.0-cloud)
+  cloud-kms-localstack-soak:
+    name: Cloud KMS LocalStack soak
+    runs-on: ubuntu-latest
+    services:
+      localstack:
+        image: localstack/localstack:4.0
+        ports:
+          - 4566:4566
+        env:
+          SERVICES: kms
+          DEBUG: "0"
+        options: >-
+          --health-cmd "curl -s http://localhost:4566/_localstack/health | grep -q '\"kms\": \"available\"\\|\"kms\": \"running\"' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Soak evidence against LocalStack KMS
+        env:
+          PQC_CLOUD_KMS_PROVIDER: aws
+          PQC_CLOUD_KMS_ENDPOINT: http://127.0.0.1:4566
+          PQC_CLOUD_KMS_REGION: us-east-1
+          PQC_CLOUD_KMS_ACCESS_KEY_ID: test
+          PQC_CLOUD_KMS_SECRET_ACCESS_KEY: test
+        run: npm run cloud-kms:soak-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-kms-soak-latest
+          path: docs/evidence/cloud-kms-soak-latest.json
+          if-no-files-found: error
+
   # Track 4 — release-blocking honesty/evidence
   gate-security-assurance:
     runs-on: ubuntu-latest

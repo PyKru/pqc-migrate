@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
- * Account-less cloud KMS mock evidence pack (track toward 0.2.0-cloud).
- * Does not call live AWS/GCP/Azure APIs.
+ * Account-less cloud KMS mock evidence pack (required for 0.2.0-cloud).
+ * Forces mock backend — does not call live AWS/GCP/Azure APIs.
  */
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,15 +17,16 @@ import {
 } from "../core/providers/cloud-kms-adapter";
 
 async function main() {
+  process.env.PQC_CLOUD_KMS_PROVIDER = "mock";
   process.env.PQC_KMS_STORE_DIR = mkdtempSync(
     path.join(tmpdir(), "pqc-cloud-kms-mock-"),
   );
   const alias = `pilot-${Date.now()}`;
-  const created = cloudKmsCreateKey(alias);
+  const created = await cloudKmsCreateKey(alias);
   const described = cloudKmsDescribeKey(alias);
   cloudKmsAssertDescribeHasNoSecrets(alias);
-  const { cipherText, sharedSecret } = cloudKmsEncapsulate(alias);
-  const roundTrip = cloudKmsDecapsulate(alias, cipherText);
+  const { cipherText, sharedSecret } = await cloudKmsEncapsulate(alias);
+  const roundTrip = await cloudKmsDecapsulate(alias, cipherText);
   const ok = Buffer.from(roundTrip).equals(Buffer.from(sharedSecret));
 
   const evidence = {
@@ -45,16 +46,22 @@ async function main() {
     describeLive: described.live,
     secretsInDescribe: false,
     roundTripOk: ok,
-    trackStatus: cloudKmsTrackStatus(),
+    trackStatus: await cloudKmsTrackStatus(),
     honesty:
-      "Account-less mock only. SoftHSM remains a software fixture. Hardware/cloud custody release stays not-released until gates/hsm-kms promotes to 0.2.0-cloud.",
+      "Account-less mock only. Pair with docs/evidence/cloud-kms-soak-latest.json (AWS or LocalStack) before promoting gates/hsm-kms to 0.2.0-cloud.",
   };
 
   const outDir = path.join(__dirname, "../docs/evidence");
   mkdirSync(outDir, { recursive: true });
   const out = path.join(outDir, "cloud-kms-mock-latest.json");
   writeFileSync(out, JSON.stringify(evidence, null, 2));
-  console.log(JSON.stringify({ ...evidence, evidence: "docs/evidence/cloud-kms-mock-latest.json" }, null, 2));
+  console.log(
+    JSON.stringify(
+      { ...evidence, evidence: "docs/evidence/cloud-kms-mock-latest.json" },
+      null,
+      2,
+    ),
+  );
   if (!ok) process.exit(1);
 }
 

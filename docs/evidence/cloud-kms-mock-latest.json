@@ -3,15 +3,17 @@
   "custodyTrack": {
     "productId": "enterprise-key-custody",
     "promotionTarget": "0.2.0-cloud",
-    "currentProductVersion": "0.1.0-software-sealed+pkcs11-softhsm",
-    "hardwareCloudRelease": "not-released",
-    "adapterId": "cloud-kms-mock",
-    "liveVendors": [],
-    "note": "Mock only. Prefer one real cloud KMS behind this alias interface before promoting GATE.md."
+    "currentProductVersion": "0.1.0-software-sealed+pkcs11-softhsm+cloud-kms",
+    "hardwareCloudRelease": "adapter-ready",
+    "adapterId": "cloud-kms",
+    "liveVendors": [
+      "aws"
+    ],
+    "note": "Prefer AWS KMS (or LocalStack soak) behind this alias interface. Mock remains for account-less CI."
   },
-  "generatedAt": "2026-11-30T03:02:11.261Z",
+  "generatedAt": "2026-11-30T03:36:51.797Z",
   "live": false,
-  "alias": "pilot-1796007731216",
+  "alias": "pilot-1796009811752",
   "created": {
     "kemId": "ML-KEM-768",
     "exportable": false,
@@ -26,15 +28,24 @@
   "trackStatus": {
     "productId": "enterprise-key-custody",
     "promotionTarget": "0.2.0-cloud",
-    "currentProductVersion": "0.1.0-software-sealed+pkcs11-softhsm",
-    "hardwareCloudRelease": "not-released",
-    "adapterId": "cloud-kms-mock",
-    "liveVendors": [],
-    "note": "Mock only. Prefer one real cloud KMS behind this alias interface before promoting GATE.md.",
+    "currentProductVersion": "0.1.0-software-sealed+pkcs11-softhsm+cloud-kms",
+    "hardwareCloudRelease": "adapter-ready",
+    "adapterId": "cloud-kms",
+    "liveVendors": [
+      "aws"
+    ],
+    "note": "Prefer AWS KMS (or LocalStack soak) behind this alias interface. Mock remains for account-less CI.",
+    "backend": "mock",
     "interfaceReady": true,
     "liveIntegration": false,
+    "awsConfigured": false,
+    "awsNotes": [
+      "PQC_CLOUD_KMS_KEY_ID not set",
+      "No PQC_CLOUD_KMS_ACCESS_KEY_ID / AWS_ACCESS_KEY_ID (and no LocalStack endpoint)"
+    ],
+    "liveProbe": null,
     "evidenceHint": "docs/evidence/cloud-kms-mock-latest.json",
-    "auditIdSample": "55ff5355d35aad25"
+    "auditIdSample": "de347c3b324727d8"
   },
-  "honesty": "Account-less mock only. SoftHSM remains a software fixture. Hardware/cloud custody release stays not-released until gates/hsm-kms promotes to 0.2.0-cloud."
+  "honesty": "Account-less mock only. Pair with docs/evidence/cloud-kms-soak-latest.json (AWS or LocalStack) before promoting gates/hsm-kms to 0.2.0-cloud."
 }
