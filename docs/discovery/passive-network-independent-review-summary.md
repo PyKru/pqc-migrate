@@ -1,12 +1,19 @@
 # Passive-network independent review — summary
 
-## Verdict
+## Verdict (historical full-matrix review)
 
 # `READY_AFTER_REMEDIATION`
 
-Core NetFlow/JA3/TLS1.3-cipher negatives and passive-only discovery are independently demonstrated. Material High defects in cryptographic field attribution and incomplete offered-vs-negotiated modeling require fixes and **re-verification** before `VERIFIED_WITH_LIMITATIONS` or `VERIFIED`.
+Core NetFlow/JA3/TLS1.3-cipher negatives and passive-only discovery are independently demonstrated. Material High defects in cryptographic field attribution and incomplete offered-vs-negotiated modeling required fixes and **re-verification**.
 
-Passing `8/8` unit tests and `284/284` full suite is **necessary but not sufficient** — those suites did not cover ADV-05 offer modeling, ADV-15 mutation, or algorithm-vs-KEX precedence.
+Passing unit tests alone was **necessary but not sufficient** at the original review — those suites did not cover ADV-05 offer modeling, ADV-15 mutation, or algorithm-vs-KEX precedence.
+
+## SEM-01 / SEM-02 re-verification (subsequent independent pass)
+
+**Verdict:** `SEM_INDEPENDENTLY_VERIFIED` on tip `d14df37e4d07cf405b93dc99a1b1ca7240583839`  
+See [`passive-network-sem-independent-reverification.md`](./passive-network-sem-independent-reverification.md).  
+
+This SEM-scoped verdict does **not** clear non-SEM items (e.g. PASS-ADV-15 artifact re-hash) or constitute a full-matrix `VERIFIED` product claim. The finding catalog below remains the historical record of the original review.
 
 ## Finding catalog
 

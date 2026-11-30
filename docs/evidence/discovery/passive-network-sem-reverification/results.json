@@ -1,0 +1,124 @@
+{
+  "kind": "pqc-migrate-sem-independent-reverification",
+  "reviewedCommit": "d14df37e4d07cf405b93dc99a1b1ca7240583839",
+  "packageVersion": "0.1.0",
+  "startedAt": "2026-11-30T17:56:40.587Z",
+  "finishedAt": "2026-11-30T17:56:40.634Z",
+  "verdict": "SEM_INDEPENDENTLY_VERIFIED",
+  "summary": {
+    "pass": 12,
+    "fail": 0,
+    "partial": 0,
+    "total": 12
+  },
+  "cases": [
+    {
+      "id": "SEM-IND-01",
+      "title": "Hybrid negotiated KEX with RSA certificate",
+      "expected": "negotiatedKeyExchange hybrid/PQC; certificatePublicKeyAlgorithm RSA; algorithm≠RSA; quantum follows KEX",
+      "actual": "alg=X25519+ML-KEM; kex=X25519+ML-KEM; certPk=rsaEncryption; family=ML-KEM; q=QUANTUM_RESISTANT",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "runDiscovery inventory fields after Zeek ingest"
+    },
+    {
+      "id": "SEM-IND-02",
+      "title": "Classical negotiated KEX with RSA certificate",
+      "expected": "Classical KEX recorded; RSA cert separate; no RSA key-exchange inference",
+      "actual": "alg=x25519; kex=x25519; certPk=rsaEncryption",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "TLS 1.2 ECDHE + rsaEncryption certificate"
+    },
+    {
+      "id": "SEM-IND-03",
+      "title": "Hybrid offered but classical selected",
+      "expected": "Offers retained; selected classical; no negotiated hybrid/PQC claim",
+      "actual": "offers=[\"x25519\",\"X25519MLKEM768\",\"secp256r1\"]; selected=x25519; kex=x25519",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "adapter advertisedKeyExchangeGroups + inventory offeredKeyExchangeGroups"
+    },
+    {
+      "id": "SEM-IND-04",
+      "title": "Hybrid offered with incomplete handshake",
+      "expected": "Offers only; selected/negotiated unknown; incomplete; no PQC-negotiated claim",
+      "actual": "offers=[\"x25519\",\"X25519MLKEM768\"]; kex=undefined; hs=incomplete; q=UNKNOWN",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "established=false, empty cipher → incomplete"
+    },
+    {
+      "id": "SEM-IND-05",
+      "title": "Certificate-only evidence (no selected group)",
+      "expected": "Cert PK/sig recorded; negotiated KEX unknown; no invented KEX from cipher",
+      "actual": "kex=undefined; selected=undefined; certPk=rsaEncryption; meaning=certificate-public-key",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "TLS 1.3 cipher without curve"
+    },
+    {
+      "id": "SEM-IND-06",
+      "title": "Conflicting observations surfaced",
+      "expected": "conflicts[] non-empty for differing KEX/cert PK; no silent single-value collapse without record",
+      "actual": "conflicts=[\"algorithm: \\\"x25519\\\" vs \\\"X25519+ML-KEM\\\"\",\"negotiatedKeyExchange: \\\"x25519\\\" vs \\\"X25519+ML-KEM\\\"\",\"selectedKeyExchangeGroup: \\\"x25519\\\" vs \\\"X25519MLKEM768\\\"\",\"certificatePublicKeyAlgorithm: \\\"rsaEncryption\\\" vs \\\"id-ecPublicKey\\\"\"]; kex=x25519; certPk=rsaEncryption",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "deduplicateAssets SCALAR_CONFLICT_KEYS"
+    },
+    {
+      "id": "SEM-IND-07",
+      "title": "Stale/conflicting merge — no silent overwrite",
+      "expected": "First-established scalar retained; conflict recorded for differing newer value",
+      "actual": "kex=x25519; conflicts=[\"algorithm: \\\"x25519\\\" vs \\\"X25519+ML-KEM\\\"\",\"negotiatedKeyExchange: \\\"x25519\\\" vs \\\"X25519+ML-KEM\\\"\",\"certificatePublicKeyAlgorithm: \\\"rsaEncryption\\\" vs \\\"id-ecPublicKey\\\"\"]",
+      "result": "PASS",
+      "severityIfFailed": "Medium",
+      "evidence": "identity.ts fill-missing + SCALAR_CONFLICT_KEYS (no recency winner)"
+    },
+    {
+      "id": "SEM-IND-08",
+      "title": "CBOM semantic preservation",
+      "expected": "negotiatedKeyExchange hybrid; publicKey/certificatePublicKeyAlgorithm RSA; offers present; no KEX in publicKeyAlgorithm",
+      "actual": "kex=X25519+ML-KEM; cert=rsaEncryption; offers=x25519,X25519MLKEM768; meaning=negotiated-key-exchange",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "discoveryInventoryToCbom properties"
+    },
+    {
+      "id": "SEM-IND-09",
+      "title": "Intelligence matches correct cryptographic dimension",
+      "expected": "Hybrid↔KEX hit; RSA↔cert PK hit; RSA↔KEX miss",
+      "actual": "hybridHits=1; rsaCertHits=1; rsaKexHits=0",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "inventoryProperty scoping in intelligence/match.ts"
+    },
+    {
+      "id": "SEM-IND-10",
+      "title": "Suricata adapter preserves SEM separation",
+      "expected": "Same SEM-01/02 semantics on Suricata EVE as Zeek",
+      "actual": "kex=X25519+ML-KEM; certPk=rsaEncryption; offers=[\"x25519\",\"X25519MLKEM768\"]",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "suricata.ts extractOfferedGroupsFromRecord + to-observations"
+    },
+    {
+      "id": "SEM-IND-11",
+      "title": "Offered hybrid does not satisfy hybrid finding via default tokens",
+      "expected": "No hybrid match when only offers contain ML-KEM and selected is classical",
+      "actual": "kex=x25519; offers=[\"X25519MLKEM768\",\"x25519\"]; hits=0",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "assetAlgoTokens excludes offeredKeyExchangeGroups"
+    },
+    {
+      "id": "SEM-IND-12",
+      "title": "Selected group without established handshake → no negotiated KEX",
+      "expected": "selected may be present; negotiatedKeyExchange remains unset unless established",
+      "actual": "hs=failed; selected=X25519MLKEM768; kex=undefined; assetHs=failed",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "evidence": "to-observations requires handshakeStatus===established"
+    }
+  ]
+}
