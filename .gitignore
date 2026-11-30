@@ -13,6 +13,10 @@
 !.yarn/releases
 !.yarn/versions
 
+# intelligence demo wave scratch dirs
+examples/intelligence-lab/research-wave1/
+examples/intelligence-lab/research-wave2/
+
 # testing
 /coverage
 

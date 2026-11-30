@@ -6,6 +6,8 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 
 | Folder | Contents |
 |--------|----------|
+| [`intelligence/`](./intelligence/) | Cryptographic vulnerability intelligence (research → exposure → recommend) |
+| [`discovery/`](./discovery/) | Cryptographic discovery engine docs |
 | [`design/`](./design/) | Architecture, threat model, roadmap, products, vision, development |
 | [`getting-started/`](./getting-started/) | Install + verify matrix, API reference |
 | [`security/`](./security/) | Certification, standards, evidence, scanning, compliance overview |

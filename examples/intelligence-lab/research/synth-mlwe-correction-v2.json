@@ -1,0 +1,66 @@
+{
+  "documentId": "synth-mlwe-correction-v2",
+  "title": "[SYNTHETIC] Correction: MLWE claim narrowed to exclude ML-KEM-1024",
+  "publicationType": "correction",
+  "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL)",
+  "publicationDate": "2026-04-01",
+  "lastUpdated": "2026-04-01",
+  "documentVersion": "2.0",
+  "synthetic": true,
+  "supersedes": ["synth-mlwe-theoretical-v1"],
+  "claims": [
+    {
+      "id": "finding-synth-mlwe-narrowed",
+      "title": "[SYNTHETIC] Corrected MLWE note — authors analyze only category-3 margins",
+      "summary": "FICTIONAL correction: prior asymptotic MLWE discussion is narrowed. Authors explicitly analyze only ML-KEM-768-equivalent margins; ML-KEM-1024 is out of scope. Still theoretical — not a demonstrated break.",
+      "findingType": "security-margin-reassessment",
+      "synthetic": true,
+      "revisionOf": "finding-synth-mlwe-asymp",
+      "revises": ["finding-synth-mlwe-asymp"],
+      "securityImpact": "SYNTHETIC: potential margin discussion limited to ML-KEM-768; ML-KEM-1024 not implicated by this correction.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": true,
+        "concrete": false,
+        "demonstrated": false,
+        "complexityNotes": ["SYNTHETIC correction — still not concrete"]
+      },
+      "relationships": [
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-768",
+          "rationale": "Correction explicitly discusses category-3 / ML-KEM-768 margins only.",
+          "evidenceRefs": ["synth-mlwe-correction-v2"]
+        },
+        {
+          "strength": "NOT_APPLICABLE",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-1024",
+          "rationale": "Correction states ML-KEM-1024 was not analyzed and is out of scope.",
+          "evidenceRefs": ["synth-mlwe-correction-v2"]
+        },
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "Family still relevant only where parameter set matches analyzed scope.",
+          "evidenceRefs": ["synth-mlwe-correction-v2"]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-param-768-only",
+          "description": "Only ML-KEM-768 parameter set is in scope for this corrected claim.",
+          "required": true,
+          "status": "unknown"
+        }
+      ]
+    }
+  ]
+}

@@ -179,6 +179,19 @@ Docs: [`docs/discovery/architecture.md`](./docs/discovery/architecture.md) · [`
 
 **Not claimed:** complete enterprise discovery, cloud collectors, or production detection accuracy.
 
+### Cryptographic vulnerability intelligence
+
+Connects allowlisted research disclosures to discovery inventory with evidence-backed exposure states (never silently confirming weak claims). Local synthetic lab only in v1 — remote NIST/CISA/NVD adapters are registered but disabled.
+
+```bash
+npm run demo:intelligence
+npm run test:intelligence
+```
+
+Docs: [`docs/intelligence/architecture.md`](./docs/intelligence/architecture.md) · [`synthetic-demo.md`](./docs/intelligence/synthetic-demo.md) · [`final-engineering-report.md`](./docs/intelligence/final-engineering-report.md)
+
+**Not claimed:** automated migration, production threat intel feed, or certification of research validity.
+
 ### CBOM
 
 CycloneDX **1.6** export / validate / import — [`docs/cbom-interoperability.md`](./docs/cbom-interoperability.md) · discovery bridge [`docs/discovery/cbom-integration.md`](./docs/discovery/cbom-integration.md)
@@ -224,6 +237,7 @@ Executed after accuracy hardening: **263** tests green (`npm test`).
 |------|---------|------------------|
 | Full suite | `npm test` | Unit + integration (263) |
 | Discovery engine | `npm run test:discovery` | Collectors, P0/P1 regressions, corpus v1 (20) |
+| Cryptographic intelligence | `npm run test:intelligence` | Ingest, mapping, exposure, reassessment (12) |
 | Assurance | `npm run test:assurance` | Operation-bound assurance (12) |
 | Adversarial assurance | `npm run test:assurance:adversarial` | Crash, authenticity, races (18) |
 | P0 remediations | `npm run test:assurance:p0` | Path / trust / policy / commit / skipLock (7) |
@@ -260,9 +274,13 @@ npm run demo:migration-assurance
 # Cryptographic discovery (synthetic lab)
 npm run demo:discovery
 
+# Cryptographic vulnerability intelligence (synthetic lab)
+npm run demo:intelligence
+
 # Tests
 npm test
 npm run test:discovery
+npm run test:intelligence
 npm run test:assurance:p0-1
 
 # Optional docs / dashboard UI

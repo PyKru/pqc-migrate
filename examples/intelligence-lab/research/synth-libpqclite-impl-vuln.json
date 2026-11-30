@@ -1,0 +1,69 @@
+{
+  "documentId": "synth-libpqclite-impl-vuln",
+  "title": "[SYNTHETIC] Implementation bug in fictional libpqclite ML-KEM-768",
+  "publicationType": "synthetic",
+  "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL)",
+  "publicationDate": "2026-02-01",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "claims": [
+    {
+      "id": "finding-synth-libpqclite-decap",
+      "title": "[SYNTHETIC] Decapsulation check omitted in libpqclite < 0.9.0 (ML-KEM-768 only)",
+      "summary": "FICTIONAL implementation vulnerability: a synthetic library 'libpqclite' versions before 0.9.0 omit a decapsulation consistency check for ML-KEM-768 only. ML-KEM-1024 path is stated unaffected by the fictional advisory.",
+      "findingType": "implementation-vulnerability",
+      "synthetic": true,
+      "securityImpact": "SYNTHETIC: chosen-ciphertext exposure for deployments using vulnerable libpqclite ML-KEM-768.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": false,
+        "active": true,
+        "offline": false,
+        "online": true,
+        "asymptotic": false,
+        "concrete": true,
+        "demonstrated": true,
+        "complexityNotes": ["SYNTHETIC lab demonstration only"]
+      },
+      "relationships": [
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-768",
+          "rationale": "Synthetic advisory explicitly limits impact to ML-KEM-768.",
+          "evidenceRefs": ["synth-libpqclite-impl-vuln"]
+        },
+        {
+          "strength": "IMPLEMENTATION_SPECIFIC",
+          "targetKind": "implementation",
+          "targetId": "libpqclite",
+          "rationale": "Only the fictional libpqclite package is implicated.",
+          "evidenceRefs": ["synth-libpqclite-impl-vuln"]
+        },
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "Primitive family match is necessary but not sufficient; parameter set and implementation must align.",
+          "evidenceRefs": ["synth-libpqclite-impl-vuln"]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-version",
+          "description": "Package version is older than 0.9.0.",
+          "required": true,
+          "status": "satisfied",
+          "evidence": "Synthetic inventory marks libpqclite@0.8.2"
+        },
+        {
+          "id": "cond-param-768",
+          "description": "Deployment uses ML-KEM-768 (not 1024).",
+          "required": true,
+          "status": "unknown"
+        }
+      ]
+    }
+  ]
+}

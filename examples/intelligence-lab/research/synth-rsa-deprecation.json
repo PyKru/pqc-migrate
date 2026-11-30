@@ -1,0 +1,62 @@
+{
+  "documentId": "synth-rsa-deprecation",
+  "title": "[SYNTHETIC] Standards-style deprecation notice for RSA-2048 in new TLS deployments",
+  "publicationType": "synthetic",
+  "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL)",
+  "publicationDate": "2026-03-01",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "claims": [
+    {
+      "id": "finding-synth-rsa2048-deprecate",
+      "title": "[SYNTHETIC] Deprecate RSA-2048 for new public TLS server certificates",
+      "summary": "FICTIONAL standards-style advisory recommending that new TLS deployments stop issuing RSA-2048 certificates. Does not claim a novel break of RSA.",
+      "findingType": "standards-deprecation",
+      "synthetic": true,
+      "securityImpact": "SYNTHETIC policy deprecation — harvest-now-decrypt-later planning relevance for long-lived confidentiality.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": true,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": false,
+        "concrete": true,
+        "demonstrated": false,
+        "complexityNotes": ["SYNTHETIC policy guidance, not a new cryptanalytic break"]
+      },
+      "relationships": [
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "parameter-set",
+          "targetId": "ps-rsa-2048",
+          "rationale": "Advisory targets RSA-2048 specifically.",
+          "evidenceRefs": ["synth-rsa-deprecation"]
+        },
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "primitive",
+          "targetId": "prim-rsa",
+          "rationale": "RSA family under deprecation for new TLS server certs at 2048-bit.",
+          "evidenceRefs": ["synth-rsa-deprecation"]
+        },
+        {
+          "strength": "PROTOCOL_DEPENDENCY",
+          "targetKind": "protocol",
+          "targetId": "TLS",
+          "rationale": "Scope is new TLS server certificates.",
+          "evidenceRefs": ["synth-rsa-deprecation"]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-tls-server-cert",
+          "description": "Asset is a TLS server certificate using RSA-2048.",
+          "required": true,
+          "status": "satisfied"
+        }
+      ]
+    }
+  ]
+}

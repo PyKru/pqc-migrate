@@ -1,0 +1,57 @@
+{
+  "documentId": "synth-mlwe-theoretical-v1",
+  "title": "[SYNTHETIC] Hypothetical asymptotic improvement against MLWE",
+  "publicationType": "synthetic",
+  "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL)",
+  "publicationDate": "2026-01-10",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "claims": [
+    {
+      "id": "finding-synth-mlwe-asymp",
+      "title": "[SYNTHETIC] Asymptotic MLWE lattice reduction improvement (theoretical)",
+      "summary": "FICTIONAL theoretical result claiming an asymptotic improvement against Module-LWE. Not demonstrated concretely against ML-KEM parameter sets. Requires expert review before any operational conclusion.",
+      "findingType": "mathematical-cryptanalysis",
+      "synthetic": true,
+      "securityImpact": "If realized concretely, could reduce security margins for lattice KEMs. Practical impact UNKNOWN in this synthetic scenario.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": true,
+        "concrete": false,
+        "demonstrated": false,
+        "complexityNotes": [
+          "SYNTHETIC: asymptotic only — no concrete cost for ML-KEM-768 or ML-KEM-1024"
+        ]
+      },
+      "relationships": [
+        {
+          "strength": "SHARES_ASSUMPTION",
+          "targetKind": "assumption",
+          "targetId": "assump-mlwe",
+          "rationale": "Synthetic claim targets MLWE hardness in general.",
+          "evidenceRefs": ["synth-mlwe-theoretical-v1"]
+        },
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "ML-KEM depends on MLWE; applicability to specific parameter sets is NOT established.",
+          "evidenceRefs": ["synth-mlwe-theoretical-v1"]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-concrete-costs",
+          "description": "Concrete attack costs for each ML-KEM parameter set must be established by expert analysis.",
+          "required": true,
+          "status": "unknown"
+        }
+      ]
+    }
+  ]
+}

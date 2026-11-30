@@ -1,0 +1,12 @@
+{
+  "documentId": "synth-libpqclite-retraction",
+  "title": "[SYNTHETIC] Retraction of libpqclite decapsulation advisory",
+  "publicationType": "retraction",
+  "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL)",
+  "publicationDate": "2026-05-01",
+  "documentVersion": "1.0-retraction",
+  "synthetic": true,
+  "supersedes": ["synth-libpqclite-impl-vuln"],
+  "summary": "FICTIONAL retraction: the earlier libpqclite advisory was withdrawn after the synthetic lab determined the report was incorrect.",
+  "claims": []
+}

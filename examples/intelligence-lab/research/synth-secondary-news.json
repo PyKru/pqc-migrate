@@ -1,0 +1,27 @@
+{
+  "documentId": "synth-secondary-news",
+  "title": "[SYNTHETIC] Blog: 'Everything ML-KEM is broken' (secondary commentary)",
+  "publicationType": "news",
+  "organizationOrAuthor": "Fictional Tech Blog (NOT A PRIMARY SOURCE)",
+  "publicationDate": "2026-02-02",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "isSecondaryReporting": true,
+  "claims": [
+    {
+      "id": "should-never-extract",
+      "title": "This claim must be skipped",
+      "findingType": "practical-attack",
+      "summary": "Secondary news must not become a verified finding.",
+      "relationships": [
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "Should never be ingested as a scientific claim.",
+          "evidenceRefs": []
+        }
+      ]
+    }
+  ]
+}

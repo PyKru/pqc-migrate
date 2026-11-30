@@ -1,0 +1,1516 @@
+{
+  "kind": "pqc-migrate-cryptographic-intelligence",
+  "schemaVersion": "1.0.0",
+  "packageVersion": "0.1.0",
+  "knowledgeBaseVersion": "kb-2026.11.0",
+  "runId": "intel-demo-wave1",
+  "startedAt": "2026-03-15T12:00:00.000Z",
+  "finishedAt": "2026-03-15T12:00:01.000Z",
+  "findings": [
+    {
+      "id": "finding-synth-libpqclite-decap",
+      "title": "[SYNTHETIC] Decapsulation check omitted in libpqclite < 0.9.0 (ML-KEM-768 only)",
+      "summary": "FICTIONAL implementation vulnerability: a synthetic library 'libpqclite' versions before 0.9.0 omit a decapsulation consistency check for ML-KEM-768 only. ML-KEM-1024 path is stated unaffected by the fictional advisory.",
+      "sourceReferences": [
+        {
+          "sourceId": "src-local-synthetic",
+          "sourceType": "synthetic-lab",
+          "publicationType": "synthetic",
+          "title": "[SYNTHETIC] Implementation bug in fictional libpqclite ML-KEM-768",
+          "urlOrPath": "examples/intelligence-lab/research-wave1/synth-libpqclite-impl-vuln.json",
+          "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL)",
+          "publicationDate": "2026-02-01",
+          "retrievedAt": "2026-11-30T16:02:46.032Z",
+          "documentVersion": "1.0",
+          "contentSha256": "48c24899d170a99b500d2a93e91aab2c4338764d3d48c4df6d4497ec2c71554c",
+          "authenticity": "ALLOWLISTED_LOCAL",
+          "parserVersion": "intel-parser-1.0.0",
+          "isSecondaryReporting": false
+        }
+      ],
+      "publicationDate": "2026-02-01",
+      "findingType": "implementation-vulnerability",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": false,
+        "active": true,
+        "offline": false,
+        "online": true,
+        "asymptotic": false,
+        "concrete": true,
+        "demonstrated": true,
+        "complexityNotes": [
+          "SYNTHETIC lab demonstration only"
+        ]
+      },
+      "securityImpact": "SYNTHETIC: chosen-ciphertext exposure for deployments using vulnerable libpqclite ML-KEM-768.",
+      "relationships": [
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-768",
+          "rationale": "Synthetic advisory explicitly limits impact to ML-KEM-768.",
+          "evidenceRefs": [
+            "synth-libpqclite-impl-vuln"
+          ]
+        },
+        {
+          "strength": "IMPLEMENTATION_SPECIFIC",
+          "targetKind": "implementation",
+          "targetId": "libpqclite",
+          "rationale": "Only the fictional libpqclite package is implicated.",
+          "evidenceRefs": [
+            "synth-libpqclite-impl-vuln"
+          ]
+        },
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "Primitive family match is necessary but not sufficient; parameter set and implementation must align.",
+          "evidenceRefs": [
+            "synth-libpqclite-impl-vuln"
+          ]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-version",
+          "description": "Package version is older than 0.9.0.",
+          "required": true,
+          "status": "satisfied",
+          "evidence": "Synthetic inventory marks libpqclite@0.8.2"
+        },
+        {
+          "id": "cond-param-768",
+          "description": "Deployment uses ML-KEM-768 (not 1024).",
+          "required": true,
+          "status": "unknown"
+        }
+      ],
+      "status": "CLAIM_EXTRACTED",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "3 relationship(s) extracted."
+        ]
+      },
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "synthetic": true
+    },
+    {
+      "id": "finding-synth-mlwe-asymp",
+      "title": "[SYNTHETIC] Asymptotic MLWE lattice reduction improvement (theoretical)",
+      "summary": "FICTIONAL theoretical result claiming an asymptotic improvement against Module-LWE. Not demonstrated concretely against ML-KEM parameter sets. Requires expert review before any operational conclusion.",
+      "sourceReferences": [
+        {
+          "sourceId": "src-local-synthetic",
+          "sourceType": "synthetic-lab",
+          "publicationType": "synthetic",
+          "title": "[SYNTHETIC] Hypothetical asymptotic improvement against MLWE",
+          "urlOrPath": "examples/intelligence-lab/research-wave1/synth-mlwe-theoretical-v1.json",
+          "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL)",
+          "publicationDate": "2026-01-10",
+          "retrievedAt": "2026-11-30T16:02:46.032Z",
+          "documentVersion": "1.0",
+          "contentSha256": "5a13ea7fe5d8da7f529314761fcf08fc25a7153765541af1a7e10219861c4c2c",
+          "authenticity": "ALLOWLISTED_LOCAL",
+          "parserVersion": "intel-parser-1.0.0",
+          "isSecondaryReporting": false
+        }
+      ],
+      "publicationDate": "2026-01-10",
+      "findingType": "mathematical-cryptanalysis",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": true,
+        "concrete": false,
+        "demonstrated": false,
+        "complexityNotes": [
+          "SYNTHETIC: asymptotic only — no concrete cost for ML-KEM-768 or ML-KEM-1024"
+        ]
+      },
+      "securityImpact": "If realized concretely, could reduce security margins for lattice KEMs. Practical impact UNKNOWN in this synthetic scenario.",
+      "relationships": [
+        {
+          "strength": "SHARES_ASSUMPTION",
+          "targetKind": "assumption",
+          "targetId": "assump-mlwe",
+          "rationale": "Synthetic claim targets MLWE hardness in general.",
+          "evidenceRefs": [
+            "synth-mlwe-theoretical-v1"
+          ]
+        },
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "ML-KEM depends on MLWE; applicability to specific parameter sets is NOT established.",
+          "evidenceRefs": [
+            "synth-mlwe-theoretical-v1"
+          ]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-concrete-costs",
+          "description": "Concrete attack costs for each ML-KEM parameter set must be established by expert analysis.",
+          "required": true,
+          "status": "unknown"
+        }
+      ],
+      "status": "CLAIM_EXTRACTED",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "synthetic": true
+    },
+    {
+      "id": "finding-synth-rsa2048-deprecate",
+      "title": "[SYNTHETIC] Deprecate RSA-2048 for new public TLS server certificates",
+      "summary": "FICTIONAL standards-style advisory recommending that new TLS deployments stop issuing RSA-2048 certificates. Does not claim a novel break of RSA.",
+      "sourceReferences": [
+        {
+          "sourceId": "src-local-synthetic",
+          "sourceType": "synthetic-lab",
+          "publicationType": "synthetic",
+          "title": "[SYNTHETIC] Standards-style deprecation notice for RSA-2048 in new TLS deployments",
+          "urlOrPath": "examples/intelligence-lab/research-wave1/synth-rsa-deprecation.json",
+          "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL)",
+          "publicationDate": "2026-03-01",
+          "retrievedAt": "2026-11-30T16:02:46.032Z",
+          "documentVersion": "1.0",
+          "contentSha256": "b1731d20a5c535bddf63ebae1ea7074155fb272f17526c29662a34c8d61f169e",
+          "authenticity": "ALLOWLISTED_LOCAL",
+          "parserVersion": "intel-parser-1.0.0",
+          "isSecondaryReporting": false
+        }
+      ],
+      "publicationDate": "2026-03-01",
+      "findingType": "standards-deprecation",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": true,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": false,
+        "concrete": true,
+        "demonstrated": false,
+        "complexityNotes": [
+          "SYNTHETIC policy guidance, not a new cryptanalytic break"
+        ]
+      },
+      "securityImpact": "SYNTHETIC policy deprecation — harvest-now-decrypt-later planning relevance for long-lived confidentiality.",
+      "relationships": [
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "parameter-set",
+          "targetId": "ps-rsa-2048",
+          "rationale": "Advisory targets RSA-2048 specifically.",
+          "evidenceRefs": [
+            "synth-rsa-deprecation"
+          ]
+        },
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "primitive",
+          "targetId": "prim-rsa",
+          "rationale": "RSA family under deprecation for new TLS server certs at 2048-bit.",
+          "evidenceRefs": [
+            "synth-rsa-deprecation"
+          ]
+        },
+        {
+          "strength": "PROTOCOL_DEPENDENCY",
+          "targetKind": "protocol",
+          "targetId": "TLS",
+          "rationale": "Scope is new TLS server certificates.",
+          "evidenceRefs": [
+            "synth-rsa-deprecation"
+          ]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-tls-server-cert",
+          "description": "Asset is a TLS server certificate using RSA-2048.",
+          "required": true,
+          "status": "satisfied"
+        }
+      ],
+      "status": "CLAIM_EXTRACTED",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "3 relationship(s) extracted."
+        ]
+      },
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "synthetic": true
+    }
+  ],
+  "matches": [
+    {
+      "matchId": "03df54aea429648a5ed27811",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-unused-dep-mlkem",
+      "observationIds": [
+        "obs-unused-dep"
+      ],
+      "matchingRule": "parameter-set-direct",
+      "rationale": "Synthetic advisory explicitly limits impact to ML-KEM-768.",
+      "relationshipStrength": "DIRECTLY_AFFECTS",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedParameterSet": "ps-ml-kem-768",
+      "observationKind": "INFERRED",
+      "detectionCategory": "IMPORT_DETECTED",
+      "environment": "development",
+      "confidence": {
+        "level": "high",
+        "rationale": [
+          "Exact parameter set match."
+        ]
+      },
+      "unresolvedQuestions": []
+    },
+    {
+      "matchId": "1f4a5e247b6f08ee85ace0b8",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-comment-mlkem",
+      "observationIds": [
+        "obs-comment-1"
+      ],
+      "matchingRule": "weak-observation-primitive",
+      "rationale": "Primitive family match is necessary but not sufficient; parameter set and implementation must align. Matched via weak observation (PARSED_FROM_SOURCE/COMMENT_MATCH).",
+      "relationshipStrength": "MAY_AFFECT",
+      "matchedPrimitive": "prim-ml-kem",
+      "observationKind": "PARSED_FROM_SOURCE",
+      "detectionCategory": "COMMENT_MATCH",
+      "environment": "development",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Algorithm token present under weak evidence category."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Asset parameter set not observed; cannot confirm parameter-specific applicability.",
+        "Observation is not direct runtime usage; active exposure unconfirmed."
+      ]
+    },
+    {
+      "matchId": "22e580e82a3bd3a284351b29",
+      "findingId": "finding-synth-rsa2048-deprecate",
+      "assetId": "asset-tls-rsa2048-prod",
+      "observationIds": [
+        "obs-tls-rsa-1"
+      ],
+      "matchingRule": "parameter-set-direct",
+      "rationale": "Advisory targets RSA-2048 specifically.",
+      "relationshipStrength": "DIRECTLY_AFFECTS",
+      "matchedPrimitive": "prim-rsa",
+      "matchedParameterSet": "ps-rsa-2048",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "environment": "production",
+      "confidence": {
+        "level": "high",
+        "rationale": [
+          "Exact parameter set match."
+        ]
+      },
+      "unresolvedQuestions": []
+    },
+    {
+      "matchId": "26295ef6ea608170c423f8db",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-dep-mlkem768",
+      "observationIds": [
+        "obs-dep-mlkem768"
+      ],
+      "matchingRule": "assumption-via-primitive",
+      "rationale": "Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption.",
+      "relationshipStrength": "SHARES_ASSUMPTION",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedAssumption": "assump-mlwe",
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "detectionCategory": "API_REFERENCE_DETECTED",
+      "environment": "production",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Shared mathematical assumption only; practical applicability unresolved."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment."
+      ]
+    },
+    {
+      "matchId": "27336d8b286b0ea7f06648e0",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-hybrid-kex",
+      "observationIds": [
+        "obs-hybrid-1"
+      ],
+      "matchingRule": "parameter-set-direct",
+      "rationale": "Synthetic advisory explicitly limits impact to ML-KEM-768.",
+      "relationshipStrength": "DIRECTLY_AFFECTS",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedParameterSet": "ps-ml-kem-768",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "environment": "staging",
+      "confidence": {
+        "level": "high",
+        "rationale": [
+          "Exact parameter set match."
+        ]
+      },
+      "unresolvedQuestions": []
+    },
+    {
+      "matchId": "4337f075bd40cb30c815a425",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-hybrid-kex",
+      "observationIds": [
+        "obs-hybrid-1"
+      ],
+      "matchingRule": "assumption-via-primitive",
+      "rationale": "Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption.",
+      "relationshipStrength": "SHARES_ASSUMPTION",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedAssumption": "assump-mlwe",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "environment": "staging",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Shared mathematical assumption only; practical applicability unresolved."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment."
+      ]
+    },
+    {
+      "matchId": "5f803fc0800f021147ad46e4",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-comment-mlkem",
+      "observationIds": [
+        "obs-comment-1"
+      ],
+      "matchingRule": "assumption-via-primitive",
+      "rationale": "Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption.",
+      "relationshipStrength": "SHARES_ASSUMPTION",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedAssumption": "assump-mlwe",
+      "observationKind": "PARSED_FROM_SOURCE",
+      "detectionCategory": "COMMENT_MATCH",
+      "environment": "development",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Shared mathematical assumption only; practical applicability unresolved."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment."
+      ]
+    },
+    {
+      "matchId": "9cc94ff7eb0799fcf9648e76",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-unused-dep-mlkem",
+      "observationIds": [
+        "obs-unused-dep"
+      ],
+      "matchingRule": "assumption-via-primitive",
+      "rationale": "Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption.",
+      "relationshipStrength": "SHARES_ASSUMPTION",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedAssumption": "assump-mlwe",
+      "observationKind": "INFERRED",
+      "detectionCategory": "IMPORT_DETECTED",
+      "environment": "development",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Shared mathematical assumption only; practical applicability unresolved."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment."
+      ]
+    },
+    {
+      "matchId": "9cfb97f05787fb02f9974c1a",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-impl-mlkem1024",
+      "observationIds": [
+        "obs-mlkem1024"
+      ],
+      "matchingRule": "assumption-via-primitive",
+      "rationale": "Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption.",
+      "relationshipStrength": "SHARES_ASSUMPTION",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedAssumption": "assump-mlwe",
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "environment": "production",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Shared mathematical assumption only; practical applicability unresolved."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment."
+      ]
+    },
+    {
+      "matchId": "ae4150ffcab776fb2d8ece4c",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-mldsa65-signer",
+      "observationIds": [
+        "obs-mldsa65"
+      ],
+      "matchingRule": "assumption-via-primitive",
+      "rationale": "Synthetic claim targets MLWE hardness in general. Asset uses ML-DSA, which depends on this assumption.",
+      "relationshipStrength": "SHARES_ASSUMPTION",
+      "matchedPrimitive": "prim-ml-dsa",
+      "matchedAssumption": "assump-mlwe",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "environment": "production",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Shared mathematical assumption only; practical applicability unresolved."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment."
+      ]
+    },
+    {
+      "matchId": "e5ad6d8c67669ea0bece1e7d",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-dep-mlkem768",
+      "observationIds": [
+        "obs-dep-mlkem768"
+      ],
+      "matchingRule": "parameter-set-direct",
+      "rationale": "Synthetic advisory explicitly limits impact to ML-KEM-768.",
+      "relationshipStrength": "DIRECTLY_AFFECTS",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedParameterSet": "ps-ml-kem-768",
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "detectionCategory": "API_REFERENCE_DETECTED",
+      "environment": "production",
+      "confidence": {
+        "level": "high",
+        "rationale": [
+          "Exact parameter set match."
+        ]
+      },
+      "unresolvedQuestions": []
+    },
+    {
+      "matchId": "f129c63eb099d5fee21989e6",
+      "findingId": "finding-synth-rsa2048-deprecate",
+      "assetId": "asset-cert-ecdsa-p256",
+      "observationIds": [
+        "obs-cert-ecdsa-1"
+      ],
+      "matchingRule": "protocol-match",
+      "rationale": "Scope is new TLS server certificates.",
+      "relationshipStrength": "PROTOCOL_DEPENDENCY",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "environment": "production",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Protocol field matched."
+        ]
+      },
+      "unresolvedQuestions": []
+    },
+    {
+      "matchId": "f31797cd686cf9124d40fb16",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-impl-mlkem1024",
+      "observationIds": [
+        "obs-mlkem1024"
+      ],
+      "matchingRule": "primitive-match-parameter-mismatch",
+      "rationale": "Primitive family match is necessary but not sufficient; parameter set and implementation must align. Asset primitive matches ML-KEM, but observed parameter set is outside the finding's affected sets.",
+      "relationshipStrength": "NOT_APPLICABLE",
+      "matchedPrimitive": "prim-ml-kem",
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "environment": "production",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Primitive matched; parameter set explicitly out of scope for this finding."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Parameter-set mismatch: finding does not claim applicability to this parameter set."
+      ]
+    },
+    {
+      "matchId": "fa877307fec16be1cc0db24a",
+      "findingId": "finding-synth-rsa2048-deprecate",
+      "assetId": "asset-hybrid-kex",
+      "observationIds": [
+        "obs-hybrid-1"
+      ],
+      "matchingRule": "protocol-match",
+      "rationale": "Scope is new TLS server certificates.",
+      "relationshipStrength": "PROTOCOL_DEPENDENCY",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "environment": "staging",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Protocol field matched."
+        ]
+      },
+      "unresolvedQuestions": []
+    }
+  ],
+  "exposures": [
+    {
+      "assessmentId": "01724393bb5304387da7585bb252",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-comment-mlkem",
+      "matchIds": [
+        "1f4a5e247b6f08ee85ace0b8"
+      ],
+      "observationIds": [
+        "obs-comment-1"
+      ],
+      "state": "POTENTIALLY_AFFECTED",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Algorithm token present under weak evidence category."
+        ]
+      },
+      "supportingEvidence": [
+        "weak-observation-primitive: Primitive family match is necessary but not sufficient; parameter set and implementation must align. Matched via weak observation (PARSED_FROM_SOURCE/COMMENT_MATCH)."
+      ],
+      "contradictingEvidence": [
+        "Weak inventory evidence (PARSED_FROM_SOURCE/COMMENT_MATCH)."
+      ],
+      "missingEvidence": [
+        "Asset parameter set not observed; cannot confirm parameter-specific applicability.",
+        "Observation is not direct runtime usage; active exposure unconfirmed.",
+        "One or more required applicability conditions remain unknown."
+      ],
+      "applicabilityNotes": [],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "1fe5a2ff0803efe72e6697106862",
+      "findingId": "finding-synth-rsa2048-deprecate",
+      "assetId": "asset-tls-rsa2048-prod",
+      "matchIds": [
+        "22e580e82a3bd3a284351b29"
+      ],
+      "observationIds": [
+        "obs-tls-rsa-1"
+      ],
+      "state": "CONFIRMED_AFFECTED",
+      "confidence": {
+        "level": "high",
+        "rationale": [
+          "Research claim established for assessment purposes.",
+          "Direct inventory evidence with applicable relationship.",
+          "Required applicability conditions satisfied or absent."
+        ]
+      },
+      "supportingEvidence": [
+        "parameter-set-direct: Advisory targets RSA-2048 specifically."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [],
+      "applicabilityNotes": [],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "23d701a0a75d074282515a26a90b",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-dep-mlkem768",
+      "matchIds": [
+        "26295ef6ea608170c423f8db"
+      ],
+      "observationIds": [
+        "obs-dep-mlkem768"
+      ],
+      "state": "REQUIRES_EXPERT_REVIEW",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "supportingEvidence": [
+        "assumption-via-primitive: Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment.",
+        "Independent cryptographic expert review of practical significance."
+      ],
+      "applicabilityNotes": [
+        "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
+      ],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "2f395322f19ab93f9cac1043eec1",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-impl-mlkem1024",
+      "matchIds": [
+        "f31797cd686cf9124d40fb16"
+      ],
+      "observationIds": [
+        "obs-mlkem1024"
+      ],
+      "state": "NOT_AFFECTED_BY_THIS_FINDING",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Primitive matched; parameter set explicitly out of scope for this finding."
+        ]
+      },
+      "supportingEvidence": [],
+      "contradictingEvidence": [
+        "Primitive family match is necessary but not sufficient; parameter set and implementation must align. Asset primitive matches ML-KEM, but observed parameter set is outside the finding's affected sets."
+      ],
+      "missingEvidence": [],
+      "applicabilityNotes": [
+        "Evaluated against this finding only — not a claim of general security."
+      ],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "4998ebac8921d577be59de910d22",
+      "findingId": "finding-synth-rsa2048-deprecate",
+      "assetId": "asset-cert-ecdsa-p256",
+      "matchIds": [
+        "f129c63eb099d5fee21989e6"
+      ],
+      "observationIds": [
+        "obs-cert-ecdsa-1"
+      ],
+      "state": "POTENTIALLY_AFFECTED",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Protocol field matched."
+        ]
+      },
+      "supportingEvidence": [
+        "protocol-match: Scope is new TLS server certificates."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [],
+      "applicabilityNotes": [],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "65f2a4a077425079dd304ba88a25",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-hybrid-kex",
+      "matchIds": [
+        "4337f075bd40cb30c815a425"
+      ],
+      "observationIds": [
+        "obs-hybrid-1"
+      ],
+      "state": "REQUIRES_EXPERT_REVIEW",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "supportingEvidence": [
+        "assumption-via-primitive: Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment.",
+        "Independent cryptographic expert review of practical significance."
+      ],
+      "applicabilityNotes": [
+        "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
+      ],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "6d1135547e3887fe09edde7a7d45",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-unused-dep-mlkem",
+      "matchIds": [
+        "9cc94ff7eb0799fcf9648e76"
+      ],
+      "observationIds": [
+        "obs-unused-dep"
+      ],
+      "state": "REQUIRES_EXPERT_REVIEW",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "supportingEvidence": [
+        "assumption-via-primitive: Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption."
+      ],
+      "contradictingEvidence": [
+        "Weak inventory evidence (INFERRED/IMPORT_DETECTED)."
+      ],
+      "missingEvidence": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment.",
+        "Independent cryptographic expert review of practical significance."
+      ],
+      "applicabilityNotes": [
+        "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
+      ],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "75c3920eb09936204bc4e88d67e7",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-hybrid-kex",
+      "matchIds": [
+        "27336d8b286b0ea7f06648e0"
+      ],
+      "observationIds": [
+        "obs-hybrid-1"
+      ],
+      "state": "POTENTIALLY_AFFECTED",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Exact parameter set match."
+        ]
+      },
+      "supportingEvidence": [
+        "parameter-set-direct: Synthetic advisory explicitly limits impact to ML-KEM-768."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [
+        "One or more required applicability conditions remain unknown."
+      ],
+      "applicabilityNotes": [],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "8b8cf046f2a791ac94b0e9bb3e80",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-mldsa65-signer",
+      "matchIds": [
+        "ae4150ffcab776fb2d8ece4c"
+      ],
+      "observationIds": [
+        "obs-mldsa65"
+      ],
+      "state": "REQUIRES_EXPERT_REVIEW",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "supportingEvidence": [
+        "assumption-via-primitive: Synthetic claim targets MLWE hardness in general. Asset uses ML-DSA, which depends on this assumption."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment.",
+        "Independent cryptographic expert review of practical significance."
+      ],
+      "applicabilityNotes": [
+        "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
+      ],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "a228b1d9ff91dcca35fd47783b77",
+      "findingId": "finding-synth-rsa2048-deprecate",
+      "assetId": "asset-hybrid-kex",
+      "matchIds": [
+        "fa877307fec16be1cc0db24a"
+      ],
+      "observationIds": [
+        "obs-hybrid-1"
+      ],
+      "state": "POTENTIALLY_AFFECTED",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Protocol field matched."
+        ]
+      },
+      "supportingEvidence": [
+        "protocol-match: Scope is new TLS server certificates."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [],
+      "applicabilityNotes": [],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "b1e77db19e8e76085dbd120f385e",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-impl-mlkem1024",
+      "matchIds": [
+        "9cfb97f05787fb02f9974c1a"
+      ],
+      "observationIds": [
+        "obs-mlkem1024"
+      ],
+      "state": "REQUIRES_EXPERT_REVIEW",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "supportingEvidence": [
+        "assumption-via-primitive: Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment.",
+        "Independent cryptographic expert review of practical significance."
+      ],
+      "applicabilityNotes": [
+        "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
+      ],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "d089ce18fd152d33082bfeea74cb",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-dep-mlkem768",
+      "matchIds": [
+        "e5ad6d8c67669ea0bece1e7d"
+      ],
+      "observationIds": [
+        "obs-dep-mlkem768"
+      ],
+      "state": "POTENTIALLY_AFFECTED",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Exact parameter set match."
+        ]
+      },
+      "supportingEvidence": [
+        "parameter-set-direct: Synthetic advisory explicitly limits impact to ML-KEM-768."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [
+        "One or more required applicability conditions remain unknown."
+      ],
+      "applicabilityNotes": [],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "d912d264e2eddeac85e3e34c19fc",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-unused-dep-mlkem",
+      "matchIds": [
+        "03df54aea429648a5ed27811"
+      ],
+      "observationIds": [
+        "obs-unused-dep"
+      ],
+      "state": "POTENTIALLY_AFFECTED",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Exact parameter set match."
+        ]
+      },
+      "supportingEvidence": [
+        "parameter-set-direct: Synthetic advisory explicitly limits impact to ML-KEM-768."
+      ],
+      "contradictingEvidence": [
+        "Weak inventory evidence (INFERRED/IMPORT_DETECTED)."
+      ],
+      "missingEvidence": [
+        "One or more required applicability conditions remain unknown."
+      ],
+      "applicabilityNotes": [],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "f52b5ea6a534fef068e8ef9b7413",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-comment-mlkem",
+      "matchIds": [
+        "5f803fc0800f021147ad46e4"
+      ],
+      "observationIds": [
+        "obs-comment-1"
+      ],
+      "state": "REQUIRES_EXPERT_REVIEW",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "supportingEvidence": [
+        "assumption-via-primitive: Synthetic claim targets MLWE hardness in general. Asset uses ML-KEM, which depends on this assumption."
+      ],
+      "contradictingEvidence": [
+        "Weak inventory evidence (PARSED_FROM_SOURCE/COMMENT_MATCH)."
+      ],
+      "missingEvidence": [
+        "Assumption-level match does not prove the concrete attack applies to this deployment.",
+        "Independent cryptographic expert review of practical significance."
+      ],
+      "applicabilityNotes": [
+        "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
+      ],
+      "assessedAt": "2026-03-15T12:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "24689325a5b7fdee9e621b44",
+      "findingId": "finding-synth-rsa2048-deprecate",
+      "assetId": "asset-tls-rsa2048-prod",
+      "exposureAssessmentId": "1fe5a2ff0803efe72e6697106862",
+      "action": "replace-algorithm",
+      "rationale": "Finding: [SYNTHETIC] Deprecate RSA-2048 for new public TLS server certificates. Exposure state: CONFIRMED_AFFECTED. Confirmed exposure on production internet-facing asset. Finding type: standards-deprecation. Harvest-now-decrypt-later relevance indicated by attack model/impact text. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "high",
+      "confidence": {
+        "level": "high",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Research claim established for assessment purposes.",
+          "Direct inventory evidence with applicable relationship.",
+          "Required applicability conditions satisfied or absent."
+        ]
+      },
+      "prerequisites": [
+        "Identify approved alternatives for this protocol/provider.",
+        "Validate interoperability in a non-production environment first."
+      ],
+      "verificationRequirements": [
+        "Re-run discovery against the same allowlisted scope.",
+        "Compare observation IDs and evidence fingerprints before vs after.",
+        "Reassess the research finding against the updated inventory.",
+        "Verify negotiated endpoint properties with an authorized TLS probe."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "2df196a969b3327dac941e40",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-impl-mlkem1024",
+      "exposureAssessmentId": "2f395322f19ab93f9cac1043eec1",
+      "action": "no-immediate-change",
+      "rationale": "Finding: [SYNTHETIC] Decapsulation check omitted in libpqclite < 0.9.0 (ML-KEM-768 only). Exposure state: NOT_AFFECTED_BY_THIS_FINDING. Not affected by this finding — no migration action required for this claim. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "none",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Primitive matched; parameter set explicitly out of scope for this finding."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Keep historical assessment.",
+        "Subscribe to research updates for this finding family."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "3bb4be2ba9b2cc5e12e38e1f",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-unused-dep-mlkem",
+      "exposureAssessmentId": "d912d264e2eddeac85e3e34c19fc",
+      "action": "upgrade-dependency",
+      "rationale": "Finding: [SYNTHETIC] Decapsulation check omitted in libpqclite < 0.9.0 (ML-KEM-768 only). Exposure state: POTENTIALLY_AFFECTED. Potential exposure with incomplete evidence — monitor and gather missing evidence. Missing: One or more required applicability conditions remain unknown.. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "monitor",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Exact parameter set match."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Re-run discovery against the same allowlisted scope.",
+        "Compare observation IDs and evidence fingerprints before vs after.",
+        "Reassess the research finding against the updated inventory.",
+        "Confirm dependency version in lockfile and installed tree.",
+        "Confirm no unintended fallback to a weaker algorithm."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "58aa00112a594d2e8fca27d3",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-hybrid-kex",
+      "exposureAssessmentId": "75c3920eb09936204bc4e88d67e7",
+      "action": "upgrade-implementation",
+      "rationale": "Finding: [SYNTHETIC] Decapsulation check omitted in libpqclite < 0.9.0 (ML-KEM-768 only). Exposure state: POTENTIALLY_AFFECTED. Potential exposure with incomplete evidence — monitor and gather missing evidence. Missing: One or more required applicability conditions remain unknown.. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "monitor",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Exact parameter set match."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Re-run discovery against the same allowlisted scope.",
+        "Compare observation IDs and evidence fingerprints before vs after.",
+        "Reassess the research finding against the updated inventory.",
+        "Verify negotiated endpoint properties with an authorized TLS probe."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "7f65409cad44048cd84dc31e",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-comment-mlkem",
+      "exposureAssessmentId": "01724393bb5304387da7585bb252",
+      "action": "upgrade-implementation",
+      "rationale": "Finding: [SYNTHETIC] Decapsulation check omitted in libpqclite < 0.9.0 (ML-KEM-768 only). Exposure state: POTENTIALLY_AFFECTED. Potential exposure with incomplete evidence — monitor and gather missing evidence. Missing: Asset parameter set not observed; cannot confirm parameter-specific applicability.; Observation is not direct runtime usage; active exposure unconfirmed.; One or more required applicability conditions remain unknown.. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "monitor",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Algorithm token present under weak evidence category."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Re-run discovery against the same allowlisted scope.",
+        "Compare observation IDs and evidence fingerprints before vs after.",
+        "Reassess the research finding against the updated inventory."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "81418c91d4579d3203bd02ab",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-dep-mlkem768",
+      "exposureAssessmentId": "23d701a0a75d074282515a26a90b",
+      "action": "obtain-expert-review",
+      "rationale": "Finding: [SYNTHETIC] Asymptotic MLWE lattice reduction improvement (theoretical). Exposure state: REQUIRES_EXPERT_REVIEW. Expert cryptographic review needed before operational changes. Do not treat theoretical advances as confirmed production vulnerabilities. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "prerequisites": [
+        "Engage qualified cryptographic expertise."
+      ],
+      "verificationRequirements": [
+        "Record independent cryptographic review outcome.",
+        "Update finding status only after explicit expert disposition."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "b2b671aa94b1e88084cd623e",
+      "findingId": "finding-synth-libpqclite-decap",
+      "assetId": "asset-dep-mlkem768",
+      "exposureAssessmentId": "d089ce18fd152d33082bfeea74cb",
+      "action": "upgrade-dependency",
+      "rationale": "Finding: [SYNTHETIC] Decapsulation check omitted in libpqclite < 0.9.0 (ML-KEM-768 only). Exposure state: POTENTIALLY_AFFECTED. Potential exposure with incomplete evidence — monitor and gather missing evidence. Missing: One or more required applicability conditions remain unknown.. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "monitor",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Exact parameter set match."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Re-run discovery against the same allowlisted scope.",
+        "Compare observation IDs and evidence fingerprints before vs after.",
+        "Reassess the research finding against the updated inventory.",
+        "Confirm dependency version in lockfile and installed tree.",
+        "Confirm no unintended fallback to a weaker algorithm."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "c25887f39d8261ce3541f5db",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-comment-mlkem",
+      "exposureAssessmentId": "f52b5ea6a534fef068e8ef9b7413",
+      "action": "obtain-expert-review",
+      "rationale": "Finding: [SYNTHETIC] Asymptotic MLWE lattice reduction improvement (theoretical). Exposure state: REQUIRES_EXPERT_REVIEW. Expert cryptographic review needed before operational changes. Do not treat theoretical advances as confirmed production vulnerabilities. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "prerequisites": [
+        "Engage qualified cryptographic expertise."
+      ],
+      "verificationRequirements": [
+        "Record independent cryptographic review outcome.",
+        "Update finding status only after explicit expert disposition."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "c9d85d82063bc0f30107a20e",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-unused-dep-mlkem",
+      "exposureAssessmentId": "6d1135547e3887fe09edde7a7d45",
+      "action": "obtain-expert-review",
+      "rationale": "Finding: [SYNTHETIC] Asymptotic MLWE lattice reduction improvement (theoretical). Exposure state: REQUIRES_EXPERT_REVIEW. Expert cryptographic review needed before operational changes. Do not treat theoretical advances as confirmed production vulnerabilities. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "prerequisites": [
+        "Engage qualified cryptographic expertise."
+      ],
+      "verificationRequirements": [
+        "Record independent cryptographic review outcome.",
+        "Update finding status only after explicit expert disposition."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "ca4f20b3672df88612f6b7d9",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-impl-mlkem1024",
+      "exposureAssessmentId": "b1e77db19e8e76085dbd120f385e",
+      "action": "obtain-expert-review",
+      "rationale": "Finding: [SYNTHETIC] Asymptotic MLWE lattice reduction improvement (theoretical). Exposure state: REQUIRES_EXPERT_REVIEW. Expert cryptographic review needed before operational changes. Do not treat theoretical advances as confirmed production vulnerabilities. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "prerequisites": [
+        "Engage qualified cryptographic expertise."
+      ],
+      "verificationRequirements": [
+        "Record independent cryptographic review outcome.",
+        "Update finding status only after explicit expert disposition."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "d70f12694e90ad2068bbe340",
+      "findingId": "finding-synth-rsa2048-deprecate",
+      "assetId": "asset-cert-ecdsa-p256",
+      "exposureAssessmentId": "4998ebac8921d577be59de910d22",
+      "action": "reissue-certificates",
+      "rationale": "Finding: [SYNTHETIC] Deprecate RSA-2048 for new public TLS server certificates. Exposure state: POTENTIALLY_AFFECTED. Potential exposure with incomplete evidence — monitor and gather missing evidence. Missing: n/a. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "monitor",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Protocol field matched."
+        ]
+      },
+      "prerequisites": [
+        "Identify approved alternatives for this protocol/provider.",
+        "Validate interoperability in a non-production environment first."
+      ],
+      "verificationRequirements": [
+        "Re-run discovery against the same allowlisted scope.",
+        "Compare observation IDs and evidence fingerprints before vs after.",
+        "Reassess the research finding against the updated inventory.",
+        "Verify new certificate public-key and signature algorithms independently.",
+        "Confirm old certificate is no longer presented by the endpoint."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "eb801081236f83cc1cc346b4",
+      "findingId": "finding-synth-rsa2048-deprecate",
+      "assetId": "asset-hybrid-kex",
+      "exposureAssessmentId": "a228b1d9ff91dcca35fd47783b77",
+      "action": "replace-algorithm",
+      "rationale": "Finding: [SYNTHETIC] Deprecate RSA-2048 for new public TLS server certificates. Exposure state: POTENTIALLY_AFFECTED. Potential exposure with incomplete evidence — monitor and gather missing evidence. Missing: n/a. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "monitor",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Protocol field matched."
+        ]
+      },
+      "prerequisites": [
+        "Identify approved alternatives for this protocol/provider.",
+        "Validate interoperability in a non-production environment first."
+      ],
+      "verificationRequirements": [
+        "Re-run discovery against the same allowlisted scope.",
+        "Compare observation IDs and evidence fingerprints before vs after.",
+        "Reassess the research finding against the updated inventory.",
+        "Verify negotiated endpoint properties with an authorized TLS probe."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "f700d532422f2f0a1babfbc6",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-mldsa65-signer",
+      "exposureAssessmentId": "8b8cf046f2a791ac94b0e9bb3e80",
+      "action": "obtain-expert-review",
+      "rationale": "Finding: [SYNTHETIC] Asymptotic MLWE lattice reduction improvement (theoretical). Exposure state: REQUIRES_EXPERT_REVIEW. Expert cryptographic review needed before operational changes. Do not treat theoretical advances as confirmed production vulnerabilities. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "prerequisites": [
+        "Engage qualified cryptographic expertise."
+      ],
+      "verificationRequirements": [
+        "Record independent cryptographic review outcome.",
+        "Update finding status only after explicit expert disposition."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "fa2fce927ad5d953301148a2",
+      "findingId": "finding-synth-mlwe-asymp",
+      "assetId": "asset-hybrid-kex",
+      "exposureAssessmentId": "65f2a4a077425079dd304ba88a25",
+      "action": "obtain-expert-review",
+      "rationale": "Finding: [SYNTHETIC] Asymptotic MLWE lattice reduction improvement (theoretical). Exposure state: REQUIRES_EXPERT_REVIEW. Expert cryptographic review needed before operational changes. Do not treat theoretical advances as confirmed production vulnerabilities. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "2 relationship(s) extracted."
+        ]
+      },
+      "prerequisites": [
+        "Engage qualified cryptographic expertise."
+      ],
+      "verificationRequirements": [
+        "Record independent cryptographic review outcome.",
+        "Update finding status only after explicit expert disposition."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    }
+  ],
+  "failures": [
+    {
+      "stage": "normalize",
+      "code": "SKIPPED_DOCUMENT",
+      "message": "synth-secondary-news: Secondary reporting / commentary / news cannot establish a verified cryptographic claim."
+    }
+  ],
+  "limitations": [
+    "Ingestion success does not imply scientific validation of claims.",
+    "Secondary reporting and news are never treated as proof of vulnerability.",
+    "Assumption-level matches do not confirm practical attacks against deployments.",
+    "Parameter-set applicability is evaluated independently; family-wide extrapolation is refused.",
+    "Dependency capability ≠ active usage; comments/strings ≠ runtime crypto.",
+    "Exposure confidence is independent of organizational priority.",
+    "Recommendations are decision support only — no automatic migration or config changes.",
+    "Remote authoritative sources are registered but disabled in v1; local allowlisted fixtures are used.",
+    "No FIPS validation, certification, or production-readiness claims are made."
+  ],
+  "synthetic": true
+}
