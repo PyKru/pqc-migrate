@@ -34,6 +34,7 @@ Evidence ID · product version · git SHA · UTC timestamp · OS · Node.js · c
 | EV-BASE-217 | Unit/integration suite green — **217** tests (floor ≥157) | `npm test` | 0 | n/a | CI / `/tmp` log · this register | Floor is 157; includes assurance + adversarial suites |
 | EV-ASSURE-01 | Production-grade migration assurance (process-crash rollback) | `npm run test:assurance` / `demo:migration-assurance` | 0 | n/a | `docs/migration/production-grade-assurance.md` | Durable rollback via child exit 77 — not in-process-only |
 | EV-ASSURE-02 | Adversarial assurance verification (6 property classes) | `npm run test:assurance:adversarial` | 0 | n/a | `docs/migration/production-grade-assurance.md` | Tested properties ≠ production readiness / certification |
+| EV-ASSURE-03 | Independent adversarial review of `migration/assurance/*` | docs-only review @ `c0cf57b` | n/a | n/a | `docs/migration/adversarial-assurance-review.md` | 3 High findings; recommend remediate before authenticity claims |
 | EV-GATES | Four progressive gates green | `npm run test:gates` | 0 | n/a | `gates/*/GATE.md` | Gate pass ≠ certification |
 | EV-E2E | Full lifecycle on synthetic estate | `npm run test:e2e` | 0 | synthetic | `examples/e2e-estate` | Synthetic only |
 | EV-PQC-SELF | ML-KEM/ML-DSA self-tests | `npm run pqc -- selftest` | (on demand) | `noble-post-quantum` | stdout JSON | ≠ FIPS |

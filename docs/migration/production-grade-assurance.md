@@ -9,10 +9,10 @@
 **Passing these suites establishes tested assurance properties under the tested conditions.**  
 It does **not** automatically establish production readiness, enterprise SLA fitness, or third-party certification / FIPS 140-3 validation.
 
-Suggested follow-ups (product direction, not claimed done here):
+Follow-ups:
 
-1. Independent adversarial assurance review of `migration/assurance/*`
-2. Competitive benchmark **v4** — whether these capabilities materially change position vs enterprise migration platforms
+1. **Independent adversarial assurance review** — completed: [`adversarial-assurance-review.md`](./adversarial-assurance-review.md) (findings, matrix, threat model, remediation). Verdict: **ready after specified remediation** (not certification).
+2. Competitive benchmark **v4** — whether these capabilities materially change position vs enterprise migration platforms (after P0 remediations).
 
 ## What this is (and is not)
 
