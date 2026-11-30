@@ -1,0 +1,45 @@
+# Findings and remediation proposals
+
+## E2E-EXP-01 — High — Integrity not on the trust path
+
+- **Stages:** evidence integrity → inventory → exposure  
+- **Repro:** E2E-02 — mutate artifact after ingest; `verifyPassiveArtifactManifest` fails; `runDiscovery` still imports mutated content as new evidence without requiring prior intact verify.  
+- **Impact:** Operator may treat inventory as trusted while on-disk evidence diverges from a previously verified manifest.  
+- **Remediation:** Attach `integrityStatus` to passive assets; refuse `CONFIRMED_AFFECTED` when required evidence is not `INTACT`; optionally fail closed on `discovery passive import --require-intact`.  
+- **Regression:** Extend E2E-02 to assert gate behavior.
+
+## E2E-EXP-02 — High — Certificate fingerprint merges distinct TLS services
+
+- **Stages:** asset identity → exposure → recommendation/migration subject  
+- **Repro:** E2E-18 — two endpoints, same `fingerprintSha256`, different KEX; merge to one asset; conflicts recorded but endpoint collapsed.  
+- **Impact:** Wrong service-level subject for exposure/migration.  
+- **Remediation:** Split certificate identity from service identity; identity key `(assetType, fingerprint, endpoint)` for tls-endpoint.  
+- **Regression:** E2E-18 must yield two service assets + related certificate asset.
+
+## E2E-EXP-03 — Medium — No stale inventory handling
+
+- **Stages:** exposure / reassessment  
+- **Repro:** E2E-16 — `assessExposures` ignores `lastObservedAt` vs finding `publicationDate`.  
+- **Impact:** New findings against old inventory can look current.  
+- **Remediation:** Emit `missingEvidence: inventory freshness unknown/stale` when observation age exceeds policy.  
+- **Regression:** E2E-16 PASS with explicit stale note.
+
+## E2E-EXP-04 — Medium — Incomplete decision replay package
+
+- **Stages:** replay  
+- **Repro:** E2E-30 — deterministic IDs exist; sealed replay bundle absent.  
+- **Remediation:** Persist decision envelopes with artifact hashes, inventory digest, rule/KB versions.  
+
+## E2E-EXP-05 — Medium — Recommendation target fitness unchecked
+
+- **Stages:** recommendation  
+- **Repro:** E2E-22 — heuristic actions without protocol/interop fitness validation.  
+- **Remediation:** Target-profile checks + force `REQUIRES_EXPERT_REVIEW` when unfit.  
+
+## E2E-EXP-06 — Informational — Digest ≠ authenticity
+
+Documented in integrity review; product messaging must keep this boundary.
+
+## E2E-EXP-07 — Low — Verify-then-consume TOCTOU
+
+Re-verify at decision time or bind inventory export to verified digest snapshot.

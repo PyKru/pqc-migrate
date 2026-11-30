@@ -46,6 +46,7 @@
     "demo:passive-network": "tsx scripts/passive-network-demo.ts",
     "review:passive-network": "tsx scripts/passive-network-independent-review-probe.ts",
     "review:passive-network:sem": "tsx scripts/passive-network-sem-independent-reverification.ts",
+    "review:e2e-exposure": "tsx scripts/e2e-exposure-decision-review-probe.ts",
     "demo:intelligence": "tsx scripts/intelligence-demo.ts",
     "demo:intelligence:adversarial": "tsx scripts/intelligence-adversarial-misleading.ts",
     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",

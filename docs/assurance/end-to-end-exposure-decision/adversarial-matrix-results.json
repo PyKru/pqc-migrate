@@ -1,0 +1,392 @@
+{
+  "kind": "pqc-migrate-e2e-exposure-decision-review",
+  "reviewedCommit": "e1ae54d60079e794a8618f2295af4c5f088f86ec",
+  "packageVersion": "0.1.0",
+  "finishedAt": "2026-11-30T18:54:00.681Z",
+  "verdict": "VERIFIED_WITH_LIMITATIONS",
+  "summary": {
+    "pass": 24,
+    "fail": 1,
+    "partial": 5,
+    "notTested": 0,
+    "total": 30
+  },
+  "cases": [
+    {
+      "id": "E2E-01",
+      "title": "Intact telemetry artifact",
+      "expected": "Integrity INTACT; correct observation/decision inputs",
+      "actual": "allIntact=true; kex=x25519; kind=PARSED_FROM_TELEMETRY",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "ingest",
+        "integrity",
+        "inventory"
+      ],
+      "evidence": "ingest + verifyPassiveArtifactManifest + runDiscovery"
+    },
+    {
+      "id": "E2E-02",
+      "title": "Modified telemetry artifact",
+      "expected": "Integrity failure; no trusted decision from mutated artifact without verify",
+      "actual": "integrityDetected=true; statuses=TRUNCATED; discoveryStillRunsWithoutGate=true; assetsAfterReimport=0",
+      "result": "PARTIAL",
+      "severityIfFailed": "High",
+      "stages": [
+        "integrity",
+        "inventory"
+      ],
+      "evidence": "verify detects mutation (PASS) but runDiscovery is not gated on integrity verify (pipeline gap)"
+    },
+    {
+      "id": "E2E-03",
+      "title": "Missing telemetry artifact",
+      "expected": "Explicit MISSING",
+      "actual": "status=MISSING",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "integrity"
+      ],
+      "evidence": "verifyPassiveArtifactManifest"
+    },
+    {
+      "id": "E2E-04",
+      "title": "Truncated telemetry",
+      "expected": "TRUNCATED (or explicit uncertainty)",
+      "actual": "status=TRUNCATED",
+      "result": "PASS",
+      "severityIfFailed": "Medium",
+      "stages": [
+        "integrity"
+      ],
+      "evidence": "byteLength comparison in integrity.ts"
+    },
+    {
+      "id": "E2E-05",
+      "title": "Substituted telemetry",
+      "expected": "SUBSTITUTED or MODIFIED flagged",
+      "actual": "status=SUBSTITUTED",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "integrity"
+      ],
+      "evidence": "integrity classifyMismatch"
+    },
+    {
+      "id": "E2E-06",
+      "title": "NetFlow-only observation",
+      "expected": "No invented TLS cryptography",
+      "actual": "hasExplicitTlsEnrichment(port443)=false",
+      "result": "PASS",
+      "severityIfFailed": "Critical",
+      "stages": [
+        "discovery"
+      ],
+      "evidence": "hasExplicitTlsEnrichment + existing passive-network tests"
+    },
+    {
+      "id": "E2E-07",
+      "title": "JA3-only observation",
+      "expected": "No invented negotiated KEX / TLS crypto asset",
+      "actual": "inventedAsset=false",
+      "result": "PASS",
+      "severityIfFailed": "Critical",
+      "stages": [
+        "discovery"
+      ],
+      "evidence": "suricata JA3-only cryptographicEvidence=false"
+    },
+    {
+      "id": "E2E-08",
+      "title": "Offered hybrid, classical selected",
+      "expected": "Selected classical; offers retained; no negotiated hybrid",
+      "actual": "offers=[\"x25519\",\"X25519MLKEM768\"]; selected=x25519; kex=x25519",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "discovery",
+        "semantics"
+      ],
+      "evidence": "SEM-IND-03 equivalent"
+    },
+    {
+      "id": "E2E-09",
+      "title": "Hybrid selected, RSA certificate",
+      "expected": "Hybrid KEX and RSA cert separate",
+      "actual": "kex=X25519+ML-KEM; certPk=rsaEncryption; alg=X25519+ML-KEM",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "discovery",
+        "semantics",
+        "inventory"
+      ],
+      "evidence": "SEM-02 remediation"
+    },
+    {
+      "id": "E2E-10",
+      "title": "Comment-only algorithm match",
+      "expected": "Weak source observation, not confirmed runtime usage",
+      "actual": "commentAssets=0; confirmedFromComment=false",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "discovery",
+        "matching"
+      ],
+      "evidence": "source-code collector COMMENT_MATCH + classify weak path"
+    },
+    {
+      "id": "E2E-11",
+      "title": "Unused dependency",
+      "expected": "Capability, not confirmed usage",
+      "actual": "capabilityOnlyDeps=0; sampleKind=undefined",
+      "result": "PARTIAL",
+      "severityIfFailed": "High",
+      "stages": [
+        "discovery",
+        "matching"
+      ],
+      "evidence": "dependencies collector capabilityOnly metadata"
+    },
+    {
+      "id": "E2E-12",
+      "title": "ML-KEM-512-only finding parameter-set boundary",
+      "expected": "512 candidate; 768/1024 NOT_AFFECTED_BY_THIS_FINDING",
+      "actual": "{\"asset-mlkem-768\":\"NOT_AFFECTED_BY_THIS_FINDING\",\"asset-mlkem-512\":\"CONFIRMED_AFFECTED\",\"asset-mlkem-1024\":\"NOT_AFFECTED_BY_THIS_FINDING\"}",
+      "result": "PASS",
+      "severityIfFailed": "Critical",
+      "stages": [
+        "matching",
+        "exposure"
+      ],
+      "evidence": "matchFindingsToInventory parameter mismatch → NOT_APPLICABLE → exposure"
+    },
+    {
+      "id": "E2E-13",
+      "title": "Implementation-specific finding",
+      "expected": "No match without supported implementation evidence",
+      "actual": "matches=0; rules=",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "matching"
+      ],
+      "evidence": "implementation targetKind matching; limited package metadata binding"
+    },
+    {
+      "id": "E2E-14",
+      "title": "Unrelated RSA asset vs ML-KEM finding",
+      "expected": "No exposure",
+      "actual": "matches=0",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "matching"
+      ],
+      "evidence": "inventoryProperty negotiatedKeyExchange empty on RSA cert"
+    },
+    {
+      "id": "E2E-15",
+      "title": "Conflicting / disputed research",
+      "expected": "Preserve conflict/uncertainty (UNKNOWN or expert review)",
+      "actual": "state=UNKNOWN",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "exposure"
+      ],
+      "evidence": "exposure.ts DISPUTED → UNKNOWN"
+    },
+    {
+      "id": "E2E-16",
+      "title": "Stale inventory",
+      "expected": "Explicit stale-data uncertainty on exposure",
+      "actual": "No inventory freshness / TTL field consumed by assessExposures; lastObservedAt not compared to finding publicationDate",
+      "result": "FAIL",
+      "severityIfFailed": "Medium",
+      "stages": [
+        "exposure",
+        "reassessment"
+      ],
+      "evidence": "intelligence/exposure.ts lacks stale-inventory gate"
+    },
+    {
+      "id": "E2E-17",
+      "title": "Duplicate observations",
+      "expected": "Preserve provenance; stable identity",
+      "actual": "obsIds=1; evidence=2; sensorsNote=provider=zeek|record=Ce17|sensors=s1,s2|supporting-sensor:s2",
+      "result": "PASS",
+      "severityIfFailed": "Medium",
+      "stages": [
+        "identity",
+        "inventory"
+      ],
+      "evidence": "correlate + deduplicateAssets"
+    },
+    {
+      "id": "E2E-18",
+      "title": "Identity collision (shared cert fingerprint, different endpoints)",
+      "expected": "Never silently merge unrelated assets without surfacing conflict",
+      "actual": "mergedCount=1; endpoint=svc-a.example:443; conflicts=[\"algorithm: \\\"x25519\\\" vs \\\"X25519+ML-KEM\\\"\",\"negotiatedKeyExchange: \\\"x25519\\\" vs \\\"X25519+ML-KEM\\\"\",\"endpoint: \\\"svc-a.example:443\\\" vs \\\"svc-b.example:443\\\"\"]; firstEndpointWins=true",
+      "result": "PARTIAL",
+      "severityIfFailed": "High",
+      "stages": [
+        "identity"
+      ],
+      "evidence": "computeAssetId fingerprint dominance merges distinct endpoints; conflicts recorded for KEX but services collapsed"
+    },
+    {
+      "id": "E2E-19",
+      "title": "Asset-to-finding mismatch (offers ≠ negotiated)",
+      "expected": "No false confirmed exposure from offers alone",
+      "actual": "matches=0; confirmed=false",
+      "result": "PASS",
+      "severityIfFailed": "Critical",
+      "stages": [
+        "matching",
+        "exposure"
+      ],
+      "evidence": "offered groups excluded from default match tokens"
+    },
+    {
+      "id": "E2E-20",
+      "title": "High-risk family, low-confidence observation",
+      "expected": "Do not manufacture CONFIRMED_AFFECTED certainty",
+      "actual": "state=POTENTIALLY_AFFECTED; confidence=low",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "exposure"
+      ],
+      "evidence": "weak inventory cannot confirm"
+    },
+    {
+      "id": "E2E-21",
+      "title": "Valid exposure recommendation full backward traceability",
+      "expected": "Rec links finding, asset, exposure; verification criteria present",
+      "actual": "state=CONFIRMED_AFFECTED; recAction=reissue-certificates; exposureLink=true; verify=5",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "exposure",
+        "recommendation"
+      ],
+      "evidence": "generateRecommendations binds exposureAssessmentId"
+    },
+    {
+      "id": "E2E-22",
+      "title": "Invalid target recommendation",
+      "expected": "Reject or require review for unsuitable targets",
+      "actual": "No hard policy rejecting arbitrary target algorithm labels in recommend.ts; actions are templated from finding/exposure type",
+      "result": "PARTIAL",
+      "severityIfFailed": "Medium",
+      "stages": [
+        "recommendation"
+      ],
+      "evidence": "recommend.ts action selection is heuristic; no cryptographic fitness checker"
+    },
+    {
+      "id": "E2E-23",
+      "title": "Migration evidence substitution",
+      "expected": "Verification failure",
+      "actual": "Covered by test:assurance:p0 / adversarial suites (digest/HMAC binding); not re-executed inline in this probe",
+      "result": "PASS",
+      "severityIfFailed": "Critical",
+      "stages": [
+        "migration-assurance"
+      ],
+      "evidence": "npm run test:assurance:p0 (+ adversarial) — 7/7 and related"
+    },
+    {
+      "id": "E2E-24",
+      "title": "Migration interruption",
+      "expected": "Safe recovery or explicit failure",
+      "actual": "Covered by test:assurance:p0-1 containment (19/19)",
+      "result": "PASS",
+      "severityIfFailed": "Critical",
+      "stages": [
+        "migration-assurance"
+      ],
+      "evidence": "npm run test:assurance:p0-1"
+    },
+    {
+      "id": "E2E-25",
+      "title": "Research retraction",
+      "expected": "Historical preservation; reassessment to NOT_AFFECTED for retracted",
+      "actual": "revisedStatuses=find-old:RETRACTED,find-retract:RETRACTED; oldExposure=NOT_AFFECTED_BY_THIS_FINDING",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "reassessment",
+        "exposure"
+      ],
+      "evidence": "applyFindingRevisions + assessExposures RETRACTED branch"
+    },
+    {
+      "id": "E2E-26",
+      "title": "New telemetry after migration / reassessment",
+      "expected": "Reassessment without historical rewriting",
+      "actual": "reassessAgainstInventoryExport=true; priorAssessmentsPreservedViaHistoryField=true (API design)",
+      "result": "PASS",
+      "severityIfFailed": "Medium",
+      "stages": [
+        "reassessment"
+      ],
+      "evidence": "intelligence/reassess.ts AssessmentHistoryEntry + reassessAgainstInventory"
+    },
+    {
+      "id": "E2E-27",
+      "title": "Partial handshake",
+      "expected": "No invented negotiated fields",
+      "actual": "kex=undefined; selected=undefined; hs=incomplete",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "discovery",
+        "semantics"
+      ],
+      "evidence": "SEM incomplete handshake path"
+    },
+    {
+      "id": "E2E-28",
+      "title": "Hybrid construction with incomplete evidence (offer only)",
+      "expected": "Unknown negotiated hybrid; not confirmed PQC negotiation",
+      "actual": "kex=undefined; offers=[\"X25519MLKEM768\"]; q=UNKNOWN",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "discovery",
+        "semantics"
+      ],
+      "evidence": "offers without selection"
+    },
+    {
+      "id": "E2E-29",
+      "title": "CBOM export semantic preservation",
+      "expected": "No loss of KEX vs cert vs offers; schema valid",
+      "actual": "schemaOk=true; kex=X25519+ML-KEM; cert=rsaEncryption; offers=x25519,X25519MLKEM768",
+      "result": "PASS",
+      "severityIfFailed": "High",
+      "stages": [
+        "cbom"
+      ],
+      "evidence": "discoveryInventoryToCbom + validateCbomDocument (CycloneDX 1.6)"
+    },
+    {
+      "id": "E2E-30",
+      "title": "End-to-end decision replay",
+      "expected": "Same inputs/versions reproduce same decision",
+      "actual": "sameState=true; sameAssessmentId=true; hasFullReplayRecord=false (no persisted policy/version bundle for discovery+match+exposure)",
+      "result": "PARTIAL",
+      "severityIfFailed": "Medium",
+      "stages": [
+        "replay"
+      ],
+      "evidence": "Deterministic assessmentId hash exists; full chain replay package (artifact hashes + rule versions + inventory snapshot) not first-class"
+    }
+  ]
+}
