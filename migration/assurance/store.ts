@@ -6,6 +6,7 @@ import {
   closeSync,
   existsSync,
   fsyncSync,
+  lstatSync,
   mkdirSync,
   openSync,
   readdirSync,
@@ -17,6 +18,8 @@ import {
   writeSync,
   accessSync,
   constants as fsConstants,
+  readSync,
+  fstatSync,
 } from "node:fs";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
@@ -27,7 +30,16 @@ import type {
   AssuranceRunManifest,
 } from "./types";
 import { PACKAGE_VERSION_PIN } from "./types";
-import { assertSafeRunId, containedStorePath } from "./paths";
+import {
+  AssurancePathError,
+  assertNotSymlink,
+  assertRealDirectory,
+  assertStoreBoundary,
+  containedArtifactPath,
+  openCreateNoFollowFlags,
+  openReadNoFollowFlags,
+  prepareContainedStoreDir,
+} from "./paths";
 
 export class CorruptCheckpointError extends Error {
   readonly code = "CORRUPT_CHECKPOINT" as const;
@@ -58,31 +70,71 @@ export function createAssuranceRunDir(options?: {
   runId?: string;
 }): { runId: string; storePath: string } {
   const root = assuranceRoot(options?.root);
-  const runId = assertSafeRunId(options?.runId ?? randomUUID());
-  const storePath = containedStorePath(root, runId);
-  mkdirSync(path.join(storePath, "private"), { recursive: true, mode: 0o700 });
-  mkdirSync(storePath, { recursive: true, mode: 0o700 });
-  return { runId, storePath };
+  return prepareContainedStoreDir(root, options?.runId ?? randomUUID());
 }
 
 /**
- * Atomic replace: write temp → fsync → rename over target.
- * Survives process death after rename; temp leftovers are detectable.
+ * Atomic replace: write temp (O_EXCL|O_NOFOLLOW) → fsync → rename.
+ * Refuses symlink destinations; re-validates parent directory immediately
+ * before rename so a swapped symlink cannot redirect the write.
  */
 export function atomicWrite(filePath: string, body: string, mode = 0o600) {
-  mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
+  const dir = path.dirname(filePath);
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+  }
+  assertRealDirectory(dir, "atomicWrite parent");
+
   const tmp = `${filePath}.tmp.${process.pid}.${randomUUID().slice(0, 8)}`;
-  const fd = openSync(tmp, "w", mode);
+  // Refuse writing through a pre-placed temp symlink.
+  assertNotSymlink(tmp, "atomicWrite temp");
+  let fd: number;
+  try {
+    fd = openSync(tmp, openCreateNoFollowFlags(), mode);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") {
+      throw new AssurancePathError(
+        "atomicWrite temp path collision or symlink",
+        "UNSAFE_FILESYSTEM_STATE",
+      );
+    }
+    throw err;
+  }
   try {
     writeSync(fd, body, undefined, "utf8");
     fsyncSync(fd);
   } finally {
     closeSync(fd);
   }
-  renameSync(tmp, filePath);
-  // Best-effort fsync of directory entry (POSIX durability).
+
+  // TOCTOU: re-check parent + destination immediately before rename.
+  assertRealDirectory(dir, "atomicWrite parent before rename");
   try {
-    const dirFd = openSync(path.dirname(filePath), "r");
+    const destStat = lstatSync(filePath);
+    if (destStat.isSymbolicLink()) {
+      try {
+        unlinkSync(tmp);
+      } catch {
+        /* best-effort */
+      }
+      throw new AssurancePathError(
+        "refusing to replace symlink destination",
+        "SYMLINK_DETECTED",
+      );
+    }
+  } catch (err) {
+    if (err instanceof AssurancePathError) throw err;
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+  }
+
+  renameSync(tmp, filePath);
+
+  // Destination must not be a symlink after rename (rename replaces the link
+  // inode on POSIX; still verify identity).
+  assertNotSymlink(filePath, "atomicWrite result");
+
+  try {
+    const dirFd = openSync(dir, fsConstants.O_RDONLY);
     try {
       fsyncSync(dirFd);
     } finally {
@@ -93,22 +145,50 @@ export function atomicWrite(filePath: string, body: string, mode = 0o600) {
   }
 }
 
+/** Read a file without following a symlink at the leaf. */
+export function readFileNoFollow(filePath: string): Buffer {
+  assertNotSymlink(filePath, "read");
+  const fd = openSync(filePath, openReadNoFollowFlags());
+  try {
+    const st = fstatSync(fd);
+    const buf = Buffer.alloc(st.size);
+    let off = 0;
+    while (off < st.size) {
+      const n = readSync(fd, buf, off, st.size - off, off);
+      if (n <= 0) break;
+      off += n;
+    }
+    return buf.subarray(0, off);
+  } finally {
+    closeSync(fd);
+  }
+}
+
 /** Simulate an interrupted non-atomic write (truncated / torn file). */
 export function writeTornFile(filePath: string, partialBody: string): void {
-  mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
+  const dir = path.dirname(filePath);
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+  }
+  assertRealDirectory(dir, "torn write parent");
+  assertNotSymlink(filePath, "torn write target");
   writeFileSync(filePath, partialBody, { mode: 0o600 });
 }
 
 export function listTempArtifacts(storePath: string): string[] {
   if (!existsSync(storePath)) return [];
+  assertStoreBoundary(storePath);
   return readdirSync(storePath).filter((n) => n.includes(".tmp."));
 }
 
 export function cleanupTempArtifacts(storePath: string): string[] {
-  const temps = listTempArtifacts(storePath);
+  const resolved = assertStoreBoundary(storePath);
+  const temps = listTempArtifacts(resolved);
   for (const name of temps) {
     try {
-      unlinkSync(path.join(storePath, name));
+      const p = path.join(resolved, name);
+      assertNotSymlink(p, "temp artifact");
+      unlinkSync(p);
     } catch {
       /* ignore */
     }
@@ -117,58 +197,61 @@ export function cleanupTempArtifacts(storePath: string): string[] {
 }
 
 export function assertStoreWritable(storePath: string): void {
+  const resolved = assertStoreBoundary(storePath);
   try {
-    accessSync(storePath, fsConstants.R_OK | fsConstants.W_OK);
-    accessSync(path.join(storePath, "private"), fsConstants.R_OK | fsConstants.W_OK);
+    accessSync(resolved, fsConstants.R_OK | fsConstants.W_OK);
+    accessSync(
+      path.join(resolved, "private"),
+      fsConstants.R_OK | fsConstants.W_OK,
+    );
   } catch (err) {
+    if (err instanceof AssurancePathError) throw err;
     throw new AssurancePermissionError(
-      `Store not writable: ${storePath} (${err instanceof Error ? err.message : String(err)})`,
+      `Store not writable (${err instanceof Error ? err.message : String(err)})`,
     );
   }
 }
 
 export function rawFileSha256(filePath: string): string {
-  return createHash("sha256").update(readFileSync(filePath)).digest("hex");
+  assertNotSymlink(filePath, "hash target");
+  return createHash("sha256").update(readFileNoFollow(filePath)).digest("hex");
 }
 
 export function writePrivateKeyring(
   storePath: string,
   keyring: HybridKeyring,
 ): void {
-  atomicWrite(
-    path.join(storePath, "private", "keyring.json"),
-    JSON.stringify(keyring, null, 2),
-    0o600,
-  );
+  const target = containedArtifactPath(storePath, path.join("private", "keyring.json"));
+  atomicWrite(target, JSON.stringify(keyring, null, 2), 0o600);
 }
 
 export function readPrivateKeyring(storePath: string): HybridKeyring {
-  return JSON.parse(
-    readFileSync(path.join(storePath, "private", "keyring.json"), "utf8"),
-  ) as HybridKeyring;
+  const p = containedArtifactPath(storePath, path.join("private", "keyring.json"));
+  return JSON.parse(readFileNoFollow(p).toString("utf8")) as HybridKeyring;
 }
 
 export function writeCheckpoint(
   storePath: string,
   checkpoint: MigrationCheckpoint,
 ): void {
-  atomicWrite(
-    path.join(storePath, "checkpoint.json"),
-    JSON.stringify(checkpoint, null, 2),
-  );
+  const target = containedArtifactPath(storePath, "checkpoint.json");
+  atomicWrite(target, JSON.stringify(checkpoint, null, 2));
 }
 
 export function readCheckpoint(storePath: string): MigrationCheckpoint | null {
-  const p = path.join(storePath, "checkpoint.json");
+  const p = path.join(assertStoreBoundary(storePath), "checkpoint.json");
   if (!existsSync(p)) return null;
+  assertNotSymlink(p, "checkpoint.json");
   return parseCheckpointFile(p);
 }
 
 export function parseCheckpointFile(filePath: string): MigrationCheckpoint {
   let raw: string;
   try {
-    raw = readFileSync(filePath, "utf8");
+    assertNotSymlink(filePath, "checkpoint");
+    raw = readFileNoFollow(filePath).toString("utf8");
   } catch (err) {
+    if (err instanceof AssurancePathError) throw err;
     throw new CorruptCheckpointError(
       `Cannot read checkpoint: ${err instanceof Error ? err.message : String(err)}`,
     );
@@ -200,15 +283,14 @@ export function writeEvidence(
   storePath: string,
   evidence: AssuranceOperationEvidence,
 ): void {
-  atomicWrite(
-    path.join(storePath, "evidence.json"),
-    JSON.stringify(evidence, null, 2),
-  );
+  const target = containedArtifactPath(storePath, "evidence.json");
+  atomicWrite(target, JSON.stringify(evidence, null, 2));
 }
 
 export function readEvidence(storePath: string): AssuranceOperationEvidence {
+  const p = containedArtifactPath(storePath, "evidence.json");
   return JSON.parse(
-    readFileSync(path.join(storePath, "evidence.json"), "utf8"),
+    readFileNoFollow(p).toString("utf8"),
   ) as AssuranceOperationEvidence;
 }
 
@@ -216,15 +298,14 @@ export function writeManifest(
   storePath: string,
   manifest: AssuranceRunManifest,
 ): void {
-  atomicWrite(
-    path.join(storePath, "manifest.json"),
-    JSON.stringify(manifest, null, 2),
-  );
+  const target = containedArtifactPath(storePath, "manifest.json");
+  atomicWrite(target, JSON.stringify(manifest, null, 2));
 }
 
 export function readManifest(storePath: string): AssuranceRunManifest {
+  const p = containedArtifactPath(storePath, "manifest.json");
   return JSON.parse(
-    readFileSync(path.join(storePath, "manifest.json"), "utf8"),
+    readFileNoFollow(p).toString("utf8"),
   ) as AssuranceRunManifest;
 }
 
@@ -238,12 +319,14 @@ export function buildManifest(options: {
   status: AssuranceRunManifest["status"];
   evidenceContentSha256: string;
 }): AssuranceRunManifest {
-  const evidencePath = path.join(options.storePath, "evidence.json");
+  const storePath = assertStoreBoundary(options.storePath);
+  const evidencePath = containedArtifactPath(storePath, "evidence.json");
   const artifactHashes: AssuranceRunManifest["artifactHashes"] = {
     "evidence.json": rawFileSha256(evidencePath),
   };
-  const checkpointPath = path.join(options.storePath, "checkpoint.json");
+  const checkpointPath = path.join(storePath, "checkpoint.json");
   if (existsSync(checkpointPath)) {
+    assertNotSymlink(checkpointPath, "checkpoint.json");
     artifactHashes["checkpoint.json"] = rawFileSha256(checkpointPath);
   }
   const manifest: AssuranceRunManifest = {
@@ -261,13 +344,15 @@ export function buildManifest(options: {
     evidenceContentSha256: options.evidenceContentSha256,
     secretsExported: false,
   };
-  writeManifest(options.storePath, manifest);
+  writeManifest(storePath, manifest);
   return manifest;
 }
 
 export function wipePrivate(storePath: string): void {
-  const priv = path.join(storePath, "private");
+  const resolved = assertStoreBoundary(storePath);
+  const priv = path.join(resolved, "private");
   if (existsSync(priv)) {
+    assertRealDirectory(priv, "private");
     rmSync(priv, { recursive: true, force: true });
   }
 }

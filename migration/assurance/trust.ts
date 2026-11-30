@@ -11,9 +11,15 @@
  * keyring compromise; policy layer still rejects unauthorized downgrades.
  */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
-import { atomicWrite } from "./store";
+import { atomicWrite, readFileNoFollow } from "./store";
+import {
+  AssurancePathError,
+  assertNotSymlink,
+  assertStoreBoundary,
+  containedArtifactPath,
+} from "./paths";
 import type { AssuranceOperationEvidence } from "./types";
 
 export const TRUST_KEY_FILE = "trust.key";
@@ -52,9 +58,11 @@ function bindingPayload(r: Omit<AssuranceTrustReceipt, "mac" | "kind" | "v">): s
 }
 
 function readTrustKey(storePath: string): Buffer | null {
-  const keyPath = path.join(storePath, "private", TRUST_KEY_FILE);
+  const base = assertStoreBoundary(storePath);
+  const keyPath = path.join(base, "private", TRUST_KEY_FILE);
   if (!existsSync(keyPath)) return null;
-  return Buffer.from(readFileSync(keyPath, "utf8").trim(), "base64");
+  assertNotSymlink(keyPath, "trust.key");
+  return Buffer.from(readFileNoFollow(keyPath).toString("utf8").trim(), "base64");
 }
 
 export function ensureTrustKey(storePath: string): Buffer {
@@ -63,11 +71,11 @@ export function ensureTrustKey(storePath: string): Buffer {
     return existing;
   }
   const key = randomBytes(32);
-  atomicWrite(
-    path.join(storePath, "private", TRUST_KEY_FILE),
-    key.toString("base64"),
-    0o600,
+  const target = containedArtifactPath(
+    storePath,
+    path.join("private", TRUST_KEY_FILE),
   );
+  atomicWrite(target, key.toString("base64"), 0o600);
   return key;
 }
 
@@ -103,31 +111,51 @@ export function writeTrustReceipt(
     ...fields,
     mac: macTrustBinding(key, fields),
   };
-  atomicWrite(
-    path.join(storePath, "private", TRUST_RECEIPT_FILE),
-    JSON.stringify(receipt, null, 2),
-    0o600,
+  const target = containedArtifactPath(
+    storePath,
+    path.join("private", TRUST_RECEIPT_FILE),
   );
+  atomicWrite(target, JSON.stringify(receipt, null, 2), 0o600);
   return receipt;
 }
 
 export function readTrustReceipt(
   storePath: string,
 ): AssuranceTrustReceipt | null {
-  const p = path.join(storePath, "private", TRUST_RECEIPT_FILE);
+  const base = assertStoreBoundary(storePath);
+  const p = path.join(base, "private", TRUST_RECEIPT_FILE);
   if (!existsSync(p)) return null;
-  return JSON.parse(readFileSync(p, "utf8")) as AssuranceTrustReceipt;
+  assertNotSymlink(p, "trust-receipt.json");
+  return JSON.parse(
+    readFileNoFollow(p).toString("utf8"),
+  ) as AssuranceTrustReceipt;
 }
 
 export function verifyTrustReceipt(
   storePath: string,
   evidence: AssuranceOperationEvidence,
 ): { ok: boolean; detail: string } {
-  const key = readTrustKey(storePath);
+  let key: Buffer | null;
+  try {
+    key = readTrustKey(storePath);
+  } catch (err) {
+    if (err instanceof AssurancePathError) {
+      return { ok: false, detail: `trust key path unsafe: ${err.reason}` };
+    }
+    throw err;
+  }
   if (!key) {
     return { ok: false, detail: "trust.key missing — authenticity anchor absent" };
   }
-  const receipt = readTrustReceipt(storePath);
+  let receipt: AssuranceTrustReceipt | null;
+  try {
+    receipt = readTrustReceipt(storePath);
+  } catch (err) {
+    if (err instanceof AssurancePathError) {
+      return { ok: false, detail: `trust receipt path unsafe: ${err.reason}` };
+    }
+    throw err;
+  }
   if (!receipt || receipt.kind !== "migration-assurance-trust-receipt") {
     return { ok: false, detail: "trust-receipt.json missing or invalid" };
   }

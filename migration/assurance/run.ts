@@ -74,7 +74,11 @@ import type {
 } from "./types";
 import { PACKAGE_VERSION_PIN } from "./types";
 import { assertRolledBackCryptoState } from "./crypto-state";
-import { assertSafeRunId } from "./paths";
+import {
+  assertSafeRunId,
+  assertSafeStorePath,
+  assertStoreBoundary,
+} from "./paths";
 
 const WORKER_EXIT_CRASH = 77;
 
@@ -300,7 +304,7 @@ export function runAssuranceMigration(
   options: AssuranceRunOptions = {},
 ): AssuranceRunResult {
   if (options.resume && options.storePath) {
-    return resumeAssuranceRun(options.storePath, {
+    return resumeAssuranceRun(assertSafeStorePath(options.storePath), {
       crashAfterStage: options.crashAfterStage ?? null,
       crashPlan: options.crashPlan ?? null,
       workerMode: options.workerMode,
@@ -312,9 +316,9 @@ export function runAssuranceMigration(
   const created = options.storePath
     ? {
         runId: assertSafeRunId(
-          options.runId ?? path.basename(options.storePath),
+          options.runId ?? path.basename(path.resolve(options.storePath)),
         ),
-        storePath: path.resolve(options.storePath),
+        storePath: assertSafeStorePath(options.storePath),
       }
     : createAssuranceRunDir({
         root: options.root,
@@ -324,6 +328,7 @@ export function runAssuranceMigration(
 
   try {
     return locked(storePath, options.skipLock, () => {
+      assertStoreBoundary(storePath);
       assertStoreWritable(storePath);
       cleanupTempArtifacts(storePath);
 
@@ -757,47 +762,49 @@ export function resumeAssuranceRun(
     skipLock?: boolean;
   },
 ): AssuranceRunResult {
-  return locked(storePath, options?.skipLock, () => {
-    assertStoreWritable(storePath);
-    cleanupTempArtifacts(storePath);
+  const safeStore = assertSafeStorePath(storePath);
+  return locked(safeStore, options?.skipLock, () => {
+    assertStoreBoundary(safeStore);
+    assertStoreWritable(safeStore);
+    cleanupTempArtifacts(safeStore);
 
-    const evidence = readEvidence(storePath);
+    const evidence = readEvidence(safeStore);
     if (evidence.status === "completed" && evidence.stage === "complete") {
       return {
-        storePath,
+        storePath: safeStore,
         runId: evidence.runId,
         operationId: evidence.operationId,
         status: "completed",
         evidence,
-        manifest: readManifest(storePath),
-        stagesCompleted: readManifest(storePath).stagesCompleted,
+        manifest: readManifest(safeStore),
+        stagesCompleted: readManifest(safeStore).stagesCompleted,
         idempotent: true,
       };
     }
     if (evidence.status === "rolled-back") {
       // Resume after rollback is a no-op — do not contradict rolled-back state.
       return {
-        storePath,
+        storePath: safeStore,
         runId: evidence.runId,
         operationId: evidence.operationId,
         status: "rolled-back",
         evidence,
-        manifest: readManifest(storePath),
-        stagesCompleted: readManifest(storePath).stagesCompleted,
+        manifest: readManifest(safeStore),
+        stagesCompleted: readManifest(safeStore).stagesCompleted,
         idempotent: true,
       };
     }
 
     let checkpoint: MigrationCheckpoint | null;
     try {
-      checkpoint = readCheckpoint(storePath);
+      checkpoint = readCheckpoint(safeStore);
     } catch (err) {
       if (err instanceof CorruptCheckpointError) {
         throw err;
       }
       throw err;
     }
-    const keyring = readPrivateKeyring(storePath);
+    const keyring = readPrivateKeyring(safeStore);
     const last = evidence.stage;
 
     if (!checkpoint) {
@@ -809,7 +816,7 @@ export function resumeAssuranceRun(
     }
 
     const state: WorkingState = {
-      storePath,
+      storePath: safeStore,
       runId: evidence.runId,
       operationId: evidence.operationId,
       createdAt: evidence.createdAt,
@@ -818,7 +825,7 @@ export function resumeAssuranceRun(
       legacy: checkpoint.legacyBlob,
       envelope: checkpoint.hybridEnvelope ?? null,
       checkpoint,
-      stagesCompleted: [...(readManifest(storePath).stagesCompleted ?? [])],
+      stagesCompleted: [...(readManifest(safeStore).stagesCompleted ?? [])],
       crashPlan: parseCrashPlan({
         crashAfterStage: options?.crashAfterStage,
         crashPlan: options?.crashPlan,
@@ -869,13 +876,15 @@ export function rollbackAssuranceRun(storePath: string, options?: {
   skipLock?: boolean;
   expectedPlaintext?: string;
 }): AssuranceRunResult {
-  return locked(storePath, options?.skipLock, () => {
-    assertStoreWritable(storePath);
-    const evidence = readEvidence(storePath);
+  const safeStore = assertSafeStorePath(storePath);
+  return locked(safeStore, options?.skipLock, () => {
+    assertStoreBoundary(safeStore);
+    assertStoreWritable(safeStore);
+    const evidence = readEvidence(safeStore);
 
     if (evidence.status === "rolled-back" && evidence.stage === "rolled-back") {
       const cryptoAssertion = assertRolledBackCryptoState(
-        storePath,
+        safeStore,
         options?.expectedPlaintext,
       );
       if (!cryptoAssertion.ok) {
@@ -884,16 +893,16 @@ export function rollbackAssuranceRun(storePath: string, options?: {
         );
       }
       return {
-        storePath,
+        storePath: safeStore,
         runId: evidence.runId,
         operationId: evidence.operationId,
         status: "rolled-back",
         evidence,
-        manifest: readManifest(storePath),
-        stagesCompleted: readManifest(storePath).stagesCompleted,
+        manifest: readManifest(safeStore),
+        stagesCompleted: readManifest(safeStore).stagesCompleted,
         rollback: restoreFromCheckpoint({
-          checkpoint: readCheckpoint(storePath)!,
-          keyring: readPrivateKeyring(storePath),
+          checkpoint: readCheckpoint(safeStore)!,
+          keyring: readPrivateKeyring(safeStore),
         }),
         cryptoAssertion,
         idempotent: true,
@@ -902,7 +911,7 @@ export function rollbackAssuranceRun(storePath: string, options?: {
 
     let checkpoint: MigrationCheckpoint;
     try {
-      const cp = readCheckpoint(storePath);
+      const cp = readCheckpoint(safeStore);
       if (!cp) throw new Error("No durable checkpoint to roll back");
       checkpoint = cp;
     } catch (err) {
@@ -910,7 +919,7 @@ export function rollbackAssuranceRun(storePath: string, options?: {
       throw err;
     }
 
-    const keyring = readPrivateKeyring(storePath);
+    const keyring = readPrivateKeyring(safeStore);
     const restored = restoreFromCheckpoint({ checkpoint, keyring });
     if (!restored.matchesCheckpoint) {
       throw new Error("Rollback failed: plaintext hash mismatch");
@@ -922,11 +931,11 @@ export function rollbackAssuranceRun(storePath: string, options?: {
       throw new Error("Rollback failed: plaintext does not match expected");
     }
 
-    const priorStages = readManifest(storePath).stagesCompleted.filter(
+    const priorStages = readManifest(safeStore).stagesCompleted.filter(
       (s) => s !== "rolled-back",
     );
     const state: WorkingState = {
-      storePath,
+      storePath: safeStore,
       runId: evidence.runId,
       operationId: evidence.operationId,
       createdAt: evidence.createdAt,
@@ -948,19 +957,19 @@ export function rollbackAssuranceRun(storePath: string, options?: {
       `Rolled back via durable checkpoint ${checkpoint.id}; recoveredFrom=${restored.recoveredFrom}`,
     );
     const cryptoAssertion = assertRolledBackCryptoState(
-      storePath,
+      safeStore,
       options?.expectedPlaintext ?? restored.plaintext,
     );
     if (!cryptoAssertion.ok) {
       throw new Error(`Rollback crypto assertion failed: ${cryptoAssertion.detail}`);
     }
     return {
-      storePath,
+      storePath: safeStore,
       runId: state.runId,
       operationId: state.operationId,
       status: "rolled-back",
       evidence: rolled,
-      manifest: readManifest(storePath),
+      manifest: readManifest(safeStore),
       stagesCompleted: state.stagesCompleted,
       rollback: restored,
       cryptoAssertion,

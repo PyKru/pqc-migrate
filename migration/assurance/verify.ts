@@ -8,7 +8,7 @@
  *
  * Does not reuse in-memory runner state. Does not silently regenerate evidence.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { assertNoSecretLeak } from "../../core/crypto/keyring-seal";
 import { publicKeyringView } from "../../core/crypto/keyring";
@@ -21,10 +21,16 @@ import { verifyCanonicalContentDigest } from "../../core/interop/external/hash";
 import { verifyDurableCommit } from "./commit";
 import { keyringPublicFingerprint, sha256Canonical } from "./evidence";
 import {
+  AssurancePathError,
+  assertNotSymlink,
+  assertSafeStorePath,
+} from "./paths";
+import {
   assertNoSecretsInExport,
   rawFileSha256,
   readCheckpoint,
   readEvidence,
+  readFileNoFollow,
   readManifest,
   readPrivateKeyring,
   CorruptCheckpointError,
@@ -173,7 +179,20 @@ export function verifyAssuranceStore(
   request: AssuranceVerifyRequest,
 ): AssuranceVerifyReport {
   const checks: AssuranceVerifyReport["checks"] = [];
-  const storePath = path.resolve(request.storePath);
+  let storePath: string;
+  try {
+    storePath = assertSafeStorePath(request.storePath);
+  } catch (err) {
+    return fail(
+      checks,
+      "input_rejected",
+      err instanceof AssurancePathError
+        ? `store path unsafe: ${err.reason}`
+        : err instanceof Error
+          ? err.message
+          : String(err),
+    );
+  }
 
   if (!existsSync(path.join(storePath, "evidence.json"))) {
     return fail(checks, "input_rejected", "evidence.json missing");
@@ -195,14 +214,25 @@ export function verifyAssuranceStore(
     );
   }
 
-  const evidenceText = readFileSync(
-    path.join(storePath, "evidence.json"),
-    "utf8",
-  );
-  const manifestText = readFileSync(
-    path.join(storePath, "manifest.json"),
-    "utf8",
-  );
+  let evidenceText: string;
+  let manifestText: string;
+  try {
+    assertNotSymlink(path.join(storePath, "evidence.json"), "evidence.json");
+    assertNotSymlink(path.join(storePath, "manifest.json"), "manifest.json");
+    evidenceText = readFileNoFollow(
+      path.join(storePath, "evidence.json"),
+    ).toString("utf8");
+    manifestText = readFileNoFollow(
+      path.join(storePath, "manifest.json"),
+    ).toString("utf8");
+  } catch (err) {
+    return fail(
+      checks,
+      "verification_false",
+      err instanceof Error ? err.message : String(err),
+      evidence,
+    );
+  }
   try {
     assertNoSecretsInExport(evidenceText);
     assertNoSecretsInExport(manifestText);
@@ -526,7 +556,10 @@ export function verifyAssuranceStore(
     requireCommit &&
     (evidence.status === "completed" || evidence.status === "rolled-back")
   ) {
-    const commit = verifyDurableCommit(storePath);
+    const commit = verifyDurableCommit(storePath, {
+      operationId: evidence.operationId,
+      runId: evidence.runId,
+    });
     if (!check(checks, "durable-commit", commit.ok, commit.detail)) {
       return fail(
         checks,
