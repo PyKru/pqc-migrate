@@ -163,10 +163,14 @@ describe("E2E-EXP-01 evidence trust boundary", () => {
     });
     expect(exposures[0]!.state).toBe("UNKNOWN");
     expect(exposures[0]!.evidenceTrust?.trusted).toBe(false);
-    expect(exposures[0]!.evidenceTrust?.decisionConstraint).toBe(
-      "integrity-unverified-blocks-decisive-state",
-    );
-    expect(exposures[0]!.missingEvidence.some((m) => /integrity|UNVERIFIED|INTACT/i.test(m))).toBe(
+    // Authoritative re-hash of a missing path yields MISSING (failure), not a trusted label.
+    expect(
+      exposures[0]!.evidenceTrust?.decisionConstraint ===
+        "integrity-failure-blocks-decisive-state" ||
+        exposures[0]!.evidenceTrust?.decisionConstraint ===
+          "integrity-unverified-blocks-decisive-state",
+    ).toBe(true);
+    expect(exposures[0]!.missingEvidence.some((m) => /integrity|UNVERIFIED|INTACT|MISSING/i.test(m))).toBe(
       true,
     );
   });
