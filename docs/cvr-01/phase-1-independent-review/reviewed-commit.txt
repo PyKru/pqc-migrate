@@ -1,0 +1,19 @@
+1787765d636516718191377e39f621948e46189e
+1787765 fix(cvr-01): Phase 1 remediation for decision integrity and store safety
+ cvr/history.ts                                     |  83 +++-
+ cvr/index.ts                                       |   1 +
+ cvr/invariants.ts                                  | 288 +++++++++++
+ cvr/service.ts                                     | 116 ++++-
+ cvr/store.ts                                       | 272 +++++++---
+ cvr/types.ts                                       |  20 +-
+ docs/cvr-01/README.md                              |  16 +-
+ docs/cvr-01/case-state-machine.md                  |  25 +-
+ docs/cvr-01/domain-model.md                        |   3 +-
+ docs/cvr-01/phase-1-implementation-report.md       |   3 +-
+ docs/cvr-01/phase-1-remediation-report.md          | 101 ++++
+ docs/cvr-01/phase-1-review/invariants-and-gaps.md  | 121 +----
+ package.json                                       |   2 +-
+ scripts/cvr-concurrent-writer.ts                   |  32 ++
+ .../cvr/phase1-adversarial-remediation.test.ts     | 553 +++++++++++++++++++++
+ tests/unit/cvr/phase1-domain-lifecycle.test.ts     |   6 +-
+ 16 files changed, 1424 insertions(+), 218 deletions(-)

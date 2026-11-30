@@ -3,10 +3,10 @@
 **Milestone:** CVR-01  
 **Package:** `0.1.0` (preserve)  
 **Branch:** `main`  
-**Current phase:** **Phase 1 remediation complete** — `PHASE_1_REMEDIATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
+**Current phase:** **Phase 1 independent review — findings open** — `PHASE_1_REMEDIATION_INDEPENDENT_REVIEW_FINDINGS_OPEN`  
 
-Phase 2 remains **gated** pending independent verification of Phase 1 remediation.  
-Target completion status (after Phases 1–7): `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
+Phase 2 remains **gated**. Original High blockers largely closed at `1787765`; residual Medium findings require a narrow remediation round before any Phase 2 work.  
+See [phase-1-independent-review/verdict.md](./phase-1-independent-review/verdict.md).  
 **Not** `VERIFIED`. **Not** `PRODUCTION_READY`.
 
 ---
@@ -16,8 +16,8 @@ Target completion status (after Phases 1–7): `IMPLEMENTATION_COMPLETE_READY_FO
 | Phase | Status |
 |---|---|
 | 0 Baseline & reuse discovery | **Complete** — [phase-0-baseline.md](./phase-0-baseline.md), [architecture-reuse-map.md](./architecture-reuse-map.md) |
-| 1 Domain model & case lifecycle | **Remediation complete — ready for independent verification** — [phase-1-remediation-report.md](./phase-1-remediation-report.md) |
-| 2 Intelligence & exposure integration | **Not started** (await independent Phase 1 verification + authorization) |
+| 1 Domain model & case lifecycle | **Independent review findings open** — [phase-1-independent-review/verdict.md](./phase-1-independent-review/verdict.md); remediation report [phase-1-remediation-report.md](./phase-1-remediation-report.md) |
+| 2 Intelligence & exposure integration | **Not started** (Phase 1 not cleared) |
 | 3 Risk & migration planning | Not started |
 | 4 Controlled response integration | Not started |
 | 5 Reassessment & history | Not started |
@@ -58,5 +58,6 @@ Precursor emergency spine remains at `intelligence/cvr/` (lab workflow). Phase 1
 | [domain-model.md](./domain-model.md) | Phase 1 entities & identity |
 | [case-state-machine.md](./case-state-machine.md) | Transitions & semantic prerequisites |
 | [phase-1-implementation-report.md](./phase-1-implementation-report.md) | Original Phase 1 delivery (`85eb1cf`) |
-| [phase-1-remediation-report.md](./phase-1-remediation-report.md) | **Remediation closure** (P0/P1 fixes + CVR-P1-01..14) |
-| [phase-1-review/](./phase-1-review/) | Prior review pack (pre-remediation gaps) |
+| [phase-1-remediation-report.md](./phase-1-remediation-report.md) | Remediation delivery (`1787765`) |
+| [phase-1-independent-review/](./phase-1-independent-review/) | **Independent review verdict + probes** |
+| [phase-1-review/](./phase-1-review/) | Prior pre-remediation review pack |
