@@ -54,3 +54,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 docs/media/.assurance-demo-capture/
+
+# CVR local stores
+.cvr-store/
+.cvr-demo-store/
