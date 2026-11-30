@@ -1,10 +1,11 @@
 import { createHash, createPublicKey, X509Certificate } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
 import { fingerprintBytes } from "../identity";
 import { assertPathInScope } from "../scope";
-import type { DiscoveryObservation } from "../types";
+import type { CryptographicRole, DiscoveryObservation } from "../types";
 import {
   COLLECTOR_VERSION,
   type CollectorContext,
@@ -47,6 +48,47 @@ async function walkFiles(
   return out;
 }
 
+/** Independent of subject public-key algorithm (ADV-DISC-002). */
+export function extractSignatureAlgorithm(der: Buffer): string {
+  const r = spawnSync(
+    "openssl",
+    ["x509", "-inform", "DER", "-noout", "-text"],
+    { input: der, encoding: "utf8" },
+  );
+  if (r.status !== 0 || !r.stdout) return "unknown";
+  const m = r.stdout.match(/Signature Algorithm:\s*([A-Za-z0-9_.-]+)/);
+  return m?.[1] ?? "unknown";
+}
+
+function rolesFromKeyUsage(keyUsage: string[]): CryptographicRole[] {
+  const roles = new Set<CryptographicRole>();
+  const lower = keyUsage.map((k) => k.toLowerCase());
+  if (lower.some((k) => k.includes("digital signature") || k.includes("digitalSignature"))) {
+    roles.add("digital-signature");
+  }
+  if (
+    lower.some(
+      (k) =>
+        k.includes("key cert sign") ||
+        k.includes("keyCertSign") ||
+        k.includes("crl sign"),
+    )
+  ) {
+    roles.add("certificate-authentication");
+  }
+  if (lower.some((k) => k.includes("key agreement") || k.includes("keyAgreement"))) {
+    roles.add("key-establishment");
+  }
+  if (lower.some((k) => k.includes("key encipherment") || k.includes("data encipherment"))) {
+    roles.add("bulk-encryption");
+  }
+  // TLS server certs often have digitalSignature + keyEncipherment / keyAgreement
+  if (roles.size === 0) {
+    roles.add("certificate-authentication");
+  }
+  return [...roles];
+}
+
 function parseCert(
   sourcePath: string,
   raw: Buffer,
@@ -59,12 +101,10 @@ function parseCert(
         ? createPublicKey(cert.publicKey)
         : cert.publicKey;
     const details = pub.asymmetricKeyDetails;
-    const keySize =
-      details?.modulusLength ??
-      (typeof details?.namedCurve === "string" ? undefined : undefined);
+    const keySize = details?.modulusLength;
     const namedCurve =
       typeof details?.namedCurve === "string" ? details.namedCurve : undefined;
-    const alg =
+    const publicKeyAlgorithm =
       pub.asymmetricKeyType === "rsa"
         ? "RSA"
         : pub.asymmetricKeyType === "ec"
@@ -72,18 +112,22 @@ function parseCert(
           : pub.asymmetricKeyType === "ed25519"
             ? "Ed25519"
             : String(pub.asymmetricKeyType ?? "unknown");
+    const signatureAlgorithm = extractSignatureAlgorithm(cert.raw);
     const fp = createHash("sha256").update(cert.raw).digest("hex");
     const pubFp = createHash("sha256")
       .update(pub.export({ type: "spki", format: "der" }))
       .digest("hex");
+    const keyUsage = [...(cert.keyUsage ?? [])];
+    const roles = rolesFromKeyUsage(keyUsage);
 
     const draft = applyClassification({
       assetType: "certificate" as const,
-      algorithm: alg,
-      algorithmFamily: familyOf(alg),
-      keySize: keySize ?? (namedCurve ? undefined : undefined),
+      algorithm: publicKeyAlgorithm,
+      signatureAlgorithm,
+      algorithmFamily: familyOf(publicKeyAlgorithm),
+      keySize: keySize ?? undefined,
       parameterSet: namedCurve,
-      roles: ["certificate-authentication", "digital-signature"] as const,
+      roles,
       subject: cert.subject,
       issuer: cert.issuer,
       serialNumber: cert.serialNumber,
@@ -91,9 +135,10 @@ function parseCert(
       validTo: new Date(cert.validTo).toISOString(),
       fingerprintSha256: fp,
       publicKeyFingerprint: pubFp,
-      san: typeof cert.subjectAltName === "string"
-        ? cert.subjectAltName.split(",").map((s) => s.trim())
-        : [],
+      san:
+        typeof cert.subjectAltName === "string"
+          ? cert.subjectAltName.split(",").map((s) => s.trim())
+          : [],
       sourceLocation: sourcePath,
       discoverySources: ["certificates"],
       observationKind: "DIRECTLY_OBSERVED" as const,
@@ -112,13 +157,25 @@ function parseCert(
           sourceReference: sourcePath,
           contentFingerprint: fingerprintBytes(raw),
           confidence: 0.95,
-          notes: ["Parsed X.509 certificate bytes; private keys never read"],
+          notes: [
+            "Parsed X.509 certificate bytes; private keys never read",
+            `subjectPublicKeyAlgorithm=${publicKeyAlgorithm}`,
+            `certificateSignatureAlgorithm=${signatureAlgorithm}`,
+            keyUsage.length ? `keyUsage=${keyUsage.join(",")}` : "keyUsage=unspecified",
+          ],
         },
       ],
-      metadata: {},
+      metadata: {
+        keyUsage: keyUsage.join(",") || "unspecified",
+      },
     });
 
+    const observationId = fingerprintBytes(
+      `certificates|${fp}|${signatureAlgorithm}|${sourcePath}`,
+    ).slice(0, 32);
+
     return {
+      observationId,
       provisionalId: fp.slice(0, 16),
       asset: {
         ...draft,

@@ -13,6 +13,17 @@ export type ObservationKind =
   | "INFERRED"
   | "UNKNOWN";
 
+/** Source-detection granularity (ADV-DISC-003). Not every match is usage. */
+export type SourceDetectionCategory =
+  | "COMMENT_MATCH"
+  | "STRING_LITERAL_MATCH"
+  | "IMPORT_DETECTED"
+  | "API_REFERENCE_DETECTED"
+  | "API_CALL_DETECTED"
+  | "POTENTIAL_CRYPTO_USAGE"
+  | "RUNTIME_USAGE_CONFIRMED"
+  | "UNKNOWN";
+
 export type CryptographicRole =
   | "key-establishment"
   | "key-encapsulation"
@@ -85,12 +96,17 @@ export interface DiscoveryEvidence {
 export interface CryptographicAsset {
   assetId: string;
   assetType: AssetType;
+  /** Subject public-key / primary algorithm — never a substitute for certificate signature. */
   algorithm?: string;
   algorithmFamily?: AlgorithmFamily;
+  /** Certificate signature algorithm (independent of subject public key). */
+  signatureAlgorithm?: string;
   parameterSet?: string;
   keySize?: number;
   protocol?: string;
   protocolVersion?: string;
+  /** Negotiated TLS cipher when observed (TLS collector). */
+  negotiatedCipher?: string;
   roles: CryptographicRole[];
   subject?: string;
   issuer?: string;
@@ -108,11 +124,16 @@ export interface CryptographicAsset {
   firstObservedAt: string;
   lastObservedAt: string;
   evidence: DiscoveryEvidence[];
+  /** Distinct observation ids merged into this asset (P1). */
+  observationIds: string[];
   observationKind: ObservationKind;
+  detectionCategory?: SourceDetectionCategory;
   quantumClassification: QuantumClassification;
   migrationPriority: number; // 0..100
   classificationReasons: string[];
   relatedAssetIds: string[];
+  /** Conflicting scalar observations preserved instead of silent overwrite. */
+  conflicts?: string[];
   metadata?: Record<string, string>;
 }
 
@@ -125,11 +146,17 @@ export interface CollectorFailure {
 }
 
 export interface DiscoveryObservation {
+  /** Stable observation identity for this finding (collector+source+method+content). */
+  observationId: string;
   provisionalId: string;
   asset: Omit<
     CryptographicAsset,
-    "assetId" | "firstObservedAt" | "lastObservedAt" | "relatedAssetIds"
-  > & { assetId?: string };
+    | "assetId"
+    | "firstObservedAt"
+    | "lastObservedAt"
+    | "relatedAssetIds"
+    | "observationIds"
+  > & { assetId?: string; observationIds?: string[] };
 }
 
 export interface DiscoveryRunResult {

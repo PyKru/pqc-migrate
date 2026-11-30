@@ -5,3 +5,7 @@ export * from "./classify";
 export * from "./orchestrator";
 export * from "./cbom-bridge";
 export { listCollectors, runDiscovery } from "./orchestrator";
+export { partitionSourceText } from "./collectors/source-code";
+export { extractSignatureAlgorithm } from "./collectors/certificates";
+export { explainMigrationPriority } from "./prioritize";
+export type { MigrationRecommendation } from "./prioritize";
