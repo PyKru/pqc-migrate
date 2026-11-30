@@ -1,67 +1,83 @@
 # PQC Migrate
 
-**Post-Quantum Cryptographic Migration Framework**
+**Post-Quantum Cryptographic Migration Platform**
 
-An open-source, enterprise-oriented platform that helps organizations:
+PQC Migrate is an open-source, enterprise-oriented **infrastructure migration platform** — not another cryptographic library. It helps organizations make post-quantum readiness an **achievable upgrade** rather than a disruptive replacement.
 
-1. **Protect** existing RSA-based infrastructure (inventory, assess, keep it working)
-2. **Introduce** NIST post-quantum cryptography (ML-KEM / ML-DSA) that does not rely on RSA’s factorization assumptions
-3. **Migrate gradually** without breaking applications, certificates, APIs, or integrations
+## Mission
 
-RSA-2048 is widely deployed and **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk for long-lived data). This project does **not** claim RSA-2048 is universally cracked today.
+- Discover cryptographic dependencies  
+- Identify quantum-vulnerable infrastructure  
+- Prioritize migration risks  
+- Introduce standardized PQC (NIST ML-KEM / ML-DSA)  
+- Maintain interoperability with legacy systems  
+- Migrate without disrupting business operations  
+- Measure readiness with a clear maturity model  
 
-> This is a **migration platform**, not merely another crypto library.
+RSA-2048 is treated as **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk). This project does **not** claim RSA-2048 is classically broken today.
 
-## Quick start
+## First product: Discovery & Assessment
+
+Answer: **“How exposed is my organization to future quantum computing threats?”**
 
 ```bash
 npm install
-npm run test
-npm run bench
-npm run evidence
+npm test
+npm run pqc -- report --path ./examples/sample-estate --format html --out ./examples/sample-report.html
+npm run pqc -- maturity --path ./examples/sample-estate
 npm run dev -- --port 3457
 ```
 
-Open the dashboard and run **Discover**, **Phase 2–3 report**, and **Phase 4–5 enterprise**.
+Also: `discover`, `assess`, `plan`, `certificates inspect`, `tls assess`, `data inspect`.
 
-CLI:
+Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
 
-```bash
-npm run pqc -- discover --path ./examples/sample-estate
-npm run pqc -- report --path ./examples/sample-estate
-npm run pqc -- enterprise all --path ./examples/sample-estate
-npm run pqc -- security assess
-npm run pqc -- security evidence
-npm run pqc -- certificates interop
-npm run pqc -- bench
-npm run pqc -- migration simulate --phase hybrid-dual
-```
+## Seven engines
 
-Definition of Done evidence: see [docs/security-evidence.md](./docs/security-evidence.md), [docs/performance.md](./docs/performance.md), and [docs/certificate-interop.md](./docs/certificate-interop.md). An external signed audit is still required before production claims.
+| Engine | Role |
+|--------|------|
+| Discovery | Read-only inventory (RSA, ECC, TLS, SSH, certs, KMS/HSM hints, …) |
+| Risk | Explainable scoring + **maturity levels 0–5** |
+| PQC | ML-KEM / ML-DSA / SLH-DSA via providers |
+| Compatibility | Classical ↔ PQC coexistence |
+| Migration | Simulate / execute / orchestrate / rollback |
+| Validation | Round-trip and path proofs |
+| Policy | Phases, authz, downgrade controls |
+
+Blueprint: [`ARCHITECTURE.md`](./ARCHITECTURE.md) · Skill: [`SKILL.md`](./SKILL.md)
+
+## Product lines
+
+1. **Community** — CLI, engines, reports, examples  
+2. **Enterprise** — dashboard, orchestration, policy, compliance templates  
+3. **Ecosystem** — SDKs (`integrations/`), deployment packs  
 
 ## Repository layout
 
 | Path | Purpose |
 |------|---------|
-| `core/` | Algorithm registry, providers, crypto engine, policy, compatibility |
-| `migration/` | Discovery, assessment, execution, validation |
+| `engines/` | Stable facades for the seven engines |
+| `core/` | Crypto, providers, policy, compatibility, reporting |
+| `migration/` | Discovery, assessment, execution, validation, orchestration |
+| `infrastructure/` | Certificates, TLS |
 | `cli/` | `pqc-migrate` |
-| `src/` | Enterprise dashboard (Next.js) — no private keys rendered |
-| `docs/` | Architecture, threat model, migration & compliance notes |
-| `integrations/` | TypeScript / Python / Go / Java / .NET API SDKs |
-| `deployment/` | Docker, Kubernetes, Terraform packs |
-| `examples/sample-estate/` | Synthetic RSA/TLS/SSH estate for demos |
-| `SKILL.md` | Project skill / mission statement |
+| `src/` | Enterprise dashboard (no private keys) |
+| `docs/` | Standards, threat model, milestone, ADRs |
+| `examples/sample-estate/` | Synthetic estate for demos |
 
-## Security principles (summary)
+## Milestone 0.1.0 — Foundation Release
 
-- No proprietary cryptographic algorithms
-- Non-destructive migrations by default; explicit authorization for execute / PQ-only / key rotation
-- Never automatically invalidate certificates
-- No silent security downgrades
-- Private keys never logged or shown in the UI
+See [`docs/MILESTONE-0.1.0.md`](./docs/MILESTONE-0.1.0.md).  
+Acceptance: discover estate → assess risk → emit migration plan/report — **no destructive defaults**.
 
-See [SECURITY.md](./SECURITY.md) and [docs/](./docs/).
+## Development standards
+
+[`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md) · [`SECURITY.md`](./SECURITY.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+
+```bash
+npm run bench
+npm run evidence
+```
 
 ## License
 

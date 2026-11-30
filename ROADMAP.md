@@ -1,59 +1,55 @@
-# Roadmap
+# Roadmap — PQC Migrate
 
-## Phase 1 — Foundation
+Engineering contract: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 
-- [x] Repository architecture and security documentation
-- [x] Algorithm registry (ML-KEM / ML-DSA / SLH-DSA evaluation hooks)
-- [x] Provider abstraction (Node/noble provider)
-- [x] RSA discovery (read-only sample estate + scanners)
-- [x] PQC engine (ML-KEM encapsulate/decapsulate, ML-DSA sign/verify)
-- [x] Hybrid envelope encryption with RSA compatibility path
-- [x] Migration simulate / execute (non-destructive, explicit)
-- [x] Enterprise dashboard (no private key exposure)
-- [x] `pqc-migrate` CLI skeleton
-- [x] Automated unit tests for crypto and discovery
+## Milestone 0.1.0 — Foundation Release (current)
 
-## Phase 2 — Legacy protection
+See [`docs/MILESTONE-0.1.0.md`](./docs/MILESTONE-0.1.0.md).
 
-- [x] Broader certificate and TLS configuration inventory
-- [x] Encrypted-data assessment across backups and databases
-- [x] Configurable risk scoring methodology (weights JSON + HNDL factor)
-- [x] Dependency maps and migration sequencing reports
+- [x] Project identity: migration platform (not a crypto library)
+- [x] `ARCHITECTURE.md` + seven engine facades
+- [x] Discovery & assessment first product (JSON/YAML/HTML/CSV)
+- [x] PQC readiness maturity model (Levels 0–5)
+- [x] Provider abstraction (noble, OpenSSL, HSM/KMS)
+- [x] ML-KEM / ML-DSA / SLH-DSA eval
+- [x] Risk scoring + migration recommendations
+- [x] Non-destructive defaults + authz gates
+- [x] Automated tests + CI + security evidence pack
 
-## Phase 3 — Deeper PQC integration
+## Skill phases (aligned)
 
-- [x] SLH-DSA evaluation (FIPS 205 SHA2-128s)
-- [x] ECDH + ML-KEM hybrid KEM composition (X25519 + ML-KEM-768 via HKDF)
-- [x] HSM / cloud KMS provider adapters (simulated, public-material only APIs)
-- [x] Cryptographic policy engine with downgrade controls + audit log
+### Phase 1 — Foundation
+- [x] Repository architecture, threat model, providers, registry, CI, security docs
 
-## Phase 4 — Enterprise migration
+### Phase 2 — Discovery MVP
+- [x] RSA / certs / TLS / SSH / inventory / JSON+HTML reporting
 
-- [x] Certificate lifecycle integration (non-forced planning)
-- [x] TLS hybrid assessment against supported stacks (conservative matrix)
-- [x] Language SDKs (TypeScript, Python, Go, Java, .NET)
-- [x] Orchestrator with canary / rollback
+### Phase 3 — Risk Assessment
+- [x] Scoring, dependency maps, sensitivity/HNDL, recommendations, maturity model
 
-## Phase 5 — Global deployment
+### Phase 4 — PQC Integration
+- [x] ML-KEM, ML-DSA, SLH-DSA eval, hybrid support, interop tests
 
-- [x] Kubernetes / Terraform / Docker deployment packs
-- [x] Compliance reporting templates (configurable, non-certified-by-default)
-- [x] Independent security assessment checklist (self-assessment; external audit still recommended)
+### Phase 5 — Compatibility and Migration
+- [x] Compatibility reports, cert/TLS assessment, simulate/execute, rollback, validation
 
-## Assurance
+### Phase 6 — Enterprise Platform
+- [x] Dashboard, policy, orchestration, compliance templates (deepen RBAC/multi-tenant next)
 
-- [x] Focused negative/edge suite (tamper, authz, downgrade, API 400/403, path escape)
+### Phase 7 — Global Ecosystem
+- [x] SDKs, K8s/Docker/Terraform, deployment docs (expand plugins/i18n next)
 
-## Definition of Done evidence (§14 gap fill)
+## Product strategy
 
-- [x] Performance / scalability microbenchmarks (`npm run bench`)
-- [x] Certificate + TLS interoperability harness (`certificates interop`)
-- [x] Passphrase-sealed keyring at rest + HSM adapter handles
-- [x] Migration checkpoint rollback restore (legacy RSA recoverability)
-- [x] API compatibility contract (`integrations/api-contract.json`)
-- [x] Richer inventory (KMS / JWK / HSM references)
-- [x] Hybrid KEM HKDF combiner fixed vectors
-- [x] Security evidence pack + automated claim verifier (`npm run evidence`)
-- [x] OpenSSL provider adapter (`core/providers/openssl-provider.ts`)
-- [x] Hybrid PQ certificate binding interop (pinned ML-DSA over classical X.509)
-- [x] Structured independent security review (`docs/evidence/external/REVIEW.md`)
+| Line | Focus |
+|------|--------|
+| Community | Discovery, assessment, PQC, planning, reporting |
+| Enterprise | Dashboards, policy, orchestration, compliance evidence |
+| Ecosystem | SDKs, APIs, adapters, deploy templates |
+
+## Next increments (post-0.1.0)
+
+- [ ] Deeper RBAC / multi-environment enterprise controls  
+- [ ] Optional native OQS OpenSSL module dispatch for PQC  
+- [ ] Broader official KATs / fuzzing harnesses  
+- [ ] Signed release provenance automation  

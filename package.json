@@ -2,7 +2,7 @@
   "name": "pqc-migrate",
   "version": "0.1.0",
   "private": true,
-  "description": "Post-Quantum Cryptographic Migration Framework",
+  "description": "PQC Migrate — Post-Quantum Cryptographic Migration Platform",
   "scripts": {
     "dev": "next dev --port 3457",
     "build": "next build",

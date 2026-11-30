@@ -41,8 +41,9 @@ import {
   kmsEncapsulate,
   listProviders,
 } from "../core/providers";
+import { toYaml } from "../core/reporting/formats";
 
-type Format = "json" | "text";
+type Format = "json" | "text" | "yaml" | "html" | "csv";
 
 function argValue(args: string[], name: string): string | undefined {
   const idx = args.indexOf(name);
@@ -51,21 +52,30 @@ function argValue(args: string[], name: string): string | undefined {
 }
 
 function print(data: unknown, format: Format) {
-  if (format === "json" || typeof data !== "string") {
-    console.log(JSON.stringify(data, null, 2));
-  } else {
+  if (format === "text" && typeof data === "string") {
     console.log(data);
+    return;
   }
+  if (format === "yaml") {
+    console.log(typeof data === "string" ? data : toYaml(data));
+    return;
+  }
+  if (format === "html" || format === "csv") {
+    console.log(typeof data === "string" ? data : JSON.stringify(data, null, 2));
+    return;
+  }
+  console.log(JSON.stringify(data, null, 2));
 }
 
 function usage() {
-  return `pqc-migrate — Post-Quantum Migration Framework CLI
+  return `pqc-migrate — PQC Migrate (Post-Quantum Cryptographic Migration Platform)
 
-Discovery & assessment:
+Discovery & assessment (first product):
   discover --path <dir>
   inventory --path <dir>
   assess --path <dir> [--weights <json>]
-  report --path <dir> [--weights <json>]
+  report --path <dir> [--weights <json>] [--format json|yaml|html|csv] [--out <file>]
+  maturity --path <dir>
   certificates inspect --path <dir>
   tls assess --path <dir>
   data inspect --path <dir>
@@ -94,7 +104,8 @@ Migration:
   migration proof [--phase <phase>]
 
 Global:
-  --format json|text
+  --format json|yaml|html|csv|text
+  --out <file>   (write report body for html/csv/json/yaml)
   --authorize YES
 
 Phases: ${MIGRATION_PHASES.join(", ")}
@@ -118,9 +129,22 @@ async function fullReport(root: string, weightsPath?: string) {
   return { discovery, encrypted, certificates, tls, assessment, sequencing };
 }
 
+async function writeOut(path: string | undefined, body: string) {
+  if (!path) {
+    console.log(body);
+    return;
+  }
+  const { writeFileSync, mkdirSync } = await import("node:fs");
+  const { dirname } = await import("node:path");
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, body);
+  console.error(`Wrote ${path}`);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const format = (argValue(args, "--format") as Format) || "json";
+  const outPath = argValue(args, "--out");
   const cmd = args[0];
   const sub = args[1];
 
@@ -337,6 +361,27 @@ async function main() {
     return;
   }
 
+  if (cmd === "maturity") {
+    const root = argValue(args, "--path") || "./examples/sample-estate";
+    const weightsPath = argValue(args, "--weights");
+    const report = await fullReport(root, weightsPath);
+    const { assessMaturity } = await import("../engines/risk/maturity");
+    const { roundTripProof } = await import("../migration/validation");
+    const { createHybridKeyring } = await import("../core/crypto");
+    const proof = roundTripProof(createHybridKeyring(), "hybrid-dual");
+    print(
+      assessMaturity({
+        discovery: report.discovery,
+        assessment: report.assessment,
+        hasMigrationPlan: true,
+        hasPqcRoundTripProof: proof.ok,
+        activePhase: "rsa-legacy",
+      }),
+      format,
+    );
+    return;
+  }
+
   if (
     cmd === "discover" ||
     cmd === "inventory" ||
@@ -359,6 +404,33 @@ async function main() {
     }
     if (cmd === "plan") {
       print(report.sequencing, format);
+      return;
+    }
+    if (cmd === "report") {
+      const { assessMaturity } = await import("../engines/risk/maturity");
+      const { buildFoundationReportBundle, renderFoundationReport } =
+        await import("../core/reporting/discovery-report");
+      const { roundTripProof } = await import("../migration/validation");
+      const { createHybridKeyring } = await import("../core/crypto");
+      const proof = roundTripProof(createHybridKeyring(), "hybrid-dual");
+      const maturity = assessMaturity({
+        discovery: report.discovery,
+        assessment: report.assessment,
+        hasMigrationPlan: Boolean(report.sequencing),
+        hasPqcRoundTripProof: proof.ok,
+        activePhase: "rsa-legacy",
+      });
+      const bundle = buildFoundationReportBundle({
+        discovery: report.discovery,
+        assessment: report.assessment,
+        maturity,
+      });
+      const fmt =
+        format === "yaml" || format === "html" || format === "csv"
+          ? format
+          : "json";
+      const body = renderFoundationReport(bundle, fmt);
+      await writeOut(outPath, body);
       return;
     }
     print(report, format);

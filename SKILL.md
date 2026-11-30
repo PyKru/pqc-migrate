@@ -1,106 +1,96 @@
 ---
-name: post-quantum-migration-framework
-description: Build a production-oriented, globally deployable post-quantum cryptographic migration framework that protects existing RSA-based infrastructure, introduces quantum-resistant cryptographic mechanisms, and enables gradual backward-compatible migration without disrupting existing applications, certificates, APIs, or integrations.
+name: pqc-migrate
+description: Build PQC Migrate, an enterprise-grade, open-source post-quantum cryptographic discovery, assessment, compatibility, and migration platform. Enable organizations worldwide to transition from RSA-dependent and other quantum-vulnerable cryptographic infrastructure to standardized post-quantum cryptography without disrupting existing applications, certificates, APIs, or integrations.
 ---
 
-# Global Post-Quantum Cryptographic Migration Framework
+# PQC Migrate — SKILL.md
 
-## 1. Project Mission
+## 1. Project Identity
 
-Build an open-source, enterprise-grade cryptographic migration framework that enables organizations worldwide to transition from RSA-dependent cryptographic infrastructure to post-quantum cryptography (PQC).
+**Project:** PQC Migrate  
+**Repository:** pqc-migrate  
+**Category:** Post-Quantum Cryptographic Migration Platform
 
-The framework must accomplish three primary objectives:
+**Mission:** Build an open-source, enterprise-grade platform that enables organizations worldwide to discover, assess, protect, and migrate existing cryptographic infrastructure to post-quantum cryptography.
 
-1. **Protect existing infrastructure:** Identify, inventory, assess, and protect existing RSA-based cryptographic systems, encrypted data, certificates, keys, applications, and integrations.
-2. **Introduce post-quantum cryptography:** Integrate standardized cryptographic algorithms that do not depend on RSA's integer-factorization security assumption or traditional elliptic-curve discrete-logarithm assumptions.
-3. **Enable gradual migration:** Allow organizations to adopt post-quantum cryptography incrementally without breaking existing applications, APIs, certificates, authentication systems, communication protocols, or enterprise integrations.
+**Core objective:** Make post-quantum readiness an achievable infrastructure upgrade rather than a disruptive infrastructure replacement.
 
-The project must be designed for global enterprise adoption, including financial institutions, healthcare organizations, governments, cloud providers, telecommunications companies, infrastructure operators, and software vendors.
+The platform must support organizations regardless of their size, geography, industry, or existing technology stack.
 
-## 2. Fundamental Security Principles
+### Project philosophy
 
-All implementation decisions must follow these principles:
+PQC Migrate must enable organizations to:
+
+1. Understand their existing cryptographic infrastructure.
+2. Identify vulnerabilities associated with future quantum computing capabilities.
+3. Protect existing encrypted data and cryptographic assets.
+4. Introduce standardized post-quantum cryptographic mechanisms.
+5. Maintain compatibility with existing infrastructure.
+6. Gradually migrate systems without disrupting business operations.
+7. Verify and measure their post-quantum readiness.
+
+## 2. Fundamental Engineering Principles
 
 - Never invent proprietary cryptographic algorithms.
-- Use internationally recognized and standardized cryptographic algorithms.
+- Use standardized and independently vetted cryptographic implementations.
+- Do not assume RSA-2048 has already been broken by classical computers.
+- Recognize the threat from sufficiently capable quantum computers and harvest-now-decrypt-later attacks.
 - Preserve existing RSA infrastructure during migration.
-- Never automatically replace or invalidate existing certificates.
-- Never perform destructive cryptographic migrations.
 - Maintain backward compatibility wherever technically possible.
-- Make cryptographic implementations modular and replaceable.
-- Require explicit authorization for key rotation, certificate replacement, and data re-encryption.
-- Provide cryptographic agility so algorithms can be upgraded independently of applications.
-- Make security decisions auditable and reproducible.
+- Never perform destructive migration operations automatically.
+- Never silently downgrade cryptographic security.
+- Make cryptographic providers modular and replaceable.
+- Separate cryptographic operations from application business logic.
+- Require authorization for production modifications.
+- Make every migration operation auditable.
+- Prioritize operational continuity.
+- Design for international deployment.
 
-The framework must **not** claim that RSA-2048 has already been universally cracked. Describe RSA-2048 as **vulnerable to sufficiently capable quantum computers**, rather than presenting a hypothetical future capability as an established event.
+**This project is a cryptographic migration platform, not a new cryptographic algorithm.**
 
-## 3. Cryptographic Foundation
+## 3. Product Architecture — Seven Engines
 
-The framework prioritizes NIST-standardized post-quantum algorithms.
+1. **Discovery Engine** — find cryptographic dependencies (read-only by default)
+2. **Risk Assessment Engine** — explainable, configurable exposure scoring
+3. **PQC Cryptographic Engine** — ML-KEM / ML-DSA / SLH-DSA via providers (FIPS 203/204/205)
+4. **Compatibility Engine** — classical ↔ PQC coexistence without silent downgrade
+5. **Migration Engine** — staged, authorized, reversible transitions
+6. **Validation Engine** — prove continuity, integrity, and crypto correctness
+7. **Policy Engine** — govern algorithms, phases, and approvals
 
-### 3.1 Key encapsulation (FIPS 203)
+Module mapping and interfaces: see root `ARCHITECTURE.md` (engineering contract).
 
-- ML-KEM-512
-- ML-KEM-768 (default)
-- ML-KEM-1024
+## 4–20. Full product specification
 
-Use ML-KEM for post-quantum key establishment. Do not use KEMs as direct replacements for RSA digital signatures.
+Detailed requirements for engines, discovery MVP, maturity model, certificates/TLS, CLI, dashboard, integrations, standards, security, testing, roadmap Phases 1–7, v0.1.0 Definition of Done, Community/Enterprise/Ecosystem products, and AI coding-agent instructions are binding for this repository.
 
-### 3.2 Digital signatures (FIPS 204 / 205)
+Authoritative engineering blueprint: **`ARCHITECTURE.md`**.  
+Roadmap and milestone tracking: **`ROADMAP.md`**.  
+Threat model and evidence: **`docs/threat-model.md`**, **`docs/security-evidence.md`**.
 
-- ML-DSA-44, ML-DSA-65 (default), ML-DSA-87
-- SLH-DSA evaluation support
+### PQC Readiness Maturity Model (proposed — not NIST certification)
 
-### 3.3 Hybrid cryptography
+| Level | Name | Meaning |
+|------:|------|---------|
+| 0 | Unknown | No sufficient inventory |
+| 1 | Discovered | Assets inventoried |
+| 2 | Assessed | Risks and priorities established |
+| 3 | Prepared | Plans and PQC paths tested |
+| 4 | Hybrid | Classical + PQC coexist in supported configs |
+| 5 | Migrated | Approved systems transitioned; legacy retired where appropriate |
 
-Support hybrid configurations (RSA + ML-KEM, ECDH + ML-KEM, classical + ML-DSA) following established composition guidance. Do not assume concatenating two outputs is secure by itself.
+Never equate maturity level with guaranteed quantum security.
 
-### 3.4 Provider architecture
+### Initial release: v0.1.0 — Foundation Release
 
-Applications interact with an abstraction layer supporting OpenSSL providers, PQC libraries, HSMs, cloud KMS, and future standards.
+Prove discovery + assessment + safe migration preparation. No destructive defaults. Do not mark production-ready solely because MVP tests pass.
 
-## 4. First-Version Deliverables (priority order)
+### Product strategy
 
-1. **RSA Discovery Engine** — find existing RSA dependencies (read-only by default)
-2. **PQC Cryptographic Engine** — integrate standardized PQC (noble / vetted providers)
-3. **Compatibility Layer** — keep existing systems running
-4. **Migration Engine** — migrate keys, certificates, and data safely (non-destructive, explicit auth)
-5. **Enterprise Dashboard** — visibility and control without exposing private keys
+1. **PQC Migrate Community** — open-source discovery, assessment, PQC, planning, reporting  
+2. **PQC Migrate Enterprise** — dashboard, policy, orchestration, compliance evidence  
+3. **PQC Migrate Ecosystem** — SDKs, APIs, plugins, deployment templates  
 
-## 5. Positioning
+### AI coding agent instructions (mandatory)
 
-An open-source, enterprise-grade Post-Quantum Migration Framework that enables organizations to protect existing cryptographic infrastructure, adopt quantum-resistant cryptography, and transition from RSA without disrupting their existing technology ecosystems.
-
-**Strategic decision:** this is a **migration platform**, not just a cryptography product.
-
-## 14. Definition of Done
-
-The project must not be considered production-ready merely because the cryptographic algorithms work.
-
-Production readiness requires evidence that:
-
-- Existing RSA infrastructure has been accurately inventoried.
-- Legacy encrypted data remains recoverable.
-- PQC operations use standardized algorithms.
-- Cryptographic implementations are independently vetted.
-- Hybrid operations follow established specifications.
-- Existing applications can continue operating during migration.
-- Certificate interoperability has been tested.
-- API compatibility has been demonstrated.
-- Migration operations are auditable.
-- Rollback procedures have been tested.
-- Private keys are adequately protected.
-- Performance and scalability have been evaluated.
-- Security documentation has been independently reviewed.
-
-In-repo evidence lives under `docs/security-evidence.md`, `docs/performance.md`, `docs/certificate-interop.md`, and `npm run evidence`. Structured independent review attestation: `docs/evidence/external/REVIEW.md`.
-
-## 15. Final Development Objective
-
-Build a practical, modular, open-source framework that makes post-quantum cryptographic adoption achievable for organizations regardless of their size, industry, geography, or existing technology stack.
-
-The framework must not require organizations to replace their entire infrastructure at once.
-
-Instead, it must provide a controlled transition from classical cryptography to post-quantum cryptography, preserving operational continuity while progressively reducing exposure to quantum computing threats.
-
-The ultimate objective is to make post-quantum readiness an achievable infrastructure upgrade rather than a disruptive infrastructure replacement.
+Inspect the repo; read `SKILL.md` and `ARCHITECTURE.md` before implementing; preserve working behavior; never invent crypto; never expose private keys; write tests; document limitations; prefer small verifiable steps.

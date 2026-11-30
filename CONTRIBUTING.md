@@ -1,6 +1,12 @@
 # Contributing
 
-Thank you for helping build a practical post-quantum **migration** framework.
+Thank you for helping build **PQC Migrate** — a post-quantum **migration platform**.
+
+## Before you code
+
+1. Read [`SKILL.md`](./SKILL.md) and [`ARCHITECTURE.md`](./ARCHITECTURE.md).
+2. Follow [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md).
+3. Prefer changes through `engines/*` facades when adding agent-facing APIs.
 
 ## Rules
 
@@ -9,24 +15,21 @@ Thank you for helping build a practical post-quantum **migration** framework.
 3. Prefer NIST-standardized algorithms and independently vetted implementations.
 4. Write tests alongside implementation (unit + interoperability where relevant).
 5. Document security assumptions and compatibility limitations.
-6. Never introduce hardcoded secrets.
+6. Never introduce hardcoded secrets or expose private keys.
 7. Never use insecure cryptographic fallbacks or silent downgrades.
-8. Do not claim security properties that have not been demonstrated.
+8. Do not claim security certification without independent validation.
 9. Keep modules independently testable.
 10. Prefer a working, tested slice over many incomplete stubs.
+11. Maintain API contracts (`integrations/api-contract.json`).
+12. Do not claim functionality is implemented unless it actually works.
 
 ## Development
 
 ```bash
 npm install
 npm run test
+npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/pqc.html
 npm run dev
-```
-
-CLI (local):
-
-```bash
-npm run pqc -- discover --path ./examples/sample-estate
 ```
 
 ## Pull requests

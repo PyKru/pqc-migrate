@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>PQC Migrate — Discovery &amp; Assessment</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: "Source Sans 3", "Segoe UI", sans-serif; margin: 0; background: #f3f1ec; color: #1a1a1a; }
+  header { background: linear-gradient(135deg, #0f3d2e, #1a5c45); color: #f5f7f4; padding: 2rem 1.5rem; }
+  header p { opacity: 0.9; max-width: 52rem; }
+  main { max-width: 56rem; margin: 0 auto; padding: 1.5rem; }
+  section { background: #fff; border: 1px solid #d9d4c8; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  h1 { margin: 0 0 0.5rem; font-size: 1.75rem; }
+  h2 { margin-top: 0; font-size: 1.15rem; color: #0f3d2e; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid #e8e4da; vertical-align: top; }
+  th { color: #445; font-weight: 600; }
+  .meta { font-size: 0.85rem; color: #555; }
+  .pill { display: inline-block; background: #e7f2ec; color: #0f3d2e; padding: 0.15rem 0.55rem; font-size: 0.8rem; }
+  footer { text-align: center; color: #666; font-size: 0.8rem; padding: 2rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PQC Migrate — Discovery &amp; Assessment</h1>
+  <p>Where does my organization depend on quantum-vulnerable cryptography, and what should we migrate first? · Maturity Level 3 (Prepared)</p>
+</header>
+<main>
+<section><h2>Exposure summary</h2><table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody><tr><td>RSA assets</td><td>11</td></tr><tr><td>ECC signals</td><td>1</td></tr><tr><td>TLS hints</td><td>2</td></tr><tr><td>High priority</td><td>10</td></tr></tbody></table>
+          <p class="meta">Org risk score: <span class="pill">57</span>
+          · Quantum-readiness index: <span class="pill">43</span>
+          (not a security guarantee)</p>
+          <p class="meta">Scores prioritize migration work; they are not assurances of cryptographic strength or compliance.</p></section>
+<section><h2>Maturity — Level 3 Prepared</h2><p>PQC Migrate maturity levels are a proposed operational framework, not an official NIST certification or guarantee of quantum security.</p>
+          <h3>Why this level</h3><ul><li>Inventoried 14 cryptographic asset signal(s) under /agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate.</li><li>Risk assessment produced org score 57 with prioritized assets.</li><li>Migration plan and PQC round-trip proof are available (Prepared).</li></ul>
+          <h3>Gaps</h3><ul><li>Hybrid phase not yet active in controlled pilot.</li></ul>
+          <h3>Next actions</h3><ul><li><code>Pilot hybrid-dual envelopes with compatibility validation.</code></li></ul>
+          <h3>Blocking systems</h3><ul><li>RSA-2048 @ /agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/apps/payment-api.properties (score 79, digital-signature)</li><li>RSA-2048 @ /agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/backups/nightly-policy.md (score 67, key-transport)</li><li>RSA-2048 @ /agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/apps/backup-notes.md (score 64, key-transport)</li><li>RSA-2048 @ /agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/databases/postgres-tde.yml (score 64, key-transport)</li><li>RSA-2048 @ /agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/certs/api.crt (score 62, certificate-auth)</li></ul></section>
+<section><h2>Migration recommendations (priority order)</h2><table><thead><tr><th>Priority</th><th>Algorithm</th><th>Purpose</th><th>Score</th><th>Path</th><th>Approach</th></tr></thead><tbody><tr><td>1</td><td>RSA-2048</td><td>digital-signature</td><td>79</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/apps/payment-api.properties</td><td>Plan dual-sign (RSA-PSS + ML-DSA) before pq-only signatures.</td></tr><tr><td>2</td><td>RSA-2048</td><td>key-transport</td><td>67</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/backups/nightly-policy.md</td><td>Introduce ML-KEM alongside RSA-OAEP; retain RSA unwrap until clients migrate.</td></tr><tr><td>3</td><td>RSA-2048</td><td>key-transport</td><td>64</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/apps/backup-notes.md</td><td>Introduce ML-KEM alongside RSA-OAEP; retain RSA unwrap until clients migrate.</td></tr><tr><td>4</td><td>RSA-2048</td><td>key-transport</td><td>64</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/databases/postgres-tde.yml</td><td>Introduce ML-KEM alongside RSA-OAEP; retain RSA unwrap until clients migrate.</td></tr><tr><td>5</td><td>RSA-2048</td><td>certificate-auth</td><td>62</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/certs/api.crt</td><td>Inventory CA/client support; renew classical first; pilot hybrid cert binding — never auto-replace certs.</td></tr><tr><td>6</td><td>RSA-2048</td><td>certificate-auth</td><td>59</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/inventory/rsa-assets.json</td><td>Inventory CA/client support; renew classical first; pilot hybrid cert binding — never auto-replace certs.</td></tr><tr><td>7</td><td>RSA-2048</td><td>digital-signature</td><td>57</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/inventory/rsa-assets.json</td><td>Plan dual-sign (RSA-PSS + ML-DSA) before pq-only signatures.</td></tr><tr><td>8</td><td>RSA-4096</td><td>key-transport</td><td>56</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/apps/backup-notes.md</td><td>Introduce ML-KEM alongside RSA-OAEP; retain RSA unwrap until clients migrate.</td></tr><tr><td>9</td><td>RSA-2048</td><td>key-transport</td><td>55</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/inventory/rsa-assets.json</td><td>Introduce ML-KEM alongside RSA-OAEP; retain RSA unwrap until clients migrate.</td></tr><tr><td>10</td><td>RSA-3072</td><td>digital-signature</td><td>53</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/inventory/rsa-assets.json</td><td>Plan dual-sign (RSA-PSS + ML-DSA) before pq-only signatures.</td></tr><tr><td>11</td><td>RSA-3072</td><td>code-signing</td><td>50</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/inventory/rsa-assets.json</td><td>Assess hybrid dual-envelope or protocol-specific PQC path.</td></tr><tr><td>12</td><td>ECC/ECDH</td><td>key-transport</td><td>43</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/apps/backup-notes.md</td><td>Introduce ML-KEM alongside RSA-OAEP; retain RSA unwrap until clients migrate.</td></tr><tr><td>13</td><td>TLS configuration</td><td>tls</td><td>43</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/tls/haproxy.cfg</td><td>Inventory CA/client support; renew classical first; pilot hybrid cert binding — never auto-replace certs.</td></tr><tr><td>14</td><td>TLS configuration</td><td>tls</td><td>43</td><td>/agent/repos/tmp-5c1981dfdb3b4697/examples/sample-estate/tls/nginx.conf</td><td>Inventory CA/client support; renew classical first; pilot hybrid cert binding — never auto-replace certs.</td></tr></tbody></table></section>
+</main>
+<footer>PQC Migrate — discovery &amp; assessment report. Maturity levels are not NIST certification.</footer>
+</body>
+</html>
