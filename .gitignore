@@ -26,6 +26,7 @@
 # misc
 .DS_Store
 *.pem
+!tests/security/corpus/pem/**
 *.key
 *.p12
 *.pfx
