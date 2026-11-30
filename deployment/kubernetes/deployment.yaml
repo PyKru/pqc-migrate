@@ -26,6 +26,7 @@ spec:
           image: pqc-migrate:0.1.0
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             runAsNonRoot: true
             runAsUser: 10001
             capabilities:
@@ -41,6 +42,8 @@ spec:
               value: /var/pqc/audit
             - name: PQC_CHECKPOINT_DIR
               value: /var/pqc/checkpoints
+            - name: TMPDIR
+              value: /tmp
           readinessProbe:
             httpGet:
               path: /api/status
@@ -65,10 +68,14 @@ spec:
               mountPath: /var/pqc/audit
             - name: checkpoints
               mountPath: /var/pqc/checkpoints
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: audit
           emptyDir: {}
         - name: checkpoints
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}
 ---
 apiVersion: v1

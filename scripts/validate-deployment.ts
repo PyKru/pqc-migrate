@@ -50,6 +50,7 @@ requireContains(
     "ClusterIP",
     "runAsNonRoot: true",
     "allowPrivilegeEscalation: false",
+    "readOnlyRootFilesystem: true",
   ],
   "k8s",
 );

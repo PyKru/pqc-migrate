@@ -45,6 +45,7 @@ spec:
         - name: pqc-migrate
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             runAsNonRoot: true
             runAsUser: 10001
             capabilities:
@@ -54,6 +55,8 @@ spec:
               mountPath: /var/pqc/audit
             - name: checkpoints
               mountPath: /var/pqc/checkpoints
+            - name: tmp
+              mountPath: /tmp
             - name: pilot-estate
               mountPath: /estate
               readOnly: true
@@ -64,6 +67,8 @@ spec:
         - name: checkpoints
           persistentVolumeClaim:
             claimName: pqc-checkpoints
+        - name: tmp
+          emptyDir: {}
         - name: pilot-estate
           configMap:
             name: pilot-estate-readme
