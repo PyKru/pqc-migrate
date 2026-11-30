@@ -2,7 +2,12 @@ import path from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { discoverCryptoEstate } from "../discovery";
 import { assessEncryptedData } from "../discovery/encrypted-data";
-import { assessDiscovery, loadRiskWeights } from "../assessment";
+import {
+  assessDiscovery,
+  loadRiskWeights,
+  type RiskPosture,
+  type RsaUrgencyBriefing,
+} from "../assessment";
 import { assessMaturity } from "../../engines/risk/maturity";
 import {
   buildFoundationReportBundle,
@@ -43,12 +48,19 @@ export interface EnterpriseEstateAssessment {
   discoveryTotal: number;
   organizationScore: number;
   maturityLevel: number;
+  riskPosture: RiskPosture;
+  postureBanner: string;
+  rsaUrgency: RsaUrgencyBriefing;
   encryptedEnvelopeCandidates: number;
   certificateCount: number;
   sequencingWaves: number;
   auditCorrelationId: string;
   reportJson: string;
   executiveSummary: string[];
+}
+
+export interface EnterpriseEstateAssessOptions {
+  riskPosture?: RiskPosture;
 }
 
 function textHas(root: string, rel: string, needle: RegExp): boolean {
@@ -62,23 +74,27 @@ function textHas(root: string, rel: string, needle: RegExp): boolean {
  */
 export async function assessEnterpriseEstate(
   estatePath: string,
+  options: EnterpriseEstateAssessOptions = {},
 ): Promise<EnterpriseEstateAssessment> {
   const abs = path.resolve(estatePath);
   const failures: string[] = [];
   const correlationId = beginAuditCorrelation();
+  const riskPosture: RiskPosture = options.riskPosture ?? "baseline";
 
   auditEvent({
     action: "estate.assess.start",
     dryRun: true,
     authorized: false,
     actor: "estate-assessor",
-    detail: `Assessing enterprise estate ${abs}`,
+    detail: `Assessing enterprise estate ${abs} posture=${riskPosture}`,
   });
 
   const discovery = await discoverCryptoEstate(abs, { deep: true });
   const encrypted = await assessEncryptedData(abs);
   const weights = await loadRiskWeights();
-  const assessment = assessDiscovery(discovery, weights, encrypted);
+  const assessment = assessDiscovery(discovery, weights, encrypted, {
+    riskPosture,
+  });
   const maturity = assessMaturity({
     discovery,
     assessment,
@@ -172,6 +188,9 @@ export async function assessEnterpriseEstate(
     discoveryTotal: discovery.summary.total,
     organizationScore: assessment.organizationScore,
     maturityLevel: maturity.level,
+    riskPosture: assessment.riskPosture,
+    postureBanner: assessment.postureBanner,
+    rsaUrgency: assessment.rsaUrgency,
     encryptedEnvelopeCandidates: encrypted.summary.envelopeCandidates,
     certificateCount: certificates.certificates.length,
     sequencingWaves: sequencing.waves.length,

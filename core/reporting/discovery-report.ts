@@ -13,6 +13,9 @@ export interface FoundationReportBundle {
   question: string;
   generatedAt: string;
   localOnly: true;
+  /** Operator-selected; mirrored from assessment for report consumers. */
+  riskPosture: AssessmentReport["riskPosture"];
+  postureBanner: string;
   discovery: DiscoveryReport;
   assessment: AssessmentReport;
   maturity: MaturityAssessment;
@@ -38,6 +41,8 @@ export function buildFoundationReportBundle(options: {
       "Where does my organization depend on quantum-vulnerable cryptography, and what should we migrate first?",
     generatedAt: new Date().toISOString(),
     localOnly: true,
+    riskPosture: options.assessment.riskPosture,
+    postureBanner: options.assessment.postureBanner,
     discovery: options.discovery,
     assessment: options.assessment,
     maturity: options.maturity,
@@ -52,8 +57,11 @@ export function renderFoundationReport(
   if (format === "json") return JSON.stringify(bundle, null, 2);
   if (format === "yaml") return toYaml(bundle);
   if (format === "csv") {
-    return assetsToCsv(
+    const urgency = bundle.assessment.rsaUrgency;
+    const header = assetsToCsv(
       bundle.recommendations.map((r) => ({
+        riskPosture: bundle.riskPosture,
+        postureOperatorSelected: "true",
         priority: r.priority,
         category: r.riskCategory,
         algorithm: r.algorithm,
@@ -64,10 +72,16 @@ export function renderFoundationReport(
         standards: r.relevantStandards.join("; "),
       })),
     );
+    const bannerLine = `# postureBanner: ${bundle.postureBanner.replace(/\n/g, " ")}\n`;
+    const briefingLine = `# rsaUrgency: ${urgency.title}; rsaTotal=${urgency.inventory.rsaTotal}; top=${urgency.topAssets.length}\n`;
+    return bannerLine + briefingLine + header;
   }
 
   const dist = bundle.assessment.categoryDistribution;
+  const urgency = bundle.assessment.rsaUrgency;
+  const inv = urgency.inventory;
   const sizeRows = [
+    ["Risk posture (operator-selected)", bundle.riskPosture],
     ["RSA assets", String(bundle.discovery.summary.rsaCount)],
     ["ECC signals", String(bundle.discovery.summary.eccCount)],
     ["TLS hints", String(bundle.discovery.summary.tlsHints)],
@@ -76,11 +90,28 @@ export function renderFoundationReport(
     ["High risks", String(dist.high)],
     ["Medium risks", String(dist.medium)],
   ];
+  const inventoryRows = [
+    ["RSA total", String(inv.rsaTotal)],
+    ["RSA-1024", String(inv.rsa1024)],
+    ["RSA-2048", String(inv.rsa2048)],
+    ["Key-transport", String(inv.keyTransport)],
+    ["Backup wrap", String(inv.backupWrap)],
+    ["Database wrap", String(inv.databaseWrap)],
+    ["Long-retention envelopes", String(inv.longRetentionEnvelopes)],
+    ["Classical RSA TLS", String(inv.classicalTls)],
+    ["RSA signature/auth", String(inv.signatureAuth)],
+  ];
   const mature = bundle.maturity;
   return toHtmlReport({
     title: "PQC Migrate — Discovery & Assessment",
-    subtitle: `${bundle.question} · Maturity Level ${mature.level} (${mature.label}) · Local report`,
+    subtitle: `${bundle.question} · Maturity Level ${mature.level} (${mature.label}) · Local report · Posture ${bundle.riskPosture}`,
     sections: [
+      {
+        heading: "Risk posture banner",
+        html: `<p class="pill">${escape(bundle.riskPosture)}</p>
+          <p><strong>Posture is operator-selected</strong> — not cryptographic proof of a classical RSA break.</p>
+          <p class="meta">${escape(bundle.postureBanner)}</p>`,
+      },
       {
         heading: "Executive summary",
         html: `${tableHtml(["Metric", "Value"], sizeRows)}
@@ -89,6 +120,25 @@ export function renderFoundationReport(
           (not a security guarantee)</p>
           <p class="meta">${escape(bundle.assessment.disclaimer)}</p>
           <p class="meta">Generated locally — inventory was not uploaded to an external service.</p>`,
+      },
+      {
+        heading: urgency.title,
+        html: `<p class="meta">${escape(urgency.disclaimer)}</p>
+          <h3>Inventory counts</h3>
+          ${tableHtml(["Signal", "Count"], inventoryRows)}
+          <h3>Top 10 prioritized assets</h3>
+          ${tableHtml(
+            ["Seq", "Algorithm", "Purpose", "Score", "Path"],
+            urgency.topAssets.map((a) => [
+              String(a.recommendedSequence),
+              a.algorithm,
+              a.purpose,
+              String(a.score),
+              a.path,
+            ]),
+          )}
+          <h3>Recommended first 72-hour actions</h3>
+          <ol>${urgency.first72HourActions.map((a) => `<li>${escape(a)}</li>`).join("")}</ol>`,
       },
       {
         heading: `Maturity — Level ${mature.level} ${mature.label}`,

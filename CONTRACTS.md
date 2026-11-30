@@ -30,9 +30,11 @@ Source types: `migration/discovery/types.ts`.
 
 | Export | Signature |
 |--------|-----------|
-| `assessDiscovery` | `(report: DiscoveryReport, weights?: RiskWeights, encrypted?: EncryptedDataReport) => AssessmentReport` |
+| `assessDiscovery` | `(report: DiscoveryReport, weights?: RiskWeights, encrypted?: EncryptedDataReport, options?: AssessOptions) => AssessmentReport` |
 | `loadRiskWeights` | `(filePath?: string) => Promise<RiskWeights>` |
 | `DEFAULT_WEIGHTS` | `RiskWeights` constant |
+| `parseRiskPosture` | `(raw?: string) => RiskPosture` — `baseline` \| `elevated` \| `emergency` |
+| `RISK_POSTURE_BANNERS` | `Record<RiskPosture, string>` — operator-selected posture copy |
 | `assessMaturity` | `(input: MaturityInput) => MaturityAssessment` |
 | `MATURITY_LABELS` | `Record<MaturityLevel, string>` |
 
@@ -165,18 +167,54 @@ interface RiskWeights {
 type RiskCategory = "critical" | "high" | "medium" | "low" | "informational";
 // critical≥85 · high≥70 · medium≥45 · low≥25 · else informational
 
+/** Operator-selected urgency posture — not proof of a classical RSA break. */
+type RiskPosture = "baseline" | "elevated" | "emergency";
+
+interface AssessOptions {
+  riskPosture?: RiskPosture;      // default "baseline"
+}
+
 interface AssetRisk {
   dependencyId: string;
-  score: number;                 // 0..100 rounded
+  score: number;                 // 0..100 rounded (weighted sum + rsaUrgencyBoost, capped)
   category: RiskCategory;
-  factors: Record<string, number>;
+  factors: Record<string, number>; // includes rsaUrgencyBoost under elevated/emergency
   recommendedSequence: number;   // 1..N after sort by score desc
   rationale: string[];
 }
 
+interface RsaUrgencyBriefing {
+  title: "What changes if classical RSA pressure rises";
+  posture: RiskPosture;
+  postureOperatorSelected: true;
+  disclaimer: string;
+  inventory: {
+    rsaTotal: number;
+    rsa1024: number;
+    rsa2048: number;
+    keyTransport: number;
+    backupWrap: number;
+    databaseWrap: number;
+    longRetentionEnvelopes: number;
+    classicalTls: number;
+    signatureAuth: number;
+  };
+  topAssets: Array<{
+    dependencyId: string;
+    algorithm: string;
+    purpose: string;
+    path: string;
+    score: number;
+    recommendedSequence: number;
+  }>; // length ≤ 10
+  first72HourActions: string[];  // assess → rewrap pilots → dual-sign → cert plan
+}
+
 interface AssessmentReport {
   methodology: string;
-  disclaimer: string;
+  disclaimer: string;            // must not claim RSA-2048 classically broken today
+  riskPosture: RiskPosture;
+  postureBanner: string;         // explicit: posture is operator-selected
   weights: RiskWeights;          // normalized to sum ≈ 1
   assets: AssetRisk[];
   organizationScore: number;     // mean of asset scores
@@ -186,6 +224,7 @@ interface AssessmentReport {
     highHndlAssets: number;
     envelopeCandidates: number;
   };
+  rsaUrgency: RsaUrgencyBriefing;
 }
 ```
 
@@ -434,14 +473,25 @@ For each dependency, factor scores ∈ [0,100]:
 | `hndlLifetime` | max overlay from encrypted-data report by `sourcePath`, else 35; overlay maps critical/high/medium/low → 100/80/50/20 |
 
 ```
-score = round( Σ factor_i * weight_i )
+weighted = round( Σ factor_i * weight_i )   // excludes rsaUrgencyBoost from the weighted sum
+score = min(100, weighted + rsaUrgencyBoost)
 ```
+
+`rsaUrgencyBoost` (additive, operator posture — **not** a classical-break claim):
+
+| Posture | Boost targets |
+|---------|---------------|
+| `baseline` | 0 (quantum / HNDL weights only) |
+| `elevated` | RSA-1024 (≤28); long-lived RSA wraps key-transport / backup / DB / retention (≤22); classical-only RSA TLS (≤14) |
+| `emergency` | RSA-1024 (≤40); RSA wraps (≤36); RSA signature/cert auth (≤34); classical-only RSA TLS (≤30) |
+
+Do **not** auto-delete or auto-rotate keys from scoring.
 
 Assets sorted by `score` descending; `recommendedSequence = index + 1`.  
 `organizationScore = round(mean(scores))` (0 if empty).  
 `quantumReadiness = max(0, 100 - organizationScore)`.
 
-Scores prioritize work; they are **not** cryptographic assurances.
+Scores prioritize work; they are **not** cryptographic assurances. CLI: `--posture baseline|elevated|emergency` on `assess`, `report`, `plan`, `maturity`, and `estate assess`.
 
 ---
 

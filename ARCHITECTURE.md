@@ -183,7 +183,7 @@ Facades in `engines/*` are the **stable interfaces**. Implementations may live u
 | Engine | Primary inputs → outputs |
 |--------|--------------------------|
 | Discovery | `path` → `DiscoveryReport` |
-| Risk | `DiscoveryReport` (+ weights) → `AssessmentReport`, `MaturityAssessment` |
+| Risk | `DiscoveryReport` (+ weights + optional `riskPosture`) → `AssessmentReport` (incl. posture banner + RSA urgency briefing), `MaturityAssessment` |
 | PQC | keys/plaintext → envelopes, signatures, KEMs |
 | Compatibility | phase / client → matrix & `CompatibilityReport` |
 | Migration | jobs / targets → checkpoints, status, rollback artifacts |
@@ -272,7 +272,7 @@ Primary record: `DiscoveredDependency` → aggregated as `DiscoveryReport` (`mig
 
 | Record | Source | Contents |
 |--------|--------|----------|
-| `AssessmentReport` | Risk engine | Per-asset scores, organization score, quantum readiness, disclaimer |
+| `AssessmentReport` | Risk engine | Per-asset scores, organization score, quantum readiness, operator-selected `riskPosture` banner, RSA urgency executive briefing, disclaimer |
 | `MaturityAssessment` | `engines/risk/maturity.ts` | Level 0–5, `why[]`, `gaps[]`, `nextActions[]`, `blockingSystems[]` |
 
 Maturity levels are **proposed operational labels**, not NIST certification.
@@ -287,7 +287,7 @@ Maturity levels are **proposed operational labels**, not NIST certification.
 | Compatibility cells | `(client, phase) → compatible\|degraded\|breaking` |
 
 **Field-level schemas, Base64 encoding, checkpoint on-disk layout, prefer-mode decrypt rules:** [`CONTRACTS.md` §2](./CONTRACTS.md).  
-**Risk weight defaults and scoring formula:** [`CONTRACTS.md` §3](./CONTRACTS.md).
+**Risk weight defaults and scoring formula:** [`CONTRACTS.md` §3](./CONTRACTS.md). Operator-selected `riskPosture` (`baseline` \| `elevated` \| `emergency`) adds an `rsaUrgencyBoost` under elevated/emergency — never a claim that RSA-2048 is classically broken ([`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md)).
 
 ### 4.4 Audit records
 

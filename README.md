@@ -15,7 +15,7 @@ PQC Migrate is an open-source, enterprise-oriented **infrastructure migration pl
 - Migrate without disrupting business operations  
 - Measure readiness with a clear maturity model  
 
-RSA-2048 is treated as **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk). This project does **not** claim RSA-2048 is classically broken today.
+RSA-2048 is treated as **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk). This project does **not** claim RSA-2048 is classically broken today. Public break rumors are **not** evidence — use operator-selected `--posture baseline|elevated|emergency` only as a planning dial ([`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md)).
 
 ## First product: Discovery & Assessment
 
@@ -67,7 +67,9 @@ npm test
 npm run pqc -- --version
 npm run pqc -- discover --path ./examples/sample-estate
 npm run pqc -- assess --path ./examples/sample-estate
+npm run pqc -- assess --path ./examples/enterprise-estate --posture elevated
 npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/pqc-report.html
+npm run pqc -- estate assess --path ./examples/enterprise-estate --posture emergency
 npm run pqc -- certificates inspect --path ./examples/sample-estate
 npm run pqc -- tls assess --path ./examples/sample-estate
 npm run pqc -- ssh assess --path ./examples/sample-estate
@@ -130,6 +132,7 @@ The next milestone is proving the existing product can be **deployed, operated, 
 | Pilot acceptance report | [`docs/enterprise-pilot-acceptance.md`](./docs/enterprise-pilot-acceptance.md) |
 | Design-partner invite | [`docs/design-partner-invite.md`](./docs/design-partner-invite.md) — reference estate passed; invite **one** org next |
 | Agent skill | [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) |
+| RSA urgency skill | [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) — Wave 1 posture `baseline` \| `elevated` \| `emergency` |
 | Pilot pack | [`docs/pilot-readiness.md`](./docs/pilot-readiness.md) · `install:smoke` · `deploy:validate` · `pilot:validate` |
 | Realistic estate | [`examples/enterprise-estate`](./examples/enterprise-estate) · `estate:assess` |
 | Validation deepenings | [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md) |
