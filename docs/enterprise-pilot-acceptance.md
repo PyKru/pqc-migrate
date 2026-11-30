@@ -4,8 +4,13 @@
 **Package version:** `0.1.0`  
 **Phase:** Enterprise Pilot Readiness (pilot preparation — not feature development)  
 **Reference environment:** `examples/enterprise-estate`  
-**Report date:** 2026-11-30  
+**Report date:** 2026-11-30 (re-verified same day)  
 **Decision:** **CONDITIONAL ACCEPT** for controlled local-first design-partner pilots  
+**Reference estate:** **PASSED** — next step is invite **one** carefully selected design partner ([`design-partner-invite.md`](./design-partner-invite.md))
+
+### What success looks like
+
+One reproducible, independently reviewable demonstration — not 500 tests, not 20 CLI commands, not an architectural rewrite. An organization can understand cryptographic exposure and develop a safe, evidence-backed post-quantum migration plan.
 
 This artifact records a complete run of the pilot readiness skill against **one** representative estate. It is intended for first enterprise design partners evaluating whether the existing v0.1.0 product can be **deployed, operated, and trusted** in a lab / non-production mirror.
 

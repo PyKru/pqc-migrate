@@ -34,6 +34,22 @@ Prepare **PQC Migrate v0.1.0** for its first **controlled enterprise pilot** thr
 
 ---
 
+## What success should look like
+
+**PQC Migrate — Enterprise Pilot**
+
+**One** reproducible, independently reviewable demonstration.  
+Not 500 tests. Not 20 additional CLI commands. Not another architectural rewrite.
+
+A real demonstration that an organization can:
+
+1. Understand its cryptographic exposure  
+2. Develop a safe, evidence-backed post-quantum migration plan  
+
+When the **reference estate** passes (`examples/enterprise-estate` + acceptance report), the next human step is to invite **one carefully selected organization** into a controlled design-partner pilot. That is where the project moves from engineering artifact toward a product organizations can adopt.
+
+---
+
 ## Non-negotiables
 
 | Rule | Meaning |
@@ -118,14 +134,15 @@ When invoked:
 
 ## Success checklist
 
-- [ ] `package.json` version is **0.1.0**  
-- [ ] `npm test` reports **≥ 123** passed (no regression of the baseline)  
-- [ ] `npm run test:gates` passes (four progressive gates)  
-- [ ] `npm run install:smoke` and `npm run deploy:validate` pass  
-- [ ] `npm run estate:assess` reports `coherent: true` with full coverage flags  
-- [ ] No private keys, SoftHSM token DBs, or production PINs committed  
-- [ ] Docs distinguish software-token testing from hardware HSM validation  
-- [ ] A stranger can reproduce the E2E estate demo from README + this skill  
+- [x] `package.json` version is **0.1.0**  
+- [x] `npm test` reports **≥ 123** passed (no regression of the baseline)  
+- [x] `npm run test:gates` passes (four progressive gates)  
+- [x] `npm run install:smoke` and `npm run deploy:validate` pass  
+- [x] `npm run estate:assess` reports `coherent: true` with full coverage flags  
+- [x] No private keys, SoftHSM token DBs, or production PINs committed  
+- [x] Docs distinguish software-token testing from hardware HSM validation  
+- [x] A stranger can reproduce the E2E estate demo from README + this skill  
+- [ ] **Human next step:** invite one carefully selected design-partner organization (see [`docs/design-partner-invite.md`](../../docs/design-partner-invite.md))  
 
 ---
 

@@ -128,6 +128,7 @@ The next milestone is proving the existing product can be **deployed, operated, 
 |---------|---|
 | Phase declaration | [`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md) |
 | Pilot acceptance report | [`docs/enterprise-pilot-acceptance.md`](./docs/enterprise-pilot-acceptance.md) |
+| Design-partner invite | [`docs/design-partner-invite.md`](./docs/design-partner-invite.md) — reference estate passed; invite **one** org next |
 | Agent skill | [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) |
 | Pilot pack | [`docs/pilot-readiness.md`](./docs/pilot-readiness.md) · `install:smoke` · `deploy:validate` · `pilot:validate` |
 | Realistic estate | [`examples/enterprise-estate`](./examples/enterprise-estate) · `estate:assess` |
