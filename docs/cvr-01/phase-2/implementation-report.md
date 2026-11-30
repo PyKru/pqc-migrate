@@ -18,14 +18,18 @@
 
 ## Implementation commits
 
-Recorded after commit; see git log on `main` for `feat(cvr-01): Phase 2` / `docs(cvr-01): Phase 2` messages. Milestone markers:
+| Commit | Role |
+|---|---|
+| `c2cbe1e` | Implementation-start authorization record |
+| `0897163` | Research pipeline M1–M5 (`cvr/research/*`, types/service) |
+| `0d021bc` | Milestone + adversarial tests and fixtures |
+| `7d9c879` | CLI (`pqc cvr …`) |
+| `8f95cad` | Documentation pack + review handoff (initial) |
+| tip after lineage pin | This report’s commit SHA (see `git log -1`) |
 
-- `PHASE_2_M1_IMPLEMENTATION_COMPLETE`
-- `PHASE_2_M2_IMPLEMENTATION_COMPLETE`
-- `PHASE_2_M3_IMPLEMENTATION_COMPLETE`
-- `PHASE_2_M4_IMPLEMENTATION_COMPLETE`
-- `PHASE_2_M5_IMPLEMENTATION_COMPLETE`
-- `PHASE_2_M6_IMPLEMENTATION_COMPLETE`
+Freeze tip for independent review: the `main` tip after the lineage-pin commit below.
+
+Milestone markers: `PHASE_2_M1`…`M6_IMPLEMENTATION_COMPLETE` as documented per milestone file.
 
 ## Files changed (primary)
 
