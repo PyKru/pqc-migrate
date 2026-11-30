@@ -1,0 +1,16 @@
+title = "pqc-migrate"
+
+[extend]
+useDefault = true
+
+# Demo / fixture paths may contain intentionally classical RSA material for
+# discovery demos. They must never hold production secrets.
+[allowlist]
+description = "Synthetic estates and docs that mention example PEMs"
+paths = [
+  '''examples/sample-estate/''',
+  '''examples/pilot-estate/''',
+  '''examples/enterprise-estate/''',
+  '''docs/''',
+  '''coverage/''',
+]

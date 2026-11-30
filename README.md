@@ -136,7 +136,9 @@ The next milestone is proving the existing product can be **deployed, operated, 
 
 ## Development standards
 
-[`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md) · [`SECURITY.md`](./SECURITY.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+[`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md) · [`SECURITY.md`](./SECURITY.md) · [`docs/security-scanning.md`](./docs/security-scanning.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+
+Scanner matrix (coverage, SCA, SAST, secrets, IaC, vuln, DAST; IAST documented N/A): `.github/workflows/security.yml` + `npm run test:coverage`.
 
 ```bash
 npm run bench

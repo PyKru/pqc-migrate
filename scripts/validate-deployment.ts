@@ -24,11 +24,11 @@ function requireContains(file: string, needles: string[], label: string) {
 requireContains(
   "deployment/docker/Dockerfile",
   [
-    "FROM node:22",
+    "FROM node:24",
     "EXPOSE 3457",
     "npm run build",
     '"npm", "run", "start"',
-    "legacy-peer-deps",
+    "npm ci",
   ],
   "Dockerfile",
 );

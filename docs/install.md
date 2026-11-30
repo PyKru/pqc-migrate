@@ -17,7 +17,7 @@ Optional: SoftHSM2 for PKCS#11 classical RSA validation (`softhsm2-util`, `libso
 ```bash
 git clone <repo-url> pqc-migrate && cd pqc-migrate
 # Prefer lockfile install (peer deps: pkcs11js)
-npm ci --legacy-peer-deps
+npm ci
 npm test
 npm run install:smoke
 ```

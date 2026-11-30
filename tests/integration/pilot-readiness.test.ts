@@ -46,7 +46,9 @@ describe("v0.1.0 enterprise pilot readiness", () => {
       path.join(root, "deployment/docker/Dockerfile"),
       "utf8",
     );
-    expect(dockerfile).toContain("legacy-peer-deps");
+    expect(dockerfile).toContain("FROM node:24");
+    expect(dockerfile).toContain("npm ci");
+    expect(dockerfile).not.toContain("legacy-peer-deps");
   });
 
   it("operational audit export is traceable and secret-free", () => {

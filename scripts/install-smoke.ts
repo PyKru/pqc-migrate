@@ -20,7 +20,7 @@ const pkg = JSON.parse(
 
 ok(pkg.version === "0.1.0", `package version must be 0.1.0, got ${pkg.version}`);
 ok(existsSync(path.join(root, "package-lock.json")), "package-lock.json missing");
-ok(existsSync(path.join(root, "node_modules")), "node_modules missing — run npm ci --legacy-peer-deps");
+ok(existsSync(path.join(root, "node_modules")), "node_modules missing — run npm ci");
 
 const major = Number(process.versions.node.split(".")[0]);
 ok(major === 20 || major === 22, `Node major must be 20 or 22, got ${major}`);

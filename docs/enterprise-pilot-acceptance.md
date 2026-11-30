@@ -39,7 +39,7 @@ The estate models a multi-tier enterprise: dual-root PKI + intermediate, payment
 Documented reproducible path (executed for this report):
 
 ```bash
-npm ci --legacy-peer-deps
+npm ci
 npm run install:smoke
 npm run deploy:validate
 npm run estate:assess          # reference estate assessment
@@ -58,7 +58,7 @@ Container / cluster templates (structurally validated; live cluster not required
 
 | Artifact | Path |
 |----------|------|
-| Dockerfile | `deployment/docker/Dockerfile` (Node 22, port **3457**, `legacy-peer-deps`) |
+| Dockerfile | `deployment/docker/Dockerfile` (Node 24, port **3457**, clean `npm ci`) |
 | Compose | `deployment/docker/docker-compose.yml` |
 | Kubernetes | `deployment/kubernetes/deployment.yaml` + `pilot-overlay.yaml` |
 
@@ -248,7 +248,7 @@ Mitigations already in product: non-destructive defaults, authorize gates, secre
 
 PQC Migrate **v0.1.0** is accepted for **controlled, local-first, non-production design-partner pilots** when partners:
 
-1. Deploy from documented install (`npm ci --legacy-peer-deps` or validated Docker/K8s templates).  
+1. Deploy from documented install (`npm ci` or validated Docker/K8s templates).  
 2. Point discovery at an **authorized** representative estate mirror (start from `examples/enterprise-estate` fidelity).  
 3. Treat scores and maturity as **prioritization**, not certification.  
 4. Keep SoftHSM / sealed adapters labeled as **software** custody.  

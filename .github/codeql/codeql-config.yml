@@ -1,0 +1,8 @@
+name: "PQC Migrate CodeQL"
+paths-ignore:
+  - "examples/**"
+  - "coverage/**"
+  - "docs/evidence/**"
+  - "**/*.test.ts"
+queries:
+  - uses: security-and-quality

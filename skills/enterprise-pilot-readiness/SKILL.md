@@ -70,7 +70,7 @@ Upstream project SoT: root [`SKILL.md`](../../SKILL.md), [`ARCHITECTURE.md`](../
 A reviewer can run, on a clean machine:
 
 ```bash
-npm ci --legacy-peer-deps
+npm ci
 npm run install:smoke
 npm run deploy:validate
 npm run estate:generate    # optional regenerate

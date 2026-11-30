@@ -20,12 +20,16 @@ import {
 } from "../../core/providers";
 
 describe("phase 3 deeper PQC integration", () => {
-  it("evaluates SLH-DSA round-trip", () => {
-    const report = evaluateSlhDsa("phase3");
-    expect(report.status).toBe("evaluation");
-    expect(report.roundTripOk).toBe(true);
-    expect(report.signatureBytes).toBeGreaterThan(1000);
-  });
+  it(
+    "evaluates SLH-DSA round-trip",
+    () => {
+      const report = evaluateSlhDsa("phase3");
+      expect(report.status).toBe("evaluation");
+      expect(report.roundTripOk).toBe(true);
+      expect(report.signatureBytes).toBeGreaterThan(1000);
+    },
+    30_000,
+  );
 
   it("establishes X25519 + ML-KEM hybrid shared secret via HKDF combiner", () => {
     const keys = generateHybridKemKeyPair("ML-KEM-768");

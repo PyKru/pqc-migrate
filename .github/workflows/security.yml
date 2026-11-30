@@ -1,0 +1,172 @@
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly dependency / vuln refresh
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  # --- SCA: Software Composition Analysis ---
+  sca:
+    name: SCA (npm audit + OSV)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: npm audit (high+)
+        run: npm audit --audit-level=high
+      - name: OSV Scanner
+        uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
+        with:
+          scan-args: |-
+            --recursive
+            --skip-git
+            ./
+
+  # --- Secret Detection ---
+  secrets:
+    name: Secret Detection (Gitleaks + PEM)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Private PEM markers in tracked sources
+        run: |
+          if git grep -n "BEGIN.*PRIVATE KEY" -- \
+            ':!docs/**' \
+            ':!**/REVIEW.md' \
+            ':!examples/**' \
+            ':!.gitleaks.toml'; then
+            echo "Private key material must not be committed outside allowlisted fixtures"
+            exit 1
+          fi
+          echo "No unexpected private key PEM markers"
+
+  # --- SAST: Static Application Security Testing ---
+  sast-codeql:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          config-file: ./.github/codeql/codeql-config.yml
+      - uses: github/codeql-action/autobuild@v3
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript"
+
+  sast-semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Semgrep scan
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep \
+            semgrep scan \
+            --config p/default \
+            --config p/typescript \
+            --config p/nodejs \
+            --config p/owasp-top-ten \
+            --error \
+            --metrics=off \
+            --exclude=examples \
+            --exclude=coverage \
+            --exclude=docs/evidence
+
+  # --- IaC + vulnerability scanners (Trivy) ---
+  iac-and-vuln:
+    name: IaC + Vuln (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Trivy filesystem (vuln + secret + misconfig)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+          format: table
+      - name: Trivy IaC paths (deployment)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: config
+          scan-ref: deployment
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          format: table
+
+  # --- DAST: dynamic smoke against local dashboard ---
+  dast:
+    name: DAST (ZAP baseline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Start dashboard
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3457 &
+          echo $! > /tmp/pqc-next.pid
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3457/ >/dev/null; then
+              echo "dashboard ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dashboard failed to become ready"
+          exit 1
+      - name: OWASP ZAP baseline
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: "http://127.0.0.1:3457"
+          allow_issue_writing: false
+          fail_action: true
+          # -a: include alpha active rules; -I: do not fail the job on WARN-level findings
+          cmd_options: "-a -I"
+      - name: Stop dashboard
+        if: always()
+        run: |
+          if [ -f /tmp/pqc-next.pid ]; then
+            kill "$(cat /tmp/pqc-next.pid)" 2>/dev/null || true
+          fi
+
+  # --- IAST: not applicable as a free OSS CI agent ---
+  # True IAST needs a commercial runtime agent (Contrast, Seeker, etc.).
+  # Behavioral / runtime security checks live in gate-security-assurance (ci.yml).
+  iast-note:
+    name: IAST (documented N/A)
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "IAST is out of scope for this OSS CI pipeline."
+          echo "Use enterprise IAST agents in pilot environments;"
+          echo "repo runtime security gates cover authorize/policy/audit behavior."
+          echo "See docs/security-scanning.md"

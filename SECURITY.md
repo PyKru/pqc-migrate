@@ -20,3 +20,7 @@ Using standardized algorithms does **not** by itself make a deployment FIPS-vali
 ## Supported versions
 
 Security fixes target the `main` branch of this repository.
+
+## Automated scanning
+
+CI runs coverage, SCA, SAST, secret detection, IaC, vulnerability scanning, and DAST. IAST is out of scope for OSS CI (use an enterprise agent in pilot environments). See [`docs/security-scanning.md`](./docs/security-scanning.md).

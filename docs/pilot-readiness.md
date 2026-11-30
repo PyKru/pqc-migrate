@@ -16,7 +16,7 @@ Product version remains **0.1.0**. This pack prepares a controlled enterprise pi
 ## Commands
 
 ```bash
-npm ci --legacy-peer-deps
+npm ci
 npm run install:smoke
 npm run deploy:validate
 npm run estate:assess
