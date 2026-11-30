@@ -3,6 +3,7 @@
 **Status:** `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
 **Package:** `0.1.0`  
 **Implementation baseline (pre-fix):** `58ef8d8ad587f7d830a3a55665f6b8f576e8daad`  
+**Remediation commit (ready for independent re-verification):** `26279adf0b460a16c1f5a69fbc2aaa6170183d91`  
 **Independent review (historical):** `READY_AFTER_REMEDIATION` at review commit `482f113` — findings preserved; this document does **not** claim independent re-verification.
 
 ## Root causes
