@@ -14,9 +14,27 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PQC Migrate — Quantum's coming. Your RSA stack isn't ready.",
+  title: {
+    default: "PQC Migrate — Quantum-ready migration without breaking your estate",
+    template: "%s · PQC Migrate",
+  },
   description:
-    "Find quantum risk in your estate, flip to hybrid NIST crypto, and migrate without breaking apps. Local SoftHSM demo included.",
+    "Local-first post-quantum discovery, assessment, and hybrid→pure-PQ migration with NIST ML-KEM / ML-DSA. SoftHSM fixture included — not a FIPS product claim.",
+  metadataBase: new URL("http://localhost:3457"),
+  openGraph: {
+    title: "PQC Migrate",
+    description:
+      "Quantum-ready migration without breaking your estate. Discover → assess → hybrid → migrate → validate.",
+    images: [{ url: "/og.jpg", width: 1200, height: 675, alt: "PQC Migrate social preview" }],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PQC Migrate",
+    description:
+      "Local-first post-quantum migration toolkit — NIST ML-KEM / ML-DSA.",
+    images: ["/og.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

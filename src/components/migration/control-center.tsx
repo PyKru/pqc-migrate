@@ -443,6 +443,12 @@ export function ControlCenter() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <a
+            href="/docs"
+            className="rounded-md border border-[color-mix(in_oklab,var(--teal)_30%,white)] bg-white/70 px-3 py-1.5 text-sm text-[var(--teal-deep)] transition hover:bg-white"
+          >
+            Docs
+          </a>
           <Badge className="rounded-md bg-[var(--citrus)] text-[var(--citrus-ink)] hover:bg-[var(--citrus)]">
             NIST ready
           </Badge>

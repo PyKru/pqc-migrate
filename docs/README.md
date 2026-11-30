@@ -13,7 +13,9 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [`migration/`](./migration/) | Migration guides, compatibility, interop, performance |
 | [`milestones/`](./milestones/) | Version milestone checklists |
 | [`evidence/`](./evidence/) | Machine evidence JSON + external review (**path stable for CI**) |
-| [`media/`](./media/) | Workflow diagrams, demo GIF/MP4 for README |
+| [`media/`](./media/) | Workflow diagrams, social preview, demo GIF/MP4 |
+
+**App docs landing:** run `npm run dev` and open `/docs` (dashboard remains `/`).
 | [`adr/`](./adr/) | Architecture decision records |
 | [`compliance/`](./compliance/) | Control-mapping templates |
 

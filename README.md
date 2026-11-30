@@ -5,17 +5,37 @@
 
 PQC Migrate is an open-source, enterprise-oriented **infrastructure migration platform** — not another cryptographic library. It helps organizations make post-quantum readiness an **achievable upgrade** rather than a disruptive replacement.
 
-## Mission
+![PQC Migrate social preview](./docs/media/social-preview.jpg)
 
-- Discover cryptographic dependencies  
-- Identify quantum-vulnerable infrastructure  
-- Prioritize migration risks  
-- Introduce standardized PQC (NIST ML-KEM / ML-DSA)  
-- Maintain interoperability with legacy systems  
-- Migrate without disrupting business operations  
-- Measure readiness with a clear maturity model  
+**Docs landing (local):** `npm run dev` → [http://127.0.0.1:3457/docs](http://127.0.0.1:3457/docs) · Dashboard: [http://127.0.0.1:3457/](http://127.0.0.1:3457/) · Full index: [`docs/README.md`](./docs/README.md)
 
-RSA-2048 is treated as **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk). This project does **not** claim RSA-2048 is classically broken today. Public break rumors are **not** evidence — use operator-selected `--posture baseline|elevated|emergency` only as a planning dial ([`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md)).
+## Quick Start
+
+From a clean machine:
+
+```bash
+npm ci
+npm run pqc -- discover --path ./examples/sample-estate
+npm run pqc -- assess --path ./examples/sample-estate
+npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/pqc-report.html
+npm run dev -- --port 3457
+```
+
+Then open **http://127.0.0.1:3457/docs** for the documentation landing page, or **/** for the control-center dashboard.
+
+**Honesty:** SoftHSM ≠ physical HSM · `cloud-kms-mock` ≠ live cloud · KATs ≠ FIPS.
+
+Full verify matrix (lint, build, tests, gates, SoftHSM, pilot, evidence): [`docs/getting-started/install.md`](./docs/getting-started/install.md).
+
+Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturity`, `estate assess`. Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
+
+## Demonstration
+
+Short walkthrough of Discover → Assess → Hybrid → Migrate → Validate:
+
+![Demo walkthrough](./docs/media/demo-workflow.gif)
+
+Video: [`docs/media/demo-workflow.mp4`](./docs/media/demo-workflow.mp4) — also at `/demo-workflow.mp4` and embedded on the docs landing page when the app is running.
 
 ## Visual overview
 
@@ -27,6 +47,7 @@ How the platform walks an estate from inventory to validated PQ readiness:
 
 | Asset | What it shows |
 |-------|----------------|
+| [`docs/media/social-preview.jpg`](./docs/media/social-preview.jpg) | Social / Open Graph preview (`public/og.jpg`) |
 | [`docs/media/workflow-lifecycle.svg`](./docs/media/workflow-lifecycle.svg) | Six-stage product workflow |
 | [`docs/media/hybrid-coexistence.svg`](./docs/media/hybrid-coexistence.svg) | Classical → hybrid → pure PQ path |
 | [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif) | Short animated walkthrough |
@@ -50,21 +71,17 @@ flowchart LR
 
 </details>
 
-## First product: Discovery & Assessment
+## Mission
 
-Answer: **“How exposed is my organization to future quantum computing threats?”**
+- Discover cryptographic dependencies  
+- Identify quantum-vulnerable infrastructure  
+- Prioritize migration risks  
+- Introduce standardized PQC (NIST ML-KEM / ML-DSA)  
+- Maintain interoperability with legacy systems  
+- Migrate without disrupting business operations  
+- Measure readiness with a clear maturity model  
 
-```bash
-npm install
-npm test
-npm run pqc -- report --path ./examples/sample-estate --format html --out ./examples/sample-report.html
-npm run pqc -- maturity --path ./examples/sample-estate
-npm run dev -- --port 3457
-```
-
-Also: `discover`, `assess`, `plan`, `certificates inspect`, `tls assess`, `data inspect`.
-
-Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
+RSA-2048 is treated as **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk). This project does **not** claim RSA-2048 is classically broken today. Public break rumors are **not** evidence — use operator-selected `--posture baseline|elevated|emergency` only as a planning dial ([`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md)).
 
 ## Seven engines
 
@@ -95,31 +112,19 @@ Root holds conventions + normative SoTs; design narratives live under [`docs/`](
 
 **Modular · provider-independent · local-first.** Organizations run discovery inside their own infrastructure; cryptographic inventory does not need to leave their environment; providers are swappable; Enterprise management is optional; migration stays under organizational control — especially for government, banking, healthcare, and critical infrastructure.
 
-### Quick start (v0.1.0 discovery & assessment)
-
-Prefer a **clean lockfile install** — full matrix in [`docs/getting-started/install.md`](./docs/getting-started/install.md).
-
-**Honesty:** SoftHSM ≠ physical HSM · `cloud-kms-mock` ≠ live cloud · KATs ≠ FIPS.
+### Extended CLI (after Quick Start)
 
 ```bash
-npm ci
-npm run install:smoke
-npm run lint && npm run build
-npm test && npm run test:gates
-npm run pqc -- --version
-npm run pqc -- discover --path ./examples/sample-estate
-npm run pqc -- assess --path ./examples/sample-estate
 npm run pqc -- assess --path ./examples/enterprise-estate --posture elevated
-npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/pqc-report.html
 npm run pqc -- estate assess --path ./examples/enterprise-estate --posture emergency
 npm run pqc -- certificates inspect --path ./examples/sample-estate
 npm run pqc -- tls assess --path ./examples/sample-estate
 npm run pqc -- ssh assess --path ./examples/sample-estate
+npm run pqc -- hsm provision --label lab
+npm run pqc -- kms create --alias lab-kek
 # Optional authorized probes:
 # npm run pqc -- tls endpoint --host example.com --authorize YES
 # npm run pqc -- discover --path . --runtime --pid $$ --authorize YES
-npm run pqc -- hsm provision --label lab
-npm run pqc -- kms create --alias lab-kek
 ```
 
 `"private": true` — install from source/git today; public npm CLI distribution needs a deliberate packaging plan ([`docs/getting-started/install.md`](./docs/getting-started/install.md)).
