@@ -1,14 +1,15 @@
-# CVR-01 Phase 2 — Preparation (documentation only)
+# CVR-01 Phase 2
 
-**Status:** `PHASE_2_PROPOSAL_READY_FOR_AUTHORIZATION`  
-**Implementation:** **NOT AUTHORIZED**  
-**Preserves:** Phase 1 scope decision `87b817d` (`PHASE_1_VERIFIED_WITH_LIMITATIONS` @ `50cbab6`)
+**Status:** `PHASE_2_SCOPE_APPROVED_AWAITING_IMPLEMENTATION_START`  
+**Proposal contract:** `3074b8f`  
+**Coding:** **NOT AUTHORIZED** until an explicit implementation-start decision
 
 | Document | Role |
 |---|---|
-| [phase-2-proposal.md](./phase-2-proposal.md) | Boundaries, entities, subphases, acceptance, exclusions |
-| [phase-2-reuse-map.md](./phase-2-reuse-map.md) | Exact modules/APIs and trust guarantees |
-| [phase-2-threat-model.md](./phase-2-threat-model.md) | Trust boundaries and failure modes |
-| [phase-2-test-strategy.md](./phase-2-test-strategy.md) | Adversarial cases 1–56 + demo + regressions |
+| [phase-2-scope-approval.md](./phase-2-scope-approval.md) | **Scope approval** — six milestones; coding still gated |
+| [phase-2-proposal.md](./phase-2-proposal.md) | Approved implementation contract (when coding starts) |
+| [phase-2-reuse-map.md](./phase-2-reuse-map.md) | Modules/APIs to reuse |
+| [phase-2-threat-model.md](./phase-2-threat-model.md) | Trust boundaries |
+| [phase-2-test-strategy.md](./phase-2-test-strategy.md) | Adversarial 1–56 + regressions |
 
-**STOP:** Do not implement Phase 2 until a separate explicit project decision authorizes implementation against this proposal.
+**STOP on coding** until explicitly authorized to begin implementation against this pack.
