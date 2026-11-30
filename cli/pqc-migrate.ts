@@ -481,7 +481,18 @@ async function main() {
     const { probePkcs11Module, hsmListHandles } = await import(
       "../core/providers/hsm-adapter"
     );
-    print({ ...probePkcs11Module(), handles: hsmListHandles() }, format);
+    const { softhsmAvailable, pkcs11CapabilityMatrix } = await import(
+      "../core/providers/pkcs11-softhsm"
+    );
+    print(
+      {
+        ...probePkcs11Module(),
+        handles: hsmListHandles(),
+        softhsm: softhsmAvailable(),
+        capabilityMatrix: pkcs11CapabilityMatrix(),
+      },
+      format,
+    );
     return;
   }
 

@@ -117,7 +117,8 @@ npm run limitations:status
 ## Milestone 0.1.0 — Foundation Release
 
 See [`docs/MILESTONE-0.1.0.md`](./docs/MILESTONE-0.1.0.md).  
-Acceptance: discover estate → assess risk → emit migration plan/report — **no destructive defaults**.
+Acceptance: discover estate → assess risk → emit migration plan/report — **no destructive defaults**.  
+Validation deepenings (E2E lifecycle, SoftHSM PKCS#11, evidence register) stay under **v0.1.0** — see [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md).
 
 ## Development standards
 

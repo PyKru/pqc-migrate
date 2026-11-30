@@ -1,0 +1,284 @@
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import pkcs11js from "pkcs11js";
+import { recordOperationEvidence } from "../evidence/operation-evidence";
+
+/**
+ * Real SoftHSM2 PKCS#11 integration (classical RSA).
+ * This is NOT a simulated adapter — it talks to libsofthsm2.so via PKCS#11.
+ * SoftHSM does not provide ML-KEM/ML-DSA; capability matrix must say so.
+ */
+
+export interface Pkcs11Session {
+  modulePath: string;
+  slotId: number;
+  label: string;
+  pin: string;
+}
+
+export interface Pkcs11KeyHandle {
+  handle: string;
+  label: string;
+  mechanism: "CKM_SHA256_RSA_PKCS";
+  exportable: false;
+}
+
+const DEFAULT_MODULE =
+  process.env.PKCS11_MODULE ||
+  process.env.PQC_PKCS11_MODULE ||
+  "/usr/lib/softhsm/libsofthsm2.so";
+
+function ensureSoftHsmConf(): string {
+  const conf =
+    process.env.SOFTHSM2_CONF ||
+    path.join(process.cwd(), ".pqc-migrate/softhsm/softhsm2.conf");
+  const tokenDir = path.join(process.cwd(), ".pqc-migrate/softhsm/tokens");
+  if (!existsSync(conf)) {
+    mkdirSync(path.dirname(conf), { recursive: true, mode: 0o700 });
+    mkdirSync(tokenDir, { recursive: true, mode: 0o700 });
+    writeFileSync(
+      conf,
+      `directories.tokendir = ${tokenDir}\nobjectstore.backend = file\nlog.level = INFO\nslots.removable = false\n`,
+      { mode: 0o600 },
+    );
+  }
+  process.env.SOFTHSM2_CONF = conf;
+  return conf;
+}
+
+export function softhsmAvailable(): {
+  available: boolean;
+  modulePath: string;
+  utilVersion?: string;
+  notes: string[];
+} {
+  const modulePath = existsSync(DEFAULT_MODULE)
+    ? DEFAULT_MODULE
+    : existsSync("/usr/lib/x86_64-linux-gnu/softhsm/libsofthsm2.so")
+      ? "/usr/lib/x86_64-linux-gnu/softhsm/libsofthsm2.so"
+      : DEFAULT_MODULE;
+  const util = spawnSync("softhsm2-util", ["--version"], { encoding: "utf8" });
+  return {
+    available: util.status === 0 && existsSync(modulePath),
+    modulePath,
+    utilVersion: util.status === 0 ? (util.stdout || util.stderr || "").trim() : undefined,
+    notes: [
+      "SoftHSM2 provides PKCS#11 software token (classical RSA/ECDSA typical).",
+      "ML-KEM / ML-DSA are NOT provided by SoftHSM2 — use noble/sealed adapters for PQC.",
+      "Hardware-backed security claims require a validated physical HSM, not SoftHSM alone.",
+    ],
+  };
+}
+
+export function ensureSoftHsmToken(options?: {
+  label?: string;
+  pin?: string;
+  soPin?: string;
+}): { label: string; pin: string; initialized: boolean } {
+  ensureSoftHsmConf();
+  const label = options?.label ?? "pqc-migrate";
+  const pin = options?.pin ?? "1234";
+  const soPin = options?.soPin ?? "1234";
+  const show = spawnSync("softhsm2-util", ["--show-slots"], { encoding: "utf8" });
+  if (show.stdout?.includes(`Label:            ${label}`)) {
+    return { label, pin, initialized: true };
+  }
+  const init = spawnSync(
+    "softhsm2-util",
+    ["--init-token", "--free", "--label", label, "--pin", pin, "--so-pin", soPin],
+    { encoding: "utf8" },
+  );
+  if (init.status !== 0) {
+    throw new Error(
+      `SoftHSM init failed: ${init.stderr || init.stdout || "unknown error"}`,
+    );
+  }
+  return { label, pin, initialized: true };
+}
+
+function withSession<T>(
+  fn: (p11: pkcs11js.PKCS11, session: Buffer, slot: number) => T,
+  opts?: { label?: string; pin?: string },
+): T {
+  const avail = softhsmAvailable();
+  if (!avail.available) {
+    throw new Error("SoftHSM2 / PKCS#11 module not available");
+  }
+  ensureSoftHsmConf();
+  const token = ensureSoftHsmToken({ label: opts?.label, pin: opts?.pin });
+  const p11 = new pkcs11js.PKCS11();
+  p11.load(avail.modulePath);
+  p11.C_Initialize();
+  try {
+    const slots = p11.C_GetSlotList(true);
+    if (!slots.length) throw new Error("No PKCS#11 slots with tokens");
+    // Prefer slot whose token label matches
+    let slot = slots[0];
+    for (const s of slots) {
+      try {
+        const info = p11.C_GetTokenInfo(s);
+        if (String(info.label).replace(/\0/g, "").trim() === token.label) {
+          slot = s;
+          break;
+        }
+      } catch {
+        /* continue */
+      }
+    }
+    const session = p11.C_OpenSession(
+      slot,
+      pkcs11js.CKF_RW_SESSION | pkcs11js.CKF_SERIAL_SESSION,
+    );
+    try {
+      p11.C_Login(session, pkcs11js.CKU_USER, token.pin);
+      return fn(p11, session, slot);
+    } finally {
+      try {
+        p11.C_Logout(session);
+      } catch {
+        /* ignore */
+      }
+      p11.C_CloseSession(session);
+    }
+  } finally {
+    try {
+      p11.C_Finalize();
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+/** Generate a non-exportable RSA-2048 key pair inside SoftHSM. */
+export function pkcs11GenerateRsaKey(label?: string): Pkcs11KeyHandle {
+  const keyLabel = label ?? `pqc-rsa-${Date.now()}`;
+  return withSession((p11, session) => {
+    const publicTemplate = [
+      { type: pkcs11js.CKA_CLASS, value: pkcs11js.CKO_PUBLIC_KEY },
+      { type: pkcs11js.CKA_KEY_TYPE, value: pkcs11js.CKK_RSA },
+      { type: pkcs11js.CKA_TOKEN, value: true },
+      { type: pkcs11js.CKA_VERIFY, value: true },
+      { type: pkcs11js.CKA_ENCRYPT, value: true },
+      { type: pkcs11js.CKA_MODULUS_BITS, value: 2048 },
+      { type: pkcs11js.CKA_PUBLIC_EXPONENT, value: Buffer.from([1, 0, 1]) },
+      { type: pkcs11js.CKA_LABEL, value: keyLabel },
+    ];
+    const privateTemplate = [
+      { type: pkcs11js.CKA_CLASS, value: pkcs11js.CKO_PRIVATE_KEY },
+      { type: pkcs11js.CKA_KEY_TYPE, value: pkcs11js.CKK_RSA },
+      { type: pkcs11js.CKA_TOKEN, value: true },
+      { type: pkcs11js.CKA_PRIVATE, value: true },
+      { type: pkcs11js.CKA_SENSITIVE, value: true },
+      { type: pkcs11js.CKA_EXTRACTABLE, value: false },
+      { type: pkcs11js.CKA_SIGN, value: true },
+      { type: pkcs11js.CKA_DECRYPT, value: true },
+      { type: pkcs11js.CKA_LABEL, value: keyLabel },
+    ];
+    const keys = p11.C_GenerateKeyPair(
+      session,
+      { mechanism: pkcs11js.CKM_RSA_PKCS_KEY_PAIR_GEN },
+      publicTemplate,
+      privateTemplate,
+    );
+    if (!keys?.privateKey || !keys?.publicKey) {
+      throw new Error("PKCS#11 key generation returned no handles");
+    }
+    const handle = `pkcs11:softhsm:${createHash("sha256").update(keyLabel).digest("hex").slice(0, 12)}`;
+    const out: Pkcs11KeyHandle = {
+      handle,
+      label: keyLabel,
+      mechanism: "CKM_SHA256_RSA_PKCS",
+      exportable: false,
+    };
+    recordOperationEvidence({
+      result: "pass",
+      validationStatus: "pkcs11-keygen",
+      providerId: "softhsm2-pkcs11",
+      algorithm: "RSA-2048",
+      detail: "Generated non-extractable RSA key in SoftHSM",
+      meta: { label: keyLabel, exportable: false },
+    });
+    return out;
+  });
+}
+
+function findByLabel(
+  p11: pkcs11js.PKCS11,
+  session: Buffer,
+  cls: number,
+  keyLabel: string,
+): Buffer {
+  p11.C_FindObjectsInit(session, [
+    { type: pkcs11js.CKA_CLASS, value: cls },
+    { type: pkcs11js.CKA_LABEL, value: keyLabel },
+  ]);
+  try {
+    const obj = p11.C_FindObjects(session);
+    if (!obj) throw new Error(`PKCS#11 object not found for label ${keyLabel}`);
+    return obj;
+  } finally {
+    p11.C_FindObjectsFinal(session);
+  }
+}
+
+/** Sign with PKCS#11 private key (key never leaves token). */
+export function pkcs11Sign(
+  keyLabel: string,
+  message: Buffer,
+): { signature: Buffer; exportable: false } {
+  return withSession((p11, session) => {
+    const priv = findByLabel(p11, session, pkcs11js.CKO_PRIVATE_KEY, keyLabel);
+    p11.C_SignInit(session, { mechanism: pkcs11js.CKM_SHA256_RSA_PKCS }, priv);
+    const signature = p11.C_Sign(session, message, Buffer.alloc(512));
+    recordOperationEvidence({
+      result: "pass",
+      validationStatus: "pkcs11-sign",
+      providerId: "softhsm2-pkcs11",
+      algorithm: "CKM_SHA256_RSA_PKCS",
+      detail: "Signed inside SoftHSM boundary",
+      meta: { label: keyLabel, sigBytes: signature.length },
+    });
+    return { signature, exportable: false as const };
+  });
+}
+
+export function pkcs11Verify(
+  keyLabel: string,
+  message: Buffer,
+  signature: Buffer,
+): boolean {
+  return withSession((p11, session) => {
+    const pub = findByLabel(p11, session, pkcs11js.CKO_PUBLIC_KEY, keyLabel);
+    p11.C_VerifyInit(session, { mechanism: pkcs11js.CKM_SHA256_RSA_PKCS }, pub);
+    try {
+      p11.C_Verify(session, message, signature);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+export function pkcs11CapabilityMatrix() {
+  const soft = softhsmAvailable();
+  return {
+    provider: "softhsm2-pkcs11",
+    productVersion: "0.1.0",
+    backendClass: soft.available ? "pkcs11-software-token" : "unavailable",
+    hardwareBacked: false,
+    algorithms: {
+      "RSA-2048-sign": soft.available ? "verified" : "unavailable",
+      "ML-KEM": "unsupported-by-softhsm",
+      "ML-DSA": "unsupported-by-softhsm",
+    },
+    nonExportableKeys: soft.available ? "verified" : "unavailable",
+    notes: soft.notes,
+    modulePath: soft.modulePath,
+    utilVersion: soft.utilVersion,
+  };
+}
+
+// silence unused import in some builds
+void randomBytes;

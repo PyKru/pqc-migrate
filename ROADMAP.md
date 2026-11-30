@@ -41,7 +41,8 @@ Snapshot: `npm run limitations:status`
 | **0.3.0** | Provider Expansion | Optional OQS/OpenSSL PQC dispatch when modules exist |
 | **1.0.0** | Enterprise Readiness | Multi-env RBAC/IdP, hardened audit export, operator runbooks |
 
-Current public milestone: **0.1.0 Foundation** (implemented in this repository).
+Current public milestone: **0.1.0 Foundation** (implemented in this repository).  
+Validation deepenings (E2E lifecycle, SoftHSM PKCS#11, evidence register) remain under **v0.1.0** — see [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md). Do not inflate the package version for these workstreams.
 
 ---
 

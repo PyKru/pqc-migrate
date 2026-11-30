@@ -24,6 +24,7 @@ describe("gate:hsm-kms (independent product enterprise-key-custody)", () => {
       "utf8",
     );
     expect(body).toContain("0.1.0-software-sealed");
+    expect(body).toContain("Platform product version:** `0.1.0`");
     expect(body).toContain("not-released");
     expect(body).toContain("Release-blocking for platform:** **no");
     expect(body).toMatch(/do not describe as .*real HSM done/i);

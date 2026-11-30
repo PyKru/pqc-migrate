@@ -73,10 +73,10 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 
 | ID | Limitation | Metric | Gate | Status | Next |
 |----|------------|--------|------|--------|------|
-| L-HSM-01 | Default backend is sealed **software** HSM, not validated hardware | `probePkcs11Module` + gate labels backend class | `gates/hsm-kms` | **partial** | Wire PKCS#11 module path when `PKCS11_MODULE` set |
+| L-HSM-01 | Sealed software HSM remains; SoftHSM PKCS#11 covers classical RSA | capability matrix + integration test | `gates/hsm-kms` | **partial** | Vendor hardware PKCS#11 still open |
 | L-HSM-02 | Cloud KMS is local sealed API-shape, not AWS/GCP/Azure | Describe API returns `provider: local-sealed-kms` | `gates/hsm-kms` | **partial** | Vendor adapters behind same alias interface |
 | L-HSM-03 | Secrets must never appear in describe/public APIs | Non-export asserts in gate | `gates/hsm-kms` | **mitigated** | Retain asserts across vendor adapters |
-| L-HSM-04 | SoftHSM/PKCS#11 optional — may be absent in CI | Optional soft-gate records `skipped` vs `pass` | `gates/hsm-kms` | **open** | CI image with SoftHSM for optional job |
+| L-HSM-04 | SoftHSM/PKCS#11 may be absent in some CI images | integration test skips cleanly if unavailable | `gates/hsm-kms` | **partial** | Document SoftHSM in CI images where required |
 
 **Gate exit (Track 3 software):** `npm run test:gate:hsm-kms` passes.  
 **Release rule:** “Real HSM/KMS integration” marketing language requires product version ≥ `0.2.0-pkcs11` or `0.2.0-cloud` in `gates/hsm-kms/GATE.md`, **not** merely platform `0.1.0`.

@@ -2,8 +2,9 @@
 
 **Track:** 3  
 **Product id:** `enterprise-key-custody`  
-**Product version:** `0.1.0-software-sealed`  
-**Hardware/cloud custody release:** `not-released`  
+**Product version:** `0.1.0-software-sealed+pkcs11-softhsm`  
+**Platform product version:** `0.1.0` (no bump)  
+**Hardware/cloud custody release:** `not-released` (SoftHSM is software PKCS#11, not hardware)  
 **Release-blocking for platform:** **no** (independent product)  
 **Command:** `npm run test:gate:hsm-kms`
 
@@ -36,4 +37,4 @@ Enable enterprise adoption via handle/alias key custody. Software-sealed adapter
 
 ## Status
 
-**software-sealed / partial** — do not describe as “real HSM done.”
+**software-sealed / partial** — SoftHSM PKCS#11 classical RSA verified when available; do not describe as “real HSM done.”
