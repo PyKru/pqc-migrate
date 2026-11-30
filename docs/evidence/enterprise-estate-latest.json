@@ -16,18 +16,134 @@
     "mixedDependencies": true
   },
   "discoveryTotal": 45,
-  "organizationScore": 54,
+  "organizationScore": 64,
   "maturityLevel": 3,
+  "riskPosture": "elevated",
+  "postureBanner": "Operator selected elevated posture: prioritize RSA-1024 and long-lived RSA key-transport for accelerated migration planning. This is not a claim that RSA-2048 is broken. Posture is operator-selected.",
+  "rsaUrgency": {
+    "title": "What changes if classical RSA pressure rises",
+    "posture": "elevated",
+    "postureOperatorSelected": true,
+    "disclaimer": "This briefing reflects an operator-selected risk posture for planning under compressed classical RSA timelines. It is not evidence that RSA-2048 is classically broken today.",
+    "inventory": {
+      "rsaTotal": 27,
+      "rsa1024": 0,
+      "rsa2048": 10,
+      "keyTransport": 12,
+      "backupWrap": 2,
+      "databaseWrap": 2,
+      "longRetentionEnvelopes": 16,
+      "classicalTls": 7,
+      "signatureAuth": 9
+    },
+    "topAssets": [
+      {
+        "dependencyId": "e746c27ad23abbd1",
+        "algorithm": "RSA-backup-wrap",
+        "purpose": "backup-encryption",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/backups/nightly-rsa-kek.md",
+        "score": 95,
+        "recommendedSequence": 1
+      },
+      {
+        "dependencyId": "deae155afc2bb363",
+        "algorithm": "RSA-DB-wrap",
+        "purpose": "database-encryption",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/README.md",
+        "score": 92,
+        "recommendedSequence": 2
+      },
+      {
+        "dependencyId": "bc93dbfccb82f704",
+        "algorithm": "RSA-backup-wrap",
+        "purpose": "backup-encryption",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/mysql-keyring.yml",
+        "score": 92,
+        "recommendedSequence": 3
+      },
+      {
+        "dependencyId": "7a7b7027e749c3d5",
+        "algorithm": "RSA-DB-wrap",
+        "purpose": "database-encryption",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/postgres-tde.yml",
+        "score": 92,
+        "recommendedSequence": 4
+      },
+      {
+        "dependencyId": "4e3d9c25541dce56",
+        "algorithm": "RSA-2048",
+        "purpose": "certificate-auth",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/certs/leaf-rsa-2048-payment.crt",
+        "score": 91,
+        "recommendedSequence": 5
+      },
+      {
+        "dependencyId": "6847af09fc5d5df0",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/backups/nightly-rsa-kek.md",
+        "score": 89,
+        "recommendedSequence": 6
+      },
+      {
+        "dependencyId": "d70bcf5f6a42868a",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/README.md",
+        "score": 86,
+        "recommendedSequence": 7
+      },
+      {
+        "dependencyId": "ffec4143d2f19c08",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/postgres-tde.yml",
+        "score": 86,
+        "recommendedSequence": 8
+      },
+      {
+        "dependencyId": "ce4cfb0df451a6f5",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/tls/nginx-tls12.conf",
+        "score": 86,
+        "recommendedSequence": 9
+      },
+      {
+        "dependencyId": "09e2f37192e680b1",
+        "algorithm": "RSA-3072",
+        "purpose": "key-transport",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/mysql-keyring.yml",
+        "score": 81,
+        "recommendedSequence": 10
+      }
+    ],
+    "first72HourActions": [
+      "Assess: run discovery + assess with elevated/emergency posture; export local report (JSON/HTML) for owners — do not claim RSA-2048 is classically broken without independent evidence.",
+      "Rewrap pilots: authorize hybrid/ML-KEM rewrap drills for highest-scoring RSA key-transport, backup KEK, and DB wrap assets while private keys still work; retain legacy blobs.",
+      "Dual-sign: plan ML-DSA dual-sign for RSA signature/API auth paths that ranked under this posture; do not auto-rotate production keys.",
+      "Cert plan: inventory classical-only TLS terminations and RSA certs; sequence CA/client readiness — never auto-replace production certificates."
+    ]
+  },
+  "purePqEndState": "ML-KEM-768 + ML-DSA-65 with AES-256-GCM envelopes; hybrid marked transition-only",
+  "classicalDependencyCount": 33,
+  "historicalPlaybookTitle": "Break glass while keys still work",
+  "custodyHardwareBacked": false,
   "encryptedEnvelopeCandidates": 6,
   "certificateCount": 9,
-  "sequencingWaves": 3,
+  "sequencingWaves": 4,
   "executiveSummary": [
     "69 nodes / 373 edges in dependency map",
-    "Organization risk score 54 (not a security guarantee)",
-    "Recommended phase: hybrid-dual",
+    "Organization risk score 64 (not a security guarantee)",
+    "Risk posture: elevated (operator-selected)",
+    "Pure-PQ destination: ML-KEM-768 + ML-DSA-65 with AES-256-GCM envelopes; hybrid marked transition-only",
+    "33 classical-dependent asset(s) remain",
+    "Recommended bridge phase: hybrid-dual (hybrid is transition-only)",
     "8 encrypted-data assets with high/critical HNDL risk",
-    "2 classical-only TLS terminations detected"
+    "2 classical-only TLS terminations detected",
+    "Cert/TLS: assessment + sequencing only — never auto-replace production certificates.",
+    "Urgency rewrap reduces future exposure; it does not un-leak past harvests."
   ],
   "failures": [],
-  "assessedAt": "2026-11-30T01:12:04.852Z"
+  "assessedAt": "2026-11-30T03:02:09.845Z"
 }

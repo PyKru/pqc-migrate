@@ -74,18 +74,21 @@ npm ci
 npm run install:smoke
 npm run deploy:validate
 npm run estate:generate    # optional regenerate
-npm run estate:assess      # coherent assessment of examples/enterprise-estate
+npm run estate:assess -- --posture elevated
+npm run pilot:acceptance-snapshot -- --posture elevated
+npm run cloud-kms:mock-evidence   # optional custody scaffold — not live cloud
 npm test                   # ≥ 123 tests green; four progressive gates still pass
 ```
 
 And observe:
 
 - **Coverage** across RSA-2048/3072/4096, ECC, multiple CAs, TLS 1.2 + 1.3, SSH, mixed deps, expired/malformed certs, historical RSA envelopes, SoftHSM PKCS#11 fixture  
-- **Coherent outputs:** organization score, maturity, sequencing waves, executive summary, recommendations — without private keys in artifacts  
+- **Coherent outputs:** organization score, maturity, sequencing waves A–D, pure-PQ destination, break-glass appendix, executive summary, recommendations — without private keys in artifacts  
+- **Posture honesty:** elevated/emergency are operator-selected — not a claim that RSA-2048 is classically broken  
 - **Resilience proof:** checkpoint restore + interrupted orchestrator resume (via `npm run pilot:validate` or estate recovery paths)  
-- **Evidence:** `docs/evidence/enterprise-estate-latest.json` + audit correlation / digest export  
+- **Evidence:** `docs/evidence/enterprise-estate-latest.json` + `pilot-acceptance-snapshot.json` + audit correlation / digest export  
 
-If the demo story is unclear, **fix the demo** before adding features.
+If the demo story is unclear, **fix the demo** before adding features. Next human step after reference estate passes: [`docs/design-partner-invite.md`](../../docs/design-partner-invite.md) (**one** org).
 
 ---
 

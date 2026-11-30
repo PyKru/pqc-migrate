@@ -1,187 +1,569 @@
 {
   "productVersion": "0.1.0",
-  "estate": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate",
-  "assessedAt": "2026-11-30T01:12:06.438Z",
-  "discoverySummary": {
-    "total": 45,
-    "rsaCount": 25,
-    "eccCount": 8,
-    "tlsHints": 4,
-    "highPriority": 21,
-    "codeSigning": 0,
-    "apiAuth": 0,
-    "database": 2,
-    "caInfrastructure": 1
+  "phase": "Enterprise Pilot Readiness",
+  "assessedAt": "2026-11-30T03:02:10.791Z",
+  "estate": "/agent/repos/pqc-migrate/examples/enterprise-estate",
+  "primaryPosture": "elevated",
+  "baseline": {
+    "productVersion": "0.1.0",
+    "estate": "/agent/repos/pqc-migrate/examples/enterprise-estate",
+    "riskPosture": "baseline",
+    "postureBanner": "RSA-2048 remains the public baseline for classical hardness; this tool prioritizes quantum / HNDL migration. Posture is operator-selected — not cryptographic proof that RSA is broken.",
+    "assessedAt": "2026-11-30T03:02:10.619Z",
+    "discoverySummary": {
+      "total": 45,
+      "rsaCount": 25,
+      "eccCount": 8,
+      "tlsHints": 4,
+      "highPriority": 21,
+      "codeSigning": 0,
+      "apiAuth": 0,
+      "database": 2,
+      "caInfrastructure": 1
+    },
+    "byAlgorithm": {
+      "RSA-2048": 10,
+      "RSA-CA": 1,
+      "RSA-DB-wrap": 2,
+      "RSA-backup-wrap": 2,
+      "RSA-3072": 6,
+      "TLS configuration": 4,
+      "RSA-4096": 4,
+      "HSM/PKCS#11 reference": 3,
+      "crypto-library": 1,
+      "ECC/ECDH": 6,
+      "X.509 (parse-failed)": 2,
+      "EC-prime256v1": 1,
+      "EC-secp384r1": 1,
+      "SSH-RSA/host config": 2
+    },
+    "certSummary": {
+      "total": 9,
+      "rsaCount": 7,
+      "ecCount": 2,
+      "expiringWithin90Days": 1,
+      "derCount": 0
+    },
+    "tlsSummary": {
+      "total": 4,
+      "classicalOnly": 2,
+      "hybridPossible": 0
+    },
+    "sshSummary": {
+      "total": 2,
+      "deprecatedHostKeySignals": 1,
+      "pqHybridHints": 0
+    },
+    "encryptedSummary": {
+      "total": 11,
+      "highHndl": 8,
+      "envelopeCandidates": 6
+    },
+    "categoryDistribution": {
+      "critical": 0,
+      "high": 6,
+      "medium": 24,
+      "low": 15,
+      "informational": 0
+    },
+    "organizationScore": 54,
+    "quantumReadiness": 46,
+    "maturity": {
+      "level": 3,
+      "label": "Prepared"
+    },
+    "purePqEndState": "ML-KEM-768 + ML-DSA-65 with AES-256-GCM envelopes; hybrid marked transition-only",
+    "hybridRole": "transition-only",
+    "classicalDependencyCount": 33,
+    "rsaUrgency": {
+      "title": "What changes if classical RSA pressure rises",
+      "inventory": {
+        "rsaTotal": 27,
+        "rsa1024": 0,
+        "rsa2048": 10,
+        "keyTransport": 12,
+        "backupWrap": 2,
+        "databaseWrap": 2,
+        "longRetentionEnvelopes": 16,
+        "classicalTls": 7,
+        "signatureAuth": 9
+      },
+      "topAssetCount": 10,
+      "first72HourActions": [
+        "Assess: run discovery + assess with elevated/emergency posture; export local report (JSON/HTML) for owners — do not claim RSA-2048 is classically broken without independent evidence.",
+        "Rewrap pilots: authorize hybrid/ML-KEM rewrap drills for highest-scoring RSA key-transport, backup KEK, and DB wrap assets while private keys still work; retain legacy blobs.",
+        "Dual-sign: plan ML-DSA dual-sign for RSA signature/API auth paths that ranked under this posture; do not auto-rotate production keys.",
+        "Cert plan: inventory classical-only TLS terminations and RSA certs; sequence CA/client readiness — never auto-replace production certificates."
+      ]
+    },
+    "historicalPlaybook": {
+      "title": "Break glass while keys still work",
+      "honesty": "Urgency rewrap reduces future exposure while private keys still work. It does not un-leak past harvests or decrypt historical RSA ciphertext with ML-KEM alone. This playbook is not a claim that RSA-2048 is classically broken today.",
+      "checklistCount": 4,
+      "classifiedFindingCount": 27
+    },
+    "custody": {
+      "productId": "enterprise-key-custody",
+      "productVersion": "0.1.0-software-sealed+pkcs11-softhsm",
+      "hardwareCloudRelease": "not-released",
+      "softHsm": {
+        "available": false,
+        "hardwareBacked": false,
+        "role": "fixture",
+        "notes": [
+          "SoftHSM classical RSA is a software PKCS#11 fixture for labs/CI — not hardware validated.",
+          "backendClass=unavailable; ML-KEM=unsupported-by-softhsm",
+          "SoftHSM2 provides PKCS#11 software token (classical RSA/ECDSA typical).",
+          "ML-KEM / ML-DSA are NOT provided by SoftHSM2 — use noble/sealed adapters for PQC.",
+          "Hardware-backed security claims require a validated physical HSM, not SoftHSM alone."
+        ]
+      },
+      "prioritizedAdapterPath": {
+        "id": "cloud-kms-alias-interface",
+        "status": "scaffolded-mock",
+        "rationale": "Account-less cloud-kms-mock exists behind the alias interface (`npm run cloud-kms:mock-evidence`). Prefer one real cloud KMS for 0.2.0-cloud promotion; SoftHSM/vendor PKCS#11 remain alternate. Do not market live cloud custody from the mock alone."
+      },
+      "certTlsPolicy": {
+        "autoReplaceProductionCerts": false,
+        "mode": "assessment-and-sequencing-only"
+      },
+      "fipsPosture": {
+        "wholeProductFips1403Claimed": false,
+        "preferProviderSwappableModules": true,
+        "note": "Regulated pilots should swap in operator-validated FIPS modules via the provider interface; do not claim whole-product FIPS 140-3."
+      },
+      "limitations": [
+        "L-HSM-01",
+        "L-HSM-02",
+        "L-HSM-03",
+        "L-HSM-04",
+        "L-PQC-04"
+      ],
+      "disclaimer": "Custody status is gate-backed honesty, not a claim that real HSM/KMS integration is complete. Limitation statuses move with gate evidence — not marketing copy."
+    },
+    "sequencingWaves": [
+      {
+        "wave": 1,
+        "id": "A",
+        "title": "Wave A: Hybrid rewrap",
+        "rationale": "Rewrap DEKs / KEKs under hybrid (RSA+ML-KEM or X25519+ML-KEM) while private keys still work; retain legacy blobs.",
+        "nodeCount": 12,
+        "autoReplaceCerts": false
+      },
+      {
+        "wave": 2,
+        "id": "B",
+        "title": "Wave B: Dual-sign",
+        "rationale": "Add ML-DSA-65 dual-sign alongside RSA/ECC signatures for API auth and code-signing pilots.",
+        "nodeCount": 12,
+        "autoReplaceCerts": false
+      },
+      {
+        "wave": 3,
+        "id": "C",
+        "title": "Wave C: Retire classical from new writes",
+        "rationale": "Stop issuing classical-only KEMs/signatures for new writes; prefer ML-KEM-768 + ML-DSA-65 + AES-256-GCM.",
+        "nodeCount": 12,
+        "autoReplaceCerts": false
+      },
+      {
+        "wave": 4,
+        "id": "D",
+        "title": "Wave D: Cert / PKI cutover (manual)",
+        "rationale": "Operator-driven CA/TLS cutover after client readiness — assessment and sequencing only; never auto-replace production certificates.",
+        "nodeCount": 13,
+        "autoReplaceCerts": false
+      }
+    ],
+    "executiveSummary": [
+      "69 nodes / 373 edges in dependency map",
+      "Organization risk score 54 (not a security guarantee)",
+      "Risk posture: baseline (operator-selected)",
+      "Pure-PQ destination: ML-KEM-768 + ML-DSA-65 with AES-256-GCM envelopes; hybrid marked transition-only",
+      "33 classical-dependent asset(s) remain",
+      "Recommended bridge phase: hybrid-dual (hybrid is transition-only)",
+      "8 encrypted-data assets with high/critical HNDL risk",
+      "2 classical-only TLS terminations detected",
+      "Cert/TLS: assessment + sequencing only — never auto-replace production certificates.",
+      "Urgency rewrap reduces future exposure; it does not un-leak past harvests."
+    ],
+    "topRecommendations": [
+      {
+        "priority": 1,
+        "category": "high",
+        "algorithm": "RSA-2048",
+        "purpose": "certificate-auth",
+        "score": 77,
+        "approach": "Certificate/TLS: inventory CA and client PQ support; renew classical certs on schedule; pilot hybrid cert binding — never auto-invalidate or replace production certs.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/certs/leaf-rsa-2048-payment.crt"
+      },
+      {
+        "priority": 2,
+        "category": "high",
+        "algorithm": "RSA-CA",
+        "purpose": "ca-infrastructure",
+        "score": 74,
+        "approach": "Certificate/TLS: inventory CA and client PQ support; renew classical certs on schedule; pilot hybrid cert binding — never auto-invalidate or replace production certs.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/README.md"
+      },
+      {
+        "priority": 3,
+        "category": "high",
+        "algorithm": "RSA-backup-wrap",
+        "purpose": "backup-encryption",
+        "score": 73,
+        "approach": "Historical RSA-encrypted data: assess private-key availability, encryption format, and recovery before any rewrap; prefer hybrid rewrap of KEKs when keys are available.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/backups/nightly-rsa-kek.md"
+      },
+      {
+        "priority": 4,
+        "category": "high",
+        "algorithm": "RSA-DB-wrap",
+        "purpose": "database-encryption",
+        "score": 70,
+        "approach": "Database encryption often wraps DEKs: rewrap KEKs toward ML-KEM/hybrid; do not assume ML-KEM decrypts historical rows without rewrap.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/README.md"
+      },
+      {
+        "priority": 5,
+        "category": "high",
+        "algorithm": "RSA-backup-wrap",
+        "purpose": "backup-encryption",
+        "score": 70,
+        "approach": "Historical RSA-encrypted data: assess private-key availability, encryption format, and recovery before any rewrap; prefer hybrid rewrap of KEKs when keys are available.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/mysql-keyring.yml"
+      },
+      {
+        "priority": 6,
+        "category": "high",
+        "algorithm": "RSA-DB-wrap",
+        "purpose": "database-encryption",
+        "score": 70,
+        "approach": "Database encryption often wraps DEKs: rewrap KEKs toward ML-KEM/hybrid; do not assume ML-KEM decrypts historical rows without rewrap.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/postgres-tde.yml"
+      },
+      {
+        "priority": 7,
+        "category": "medium",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "score": 67,
+        "approach": "Historical RSA-encrypted data: assess private-key availability, encryption format, and recovery before any rewrap; prefer hybrid rewrap of KEKs when keys are available.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/backups/nightly-rsa-kek.md"
+      },
+      {
+        "priority": 8,
+        "category": "medium",
+        "algorithm": "TLS configuration",
+        "purpose": "tls",
+        "score": 65,
+        "approach": "Certificate/TLS: inventory CA and client PQ support; renew classical certs on schedule; pilot hybrid cert binding — never auto-invalidate or replace production certs.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/apps/payment-api.properties"
+      },
+      {
+        "priority": 9,
+        "category": "medium",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "score": 64,
+        "approach": "RSA key establishment / envelope wrap: evaluate ML-KEM-based or standardized hybrid key establishment; rewrap DEKs while retaining RSA unwrap until clients migrate.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/README.md"
+      },
+      {
+        "priority": 10,
+        "category": "medium",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "score": 64,
+        "approach": "RSA key establishment / envelope wrap: evaluate ML-KEM-based or standardized hybrid key establishment; rewrap DEKs while retaining RSA unwrap until clients migrate.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/postgres-tde.yml"
+      }
+    ],
+    "recommendationCount": 45
   },
-  "byAlgorithm": {
-    "RSA-2048": 10,
-    "RSA-CA": 1,
-    "RSA-DB-wrap": 2,
-    "RSA-backup-wrap": 2,
-    "RSA-3072": 6,
-    "TLS configuration": 4,
-    "RSA-4096": 4,
-    "HSM/PKCS#11 reference": 3,
-    "crypto-library": 1,
-    "ECC/ECDH": 6,
-    "X.509 (parse-failed)": 2,
-    "EC-prime256v1": 1,
-    "EC-secp384r1": 1,
-    "SSH-RSA/host config": 2
+  "elevatedOrEmergency": {
+    "productVersion": "0.1.0",
+    "estate": "/agent/repos/pqc-migrate/examples/enterprise-estate",
+    "riskPosture": "elevated",
+    "postureBanner": "Operator selected elevated posture: prioritize RSA-1024 and long-lived RSA key-transport for accelerated migration planning. This is not a claim that RSA-2048 is broken. Posture is operator-selected.",
+    "assessedAt": "2026-11-30T03:02:10.788Z",
+    "discoverySummary": {
+      "total": 45,
+      "rsaCount": 25,
+      "eccCount": 8,
+      "tlsHints": 4,
+      "highPriority": 21,
+      "codeSigning": 0,
+      "apiAuth": 0,
+      "database": 2,
+      "caInfrastructure": 1
+    },
+    "byAlgorithm": {
+      "RSA-2048": 10,
+      "RSA-CA": 1,
+      "RSA-DB-wrap": 2,
+      "RSA-backup-wrap": 2,
+      "RSA-3072": 6,
+      "TLS configuration": 4,
+      "RSA-4096": 4,
+      "HSM/PKCS#11 reference": 3,
+      "crypto-library": 1,
+      "ECC/ECDH": 6,
+      "X.509 (parse-failed)": 2,
+      "EC-prime256v1": 1,
+      "EC-secp384r1": 1,
+      "SSH-RSA/host config": 2
+    },
+    "certSummary": {
+      "total": 9,
+      "rsaCount": 7,
+      "ecCount": 2,
+      "expiringWithin90Days": 1,
+      "derCount": 0
+    },
+    "tlsSummary": {
+      "total": 4,
+      "classicalOnly": 2,
+      "hybridPossible": 0
+    },
+    "sshSummary": {
+      "total": 2,
+      "deprecatedHostKeySignals": 1,
+      "pqHybridHints": 0
+    },
+    "encryptedSummary": {
+      "total": 11,
+      "highHndl": 8,
+      "envelopeCandidates": 6
+    },
+    "categoryDistribution": {
+      "critical": 9,
+      "high": 12,
+      "medium": 9,
+      "low": 15,
+      "informational": 0
+    },
+    "organizationScore": 64,
+    "quantumReadiness": 36,
+    "maturity": {
+      "level": 3,
+      "label": "Prepared"
+    },
+    "purePqEndState": "ML-KEM-768 + ML-DSA-65 with AES-256-GCM envelopes; hybrid marked transition-only",
+    "hybridRole": "transition-only",
+    "classicalDependencyCount": 33,
+    "rsaUrgency": {
+      "title": "What changes if classical RSA pressure rises",
+      "inventory": {
+        "rsaTotal": 27,
+        "rsa1024": 0,
+        "rsa2048": 10,
+        "keyTransport": 12,
+        "backupWrap": 2,
+        "databaseWrap": 2,
+        "longRetentionEnvelopes": 16,
+        "classicalTls": 7,
+        "signatureAuth": 9
+      },
+      "topAssetCount": 10,
+      "first72HourActions": [
+        "Assess: run discovery + assess with elevated/emergency posture; export local report (JSON/HTML) for owners — do not claim RSA-2048 is classically broken without independent evidence.",
+        "Rewrap pilots: authorize hybrid/ML-KEM rewrap drills for highest-scoring RSA key-transport, backup KEK, and DB wrap assets while private keys still work; retain legacy blobs.",
+        "Dual-sign: plan ML-DSA dual-sign for RSA signature/API auth paths that ranked under this posture; do not auto-rotate production keys.",
+        "Cert plan: inventory classical-only TLS terminations and RSA certs; sequence CA/client readiness — never auto-replace production certificates."
+      ]
+    },
+    "historicalPlaybook": {
+      "title": "Break glass while keys still work",
+      "honesty": "Urgency rewrap reduces future exposure while private keys still work. It does not un-leak past harvests or decrypt historical RSA ciphertext with ML-KEM alone. This playbook is not a claim that RSA-2048 is classically broken today.",
+      "checklistCount": 4,
+      "classifiedFindingCount": 27
+    },
+    "custody": {
+      "productId": "enterprise-key-custody",
+      "productVersion": "0.1.0-software-sealed+pkcs11-softhsm",
+      "hardwareCloudRelease": "not-released",
+      "softHsm": {
+        "available": false,
+        "hardwareBacked": false,
+        "role": "fixture",
+        "notes": [
+          "SoftHSM classical RSA is a software PKCS#11 fixture for labs/CI — not hardware validated.",
+          "backendClass=unavailable; ML-KEM=unsupported-by-softhsm",
+          "SoftHSM2 provides PKCS#11 software token (classical RSA/ECDSA typical).",
+          "ML-KEM / ML-DSA are NOT provided by SoftHSM2 — use noble/sealed adapters for PQC.",
+          "Hardware-backed security claims require a validated physical HSM, not SoftHSM alone."
+        ]
+      },
+      "prioritizedAdapterPath": {
+        "id": "cloud-kms-alias-interface",
+        "status": "scaffolded-mock",
+        "rationale": "Account-less cloud-kms-mock exists behind the alias interface (`npm run cloud-kms:mock-evidence`). Prefer one real cloud KMS for 0.2.0-cloud promotion; SoftHSM/vendor PKCS#11 remain alternate. Do not market live cloud custody from the mock alone."
+      },
+      "certTlsPolicy": {
+        "autoReplaceProductionCerts": false,
+        "mode": "assessment-and-sequencing-only"
+      },
+      "fipsPosture": {
+        "wholeProductFips1403Claimed": false,
+        "preferProviderSwappableModules": true,
+        "note": "Regulated pilots should swap in operator-validated FIPS modules via the provider interface; do not claim whole-product FIPS 140-3."
+      },
+      "limitations": [
+        "L-HSM-01",
+        "L-HSM-02",
+        "L-HSM-03",
+        "L-HSM-04",
+        "L-PQC-04"
+      ],
+      "disclaimer": "Custody status is gate-backed honesty, not a claim that real HSM/KMS integration is complete. Limitation statuses move with gate evidence — not marketing copy."
+    },
+    "sequencingWaves": [
+      {
+        "wave": 1,
+        "id": "A",
+        "title": "Wave A: Hybrid rewrap",
+        "rationale": "Rewrap DEKs / KEKs under hybrid (RSA+ML-KEM or X25519+ML-KEM) while private keys still work; retain legacy blobs.",
+        "nodeCount": 12,
+        "autoReplaceCerts": false
+      },
+      {
+        "wave": 2,
+        "id": "B",
+        "title": "Wave B: Dual-sign",
+        "rationale": "Add ML-DSA-65 dual-sign alongside RSA/ECC signatures for API auth and code-signing pilots.",
+        "nodeCount": 12,
+        "autoReplaceCerts": false
+      },
+      {
+        "wave": 3,
+        "id": "C",
+        "title": "Wave C: Retire classical from new writes",
+        "rationale": "Stop issuing classical-only KEMs/signatures for new writes; prefer ML-KEM-768 + ML-DSA-65 + AES-256-GCM.",
+        "nodeCount": 12,
+        "autoReplaceCerts": false
+      },
+      {
+        "wave": 4,
+        "id": "D",
+        "title": "Wave D: Cert / PKI cutover (manual)",
+        "rationale": "Operator-driven CA/TLS cutover after client readiness — assessment and sequencing only; never auto-replace production certificates.",
+        "nodeCount": 13,
+        "autoReplaceCerts": false
+      }
+    ],
+    "executiveSummary": [
+      "69 nodes / 373 edges in dependency map",
+      "Organization risk score 64 (not a security guarantee)",
+      "Risk posture: elevated (operator-selected)",
+      "Pure-PQ destination: ML-KEM-768 + ML-DSA-65 with AES-256-GCM envelopes; hybrid marked transition-only",
+      "33 classical-dependent asset(s) remain",
+      "Recommended bridge phase: hybrid-dual (hybrid is transition-only)",
+      "8 encrypted-data assets with high/critical HNDL risk",
+      "2 classical-only TLS terminations detected",
+      "Cert/TLS: assessment + sequencing only — never auto-replace production certificates.",
+      "Urgency rewrap reduces future exposure; it does not un-leak past harvests."
+    ],
+    "topRecommendations": [
+      {
+        "priority": 1,
+        "category": "critical",
+        "algorithm": "RSA-backup-wrap",
+        "purpose": "backup-encryption",
+        "score": 95,
+        "approach": "Historical RSA-encrypted data: assess private-key availability, encryption format, and recovery before any rewrap; prefer hybrid rewrap of KEKs when keys are available.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/backups/nightly-rsa-kek.md"
+      },
+      {
+        "priority": 2,
+        "category": "critical",
+        "algorithm": "RSA-DB-wrap",
+        "purpose": "database-encryption",
+        "score": 92,
+        "approach": "Database encryption often wraps DEKs: rewrap KEKs toward ML-KEM/hybrid; do not assume ML-KEM decrypts historical rows without rewrap.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/README.md"
+      },
+      {
+        "priority": 3,
+        "category": "critical",
+        "algorithm": "RSA-backup-wrap",
+        "purpose": "backup-encryption",
+        "score": 92,
+        "approach": "Historical RSA-encrypted data: assess private-key availability, encryption format, and recovery before any rewrap; prefer hybrid rewrap of KEKs when keys are available.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/mysql-keyring.yml"
+      },
+      {
+        "priority": 4,
+        "category": "critical",
+        "algorithm": "RSA-DB-wrap",
+        "purpose": "database-encryption",
+        "score": 92,
+        "approach": "Database encryption often wraps DEKs: rewrap KEKs toward ML-KEM/hybrid; do not assume ML-KEM decrypts historical rows without rewrap.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/postgres-tde.yml"
+      },
+      {
+        "priority": 5,
+        "category": "critical",
+        "algorithm": "RSA-2048",
+        "purpose": "certificate-auth",
+        "score": 91,
+        "approach": "Certificate/TLS: inventory CA and client PQ support; renew classical certs on schedule; pilot hybrid cert binding — never auto-invalidate or replace production certs.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/certs/leaf-rsa-2048-payment.crt"
+      },
+      {
+        "priority": 6,
+        "category": "critical",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "score": 89,
+        "approach": "Historical RSA-encrypted data: assess private-key availability, encryption format, and recovery before any rewrap; prefer hybrid rewrap of KEKs when keys are available.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/backups/nightly-rsa-kek.md"
+      },
+      {
+        "priority": 7,
+        "category": "critical",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "score": 86,
+        "approach": "RSA key establishment / envelope wrap: evaluate ML-KEM-based or standardized hybrid key establishment; rewrap DEKs while retaining RSA unwrap until clients migrate.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/README.md"
+      },
+      {
+        "priority": 8,
+        "category": "critical",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "score": 86,
+        "approach": "RSA key establishment / envelope wrap: evaluate ML-KEM-based or standardized hybrid key establishment; rewrap DEKs while retaining RSA unwrap until clients migrate.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/postgres-tde.yml"
+      },
+      {
+        "priority": 9,
+        "category": "critical",
+        "algorithm": "RSA-2048",
+        "purpose": "key-transport",
+        "score": 86,
+        "approach": "RSA key establishment / envelope wrap: evaluate ML-KEM-based or standardized hybrid key establishment; rewrap DEKs while retaining RSA unwrap until clients migrate.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/tls/nginx-tls12.conf"
+      },
+      {
+        "priority": 10,
+        "category": "high",
+        "algorithm": "RSA-3072",
+        "purpose": "key-transport",
+        "score": 81,
+        "approach": "RSA key establishment / envelope wrap: evaluate ML-KEM-based or standardized hybrid key establishment; rewrap DEKs while retaining RSA unwrap until clients migrate.",
+        "path": "/agent/repos/pqc-migrate/examples/enterprise-estate/databases/mysql-keyring.yml"
+      }
+    ],
+    "recommendationCount": 45
   },
-  "certSummary": {
-    "total": 9,
-    "rsaCount": 7,
-    "ecCount": 2,
-    "expiringWithin90Days": 1,
-    "derCount": 0
-  },
-  "tlsSummary": {
-    "total": 4,
-    "classicalOnly": 2,
-    "hybridPossible": 0
-  },
-  "sshSummary": {
-    "total": 2,
-    "deprecatedHostKeySignals": 1,
-    "pqHybridHints": 0
-  },
-  "encryptedSummary": {
-    "total": 11,
-    "highHndl": 8,
-    "envelopeCandidates": 6
-  },
-  "categoryDistribution": {
-    "critical": 0,
-    "high": 6,
-    "medium": 24,
-    "low": 15,
-    "informational": 0
-  },
-  "organizationScore": 54,
-  "quantumReadiness": 46,
-  "maturity": {
-    "level": 3,
-    "label": "Prepared"
-  },
-  "sequencingWaves": [
-    {
-      "wave": 1,
-      "title": "Discover & protect long-lived data",
-      "rationale": "Prioritize harvest-now-decrypt-later exposure and high-score RSA dependencies.",
-      "nodeCount": 12
-    },
-    {
-      "wave": 2,
-      "title": "Pilot hybrid-dual on terminating TLS / API paths",
-      "rationale": "Enable hybrid envelopes and dual signatures where clients can be piloted safely.",
-      "nodeCount": 12
-    },
-    {
-      "wave": 3,
-      "title": "Certificate path assessment (non-forced)",
-      "rationale": "Assess CA/client PQ readiness; do not force unsupported certificates into production chains.",
-      "nodeCount": 9
-    }
-  ],
-  "executiveSummary": [
-    "69 nodes / 373 edges in dependency map",
-    "Organization risk score 54 (not a security guarantee)",
-    "Recommended phase: hybrid-dual",
-    "8 encrypted-data assets with high/critical HNDL risk",
-    "2 classical-only TLS terminations detected"
-  ],
-  "topRecommendations": [
-    {
-      "priority": 1,
-      "category": "high",
-      "algorithm": "RSA-2048",
-      "purpose": "certificate-auth",
-      "score": 77,
-      "approach": "Certificate/TLS: inventory CA and client PQ support; renew classical certs on schedule; pilot hybrid cert binding — never auto-invalidate or replace production certs.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/certs/leaf-rsa-2048-payment.crt"
-    },
-    {
-      "priority": 2,
-      "category": "high",
-      "algorithm": "RSA-CA",
-      "purpose": "ca-infrastructure",
-      "score": 74,
-      "approach": "Certificate/TLS: inventory CA and client PQ support; renew classical certs on schedule; pilot hybrid cert binding — never auto-invalidate or replace production certs.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/README.md"
-    },
-    {
-      "priority": 3,
-      "category": "high",
-      "algorithm": "RSA-backup-wrap",
-      "purpose": "backup-encryption",
-      "score": 73,
-      "approach": "Historical RSA-encrypted data: assess private-key availability, encryption format, and recovery before any rewrap; prefer hybrid rewrap of KEKs when keys are available.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/backups/nightly-rsa-kek.md"
-    },
-    {
-      "priority": 4,
-      "category": "high",
-      "algorithm": "RSA-DB-wrap",
-      "purpose": "database-encryption",
-      "score": 70,
-      "approach": "Database encryption often wraps DEKs: rewrap KEKs toward ML-KEM/hybrid; do not assume ML-KEM decrypts historical rows without rewrap.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/README.md"
-    },
-    {
-      "priority": 5,
-      "category": "high",
-      "algorithm": "RSA-backup-wrap",
-      "purpose": "backup-encryption",
-      "score": 70,
-      "approach": "Historical RSA-encrypted data: assess private-key availability, encryption format, and recovery before any rewrap; prefer hybrid rewrap of KEKs when keys are available.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/databases/mysql-keyring.yml"
-    },
-    {
-      "priority": 6,
-      "category": "high",
-      "algorithm": "RSA-DB-wrap",
-      "purpose": "database-encryption",
-      "score": 70,
-      "approach": "Database encryption often wraps DEKs: rewrap KEKs toward ML-KEM/hybrid; do not assume ML-KEM decrypts historical rows without rewrap.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/databases/postgres-tde.yml"
-    },
-    {
-      "priority": 7,
-      "category": "medium",
-      "algorithm": "RSA-2048",
-      "purpose": "key-transport",
-      "score": 67,
-      "approach": "Historical RSA-encrypted data: assess private-key availability, encryption format, and recovery before any rewrap; prefer hybrid rewrap of KEKs when keys are available.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/backups/nightly-rsa-kek.md"
-    },
-    {
-      "priority": 8,
-      "category": "medium",
-      "algorithm": "TLS configuration",
-      "purpose": "tls",
-      "score": 65,
-      "approach": "Certificate/TLS: inventory CA and client PQ support; renew classical certs on schedule; pilot hybrid cert binding — never auto-invalidate or replace production certs.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/apps/payment-api.properties"
-    },
-    {
-      "priority": 9,
-      "category": "medium",
-      "algorithm": "RSA-2048",
-      "purpose": "key-transport",
-      "score": 64,
-      "approach": "RSA key establishment / envelope wrap: evaluate ML-KEM-based or standardized hybrid key establishment; rewrap DEKs while retaining RSA unwrap until clients migrate.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/README.md"
-    },
-    {
-      "priority": 10,
-      "category": "medium",
-      "algorithm": "RSA-2048",
-      "purpose": "key-transport",
-      "score": 64,
-      "approach": "RSA key establishment / envelope wrap: evaluate ML-KEM-based or standardized hybrid key establishment; rewrap DEKs while retaining RSA unwrap until clients migrate.",
-      "path": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate/databases/postgres-tde.yml"
-    }
-  ],
-  "recommendationCount": 45
+  "comparison": {
+    "baselineOrgScore": 54,
+    "primaryOrgScore": 64,
+    "baselineWaves": 4,
+    "primaryWaves": 4,
+    "purePqEndState": "ML-KEM-768 + ML-DSA-65 with AES-256-GCM envelopes; hybrid marked transition-only",
+    "classicalDependencyCount": 33
+  }
 }

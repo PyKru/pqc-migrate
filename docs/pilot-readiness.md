@@ -19,21 +19,24 @@ Product version remains **0.1.0**. This pack prepares a controlled enterprise pi
 npm ci
 npm run install:smoke
 npm run deploy:validate
-npm run estate:assess
+npm run estate:assess -- --posture elevated
+npm run pilot:acceptance-snapshot -- --posture elevated
+npm run cloud-kms:mock-evidence    # optional; account-less mock toward 0.2.0-cloud — not live
 npm run pilot:validate
-npm run pilot:acceptance-snapshot
 npm test
 ```
 
-Design-partner artifact: [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md).
+Design-partner artifact: [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · invite: [`design-partner-invite.md`](./design-partner-invite.md).  
+RSA urgency companion: [`skills/rsa-urgency-readiness/SKILL.md`](../skills/rsa-urgency-readiness/SKILL.md) · [`rsa-historical-playbook.md`](./rsa-historical-playbook.md).
 
 ## Deployment notes
 
 - Docker Compose exposes **3457**, mounts audit/checkpoint volumes, and optionally mounts `examples/pilot-estate` read-only at `/estate`.
 - Kubernetes baseline: `deployment/kubernetes/deployment.yaml` (image `pqc-migrate:0.1.0`, probes on `/api/status`).
 - Pilot overlay: `deployment/kubernetes/pilot-overlay.yaml` (PVCs + read-only estate mount).
-- SoftHSM / hardware HSM claims remain gated separately — SoftHSM is a **software** token.
+- SoftHSM / hardware HSM claims remain gated separately — SoftHSM is a **software fixture**.
+- Cloud KMS: `cloud-kms-mock` is scaffolding only (`live: false`); GATE stays software-sealed until `0.2.0-cloud` evidence.
 
 ## Honesty
 
-Pilot readiness ≠ production-ready. See [`LIMITATIONS.md`](../LIMITATIONS.md) and independent gates under `gates/`.
+Pilot readiness ≠ production-ready. Risk posture is operator-selected — not a classical RSA break claim. See [`LIMITATIONS.md`](../LIMITATIONS.md) and independent gates under `gates/`.

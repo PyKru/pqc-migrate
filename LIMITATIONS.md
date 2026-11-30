@@ -74,7 +74,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 | ID | Limitation | Metric | Gate | Status | Next |
 |----|------------|--------|------|--------|------|
 | L-HSM-01 | Sealed software HSM remains; SoftHSM PKCS#11 is a **software fixture** for classical RSA — not hardware validated | capability matrix + `hardwareBacked:false` + integration test | `gates/hsm-kms` | **partial** | Vendor hardware PKCS#11 still open; SoftHSM stays fixture-only |
-| L-HSM-02 | Cloud KMS is local sealed API-shape, not AWS/GCP/Azure | Describe API returns `provider: local-sealed-kms` | `gates/hsm-kms` | **partial** | **Prioritized path:** one real cloud KMS adapter behind the existing alias/handle interface (`0.2.0-cloud`) |
+| L-HSM-02 | Cloud KMS is local sealed API-shape, not AWS/GCP/Azure; `cloud-kms-mock` is account-less scaffolding only | Describe returns `local-sealed-kms` or `cloud-kms-mock` with `live: false` | `gates/hsm-kms` | **partial** | **Prioritized path:** one real cloud KMS behind alias interface (`0.2.0-cloud`); mock evidence via `npm run cloud-kms:mock-evidence` — do not promote GATE on mock alone |
 | L-HSM-03 | Secrets must never appear in describe/public APIs | Non-export asserts in gate | `gates/hsm-kms` | **mitigated** | Retain asserts across vendor adapters |
 | L-HSM-04 | SoftHSM/PKCS#11 may be absent in some CI images | integration test skips cleanly if unavailable | `gates/hsm-kms` | **partial** | Document SoftHSM in CI images where required |
 

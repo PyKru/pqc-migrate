@@ -192,7 +192,7 @@ describe("Waves 2–4 RSA urgency readiness", () => {
     expect(custody.hardwareCloudRelease).toBe("not-released");
     expect(custody.softHsm.hardwareBacked).toBe(false);
     expect(custody.prioritizedAdapterPath.id).toBe("cloud-kms-alias-interface");
-    expect(custody.prioritizedAdapterPath.status).toBe("planned");
+    expect(custody.prioritizedAdapterPath.status).toBe("scaffolded-mock");
 
     const cert = planTargetMigration("certificate");
     expect(cert.autoReplaceProductionCerts).toBe(false);

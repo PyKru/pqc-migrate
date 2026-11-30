@@ -16,6 +16,15 @@ import {
   kmsDescribeKey,
   kmsAssertDescribeHasNoSecrets,
 } from "../../core/providers/kms-adapter";
+import {
+  CLOUD_KMS_TRACK,
+  cloudKmsAssertDescribeHasNoSecrets,
+  cloudKmsCreateKey,
+  cloudKmsDecapsulate,
+  cloudKmsDescribeKey,
+  cloudKmsEncapsulate,
+  cloudKmsTrackStatus,
+} from "../../core/providers/cloud-kms-adapter";
 
 describe("gate:hsm-kms (independent product enterprise-key-custody)", () => {
   it("declares software-sealed product version — not hardware release", () => {
@@ -28,6 +37,8 @@ describe("gate:hsm-kms (independent product enterprise-key-custody)", () => {
     expect(body).toContain("not-released");
     expect(body).toContain("Release-blocking for platform:** **no");
     expect(body).toMatch(/do not describe as .*real HSM done/i);
+    expect(body).toContain("cloud-kms-mock");
+    expect(body).toContain("0.2.0-cloud");
   });
 
   it("HSM public APIs never export secrets; round-trip via handle", () => {
@@ -73,5 +84,29 @@ describe("gate:hsm-kms (independent product enterprise-key-custody)", () => {
     expect(typeof probe.softhsmDetected).toBe("boolean");
     // Software gate must not require SoftHSM:
     expect(true).toBe(true);
+  });
+
+  it("cloud KMS mock track is account-less scaffolding — not a live promotion", () => {
+    process.env.PQC_KMS_STORE_DIR = mkdtempSync(
+      path.join(tmpdir(), "gate-cloud-kms-"),
+    );
+    const status = cloudKmsTrackStatus();
+    expect(status.liveIntegration).toBe(false);
+    expect(status.hardwareCloudRelease).toBe("not-released");
+    expect(status.promotionTarget).toBe("0.2.0-cloud");
+    expect(CLOUD_KMS_TRACK.adapterId).toBe("cloud-kms-mock");
+
+    const alias = `gate-cloud-${Date.now()}`;
+    const created = cloudKmsCreateKey(alias);
+    expect(created.live).toBe(false);
+    expect(created.provider).toBe("cloud-kms-mock");
+    expect(cloudKmsDescribeKey(alias).provider).toBe("cloud-kms-mock");
+    expect(cloudKmsAssertDescribeHasNoSecrets(alias)).toBe(true);
+    const { cipherText, sharedSecret } = cloudKmsEncapsulate(alias);
+    expect(
+      Buffer.from(cloudKmsDecapsulate(alias, cipherText)).equals(
+        Buffer.from(sharedSecret),
+      ),
+    ).toBe(true);
   });
 });

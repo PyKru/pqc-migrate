@@ -46,4 +46,15 @@ Enable enterprise adoption via handle/alias key custody. Software-sealed adapter
 | **1 (preferred)** | One real **cloud KMS** adapter behind the existing alias/handle interface (same non-export describe contracts) | `0.2.0-cloud` |
 | 2 (alternate) | Vendor **PKCS#11** hardware module (SoftHSM remains fixture-only) | `0.2.0-pkcs11` |
 
+### Cloud KMS track scaffolding (not a promotion)
+
+| Artifact | Status |
+|----------|--------|
+| `core/providers/cloud-kms-adapter.ts` | Account-less **mock** (`provider: cloud-kms-mock`, `live: false`) |
+| Evidence | `npm run cloud-kms:mock-evidence` → `docs/evidence/cloud-kms-mock-latest.json` |
+| Live AWS/GCP/Azure | **not integrated** |
+| GATE product version | Remains `0.1.0-software-sealed+…` until soak evidence lands |
+
+Promotion to `0.2.0-cloud` still requires: recorded account-less mock (done as scaffold) **plus** one live soak evidence pack and green optional CI job — do not market “real cloud KMS” from the mock alone.
+
 Cert/TLS cutover stays assessment + sequencing only — never auto-replace production certificates. Limitation statuses (`L-HSM-01`…`L-HSM-04`) move only with gate evidence.
