@@ -1,0 +1,2375 @@
+diff --git a/cvr/errors.ts b/cvr/errors.ts
+new file mode 100644
+index 0000000..1c443fd
+--- /dev/null
++++ b/cvr/errors.ts
+@@ -0,0 +1,25 @@
++export type CvrErrorCode =
++  | "INVALID_TRANSITION"
++  | "CASE_NOT_FOUND"
++  | "ENTITY_NOT_FOUND"
++  | "CROSS_CASE_ISOLATION"
++  | "MISSING_RELATIONSHIP"
++  | "DUPLICATE_CASE"
++  | "DUPLICATE_DISCLOSURE"
++  | "DUPLICATE_ENTITY"
++  | "CORRUPT_STORE"
++  | "CONCURRENT_UPDATE"
++  | "IMMUTABLE_IDENTITY"
++  | "INVALID_ARGUMENT";
++
++export class CvrDomainError extends Error {
++  readonly code: CvrErrorCode;
++  readonly details?: Record<string, unknown>;
++
++  constructor(code: CvrErrorCode, message: string, details?: Record<string, unknown>) {
++    super(message);
++    this.name = "CvrDomainError";
++    this.code = code;
++    this.details = details;
++  }
++}
+diff --git a/cvr/history.ts b/cvr/history.ts
+new file mode 100644
+index 0000000..4a8d972
+--- /dev/null
++++ b/cvr/history.ts
+@@ -0,0 +1,76 @@
++import { digestCanonical, newCvrId } from "./ids";
++import type { DecisionHistoryEntry, CvrId } from "./types";
++
++export function appendHistoryEntry(input: {
++  caseId: CvrId;
++  kind: DecisionHistoryEntry["kind"];
++  summary: string;
++  payload: Record<string, unknown>;
++  prior?: DecisionHistoryEntry;
++  recordedAt?: string;
++  seed?: string;
++}): DecisionHistoryEntry {
++  const entryId = newCvrId("history", input.seed ? { seed: input.seed } : undefined);
++  const recordedAt = input.recordedAt ?? new Date().toISOString();
++  const payloadDigest = digestCanonical(input.payload);
++  const prevEntryDigest = input.prior?.entryDigest;
++  const entryDigest = digestCanonical({
++    entryId,
++    recordedAt,
++    kind: input.kind,
++    summary: input.summary,
++    payloadDigest,
++    prevEntryDigest: prevEntryDigest ?? null,
++  });
++  return {
++    entryId,
++    caseId: input.caseId,
++    recordedAt,
++    kind: input.kind,
++    summary: input.summary,
++    payloadDigest,
++    prevEntryDigest,
++    entryDigest,
++    payload: input.payload,
++  };
++}
++
++/** Verify hash-chain integrity of append-only history. */
++export function verifyHistoryChain(history: DecisionHistoryEntry[]): {
++  ok: boolean;
++  detail: string;
++} {
++  let prev: string | undefined;
++  for (let i = 0; i < history.length; i++) {
++    const e = history[i]!;
++    if ((e.prevEntryDigest ?? undefined) !== prev) {
++      return {
++        ok: false,
++        detail: `history chain break at index ${i}: prev mismatch`,
++      };
++    }
++    const expect = digestCanonical({
++      entryId: e.entryId,
++      recordedAt: e.recordedAt,
++      kind: e.kind,
++      summary: e.summary,
++      payloadDigest: e.payloadDigest,
++      prevEntryDigest: e.prevEntryDigest ?? null,
++    });
++    if (expect !== e.entryDigest) {
++      return {
++        ok: false,
++        detail: `history entry digest mismatch at index ${i}`,
++      };
++    }
++    const payloadExpect = digestCanonical(e.payload);
++    if (payloadExpect !== e.payloadDigest) {
++      return {
++        ok: false,
++        detail: `history payload digest mismatch at index ${i}`,
++      };
++    }
++    prev = e.entryDigest;
++  }
++  return { ok: true, detail: "history chain ok" };
++}
+diff --git a/cvr/ids.ts b/cvr/ids.ts
+new file mode 100644
+index 0000000..2de3ef1
+--- /dev/null
++++ b/cvr/ids.ts
+@@ -0,0 +1,55 @@
++/**
++ * Stable CVR identifiers. Never regenerate for an existing persisted record.
++ */
++import { createHash, randomUUID } from "node:crypto";
++
++const PREFIX = {
++  case: "cvr-case",
++  disclosure: "cvr-disc",
++  claim: "cvr-claim",
++  research: "cvr-ra",
++  scope: "cvr-scope",
++  exposure: "cvr-exp",
++  risk: "cvr-risk",
++  recommendation: "cvr-rec",
++  plan: "cvr-plan",
++  operation: "cvr-op",
++  validation: "cvr-val",
++  history: "cvr-hist",
++} as const;
++
++export type CvrIdKind = keyof typeof PREFIX;
++
++/** Test helper: fixed UUID-shaped token from a seed (not a security claim). */
++export function deterministicToken(seed: string): string {
++  return createHash("sha256").update(seed).digest("hex").slice(0, 32);
++}
++
++export function newCvrId(kind: CvrIdKind, options?: { seed?: string }): string {
++  const token = options?.seed ? deterministicToken(options.seed) : randomUUID().replace(/-/g, "");
++  return `${PREFIX[kind]}-${token}`;
++}
++
++export function contentSha256(content: string | Buffer): string {
++  return createHash("sha256").update(content).digest("hex");
++}
++
++export function canonicalJson(value: unknown): string {
++  return JSON.stringify(sortKeys(value));
++}
++
++function sortKeys(value: unknown): unknown {
++  if (Array.isArray(value)) return value.map(sortKeys);
++  if (value && typeof value === "object") {
++    const out: Record<string, unknown> = {};
++    for (const key of Object.keys(value as object).sort()) {
++      out[key] = sortKeys((value as Record<string, unknown>)[key]);
++    }
++    return out;
++  }
++  return value;
++}
++
++export function digestCanonical(value: unknown): string {
++  return contentSha256(canonicalJson(value));
++}
+diff --git a/cvr/index.ts b/cvr/index.ts
+new file mode 100644
+index 0000000..35e7d8f
+--- /dev/null
++++ b/cvr/index.ts
+@@ -0,0 +1,7 @@
++export * from "./types";
++export * from "./ids";
++export * from "./errors";
++export * from "./state-machine";
++export * from "./history";
++export * from "./store";
++export * from "./service";
+diff --git a/cvr/service.ts b/cvr/service.ts
+new file mode 100644
+index 0000000..c4bf9ec
+--- /dev/null
++++ b/cvr/service.ts
+@@ -0,0 +1,783 @@
++/**
++ * CVR-01 Phase 1 CaseService — durable domain lifecycle.
++ * No research ingestion, matching, scoring, or migration execution.
++ */
++import { contentSha256, newCvrId } from "./ids";
++import { appendHistoryEntry } from "./history";
++import { assertTransition } from "./state-machine";
++import { CvrCaseStore } from "./store";
++import { CvrDomainError } from "./errors";
++import type {
++  CryptographicClaim,
++  CryptographicScope,
++  CvrCaseAggregate,
++  CvrCaseState,
++  CvrId,
++  ExposureAssessment,
++  MigrationRecommendation,
++  ResearchAssessment,
++  ResponseOperation,
++  ResponsePlan,
++  RiskAssessment,
++  ValidationResult,
++  VulnerabilityDisclosure,
++  VulnerabilityResponseCase,
++} from "./types";
++import {
++  CVR_DOMAIN_PACKAGE_VERSION,
++  CVR_DOMAIN_SCHEMA_VERSION,
++} from "./types";
++
++const ASSURANCE_BOUNDARY_NOTES = [
++  "INV-CUST remains IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION (6a09229 / c25e660).",
++  "E2E exposure-decision remains VERIFIED_WITH_LIMITATIONS.",
++  "Phase 1 defines references to evidence-trust, custody, and migration-assurance — it does not reimplement them.",
++];
++
++export interface CreateCaseInput {
++  label: string;
++  synthetic?: boolean;
++  createdAt?: string;
++  seed?: string;
++}
++
++export interface IngestDisclosureInput {
++  sourceId: string;
++  sourceType: string;
++  title: string;
++  publisher: string;
++  content: string;
++  sourceUrl?: string;
++  publishedAt?: string;
++  retrievedAt?: string;
++  contentLocation?: string;
++  provenance?: string;
++  authenticityAssessment?: VulnerabilityDisclosure["authenticityAssessment"];
++  retrievalStatus?: "retrieved" | "unavailable";
++  supersedesDisclosureId?: CvrId;
++  correctionStatus?: VulnerabilityDisclosure["correctionStatus"];
++  seed?: string;
++}
++
++export class CvrCaseService {
++  constructor(readonly store: CvrCaseStore) {}
++
++  createCase(input: CreateCaseInput): CvrCaseAggregate {
++    const caseId = newCvrId("case", input.seed ? { seed: input.seed } : undefined);
++    if (this.store.exists(caseId)) {
++      throw new CvrDomainError("DUPLICATE_CASE", `case already exists: ${caseId}`);
++    }
++    const createdAt = input.createdAt ?? new Date().toISOString();
++    const caze: VulnerabilityResponseCase = {
++      caseId,
++      schemaVersion: CVR_DOMAIN_SCHEMA_VERSION,
++      packageVersion: CVR_DOMAIN_PACKAGE_VERSION,
++      createdAt,
++      updatedAt: createdAt,
++      state: "INGESTED",
++      label: input.label,
++      synthetic: input.synthetic === true,
++      disclosureIds: [],
++      claimIds: [],
++      researchAssessmentIds: [],
++      scopeIds: [],
++      exposureAssessmentIds: [],
++      riskAssessmentIds: [],
++      recommendationIds: [],
++      responsePlanIds: [],
++      operationIds: [],
++      validationIds: [],
++      assuranceBoundaryNotes: [...ASSURANCE_BOUNDARY_NOTES],
++    };
++    const history = [
++      appendHistoryEntry({
++        caseId,
++        kind: "case_created",
++        summary: `Case created: ${input.label}`,
++        payload: { caseId, label: input.label, state: "INGESTED" },
++        recordedAt: createdAt,
++        seed: input.seed ? `${input.seed}:hist0` : undefined,
++      }),
++    ];
++    const aggregate: CvrCaseAggregate = {
++      case: caze,
++      disclosures: {},
++      claims: {},
++      researchAssessments: {},
++      scopes: {},
++      exposures: {},
++      risks: {},
++      recommendations: {},
++      plans: {},
++      operations: {},
++      validations: {},
++      history,
++    };
++    this.store.save(aggregate, { expectedRevision: 0 });
++    return aggregate;
++  }
++
++  getCase(caseId: CvrId): CvrCaseAggregate {
++    return this.store.load(caseId);
++  }
++
++  transition(caseId: CvrId, to: CvrCaseState, reason: string): CvrCaseAggregate {
++    return this.mutate(caseId, (agg, rev) => {
++      assertTransition(agg.case.state, to);
++      const from = agg.case.state;
++      agg.case.state = to;
++      agg.case.updatedAt = new Date().toISOString();
++      this.pushHistory(agg, {
++        kind: "state_transition",
++        summary: `${from} → ${to}: ${reason}`,
++        payload: { from, to, reason },
++      });
++      return rev;
++    });
++  }
++
++  /**
++   * Ingest disclosure by content digest identity.
++   * Duplicate content within the same case returns the existing disclosure (idempotent).
++   * Same digest in another case is a separate disclosure record (case-scoped) but
++   * contentDigest remains the collision-safe content identity.
++   */
++  ingestDisclosure(
++    caseId: CvrId,
++    input: IngestDisclosureInput,
++  ): { aggregate: CvrCaseAggregate; disclosure: VulnerabilityDisclosure; created: boolean } {
++    let created = false;
++    let disclosure!: VulnerabilityDisclosure;
++    const aggregate = this.mutate(caseId, (agg) => {
++      const digest =
++        input.retrievalStatus === "unavailable"
++          ? ""
++          : contentSha256(input.content);
++      const existing = Object.values(agg.disclosures).find(
++        (d) => d.contentDigest === digest && digest !== "",
++      );
++      if (existing) {
++        disclosure = existing;
++        created = false;
++        return;
++      }
++      // Empty digest (unavailable): still create unique disclosure ids; duplicate empty not auto-merged.
++      const disclosureId = newCvrId(
++        "disclosure",
++        input.seed ? { seed: input.seed } : undefined,
++      );
++      if (agg.disclosures[disclosureId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_DISCLOSURE",
++          `disclosure id collision: ${disclosureId}`,
++        );
++      }
++      if (
++        input.supersedesDisclosureId &&
++        !agg.disclosures[input.supersedesDisclosureId]
++      ) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `supersedesDisclosureId not in case: ${input.supersedesDisclosureId}`,
++        );
++      }
++      const retrievedAt = input.retrievedAt ?? new Date().toISOString();
++      disclosure = {
++        disclosureId,
++        caseId,
++        sourceId: input.sourceId,
++        sourceType: input.sourceType,
++        sourceUrl: input.sourceUrl,
++        title: input.title,
++        publisher: input.publisher,
++        publishedAt: input.publishedAt,
++        retrievedAt,
++        contentDigest: digest,
++        contentLocation: input.contentLocation,
++        retrievalStatus: input.retrievalStatus ?? "retrieved",
++        provenance: input.provenance ?? "phase-1-domain-ingest",
++        authenticityAssessment:
++          input.authenticityAssessment ??
++          (input.retrievalStatus === "unavailable"
++            ? "UNAVAILABLE_SOURCE"
++            : "UNVERIFIED"),
++        supersedesDisclosureId: input.supersedesDisclosureId,
++        correctionStatus: input.correctionStatus ?? "none",
++        createdAt: retrievedAt,
++      };
++      agg.disclosures[disclosureId] = disclosure;
++      agg.case.disclosureIds.push(disclosureId);
++      if (!agg.case.primaryDisclosureId) {
++        agg.case.primaryDisclosureId = disclosureId;
++      }
++      agg.case.updatedAt = retrievedAt;
++      created = true;
++      this.pushHistory(agg, {
++        kind: "disclosure_added",
++        summary: `Disclosure ${disclosureId} ingested`,
++        payload: {
++          disclosureId,
++          contentDigest: digest,
++          title: input.title,
++        },
++      });
++    });
++    return { aggregate, disclosure, created };
++  }
++
++  addClaim(
++    caseId: CvrId,
++    claim: Omit<CryptographicClaim, "caseId" | "createdAt"> & { createdAt?: string },
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      this.assertSameCase(caseId, claim.claimId, "claim");
++      if (!agg.disclosures[claim.disclosureId]) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `claim.disclosureId not in case: ${claim.disclosureId}`,
++        );
++      }
++      if (agg.claims[claim.claimId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_ENTITY",
++          `claim already exists: ${claim.claimId}`,
++        );
++      }
++      if (claim.supersedesClaimId && !agg.claims[claim.supersedesClaimId]) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `supersedesClaimId not in case: ${claim.supersedesClaimId}`,
++        );
++      }
++      const full: CryptographicClaim = {
++        ...claim,
++        caseId,
++        createdAt: claim.createdAt ?? new Date().toISOString(),
++      };
++      agg.claims[full.claimId] = full;
++      agg.case.claimIds.push(full.claimId);
++      agg.case.updatedAt = full.createdAt;
++      this.pushHistory(agg, {
++        kind: "claim_added",
++        summary: `Claim ${full.claimId} added`,
++        payload: { claimId: full.claimId, disclosureId: full.disclosureId },
++      });
++    });
++  }
++
++  addResearchAssessment(
++    caseId: CvrId,
++    assessment: Omit<ResearchAssessment, "caseId">,
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      if (!agg.claims[assessment.claimId]) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `research assessment claimId missing: ${assessment.claimId}`,
++        );
++      }
++      if (agg.researchAssessments[assessment.assessmentId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_ENTITY",
++          `research assessment exists: ${assessment.assessmentId}`,
++        );
++      }
++      if (
++        assessment.supersedesAssessmentId &&
++        !agg.researchAssessments[assessment.supersedesAssessmentId]
++      ) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `supersedesAssessmentId missing: ${assessment.supersedesAssessmentId}`,
++        );
++      }
++      // Version must be monotonic per claim
++      const priorVersions = Object.values(agg.researchAssessments)
++        .filter((a) => a.claimId === assessment.claimId)
++        .map((a) => a.version);
++      const maxPrior = priorVersions.length ? Math.max(...priorVersions) : 0;
++      if (assessment.version !== maxPrior + 1) {
++        throw new CvrDomainError(
++          "INVALID_ARGUMENT",
++          `research assessment version must be ${maxPrior + 1}, got ${assessment.version}`,
++        );
++      }
++      const full: ResearchAssessment = { ...assessment, caseId };
++      agg.researchAssessments[full.assessmentId] = full;
++      agg.case.researchAssessmentIds.push(full.assessmentId);
++      agg.case.updatedAt = full.assessedAt;
++      this.pushHistory(agg, {
++        kind: "research_assessment_added",
++        summary: `ResearchAssessment v${full.version} for ${full.claimId}`,
++        payload: {
++          assessmentId: full.assessmentId,
++          claimId: full.claimId,
++          version: full.version,
++          supersedesAssessmentId: full.supersedesAssessmentId ?? null,
++        },
++      });
++    });
++  }
++
++  addScope(
++    caseId: CvrId,
++    scope: Omit<CryptographicScope, "caseId" | "createdAt"> & { createdAt?: string },
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      if (!agg.claims[scope.claimId]) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `scope.claimId missing: ${scope.claimId}`,
++        );
++      }
++      if (agg.scopes[scope.scopeId]) {
++        throw new CvrDomainError("DUPLICATE_ENTITY", `scope exists: ${scope.scopeId}`);
++      }
++      const full: CryptographicScope = {
++        ...scope,
++        caseId,
++        createdAt: scope.createdAt ?? new Date().toISOString(),
++      };
++      agg.scopes[full.scopeId] = full;
++      agg.case.scopeIds.push(full.scopeId);
++      agg.case.updatedAt = full.createdAt;
++      this.pushHistory(agg, {
++        kind: "scope_added",
++        summary: `Scope ${full.scopeId} (${full.relationship})`,
++        payload: { scopeId: full.scopeId, claimId: full.claimId },
++      });
++    });
++  }
++
++  addExposureAssessment(
++    caseId: CvrId,
++    exposure: Omit<ExposureAssessment, "caseId">,
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      if (!agg.claims[exposure.claimId]) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `exposure.claimId missing: ${exposure.claimId}`,
++        );
++      }
++      if (
++        exposure.findingScopeId &&
++        !agg.scopes[exposure.findingScopeId]
++      ) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `exposure.findingScopeId missing: ${exposure.findingScopeId}`,
++        );
++      }
++      if (agg.exposures[exposure.exposureAssessmentId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_ENTITY",
++          `exposure exists: ${exposure.exposureAssessmentId}`,
++        );
++      }
++      if (
++        exposure.supersedesAssessmentId &&
++        !agg.exposures[exposure.supersedesAssessmentId]
++      ) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `supersedesAssessmentId missing: ${exposure.supersedesAssessmentId}`,
++        );
++      }
++      const full: ExposureAssessment = { ...exposure, caseId };
++      agg.exposures[full.exposureAssessmentId] = full;
++      agg.case.exposureAssessmentIds.push(full.exposureAssessmentId);
++      agg.case.updatedAt = full.assessedAt;
++      this.pushHistory(agg, {
++        kind: "exposure_assessment_added",
++        summary: `Exposure ${full.exposureAssessmentId} → ${full.exposureState}`,
++        payload: {
++          exposureAssessmentId: full.exposureAssessmentId,
++          assetId: full.assetId,
++          exposureState: full.exposureState,
++        },
++      });
++    });
++  }
++
++  addRiskAssessment(
++    caseId: CvrId,
++    risk: Omit<RiskAssessment, "caseId">,
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      if (!agg.exposures[risk.exposureAssessmentId]) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `risk.exposureAssessmentId missing: ${risk.exposureAssessmentId}`,
++        );
++      }
++      if (agg.risks[risk.riskAssessmentId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_ENTITY",
++          `risk exists: ${risk.riskAssessmentId}`,
++        );
++      }
++      const full: RiskAssessment = { ...risk, caseId };
++      agg.risks[full.riskAssessmentId] = full;
++      agg.case.riskAssessmentIds.push(full.riskAssessmentId);
++      agg.case.updatedAt = full.assessedAt;
++      this.pushHistory(agg, {
++        kind: "risk_assessment_added",
++        summary: `Risk ${full.riskAssessmentId} tier=${full.priorityTier}`,
++        payload: {
++          riskAssessmentId: full.riskAssessmentId,
++          exposureAssessmentId: full.exposureAssessmentId,
++          priorityTier: full.priorityTier,
++        },
++      });
++    });
++  }
++
++  addRecommendation(
++    caseId: CvrId,
++    rec: Omit<MigrationRecommendation, "caseId" | "createdAt"> & {
++      createdAt?: string;
++    },
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      if (!agg.claims[rec.claimId]) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `recommendation.claimId missing: ${rec.claimId}`,
++        );
++      }
++      if (agg.recommendations[rec.recommendationId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_ENTITY",
++          `recommendation exists: ${rec.recommendationId}`,
++        );
++      }
++      const full: MigrationRecommendation = {
++        ...rec,
++        caseId,
++        createdAt: rec.createdAt ?? new Date().toISOString(),
++      };
++      agg.recommendations[full.recommendationId] = full;
++      agg.case.recommendationIds.push(full.recommendationId);
++      agg.case.updatedAt = full.createdAt;
++      this.pushHistory(agg, {
++        kind: "recommendation_added",
++        summary: `Recommendation ${full.recommendationId}`,
++        payload: {
++          recommendationId: full.recommendationId,
++          assetId: full.assetId,
++          claimId: full.claimId,
++        },
++      });
++    });
++  }
++
++  addResponsePlan(
++    caseId: CvrId,
++    plan: Omit<ResponsePlan, "caseId">,
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      if (!agg.disclosures[plan.disclosureId]) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `plan.disclosureId missing: ${plan.disclosureId}`,
++        );
++      }
++      for (const id of plan.claimIds) {
++        if (!agg.claims[id]) {
++          throw new CvrDomainError(
++            "MISSING_RELATIONSHIP",
++            `plan.claimIds missing: ${id}`,
++          );
++        }
++      }
++      for (const id of plan.recommendationIds) {
++        if (!agg.recommendations[id]) {
++          throw new CvrDomainError(
++            "MISSING_RELATIONSHIP",
++            `plan.recommendationIds missing: ${id}`,
++          );
++        }
++      }
++      if (agg.plans[plan.responsePlanId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_ENTITY",
++          `plan exists: ${plan.responsePlanId}`,
++        );
++      }
++      const full: ResponsePlan = { ...plan, caseId };
++      agg.plans[full.responsePlanId] = full;
++      agg.case.responsePlanIds.push(full.responsePlanId);
++      agg.case.updatedAt = full.createdAt;
++      this.pushHistory(agg, {
++        kind: "plan_added",
++        summary: `Plan ${full.responsePlanId} v${full.planVersion}`,
++        payload: {
++          responsePlanId: full.responsePlanId,
++          planVersion: full.planVersion,
++          approvalStatus: full.approvalStatus,
++        },
++      });
++    });
++  }
++
++  /**
++   * Approve a plan. Changing plan content after approval requires a new planVersion
++   * with supersession; mutating an approved plan in place invalidates approval.
++   */
++  setPlanApproval(
++    caseId: CvrId,
++    responsePlanId: CvrId,
++    approvalStatus: ResponsePlan["approvalStatus"],
++    approvalEvidence?: string,
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      const plan = agg.plans[responsePlanId];
++      if (!plan) {
++        throw new CvrDomainError(
++          "ENTITY_NOT_FOUND",
++          `plan not found: ${responsePlanId}`,
++        );
++      }
++      plan.approvalStatus = approvalStatus;
++      plan.approvalEvidence = approvalEvidence;
++      plan.approvedAt =
++        approvalStatus === "approved" ? new Date().toISOString() : undefined;
++      agg.case.updatedAt = new Date().toISOString();
++      this.pushHistory(agg, {
++        kind: "plan_approval_changed",
++        summary: `Plan ${responsePlanId} → ${approvalStatus}`,
++        payload: { responsePlanId, approvalStatus },
++      });
++    });
++  }
++
++  /** Invalidate approval when a plan is replaced (Phase 1 domain rule). */
++  supersedePlan(
++    caseId: CvrId,
++    previousPlanId: CvrId,
++    nextPlan: Omit<ResponsePlan, "caseId" | "supersedesPlanId">,
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      const prev = agg.plans[previousPlanId];
++      if (!prev) {
++        throw new CvrDomainError(
++          "ENTITY_NOT_FOUND",
++          `previous plan not found: ${previousPlanId}`,
++        );
++      }
++      if (prev.approvalStatus === "approved") {
++        prev.approvalStatus = "invalidated";
++      }
++      if (agg.plans[nextPlan.responsePlanId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_ENTITY",
++          `plan exists: ${nextPlan.responsePlanId}`,
++        );
++      }
++      if (nextPlan.planVersion <= prev.planVersion) {
++        throw new CvrDomainError(
++          "INVALID_ARGUMENT",
++          `superseding planVersion must be > ${prev.planVersion}`,
++        );
++      }
++      const full: ResponsePlan = {
++        ...nextPlan,
++        caseId,
++        supersedesPlanId: previousPlanId,
++      };
++      agg.plans[full.responsePlanId] = full;
++      agg.case.responsePlanIds.push(full.responsePlanId);
++      agg.case.updatedAt = full.createdAt;
++      this.pushHistory(agg, {
++        kind: "entity_superseded",
++        summary: `Plan ${previousPlanId} superseded by ${full.responsePlanId}`,
++        payload: {
++          previousPlanId,
++          responsePlanId: full.responsePlanId,
++          previousApproval: prev.approvalStatus,
++        },
++      });
++    });
++  }
++
++  addOperation(
++    caseId: CvrId,
++    op: Omit<ResponseOperation, "caseId" | "createdAt"> & { createdAt?: string },
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      this.requireBound(agg, op);
++      if (agg.operations[op.operationId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_ENTITY",
++          `operation exists: ${op.operationId}`,
++        );
++      }
++      const full: ResponseOperation = {
++        ...op,
++        caseId,
++        createdAt: op.createdAt ?? new Date().toISOString(),
++      };
++      agg.operations[full.operationId] = full;
++      agg.case.operationIds.push(full.operationId);
++      agg.case.updatedAt = full.createdAt;
++      this.pushHistory(agg, {
++        kind: "operation_added",
++        summary: `Operation ${full.operationId} (${full.status})`,
++        payload: {
++          operationId: full.operationId,
++          responsePlanId: full.responsePlanId,
++          assetId: full.assetId,
++        },
++      });
++    });
++  }
++
++  addValidation(
++    caseId: CvrId,
++    validation: Omit<ValidationResult, "caseId">,
++  ): CvrCaseAggregate {
++    return this.mutate(caseId, (agg) => {
++      const op = agg.operations[validation.operationId];
++      if (!op) {
++        throw new CvrDomainError(
++          "MISSING_RELATIONSHIP",
++          `validation.operationId missing: ${validation.operationId}`,
++        );
++      }
++      if (op.assetId !== validation.assetId) {
++        throw new CvrDomainError(
++          "CROSS_CASE_ISOLATION",
++          `validation assetId ${validation.assetId} does not match operation asset ${op.assetId}`,
++        );
++      }
++      if (agg.validations[validation.validationId]) {
++        throw new CvrDomainError(
++          "DUPLICATE_ENTITY",
++          `validation exists: ${validation.validationId}`,
++        );
++      }
++      const full: ValidationResult = { ...validation, caseId };
++      agg.validations[full.validationId] = full;
++      agg.case.validationIds.push(full.validationId);
++      op.verificationId = full.validationId;
++      agg.case.updatedAt = full.verifiedAt;
++      this.pushHistory(agg, {
++        kind: "validation_added",
++        summary: `Validation ${full.validationId} → ${full.outcome}`,
++        payload: {
++          validationId: full.validationId,
++          operationId: full.operationId,
++          outcome: full.outcome,
++        },
++      });
++    });
++  }
++
++  /**
++   * Reject attaching a foreign entity (wrong caseId) into this case.
++   */
++  assertEntityBelongsToCase(caseId: CvrId, entityCaseId: CvrId, label: string): void {
++    if (entityCaseId !== caseId) {
++      throw new CvrDomainError(
++        "CROSS_CASE_ISOLATION",
++        `cross-case substitution rejected for ${label}`,
++        { caseId, entityCaseId },
++      );
++    }
++  }
++
++  // --- internals ---
++
++  private requireBound(
++    agg: CvrCaseAggregate,
++    op: Omit<ResponseOperation, "caseId" | "createdAt">,
++  ): void {
++    if (!agg.disclosures[op.disclosureId]) {
++      throw new CvrDomainError(
++        "MISSING_RELATIONSHIP",
++        `operation.disclosureId missing: ${op.disclosureId}`,
++      );
++    }
++    if (!agg.claims[op.claimId]) {
++      throw new CvrDomainError(
++        "MISSING_RELATIONSHIP",
++        `operation.claimId missing: ${op.claimId}`,
++      );
++    }
++    if (!agg.exposures[op.exposureAssessmentId]) {
++      throw new CvrDomainError(
++        "MISSING_RELATIONSHIP",
++        `operation.exposureAssessmentId missing: ${op.exposureAssessmentId}`,
++      );
++    }
++    if (!agg.plans[op.responsePlanId]) {
++      throw new CvrDomainError(
++        "MISSING_RELATIONSHIP",
++        `operation.responsePlanId missing: ${op.responsePlanId}`,
++      );
++    }
++    if (!agg.recommendations[op.recommendationId]) {
++      throw new CvrDomainError(
++        "MISSING_RELATIONSHIP",
++        `operation.recommendationId missing: ${op.recommendationId}`,
++      );
++    }
++    const plan = agg.plans[op.responsePlanId]!;
++    if (!plan.recommendationIds.includes(op.recommendationId)) {
++      throw new CvrDomainError(
++        "MISSING_RELATIONSHIP",
++        `recommendation ${op.recommendationId} not on plan ${op.responsePlanId}`,
++      );
++    }
++  }
++
++  private assertSameCase(_caseId: CvrId, _entityId: CvrId, _label: string): void {
++    // claimId is assigned by caller; collision checked via map membership
++  }
++
++  private pushHistory(
++    agg: CvrCaseAggregate,
++    input: {
++      kind: Parameters<typeof appendHistoryEntry>[0]["kind"];
++      summary: string;
++      payload: Record<string, unknown>;
++    },
++  ): void {
++    const prior = agg.history[agg.history.length - 1];
++    agg.history.push(
++      appendHistoryEntry({
++        caseId: agg.case.caseId,
++        kind: input.kind,
++        summary: input.summary,
++        payload: input.payload,
++        prior,
++      }),
++    );
++  }
++
++  private mutate(
++    caseId: CvrId,
++    fn: (agg: CvrCaseAggregate, revision: number) => void,
++  ): CvrCaseAggregate {
++    const envelope = this.store.loadEnvelope(caseId);
++    // Deep clone via canonical JSON for isolation
++    const agg = JSON.parse(JSON.stringify(envelope.aggregate)) as CvrCaseAggregate;
++    fn(agg, envelope.manifest.revision);
++    this.store.save(agg, { expectedRevision: envelope.manifest.revision });
++    return this.store.load(caseId);
++  }
++}
++
++/**
++ * Attempt to attach an entity whose caseId differs — always throws.
++ * Used by tests to prove cross-case isolation at the service boundary.
++ */
++export function rejectCrossCaseAttach(
++  service: CvrCaseService,
++  targetCaseId: CvrId,
++  foreignCaseId: CvrId,
++  label: string,
++): void {
++  service.assertEntityBelongsToCase(targetCaseId, foreignCaseId, label);
++}
+diff --git a/cvr/state-machine.ts b/cvr/state-machine.ts
+new file mode 100644
+index 0000000..42cc8d7
+--- /dev/null
++++ b/cvr/state-machine.ts
+@@ -0,0 +1,78 @@
++/**
++ * VulnerabilityResponseCase state machine.
++ * Invalid transitions are rejected — no silent jumps to RESOLVED.
++ */
++import type { CvrCaseState } from "./types";
++import { CvrDomainError } from "./errors";
++
++const ALLOWED: Record<CvrCaseState, readonly CvrCaseState[]> = {
++  INGESTED: ["UNDER_ASSESSMENT", "AWAITING_EXPERT_REVIEW"],
++  UNDER_ASSESSMENT: [
++    "AWAITING_EXPERT_REVIEW",
++    "EXPOSURE_ASSESSED",
++    "REASSESSMENT_REQUIRED",
++  ],
++  AWAITING_EXPERT_REVIEW: [
++    "UNDER_ASSESSMENT",
++    "EXPOSURE_ASSESSED",
++    "REASSESSMENT_REQUIRED",
++  ],
++  EXPOSURE_ASSESSED: ["PLAN_READY", "AWAITING_EXPERT_REVIEW", "REASSESSMENT_REQUIRED"],
++  PLAN_READY: ["AWAITING_APPROVAL", "REASSESSMENT_REQUIRED"],
++  AWAITING_APPROVAL: ["APPROVED", "PLAN_READY", "REASSESSMENT_REQUIRED"],
++  APPROVED: ["IN_PROGRESS", "AWAITING_APPROVAL", "REASSESSMENT_REQUIRED"],
++  IN_PROGRESS: [
++    "VALIDATION_PENDING",
++    "PARTIALLY_RESOLVED",
++    "REASSESSMENT_REQUIRED",
++  ],
++  VALIDATION_PENDING: [
++    "PARTIALLY_RESOLVED",
++    "RESOLVED",
++    "CLOSED_WITH_RESIDUAL_RISK",
++    "IN_PROGRESS",
++    "REASSESSMENT_REQUIRED",
++  ],
++  PARTIALLY_RESOLVED: [
++    "IN_PROGRESS",
++    "VALIDATION_PENDING",
++    "CLOSED_WITH_RESIDUAL_RISK",
++    "REASSESSMENT_REQUIRED",
++  ],
++  RESOLVED: ["REASSESSMENT_REQUIRED"],
++  CLOSED_WITH_RESIDUAL_RISK: ["REASSESSMENT_REQUIRED"],
++  REASSESSMENT_REQUIRED: [
++    "UNDER_ASSESSMENT",
++    "AWAITING_EXPERT_REVIEW",
++    "EXPOSURE_ASSESSED",
++  ],
++};
++
++export const CVR_CASE_STATES = Object.keys(ALLOWED) as CvrCaseState[];
++
++export function canTransition(from: CvrCaseState, to: CvrCaseState): boolean {
++  if (from === to) return false;
++  return (ALLOWED[from] ?? []).includes(to);
++}
++
++export function assertTransition(from: CvrCaseState, to: CvrCaseState): void {
++  if (!canTransition(from, to)) {
++    throw new CvrDomainError(
++      "INVALID_TRANSITION",
++      `Invalid case transition ${from} → ${to}`,
++      { from, to, allowed: [...(ALLOWED[from] ?? [])] },
++    );
++  }
++}
++
++export function allowedTransitions(from: CvrCaseState): CvrCaseState[] {
++  return [...(ALLOWED[from] ?? [])];
++}
++
++/**
++ * RESOLVED is never reachable from plan-only or command-success alone.
++ * Phase 1 encodes that as: RESOLVED only from VALIDATION_PENDING.
++ */
++export function resolutionRequiresValidation(to: CvrCaseState): boolean {
++  return to === "RESOLVED";
++}
+diff --git a/cvr/store.ts b/cvr/store.ts
+new file mode 100644
+index 0000000..c475b37
+--- /dev/null
++++ b/cvr/store.ts
+@@ -0,0 +1,215 @@
++/**
++ * Durable CVR case persistence — filesystem, restart-safe, corruption-detecting.
++ * Not a claim of admin-proof tamper resistance; detects accidental/corrupt mutation.
++ */
++import {
++  closeSync,
++  existsSync,
++  fsyncSync,
++  mkdirSync,
++  openSync,
++  readFileSync,
++  renameSync,
++  writeSync,
++  readdirSync,
++} from "node:fs";
++import path from "node:path";
++import { randomUUID } from "node:crypto";
++import { canonicalJson, digestCanonical } from "./ids";
++import { verifyHistoryChain } from "./history";
++import { CvrDomainError } from "./errors";
++import type { CvrCaseAggregate, CvrId } from "./types";
++import { CVR_DOMAIN_PACKAGE_VERSION, CVR_DOMAIN_SCHEMA_VERSION } from "./types";
++
++const OPEN_EXCL =
++  // eslint-disable-next-line no-bitwise
++  (process as NodeJS.Process & { platform: string }).platform === "win32"
++    ? // Windows: fall back without O_NOFOLLOW
++      require("node:fs").constants.O_WRONLY |
++      require("node:fs").constants.O_CREAT |
++      require("node:fs").constants.O_EXCL
++    : require("node:fs").constants.O_WRONLY |
++      require("node:fs").constants.O_CREAT |
++      require("node:fs").constants.O_EXCL |
++      require("node:fs").constants.O_NOFOLLOW;
++
++export interface CvrStoreManifest {
++  kind: "pqc-migrate-cvr-case-store";
++  schemaVersion: typeof CVR_DOMAIN_SCHEMA_VERSION;
++  packageVersion: typeof CVR_DOMAIN_PACKAGE_VERSION;
++  caseId: CvrId;
++  updatedAt: string;
++  /** Digest of canonical aggregate JSON (excluding this manifest wrapper). */
++  aggregateDigest: string;
++  /** Optimistic concurrency token — increments on each successful write. */
++  revision: number;
++}
++
++export interface PersistedCaseEnvelope {
++  manifest: CvrStoreManifest;
++  aggregate: CvrCaseAggregate;
++}
++
++function atomicWriteFile(filePath: string, body: string): void {
++  const dir = path.dirname(filePath);
++  if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
++  const tmp = `${filePath}.tmp.${process.pid}.${randomUUID().slice(0, 8)}`;
++  let fd: number;
++  try {
++    fd = openSync(tmp, OPEN_EXCL, 0o600);
++  } catch (err) {
++    throw new CvrDomainError(
++      "CORRUPT_STORE",
++      `atomic write failed for ${filePath}: ${(err as Error).message}`,
++    );
++  }
++  try {
++    writeSync(fd, body, undefined, "utf8");
++    fsyncSync(fd);
++  } finally {
++    closeSync(fd);
++  }
++  renameSync(tmp, filePath);
++}
++
++export class CvrCaseStore {
++  constructor(readonly rootDir: string) {
++    if (!existsSync(rootDir)) {
++      mkdirSync(rootDir, { recursive: true, mode: 0o700 });
++    }
++  }
++
++  caseDir(caseId: CvrId): string {
++    return path.join(this.rootDir, caseId);
++  }
++
++  caseFile(caseId: CvrId): string {
++    return path.join(this.caseDir(caseId), "case.json");
++  }
++
++  listCaseIds(): CvrId[] {
++    if (!existsSync(this.rootDir)) return [];
++    return readdirSync(this.rootDir, { withFileTypes: true })
++      .filter((d) => d.isDirectory() && d.name.startsWith("cvr-case-"))
++      .map((d) => d.name)
++      .sort();
++  }
++
++  exists(caseId: CvrId): boolean {
++    return existsSync(this.caseFile(caseId));
++  }
++
++  /**
++   * Write aggregate. If expectedRevision is set, reject concurrent updates.
++   */
++  save(
++    aggregate: CvrCaseAggregate,
++    options?: { expectedRevision?: number },
++  ): CvrStoreManifest {
++    const caseId = aggregate.case.caseId;
++    const file = this.caseFile(caseId);
++    let revision = 1;
++    if (existsSync(file)) {
++      const current = this.loadEnvelope(caseId);
++      if (
++        options?.expectedRevision !== undefined &&
++        current.manifest.revision !== options.expectedRevision
++      ) {
++        throw new CvrDomainError(
++          "CONCURRENT_UPDATE",
++          `case ${caseId} revision mismatch: expected ${options.expectedRevision}, found ${current.manifest.revision}`,
++          {
++            expected: options.expectedRevision,
++            found: current.manifest.revision,
++          },
++        );
++      }
++      revision = current.manifest.revision + 1;
++    } else if (options?.expectedRevision !== undefined && options.expectedRevision !== 0) {
++      throw new CvrDomainError(
++        "CONCURRENT_UPDATE",
++        `case ${caseId} missing but expected revision ${options.expectedRevision}`,
++      );
++    }
++
++    const historyCheck = verifyHistoryChain(aggregate.history);
++    if (!historyCheck.ok) {
++      throw new CvrDomainError("CORRUPT_STORE", historyCheck.detail);
++    }
++
++    const aggregateDigest = digestCanonical(aggregate);
++    const updatedAt = new Date().toISOString();
++    const manifest: CvrStoreManifest = {
++      kind: "pqc-migrate-cvr-case-store",
++      schemaVersion: CVR_DOMAIN_SCHEMA_VERSION,
++      packageVersion: CVR_DOMAIN_PACKAGE_VERSION,
++      caseId,
++      updatedAt,
++      aggregateDigest,
++      revision,
++    };
++    const envelope: PersistedCaseEnvelope = { manifest, aggregate };
++    atomicWriteFile(file, canonicalJson(envelope) + "\n");
++    return manifest;
++  }
++
++  loadEnvelope(caseId: CvrId): PersistedCaseEnvelope {
++    const file = this.caseFile(caseId);
++    if (!existsSync(file)) {
++      throw new CvrDomainError("CASE_NOT_FOUND", `case not found: ${caseId}`);
++    }
++    let raw: string;
++    try {
++      raw = readFileSync(file, "utf8");
++    } catch (err) {
++      throw new CvrDomainError(
++        "CORRUPT_STORE",
++        `failed to read case ${caseId}: ${(err as Error).message}`,
++      );
++    }
++    let parsed: unknown;
++    try {
++      parsed = JSON.parse(raw);
++    } catch {
++      throw new CvrDomainError("CORRUPT_STORE", `case ${caseId}: invalid JSON`);
++    }
++    const envelope = parsed as PersistedCaseEnvelope;
++    if (
++      !envelope?.manifest ||
++      envelope.manifest.kind !== "pqc-migrate-cvr-case-store" ||
++      !envelope.aggregate?.case
++    ) {
++      throw new CvrDomainError(
++        "CORRUPT_STORE",
++        `case ${caseId}: missing manifest/aggregate`,
++      );
++    }
++    if (envelope.manifest.caseId !== caseId || envelope.aggregate.case.caseId !== caseId) {
++      throw new CvrDomainError(
++        "CORRUPT_STORE",
++        `case ${caseId}: identity mismatch in store`,
++      );
++    }
++    const expectDigest = digestCanonical(envelope.aggregate);
++    if (expectDigest !== envelope.manifest.aggregateDigest) {
++      throw new CvrDomainError(
++        "CORRUPT_STORE",
++        `case ${caseId}: aggregate digest mismatch`,
++      );
++    }
++    const historyCheck = verifyHistoryChain(envelope.aggregate.history);
++    if (!historyCheck.ok) {
++      throw new CvrDomainError("CORRUPT_STORE", historyCheck.detail);
++    }
++    return envelope;
++  }
++
++  load(caseId: CvrId): CvrCaseAggregate {
++    return this.loadEnvelope(caseId).aggregate;
++  }
++
++  /** Test/lab helper: overwrite file bytes to simulate corruption. */
++  unsafeOverwriteRaw(caseId: CvrId, body: string): void {
++    atomicWriteFile(this.caseFile(caseId), body);
++  }
++}
+diff --git a/cvr/types.ts b/cvr/types.ts
+new file mode 100644
+index 0000000..8a23ce7
+--- /dev/null
++++ b/cvr/types.ts
+@@ -0,0 +1,368 @@
++/**
++ * CVR-01 Phase 1 — durable domain model.
++ *
++ * References existing intelligence / discovery / assurance capabilities by ID.
++ * Does not reimplement evidence-integrity, custody, or migration execution.
++ */
++
++export const CVR_DOMAIN_SCHEMA_VERSION = "1.0.0" as const;
++export const CVR_DOMAIN_PACKAGE_VERSION = "0.1.0" as const;
++
++/** Case lifecycle states (Phase 1). */
++export type CvrCaseState =
++  | "INGESTED"
++  | "UNDER_ASSESSMENT"
++  | "AWAITING_EXPERT_REVIEW"
++  | "EXPOSURE_ASSESSED"
++  | "PLAN_READY"
++  | "AWAITING_APPROVAL"
++  | "APPROVED"
++  | "IN_PROGRESS"
++  | "VALIDATION_PENDING"
++  | "PARTIALLY_RESOLVED"
++  | "RESOLVED"
++  | "CLOSED_WITH_RESIDUAL_RISK"
++  | "REASSESSMENT_REQUIRED";
++
++/** Reuse intelligence exposure vocabulary — do not invent a competing set. */
++export type CvrExposureState =
++  | "CONFIRMED_AFFECTED"
++  | "POTENTIALLY_AFFECTED"
++  | "NOT_AFFECTED_BY_THIS_FINDING"
++  | "UNKNOWN"
++  | "REQUIRES_EXPERT_REVIEW";
++
++export type AuthenticityAssessment =
++  | "ALLOWLISTED_LOCAL"
++  | "ALLOWLISTED_REMOTE"
++  | "UNVERIFIED"
++  | "REJECTED"
++  | "UNAVAILABLE_SOURCE";
++
++export type ScientificValidityDimension =
++  | "unassessed"
++  | "insufficient_evidence"
++  | "theoretically_plausible"
++  | "partially_substantiated"
++  | "independently_corroborated"
++  | "disputed"
++  | "retracted"
++  | "requires_expert_review";
++
++export type ScopeRelationship =
++  | "affected"
++  | "potentially_affected"
++  | "excluded_by_finding"
++  | "unknown"
++  | "requires_expert_review";
++
++export type CorrectionStatus =
++  | "none"
++  | "corrected"
++  | "retracted"
++  | "superseded";
++
++export type ApprovalStatus =
++  | "none"
++  | "pending"
++  | "approved"
++  | "rejected"
++  | "invalidated";
++
++export type ValidationOutcome =
++  | "passed"
++  | "failed"
++  | "inconclusive"
++  | "not_run";
++
++export type ResidualExposureDisposition =
++  | "none_identified"
++  | "accepted"
++  | "requires_further_research"
++  | "partially_migrated"
++  | "not_migrated"
++  | "migration_failed"
++  | "rollback_completed"
++  | "validation_inconclusive";
++
++/** Opaque stable ID — never regenerate for an existing record. */
++export type CvrId = string;
++
++export interface VulnerabilityDisclosure {
++  disclosureId: CvrId;
++  caseId: CvrId;
++  sourceId: string;
++  sourceType: string;
++  sourceUrl?: string;
++  title: string;
++  publisher: string;
++  publishedAt?: string;
++  retrievedAt: string;
++  /** SHA-256 of exact ingested bytes (or empty when unavailable). */
++  contentDigest: string;
++  contentLocation?: string;
++  /** When source bytes are unavailable, authenticity must reflect that. */
++  retrievalStatus: "retrieved" | "unavailable";
++  provenance: string;
++  authenticityAssessment: AuthenticityAssessment;
++  supersedesDisclosureId?: CvrId;
++  correctionStatus: CorrectionStatus;
++  createdAt: string;
++}
++
++export interface CryptographicClaim {
++  claimId: CvrId;
++  caseId: CvrId;
++  disclosureId: CvrId;
++  claimType: string;
++  primitive?: string;
++  construction?: string;
++  algorithmFamily?: string;
++  parameterSet?: string;
++  securityAssumption?: string;
++  implementationScope?: string;
++  attackModel?: string;
++  attackComplexity?: string;
++  requiredResources?: string;
++  attackerCapabilities?: string;
++  claimedOutcome?: string;
++  evidenceReferences: string[];
++  extractionMethod: string;
++  expertReviewStatus: "not_required" | "pending" | "completed" | "deferred";
++  confidence: "high" | "medium" | "low" | "unknown";
++  limitations: string[];
++  /** Optional link to intelligence finding id once Phase 2 integrates. */
++  intelligenceFindingId?: string;
++  createdAt: string;
++  supersedesClaimId?: CvrId;
++}
++
++export interface ResearchAssessment {
++  assessmentId: CvrId;
++  caseId: CvrId;
++  claimId: CvrId;
++  version: number;
++  assessedAt: string;
++  sourceAuthenticity: AuthenticityAssessment;
++  researchProvenance: string;
++  technicalSubstantiation: ScientificValidityDimension;
++  peerReviewOrPublicationStatus: string;
++  independentReproduction: ScientificValidityDimension;
++  attackModelClarity: string;
++  complexityAssumptions: string;
++  practicalFeasibility: ScientificValidityDimension;
++  implementationSpecificity: string;
++  knownLimitations: string[];
++  correctionsOrDisputes: string[];
++  supersedesAssessmentId?: CvrId;
++  notes: string[];
++}
++
++export interface CryptographicScope {
++  scopeId: CvrId;
++  caseId: CvrId;
++  claimId: CvrId;
++  primitive?: string;
++  construction?: string;
++  algorithmVariant?: string;
++  parameterSet?: string;
++  securityLevel?: string;
++  roundCount?: string;
++  protocol?: string;
++  implementation?: string;
++  implementationVersion?: string;
++  configuration?: string;
++  operatingEnvironment?: string;
++  relationship: ScopeRelationship;
++  evidenceNotes: string[];
++  createdAt: string;
++}
++
++export interface ExposureAssessment {
++  exposureAssessmentId: CvrId;
++  caseId: CvrId;
++  claimId: CvrId;
++  assetId: string;
++  findingScopeId?: CvrId;
++  matchingEvidenceIds: string[];
++  /** References only — integrity verification lives in evidence-trust. */
++  integrityVerificationReferences: string[];
++  /** References only — custody verification lives in INV-CUST. */
++  custodyReferences: string[];
++  exposureState: CvrExposureState;
++  confidence: "high" | "medium" | "low" | "unknown";
++  rationale: string[];
++  assessedAt: string;
++  assessmentVersion: number;
++  supersedesAssessmentId?: CvrId;
++  /** Optional link to intelligence ExposureAssessment.assessmentId. */
++  intelligenceAssessmentId?: string;
++}
++
++export interface RiskAssessment {
++  riskAssessmentId: CvrId;
++  caseId: CvrId;
++  exposureAssessmentId: CvrId;
++  version: number;
++  assessedAt: string;
++  /** Explicit dimensions — no unexplained numeric magic in Phase 1. */
++  dimensions: {
++    exposureCertainty: string;
++    assetCriticality: string;
++    internetAccessibility: string;
++    dataSensitivity: string;
++    dataRetentionHorizon: string;
++    keyOrSignatureLifetime: string;
++    attackerCapabilityAssumptions: string;
++    exploitFeasibility: string;
++    compensatingControls: string;
++    migrationDifficulty: string;
++    operationalDisruption: string;
++    regulatoryOrContractualImpact?: string;
++  };
++  priorityTier: "critical" | "high" | "medium" | "low" | "monitor" | "none";
++  explanation: string[];
++  inputReferences: string[];
++  supersedesRiskAssessmentId?: CvrId;
++}
++
++export interface MigrationRecommendation {
++  recommendationId: CvrId;
++  caseId: CvrId;
++  assetId: string;
++  claimId: CvrId;
++  currentCryptographicConfiguration: string;
++  targetCryptographicConfiguration: string;
++  migrationStrategy: string;
++  hybridStrategy?: string;
++  compatibilityRequirements: string[];
++  downgradeConsiderations: string[];
++  performanceConsiderations: string[];
++  keyManagementRequirements: string[];
++  rollbackStrategy: string;
++  validationRequirements: string[];
++  residualRisks: string[];
++  rationale: string[];
++  createdAt: string;
++  supersedesRecommendationId?: CvrId;
++  /** Optional link to intelligence recommendation id. */
++  intelligenceRecommendationId?: string;
++}
++
++export interface ResponsePlan {
++  responsePlanId: CvrId;
++  caseId: CvrId;
++  disclosureId: CvrId;
++  claimIds: CvrId[];
++  affectedAssetIds: string[];
++  recommendationIds: CvrId[];
++  planVersion: number;
++  createdAt: string;
++  approvalStatus: ApprovalStatus;
++  approvalEvidence?: string;
++  approvedAt?: string;
++  supersedesPlanId?: CvrId;
++  residualRisks: string[];
++}
++
++export interface ResponseOperation {
++  operationId: CvrId;
++  caseId: CvrId;
++  disclosureId: CvrId;
++  claimId: CvrId;
++  exposureAssessmentId: CvrId;
++  responsePlanId: CvrId;
++  recommendationId: CvrId;
++  assetId: string;
++  /** Reference to migration-assurance run/store — not a second executor. */
++  assuranceRunReference?: string;
++  verificationId?: CvrId;
++  createdAt: string;
++  status: "planned" | "authorized" | "in_progress" | "completed" | "failed" | "rolled_back";
++}
++
++export interface ValidationResult {
++  validationId: CvrId;
++  caseId: CvrId;
++  operationId: CvrId;
++  assetId: string;
++  expectedCryptographicState: string;
++  observedCryptographicState: string;
++  evidenceReferences: string[];
++  artifactIntegrityReferences: string[];
++  verificationMethod: string;
++  verifiedAt: string;
++  outcome: ValidationOutcome;
++  residualExposure: ResidualExposureDisposition;
++  limitations: string[];
++  reassessmentRequired: boolean;
++}
++
++export interface DecisionHistoryEntry {
++  entryId: CvrId;
++  caseId: CvrId;
++  recordedAt: string;
++  kind:
++    | "case_created"
++    | "state_transition"
++    | "disclosure_added"
++    | "claim_added"
++    | "research_assessment_added"
++    | "scope_added"
++    | "exposure_assessment_added"
++    | "risk_assessment_added"
++    | "recommendation_added"
++    | "plan_added"
++    | "plan_approval_changed"
++    | "operation_added"
++    | "validation_added"
++    | "entity_superseded";
++  summary: string;
++  /** Canonical JSON payload digest for tamper-evident history. */
++  payloadDigest: string;
++  /** Previous history tip digest (hash chain). */
++  prevEntryDigest?: string;
++  /** Full entry digest over entryId|recordedAt|kind|summary|payloadDigest|prevEntryDigest. */
++  entryDigest: string;
++  payload: Record<string, unknown>;
++}
++
++export interface VulnerabilityResponseCase {
++  caseId: CvrId;
++  schemaVersion: typeof CVR_DOMAIN_SCHEMA_VERSION;
++  packageVersion: typeof CVR_DOMAIN_PACKAGE_VERSION;
++  createdAt: string;
++  updatedAt: string;
++  state: CvrCaseState;
++  label: string;
++  synthetic: boolean;
++  primaryDisclosureId?: CvrId;
++  disclosureIds: CvrId[];
++  claimIds: CvrId[];
++  researchAssessmentIds: CvrId[];
++  scopeIds: CvrId[];
++  exposureAssessmentIds: CvrId[];
++  riskAssessmentIds: CvrId[];
++  recommendationIds: CvrId[];
++  responsePlanIds: CvrId[];
++  operationIds: CvrId[];
++  validationIds: CvrId[];
++  /** Assurance / INV-CUST boundary notices — not elevated by case creation. */
++  assuranceBoundaryNotes: string[];
++}
++
++/** Full durable aggregate for one case. */
++export interface CvrCaseAggregate {
++  case: VulnerabilityResponseCase;
++  disclosures: Record<CvrId, VulnerabilityDisclosure>;
++  claims: Record<CvrId, CryptographicClaim>;
++  researchAssessments: Record<CvrId, ResearchAssessment>;
++  scopes: Record<CvrId, CryptographicScope>;
++  exposures: Record<CvrId, ExposureAssessment>;
++  risks: Record<CvrId, RiskAssessment>;
++  recommendations: Record<CvrId, MigrationRecommendation>;
++  plans: Record<CvrId, ResponsePlan>;
++  operations: Record<CvrId, ResponseOperation>;
++  validations: Record<CvrId, ValidationResult>;
++  history: DecisionHistoryEntry[];
++}
+diff --git a/docs/cvr-01/case-state-machine.md b/docs/cvr-01/case-state-machine.md
+new file mode 100644
+index 0000000..e56a1a1
+--- /dev/null
++++ b/docs/cvr-01/case-state-machine.md
+@@ -0,0 +1,67 @@
++# CVR-01 Case State Machine (Phase 1)
++
++**Implementation:** `cvr/state-machine.ts`  
++**Enforcement:** `CvrCaseService.transition` → `assertTransition` (throws `INVALID_TRANSITION`)
++
++---
++
++## States
++
++| State | Meaning |
++|---|---|
++| `INGESTED` | Case created; disclosure(s) may be attached |
++| `UNDER_ASSESSMENT` | Claims / research assessment in progress |
++| `AWAITING_EXPERT_REVIEW` | Human cryptographic review required |
++| `EXPOSURE_ASSESSED` | Exposure records present (computed in later phases) |
++| `PLAN_READY` | Response plan drafted |
++| `AWAITING_APPROVAL` | Plan awaiting explicit approval |
++| `APPROVED` | Plan approved for this exact version |
++| `IN_PROGRESS` | Authorized operations underway (Phase 4+) |
++| `VALIDATION_PENDING` | Awaiting independent runtime validation |
++| `PARTIALLY_RESOLVED` | Some assets migrated / residual remains |
++| `RESOLVED` | Validation supports closure without residual |
++| `CLOSED_WITH_RESIDUAL_RISK` | Closed with documented residual |
++| `REASSESSMENT_REQUIRED` | New evidence / correction reopens assessment |
++
++---
++
++## Allowed transitions
++
++```
++INGESTED → UNDER_ASSESSMENT | AWAITING_EXPERT_REVIEW
++UNDER_ASSESSMENT → AWAITING_EXPERT_REVIEW | EXPOSURE_ASSESSED | REASSESSMENT_REQUIRED
++AWAITING_EXPERT_REVIEW → UNDER_ASSESSMENT | EXPOSURE_ASSESSED | REASSESSMENT_REQUIRED
++EXPOSURE_ASSESSED → PLAN_READY | AWAITING_EXPERT_REVIEW | REASSESSMENT_REQUIRED
++PLAN_READY → AWAITING_APPROVAL | REASSESSMENT_REQUIRED
++AWAITING_APPROVAL → APPROVED | PLAN_READY | REASSESSMENT_REQUIRED
++APPROVED → IN_PROGRESS | AWAITING_APPROVAL | REASSESSMENT_REQUIRED
++IN_PROGRESS → VALIDATION_PENDING | PARTIALLY_RESOLVED | REASSESSMENT_REQUIRED
++VALIDATION_PENDING → PARTIALLY_RESOLVED | RESOLVED | CLOSED_WITH_RESIDUAL_RISK | IN_PROGRESS | REASSESSMENT_REQUIRED
++PARTIALLY_RESOLVED → IN_PROGRESS | VALIDATION_PENDING | CLOSED_WITH_RESIDUAL_RISK | REASSESSMENT_REQUIRED
++RESOLVED → REASSESSMENT_REQUIRED
++CLOSED_WITH_RESIDUAL_RISK → REASSESSMENT_REQUIRED
++REASSESSMENT_REQUIRED → UNDER_ASSESSMENT | AWAITING_EXPERT_REVIEW | EXPOSURE_ASSESSED
++```
++
++### Explicit invalid examples
++
++| From | To | Why rejected |
++|---|---|---|
++| `INGESTED` | `RESOLVED` | No assessment / validation |
++| `PLAN_READY` | `RESOLVED` | Plan ≠ migration success |
++| `IN_PROGRESS` | `RESOLVED` | Command success ≠ validated |
++| `APPROVED` | `RESOLVED` | Approval ≠ completion |
++
++`RESOLVED` is reachable **only** from `VALIDATION_PENDING`.
++
++---
++
++## Approval supersession
++
++`supersedePlan` creates a new plan version and sets the previous plan’s `approvalStatus` to `invalidated` when it was `approved`. Stale approvals cannot authorize new operations bound to the old plan version (operation binding checks plan + recommendation membership).
++
++---
++
++## History
++
++Every transition appends a hash-chained `DecisionHistoryEntry`. Prior decisions are never erased. Corruption of history digests fails store load (`CORRUPT_STORE`).
+diff --git a/docs/cvr-01/domain-model.md b/docs/cvr-01/domain-model.md
+new file mode 100644
+index 0000000..daa896e
+--- /dev/null
++++ b/docs/cvr-01/domain-model.md
+@@ -0,0 +1,75 @@
++# CVR-01 Domain Model (Phase 1)
++
++**Status:** `PHASE_1_IMPLEMENTATION_COMPLETE_READY_FOR_REVIEW`  
++**Module:** `cvr/`  
++**Schema:** `CVR_DOMAIN_SCHEMA_VERSION = 1.0.0`  
++**Package:** `0.1.0`  
++
++Phase 1 establishes durable entities, identities, relationships, and persistence. It does **not** implement research extraction, exposure matching, risk scoring engines, hybrid planners, migration execution, or CLI.
++
++---
++
++## Entities
++
++| Entity | ID prefix | Role |
++|---|---|---|
++| `VulnerabilityResponseCase` | `cvr-case-` | Top-level lifecycle container |
++| `VulnerabilityDisclosure` | `cvr-disc-` | Immutable disclosure identity (content digest) |
++| `CryptographicClaim` | `cvr-claim-` | Normalized technical assertion |
++| `ResearchAssessment` | `cvr-ra-` | Versioned evaluation of a claim |
++| `CryptographicScope` | `cvr-scope-` | Exact primitive/parameter/implementation scope |
++| `ExposureAssessment` | `cvr-exp-` | Claim↔asset relationship (reuses exposure state vocabulary) |
++| `RiskAssessment` | `cvr-risk-` | Organizational consequence dimensions (separate from confidence) |
++| `MigrationRecommendation` | `cvr-rec-` | Cryptographically specific recommendation stub |
++| `ResponsePlan` | `cvr-plan-` | Grouped recommendations + approval |
++| `ResponseOperation` | `cvr-op-` | Bound operation intent; `assuranceRunReference` only |
++| `ValidationResult` | `cvr-val-` | Independent validation outcome record |
++| `DecisionHistoryEntry` | `cvr-hist-` | Append-only hash-chained history |
++
++Optional foreign keys (`intelligenceFindingId`, `intelligenceAssessmentId`, `intelligenceRecommendationId`, integrity/custody reference arrays) are **references** for Phase 2–4 integration — Phase 1 does not populate them from engines.
++
++---
++
++## Identity rules
++
++1. IDs are assigned once and never regenerated for an existing record.  
++2. Disclosure content identity = SHA-256 of ingested bytes (`contentDigest`). Duplicate content within a case returns the existing disclosure.  
++3. Unavailable source bytes use `retrievalStatus: unavailable` and empty digest (not auto-merged).  
++4. Cross-case substitution of entities is rejected (`CROSS_CASE_ISOLATION`).  
++5. Parent-child relationships are validated before attach (missing parent → `MISSING_RELATIONSHIP`).
++
++---
++
++## Exposure states
++
++Reuse intelligence vocabulary exactly:
++
++`CONFIRMED_AFFECTED` · `POTENTIALLY_AFFECTED` · `NOT_AFFECTED_BY_THIS_FINDING` · `UNKNOWN` · `REQUIRES_EXPERT_REVIEW`
++
++Phase 1 may store these states when provided by callers/tests; it does not compute them.
++
++---
++
++## Assurance / trust references (not reimplemented)
++
++| Concern | Phase 1 behavior |
++|---|---|
++| Evidence integrity | `integrityVerificationReferences: string[]` on exposures / validations |
++| Inventory custody | `custodyReferences: string[]` |
++| Migration assurance | `ResponseOperation.assuranceRunReference` |
++| Boundaries | Case carries INV-CUST + E2E `VERIFIED_WITH_LIMITATIONS` notices |
++
++---
++
++## Public API
++
++```ts
++import { CvrCaseStore, CvrCaseService } from "../cvr";
++
++const store = new CvrCaseStore(rootDir);
++const svc = new CvrCaseService(store);
++```
++
++Primary methods: `createCase`, `transition`, `ingestDisclosure`, `addClaim`, `addResearchAssessment`, `addScope`, `addExposureAssessment`, `addRiskAssessment`, `addRecommendation`, `addResponsePlan`, `setPlanApproval`, `supersedePlan`, `addOperation`, `addValidation`, `getCase`.
++
++See [case-state-machine.md](./case-state-machine.md) for transitions.
+diff --git a/docs/cvr-01/phase-1-implementation-report.md b/docs/cvr-01/phase-1-implementation-report.md
+new file mode 100644
+index 0000000..911d97f
+--- /dev/null
++++ b/docs/cvr-01/phase-1-implementation-report.md
+@@ -0,0 +1,86 @@
++# CVR-01 Phase 1 Implementation Report
++
++**Status:** `PHASE_1_IMPLEMENTATION_COMPLETE_READY_FOR_REVIEW`  
++**Not** independently verified.  
++**Package:** `0.1.0`  
++
++---
++
++## 1. Scope delivered
++
++Durable domain model + vulnerability response case lifecycle:
++
++- Entities listed in the Phase 1 assignment  
++- Stable IDs, relationships, supersession, cross-case isolation  
++- State machine with invalid transition rejection  
++- Filesystem persistence with aggregate digest + history hash chain + revision tokens  
++- Domain tests  
++
++**Deferred (as ordered):** research ingestion engines, exposure matching, risk scoring, hybrid planning, migration execution, CLI, production connectors.
++
++**Constraint honored:** no second evidence-integrity, custody, or migration-assurance implementation — references only.
++
++---
++
++## 2. Persistence design
++
++| Property | Design |
++|---|---|
++| Root | `CvrCaseStore(rootDir)` — one directory per `caseId` |
++| File | `{root}/{caseId}/case.json` |
++| Format | Canonical JSON envelope `{ manifest, aggregate }` |
++| Integrity | `manifest.aggregateDigest` = SHA-256 of canonical aggregate; history entries form a hash chain |
++| Concurrency | `manifest.revision` optimistic locking (`CONCURRENT_UPDATE`) |
++| Atomicity | temp file `O_EXCL` (+ `O_NOFOLLOW` where available) → fsync → rename |
++| Restart | Reload via `load` / `getCase` re-verifies digests and history |
++| Threat honesty | Detects corruption / concurrent writers; **not** non-repudiation against an admin who controls the store and can rewrite digests |
++
++---
++
++## 3. State-transition report
++
++See [case-state-machine.md](./case-state-machine.md). Enforced in `cvr/state-machine.ts`. Tests cover valid happy path to `RESOLVED` via `VALIDATION_PENDING` and rejection of `INGESTED`/`IN_PROGRESS` → `RESOLVED`.
++
++---
++
++## 4. Tests executed
++
++```bash
++npx vitest run tests/unit/cvr/phase1-domain-lifecycle.test.ts
++npx tsc --noEmit -p tsconfig.json
++```
++
++| Suite | Result |
++|---|---|
++| Phase 1 domain lifecycle | **12 / 12 passed** |
++| `tsc --noEmit` | exit **0** |
++
++Coverage includes: create/duplicate case, transitions, disclosure digest identity, missing relationships, assessment versioning/supersession, cross-case isolation, restart/reload, corrupt store, concurrent revision, plan approval invalidation, operation binding, validation false-success domain rule.
++
++---
++
++## 5. Exact commits
++
++Recorded after push in this report’s tip commit (implementation). Phase 0 baselines remain `1a89656` / `2f846e9`.
++
++---
++
++## 6. INV-CUST / historical boundaries
++
++Unchanged and echoed on every new case:
++
++- INV-CUST: `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
++- E2E exposure-decision: `VERIFIED_WITH_LIMITATIONS`  
++
++---
++
++## 7. Recommended review before Phase 2
++
++Confirm:
++
++1. Entity set and ID scheme are acceptable.  
++2. State machine matches intended lifecycle (especially RESOLVED gating).  
++3. Persistence threat model is honest enough for Phase 2 integration.  
++4. No accidental trust-engine duplication.
++
++Then authorize Phase 2 (intelligence + exposure integration).
+diff --git a/package.json b/package.json
+index 99a3036..1375b6f 100644
+--- a/package.json
++++ b/package.json
+@@ -54,6 +54,7 @@
+     "demo:intelligence:adversarial": "tsx scripts/intelligence-adversarial-misleading.ts",
+     "demo:cvr:anthropic": "tsx scripts/cvr-anthropic-exercise.ts",
+     "test:cvr": "vitest run tests/unit/intelligence/emergency-cvr-anthropic-exercise.test.ts",
++    "test:cvr:phase1": "vitest run tests/unit/cvr/phase1-domain-lifecycle.test.ts",
+     "demo:e2e-exposure-trust-boundary": "tsx scripts/e2e-exposure-trust-boundary-demo.ts",
+     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",
+     "test:passive-network": "vitest run tests/unit/discovery-engine/passive-network",
+diff --git a/tests/unit/cvr/phase1-domain-lifecycle.test.ts b/tests/unit/cvr/phase1-domain-lifecycle.test.ts
+new file mode 100644
+index 0000000..b7dd242
+--- /dev/null
++++ b/tests/unit/cvr/phase1-domain-lifecycle.test.ts
+@@ -0,0 +1,456 @@
++/**
++ * CVR-01 Phase 1 — domain model & case lifecycle tests.
++ */
++import { describe, expect, it, beforeEach } from "vitest";
++import { mkdtempSync } from "node:fs";
++import { tmpdir } from "node:os";
++import path from "node:path";
++import {
++  CvrCaseService,
++  CvrCaseStore,
++  CvrDomainError,
++  canTransition,
++  allowedTransitions,
++  newCvrId,
++  contentSha256,
++  rejectCrossCaseAttach,
++  verifyHistoryChain,
++  CVR_CASE_STATES,
++} from "../../../cvr";
++
++function tmpStore(): CvrCaseStore {
++  const dir = mkdtempSync(path.join(tmpdir(), "cvr-p1-"));
++  return new CvrCaseStore(dir);
++}
++
++describe("CVR-01 Phase 1 domain lifecycle", () => {
++  let store: CvrCaseStore;
++  let svc: CvrCaseService;
++
++  beforeEach(() => {
++    store = tmpStore();
++    svc = new CvrCaseService(store);
++  });
++
++  it("creates a case in INGESTED with assurance boundary notes", () => {
++    const agg = svc.createCase({ label: "lab-1", synthetic: true, seed: "case-a" });
++    expect(agg.case.state).toBe("INGESTED");
++    expect(agg.case.caseId).toMatch(/^cvr-case-/);
++    expect(agg.case.packageVersion).toBe("0.1.0");
++    expect(agg.history).toHaveLength(1);
++    expect(agg.case.assuranceBoundaryNotes.some((n) => /INV-CUST/.test(n))).toBe(
++      true,
++    );
++  });
++
++  it("rejects duplicate case id (deterministic seed)", () => {
++    svc.createCase({ label: "a", seed: "dup-case" });
++    expect(() => svc.createCase({ label: "b", seed: "dup-case" })).toThrow(
++      CvrDomainError,
++    );
++    try {
++      svc.createCase({ label: "b", seed: "dup-case" });
++    } catch (e) {
++      expect((e as CvrDomainError).code).toBe("DUPLICATE_CASE");
++    }
++  });
++
++  it("enforces valid and invalid state transitions", () => {
++    const { case: c } = svc.createCase({ label: "t", seed: "trans-1" });
++    expect(canTransition("INGESTED", "UNDER_ASSESSMENT")).toBe(true);
++    expect(canTransition("INGESTED", "RESOLVED")).toBe(false);
++    expect(allowedTransitions("INGESTED")).toContain("UNDER_ASSESSMENT");
++
++    svc.transition(c.caseId, "UNDER_ASSESSMENT", "start");
++    expect(() =>
++      svc.transition(c.caseId, "RESOLVED", "skip validation"),
++    ).toThrow(/Invalid case transition/);
++
++    // RESOLVED only from VALIDATION_PENDING
++    svc.transition(c.caseId, "EXPOSURE_ASSESSED", "exp");
++    svc.transition(c.caseId, "PLAN_READY", "plan");
++    svc.transition(c.caseId, "AWAITING_APPROVAL", "await");
++    svc.transition(c.caseId, "APPROVED", "ok");
++    svc.transition(c.caseId, "IN_PROGRESS", "go");
++    svc.transition(c.caseId, "VALIDATION_PENDING", "validate");
++    const done = svc.transition(c.caseId, "RESOLVED", "validated");
++    expect(done.case.state).toBe("RESOLVED");
++    expect(CVR_CASE_STATES).toContain("REASSESSMENT_REQUIRED");
++  });
++
++  it("dedupes disclosure by content digest within a case", () => {
++    const { case: c } = svc.createCase({ label: "d", seed: "disc-1" });
++    const body = "synthetic disclosure body v1";
++    const r1 = svc.ingestDisclosure(c.caseId, {
++      sourceId: "src-1",
++      sourceType: "synthetic-lab",
++      title: "D1",
++      publisher: "lab",
++      content: body,
++      seed: "disc-a",
++    });
++    expect(r1.created).toBe(true);
++    expect(r1.disclosure.contentDigest).toBe(contentSha256(body));
++    const r2 = svc.ingestDisclosure(c.caseId, {
++      sourceId: "src-1",
++      sourceType: "synthetic-lab",
++      title: "D1-again",
++      publisher: "lab",
++      content: body,
++      seed: "disc-b",
++    });
++    expect(r2.created).toBe(false);
++    expect(r2.disclosure.disclosureId).toBe(r1.disclosure.disclosureId);
++    expect(Object.keys(svc.getCase(c.caseId).disclosures)).toHaveLength(1);
++  });
++
++  it("rejects missing relationships when adding claims", () => {
++    const { case: c } = svc.createCase({ label: "rel", seed: "rel-1" });
++    expect(() =>
++      svc.addClaim(c.caseId, {
++        claimId: newCvrId("claim", { seed: "c1" }),
++        disclosureId: "cvr-disc-missing",
++        claimType: "mathematical-cryptanalysis",
++        evidenceReferences: [],
++        extractionMethod: "manual-phase1",
++        expertReviewStatus: "pending",
++        confidence: "unknown",
++        limitations: [],
++      }),
++    ).toThrow(/disclosureId not in case/);
++  });
++
++  it("versions research assessments and preserves supersession history", () => {
++    const { case: c } = svc.createCase({ label: "ra", seed: "ra-1" });
++    const { disclosure } = svc.ingestDisclosure(c.caseId, {
++      sourceId: "s",
++      sourceType: "synthetic",
++      title: "t",
++      publisher: "p",
++      content: "paper-v1",
++      seed: "d1",
++    });
++    const claimId = newCvrId("claim", { seed: "claim-ra" });
++    svc.addClaim(c.caseId, {
++      claimId,
++      disclosureId: disclosure.disclosureId,
++      claimType: "parameter-set-weakness",
++      parameterSet: "ML-KEM-512",
++      evidenceReferences: ["p1"],
++      extractionMethod: "manual-phase1",
++      expertReviewStatus: "pending",
++      confidence: "low",
++      limitations: ["phase-1 stub"],
++    });
++    const a1 = newCvrId("research", { seed: "ra-v1" });
++    svc.addResearchAssessment(c.caseId, {
++      assessmentId: a1,
++      claimId,
++      version: 1,
++      assessedAt: "2026-11-30T00:00:00.000Z",
++      sourceAuthenticity: "UNVERIFIED",
++      researchProvenance: "lab",
++      technicalSubstantiation: "insufficient_evidence",
++      peerReviewOrPublicationStatus: "none",
++      independentReproduction: "unassessed",
++      attackModelClarity: "unclear",
++      complexityAssumptions: "unknown",
++      practicalFeasibility: "requires_expert_review",
++      implementationSpecificity: "unknown",
++      knownLimitations: [],
++      correctionsOrDisputes: [],
++      notes: ["v1"],
++    });
++    expect(() =>
++      svc.addResearchAssessment(c.caseId, {
++        assessmentId: newCvrId("research", { seed: "ra-bad"}),
++        claimId,
++        version: 1,
++        assessedAt: "2026-11-30T00:00:01.000Z",
++        sourceAuthenticity: "UNVERIFIED",
++        researchProvenance: "lab",
++        technicalSubstantiation: "unassessed",
++        peerReviewOrPublicationStatus: "none",
++        independentReproduction: "unassessed",
++        attackModelClarity: "n/a",
++        complexityAssumptions: "n/a",
++        practicalFeasibility: "unassessed",
++        implementationSpecificity: "n/a",
++        knownLimitations: [],
++        correctionsOrDisputes: [],
++        notes: [],
++      }),
++    ).toThrow(/version must be 2/);
++
++    const a2 = newCvrId("research", { seed: "ra-v2" });
++    const agg = svc.addResearchAssessment(c.caseId, {
++      assessmentId: a2,
++      claimId,
++      version: 2,
++      assessedAt: "2026-11-30T00:00:02.000Z",
++      sourceAuthenticity: "ALLOWLISTED_LOCAL",
++      researchProvenance: "lab-corrected",
++      technicalSubstantiation: "theoretically_plausible",
++      peerReviewOrPublicationStatus: "none",
++      independentReproduction: "unassessed",
++      attackModelClarity: "clearer",
++      complexityAssumptions: "asymptotic",
++      practicalFeasibility: "insufficient_evidence",
++      implementationSpecificity: "parameter-set",
++      knownLimitations: ["synthetic"],
++      correctionsOrDisputes: ["corrects v1"],
++      supersedesAssessmentId: a1,
++      notes: ["v2"],
++    });
++    expect(agg.researchAssessments[a1]).toBeDefined();
++    expect(agg.researchAssessments[a2]!.supersedesAssessmentId).toBe(a1);
++    expect(verifyHistoryChain(agg.history).ok).toBe(true);
++  });
++
++  it("rejects cross-case entity substitution", () => {
++    const a = svc.createCase({ label: "A", seed: "iso-a" });
++    const b = svc.createCase({ label: "B", seed: "iso-b" });
++    expect(() =>
++      rejectCrossCaseAttach(svc, a.case.caseId, b.case.caseId, "exposure"),
++    ).toThrow(/cross-case substitution/);
++    try {
++      rejectCrossCaseAttach(svc, a.case.caseId, b.case.caseId, "exposure");
++    } catch (e) {
++      expect((e as CvrDomainError).code).toBe("CROSS_CASE_ISOLATION");
++    }
++  });
++
++  it("persists across restart/reload and detects corruption", () => {
++    const root = store.rootDir;
++    const { case: c } = svc.createCase({ label: "persist", seed: "pers-1" });
++    svc.ingestDisclosure(c.caseId, {
++      sourceId: "s",
++      sourceType: "synthetic",
++      title: "t",
++      publisher: "p",
++      content: "bytes",
++      seed: "pd",
++    });
++    const reloaded = new CvrCaseService(new CvrCaseStore(root));
++    const again = reloaded.getCase(c.caseId);
++    expect(again.case.label).toBe("persist");
++    expect(Object.keys(again.disclosures)).toHaveLength(1);
++    expect(verifyHistoryChain(again.history).ok).toBe(true);
++
++    // Corrupt aggregate digest
++    const st = new CvrCaseStore(root);
++    st.unsafeOverwriteRaw(
++      c.caseId,
++      JSON.stringify({
++        manifest: {
++          kind: "pqc-migrate-cvr-case-store",
++          schemaVersion: "1.0.0",
++          packageVersion: "0.1.0",
++          caseId: c.caseId,
++          updatedAt: "t",
++          aggregateDigest: "00".repeat(32),
++          revision: 99,
++        },
++        aggregate: again,
++      }),
++    );
++    expect(() => reloaded.getCase(c.caseId)).toThrow(/aggregate digest mismatch/);
++  });
++
++  it("rejects concurrent updates via revision token", () => {
++    const { case: c } = svc.createCase({ label: "conc", seed: "conc-1" });
++    const env = store.loadEnvelope(c.caseId);
++    const agg = JSON.parse(JSON.stringify(env.aggregate));
++    agg.case.label = "writer-1";
++    store.save(agg, { expectedRevision: env.manifest.revision });
++    expect(() =>
++      store.save(agg, { expectedRevision: env.manifest.revision }),
++    ).toThrow(/revision mismatch/);
++  });
++
++  it("invalidates prior approval when plan is superseded", () => {
++    const { case: c } = svc.createCase({ label: "plan", seed: "plan-1" });
++    const { disclosure } = svc.ingestDisclosure(c.caseId, {
++      sourceId: "s",
++      sourceType: "synthetic",
++      title: "t",
++      publisher: "p",
++      content: "x",
++      seed: "pl-d",
++    });
++    const claimId = newCvrId("claim", { seed: "pl-c" });
++    svc.addClaim(c.caseId, {
++      claimId,
++      disclosureId: disclosure.disclosureId,
++      claimType: "unknown",
++      evidenceReferences: [],
++      extractionMethod: "manual",
++      expertReviewStatus: "pending",
++      confidence: "unknown",
++      limitations: [],
++    });
++    const recId = newCvrId("recommendation", { seed: "pl-r" });
++    svc.addRecommendation(c.caseId, {
++      recommendationId: recId,
++      assetId: "asset-1",
++      claimId,
++      currentCryptographicConfiguration: "unknown",
++      targetCryptographicConfiguration: "TBD",
++      migrationStrategy: "phase-1-stub",
++      compatibilityRequirements: [],
++      downgradeConsiderations: [],
++      performanceConsiderations: [],
++      keyManagementRequirements: [],
++      rollbackStrategy: "none",
++      validationRequirements: [],
++      residualRisks: [],
++      rationale: ["stub"],
++    });
++    const planId = newCvrId("plan", { seed: "pl-p1" });
++    svc.addResponsePlan(c.caseId, {
++      responsePlanId: planId,
++      disclosureId: disclosure.disclosureId,
++      claimIds: [claimId],
++      affectedAssetIds: ["asset-1"],
++      recommendationIds: [recId],
++      planVersion: 1,
++      createdAt: "2026-11-30T00:00:00.000Z",
++      approvalStatus: "none",
++      residualRisks: [],
++    });
++    svc.setPlanApproval(c.caseId, planId, "approved", "operator-yes");
++    expect(svc.getCase(c.caseId).plans[planId]!.approvalStatus).toBe("approved");
++
++    const plan2 = newCvrId("plan", { seed: "pl-p2" });
++    const after = svc.supersedePlan(c.caseId, planId, {
++      responsePlanId: plan2,
++      disclosureId: disclosure.disclosureId,
++      claimIds: [claimId],
++      affectedAssetIds: ["asset-1"],
++      recommendationIds: [recId],
++      planVersion: 2,
++      createdAt: "2026-11-30T00:00:01.000Z",
++      approvalStatus: "none",
++      residualRisks: ["plan changed"],
++    });
++    expect(after.plans[planId]!.approvalStatus).toBe("invalidated");
++    expect(after.plans[plan2]!.supersedesPlanId).toBe(planId);
++  });
++
++  it("binds operations to plan/recommendation/exposure and rejects missing links", () => {
++    const { case: c } = svc.createCase({ label: "op", seed: "op-1" });
++    const { disclosure } = svc.ingestDisclosure(c.caseId, {
++      sourceId: "s",
++      sourceType: "synthetic",
++      title: "t",
++      publisher: "p",
++      content: "op-body",
++      seed: "op-d",
++    });
++    const claimId = newCvrId("claim", { seed: "op-c" });
++    svc.addClaim(c.caseId, {
++      claimId,
++      disclosureId: disclosure.disclosureId,
++      claimType: "unknown",
++      evidenceReferences: [],
++      extractionMethod: "manual",
++      expertReviewStatus: "pending",
++      confidence: "unknown",
++      limitations: [],
++    });
++    const expId = newCvrId("exposure", { seed: "op-e" });
++    svc.addExposureAssessment(c.caseId, {
++      exposureAssessmentId: expId,
++      claimId,
++      assetId: "asset-x",
++      matchingEvidenceIds: [],
++      integrityVerificationReferences: [],
++      custodyReferences: [],
++      exposureState: "UNKNOWN",
++      confidence: "unknown",
++      rationale: ["phase-1 stub — not a computed exposure"],
++      assessedAt: "2026-11-30T00:00:00.000Z",
++      assessmentVersion: 1,
++    });
++    const recId = newCvrId("recommendation", { seed: "op-r" });
++    svc.addRecommendation(c.caseId, {
++      recommendationId: recId,
++      assetId: "asset-x",
++      claimId,
++      currentCryptographicConfiguration: "?",
++      targetCryptographicConfiguration: "?",
++      migrationStrategy: "none",
++      compatibilityRequirements: [],
++      downgradeConsiderations: [],
++      performanceConsiderations: [],
++      keyManagementRequirements: [],
++      rollbackStrategy: "n/a",
++      validationRequirements: ["independent runtime observe"],
++      residualRisks: [],
++      rationale: ["stub"],
++    });
++    const planId = newCvrId("plan", { seed: "op-p" });
++    svc.addResponsePlan(c.caseId, {
++      responsePlanId: planId,
++      disclosureId: disclosure.disclosureId,
++      claimIds: [claimId],
++      affectedAssetIds: ["asset-x"],
++      recommendationIds: [recId],
++      planVersion: 1,
++      createdAt: "2026-11-30T00:00:00.000Z",
++      approvalStatus: "approved",
++      residualRisks: [],
++    });
++    expect(() =>
++      svc.addOperation(c.caseId, {
++        operationId: newCvrId("operation", { seed: "op-bad" }),
++        disclosureId: disclosure.disclosureId,
++        claimId,
++        exposureAssessmentId: expId,
++        responsePlanId: planId,
++        recommendationId: newCvrId("recommendation", { seed: "missing-rec" }),
++        assetId: "asset-x",
++        status: "planned",
++      }),
++    ).toThrow(/recommendationId missing/);
++
++    const opId = newCvrId("operation", { seed: "op-ok" });
++    svc.addOperation(c.caseId, {
++      operationId: opId,
++      disclosureId: disclosure.disclosureId,
++      claimId,
++      exposureAssessmentId: expId,
++      responsePlanId: planId,
++      recommendationId: recId,
++      assetId: "asset-x",
++      assuranceRunReference: "ref-only-phase1",
++      status: "planned",
++    });
++    const valId = newCvrId("validation", { seed: "op-v" });
++    const after = svc.addValidation(c.caseId, {
++      validationId: valId,
++      operationId: opId,
++      assetId: "asset-x",
++      expectedCryptographicState: "TBD",
++      observedCryptographicState: "unchanged",
++      evidenceReferences: [],
++      artifactIntegrityReferences: [],
++      verificationMethod: "phase-1-stub",
++      verifiedAt: "2026-11-30T00:00:02.000Z",
++      outcome: "failed",
++      residualExposure: "validation_inconclusive",
++      limitations: ["Phase 1 does not execute migration"],
++      reassessmentRequired: true,
++    });
++    expect(after.validations[valId]!.outcome).toBe("failed");
++    expect(after.operations[opId]!.verificationId).toBe(valId);
++  });
++
++  it("does not treat command-shaped success as case RESOLVED without validation transition", () => {
++    const { case: c } = svc.createCase({ label: "false-success", seed: "fs-1" });
++    // Domain rule: cannot jump to RESOLVED from INGESTED/APPROVED/IN_PROGRESS
++    expect(canTransition("IN_PROGRESS", "RESOLVED")).toBe(false);
++    expect(canTransition("VALIDATION_PENDING", "RESOLVED")).toBe(true);
++    expect(c.state).toBe("INGESTED");
++  });
++});

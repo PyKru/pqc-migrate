@@ -1,0 +1,13 @@
+=== npm run test:cvr:phase1 ===
+
+ RUN  v5.1.2 /agent/repos/tmp-5c1981dfdb3b4697
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  21:06:52
+   Duration  242ms (tests 68%, import 15%, transform 15%, worker 2%)
+
+
+=== npx tsc --noEmit ===
+tsc_exit:0

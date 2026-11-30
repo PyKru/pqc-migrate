@@ -1,0 +1,14 @@
+CVR Phase 1 source inventory @ 85eb1cf
+
+   25 cvr/errors.ts
+   76 cvr/history.ts
+   55 cvr/ids.ts
+    7 cvr/index.ts
+  783 cvr/service.ts
+   78 cvr/state-machine.ts
+  215 cvr/store.ts
+  368 cvr/types.ts
+  456 tests/unit/cvr/phase1-domain-lifecycle.test.ts
+ 2063 total
+
+Full SHA: 85eb1cfa34ec774e759d2534c40bda7c8122d4a0

@@ -57,3 +57,4 @@ Precursor emergency spine remains at `intelligence/cvr/` (lab workflow). Phase 1
 | [domain-model.md](./domain-model.md) | Phase 1 entities & identity |
 | [case-state-machine.md](./case-state-machine.md) | Transitions & invalid paths |
 | [phase-1-implementation-report.md](./phase-1-implementation-report.md) | Persistence, tests, review handoff |
+| [phase-1-review/](./phase-1-review/) | **Code-level review pack** (diff, tests, gaps) |
