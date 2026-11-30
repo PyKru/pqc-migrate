@@ -2,6 +2,8 @@
 
 Product version remains **0.1.0**. This pack prepares a controlled enterprise pilot — it does **not** claim production certification.
 
+**Agent skill:** [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) — mission is a successful E2E demo in a realistic estate, not test-count growth. Preserve the **≥123** test baseline.
+
 | # | Deliverable | Objective | How to verify |
 |---|-------------|-----------|---------------|
 | 1 | Clean installation | Reproducible install on supported platforms | [`docs/install.md`](./install.md) · `npm run install:smoke` |

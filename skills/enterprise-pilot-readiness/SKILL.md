@@ -1,0 +1,116 @@
+---
+name: enterprise-pilot-readiness
+description: Prepare PQC Migrate v0.1.0 for its first controlled enterprise pilot through reproducible deployment, realistic infrastructure assessment, operational resilience, evidence integrity, and security validation. Use when working on enterprise pilot readiness, estate assessment demos, install/deploy smoke, operational audit evidence, recovery drills, or SoftHSM/PKCS#11 pilot fixtures — without bumping the product version.
+---
+
+# Enterprise Pilot Readiness — SKILL.md
+
+## Mission
+
+Prepare **PQC Migrate v0.1.0** for its first **controlled enterprise pilot** through:
+
+1. **Reproducible deployment** — clean install + Docker/Kubernetes that operators can re-run  
+2. **Realistic infrastructure assessment** — coherent discover → assess → plan against a representative estate  
+3. **Operational resilience** — backup, restore, interrupted-operation recovery  
+4. **Evidence integrity** — correlated, secret-free audit export with digests  
+5. **Security validation** — honest SoftHSM/software-token bounds; no false hardware or certification claims  
+
+**Primary achievement:** a successful **end-to-end demonstration** in a realistic enterprise environment — not a higher test count, not a version bump, not a feature pile-on.
+
+---
+
+## Non-negotiables
+
+| Rule | Meaning |
+|------|---------|
+| **Stay on v0.1.0** | Do not bump `package.json` version for this workstream |
+| **Preserve the 123-test baseline** | The suite must not regress below the established **123** green tests from Foundation + validation; new tests are allowed only when they lock pilot-demo behavior |
+| **Demo over sprawl** | Prefer one coherent estate assessment story over many thin modules |
+| **Honesty** | SoftHSM ≠ hardware HSM; pilot readiness ≠ production-certified |
+| **Local-first** | Estate inventory and audit exports stay customer-held |
+| **No destructive defaults** | Assessment and demos remain read-only / authorize-gated |
+
+Upstream project SoT: root [`SKILL.md`](../../SKILL.md), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`CONTRACTS.md`](../../CONTRACTS.md), [`LIMITATIONS.md`](../../LIMITATIONS.md).
+
+---
+
+## What “successful E2E pilot demo” means
+
+A reviewer can run, on a clean machine:
+
+```bash
+npm ci --legacy-peer-deps
+npm run install:smoke
+npm run deploy:validate
+npm run estate:generate    # optional regenerate
+npm run estate:assess      # coherent assessment of examples/enterprise-estate
+npm test                   # ≥ 123 tests green; four progressive gates still pass
+```
+
+And observe:
+
+- **Coverage** across RSA-2048/3072/4096, ECC, multiple CAs, TLS 1.2 + 1.3, SSH, mixed deps, expired/malformed certs, historical RSA envelopes, SoftHSM PKCS#11 fixture  
+- **Coherent outputs:** organization score, maturity, sequencing waves, executive summary, recommendations — without private keys in artifacts  
+- **Resilience proof:** checkpoint restore + interrupted orchestrator resume (via `npm run pilot:validate` or estate recovery paths)  
+- **Evidence:** `docs/evidence/enterprise-estate-latest.json` + audit correlation / digest export  
+
+If the demo story is unclear, **fix the demo** before adding features.
+
+---
+
+## Artifact map (already in tree)
+
+| Concern | Path / command |
+|---------|----------------|
+| Pilot pack overview | [`docs/pilot-readiness.md`](../../docs/pilot-readiness.md) |
+| Install | [`docs/install.md`](../../docs/install.md) · `npm run install:smoke` |
+| Deploy | `deployment/docker/*` · `deployment/kubernetes/*` · `npm run deploy:validate` |
+| Realistic estate | [`examples/enterprise-estate`](../../examples/enterprise-estate) · `npm run estate:assess` |
+| Smaller estates | `examples/e2e-estate`, `examples/pilot-estate` |
+| Operational audit | `core/audit/log.ts`, `core/audit/operational-pack.ts` |
+| Recovery | `migration/recovery/index.ts` |
+| Estate assessment | `migration/estate/assess-enterprise.ts` |
+| SoftHSM PKCS#11 | `core/providers/pkcs11-softhsm.ts` · `npm run test:pkcs11` |
+| Evidence register | [`docs/evidence/REGISTER.md`](../../docs/evidence/REGISTER.md) |
+| Gates | `npm run test:gates` |
+
+---
+
+## Agent workflow (this skill)
+
+When invoked:
+
+1. **Confirm version** remains `0.1.0` in `package.json` and public docs.  
+2. **Run the demo path** above (or the smallest failing slice) before designing new code.  
+3. **Change only what unblocks the pilot story** — install reproducibility, deploy honesty, estate fidelity, audit/recovery integrity, or security claim accuracy.  
+4. **Do not** treat “more tests” or “more engines” as success metrics. Tests exist to lock the demo.  
+5. **Do not** promote SoftHSM, sealed HSM, or in-repo evidence to hardware/certified status.  
+6. Update `LIMITATIONS.md` / gates when gaps change; update `REGISTER.md` when a new **demo-relevant** evidence ID is proven.  
+7. Commit with messages that name the pilot outcome (e.g. “estate assess coherent”), not feature shopping lists.
+
+---
+
+## Out of scope for this skill
+
+- Bumping to 0.2.0 / 0.6.0 or “Enterprise Readiness 1.0” marketing  
+- Live cloud KMS or vendor hardware HSM integration (separate product / later gate)  
+- Rewriting the seven engines or inventing parallel contracts  
+- Public-CA PQ leaf issuance (operator pilot; document only)  
+- Expanding test count for its own sake once the 123 baseline and pilot demo are green  
+
+---
+
+## Success checklist
+
+- [ ] `package.json` version is **0.1.0**  
+- [ ] `npm test` reports **≥ 123** passed (no regression of the baseline)  
+- [ ] `npm run test:gates` passes (four progressive gates)  
+- [ ] `npm run install:smoke` and `npm run deploy:validate` pass  
+- [ ] `npm run estate:assess` reports `coherent: true` with full coverage flags  
+- [ ] No private keys, SoftHSM token DBs, or production PINs committed  
+- [ ] Docs distinguish software-token testing from hardware HSM validation  
+- [ ] A stranger can reproduce the E2E estate demo from README + this skill  
+
+---
+
+*PQC Migrate — first controlled enterprise pilot on a stable v0.1.0 core.*

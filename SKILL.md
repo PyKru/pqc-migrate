@@ -16,9 +16,11 @@ description: Build PQC Migrate, an enterprise-grade, open-source post-quantum cr
 | **`ROADMAP.md`** | Milestones, MVP acceptance criteria, release planning |
 | **`LIMITATIONS.md`** | Visible, measurable limitations + progressive tracks/gates |
 | **`gates/*/GATE.md`** | Independent release gates (PQC, runtime, HSM/KMS, assurance) |
+| **`skills/enterprise-pilot-readiness/SKILL.md`** | Controlled enterprise pilot on stable **v0.1.0** — demo over feature sprawl |
 
 **Rule:** Implement against `ARCHITECTURE.md` + `CONTRACTS.md`. Do not invent parallel architectures or alternate wire/scoring contracts. If behavior changes, update the blueprint/contracts and code SoT in the same change.  
-**Rule:** Do not claim “no limitations.” Update `LIMITATIONS.md` when gaps change. Runtime visibility and HSM/KMS are **independent products** — do not mark them complete via platform MVP alone.
+**Rule:** Do not claim “no limitations.” Update `LIMITATIONS.md` when gaps change. Runtime visibility and HSM/KMS are **independent products** — do not mark them complete via platform MVP alone.  
+**Rule:** For pilot/deploy/estate-demo work, follow [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) — keep v0.1.0, preserve the ≥123-test baseline, prioritize a coherent E2E estate demonstration.
 
 ---
 

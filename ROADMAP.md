@@ -43,7 +43,7 @@ Snapshot: `npm run limitations:status`
 
 Current public milestone: **0.1.0 Foundation** (implemented in this repository).  
 Validation deepenings (E2E lifecycle, SoftHSM PKCS#11, evidence register) remain under **v0.1.0** — see [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md).  
-Enterprise Pilot Readiness (install, Docker/K8s, operational audit, recovery, pilot estate) also stays under **v0.1.0** — see [`docs/MILESTONE-0.1.0-PILOT-READINESS.md`](./docs/MILESTONE-0.1.0-PILOT-READINESS.md) and [`docs/pilot-readiness.md`](./docs/pilot-readiness.md). Do not inflate the package version for these workstreams.
+Enterprise Pilot Readiness (install, Docker/K8s, operational audit, recovery, pilot estate) also stays under **v0.1.0** — see [`docs/MILESTONE-0.1.0-PILOT-READINESS.md`](./docs/MILESTONE-0.1.0-PILOT-READINESS.md), [`docs/pilot-readiness.md`](./docs/pilot-readiness.md), and [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md). Do not inflate the package version for these workstreams. Success metric: coherent E2E estate demo — not test-count inflation (preserve ≥123 baseline).
 
 ---
 
