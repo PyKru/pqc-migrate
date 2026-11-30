@@ -6,6 +6,15 @@ import {
   buildRecommendation,
   type MigrationRecommendation,
 } from "./recommendations";
+import {
+  planFromAssessment,
+  type MigrationPlan,
+} from "../../migration/planning";
+import type { HistoricalRsaPlaybook } from "../../migration/planning/historical-playbook";
+import {
+  custodyStatusReport,
+  type CustodyStatusReport,
+} from "../providers/custody-status";
 
 export interface FoundationReportBundle {
   product: "PQC Migrate";
@@ -20,6 +29,12 @@ export interface FoundationReportBundle {
   assessment: AssessmentReport;
   maturity: MaturityAssessment;
   recommendations: MigrationRecommendation[];
+  /** Wave 2 — pure-PQ destination + classical remainder. */
+  migrationPlan: MigrationPlan;
+  /** Wave 3 — break-glass / historical honesty appendix. */
+  historicalPlaybook: HistoricalRsaPlaybook;
+  /** Wave 4 — custody realism (SoftHSM fixture, no false hardware claims). */
+  custody: CustodyStatusReport;
 }
 
 export function buildFoundationReportBundle(options: {
@@ -32,6 +47,11 @@ export function buildFoundationReportBundle(options: {
   );
   const recommendations = options.assessment.assets.map((a) =>
     buildRecommendation(byId.get(a.dependencyId), a, a.category),
+  );
+  const migrationPlan = planFromAssessment(
+    options.discovery,
+    options.assessment,
+    { riskPosture: options.assessment.riskPosture },
   );
 
   return {
@@ -47,6 +67,9 @@ export function buildFoundationReportBundle(options: {
     assessment: options.assessment,
     maturity: options.maturity,
     recommendations,
+    migrationPlan,
+    historicalPlaybook: migrationPlan.historicalPlaybook!,
+    custody: custodyStatusReport(),
   };
 }
 
@@ -173,6 +196,61 @@ export function renderFoundationReport(
             r.recommendedApproach,
           ]),
         ),
+      },
+      {
+        heading: "Pure-PQ destination (Wave 2)",
+        html: `<p class="meta">${escape(bundle.migrationPlan.destinationProfile.disclaimer)}</p>
+          <p>End state: <span class="pill">${escape(bundle.migrationPlan.purePqEndState)}</span>
+          · Hybrid role: <span class="pill">${escape(bundle.migrationPlan.hybridRole)}</span></p>
+          <h3>Cutover waves</h3>
+          ${tableHtml(
+            ["Wave", "Title", "Phase hint", "Summary"],
+            bundle.migrationPlan.cutoverWaves.map((w) => [
+              w.id,
+              w.title,
+              w.phaseHint,
+              w.summary,
+            ]),
+          )}
+          <h3>Classical-dependent assets remaining</h3>
+          ${tableHtml(
+            ["Algorithm", "Purpose", "Why classical", "Path"],
+            bundle.migrationPlan.classicalDependencies.slice(0, 25).map((c) => [
+              c.algorithm,
+              c.purpose,
+              c.whyClassical,
+              c.path,
+            ]),
+          )}
+          <p class="meta">SLH-DSA is evaluation-only for firmware/code-signing niches — not the default application signature.</p>`,
+      },
+      {
+        heading: `Appendix — ${bundle.historicalPlaybook.title}`,
+        html: `<p class="meta">${escape(bundle.historicalPlaybook.honesty)}</p>
+          <h3>Break-glass checklist</h3>
+          <ol>${bundle.historicalPlaybook.checklist.map((c) => `<li><strong>${escape(c.action)}</strong> — ${escape(c.why)}</li>`).join("")}</ol>
+          <h3>Classified RSA findings (sample)</h3>
+          ${tableHtml(
+            ["Class", "Algorithm", "Purpose", "Guidance"],
+            bundle.historicalPlaybook.classifiedFindings.slice(0, 20).map((f) => [
+              f.classification,
+              f.algorithm,
+              f.purpose,
+              f.guidance[0] ?? "",
+            ]),
+          )}
+          <h3>Recovery</h3>
+          <ul>${bundle.historicalPlaybook.recoveryNotes.map((n) => `<li>${escape(n)}</li>`).join("")}</ul>`,
+      },
+      {
+        heading: "Custody realism (Wave 4)",
+        html: `<p class="meta">${escape(bundle.custody.disclaimer)}</p>
+          <p>SoftHSM role: <span class="pill">${escape(bundle.custody.softHsm.role)}</span>
+          · hardwareBacked: <span class="pill">false</span>
+          · hardware/cloud release: <span class="pill">${escape(bundle.custody.hardwareCloudRelease)}</span></p>
+          <p>Prioritized adapter path: <code>${escape(bundle.custody.prioritizedAdapterPath.id)}</code> (${escape(bundle.custody.prioritizedAdapterPath.status)}) — ${escape(bundle.custody.prioritizedAdapterPath.rationale)}</p>
+          <p>Cert/TLS: <strong>assessment and sequencing only</strong> — autoReplaceProductionCerts=false.</p>
+          <p class="meta">${escape(bundle.custody.fipsPosture.note)}</p>`,
       },
     ],
   });

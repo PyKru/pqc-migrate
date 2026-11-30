@@ -132,7 +132,8 @@ The next milestone is proving the existing product can be **deployed, operated, 
 | Pilot acceptance report | [`docs/enterprise-pilot-acceptance.md`](./docs/enterprise-pilot-acceptance.md) |
 | Design-partner invite | [`docs/design-partner-invite.md`](./docs/design-partner-invite.md) — reference estate passed; invite **one** org next |
 | Agent skill | [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) |
-| RSA urgency skill | [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) — Wave 1 posture `baseline` \| `elevated` \| `emergency` |
+| RSA urgency skill | [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) — Waves 1–4: posture, pure-PQ destination, historical playbook, custody honesty |
+| Historical RSA playbook | [`docs/rsa-historical-playbook.md`](./docs/rsa-historical-playbook.md) |
 | Pilot pack | [`docs/pilot-readiness.md`](./docs/pilot-readiness.md) · `install:smoke` · `deploy:validate` · `pilot:validate` |
 | Realistic estate | [`examples/enterprise-estate`](./examples/enterprise-estate) · `estate:assess` |
 | Validation deepenings | [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md) |

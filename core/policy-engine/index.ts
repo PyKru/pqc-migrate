@@ -119,6 +119,63 @@ export function createDefaultPolicy(): CryptographicPolicy {
   };
 }
 
+/**
+ * Posture-aware policy (Wave 2). Silent downgrades remain forbidden under every posture.
+ * Emergency tightens messaging and still requires allowlist + audited reason for any explicit downgrade.
+ */
+export type PolicyRiskPosture = "baseline" | "elevated" | "emergency";
+
+export function createPolicyForPosture(
+  posture: PolicyRiskPosture = "baseline",
+): CryptographicPolicy {
+  const policy = createDefaultPolicy();
+  if (posture === "emergency" || posture === "elevated") {
+    // Explicit downgrades stay off by default — operators must enable + allowlist + reason under audit.
+    policy.allowExplicitDowngrade = false;
+    policy.allowedDowngrades = [];
+  }
+  return policy;
+}
+
+/**
+ * Under emergency posture, refuse downgrades even harder: require posture-tagged reason prefix.
+ */
+export function enforceNegotiationForPosture(
+  policy: CryptographicPolicy,
+  posture: PolicyRiskPosture,
+  options: {
+    requested: string;
+    negotiated: string;
+    actor?: string;
+    reason?: string;
+  },
+): { ok: true } | { ok: false; error: string } {
+  if (posture === "emergency" && options.requested !== options.negotiated) {
+    const weaker =
+      strengthOf(options.negotiated) < strengthOf(options.requested);
+    if (weaker) {
+      const reason = options.reason ?? "";
+      if (!reason.startsWith("emergency-audit:")) {
+        const event = {
+          at: new Date().toISOString(),
+          requested: options.requested,
+          negotiated: options.negotiated,
+          allowed: false,
+          actor: options.actor,
+          reason: options.reason,
+        };
+        policy.auditLog.unshift(event);
+        policy.auditLog = policy.auditLog.slice(0, 100);
+        return {
+          ok: false,
+          error: `Emergency posture refuses downgrade ${options.requested} → ${options.negotiated} without an audited reason prefixed "emergency-audit:". Silent downgrades are never allowed.`,
+        };
+      }
+    }
+  }
+  return enforceNegotiation(policy, options);
+}
+
 export function strengthOf(algorithm: string): number {
   return ALGORITHM_STRENGTH[algorithm] ?? 0;
 }

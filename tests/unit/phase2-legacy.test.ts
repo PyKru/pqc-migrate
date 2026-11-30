@@ -37,7 +37,9 @@ describe("phase 2 legacy protection", () => {
       encrypted,
       tls: await assessTlsConfigs(root),
     });
-    expect(sequencing.waves.length).toBe(3);
+    expect(sequencing.waves.length).toBe(4); // Waves A–D pure-PQ cutover path
+    expect(sequencing.purePqEndState).toMatch(/ML-KEM-768/);
+    expect(sequencing.hybridRole).toBe("transition-only");
     expect(sequencing.map.nodes.length).toBeGreaterThan(0);
     expect(sequencing.executiveSummary.length).toBeGreaterThan(0);
   });

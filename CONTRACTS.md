@@ -61,7 +61,10 @@ Re-exports `core/crypto` (encrypt/sign/keyring/self-tests/KATs) plus:
 | Export | Notes |
 |--------|-------|
 | `migrateLegacyBlob` / `sealLegacyRsaDemo` / `simulateNewWrite` | Execution |
-| Planning + `buildSequencingReport` | Sequencing |
+| Planning + `buildSequencingReport` | Sequencing; plan includes pure-PQ destination + classicalDependencies + historicalPlaybook |
+| `PURE_PQ_DESTINATION` / cutover waves A–D | Destination profile ML-KEM-768 + ML-DSA-65 + AES-256-GCM; hybrid `transition-only` |
+| `classifyRsaUsage` / `buildHistoricalRsaPlaybook` | Historical ciphertext honesty (Wave 3) |
+| `custodyStatusReport` | SoftHSM fixture honesty; prioritized cloud-KMS adapter path (Wave 4) |
 | `createOrchestratorJob` / `advanceOrchestrator` / `rollbackOrchestrator` / `orchestratorStatusView` | Orchestrator |
 | `createMigrationCheckpoint` / `restoreFromCheckpoint` / `rollbackGuidance` | Rollback |
 
@@ -77,7 +80,7 @@ Re-exports `core/crypto` (encrypt/sign/keyring/self-tests/KATs) plus:
 | Export | Notes |
 |--------|-------|
 | `PHASE_META`, `MIGRATION_PHASES`, `requireAuthorization` | Phases + authz |
-| `createDefaultPolicy`, `enforceNegotiation`, `assertMeetsMinimum` | Downgrade control |
+| `createDefaultPolicy`, `createPolicyForPosture`, `enforceNegotiation`, `enforceNegotiationForPosture`, `assertMeetsMinimum` | Downgrade control; emergency requires `emergency-audit:` reason prefix |
 | `loadPolicyPack`, `listPolicyPacks` | Sector packs |
 
 ---
@@ -438,6 +441,46 @@ interface AuditEvent {
 ```
 
 `enforceNegotiation`: weaker negotiated algorithm allowed **only if** `allowExplicitDowngrade && allowlisted && reason`; always appends `DowngradeEvent`.
+
+`createPolicyForPosture(posture)`: same defaults; elevated/emergency keep `allowExplicitDowngrade=false` until operator enables audited overrides.
+
+`enforceNegotiationForPosture(..., "emergency", ...)`: weaker negotiated algorithms additionally require `reason` prefixed with `emergency-audit:`; silent downgrades remain impossible under every posture.
+
+### Migration plan / sequencing (Waves 2–4)
+
+Source: `migration/planning/*`, `core/providers/custody-status.ts`.
+
+```ts
+interface PurePqDestinationProfile {
+  id: "pure-pq-default-v0.1";
+  kem: "ML-KEM-768";
+  signature: "ML-DSA-65";
+  aead: "AES-256-GCM";
+  hybridRole: "transition-only";
+  slhDsa: { role: "evaluation"; defaultAppSignature: false; /* niches: firmware|code-signing */ };
+}
+
+interface MigrationPlan {
+  recommendedPhase: MigrationPhase;          // bridge; default hybrid-dual
+  destinationProfile: PurePqDestinationProfile;
+  purePqEndState: string;
+  hybridRole: "transition-only";
+  cutoverWaves: Array<{ id: "A"|"B"|"C"|"D"; title: string; phaseHint: MigrationPhase; autoReplaceCerts: false }>;
+  classicalDependencies: Array<{ dependencyId: string; algorithm: string; purpose: string; path: string; whyClassical: string }>;
+  historicalPlaybook?: HistoricalRsaPlaybook; // break-glass checklist + classifyRsaUsage findings
+  // …sequence, checkpoints, notes
+}
+
+interface SequencingReport {
+  purePqEndState: string;
+  hybridRole: "transition-only";
+  waves: Array<{ wave: number; id?: string; title: string; nodeIds: string[]; rationale: string; autoReplaceCerts?: false }>;
+  plan: MigrationPlan;
+  custody?: CustodyStatusReport; // hardwareBacked SoftHSM = false; prioritized cloud-kms path planned
+}
+```
+
+Foundation reports include `migrationPlan`, `historicalPlaybook`, and `custody` appendices. Cert/TLS: **assessment + sequencing only** — `autoReplaceProductionCerts` / `autoReplaceCerts` are always `false`.
 
 ### 2.7 Compatibility cell
 

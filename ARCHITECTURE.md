@@ -289,6 +289,8 @@ Maturity levels are **proposed operational labels**, not NIST certification.
 **Field-level schemas, Base64 encoding, checkpoint on-disk layout, prefer-mode decrypt rules:** [`CONTRACTS.md` §2](./CONTRACTS.md).  
 **Risk weight defaults and scoring formula:** [`CONTRACTS.md` §3](./CONTRACTS.md). Operator-selected `riskPosture` (`baseline` \| `elevated` \| `emergency`) adds an `rsaUrgencyBoost` under elevated/emergency — never a claim that RSA-2048 is classically broken ([`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md)).
 
+**Pure-PQ destination (Wave 2):** plans name `ML-KEM-768` + `ML-DSA-65` + `AES-256-GCM` with hybrid marked `transition-only`; cutover waves A–D; classical dependencies listed. **Historical playbook (Wave 3):** `classifyRsaUsage` + break-glass appendix. **Custody (Wave 4):** SoftHSM fixture honesty via `custodyStatusReport`; limitation statuses move only with `gates/hsm-kms` evidence.
+
 ### 4.4 Audit records
 
 `AuditEvent` (`core/audit/log.ts`):

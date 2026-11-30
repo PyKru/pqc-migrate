@@ -1,4 +1,8 @@
 import { requireAuthorization } from "../../core/policy-engine";
+import {
+  PURE_PQ_DESTINATION,
+  purePqEndStateSummary,
+} from "../planning/destination-profile";
 
 export type MigrationTargetKind =
   | "application-envelope"
@@ -16,6 +20,10 @@ export interface TargetMigrationPlan {
   requiresAuthorization: boolean;
   steps: string[];
   rollback: string[];
+  /** Wave 2 destination — hybrid remains transition-only. */
+  destinationEndState: string;
+  hybridRole: "transition-only";
+  autoReplaceProductionCerts: false;
 }
 
 const STAGE_ORDER = [
@@ -49,6 +57,9 @@ export function planTargetMigration(
     stages: [...STAGE_ORDER],
     preservesOriginal: true as const,
     requiresAuthorization: !dryRun,
+    destinationEndState: purePqEndStateSummary(),
+    hybridRole: "transition-only" as const,
+    autoReplaceProductionCerts: false as const,
   };
 
   switch (kind) {
@@ -59,8 +70,9 @@ export function planTargetMigration(
         steps: [
           "Inventory TDE/KMS wrapping algorithms (read-only).",
           "Confirm DEKs are envelope-wrapped (not raw RSA data encryption).",
-          "Simulate KEK rewrap to hybrid (RSA+ML-KEM) without rewriting row ciphertext.",
-          "Pilot on non-prod replica; validate restore.",
+          `Wave A: simulate KEK rewrap to hybrid (RSA+${PURE_PQ_DESTINATION.kem}) without rewriting row ciphertext.`,
+          "Pilot on non-prod replica; validate restore; retain legacy KEK.",
+          `Wave C: new wraps prefer ${PURE_PQ_DESTINATION.kem} + ${PURE_PQ_DESTINATION.aead}; hybrid remains transition-only.`,
           "Roll forward with authorization; retain prior KEK until retention satisfied.",
         ],
         rollback: [
@@ -74,8 +86,9 @@ export function planTargetMigration(
         ...common,
         steps: [
           "Classify backup retention vs HNDL exposure.",
-          "Rewrap backup KEKs to hybrid envelopes; keep old blobs.",
-          "Validate restore from both key generations.",
+          "Wave A: rewrap backup KEKs to hybrid envelopes; keep old blobs.",
+          "Validate restore from both key generations (break-glass while keys still work).",
+          "Assume recorded ciphertext may already be lost if HNDL copies exist — rewrap does not un-leak past harvests.",
         ],
         rollback: ["Restore using retained classical backup KEK."],
       };
@@ -84,8 +97,8 @@ export function planTargetMigration(
         kind,
         ...common,
         steps: [
-          "Map CMK/KEK algorithms per region.",
-          "Use provider adapter (no raw key export).",
+          "Map CMK/KEK algorithms per region (local-sealed today; vendor cloud adapter is the prioritized Wave 4 path).",
+          "Use provider adapter (no raw key export); SoftHSM is a fixture, not hardware validated.",
           "Dual-wrap application DEKs until all consumers upgraded.",
         ],
         rollback: ["Route unwrap to classical CMK alias."],
@@ -96,8 +109,8 @@ export function planTargetMigration(
         ...common,
         steps: [
           "Classical renew if near expiry.",
-          "Assess CA PQ issuance; pilot hybrid binding with pinned PQ key.",
-          "Never auto-replace production certificates.",
+          "Wave D: assess CA PQ issuance; pilot hybrid binding with pinned PQ key.",
+          "Assessment + sequencing only — never auto-replace production certificates.",
         ],
         rollback: ["Keep serving classical leaf; disable PQ binding advertise."],
       };
@@ -108,7 +121,7 @@ export function planTargetMigration(
         steps: [
           "Map terminator binary to TLS hybrid matrix.",
           "Canary hybrid KEX only where stack documents support.",
-          "Explicit approval before production TLS config change.",
+          "Wave D: explicit approval before production TLS config change — never auto-replace certs.",
         ],
         rollback: ["Revert terminator config to classical-only listeners."],
       };
@@ -117,9 +130,9 @@ export function planTargetMigration(
         kind: "application-envelope",
         ...common,
         steps: [
-          "Dry-run hybrid-dual encrypt/decrypt.",
-          "Authorize execute; retain legacy RSA blobs.",
-          "Validate RSA and PQ exclusive paths.",
+          "Dry-run hybrid-dual encrypt/decrypt (transition-only bridge).",
+          `Authorize execute toward ${PURE_PQ_DESTINATION.kem} + ${PURE_PQ_DESTINATION.signature}; retain legacy RSA blobs.`,
+          "Validate RSA and PQ exclusive paths; checkpoint before cutover.",
         ],
         rollback: ["Serve retained legacy RSA blob from checkpoint."],
       };

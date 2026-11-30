@@ -51,6 +51,10 @@ export interface EnterpriseEstateAssessment {
   riskPosture: RiskPosture;
   postureBanner: string;
   rsaUrgency: RsaUrgencyBriefing;
+  purePqEndState: string;
+  classicalDependencyCount: number;
+  historicalPlaybookTitle: string;
+  custodyHardwareBacked: false;
   encryptedEnvelopeCandidates: number;
   certificateCount: number;
   sequencingWaves: number;
@@ -111,6 +115,7 @@ export async function assessEnterpriseEstate(
     certificates,
     tls,
     encrypted,
+    includeCustody: true,
   });
   const bundle = buildFoundationReportBundle({
     discovery,
@@ -191,6 +196,12 @@ export async function assessEnterpriseEstate(
     riskPosture: assessment.riskPosture,
     postureBanner: assessment.postureBanner,
     rsaUrgency: assessment.rsaUrgency,
+    purePqEndState: sequencing.purePqEndState,
+    classicalDependencyCount: sequencing.plan.classicalDependencies.length,
+    historicalPlaybookTitle:
+      sequencing.plan.historicalPlaybook?.title ??
+      "Break glass while keys still work",
+    custodyHardwareBacked: false,
     encryptedEnvelopeCandidates: encrypted.summary.envelopeCandidates,
     certificateCount: certificates.certificates.length,
     sequencingWaves: sequencing.waves.length,

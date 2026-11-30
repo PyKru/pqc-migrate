@@ -112,7 +112,9 @@ Public rumor cycles (e.g. claims that a lab “cracked RSA-2048”) are **not** 
 - Still prioritizes quantum / harvest-now-decrypt-later (HNDL) migration under `baseline`; elevated/emergency only **compress ranking** for RSA-1024, long-lived wraps, and classical-only TLS / signature auth.  
 - Never auto-deletes or auto-rotates keys from urgency scoring.
 
-See [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) and [`docs/cryptographic-standards.md`](./docs/cryptographic-standards.md).  
+See [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) and [`docs/cryptographic-standards.md`](./docs/cryptographic-standards.md).
+
+Related product moves (still not break claims): pure-PQ destination planning ([`migration/planning/destination-profile.ts`](./migration/planning/destination-profile.ts)), historical break-glass playbook ([`docs/rsa-historical-playbook.md`](./docs/rsa-historical-playbook.md)), and custody honesty ([`LIMITATIONS.md`](./LIMITATIONS.md) Track 3 — SoftHSM is a fixture).  
 
 ---
 

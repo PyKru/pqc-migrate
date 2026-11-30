@@ -37,4 +37,13 @@ Enable enterprise adoption via handle/alias key custody. Software-sealed adapter
 
 ## Status
 
-**software-sealed / partial** — SoftHSM PKCS#11 classical RSA verified when available; do not describe as “real HSM done.”
+**software-sealed / partial** — SoftHSM PKCS#11 classical RSA verified when available as a **software fixture**; do not describe as “hardware validated” or “real HSM done.”
+
+## Wave 4 prioritization (rsa-urgency-readiness)
+
+| Priority | Path | Gate promotion target |
+|----------|------|------------------------|
+| **1 (preferred)** | One real **cloud KMS** adapter behind the existing alias/handle interface (same non-export describe contracts) | `0.2.0-cloud` |
+| 2 (alternate) | Vendor **PKCS#11** hardware module (SoftHSM remains fixture-only) | `0.2.0-pkcs11` |
+
+Cert/TLS cutover stays assessment + sequencing only — never auto-replace production certificates. Limitation statuses (`L-HSM-01`…`L-HSM-04`) move only with gate evidence.

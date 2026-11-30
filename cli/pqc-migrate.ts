@@ -32,7 +32,9 @@ import {
 } from "../core/crypto";
 import {
   createDefaultPolicy,
+  createPolicyForPosture,
   enforceNegotiation,
+  enforceNegotiationForPosture,
   MIGRATION_PHASES,
   type MigrationPhase,
 } from "../core/policy-engine";
@@ -313,6 +315,10 @@ async function main() {
         riskPosture: result.riskPosture,
         postureBanner: result.postureBanner,
         rsaUrgency: result.rsaUrgency,
+        purePqEndState: result.purePqEndState,
+        classicalDependencyCount: result.classicalDependencyCount,
+        historicalPlaybookTitle: result.historicalPlaybookTitle,
+        custodyHardwareBacked: result.custodyHardwareBacked,
         encryptedEnvelopeCandidates: result.encryptedEnvelopeCandidates,
         certificateCount: result.certificateCount,
         sequencingWaves: result.sequencingWaves,
@@ -385,6 +391,16 @@ async function main() {
       negotiated: "ML-KEM-512",
       reason: "interop pilot",
     });
+    const emergencyPolicy = createPolicyForPosture("emergency");
+    const emergencyDenied = enforceNegotiationForPosture(
+      emergencyPolicy,
+      "emergency",
+      {
+        requested: "ML-KEM-768",
+        negotiated: "RSA-OAEP-SHA256",
+        reason: "missing audit prefix",
+      },
+    );
 
     const hsm = hsmPublicMaterial(handle);
     print(
@@ -398,7 +414,14 @@ async function main() {
           kemPublicKeyB64: toBase64(hsm.kemPublicKey),
         },
         kmsAlias: alias,
-        policy: { denied, allowed, audit: policy.auditLog },
+        policy: {
+          denied,
+          allowed,
+          emergencyDenied,
+          audit: policy.auditLog,
+        },
+        destinationHint:
+          "ML-KEM-768 + ML-DSA-65 with AES-256-GCM; hybrid transition-only",
       },
       format,
     );
