@@ -138,8 +138,9 @@ Under `docs/assurance/end-to-end-exposure-decision/`:
 | `057e76e` | fix(e2e-exp-01): enforce passive artifact integrity on exposure decisions |
 | `5b6e661` | fix(e2e-exp-02): separate TLS service identity from certificate fingerprint |
 | `fac139f` | fix(e2e-exp-03): bind migration assurance to assessment/asset/finding |
+| `becfffb` | docs/demo/cross-track suite + final report |
 
-(Plus this docs/demo/cross-track commit on `main` after `fac139f`.)
+**Tip for independent reverification:** `becfffb33120990045b2e34d13c4c8c0666df4df`
 
 ## 14. Compatibility impact
 
