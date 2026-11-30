@@ -1,0 +1,282 @@
+{
+  "tip": "79e3a1a8095168eac79970bd467fbfd27937e4bd",
+  "packageVersion": "0.1.0",
+  "outDir": "/tmp/e2e-tb-reverify-out",
+  "counts": {
+    "PASS": 21,
+    "FAIL": 3,
+    "PARTIAL": 1,
+    "NOT_TESTED": 0,
+    "total": 25
+  },
+  "failures": [
+    {
+      "id": "REV-INT-04",
+      "track": "E2E-EXP-01",
+      "title": "BYPASS: caller-forged INTACT row without verified snapshot",
+      "result": "FAIL",
+      "severityIfFail": "High",
+      "expected": "Gate should not trust caller assertion alone OR residual documented as High limitation",
+      "actual": "CONFIRMED_AFFECTED accepted forged INTACT — residual trust in caller-supplied integrity rows",
+      "notes": "Implementation trusts ArtifactIntegrityCheck.status from caller; createVerifiedArtifactSnapshot is optional."
+    },
+    {
+      "id": "REV-INT-05",
+      "track": "E2E-EXP-01",
+      "title": "BYPASS: strip passive discoverySources/collectorId to avoid integrity gate",
+      "result": "FAIL",
+      "severityIfFail": "High",
+      "expected": "Telemetry-backed match (PARSED_FROM_TELEMETRY) should still require integrity even if asset metadata stripped",
+      "actual": "CONFIRMED without integrity after stripping passive markers — gate keys off asset, not match.observationKind alone when asset present"
+    },
+    {
+      "id": "REV-BIND-04",
+      "track": "E2E-EXP-03",
+      "title": "BYPASS: requireSubjectBinding:false skips subject checks including expectedAssetId",
+      "result": "FAIL",
+      "severityIfFail": "High",
+      "expected": "expectedAssetId should still be enforced OR requireSubjectBinding:false must not skip expected* ID checks when provided",
+      "actual": "verification_true with substituted expectedAssetId when requireSubjectBinding=false — subject check block skipped entirely",
+      "notes": "verify.ts wraps all expected* subject checks inside requireSubjectBinding !== false"
+    }
+  ],
+  "partials": [
+    {
+      "id": "REV-ID-03",
+      "track": "E2E-EXP-02",
+      "title": "NAT/LB: two backend IPs, same SNI — services still merge under endpoint key",
+      "result": "PARTIAL",
+      "severityIfFail": "Medium",
+      "expected": "Either distinct backends OR explicit ambiguity (PARTIAL acceptable as documented limitation)",
+      "actual": "tls-endpoint count for vip.example=1; ids=6a83718ce02c7e8d29693f10eb89ac68; kexConflicts=algorithm: \"X25519\" vs \"X25519+ML-KEM\";negotiatedKeyExchange: \"X25519\" vs \"X25519+ML-KEM\";selectedKeyExchangeGroup: \"X25519\" vs \"X25519MLKEM768\"",
+      "notes": "Endpoint uses serverName:port; backend IP diversity is not part of service identity. Residual Medium limitation if backends differ cryptographically."
+    }
+  ],
+  "cases": [
+    {
+      "id": "REV-BASE-01",
+      "track": "baseline",
+      "title": "Pre-remediation HEAD ancestor exhibits original High defects in source",
+      "result": "PASS",
+      "expected": "00db7c7 identity fingerprint-first; exposure without integrity gate; assurance without subjectBinding",
+      "actual": "fpDominance=true; noIntegrityGate=true; noSubjectBinding=true; tip=79e3a1a8095168eac79970bd467fbfd27937e4bd; pkg=0.1.0"
+    },
+    {
+      "id": "REV-BASE-02",
+      "track": "E2E-EXP-02",
+      "title": "Pre-remediation formula collapses two endpoints with shared fingerprint",
+      "result": "PASS",
+      "expected": "Same fingerprint → same pre-remediation assetId regardless of endpoint",
+      "actual": "oldId=03d025ed226bfd52c9906c25b219a468"
+    },
+    {
+      "id": "REV-INT-01",
+      "track": "E2E-EXP-01",
+      "title": "Original attack: assess without integrity cannot CONFIRMED",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN with untrusted evidenceTrust",
+      "actual": "state=UNKNOWN; trusted=false; constraint=integrity-unverified-blocks-decisive-state"
+    },
+    {
+      "id": "REV-INT-02",
+      "track": "E2E-EXP-01",
+      "title": "INTACT verification allows CONFIRMED for strong passive match",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "CONFIRMED_AFFECTED",
+      "actual": "state=CONFIRMED_AFFECTED"
+    },
+    {
+      "id": "REV-INT-03",
+      "track": "E2E-EXP-01",
+      "title": "Original attack: mutated artifact blocks decisive state",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "non-INTACT snapshot + UNKNOWN exposure",
+      "actual": "snap=SUBSTITUTED; state=UNKNOWN"
+    },
+    {
+      "id": "REV-INT-04",
+      "track": "E2E-EXP-01",
+      "title": "BYPASS: caller-forged INTACT row without verified snapshot",
+      "result": "FAIL",
+      "severityIfFail": "High",
+      "expected": "Gate should not trust caller assertion alone OR residual documented as High limitation",
+      "actual": "CONFIRMED_AFFECTED accepted forged INTACT — residual trust in caller-supplied integrity rows",
+      "notes": "Implementation trusts ArtifactIntegrityCheck.status from caller; createVerifiedArtifactSnapshot is optional."
+    },
+    {
+      "id": "REV-INT-05",
+      "track": "E2E-EXP-01",
+      "title": "BYPASS: strip passive discoverySources/collectorId to avoid integrity gate",
+      "result": "FAIL",
+      "severityIfFail": "High",
+      "expected": "Telemetry-backed match (PARSED_FROM_TELEMETRY) should still require integrity even if asset metadata stripped",
+      "actual": "CONFIRMED without integrity after stripping passive markers — gate keys off asset, not match.observationKind alone when asset present"
+    },
+    {
+      "id": "REV-INT-06",
+      "track": "E2E-EXP-01",
+      "title": "Telemetry match without asset record fails closed",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN / untrusted",
+      "actual": "state=UNKNOWN; trusted=false"
+    },
+    {
+      "id": "REV-INT-07",
+      "track": "E2E-EXP-01",
+      "title": "Partial integrity (one of two artifacts unchecked) blocks decisive state",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN when any required path UNVERIFIED",
+      "actual": "state=UNKNOWN; checks=[\"INTACT\",\"UNVERIFIED\"]"
+    },
+    {
+      "id": "REV-INT-08",
+      "track": "E2E-EXP-01",
+      "title": "Integrity check for unrelated path does not satisfy asset sourceReference",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN",
+      "actual": "state=UNKNOWN"
+    },
+    {
+      "id": "REV-ID-01",
+      "track": "E2E-EXP-02",
+      "title": "Original attack blocked: shared fingerprint does not collapse distinct endpoints",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "Distinct service ids",
+      "actual": "idA=4a3f83afa208c0e957a1694d9725f99a; idB=2a2f95454a0941e4063e861aa1e9a264; oldCollapsedId=03d025ed226bfd52c9906c25b219a468"
+    },
+    {
+      "id": "REV-ID-02",
+      "track": "E2E-EXP-02",
+      "title": "Certificate rotation preserves service identity (same endpoint+env)",
+      "result": "PASS",
+      "severityIfFail": "Medium",
+      "expected": "Same service id across cert change",
+      "actual": "s1=447d5219c3898c5d96c6019c3d2a5a2f; s2=447d5219c3898c5d96c6019c3d2a5a2f"
+    },
+    {
+      "id": "REV-ID-03",
+      "track": "E2E-EXP-02",
+      "title": "NAT/LB: two backend IPs, same SNI — services still merge under endpoint key",
+      "result": "PARTIAL",
+      "severityIfFail": "Medium",
+      "expected": "Either distinct backends OR explicit ambiguity (PARTIAL acceptable as documented limitation)",
+      "actual": "tls-endpoint count for vip.example=1; ids=6a83718ce02c7e8d29693f10eb89ac68; kexConflicts=algorithm: \"X25519\" vs \"X25519+ML-KEM\";negotiatedKeyExchange: \"X25519\" vs \"X25519+ML-KEM\";selectedKeyExchangeGroup: \"X25519\" vs \"X25519MLKEM768\"",
+      "notes": "Endpoint uses serverName:port; backend IP diversity is not part of service identity. Residual Medium limitation if backends differ cryptographically."
+    },
+    {
+      "id": "REV-ID-04",
+      "track": "E2E-EXP-02",
+      "title": "Staging vs production environments remain distinct",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "Distinct ids",
+      "actual": "staging=701707bc56142db1b0be14538f724baa; production=5d40b2e82eb0d5eb81b703229bb3f3b9"
+    },
+    {
+      "id": "REV-ID-05",
+      "track": "E2E-EXP-02",
+      "title": "Discovery: shared cert yields two services linked to certificate asset",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "2 tls-endpoint + related certificate id",
+      "actual": "services=2; related=8f9b9ba11a27692c6801b6b4c1dabb65 || 8f9b9ba11a27692c6801b6b4c1dabb65"
+    },
+    {
+      "id": "REV-BIND-01",
+      "track": "E2E-EXP-03",
+      "title": "Original attack: unbound migration rejected",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "AssuranceSubjectBindingError",
+      "actual": "AssuranceSubjectBindingError: subjectBinding is required: assessmentId, assetId, and findingId (or explicit null) must authorize the operation."
+    },
+    {
+      "id": "REV-BIND-02",
+      "track": "E2E-EXP-03",
+      "title": "Bound migration verifies with matching subject IDs",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "verification_true",
+      "actual": "verification_true: assurance evidence verified for operation op-rev-1"
+    },
+    {
+      "id": "REV-BIND-03",
+      "track": "E2E-EXP-03",
+      "title": "Original attack blocked: asset ID substitution at verify",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "verify fail",
+      "actual": "input_rejected: assetId mismatch: evidence=synth-asset-reverify expected=substituted-asset"
+    },
+    {
+      "id": "REV-BIND-04",
+      "track": "E2E-EXP-03",
+      "title": "BYPASS: requireSubjectBinding:false skips subject checks including expectedAssetId",
+      "result": "FAIL",
+      "severityIfFail": "High",
+      "expected": "expectedAssetId should still be enforced OR requireSubjectBinding:false must not skip expected* ID checks when provided",
+      "actual": "verification_true with substituted expectedAssetId when requireSubjectBinding=false — subject check block skipped entirely",
+      "notes": "verify.ts wraps all expected* subject checks inside requireSubjectBinding !== false"
+    },
+    {
+      "id": "REV-BIND-05",
+      "track": "E2E-EXP-03",
+      "title": "Verification replay cannot close a different assessment/asset",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "reject",
+      "actual": "input_rejected: assessmentId mismatch: evidence=synth-assessment-reverify expected=synth-assessment-other-asset"
+    },
+    {
+      "id": "REV-BIND-06",
+      "track": "E2E-EXP-03",
+      "title": "Resume rejects substituted subjectBinding",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "AssuranceSubjectBindingError",
+      "actual": "resumeRejected=true; crashStatus=crashed"
+    },
+    {
+      "id": "REV-BIND-07",
+      "track": "E2E-EXP-03",
+      "title": "authorizeFromRecommendation rejects asset mismatch",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "throw",
+      "actual": "crossRejected=true"
+    },
+    {
+      "id": "REV-BIND-08",
+      "track": "E2E-EXP-03",
+      "title": "On-disk subjectBinding rewrite fails independent verify (trust receipt / commit)",
+      "result": "PASS",
+      "severityIfFail": "Critical",
+      "expected": "verification_false or input_rejected",
+      "actual": "verification_false: evidence authenticity failed: trust receipt contentSha256 does not match evidence; checks=trust-receipt"
+    },
+    {
+      "id": "REV-X-01",
+      "track": "cross-track",
+      "title": "Shared-cert services + intact integrity + bound migration + reject wrong asset",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "2 services, CONFIRMED, migrate ok, wrong asset rejected",
+      "actual": "services=2; snap=INTACT; state=CONFIRMED_AFFECTED; mig=completed; ver=verification_true; wrong=input_rejected"
+    },
+    {
+      "id": "REV-HIST-01",
+      "track": "historical",
+      "title": "SEM / ADV-15 / P0 test artifacts still present as separate tracks",
+      "result": "PASS",
+      "expected": "Separate test files exist",
+      "actual": "semSuite=present; adv15=true; p0=present"
+    }
+  ]
+}
