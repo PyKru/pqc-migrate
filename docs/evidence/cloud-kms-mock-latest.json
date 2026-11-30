@@ -1,0 +1,40 @@
+{
+  "productVersion": "0.1.0",
+  "custodyTrack": {
+    "productId": "enterprise-key-custody",
+    "promotionTarget": "0.2.0-cloud",
+    "currentProductVersion": "0.1.0-software-sealed+pkcs11-softhsm",
+    "hardwareCloudRelease": "not-released",
+    "adapterId": "cloud-kms-mock",
+    "liveVendors": [],
+    "note": "Mock only. Prefer one real cloud KMS behind this alias interface before promoting GATE.md."
+  },
+  "generatedAt": "2026-11-30T03:02:11.261Z",
+  "live": false,
+  "alias": "pilot-1796007731216",
+  "created": {
+    "kemId": "ML-KEM-768",
+    "exportable": false,
+    "provider": "cloud-kms-mock",
+    "region": "mock-us-east-1",
+    "live": false
+  },
+  "describeProvider": "cloud-kms-mock",
+  "describeLive": false,
+  "secretsInDescribe": false,
+  "roundTripOk": true,
+  "trackStatus": {
+    "productId": "enterprise-key-custody",
+    "promotionTarget": "0.2.0-cloud",
+    "currentProductVersion": "0.1.0-software-sealed+pkcs11-softhsm",
+    "hardwareCloudRelease": "not-released",
+    "adapterId": "cloud-kms-mock",
+    "liveVendors": [],
+    "note": "Mock only. Prefer one real cloud KMS behind this alias interface before promoting GATE.md.",
+    "interfaceReady": true,
+    "liveIntegration": false,
+    "evidenceHint": "docs/evidence/cloud-kms-mock-latest.json",
+    "auditIdSample": "55ff5355d35aad25"
+  },
+  "honesty": "Account-less mock only. SoftHSM remains a software fixture. Hardware/cloud custody release stays not-released until gates/hsm-kms promotes to 0.2.0-cloud."
+}

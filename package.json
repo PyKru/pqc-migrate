@@ -27,6 +27,7 @@
     "estate:generate": "tsx scripts/generate-enterprise-estate.ts",
     "estate:assess": "tsx scripts/estate-assess.ts",
     "pilot:acceptance-snapshot": "tsx scripts/pilot-acceptance-snapshot.ts",
+    "cloud-kms:mock-evidence": "tsx scripts/cloud-kms-mock-evidence.ts",
     "test:estate": "vitest run tests/integration/enterprise-estate.test.ts",
     "limitations:status": "tsx scripts/limitations-status.ts",
     "bench": "tsx benchmarks/run.ts",

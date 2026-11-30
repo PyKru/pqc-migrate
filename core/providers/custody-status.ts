@@ -62,9 +62,9 @@ export function custodyStatusReport(
     },
     prioritizedAdapterPath: {
       id: "cloud-kms-alias-interface",
-      status: "planned",
+      status: "scaffolded-mock",
       rationale:
-        "Prefer one real cloud KMS adapter behind the existing alias/handle interface (same describe non-export contracts). Vendor PKCS#11 remains an alternate track under gates/hsm-kms — statuses move only with gate evidence.",
+        "Account-less cloud-kms-mock exists behind the alias interface (`npm run cloud-kms:mock-evidence`). Prefer one real cloud KMS for 0.2.0-cloud promotion; SoftHSM/vendor PKCS#11 remain alternate. Do not market live cloud custody from the mock alone.",
     },
     certTlsPolicy: {
       autoReplaceProductionCerts: false,

@@ -14,7 +14,9 @@
 | EV-INSTALL | Clean install smoke | `npm run install:smoke` | stdout JSON |
 | EV-DEPLOY | Docker/K8s structural validation | `npm run deploy:validate` | `deployment/**` |
 | EV-PILOT | Enterprise pilot validation | `npm run pilot:validate` | `examples/pilot-estate` |
-| EV-ESTATE | Realistic enterprise estate assessment | `npm run estate:assess` | `examples/enterprise-estate` · `docs/evidence/enterprise-estate-latest.json` |
-| EV-ACCEPT | Enterprise pilot acceptance report | Reproduce §2 of acceptance doc | `docs/enterprise-pilot-acceptance.md` · `docs/evidence/pilot-acceptance-snapshot.json` |
+| EV-ESTATE | Realistic enterprise estate assessment (elevated posture demo) | `npm run estate:assess -- --posture elevated` | `examples/enterprise-estate` · `docs/evidence/enterprise-estate-latest.json` |
+| EV-ACCEPT | Enterprise pilot acceptance report + baseline/elevated snapshot | `npm run pilot:acceptance-snapshot -- --posture elevated` | `docs/enterprise-pilot-acceptance.md` · `docs/evidence/pilot-acceptance-snapshot.json` |
+| EV-CLOUD-MOCK | Account-less cloud KMS mock track (not live; not 0.2.0-cloud) | `npm run cloud-kms:mock-evidence` | `docs/evidence/cloud-kms-mock-latest.json` · `core/providers/cloud-kms-adapter.ts` |
+| EV-DESIGN | Design-partner invite ready (one org) | Human handoff | `docs/design-partner-invite.md` |
 
 Version field in all claims: **0.1.0**.
