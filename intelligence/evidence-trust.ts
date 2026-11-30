@@ -1,12 +1,19 @@
 /**
- * Evidence integrity gate for exposure decisions (E2E-EXP-01).
+ * Evidence integrity gate for exposure decisions (E2E-EXP-01 / TB-REV-01 / TB-REV-02).
  *
- * Passive matching digest proves consistency with a recorded hash — not source
- * authenticity. Decisive exposure states require INTACT verification for every
- * passive artifact that supports the matched asset.
+ * TB-REV-01: Never trust caller-supplied `status: "INTACT"`. Re-hash the artifact
+ * at assessment time against the digest recorded on the inventory evidence.
+ *
+ * TB-REV-02: Telemetry/passive evidentiary class is detected from match and
+ * evidence observationKind — stripping discoverySources/collectorId cannot
+ * upgrade trust or skip the integrity gate.
+ *
+ * A matching digest proves consistency with a recorded hash — not source
+ * authenticity. Decisive exposure states require INTACT re-verification.
  */
 
-import type { CryptographicAsset } from "../discovery/types";
+import type { CryptographicAsset, DiscoveryEvidence } from "../discovery/types";
+import { createVerifiedArtifactSnapshotSync } from "../discovery/collectors/passive-network/verified-snapshot";
 import type {
   ArtifactIntegrityCheck,
   ArtifactIntegrityStatus,
@@ -19,6 +26,8 @@ export interface EvidenceTrustCheckRecord {
   expectedSha256?: string;
   currentSha256?: string;
   detail: string;
+  /** True when status came from re-hash / authoritative snapshot, not a caller label. */
+  authoritative: boolean;
 }
 
 export interface AssetEvidenceTrustResult {
@@ -31,12 +40,15 @@ export interface AssetEvidenceTrustResult {
 
 export interface EvidenceTrustContext {
   /**
-   * Integrity checks keyed by absolute/source path (from verifyPassive*).
-   * Absence of a check for a required passive path is treated as UNVERIFIED.
+   * Optional hints (paths / expected digests). Status fields are ignored.
+   * Authoritative expected digests come from inventory evidence when present.
    */
   checksBySourcePath?: Map<string, ArtifactIntegrityCheck> | Record<string, ArtifactIntegrityCheck>;
   /** Inventory assets providing evidence sourceReference paths. */
   assets?: CryptographicAsset[];
+  /** Matches for provenance class detection (TB-REV-02). */
+  matches?: InventoryMatch[];
+  maxFileBytes?: number;
 }
 
 function asMap(
@@ -47,32 +59,154 @@ function asMap(
   return new Map(Object.entries(input));
 }
 
+const TELEMETRY_KINDS = new Set(["PARSED_FROM_TELEMETRY"]);
+
+export function evidenceLooksLikeTelemetry(ev: DiscoveryEvidence): boolean {
+  if (ev.collectorId === "passive-network") return true;
+  if (TELEMETRY_KINDS.has(ev.observationKind)) return true;
+  if ((ev.method ?? "").includes("tls-handshake")) return true;
+  return false;
+}
+
 export function assetUsesPassiveEvidence(asset: CryptographicAsset): boolean {
   if (asset.discoverySources.some((s) => s.startsWith("passive-network"))) {
     return true;
   }
-  return asset.evidence.some((e) => e.collectorId === "passive-network");
+  if (asset.observationKind === "PARSED_FROM_TELEMETRY") return true;
+  return asset.evidence.some((e) => evidenceLooksLikeTelemetry(e));
 }
 
-export function passiveSourcePaths(asset: CryptographicAsset): string[] {
+/**
+ * TB-REV-02: integrity required when asset OR matches indicate telemetry/passive origin.
+ */
+export function requiresArtifactIntegrity(
+  asset: CryptographicAsset | undefined,
+  matchesForAsset: InventoryMatch[],
+): boolean {
+  if (
+    matchesForAsset.some(
+      (m) =>
+        TELEMETRY_KINDS.has(m.observationKind) ||
+        m.matchingRule.includes("passive"),
+    )
+  ) {
+    return true;
+  }
+  if (!asset) return false;
+  return assetUsesPassiveEvidence(asset);
+}
+
+/**
+ * Paths that must be integrity-verified when telemetry/passive evidence applies.
+ * Uses all sourceReferences on evidence that looks like telemetry OR any
+ * sourceReference when the match class requires integrity (marker-strip resistant).
+ */
+export function integritySourcePaths(
+  asset: CryptographicAsset,
+  requireBecauseMatch: boolean,
+): string[] {
   const paths = new Set<string>();
   for (const ev of asset.evidence) {
-    if (ev.collectorId === "passive-network" && ev.sourceReference) {
+    if (!ev.sourceReference) continue;
+    if (requireBecauseMatch || evidenceLooksLikeTelemetry(ev)) {
       paths.add(ev.sourceReference);
     }
+  }
+  // Metadata fallback when evidence was partially stripped but hash remains
+  if (paths.size === 0 && requireBecauseMatch && asset.metadata?.sourceArtifactHash) {
+    // No path — cannot verify; caller gets UNVERIFIED via empty paths handling
   }
   return [...paths].sort();
 }
 
+/** Recorded ingest digest for a path — authoritative expected value (not caller status). */
+export function recordedDigestForPath(
+  asset: CryptographicAsset,
+  sourcePath: string,
+): { expectedSha256?: string; expectedByteLength?: number } {
+  for (const ev of asset.evidence) {
+    if (ev.sourceReference === sourcePath && ev.contentFingerprint) {
+      const len = Number(asset.metadata?.sourceArtifactByteLength);
+      return {
+        expectedSha256: ev.contentFingerprint,
+        expectedByteLength: Number.isFinite(len) && len > 0 ? len : undefined,
+      };
+    }
+  }
+  if (asset.metadata?.sourceArtifactHash) {
+    const firstPath = asset.evidence[0]?.sourceReference;
+    if (!firstPath || firstPath === sourcePath) {
+      const len = Number(asset.metadata.sourceArtifactByteLength);
+      return {
+        expectedSha256: asset.metadata.sourceArtifactHash,
+        expectedByteLength: Number.isFinite(len) && len > 0 ? len : undefined,
+      };
+    }
+  }
+  return {};
+}
+
 /**
- * Evaluate whether an asset's passive evidence is integrity-trusted for
- * decisive exposure classification.
+ * Authoritative re-hash at decision time. Ignores caller `status` entirely (TB-REV-01).
+ */
+export function reverifyPathAuthoritatively(
+  sourcePath: string,
+  expectedSha256: string | undefined,
+  options?: {
+    expectedByteLength?: number;
+    maxFileBytes?: number;
+    callerExpectedSha256?: string;
+  },
+): EvidenceTrustCheckRecord {
+  if (!expectedSha256) {
+    return {
+      sourcePath,
+      status: "UNVERIFIED",
+      authoritative: true,
+      detail:
+        "No ingest-recorded digest on inventory evidence — cannot authoritatively verify artifact.",
+    };
+  }
+  // Reject caller trying to substitute a different expected digest
+  if (
+    options?.callerExpectedSha256 &&
+    options.callerExpectedSha256 !== expectedSha256
+  ) {
+    return {
+      sourcePath,
+      status: "UNVERIFIED",
+      expectedSha256,
+      authoritative: true,
+      detail:
+        "Caller-supplied expectedSha256 diverges from inventory-recorded digest — integrity row rejected.",
+    };
+  }
+
+  const snap = createVerifiedArtifactSnapshotSync(sourcePath, {
+    expectedSha256,
+    expectedByteLength: options?.expectedByteLength,
+    maxBytes: options?.maxFileBytes,
+  });
+
+  return {
+    sourcePath,
+    status: snap.status,
+    expectedSha256: snap.expectedSha256,
+    currentSha256: snap.sha256 || undefined,
+    detail: `${snap.detail} [authoritative re-hash at assessment]`,
+    authoritative: true,
+  };
+}
+
+/**
+ * Evaluate whether an asset's passive/telemetry evidence is integrity-trusted.
  */
 export function evaluateAssetEvidenceTrust(
   asset: CryptographicAsset,
   context: EvidenceTrustContext,
+  matchesForAsset: InventoryMatch[] = [],
 ): AssetEvidenceTrustResult {
-  const requires = assetUsesPassiveEvidence(asset);
+  const requires = requiresArtifactIntegrity(asset, matchesForAsset);
   if (!requires) {
     return {
       assetId: asset.assetId,
@@ -82,16 +216,17 @@ export function evaluateAssetEvidenceTrust(
     };
   }
 
-  const paths = passiveSourcePaths(asset);
-  const map = asMap(context.checksBySourcePath);
+  const paths = integritySourcePaths(asset, true);
+  const hintMap = asMap(context.checksBySourcePath);
   const checks: EvidenceTrustCheckRecord[] = [];
 
   if (paths.length === 0) {
     checks.push({
       sourcePath: "",
       status: "UNVERIFIED",
+      authoritative: true,
       detail:
-        "Passive-sourced asset has no sourceReference paths — cannot establish artifact integrity.",
+        "Telemetry/passive evidence class requires artifact integrity but no sourceReference paths remain.",
     });
     return {
       assetId: asset.assetId,
@@ -99,30 +234,26 @@ export function evaluateAssetEvidenceTrust(
       trusted: false,
       checks,
       blockingReason:
-        "Passive evidence lacks source artifact references required for integrity verification.",
+        "Telemetry-backed assessment lacks source artifact paths for authoritative re-hash.",
     };
   }
 
   let trusted = true;
   for (const sourcePath of paths) {
-    const check = map.get(sourcePath);
-    if (!check) {
-      trusted = false;
-      checks.push({
-        sourcePath,
-        status: "UNVERIFIED",
-        detail:
-          "No integrity verification result supplied for this artifact — decisive states forbidden.",
-      });
-      continue;
-    }
-    checks.push({
-      sourcePath,
-      status: check.status,
-      expectedSha256: check.expectedSha256,
-      currentSha256: check.currentSha256,
-      detail: check.detail ?? `Integrity status ${check.status}`,
+    const recorded = recordedDigestForPath(asset, sourcePath);
+    const hint = hintMap.get(sourcePath);
+    // Prefer inventory-recorded digest; fall back to hint expected only if inventory lacks one
+    const expected = recorded.expectedSha256 ?? hint?.expectedSha256;
+    const byteLen = recorded.expectedByteLength ?? hint?.expectedByteLength;
+
+    // If only a hint exists with status but we have no expected at all — UNVERIFIED
+    // Never use hint.status
+    const check = reverifyPathAuthoritatively(sourcePath, expected, {
+      expectedByteLength: byteLen,
+      maxFileBytes: context.maxFileBytes,
+      callerExpectedSha256: hint?.expectedSha256,
     });
+    checks.push(check);
     if (check.status !== "INTACT") {
       trusted = false;
     }
@@ -135,7 +266,7 @@ export function evaluateAssetEvidenceTrust(
     checks,
     blockingReason: trusted
       ? undefined
-      : "One or more passive artifacts are not INTACT; decisive exposure states are blocked.",
+      : "One or more telemetry artifacts failed authoritative INTACT re-hash; decisive exposure states are blocked.",
   };
 }
 
@@ -150,14 +281,10 @@ export function buildTrustByAssetId(
 
   for (const assetId of assetIds) {
     const asset = byId.get(assetId);
+    const matchesForAsset = matches.filter((m) => m.assetId === assetId);
+
     if (!asset) {
-      // Match without asset record: if match looks telemetry-backed, fail closed.
-      const telemetry = matches.some(
-        (m) =>
-          m.assetId === assetId &&
-          (m.observationKind === "PARSED_FROM_TELEMETRY" ||
-            m.matchingRule.includes("passive")),
-      );
+      const telemetry = requiresArtifactIntegrity(undefined, matchesForAsset);
       out.set(assetId, {
         assetId,
         requiresPassiveIntegrity: telemetry,
@@ -167,6 +294,7 @@ export function buildTrustByAssetId(
               {
                 sourcePath: "",
                 status: "UNVERIFIED",
+                authoritative: true,
                 detail:
                   "Inventory asset record missing for telemetry-backed match — integrity cannot be established.",
               },
@@ -178,7 +306,7 @@ export function buildTrustByAssetId(
       });
       continue;
     }
-    out.set(assetId, evaluateAssetEvidenceTrust(asset, context));
+    out.set(assetId, evaluateAssetEvidenceTrust(asset, context, matchesForAsset));
   }
   return out;
 }
@@ -188,3 +316,8 @@ export const DECISIVE_EXPOSURE_STATES = new Set([
   "CONFIRMED_AFFECTED",
   "NOT_AFFECTED_BY_THIS_FINDING",
 ] as const);
+
+/** @deprecated Use integritySourcePaths — kept for callers expecting the old name. */
+export function passiveSourcePaths(asset: CryptographicAsset): string[] {
+  return integritySourcePaths(asset, assetUsesPassiveEvidence(asset));
+}

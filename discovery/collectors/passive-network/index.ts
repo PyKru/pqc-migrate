@@ -137,6 +137,7 @@ export {
 } from "./integrity";
 export {
   createVerifiedArtifactSnapshot,
+  createVerifiedArtifactSnapshotSync,
   assertSnapshotDigestIntact,
   trustHandleFromSnapshot,
 } from "./verified-snapshot";

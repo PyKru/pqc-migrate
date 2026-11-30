@@ -97,6 +97,7 @@ function lineageFromTrust(
       expectedSha256: c.expectedSha256,
       currentSha256: c.currentSha256,
       detail: c.detail,
+      authoritative: c.authoritative,
     })),
     blockingReason: trust.blockingReason,
   };

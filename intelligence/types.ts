@@ -252,6 +252,8 @@ export interface ExposureEvidenceTrustLineage {
     expectedSha256?: string;
     currentSha256?: string;
     detail: string;
+    /** True when status came from authoritative re-hash, not a caller label. */
+    authoritative?: boolean;
   }>;
   blockingReason?: string;
 }
