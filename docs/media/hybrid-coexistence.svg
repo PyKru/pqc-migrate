@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360" viewBox="0 0 1100 360" role="img" aria-labelledby="title desc">
+  <title id="title">Hybrid coexistence then pure PQ</title>
+  <desc id="desc">Classical estate moves through hybrid dual-stack into a pure post-quantum destination</desc>
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#134e4a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="360" rx="18" fill="url(#bg2)"/>
+  <text x="550" y="40" text-anchor="middle" fill="#ecfeff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Hybrid coexistence → pure PQ</text>
+  <text x="550" y="66" text-anchor="middle" fill="#99f6e4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">Keep services running while introducing NIST ML-KEM / ML-DSA</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="50" y="100" width="280" height="190" rx="16" fill="#042f2e" stroke="#94a3b8" stroke-width="2"/>
+    <text x="190" y="135" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="700">Classical estate</text>
+    <text x="190" y="170" text-anchor="middle" fill="#cbd5e1" font-size="13">TLS · RSA certs</text>
+    <text x="190" y="194" text-anchor="middle" fill="#cbd5e1" font-size="13">SSH host keys</text>
+    <text x="190" y="218" text-anchor="middle" fill="#cbd5e1" font-size="13">KMS / HSM hints</text>
+    <text x="190" y="250" text-anchor="middle" fill="#94a3b8" font-size="12">Discover + assess first</text>
+
+    <rect x="410" y="100" width="280" height="190" rx="16" fill="#042f2e" stroke="#fbbf24" stroke-width="2"/>
+    <text x="550" y="135" text-anchor="middle" fill="#fde68a" font-size="18" font-weight="700">Hybrid dual-stack</text>
+    <text x="550" y="170" text-anchor="middle" fill="#fef3c7" font-size="13">RSA + ML-KEM wrap</text>
+    <text x="550" y="194" text-anchor="middle" fill="#fef3c7" font-size="13">Dual-sign with ML-DSA</text>
+    <text x="550" y="218" text-anchor="middle" fill="#fef3c7" font-size="13">Readers upgrade gradually</text>
+    <text x="550" y="250" text-anchor="middle" fill="#fbbf24" font-size="12">Transition-only posture</text>
+
+    <rect x="770" y="100" width="280" height="190" rx="16" fill="#042f2e" stroke="#5eead4" stroke-width="2"/>
+    <text x="910" y="135" text-anchor="middle" fill="#ecfeff" font-size="18" font-weight="700">Pure PQ destination</text>
+    <text x="910" y="170" text-anchor="middle" fill="#99f6e4" font-size="13">ML-KEM-768</text>
+    <text x="910" y="194" text-anchor="middle" fill="#99f6e4" font-size="13">ML-DSA-65</text>
+    <text x="910" y="218" text-anchor="middle" fill="#99f6e4" font-size="13">AES-256-GCM</text>
+    <text x="910" y="250" text-anchor="middle" fill="#5eead4" font-size="12">After validation gates</text>
+  </g>
+
+  <g stroke="#fbbf24" stroke-width="3" fill="none" marker-end="url(#arrow2)">
+    <path d="M340 195 H400"/>
+    <path d="M700 195 H760"/>
+  </g>
+
+  <text x="550" y="330" text-anchor="middle" fill="#ccfbf1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Non-destructive by default · authorized cutover · rollback checkpoints · SoftHSM ≠ physical HSM</text>
+</svg>

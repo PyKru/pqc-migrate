@@ -17,6 +17,39 @@ PQC Migrate is an open-source, enterprise-oriented **infrastructure migration pl
 
 RSA-2048 is treated as **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk). This project does **not** claim RSA-2048 is classically broken today. Public break rumors are **not** evidence — use operator-selected `--posture baseline|elevated|emergency` only as a planning dial ([`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md)).
 
+## Visual overview
+
+How the platform walks an estate from inventory to validated PQ readiness:
+
+![PQC Migrate lifecycle: Discover → Assess → Plan → Hybrid → Migrate → Validate](./docs/media/workflow-lifecycle.svg)
+
+![Classical estate → hybrid dual-stack → pure PQ destination](./docs/media/hybrid-coexistence.svg)
+
+| Asset | What it shows |
+|-------|----------------|
+| [`docs/media/workflow-lifecycle.svg`](./docs/media/workflow-lifecycle.svg) | Six-stage product workflow |
+| [`docs/media/hybrid-coexistence.svg`](./docs/media/hybrid-coexistence.svg) | Classical → hybrid → pure PQ path |
+| [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif) | Short animated walkthrough |
+| [`docs/media/demo-workflow.mp4`](./docs/media/demo-workflow.mp4) | Same walkthrough as video |
+
+<details>
+<summary>Illustrated versions (JPG) + Mermaid flowchart</summary>
+
+![Workflow overview illustration](./docs/media/workflow-overview.jpg)
+
+![Hybrid coexistence illustration](./docs/media/hybrid-coexistence.jpg)
+
+```mermaid
+flowchart LR
+  A[Discover<br/>read-only inventory] --> B[Assess<br/>risk + maturity]
+  B --> C[Plan<br/>hybrid → pure PQ]
+  C --> D[Hybrid coexist<br/>RSA + ML-KEM / dual-sign]
+  D --> E[Migrate<br/>simulate · cutover · rollback]
+  E --> F[Validate<br/>proofs · gates · evidence]
+```
+
+</details>
+
 ## First product: Discovery & Assessment
 
 Answer: **“How exposed is my organization to future quantum computing threats?”**
