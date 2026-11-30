@@ -2,7 +2,7 @@
 
 **Assignment:** Strengthen PQC Migrate v0.1.0 for independent evaluation (evidence before claims)  
 **Package version:** `0.1.0` (**not bumped**)  
-**Git commit:** `160bb48c3067f41ce1067ba869dda32d9517dfe8` (+ docs commits after this SHA if any)  
+**Git commit:** `0f02005a6b317e7a29d9cf58cf469985ef2510c4` (this documentation + evidence refresh commit)  
 **Environment:** Linux 6.12.113+ x86_64 · Node.js v22.23.4 · UTC 2026-11-30  
 **Exact test count:** **162** passed · **Minimum baseline:** ≥157 · **Four gates:** pass  
 

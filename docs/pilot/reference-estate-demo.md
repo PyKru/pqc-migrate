@@ -3,7 +3,7 @@
 **Audience:** Independent technical reviewer / design partner  
 **Package version:** `0.1.0`  
 **Estate:** `examples/enterprise-estate` (synthetic — no customer credentials)  
-**Git commit (verified on this write-up):** `160bb48c3067f41ce1067ba869dda32d9517dfe8`  
+**Git commit (verified on this write-up):** `0f02005a6b317e7a29d9cf58cf469985ef2510c4`  
 **Verified environment:** Linux x86_64 · Node.js v22.23.4 · UTC 2026-11-30  
 
 This procedure is **read-only** with respect to production systems: it uses synthetic data and non-destructive defaults. Do not point it at production without written authorization and a non-prod mirror.

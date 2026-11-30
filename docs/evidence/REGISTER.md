@@ -3,7 +3,7 @@
 **Authoritative register** for implementation and verification status.  
 **Package version:** `0.1.0` (do not bump for documentation-only work)  
 **Minimum test baseline:** ≥157 · **Exact observed suite:** **162** (`npm test`, 2026-11-30T05:24:41Z UTC)  
-**Git commit (this refresh):** `160bb48c3067f41ce1067ba869dda32d9517dfe8`  
+**Git commit (this refresh):** `0f02005a6b317e7a29d9cf58cf469985ef2510c4`  
 **Host:** Linux 6.12.113+ x86_64 · Node.js v22.23.4  
 
 **Kinds of content**
@@ -71,7 +71,7 @@ Evidence ID · product version · git SHA · UTC timestamp · OS · Node.js · c
 See [`docs/pilot/reference-estate-demo.md`](../pilot/reference-estate-demo.md).
 
 ```bash
-git checkout 160bb48c3067f41ce1067ba869dda32d9517dfe8   # or latest main at/after this SHA
+git checkout 0f02005a6b317e7a29d9cf58cf469985ef2510c4   # or latest main at/after this SHA
 npm ci
 npm run install:smoke && npm run deploy:validate
 npm test                    # expect 162

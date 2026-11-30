@@ -1,7 +1,7 @@
 # Provider capability matrix (v0.1.0) — centralized SoT
 
 **Product version:** `0.1.0`  
-**Git commit (matrix refresh):** `160bb48c3067f41ce1067ba869dda32d9517dfe8`  
+**Git commit (matrix refresh):** `0f02005a6b317e7a29d9cf58cf469985ef2510c4`  
 **Role:** Single authoritative place for **verified** provider capabilities. README, pilot docs, custody docs, and acceptance reports must agree with this matrix — do not invent stronger language elsewhere.
 
 **Honesty invariants:** SoftHSM ≠ physical HSM · `cloud-kms-mock` ≠ live cloud · LocalStack ≠ production AWS · KATs ≠ FIPS validation.
