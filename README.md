@@ -119,7 +119,8 @@ npm run limitations:status
 See [`docs/MILESTONE-0.1.0.md`](./docs/MILESTONE-0.1.0.md).  
 Acceptance: discover estate → assess risk → emit migration plan/report — **no destructive defaults**.  
 Validation deepenings (E2E lifecycle, SoftHSM PKCS#11, evidence register) stay under **v0.1.0** — see [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md).  
-Enterprise Pilot Readiness: [`docs/pilot-readiness.md`](./docs/pilot-readiness.md) · `npm run install:smoke` · `npm run deploy:validate` · `npm run pilot:validate`.
+Enterprise Pilot Readiness: [`docs/pilot-readiness.md`](./docs/pilot-readiness.md) · `npm run install:smoke` · `npm run deploy:validate` · `npm run pilot:validate`.  
+Realistic enterprise estate: [`examples/enterprise-estate`](./examples/enterprise-estate) · `npm run estate:generate` · `npm run estate:assess`.
 
 ## Development standards
 

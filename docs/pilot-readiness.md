@@ -9,6 +9,7 @@ Product version remains **0.1.0**. This pack prepares a controlled enterprise pi
 | 3 | Operational audit | Traceable discovery/assessment evidence | `npm run pilot:validate` · correlation IDs + audit export |
 | 4 | Recovery testing | Backup, restore, interrupted-operation recovery | recovery module tests in pilot validation |
 | 5 | Pilot validation | Representative enterprise estate | `examples/pilot-estate` · `npm run pilot:validate` |
+| — | Realistic estate (expanded) | Multi-CA / TLS 1.2+1.3 / historical RSA envelopes / SoftHSM fixture | `examples/enterprise-estate` · `npm run estate:assess` |
 
 ## Commands
 

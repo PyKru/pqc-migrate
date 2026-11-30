@@ -1,0 +1,10 @@
+{
+  "provider": "softhsm2-pkcs11",
+  "productVersion": "0.1.0",
+  "hardwareBacked": false,
+  "algorithms": {
+    "RSA-2048-sign": "verified-when-available",
+    "ML-KEM": "unsupported-by-softhsm",
+    "ML-DSA": "unsupported-by-softhsm"
+  }
+}

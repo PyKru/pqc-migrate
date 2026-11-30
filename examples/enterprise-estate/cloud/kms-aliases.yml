@@ -1,0 +1,7 @@
+provider: aws-kms-shape
+aliases:
+  - alias/payment-kek
+  - alias/backup-kek
+key_spec: RSA_2048
+wrapping: RSAES_OAEP_SHA_256
+notes: Representative cloud KMS references — no live credentials in estate.

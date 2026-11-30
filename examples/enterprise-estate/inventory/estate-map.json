@@ -1,0 +1,39 @@
+{
+  "name": "Acme Enterprise representative estate",
+  "productVersion": "0.1.0",
+  "tiers": [
+    "ca",
+    "certs",
+    "tls",
+    "ssh",
+    "apps",
+    "databases",
+    "backups",
+    "historical",
+    "cloud",
+    "hsm",
+    "libraries"
+  ],
+  "cas": [
+    "corp-root-a",
+    "corp-root-b",
+    "intermediate-a"
+  ],
+  "leafAlgorithms": [
+    "RSA-2048",
+    "RSA-3072",
+    "RSA-4096",
+    "ECDSA-P256",
+    "ECDSA-P384"
+  ],
+  "tls": [
+    "TLSv1.2",
+    "TLSv1.3",
+    "mixed"
+  ],
+  "negative": [
+    "expired",
+    "malformed",
+    "truncated"
+  ]
+}

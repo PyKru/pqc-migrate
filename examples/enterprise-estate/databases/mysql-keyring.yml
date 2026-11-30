@@ -1,0 +1,5 @@
+engine: mysql
+keyring_file: enabled
+key_wrapping: RSA-3072
+backup_encryption: GPG symmetric with RSA-wrapped passphrase
+retention_years: 7

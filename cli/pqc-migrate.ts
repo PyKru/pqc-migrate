@@ -123,6 +123,7 @@ Enterprise (phases 4–5):
   security evidence
   enterprise all --path <dir>
   pilot validate [--path <dir>]
+  estate assess [--path <dir>]
   bench
   audit [--out <file>]
 
@@ -271,6 +272,33 @@ async function main() {
     const estate =
       argValue(args, "--path") || "./examples/pilot-estate";
     print(await runPilotValidation(estate), format);
+    return;
+  }
+
+  if (cmd === "estate" && (sub === "assess" || !sub)) {
+    const { assessEnterpriseEstate } = await import(
+      "../migration/estate/assess-enterprise"
+    );
+    const estate =
+      argValue(args, "--path") || "./examples/enterprise-estate";
+    const result = await assessEnterpriseEstate(estate);
+    print(
+      {
+        productVersion: result.productVersion,
+        coherent: result.coherent,
+        failures: result.failures,
+        coverage: result.coverage,
+        discoveryTotal: result.discoveryTotal,
+        organizationScore: result.organizationScore,
+        maturityLevel: result.maturityLevel,
+        encryptedEnvelopeCandidates: result.encryptedEnvelopeCandidates,
+        certificateCount: result.certificateCount,
+        sequencingWaves: result.sequencingWaves,
+        executiveSummary: result.executiveSummary,
+        auditCorrelationId: result.auditCorrelationId,
+      },
+      format,
+    );
     return;
   }
 

@@ -1,0 +1,5 @@
+engine: postgres
+tde: enabled
+key_wrapping: RSA-2048 KEK in cloud KMS
+retention_years: 10
+notes: Envelope-wrapped DEKs — prioritize hybrid rewrap of KEKs.

@@ -1,0 +1,18 @@
+{
+  "created": "2020-09-01",
+  "classification": "PCI",
+  "retentionYears": 10,
+  "pattern": "rsa-envelope",
+  "algorithm": "RSA-OAEP-SHA256 + AES-256-GCM",
+  "note": "Historical RSA envelope ciphertext only — private key not in estate",
+  "legacyBlob": {
+    "ciphertext": "DzoAedekRu6Ck+TBXD+KImDZKcBbeGqXD+Nbdsu1Cz9oQHb57oFGcEWvqobpuJpNCQjf5pKDPkarreSUU0ZJVMVCPoqhbkySzS9IfBqE+ckWoAP+laUARyEXvAvtjH6E2QHeMpeA2I0Gcn7sEavjaFIEEliUOUd+S5GnO23afcRZA/+5+e2dVip1qdlM8oLIPCCA4B52Qt8yIDY1LnynOY69/hXo2dowF4ji930MapdPxB/dwhbsrIH9voXmAG00jpnLyTyH/CMEOTelFQFFPpO64TzzotGNEn1TcA7h+INcoUXrKAs3dEvSIkLk4y2rapRvB+vha7H+mxb0oM5cSQ==",
+    "padding": "oaep-sha256",
+    "nested": {
+      "nonce": "yZlQZhLVc8c1zhPN",
+      "ciphertext": "4Bz/X2eiaTvmEvVhhwTmkfTqYKJQibqb6eFclggBLxEsUgRxdJrfAqpW/w==",
+      "aad": "pre-migration-rsa"
+    }
+  },
+  "publicKeyFingerprintSha256": "operator-held"
+}

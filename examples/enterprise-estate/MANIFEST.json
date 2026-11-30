@@ -1,0 +1,7 @@
+{
+  "productVersion": "0.1.0",
+  "generatedAt": "2026-11-30T01:02:59.560Z",
+  "generator": "scripts/generate-enterprise-estate.ts",
+  "privateKeysCommitted": false,
+  "softhsmTokenCommitted": false
+}

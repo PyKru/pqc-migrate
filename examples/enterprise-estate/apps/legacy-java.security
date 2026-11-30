@@ -1,0 +1,5 @@
+# Java security properties snippet
+keystore.type=jks
+securerandom.source=file:/dev/urandom
+# RSA-2048 used for JWT signing historically
+jdk.certpath.disabledAlgorithms=MD2, MD5

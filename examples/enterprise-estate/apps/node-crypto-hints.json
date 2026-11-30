@@ -1,0 +1,12 @@
+{
+  "libraries": [
+    "node:crypto",
+    "openssl"
+  ],
+  "algorithms": [
+    "RSA-OAEP",
+    "AES-256-GCM",
+    "ECDSA-P256"
+  ],
+  "notes": "Mixed classical stack pending hybrid envelope pilot"
+}

@@ -2,7 +2,7 @@
 
 | ID | Claim | How to reproduce | Artifact |
 |----|-------|------------------|----------|
-| EV-BASE-127 | Unit/integration suite green (127 tests) | `npm test` | CI / local log |
+| EV-BASE-130 | Unit/integration suite green (130 tests) | `npm test` | CI / local log |
 | EV-GATES | Four progressive gates green | `npm run test:gates` | `gates/*/GATE.md` |
 | EV-E2E | Full lifecycle on synthetic estate | `npm test -- tests/integration/e2e-lifecycle.test.ts` | `examples/e2e-estate` |
 | EV-PQC-SELF | ML-KEM/ML-DSA self-tests | `npm run pqc -- selftest` | stdout JSON |
@@ -14,5 +14,6 @@
 | EV-INSTALL | Clean install smoke | `npm run install:smoke` | stdout JSON |
 | EV-DEPLOY | Docker/K8s structural validation | `npm run deploy:validate` | `deployment/**` |
 | EV-PILOT | Enterprise pilot validation | `npm run pilot:validate` | `examples/pilot-estate` |
+| EV-ESTATE | Realistic enterprise estate assessment | `npm run estate:assess` | `examples/enterprise-estate` · `docs/evidence/enterprise-estate-latest.json` |
 
 Version field in all claims: **0.1.0**.

@@ -1,0 +1,33 @@
+{
+  "productVersion": "0.1.0",
+  "coherent": true,
+  "coverage": {
+    "rsa2048": true,
+    "rsa3072": true,
+    "rsa4096": true,
+    "ecc": true,
+    "multipleCas": true,
+    "tls12": true,
+    "tls13": true,
+    "ssh": true,
+    "expiredOrMalformed": true,
+    "historicalEnvelopes": true,
+    "pkcs11SoftHsm": true,
+    "mixedDependencies": true
+  },
+  "discoveryTotal": 45,
+  "organizationScore": 54,
+  "maturityLevel": 3,
+  "encryptedEnvelopeCandidates": 6,
+  "certificateCount": 9,
+  "sequencingWaves": 3,
+  "executiveSummary": [
+    "69 nodes / 373 edges in dependency map",
+    "Organization risk score 54 (not a security guarantee)",
+    "Recommended phase: hybrid-dual",
+    "8 encrypted-data assets with high/critical HNDL risk",
+    "2 classical-only TLS terminations detected"
+  ],
+  "failures": [],
+  "assessedAt": "2026-11-30T01:03:28.029Z"
+}
