@@ -34,12 +34,13 @@ Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturi
 
 ## Demonstration
 
-**Design-partner demo (~3–4 min with narration, synthetic `sample-estate` only):** start → discover → RSA/ECC findings → risk scores → hybrid→PQ plan → evidence export.
+**Design-partner demo (~3–4 min, synthetic `sample-estate` only):** start → discover → RSA/ECC findings → risk scores → hybrid→PQ plan → evidence export.
 
-- Video: [`docs/media/design-partner-demo.mp4`](./docs/media/design-partner-demo.mp4) (also `/design-partner-demo.mp4` when the app runs)
-- Short motion overview: [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif) / [`demo-workflow.mp4`](./docs/media/demo-workflow.mp4)
+![Design-partner demo walkthrough](./docs/media/design-partner-demo.gif)
 
-![Demo walkthrough](./docs/media/demo-workflow.gif)
+- **Plays on GitHub:** the GIF above (full walkthrough frames).
+- **Narrated MP4 (audio):** [`docs/media/design-partner-demo.mp4`](./docs/media/design-partner-demo.mp4) — opens as a download from the repo file view; plays in the local app at `/docs` (`npm run dev` → `/design-partner-demo.mp4`). GitHub README does not inline-play in-repo `.mp4` files (only uploaded `user-attachments` assets or GIFs).
+- Short motion overview: [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif)
 
 ## Visual overview
 
@@ -54,8 +55,8 @@ How the platform walks an estate from inventory to validated PQ readiness:
 | [`docs/media/social-preview.jpg`](./docs/media/social-preview.jpg) | Social / Open Graph preview (`public/og.jpg`) |
 | [`docs/media/workflow-lifecycle.svg`](./docs/media/workflow-lifecycle.svg) | Six-stage product workflow |
 | [`docs/media/hybrid-coexistence.svg`](./docs/media/hybrid-coexistence.svg) | Classical → hybrid → pure PQ path |
-| [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif) | Short animated walkthrough |
-| [`docs/media/demo-workflow.mp4`](./docs/media/demo-workflow.mp4) | Same walkthrough as video |
+| [`docs/media/design-partner-demo.gif`](./docs/media/design-partner-demo.gif) | Full design-partner walkthrough (plays on GitHub) |
+| [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif) | Short animated overview |
 
 <details>
 <summary>Illustrated versions (JPG) + Mermaid flowchart</summary>
