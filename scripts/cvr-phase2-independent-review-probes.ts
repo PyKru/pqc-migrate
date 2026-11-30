@@ -372,20 +372,29 @@ function main() {
       caseId,
       ing.disclosure.disclosureId,
     );
-    const a = assessClaim(service, caseId, {
-      claimId: ex.claims[0]!.claimId,
-      seed: "ind-r4-a",
-      expertReviewState: "COMPLETED",
-    });
+    let forged = false;
+    let errMsg = "";
+    try {
+      assessClaim(service, caseId, {
+        claimId: ex.claims[0]!.claimId,
+        seed: "ind-r4-a",
+        expertReviewState: "COMPLETED",
+      });
+      forged = true;
+    } catch (e) {
+      errMsg = (e as Error).message;
+    }
     probe({
       id: "P-R4-01",
       title: "Assessment can be created with expertReviewState=COMPLETED without transition path",
       expected:
         "COMPLETED should require prior IN_PROGRESS or explicit gated completion API",
-      actual: `expertReviewState=${a.assessment.expertReviewState}`,
-      pass: a.assessment.expertReviewState !== "COMPLETED",
+      actual: forged
+        ? "COMPLETED forge succeeded (regression)"
+        : `create refused: ${errMsg}`,
+      pass: !forged,
       severityIfFail: "High",
-      evidence: { expertReviewState: a.assessment.expertReviewState },
+      evidence: { forged, errMsg },
     });
   }
 

@@ -12,6 +12,7 @@ import {
   assessClaim,
   assessTechnicalScope,
   propagateDisclosureChange,
+  completeExpertReview,
 } from "../../../cvr/research";
 
 const REPO = path.resolve(__dirname, "../../..");
@@ -162,6 +163,18 @@ describe("Phase 2 M5 — technical scope", () => {
 
   it("scope narrowing via new versioned scope record", () => {
     const { claimId, assessmentId } = load("sensational-pq-break.json", "m5-nar");
+    // Asymptotic claims stay BOUNDED; EXACT requires authorization + completed review
+    completeExpertReview(service, caseId, {
+      assessmentId,
+      decision: "parameter-set-bounded",
+      rationale: "ML-KEM-512 asymptotic only; siblings out of scope.",
+      actor: {
+        actorId: "reviewer-lab-1",
+        actorSource: "local-unauthenticated-attestation",
+        acknowledgment:
+          "REVIEWER_IDENTITY_NOT_CRYPTOGRAPHICALLY_AUTHENTICATED",
+      },
+    });
     const broad = assessTechnicalScope(service, caseId, {
       claimId,
       assessmentId,
@@ -175,6 +188,7 @@ describe("Phase 2 M5 — technical scope", () => {
       assessmentId,
       relationship: "affected",
       scopeConfidence: "EXACT",
+      exactScopeAuthorizedByAssessment: true,
       explicitlyOutOfScope: ["ML-KEM-768", "ML-KEM-1024", "practical compromise"],
       seed: "m5-nar-2",
     });

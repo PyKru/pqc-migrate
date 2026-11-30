@@ -12,6 +12,7 @@ import {
   assessClaim,
   detectStaleAssessments,
   transitionExpertReview,
+  completeExpertReview,
 } from "../../../cvr/research";
 
 const REPO = path.resolve(__dirname, "../../..");
@@ -131,7 +132,7 @@ describe("Phase 2 M4 — research assessment", () => {
     );
   });
 
-  it("expert-review transitions", () => {
+  it("expert-review transitions via completeExpertReview", () => {
     const a = assessClaim(service, caseId, {
       claimId,
       seed: "m4-er",
@@ -143,16 +144,24 @@ describe("Phase 2 M4 — research assessment", () => {
       a.assessment.assessmentId,
       "IN_PROGRESS",
     );
-    const done = transitionExpertReview(
-      service,
-      caseId,
-      a.assessment.assessmentId,
-      "COMPLETED",
-    );
+    const done = completeExpertReview(service, caseId, {
+      assessmentId: a.assessment.assessmentId,
+      decision: "accept-with-limitations",
+      rationale: "Asymptotic result only; parameter-set isolation required.",
+      actor: {
+        actorId: "reviewer-lab-1",
+        actorSource: "local-unauthenticated-attestation",
+        acknowledgment:
+          "REVIEWER_IDENTITY_NOT_CRYPTOGRAPHICALLY_AUTHENTICATED",
+      },
+    });
     expect(done.expertReviewState).toBe("COMPLETED");
+    expect(
+      done.notes.some((n) => n.startsWith("expertReviewRecord:")),
+    ).toBe(true);
   });
 
-  it("refuses COMPLETED from NOT_REQUIRED", () => {
+  it("refuses COMPLETED from NOT_REQUIRED / status-only paths", () => {
     const a = assessClaim(service, caseId, {
       claimId,
       seed: "m4-er-bad",
@@ -166,6 +175,16 @@ describe("Phase 2 M4 — research assessment", () => {
         "COMPLETED",
       ),
     ).toThrow(CvrDomainError);
+  });
+
+  it("refuses creating assessment with COMPLETED expert review", () => {
+    expect(() =>
+      assessClaim(service, caseId, {
+        claimId,
+        seed: "m4-er-forge",
+        expertReviewState: "COMPLETED",
+      }),
+    ).toThrow(/completeExpertReview|COMPLETED/i);
   });
 
   it("high confidence theoretical ≠ practical compromise", () => {

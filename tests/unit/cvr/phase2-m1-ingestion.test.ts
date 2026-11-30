@@ -54,7 +54,7 @@ describe("Phase 2 M1 — research ingestion", () => {
       seed: "m1-valid",
     }, { repoRoot: REPO });
     expect(r.created).toBe(true);
-    expect(r.disclosure.authenticityAssessment).toBe("AUTHENTICATED");
+    expect(r.disclosure.authenticityAssessment).toBe("ALLOWLISTED_LOCAL");
     expect(r.disclosure.sourceCategory).toBe("synthetic-lab");
     expect(r.disclosure.contentDigest).toMatch(/^[a-f0-9]{64}$/);
     expect(r.artifactStoredPath).toBeTruthy();
