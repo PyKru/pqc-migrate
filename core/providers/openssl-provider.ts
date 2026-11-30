@@ -130,24 +130,17 @@ export function probeOpenSsl(): OpenSslProbe {
   }
 
   // Report the backend that is actually used for PQC dispatch today.
-  // Env hints for future OQS modules are noted but do not change the label
-  // until code routes ML-KEM/ML-DSA through that module.
-  const externalHint =
-    process.env.PQC_OPENSSL_PROVIDER_MODULE ||
-    process.env.OPENSSL_MODULES ||
-    null;
-  const pqcBackend = "noble-fips-algorithms";
+  // Detect OQS for the optional interop cell, but never relabel pqcBackend
+  // until encapsulate/decapsulate are routed through that module.
+  const detected = detectOpenSslPqModule(providerNames);
+  const pqcBackend = "noble-fips-algorithms" as const;
   notes.push(
     "RSA-OAEP, AES-256-GCM, and X25519 execute via Node OpenSSL-linked crypto.",
   );
   notes.push(
     "PQC (ML-KEM/ML-DSA) currently dispatches to @noble/post-quantum behind this provider id (FIPS 203/204 algorithms).",
   );
-  if (externalHint) {
-    notes.push(
-      `External module path hinted (${externalHint}) but not yet wired into PQC dispatch — backend remains noble-fips-algorithms.`,
-    );
-  }
+  notes.push(...detected.notes);
 
   return {
     cliVersion: version.ok ? version.out.split("\n")[0] || version.out : null,
@@ -159,8 +152,127 @@ export function probeOpenSsl(): OpenSslProbe {
         : [],
     classicalOk,
     pqcBackend,
-    externalProviderPath: null,
+    externalProviderPath: detected.present ? detected.modulePath : null,
     notes,
+  };
+}
+
+export interface OpenSslPqModuleDetection {
+  present: boolean;
+  providerName: string | null;
+  modulePath: string | null;
+  notes: string[];
+}
+
+/** Detect oqsprovider / env-configured OpenSSL PQ modules without claiming interop. */
+export function detectOpenSslPqModule(
+  providerNames?: string[],
+): OpenSslPqModuleDetection {
+  const notes: string[] = [];
+  const envPath =
+    process.env.PQC_OPENSSL_PROVIDER_MODULE ||
+    process.env.OPENSSL_MODULES ||
+    null;
+  let names = providerNames;
+  if (!names) {
+    const providers = runOpenSsl(["list", "-providers"]);
+    names =
+      providers.out
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith("name:"))
+        .map((l) => l.replace(/^name:\s*/, "")) || [];
+  }
+  const match =
+    names.find((n) => /oqs|openquantum|pqprovider|pq-provider/i.test(n)) ??
+    null;
+  if (match) {
+    notes.push(`Provider list includes PQ-capable name: ${match}`);
+    return {
+      present: true,
+      providerName: match,
+      modulePath: envPath,
+      notes,
+    };
+  }
+  if (envPath) {
+    notes.push(
+      `External module path hinted (${envPath}) but openssl list -providers did not name an OQS/PQ provider — cell remains skipped until detectable.`,
+    );
+  } else {
+    notes.push(
+      "No OQS/OpenSSL PQ provider detected — optional noble↔OpenSSL-PQ interop cell soft-skips.",
+    );
+  }
+  return {
+    present: false,
+    providerName: null,
+    modulePath: envPath,
+    notes,
+  };
+}
+
+export type OpenSslPqInteropCell = {
+  id: "openssl-pq-interop";
+  status: "skipped" | "detected" | "pass" | "fail";
+  detail: string;
+  nobleKemOk: boolean;
+  openSslPqPresent: boolean;
+};
+
+/**
+ * Optional matrix cell for L-PQC-02.
+ * When OQS is absent → skipped. When present → noble ML-KEM self-round-trip
+ * still required; full OpenSSL PQ encapsulate routing remains a follow-on soak.
+ */
+export function opensslPqInteropCell(): OpenSslPqInteropCell {
+  const detected = detectOpenSslPqModule();
+  const kem = ml_kem768;
+  let nobleKemOk = false;
+  try {
+    const seed = randomBytes(kem.lengths.seed!);
+    const { publicKey, secretKey } = kem.keygen(seed);
+    const msg = randomBytes(kem.lengths.msgRand!);
+    const { cipherText, sharedSecret } = kem.encapsulate(publicKey, msg);
+    const recovered = kem.decapsulate(cipherText, secretKey);
+    nobleKemOk = Buffer.from(recovered).equals(Buffer.from(sharedSecret));
+  } catch (e) {
+    return {
+      id: "openssl-pq-interop",
+      status: "fail",
+      detail: e instanceof Error ? e.message : String(e),
+      nobleKemOk: false,
+      openSslPqPresent: detected.present,
+    };
+  }
+
+  if (!detected.present) {
+    return {
+      id: "openssl-pq-interop",
+      status: "skipped",
+      detail:
+        "OpenSSL PQ module absent — noble ML-KEM self-check ok; interop cell soft-skipped.",
+      nobleKemOk,
+      openSslPqPresent: false,
+    };
+  }
+
+  if (!nobleKemOk) {
+    return {
+      id: "openssl-pq-interop",
+      status: "fail",
+      detail: "Noble ML-KEM self-check failed while OpenSSL PQ provider is present.",
+      nobleKemOk,
+      openSslPqPresent: true,
+    };
+  }
+
+  return {
+    id: "openssl-pq-interop",
+    status: "detected",
+    detail: `OpenSSL PQ provider '${detected.providerName}' detected; noble ML-KEM self-check ok. Encapsulate/decapsulate routing through OpenSSL remains soak follow-on.`,
+    nobleKemOk,
+    openSslPqPresent: true,
   };
 }
 

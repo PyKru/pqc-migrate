@@ -66,6 +66,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:gate:hsm-kms
+      - name: Install SoftHSM2 (PKCS#11 fixture for CI)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y softhsm2 libsofthsm2
+          softhsm2-util --version
+          # Prefer Debian multiarch module path when present
+          if [ -f /usr/lib/x86_64-linux-gnu/softhsm/libsofthsm2.so ]; then
+            echo "PKCS11_MODULE=/usr/lib/x86_64-linux-gnu/softhsm/libsofthsm2.so" >> "$GITHUB_ENV"
+          elif [ -f /usr/lib/softhsm/libsofthsm2.so ]; then
+            echo "PKCS11_MODULE=/usr/lib/softhsm/libsofthsm2.so" >> "$GITHUB_ENV"
+          fi
+      - name: SoftHSM PKCS#11 integration (required when installed)
+        env:
+          PQC_REQUIRE_SOFTHSM: "1"
+          SOFTHSM2_CONF: ${{ github.workspace }}/.pqc-migrate/softhsm/softhsm2.conf
+        run: npm run test:pkcs11
 
   # Track 4 — release-blocking honesty/evidence
   gate-security-assurance:
@@ -78,6 +94,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:gate:security
+      - run: npm run test:fuzz
       - run: npm run evidence
       - run: npm run limitations:status
       - uses: actions/upload-artifact@v4

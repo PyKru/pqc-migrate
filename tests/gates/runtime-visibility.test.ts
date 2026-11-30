@@ -6,7 +6,10 @@ import { createServer } from "node:https";
 import { execSync } from "node:child_process";
 import { discoverCryptoEstate } from "../../migration/discovery";
 import { discoverRuntimeCryptoHints } from "../../migration/discovery/runtime";
-import { assessTlsEndpoint } from "../../infrastructure/tls/endpoint";
+import {
+  assessTlsEndpoint,
+  DEFAULT_CIPHERS,
+} from "../../infrastructure/tls/endpoint";
 import { assessTlsConfigs } from "../../infrastructure/tls/assess";
 
 describe("gate:runtime-visibility (independent product)", () => {
@@ -85,9 +88,12 @@ describe("gate:runtime-visibility (independent product)", () => {
     const observed = await assessTlsEndpoint({
       host: "127.0.0.1",
       port: addr.port,
-      maxConnections: 6,
+      maxConnections: 14,
       minIntervalMs: 10,
       timeoutMs: 3000,
+      sni: "localhost",
+      sniMatrix: ["localhost"],
+      alpn: ["http/1.1"],
     });
     server.close();
     expect(observed.auditMode).toBe("multi-connection-cipher-audit");
@@ -95,6 +101,14 @@ describe("gate:runtime-visibility (independent product)", () => {
       observed.connectionBudget.maxConnections,
     );
     expect(observed.observed.probes.length).toBeGreaterThan(1);
+    expect(DEFAULT_CIPHERS.length).toBeGreaterThanOrEqual(12);
+    expect(observed.cipherDictionarySize).toBeGreaterThanOrEqual(12);
+    expect(observed.observed.sniMatrix.length).toBeGreaterThan(0);
+    expect(observed.observed.alpnMatrix.length).toBeGreaterThan(0);
+    expect(
+      observed.observed.ciphersAccepted.length +
+        observed.observed.ciphersRejected.length,
+    ).toBeGreaterThan(0);
     // Configured (file) vs observed (endpoint) remain separate report types.
     expect(configured.findings[0]?.sourcePath).toContain("nginx.conf");
     expect(observed.configured).toBe("not-applicable");

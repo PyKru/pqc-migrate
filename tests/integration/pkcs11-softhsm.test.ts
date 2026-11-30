@@ -22,6 +22,11 @@ describe("v0.1.0 real SoftHSM PKCS#11 integration", () => {
   it("generates non-exportable RSA key and signs/verifies inside SoftHSM", () => {
     const avail = softhsmAvailable();
     if (!avail.available) {
+      if (process.env.PQC_REQUIRE_SOFTHSM === "1") {
+        throw new Error(
+          `SoftHSM required in this environment but unavailable (module=${avail.modulePath})`,
+        );
+      }
       // Keep suite honest in environments without SoftHSM
       expect(avail.notes.length).toBeGreaterThan(0);
       return;

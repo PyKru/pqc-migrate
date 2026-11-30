@@ -17,7 +17,8 @@ Improve visibility and accuracy of live crypto posture. This is a **substantial 
 3. TLS endpoint audit mode is `multi-connection-cipher-audit`.  
 4. `connectionBudget.used ≤ maxConnections`.  
 5. Assessment distinguishes configured (file) vs observed (endpoint) capabilities in notes/fields.  
-6. Gate records product version `0.1.0-alpha` explicitly (no silent “complete”).
+6. Gate records product version `0.1.0-alpha` explicitly (no silent “complete”).  
+7. Cipher dictionary ≥12; endpoint reports `sniMatrix` + `alpnMatrix` under budget (L-RT-03).
 
 ## Promotion rules
 

@@ -102,7 +102,7 @@ Discovery & assessment (first product):
   maturity --path <dir> [--posture baseline|elevated|emergency]
   certificates inspect --path <dir>
   tls assess --path <dir>
-  tls endpoint --host <name> --authorize YES [--port 443] [--max-connections 12]
+  tls endpoint --host <name> --authorize YES [--port 443] [--max-connections 12] [--sni name] [--alpn h2,http/1.1]
   data inspect --path <dir>
   ssh assess --path <dir>
   plan --path <dir> [--weights <json>] [--posture baseline|elevated|emergency]
@@ -542,6 +542,11 @@ async function main() {
     const port = Number(argValue(args, "--port") || "443");
     const authorize = argValue(args, "--authorize") === "YES";
     const maxConnections = Number(argValue(args, "--max-connections") || "12");
+    const sni = argValue(args, "--sni") || undefined;
+    const alpnRaw = argValue(args, "--alpn");
+    const alpn = alpnRaw
+      ? alpnRaw.split(",").map((s) => s.trim()).filter(Boolean)
+      : undefined;
     if (!host) {
       console.error("tls endpoint requires --host <hostname>");
       process.exitCode = 3;
@@ -555,7 +560,10 @@ async function main() {
       return;
     }
     const { assessTlsEndpoint } = await import("../infrastructure/tls/endpoint");
-    print(await assessTlsEndpoint({ host, port, maxConnections }), format);
+    print(
+      await assessTlsEndpoint({ host, port, maxConnections, sni, alpn }),
+      format,
+    );
     return;
   }
 

@@ -6,6 +6,16 @@ export interface CipherProbeResult {
   cipher: string;
   accepted: boolean;
   error?: string;
+  sni?: string;
+  alpn?: string | false;
+}
+
+export interface MatrixProbeResult {
+  kind: "sni" | "alpn";
+  value: string;
+  accepted: boolean;
+  negotiatedAlpn?: string | false;
+  error?: string;
 }
 
 export interface TlsEndpointAssessment {
@@ -24,6 +34,8 @@ export interface TlsEndpointAssessment {
     ciphersAccepted: string[];
     ciphersRejected: string[];
     probes: CipherProbeResult[];
+    sniMatrix: MatrixProbeResult[];
+    alpnMatrix: MatrixProbeResult[];
     certificate?: {
       subject: string;
       issuer: string;
@@ -35,25 +47,41 @@ export interface TlsEndpointAssessment {
       protocol?: string;
       cipher?: string;
       authorizedPeer: boolean;
+      alpn?: string | false;
+      sni?: string;
     };
   };
   configured: "not-applicable";
+  cipherDictionarySize: number;
   inferred: string[];
   notes: string[];
 }
 
 const DEFAULT_PROTOCOLS: Array<"TLSv1.2" | "TLSv1.3"> = ["TLSv1.3", "TLSv1.2"];
 
-/** Conservative cipher probe list — Node OpenSSL names; not a custom handshake. */
-const DEFAULT_CIPHERS = [
+/**
+ * Broader cipher probe dictionary — Node/OpenSSL names.
+ * Includes modern AEAD suites plus a few legacy/static names expected to reject
+ * on hardened servers (counted in ciphersRejected for metrics).
+ */
+export const DEFAULT_CIPHERS = [
   "TLS_AES_256_GCM_SHA384",
   "TLS_AES_128_GCM_SHA256",
   "TLS_CHACHA20_POLY1305_SHA256",
+  "TLS_AES_128_CCM_SHA256",
   "ECDHE-RSA-AES256-GCM-SHA384",
   "ECDHE-RSA-AES128-GCM-SHA256",
+  "ECDHE-RSA-CHACHA20-POLY1305",
   "ECDHE-ECDSA-AES256-GCM-SHA384",
+  "ECDHE-ECDSA-AES128-GCM-SHA256",
+  "ECDHE-ECDSA-CHACHA20-POLY1305",
   "AES256-GCM-SHA384",
+  "AES128-GCM-SHA256",
+  "ECDHE-RSA-AES256-SHA384",
+  "DES-CBC3-SHA",
 ];
+
+export const DEFAULT_ALPN_CANDIDATES = ["h2", "http/1.1", "acme-tls/1"];
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
@@ -66,12 +94,16 @@ function connectOnce(options: {
   minVersion?: tls.SecureVersion;
   maxVersion?: tls.SecureVersion;
   ciphers?: string;
+  servername?: string;
+  alpnProtocols?: string[];
 }): Promise<{
   protocol?: string;
   cipher?: string;
   authorized: boolean;
   certRaw?: Buffer;
   peer: tls.DetailedPeerCertificate;
+  alpn: string | false;
+  sni?: string;
 }> {
   return new Promise((resolve, reject) => {
     // Cipher/protocol inventory must observe peers with lab/self-signed certs.
@@ -80,11 +112,12 @@ function connectOnce(options: {
     const probeTlsOptions: tls.ConnectionOptions = {
       host: options.host,
       port: options.port,
-      servername: options.host,
+      servername: options.servername ?? options.host,
       rejectUnauthorized: false, // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
       minVersion: options.minVersion,
       maxVersion: options.maxVersion,
       ciphers: options.ciphers,
+      ALPNProtocols: options.alpnProtocols,
       timeout: options.timeoutMs,
     };
     const socket = tls.connect(probeTlsOptions, () => {
@@ -95,6 +128,8 @@ function connectOnce(options: {
         authorized: socket.authorized,
         certRaw: peer.raw,
         peer,
+        alpn: socket.alpnProtocol,
+        sni: options.servername ?? options.host,
       });
       socket.end();
     });
@@ -152,7 +187,7 @@ function describeCert(
 }
 
 /**
- * Authorized multi-connection TLS cipher/protocol audit.
+ * Authorized multi-connection TLS cipher/protocol/ALPN/SNI audit.
  * Uses the platform TLS stack only (no custom handshake implementation).
  * Enforces a connection budget and inter-probe delay to avoid disruptive testing.
  */
@@ -164,6 +199,12 @@ export async function assessTlsEndpoint(options: {
   minIntervalMs?: number;
   protocols?: Array<"TLSv1.2" | "TLSv1.3">;
   ciphers?: string[];
+  /** Override SNI (default: host). Extra names are probed under the connection budget. */
+  sni?: string;
+  /** Extra SNI names to matrix (host/sni always included once). */
+  sniMatrix?: string[];
+  /** ALPN protocols to offer on default/cipher probes and matrix. */
+  alpn?: string[];
 }): Promise<TlsEndpointAssessment> {
   const host = options.host;
   const port = options.port;
@@ -171,13 +212,25 @@ export async function assessTlsEndpoint(options: {
   const maxConnections = Math.min(options.maxConnections ?? 12, 20);
   const minIntervalMs = options.minIntervalMs ?? 150;
   const protocols = options.protocols ?? DEFAULT_PROTOCOLS;
-  const ciphers = (options.ciphers ?? DEFAULT_CIPHERS).slice(
-    0,
-    Math.max(1, maxConnections - protocols.length - 1),
-  );
+  const dictionary = options.ciphers ?? DEFAULT_CIPHERS;
+  const primarySni = options.sni ?? host;
+  const alpnOffer = options.alpn?.length ? options.alpn : undefined;
+  const alpnMatrixValues = [
+    ...new Set([...(options.alpn ?? []), ...DEFAULT_ALPN_CANDIDATES]),
+  ].slice(0, 4);
+  const sniMatrixValues = [
+    ...new Set([primarySni, ...(options.sniMatrix ?? []), "wrong.invalid.example"]),
+  ].slice(0, 3);
+
+  // Reserve slots: 1 default + protocols + remaining for ciphers/matrices
+  const reserved = 1 + protocols.length + sniMatrixValues.length + alpnMatrixValues.length;
+  const cipherSlots = Math.max(1, maxConnections - reserved);
+  const ciphers = dictionary.slice(0, cipherSlots);
 
   let used = 0;
   const probes: CipherProbeResult[] = [];
+  const sniMatrix: MatrixProbeResult[] = [];
+  const alpnMatrix: MatrixProbeResult[] = [];
   const protocolsAccepted: string[] = [];
   const ciphersAccepted: string[] = [];
   const ciphersRejected: string[] = [];
@@ -195,13 +248,21 @@ export async function assessTlsEndpoint(options: {
   // Default negotiation
   try {
     const def = await budgeted(() =>
-      connectOnce({ host, port, timeoutMs }),
+      connectOnce({
+        host,
+        port,
+        timeoutMs,
+        servername: primarySni,
+        alpnProtocols: alpnOffer,
+      }),
     );
     if (def) {
       defaultNegotiation = {
         protocol: def.protocol,
         cipher: def.cipher,
         authorizedPeer: def.authorized,
+        alpn: def.alpn,
+        sni: def.sni,
       };
       certificate = describeCert(def.certRaw, def.peer);
       if (def.protocol) protocolsAccepted.push(def.protocol);
@@ -211,6 +272,8 @@ export async function assessTlsEndpoint(options: {
         protocol: def.protocol ?? "default",
         cipher: def.cipher ?? "negotiated",
         accepted: true,
+        sni: def.sni,
+        alpn: def.alpn,
       });
     }
   } catch (err) {
@@ -219,6 +282,7 @@ export async function assessTlsEndpoint(options: {
       cipher: "*",
       accepted: false,
       error: err instanceof Error ? err.message : String(err),
+      sni: primarySni,
     });
   }
 
@@ -231,6 +295,8 @@ export async function assessTlsEndpoint(options: {
           timeoutMs,
           minVersion: proto,
           maxVersion: proto,
+          servername: primarySni,
+          alpnProtocols: alpnOffer,
         }),
       );
       if (!res) break;
@@ -239,6 +305,8 @@ export async function assessTlsEndpoint(options: {
         protocol: proto,
         cipher: res.cipher ?? "",
         accepted: ok,
+        sni: res.sni,
+        alpn: res.alpn,
       });
       if (ok && res.protocol && !protocolsAccepted.includes(res.protocol)) {
         protocolsAccepted.push(res.protocol);
@@ -252,6 +320,7 @@ export async function assessTlsEndpoint(options: {
         cipher: "*",
         accepted: false,
         error: err instanceof Error ? err.message : String(err),
+        sni: primarySni,
       });
     }
   }
@@ -263,10 +332,11 @@ export async function assessTlsEndpoint(options: {
           host,
           port,
           timeoutMs,
-          // TLS1.3 ignores OpenSSL cipher strings differently; still attempt.
           ciphers: cipher,
           minVersion: "TLSv1.2",
           maxVersion: "TLSv1.3",
+          servername: primarySni,
+          alpnProtocols: alpnOffer,
         }),
       );
       if (!res) break;
@@ -275,6 +345,8 @@ export async function assessTlsEndpoint(options: {
         protocol: res.protocol ?? "any",
         cipher,
         accepted,
+        sni: res.sni,
+        alpn: res.alpn,
       });
       if (accepted) {
         if (res.cipher && !ciphersAccepted.includes(res.cipher)) {
@@ -288,6 +360,65 @@ export async function assessTlsEndpoint(options: {
       probes.push({
         protocol: "any",
         cipher,
+        accepted: false,
+        error: err instanceof Error ? err.message : String(err),
+        sni: primarySni,
+      });
+    }
+  }
+
+  for (const name of sniMatrixValues) {
+    try {
+      const res = await budgeted(() =>
+        connectOnce({
+          host,
+          port,
+          timeoutMs,
+          servername: name,
+          alpnProtocols: alpnOffer,
+        }),
+      );
+      if (!res) break;
+      sniMatrix.push({
+        kind: "sni",
+        value: name,
+        accepted: Boolean(res.protocol),
+        negotiatedAlpn: res.alpn,
+      });
+    } catch (err) {
+      sniMatrix.push({
+        kind: "sni",
+        value: name,
+        accepted: false,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  for (const proto of alpnMatrixValues) {
+    try {
+      const res = await budgeted(() =>
+        connectOnce({
+          host,
+          port,
+          timeoutMs,
+          servername: primarySni,
+          alpnProtocols: [proto],
+        }),
+      );
+      if (!res) break;
+      const negotiated =
+        typeof res.alpn === "string" ? res.alpn === proto : false;
+      alpnMatrix.push({
+        kind: "alpn",
+        value: proto,
+        accepted: Boolean(res.protocol) && negotiated,
+        negotiatedAlpn: res.alpn,
+      });
+    } catch (err) {
+      alpnMatrix.push({
+        kind: "alpn",
+        value: proto,
         accepted: false,
         error: err instanceof Error ? err.message : String(err),
       });
@@ -306,22 +437,28 @@ export async function assessTlsEndpoint(options: {
       ciphersAccepted: [...new Set(ciphersAccepted)],
       ciphersRejected: [...new Set(ciphersRejected)],
       probes,
+      sniMatrix,
+      alpnMatrix,
       certificate,
       hybridKexObserved,
       defaultNegotiation,
     },
     configured: "not-applicable",
+    cipherDictionarySize: dictionary.length,
     inferred: [
       "Accepted suites are those successfully negotiated under the connection budget — not an exhaustive IANA list.",
       "TLS 1.3 does not automatically provide post-quantum security.",
       hybridKexObserved
         ? "Hybrid/PQ-looking cipher name observed — verify vendor documentation."
         : "No hybrid/PQ KEX name observed in negotiated ciphers.",
+      `SNI matrix probes: ${sniMatrix.filter((p) => p.accepted).length}/${sniMatrix.length} accepted.`,
+      `ALPN matrix probes: ${alpnMatrix.filter((p) => p.accepted).length}/${alpnMatrix.length} negotiated.`,
     ],
     notes: [
       "Assessment only — no server configuration was modified.",
       "Uses Node.js/OpenSSL TLS stack (no custom handshake implementation).",
       `Connection budget ${used}/${maxConnections} with >=${minIntervalMs}ms spacing to reduce load.`,
+      `Cipher dictionary size ${dictionary.length} (budget may slice probes).`,
       "Scope must be explicitly authorized at the CLI (--authorize YES --host).",
     ],
   };

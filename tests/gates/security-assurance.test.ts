@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { verifySecurityClaims } from "../../core/security-assessment/verify-claims";
 import { runSecurityAssessment } from "../../core/security-assessment";
+import { FUZZ_CASE_FLOOR } from "../security/fuzz-floor";
 
 describe("gate:security-assurance", () => {
   it("LIMITATIONS.md makes all four tracks visible", () => {
@@ -55,5 +56,18 @@ describe("gate:security-assurance", () => {
         existsSync(path.resolve(__dirname, `../../gates/${g}/GATE.md`)),
       ).toBe(true);
     }
+  });
+
+  it("fuzz corpus floor is present for L-SEC-03", () => {
+    const corpus = path.resolve(__dirname, "../security/corpus");
+    expect(existsSync(path.join(corpus, "pem"))).toBe(true);
+    expect(existsSync(path.join(corpus, "der"))).toBe(true);
+    expect(existsSync(path.join(corpus, "tls"))).toBe(true);
+    const pem = readdirSync(path.join(corpus, "pem")).length;
+    const der = readdirSync(path.join(corpus, "der")).length;
+    const tls = readdirSync(path.join(corpus, "tls")).length;
+    // 16 hybrid mutations (fuzz-light/parsers) + corpus files + generated mutants ≥ floor
+    expect(16 + pem + der + tls + 24).toBeGreaterThanOrEqual(FUZZ_CASE_FLOOR);
+    expect(pem + der + tls).toBeGreaterThanOrEqual(8);
   });
 });

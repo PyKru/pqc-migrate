@@ -39,6 +39,16 @@ Enable enterprise adoption via handle/alias key custody. Software-sealed adapter
 
 **software-sealed / partial** — SoftHSM PKCS#11 classical RSA verified when available as a **software fixture**; do not describe as “hardware validated” or “real HSM done.”
 
+## SoftHSM in CI (L-HSM-04)
+
+`gate-hsm-kms` on GitHub Actions:
+
+1. `sudo apt-get install -y softhsm2 libsofthsm2`
+2. Sets `PKCS11_MODULE` to the Debian multiarch `.so` when present
+3. Runs `PQC_REQUIRE_SOFTHSM=1 npm run test:pkcs11` (fails if SoftHSM missing or RSA sign fails)
+
+Local/dev without SoftHSM may still soft-skip. See `docs/install.md`.
+
 ## Wave 4 prioritization (rsa-urgency-readiness)
 
 | Priority | Path | Gate promotion target |

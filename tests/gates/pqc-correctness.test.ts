@@ -18,6 +18,7 @@ import {
   hsmPublicMaterial,
   createHsmProviderBundle,
 } from "../../core/providers/hsm-adapter";
+import { opensslPqInteropCell } from "../../core/providers/openssl-provider";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -69,5 +70,17 @@ describe("gate:pqc-correctness", () => {
       "utf8",
     );
     expect(body).toContain("Release-blocking for platform:** **yes");
+  });
+
+  it("optional OpenSSL PQ interop cell soft-skips or reports detection (L-PQC-02)", () => {
+    const cell = opensslPqInteropCell();
+    expect(cell.id).toBe("openssl-pq-interop");
+    expect(cell.nobleKemOk).toBe(true);
+    expect(["skipped", "detected", "pass"]).toContain(cell.status);
+    if (!cell.openSslPqPresent) {
+      expect(cell.status).toBe("skipped");
+    } else {
+      expect(["detected", "pass"]).toContain(cell.status);
+    }
   });
 });

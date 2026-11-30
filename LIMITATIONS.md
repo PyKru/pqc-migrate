@@ -40,7 +40,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 | ID | Limitation | Metric | Gate | Status | Next |
 |----|------------|--------|------|--------|------|
 | L-PQC-01 | Provider KATs/self-tests may lag new algorithms | `selftest` + `kats` exit 0; gate test count ≥ floor | `gates/pqc-correctness` | **partial** | Expand official-vector coverage as NIST/vendor vectors are published |
-| L-PQC-02 | Cross-provider interop not universal (noble ↔ HSM ↔ OpenSSL PQ) | Round-trip matrix cells green in gate | `gates/pqc-correctness` | **partial** | Add OpenSSL PQ provider cell when module present |
+| L-PQC-02 | Cross-provider interop not universal (noble ↔ HSM ↔ OpenSSL PQ) | Round-trip matrix cells green in gate; optional OpenSSL PQ cell `skipped`/`detected`/`pass` | `gates/pqc-correctness` | **partial** | Optional cell soft-skips without OQS; route encapsulate when module present for `pass` |
 | L-PQC-03 | Hybrid constructions need continuous vector locking | Combiner vectors + naive-concat rejection | `gates/pqc-correctness` | **mitigated** | Keep vectors in CI; extend on format changes |
 | L-PQC-04 | No whole-product FIPS 140-3 claim | Claim verifier must report FIPS as not-claimed | `gates/security-assurance` | **accepted-risk** | Operator swaps validated module via provider interface |
 
@@ -57,7 +57,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 |----|------------|--------|------|--------|------|
 | L-RT-01 | Filesystem discovery ≠ live process crypto use | Runtime findings count + `confidence` mix reported | `gates/runtime-visibility` | **partial** | Broader OS support beyond Linux `/proc` maps |
 | L-RT-02 | Runtime inspect is maps-only (not a full tracer) | Gate asserts no debugger/attach APIs used | `gates/runtime-visibility` | **accepted-risk** | Optional eBPF/agent product later — separate gate |
-| L-RT-03 | TLS config assess ≠ negotiated reality | Endpoint audit emits protocol/cipher accept/reject counts | `gates/runtime-visibility` | **partial** | Increase cipher dictionary; ALPN/SNI matrices |
+| L-RT-03 | TLS config assess ≠ negotiated reality | Endpoint audit emits protocol/cipher accept/reject counts + ALPN/SNI matrices | `gates/runtime-visibility` | **partial** | Dictionary ≥12; keep ALPN/SNI under connection budget; expand org soak |
 | L-RT-04 | Network TLS probes can disrupt targets if unbounded | `connectionBudget.used ≤ maxConnections` always | `gates/runtime-visibility` | **mitigated** | Keep budget/spacing; add org policy packs |
 
 **Gate exit (Track 2):** `npm run test:gate:runtime` passes.  
@@ -76,7 +76,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 | L-HSM-01 | Sealed software HSM remains; SoftHSM PKCS#11 is a **software fixture** for classical RSA — not hardware validated | capability matrix + `hardwareBacked:false` + integration test | `gates/hsm-kms` | **partial** | Vendor hardware PKCS#11 still open; SoftHSM stays fixture-only |
 | L-HSM-02 | Cloud KMS is local sealed API-shape, not AWS/GCP/Azure; `cloud-kms-mock` is account-less scaffolding only | Describe returns `local-sealed-kms` or `cloud-kms-mock` with `live: false` | `gates/hsm-kms` | **partial** | **Prioritized path:** one real cloud KMS behind alias interface (`0.2.0-cloud`); mock evidence via `npm run cloud-kms:mock-evidence` — do not promote GATE on mock alone |
 | L-HSM-03 | Secrets must never appear in describe/public APIs | Non-export asserts in gate | `gates/hsm-kms` | **mitigated** | Retain asserts across vendor adapters |
-| L-HSM-04 | SoftHSM/PKCS#11 may be absent in some CI images | integration test skips cleanly if unavailable | `gates/hsm-kms` | **partial** | Document SoftHSM in CI images where required |
+| L-HSM-04 | SoftHSM/PKCS#11 may be absent in some CI images | `gate-hsm-kms` installs SoftHSM2; `PQC_REQUIRE_SOFTHSM=1` fails if missing | `gates/hsm-kms` | **mitigated** | Keep apt packages documented; local/dev may still soft-skip without SoftHSM |
 
 **Gate exit (Track 3 software):** `npm run test:gate:hsm-kms` passes.  
 **Release rule:** “Real HSM/KMS integration” marketing language requires product version ≥ `0.2.0-pkcs11` or `0.2.0-cloud` in `gates/hsm-kms/GATE.md`, **not** merely platform `0.1.0`.  
@@ -90,7 +90,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 |----|------------|--------|------|--------|------|
 | L-SEC-01 | In-repo evidence ≠ third-party certification | `docs/certification-readiness.md` + claim verifier | `gates/security-assurance` | **mitigated** | Attach lab/pen-test under `docs/evidence/external/` |
 | L-SEC-02 | External REVIEW may age | REVIEW.md status + date freshness policy | `gates/security-assurance` | **partial** | Schedule re-review; track finding SLAs |
-| L-SEC-03 | Fuzzing is light coverage | Fuzz gate cases ≥ floor; parsers covered | `gates/security-assurance` | **partial** | Expand corpus for PEM/DER/TLS configs |
+| L-SEC-03 | Fuzzing is light coverage | Fuzz cases ≥ floor (hybrid + PEM/DER/TLS corpus); `npm run test:fuzz` | `gates/security-assurance` | **partial** | Grow corpus; keep floor asserted in gate |
 | L-SEC-04 | Production deployment is an operator decision | No CI job sets `production-certified=true` | `gates/security-assurance` | **accepted-risk** | Keep claim verifier blocking false claims |
 
 **Gate exit (Track 4):** `npm run test:gate:security` and `npm run evidence` pass with zero `fail` on required checks (partials allowed where documented).

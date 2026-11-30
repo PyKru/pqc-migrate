@@ -16,7 +16,7 @@ Only combinations with automated evidence are listed as **tested**.
 
 | Combination | Status |
 |-------------|--------|
-| OpenSSL OQS PQ provider interop | not wired in 0.1.0 CI |
+| OpenSSL OQS PQ provider interop | optional cell via `opensslPqInteropCell()` — `skipped` without OQS; `detected` when provider listed (dispatch still noble until soak) |
 | SoftHSM ML-KEM/ML-DSA | unsupported by SoftHSM |
 | Public CA PQ leaf issuance | operator pilot |
 | Custom TLS hybrid handshake injection | out of scope (no custom TLS) |

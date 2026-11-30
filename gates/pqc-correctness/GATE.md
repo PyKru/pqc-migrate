@@ -15,7 +15,8 @@ Establish measurable trust in the cryptographic foundation (ML-KEM/ML-DSA/hybrid
 2. Official-style KATs pass (`runOfficialStyleKats`).  
 3. Hybrid combiner vectors verify; naive concat rejected.  
 4. Cross-path interop: noble encapsulate → sealed-HSM decapsulate (or reverse) for ML-KEM-768.  
-5. Hybrid encrypt/decrypt prefer rsa|pq exclusive modes behave as CONTRACTS.md.
+5. Hybrid encrypt/decrypt prefer rsa|pq exclusive modes behave as CONTRACTS.md.  
+6. Optional OpenSSL PQ interop cell (`opensslPqInteropCell`): `skipped` without OQS, `detected`/`pass` when provider visible — never relabel `pqcBackend` until dispatch is wired.
 
 ## Limitations owned
 
@@ -23,4 +24,4 @@ Establish measurable trust in the cryptographic foundation (ML-KEM/ML-DSA/hybrid
 
 ## Status
 
-**partial** — core vectors locked; OpenSSL PQ module cell still optional.
+**partial** — core vectors locked; OpenSSL PQ module cell optional (`skipped` in default CI).
