@@ -2,7 +2,7 @@
 
 **Authoritative register** for implementation and verification status.  
 **Package version:** `0.1.0` (do not bump for documentation-only work)  
-**Minimum test baseline:** ≥157 · **Exact observed suite:** **199** (`npm test`, 2026-11-30 — includes migration assurance acceptance)  
+**Minimum test baseline:** ≥157 · **Exact observed suite:** **217** (`npm test`, 2026-11-30 — includes assurance + adversarial pass)  
 **Git commit (this refresh):** `0f02005a6b317e7a29d9cf58cf469985ef2510c4`  
 **Host:** Linux 6.12.113+ x86_64 · Node.js v22.23.4  
 
@@ -31,8 +31,9 @@ Evidence ID · product version · git SHA · UTC timestamp · OS · Node.js · c
 
 | ID | Claim | Command | Exit (this host) | Mode / provider | Artifact | Limitations |
 |----|-------|---------|------------------|-----------------|----------|-------------|
-| EV-BASE-199 | Unit/integration suite green — **199** tests (floor ≥157) | `npm test` | 0 | n/a | CI / `/tmp` log · this register | Floor is 157; includes `tests/integration/migration-assurance.test.ts` |
+| EV-BASE-217 | Unit/integration suite green — **217** tests (floor ≥157) | `npm test` | 0 | n/a | CI / `/tmp` log · this register | Floor is 157; includes assurance + adversarial suites |
 | EV-ASSURE-01 | Production-grade migration assurance (process-crash rollback) | `npm run test:assurance` / `demo:migration-assurance` | 0 | n/a | `docs/migration/production-grade-assurance.md` | Durable rollback via child exit 77 — not in-process-only |
+| EV-ASSURE-02 | Adversarial assurance verification (6 property classes) | `npm run test:assurance:adversarial` | 0 | n/a | `docs/migration/production-grade-assurance.md` | Tested properties ≠ production readiness / certification |
 | EV-GATES | Four progressive gates green | `npm run test:gates` | 0 | n/a | `gates/*/GATE.md` | Gate pass ≠ certification |
 | EV-E2E | Full lifecycle on synthetic estate | `npm run test:e2e` | 0 | synthetic | `examples/e2e-estate` | Synthetic only |
 | EV-PQC-SELF | ML-KEM/ML-DSA self-tests | `npm run pqc -- selftest` | (on demand) | `noble-post-quantum` | stdout JSON | ≠ FIPS |

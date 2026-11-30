@@ -40,12 +40,19 @@ import {
   AssuranceDowngradeRejectedError,
   AssuranceProviderOutageError,
   checkProviderAvailable,
+  parseCrashPlan,
   rejectWeakerFallback,
-  shouldCrashAfter,
+  shouldCrash,
+  type AssuranceCrashPlan,
+  type CrashWindow,
   type ProviderOutageFlags,
 } from "./faults";
+import { AssuranceLockError, withStoreLock } from "./lock";
 import {
+  assertStoreWritable,
   buildManifest,
+  cleanupTempArtifacts,
+  CorruptCheckpointError,
   createAssuranceRunDir,
   readCheckpoint,
   readEvidence,
@@ -54,6 +61,7 @@ import {
   writeCheckpoint,
   writeEvidence,
   writePrivateKeyring,
+  writeTornFile,
 } from "./store";
 import type {
   AssuranceOperationEvidence,
@@ -63,6 +71,7 @@ import type {
   AssuranceStage,
 } from "./types";
 import { PACKAGE_VERSION_PIN } from "./types";
+import { assertRolledBackCryptoState } from "./crypto-state";
 
 const WORKER_EXIT_CRASH = 77;
 
@@ -71,21 +80,19 @@ export interface AssuranceRunOptions {
   runId?: string;
   operationId?: string;
   plaintext?: string;
-  /** Persist then throw/exit after this stage completes. */
+  /** Persist then throw/exit after this stage completes (after-persist window). */
   crashAfterStage?: AssuranceStage | null;
+  /** Fine-grained crash window plan (preferred over crashAfterStage alone). */
+  crashPlan?: AssuranceCrashPlan | null;
   providerOutage?: Partial<ProviderOutageFlags>;
-  /** Attempt ML-KEM → RSA negotiation (must be rejected). */
   attemptWeakerFallback?: boolean;
-  /** Resume an existing durable store after process failure. */
   resume?: boolean;
   storePath?: string;
   keyring?: HybridKeyring;
   actor?: string;
-  /**
-   * When true (crash worker), throw AssuranceCrashSignal so the process
-   * can exit with WORKER_EXIT_CRASH. Parent tests use processCrash instead.
-   */
   workerMode?: boolean;
+  /** Skip exclusive lock (tests only — never for concurrent workers). */
+  skipLock?: boolean;
 }
 
 export interface AssuranceRunResult {
@@ -98,8 +105,12 @@ export interface AssuranceRunResult {
   stagesCompleted: AssuranceStage[];
   rollback?: RollbackRestoreResult;
   crashSignal?: AssuranceStage;
+  crashWindow?: CrashWindow;
   providerOutageDetail?: string;
   downgradeRejected?: string;
+  lockError?: string;
+  cryptoAssertion?: ReturnType<typeof assertRolledBackCryptoState>;
+  idempotent?: boolean;
 }
 
 interface WorkingState {
@@ -113,7 +124,7 @@ interface WorkingState {
   envelope: HybridEnvelope | null;
   checkpoint: MigrationCheckpoint | null;
   stagesCompleted: AssuranceStage[];
-  crashAfterStage: AssuranceStage | null;
+  crashPlan: AssuranceCrashPlan | null;
   outage: ProviderOutageFlags;
   workerMode: boolean;
   actor: string;
@@ -190,7 +201,7 @@ function persistEvidence(
     }),
     checkpointId: state.checkpoint?.id ?? null,
     storePath: state.storePath,
-    crashAfterStage: state.crashAfterStage,
+    crashAfterStage: state.crashPlan?.stage ?? null,
     providerOutage: {
       beforeExecution: state.outage.beforeExecution,
       duringExecution: state.outage.duringExecution,
@@ -214,26 +225,45 @@ function persistEvidence(
   return evidence;
 }
 
-function maybeCrash(state: WorkingState, stage: AssuranceStage): void {
-  if (!shouldCrashAfter(state.crashAfterStage, stage)) return;
-  persistEvidence(
-    state,
-    stage,
-    "crashed",
-    `Durable state written; intentional crash after ${stage}`,
-  );
+function fireCrash(
+  state: WorkingState,
+  stage: AssuranceStage,
+  window: CrashWindow,
+): void {
+  if (!shouldCrash(state.crashPlan, stage, window)) return;
+  // after-persist: stage durable — evidence.stage = completed stage (resume advances).
+  // before-persist / during-write: stage NOT durable — evidence.stage stays at last
+  // completed durable stage so resume retries the failed stage.
+  const durableStage: AssuranceStage =
+    window === "after-persist"
+      ? stage
+      : state.stagesCompleted.at(-1) ?? "init";
+  const detail =
+    window === "after-persist"
+      ? `Durable state written; intentional crash after-persist at ${stage}`
+      : window === "before-persist"
+        ? `Crash before-persist at ${stage}; stage work may be in-memory only`
+        : `Crash during-checkpoint-write at ${stage}; checkpoint may be torn`;
+  persistEvidence(state, durableStage, "crashed", detail);
   if (state.workerMode) {
-    // Worker exits with dedicated code so parent can distinguish crash.
     process.exitCode = WORKER_EXIT_CRASH;
-    throw new AssuranceCrashSignal(stage);
   }
-  throw new AssuranceCrashSignal(stage);
+  throw new AssuranceCrashSignal(stage, window);
 }
 
 function markStage(state: WorkingState, stage: AssuranceStage): void {
   if (!state.stagesCompleted.includes(stage)) {
     state.stagesCompleted.push(stage);
   }
+}
+
+function locked<T>(
+  storePath: string,
+  skipLock: boolean | undefined,
+  fn: () => T,
+): T {
+  if (skipLock) return fn();
+  return withStoreLock(storePath, fn);
 }
 
 /**
@@ -245,12 +275,13 @@ export function runAssuranceMigration(
   if (options.resume && options.storePath) {
     return resumeAssuranceRun(options.storePath, {
       crashAfterStage: options.crashAfterStage ?? null,
+      crashPlan: options.crashPlan ?? null,
       workerMode: options.workerMode,
       actor: options.actor,
+      skipLock: options.skipLock,
     });
   }
 
-  // Worker reuses a parent-created store; otherwise create a fresh run directory.
   const created = options.storePath
     ? {
         runId: options.runId ?? path.basename(options.storePath),
@@ -261,39 +292,121 @@ export function runAssuranceMigration(
         runId: options.runId,
       });
   const { runId, storePath } = created;
-  const operationId = options.operationId ?? randomUUID();
-  const plaintext =
-    options.plaintext ??
-    `assurance-payload-${createHash("sha256").update(operationId).digest("hex").slice(0, 12)}`;
-  const keyring =
-    options.keyring ??
-    (options.storePath ? readPrivateKeyring(storePath) : createHybridKeyring());
-  writePrivateKeyring(storePath, keyring);
-
-  const state: WorkingState = {
-    storePath,
-    runId,
-    operationId,
-    createdAt: new Date().toISOString(),
-    plaintext,
-    keyring,
-    legacy: null,
-    envelope: null,
-    checkpoint: null,
-    stagesCompleted: [],
-    crashAfterStage: options.crashAfterStage ?? null,
-    outage: outageFlags(options.providerOutage),
-    workerMode: options.workerMode ?? false,
-    actor: options.actor ?? "assurance-runner",
-  };
 
   try {
-    return executeStages(state, {
-      attemptWeakerFallback: options.attemptWeakerFallback ?? false,
-      fromStage: "init",
+    return locked(storePath, options.skipLock, () => {
+      assertStoreWritable(storePath);
+      cleanupTempArtifacts(storePath);
+
+      const operationId = options.operationId ?? randomUUID();
+      const plaintext =
+        options.plaintext ??
+        `assurance-payload-${createHash("sha256").update(operationId).digest("hex").slice(0, 12)}`;
+      const keyring =
+        options.keyring ??
+        (options.storePath
+          ? readPrivateKeyring(storePath)
+          : createHybridKeyring());
+      writePrivateKeyring(storePath, keyring);
+
+      const state: WorkingState = {
+        storePath,
+        runId,
+        operationId,
+        createdAt: new Date().toISOString(),
+        plaintext,
+        keyring,
+        legacy: null,
+        envelope: null,
+        checkpoint: null,
+        stagesCompleted: [],
+        crashPlan: parseCrashPlan({
+          crashAfterStage: options.crashAfterStage,
+          crashPlan: options.crashPlan,
+        }),
+        outage: outageFlags(options.providerOutage),
+        workerMode: options.workerMode ?? false,
+        actor: options.actor ?? "assurance-runner",
+      };
+
+      try {
+        return executeStages(state, {
+          attemptWeakerFallback: options.attemptWeakerFallback ?? false,
+          fromStage: "init",
+        });
+      } catch (err) {
+        return handleRunError(state, err);
+      }
     });
   } catch (err) {
-    return handleRunError(state, err);
+    if (err instanceof AssuranceLockError) {
+      return {
+        storePath,
+        runId,
+        operationId: options.operationId ?? "lock-blocked",
+        status: "failed",
+        evidence: {
+          kind: "migration-assurance-evidence",
+          schemaVersion: "1.0.0",
+          packageVersion: PACKAGE_VERSION_PIN,
+          operationId: options.operationId ?? "lock-blocked",
+          runId,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          stage: "failed",
+          status: "failed",
+          policy: policySnapshot("ML-KEM-768", false),
+          provider: {
+            providerId: "none",
+            keyringPublicFingerprint: "",
+            keyringId: "",
+            kemId: "ML-KEM-768",
+            signatureId: "ML-DSA-65",
+          },
+          state: {
+            legacyBlobSha256: "",
+            hybridEnvelopeSha256: null,
+            plaintextSha256: "",
+          },
+          checkpointId: null,
+          storePath,
+          crashAfterStage: null,
+          providerOutage: {
+            beforeExecution: false,
+            duringExecution: false,
+            detail: "",
+          },
+          result: err.message,
+          contentSha256: "",
+          hashMetadata: {
+            algorithm: "SHA-256",
+            digests: { canonicalContentSha256: "" },
+            scopes: {
+              rawFile: "raw-file",
+              canonicalContent: "canonical-json-excluding-digests",
+            },
+          },
+        },
+        manifest: {
+          kind: "migration-assurance-run",
+          schemaVersion: "1.0.0",
+          packageVersion: PACKAGE_VERSION_PIN,
+          runId,
+          operationId: options.operationId ?? "lock-blocked",
+          createdAt: new Date().toISOString(),
+          storePath,
+          stagesCompleted: [],
+          lastDurableStage: "failed",
+          status: "failed",
+          artifactHashes: { "evidence.json": "" },
+          evidenceContentSha256: "",
+          secretsExported: false,
+        },
+        stagesCompleted: [],
+        lockError: err.message,
+      };
+    }
+    throw err;
   }
 }
 
@@ -303,14 +416,17 @@ function executeStages(
 ): AssuranceRunResult {
   const startIdx = stageIndex(opts.fromStage);
 
-  // --- init ---
   if (startIdx <= stageIndex("init")) {
     markStage(state, "init");
-    persistEvidence(state, "init", "running", "Run directory and keyring sealed under private/");
-    maybeCrash(state, "init");
+    persistEvidence(
+      state,
+      "init",
+      "running",
+      "Run directory and keyring sealed under private/",
+    );
+    fireCrash(state, "init", "after-persist");
   }
 
-  // --- policy-check ---
   if (startIdx <= stageIndex("policy-check")) {
     checkProviderAvailable({
       providerId: state.keyring.providerId,
@@ -330,12 +446,17 @@ function executeStages(
       throw new AssuranceDowngradeRejectedError(nego.error);
     }
     markStage(state, "policy-check");
-    persistEvidence(state, "policy-check", "running", "Policy negotiation accepted");
-    maybeCrash(state, "policy-check");
+    persistEvidence(
+      state,
+      "policy-check",
+      "running",
+      "Policy negotiation accepted",
+    );
+    fireCrash(state, "policy-check", "after-persist");
   }
 
-  // --- legacy-seal ---
   if (startIdx <= stageIndex("legacy-seal")) {
+    fireCrash(state, "legacy-seal", "before-persist");
     state.legacy = sealLegacyRsaDemo(utf8Encode(state.plaintext), state.keyring);
     state.checkpoint = createMigrationCheckpoint({
       phaseBefore: "rsa-legacy",
@@ -343,6 +464,13 @@ function executeStages(
       legacyBlob: state.legacy,
       plaintext: state.plaintext,
     });
+    if (shouldCrash(state.crashPlan, "legacy-seal", "during-checkpoint-write")) {
+      writeTornFile(
+        path.join(state.storePath, "checkpoint.json"),
+        '{"id":"torn","legacyBlob":',
+      );
+      fireCrash(state, "legacy-seal", "during-checkpoint-write");
+    }
     writeCheckpoint(state.storePath, state.checkpoint);
     markStage(state, "legacy-seal");
     persistEvidence(
@@ -351,10 +479,9 @@ function executeStages(
       "running",
       "Legacy RSA blob sealed; pre-migration checkpoint durable",
     );
-    maybeCrash(state, "legacy-seal");
+    fireCrash(state, "legacy-seal", "after-persist");
   }
 
-  // --- migrate-hybrid ---
   if (startIdx <= stageIndex("migrate-hybrid")) {
     checkProviderAvailable({
       providerId: state.keyring.providerId,
@@ -364,6 +491,7 @@ function executeStages(
     if (!state.legacy) {
       throw new Error("Cannot migrate without legacy blob");
     }
+    fireCrash(state, "migrate-hybrid", "before-persist");
     const migrated = migrateLegacyBlob({
       legacy: state.legacy,
       keyring: state.keyring,
@@ -373,8 +501,6 @@ function executeStages(
       actor: state.actor,
     });
     state.envelope = migrated.envelope ?? null;
-    // Persist hybrid envelope into durable checkpoint before any crash point
-    // so resume after process death can continue without in-memory state.
     state.checkpoint = createMigrationCheckpoint({
       phaseBefore: "rsa-legacy",
       phaseAfter: "hybrid-dual",
@@ -382,18 +508,31 @@ function executeStages(
       hybridEnvelope: state.envelope ?? undefined,
       plaintext: state.plaintext,
     });
+    if (
+      shouldCrash(state.crashPlan, "migrate-hybrid", "during-checkpoint-write")
+    ) {
+      // Partial hybrid-envelope write — torn checkpoint on disk
+      const torn =
+        JSON.stringify({
+          id: "torn-hybrid",
+          phaseBefore: "rsa-legacy",
+          phaseAfter: "hybrid-dual",
+          legacyBlob: state.legacy,
+          hybridEnvelope: {
+            v: 1,
+            mode: "hybrid-dual",
+            ciphertext: "PARTIAL_ONLY",
+          },
+        }).slice(0, 120) + ",\"incomplete\":";
+      writeTornFile(path.join(state.storePath, "checkpoint.json"), torn);
+      fireCrash(state, "migrate-hybrid", "during-checkpoint-write");
+    }
     writeCheckpoint(state.storePath, state.checkpoint);
     markStage(state, "migrate-hybrid");
-    persistEvidence(
-      state,
-      "migrate-hybrid",
-      "running",
-      migrated.job.detail,
-    );
-    maybeCrash(state, "migrate-hybrid");
+    persistEvidence(state, "migrate-hybrid", "running", migrated.job.detail);
+    fireCrash(state, "migrate-hybrid", "after-persist");
   }
 
-  // --- verify-forward ---
   if (startIdx <= stageIndex("verify-forward")) {
     if (!state.envelope) {
       throw new Error("Missing hybrid envelope for forward verify");
@@ -414,12 +553,12 @@ function executeStages(
       "running",
       "Hybrid envelope decrypts to expected plaintext hash",
     );
-    maybeCrash(state, "verify-forward");
+    fireCrash(state, "verify-forward", "after-persist");
   }
 
-  // --- checkpoint (post-migration) ---
   if (startIdx <= stageIndex("checkpoint")) {
     if (!state.legacy) throw new Error("Missing legacy for checkpoint");
+    fireCrash(state, "checkpoint", "before-persist");
     state.checkpoint = createMigrationCheckpoint({
       phaseBefore: "rsa-legacy",
       phaseAfter: "hybrid-dual",
@@ -435,10 +574,9 @@ function executeStages(
       "running",
       `Post-migration checkpoint ${state.checkpoint.id}`,
     );
-    maybeCrash(state, "checkpoint");
+    fireCrash(state, "checkpoint", "after-persist");
   }
 
-  // --- complete ---
   markStage(state, "complete");
   const evidence = persistEvidence(
     state,
@@ -478,8 +616,20 @@ function stageIndex(stage: AssuranceStage): number {
 
 function handleRunError(state: WorkingState, err: unknown): AssuranceRunResult {
   if (err instanceof AssuranceCrashSignal) {
-    const evidence = readEvidence(state.storePath);
-    const manifest = readManifest(state.storePath);
+    let evidence: AssuranceOperationEvidence;
+    let manifest: AssuranceRunManifest;
+    try {
+      evidence = readEvidence(state.storePath);
+      manifest = readManifest(state.storePath);
+    } catch {
+      evidence = persistEvidence(
+        state,
+        err.afterStage,
+        "crashed",
+        err.message,
+      );
+      manifest = readManifest(state.storePath);
+    }
     return {
       storePath: state.storePath,
       runId: state.runId,
@@ -489,6 +639,24 @@ function handleRunError(state: WorkingState, err: unknown): AssuranceRunResult {
       manifest,
       stagesCompleted: state.stagesCompleted,
       crashSignal: err.afterStage,
+      crashWindow: err.window,
+    };
+  }
+  if (err instanceof CorruptCheckpointError) {
+    const evidence = persistEvidence(
+      state,
+      state.stagesCompleted.at(-1) ?? "failed",
+      "failed",
+      err.message,
+    );
+    return {
+      storePath: state.storePath,
+      runId: state.runId,
+      operationId: state.operationId,
+      status: "failed",
+      evidence,
+      manifest: readManifest(state.storePath),
+      stagesCompleted: state.stagesCompleted,
     };
   }
   if (err instanceof AssuranceProviderOutageError) {
@@ -554,71 +722,99 @@ export function resumeAssuranceRun(
   storePath: string,
   options?: {
     crashAfterStage?: AssuranceStage | null;
+    crashPlan?: AssuranceCrashPlan | null;
     workerMode?: boolean;
     actor?: string;
+    skipLock?: boolean;
   },
 ): AssuranceRunResult {
-  const evidence = readEvidence(storePath);
-  const checkpoint = readCheckpoint(storePath);
-  const keyring = readPrivateKeyring(storePath);
-  const last = evidence.stage;
+  return locked(storePath, options?.skipLock, () => {
+    assertStoreWritable(storePath);
+    cleanupTempArtifacts(storePath);
 
-  // Recover plaintext from durable checkpoint (never stored in evidence).
-  if (!checkpoint) {
-    throw new Error("Cannot resume: missing durable checkpoint");
-  }
-  const restored = restoreFromCheckpoint({ checkpoint, keyring });
-  if (!restored.matchesCheckpoint) {
-    throw new Error("Cannot resume: checkpoint plaintext hash mismatch");
-  }
-
-  const state: WorkingState = {
-    storePath,
-    runId: evidence.runId,
-    operationId: evidence.operationId,
-    createdAt: evidence.createdAt,
-    plaintext: restored.plaintext,
-    keyring,
-    legacy: checkpoint.legacyBlob,
-    envelope: checkpoint.hybridEnvelope ?? null,
-    checkpoint,
-    stagesCompleted: [...(readManifest(storePath).stagesCompleted ?? [])],
-    crashAfterStage: options?.crashAfterStage ?? null,
-    outage: {
-      beforeExecution: false,
-      duringExecution: false,
-    },
-    workerMode: options?.workerMode ?? false,
-    actor: options?.actor ?? "assurance-resume",
-  };
-
-  // Next stage after last durable stage
-  const next =
-    last === "complete"
-      ? "complete"
-      : last === "crashed" || last === "failed" || last === "rolled-back"
-        ? "init"
-        : nextStage(last);
-
-  try {
-    if (last === "complete" && evidence.status === "completed") {
+    const evidence = readEvidence(storePath);
+    if (evidence.status === "completed" && evidence.stage === "complete") {
       return {
         storePath,
-        runId: state.runId,
-        operationId: state.operationId,
+        runId: evidence.runId,
+        operationId: evidence.operationId,
         status: "completed",
         evidence,
         manifest: readManifest(storePath),
-        stagesCompleted: state.stagesCompleted,
+        stagesCompleted: readManifest(storePath).stagesCompleted,
+        idempotent: true,
       };
     }
-    return executeStages(state, {
-      attemptWeakerFallback: false,
-      fromStage: evidence.status === "crashed" ? nextStage(last) : next,
-    });
-  } catch (err) {
-    return handleRunError(state, err);
-  }
+    if (evidence.status === "rolled-back") {
+      // Resume after rollback is a no-op — do not contradict rolled-back state.
+      return {
+        storePath,
+        runId: evidence.runId,
+        operationId: evidence.operationId,
+        status: "rolled-back",
+        evidence,
+        manifest: readManifest(storePath),
+        stagesCompleted: readManifest(storePath).stagesCompleted,
+        idempotent: true,
+      };
+    }
+
+    let checkpoint: MigrationCheckpoint | null;
+    try {
+      checkpoint = readCheckpoint(storePath);
+    } catch (err) {
+      if (err instanceof CorruptCheckpointError) {
+        throw err;
+      }
+      throw err;
+    }
+    const keyring = readPrivateKeyring(storePath);
+    const last = evidence.stage;
+
+    if (!checkpoint) {
+      throw new Error("Cannot resume: missing durable checkpoint");
+    }
+    const restored = restoreFromCheckpoint({ checkpoint, keyring });
+    if (!restored.matchesCheckpoint) {
+      throw new Error("Cannot resume: checkpoint plaintext hash mismatch");
+    }
+
+    const state: WorkingState = {
+      storePath,
+      runId: evidence.runId,
+      operationId: evidence.operationId,
+      createdAt: evidence.createdAt,
+      plaintext: restored.plaintext,
+      keyring,
+      legacy: checkpoint.legacyBlob,
+      envelope: checkpoint.hybridEnvelope ?? null,
+      checkpoint,
+      stagesCompleted: [...(readManifest(storePath).stagesCompleted ?? [])],
+      crashPlan: parseCrashPlan({
+        crashAfterStage: options?.crashAfterStage,
+        crashPlan: options?.crashPlan,
+      }),
+      outage: { beforeExecution: false, duringExecution: false },
+      workerMode: options?.workerMode ?? false,
+      actor: options?.actor ?? "assurance-resume",
+    };
+
+    const next =
+      last === "complete"
+        ? "complete"
+        : last === "crashed" || last === "failed" || last === "rolled-back"
+          ? "init"
+          : nextStage(last);
+
+    try {
+      return executeStages(state, {
+        attemptWeakerFallback: false,
+        fromStage: evidence.status === "crashed" ? nextStage(last) : next,
+      });
+    } catch (err) {
+      return handleRunError(state, err);
+    }
+  });
 }
 
 function nextStage(stage: AssuranceStage): AssuranceStage {
@@ -638,51 +834,109 @@ function nextStage(stage: AssuranceStage): AssuranceStage {
 
 /**
  * Durable rollback after real failure — restore from on-disk checkpoint.
+ * Idempotent: repeated calls keep rolled-back status and re-assert crypto state.
  */
-export function rollbackAssuranceRun(storePath: string): AssuranceRunResult {
-  const evidence = readEvidence(storePath);
-  const checkpoint = readCheckpoint(storePath);
-  if (!checkpoint) {
-    throw new Error("No durable checkpoint to roll back");
-  }
-  const keyring = readPrivateKeyring(storePath);
-  const restored = restoreFromCheckpoint({ checkpoint, keyring });
-  if (!restored.matchesCheckpoint) {
-    throw new Error("Rollback failed: plaintext hash mismatch");
-  }
+export function rollbackAssuranceRun(storePath: string, options?: {
+  skipLock?: boolean;
+  expectedPlaintext?: string;
+}): AssuranceRunResult {
+  return locked(storePath, options?.skipLock, () => {
+    assertStoreWritable(storePath);
+    const evidence = readEvidence(storePath);
 
-  const state: WorkingState = {
-    storePath,
-    runId: evidence.runId,
-    operationId: evidence.operationId,
-    createdAt: evidence.createdAt,
-    plaintext: restored.plaintext,
-    keyring,
-    legacy: checkpoint.legacyBlob,
-    envelope: null,
-    checkpoint,
-    stagesCompleted: [...readManifest(storePath).stagesCompleted, "rolled-back"],
-    crashAfterStage: null,
-    outage: { beforeExecution: false, duringExecution: false },
-    workerMode: false,
-    actor: "assurance-rollback",
-  };
-  const rolled = persistEvidence(
-    state,
-    "rolled-back",
-    "rolled-back",
-    `Rolled back via durable checkpoint ${checkpoint.id}; recoveredFrom=${restored.recoveredFrom}`,
-  );
-  return {
-    storePath,
-    runId: state.runId,
-    operationId: state.operationId,
-    status: "rolled-back",
-    evidence: rolled,
-    manifest: readManifest(storePath),
-    stagesCompleted: state.stagesCompleted,
-    rollback: restored,
-  };
+    if (evidence.status === "rolled-back" && evidence.stage === "rolled-back") {
+      const cryptoAssertion = assertRolledBackCryptoState(
+        storePath,
+        options?.expectedPlaintext,
+      );
+      if (!cryptoAssertion.ok) {
+        throw new Error(
+          `Idempotent rollback crypto assertion failed: ${cryptoAssertion.detail}`,
+        );
+      }
+      return {
+        storePath,
+        runId: evidence.runId,
+        operationId: evidence.operationId,
+        status: "rolled-back",
+        evidence,
+        manifest: readManifest(storePath),
+        stagesCompleted: readManifest(storePath).stagesCompleted,
+        rollback: restoreFromCheckpoint({
+          checkpoint: readCheckpoint(storePath)!,
+          keyring: readPrivateKeyring(storePath),
+        }),
+        cryptoAssertion,
+        idempotent: true,
+      };
+    }
+
+    let checkpoint: MigrationCheckpoint;
+    try {
+      const cp = readCheckpoint(storePath);
+      if (!cp) throw new Error("No durable checkpoint to roll back");
+      checkpoint = cp;
+    } catch (err) {
+      if (err instanceof CorruptCheckpointError) throw err;
+      throw err;
+    }
+
+    const keyring = readPrivateKeyring(storePath);
+    const restored = restoreFromCheckpoint({ checkpoint, keyring });
+    if (!restored.matchesCheckpoint) {
+      throw new Error("Rollback failed: plaintext hash mismatch");
+    }
+    if (
+      options?.expectedPlaintext !== undefined &&
+      restored.plaintext !== options.expectedPlaintext
+    ) {
+      throw new Error("Rollback failed: plaintext does not match expected");
+    }
+
+    const priorStages = readManifest(storePath).stagesCompleted.filter(
+      (s) => s !== "rolled-back",
+    );
+    const state: WorkingState = {
+      storePath,
+      runId: evidence.runId,
+      operationId: evidence.operationId,
+      createdAt: evidence.createdAt,
+      plaintext: restored.plaintext,
+      keyring,
+      legacy: checkpoint.legacyBlob,
+      envelope: null, // rolled-back evidence must not claim active hybrid
+      checkpoint,
+      stagesCompleted: [...priorStages, "rolled-back"],
+      crashPlan: null,
+      outage: { beforeExecution: false, duringExecution: false },
+      workerMode: false,
+      actor: "assurance-rollback",
+    };
+    const rolled = persistEvidence(
+      state,
+      "rolled-back",
+      "rolled-back",
+      `Rolled back via durable checkpoint ${checkpoint.id}; recoveredFrom=${restored.recoveredFrom}`,
+    );
+    const cryptoAssertion = assertRolledBackCryptoState(
+      storePath,
+      options?.expectedPlaintext ?? restored.plaintext,
+    );
+    if (!cryptoAssertion.ok) {
+      throw new Error(`Rollback crypto assertion failed: ${cryptoAssertion.detail}`);
+    }
+    return {
+      storePath,
+      runId: state.runId,
+      operationId: state.operationId,
+      status: "rolled-back",
+      evidence: rolled,
+      manifest: readManifest(storePath),
+      stagesCompleted: state.stagesCompleted,
+      rollback: restored,
+      cryptoAssertion,
+    };
+  });
 }
 
 /**
@@ -690,21 +944,29 @@ export function rollbackAssuranceRun(storePath: string): AssuranceRunResult {
  */
 export function runAssuranceWithProcessCrash(options: {
   root?: string;
-  crashAfterStage: AssuranceStage;
+  crashAfterStage?: AssuranceStage;
+  crashPlan?: AssuranceCrashPlan;
   plaintext?: string;
   operationId?: string;
-  /** After crash: "resume" continues forward; "rollback" restores from checkpoint. */
   recovery: "resume" | "rollback";
 }): AssuranceRunResult & {
   childExitCode: number | null;
   childCrashed: boolean;
   recoveryMode: "resume" | "rollback";
 } {
+  const plan =
+    options.crashPlan ??
+    (options.crashAfterStage
+      ? { stage: options.crashAfterStage, window: "after-persist" as const }
+      : null);
+  if (!plan) {
+    throw new Error("crashAfterStage or crashPlan required");
+  }
+
   const { runId, storePath } = createAssuranceRunDir({ root: options.root });
   const operationId = options.operationId ?? randomUUID();
   const plaintext = options.plaintext ?? `crash-demo-${runId.slice(0, 8)}`;
 
-  // Seed keyring so worker and parent share durable private material
   const keyring = createHybridKeyring();
   writePrivateKeyring(storePath, keyring);
 
@@ -723,7 +985,9 @@ export function runAssuranceWithProcessCrash(options: {
       "--plaintext",
       plaintext,
       "--crash-after",
-      options.crashAfterStage,
+      plan.stage,
+      "--crash-window",
+      plan.window,
     ],
     {
       encoding: "utf8",
@@ -735,9 +999,7 @@ export function runAssuranceWithProcessCrash(options: {
   const childCrashed = child.status === WORKER_EXIT_CRASH;
   if (!childCrashed && child.status !== 0) {
     const detail = (child.stderr || child.stdout || "").slice(0, 2000);
-    throw new Error(
-      `Crash worker unexpected exit ${child.status}: ${detail}`,
-    );
+    throw new Error(`Crash worker unexpected exit ${child.status}: ${detail}`);
   }
   if (!childCrashed) {
     throw new Error(
@@ -745,10 +1007,9 @@ export function runAssuranceWithProcessCrash(options: {
     );
   }
 
-  // Independent recovery in THIS process after child death
   const recovered =
     options.recovery === "rollback"
-      ? rollbackAssuranceRun(storePath)
+      ? rollbackAssuranceRun(storePath, { expectedPlaintext: plaintext })
       : resumeAssuranceRun(storePath);
 
   return {
@@ -760,3 +1021,13 @@ export function runAssuranceWithProcessCrash(options: {
 }
 
 export { WORKER_EXIT_CRASH };
+export { assertRolledBackCryptoState } from "./crypto-state";
+export { acquireStoreLock, AssuranceLockError } from "./lock";
+export {
+  CorruptCheckpointError,
+  writeTornFile,
+  listTempArtifacts,
+  cleanupTempArtifacts,
+  atomicWrite,
+  assertStoreWritable,
+} from "./store";

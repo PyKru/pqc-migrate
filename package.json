@@ -43,6 +43,7 @@
     "demo:migration-readiness": "tsx scripts/migration-readiness-demo.ts",
     "demo:migration-assurance": "tsx scripts/migration-assurance-demo.ts",
     "test:assurance": "vitest run tests/integration/migration-assurance.test.ts",
+    "test:assurance:adversarial": "vitest run tests/integration/migration-assurance-adversarial.test.ts",
     "provenance": "bash scripts/release-provenance.sh",
     "pqc": "tsx cli/pqc-migrate.ts"
   },

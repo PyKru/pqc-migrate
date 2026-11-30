@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.1.0",
-  "runId": "e97c4b5c-d659-4298-b190-d7e5e920bf11",
-  "createdAt": "2026-11-30T07:54:28.626Z",
+  "runId": "65c61cb1-0d44-4fd3-a6c0-27e28f73d233",
+  "createdAt": "2026-11-30T08:51:37.255Z",
   "packageVersion": "0.1.0",
-  "commitSha": "4cb5ef56fa181a22b0a4acd5871576c60538983b",
+  "commitSha": "8e9a0d99bde7c902e45660102be1f2f3e7d43c1f",
   "hashConventions": {
     "algorithm": "SHA-256",
     "manifestArtifactHashesScope": "raw-file",
@@ -200,7 +200,7 @@
       "lifecycle": "passed",
       "expected": "identical shared secrets",
       "actual": "match",
-      "durationMs": 1,
+      "durationMs": 2,
       "detail": "noble keygen → mlkem encap → noble decap",
       "secretsExported": false
     },
@@ -217,7 +217,7 @@
       "lifecycle": "passed",
       "expected": "identical shared secrets",
       "actual": "match",
-      "durationMs": 2,
+      "durationMs": 1,
       "detail": "mlkem keygen → noble encap → mlkem decap",
       "secretsExported": false
     },
@@ -234,7 +234,7 @@
       "lifecycle": "passed",
       "expected": "identical shared secrets",
       "actual": "match",
-      "durationMs": 1,
+      "durationMs": 2,
       "detail": "noble keygen → mlkem encap → noble decap",
       "secretsExported": false
     },
@@ -268,7 +268,7 @@
       "lifecycle": "passed",
       "expected": "identical shared secrets",
       "actual": "match",
-      "durationMs": 3,
+      "durationMs": 2,
       "detail": "noble keygen → mlkem encap → noble decap",
       "secretsExported": false
     },
@@ -302,7 +302,7 @@
       "lifecycle": "passed",
       "expected": "mldsa-wasm verifies noble signature",
       "actual": "verified",
-      "durationMs": 4,
+      "durationMs": 7,
       "detail": "noble sign → mldsa-wasm verify (JWK import)",
       "secretsExported": false
     },
@@ -336,7 +336,7 @@
       "lifecycle": "passed",
       "expected": "mldsa-wasm verifies noble signature",
       "actual": "verified",
-      "durationMs": 5,
+      "durationMs": 6,
       "detail": "noble sign → mldsa-wasm verify (JWK import)",
       "secretsExported": false
     },
@@ -353,7 +353,7 @@
       "lifecycle": "passed",
       "expected": "noble verifies mldsa-wasm signature",
       "actual": "verified",
-      "durationMs": 2,
+      "durationMs": 3,
       "detail": "mldsa-wasm sign → SPKI unwrap → noble verify",
       "secretsExported": false
     },
@@ -370,7 +370,7 @@
       "lifecycle": "passed",
       "expected": "mldsa-wasm verifies noble signature",
       "actual": "verified",
-      "durationMs": 9,
+      "durationMs": 23,
       "detail": "noble sign → mldsa-wasm verify (JWK import)",
       "secretsExported": false
     },
@@ -482,7 +482,7 @@
       "negativeAssertionMet": true,
       "expected": "input_rejected (throw/reject truncated material)",
       "actual": "input_rejected",
-      "durationMs": 4,
+      "durationMs": 1,
       "detail": "Truncated ML-KEM ciphertext — exception path, not verification_false",
       "secretsExported": false
     },
@@ -500,7 +500,7 @@
       "negativeAssertionMet": true,
       "expected": "verification_false (boolean false, not throw)",
       "actual": "verification_false",
-      "durationMs": 9,
+      "durationMs": 6,
       "detail": "Modified ML-DSA signature: cryptographic verify returned false — not classified as input_rejected",
       "secretsExported": false
     },
@@ -570,7 +570,7 @@
       "negativeAssertionMet": true,
       "expected": "input_rejected for short public key",
       "actual": "input_rejected",
-      "durationMs": 1,
+      "durationMs": 0,
       "detail": "Incorrect public-key encoding",
       "secretsExported": false
     },
@@ -605,7 +605,7 @@
       "lifecycle": "not_detected",
       "expected": "execution through OpenSSL when opted-in + module present; else honest non-pass",
       "actual": "lifecycle=not_detected; executed=false",
-      "durationMs": 11,
+      "durationMs": 10,
       "detail": "oqs-provider not detected — OpenSSL PQ execution soft-skipped (noble remains default).",
       "secretsExported": false
     }
@@ -626,10 +626,10 @@
   "artifactHashes": {
     "provider-inventory.json": "1eb7585cea063a76d124c2941a7f8d75c6460b2aa8d57cb4bca7d9126b82fbfa",
     "compatibility-matrix.json": "991a274002afe550459a0c27cee22bce509423d3e8fe64ef65a69e4da680b808",
-    "results.json": "12b3deb897e951a4d32ff37889a970361833b6e16c47f5449ef055828ed0a1f0",
+    "results.json": "466fdc6615a23ca66f865a0dc74b15da52699e6c7197991deefd4a5258fb65b9",
     "openssl-oqs.json": "6f5f000228f4f0d762296561562266fd5b6bed585aa9d04474dd0d812252833a",
-    "cross-provider-interoperability-report.json": "5f21b59cd28109b837f1078e8bab9b8f24ded0f831b90ac62f0c8c1decf1f868",
-    "provider-execution-attestation.json": "e826282d1c0d0c2dcf33132ed78647443ed4d63dd39be74ae30f6a99f36df26e"
+    "cross-provider-interoperability-report.json": "e052284f23ea865ddb977f32cc5fbd9eeddd68a5a6db0075e37791377c157432",
+    "provider-execution-attestation.json": "9d869920ea90534ca52e2e0037ebfec0071308f1d8cd64c26de50e28e475bf68"
   },
   "limitations": [
     "This package provides locally reproducible cryptographic interoperability and execution evidence. It is not third-party certification, independent organizational attestation, or proof of FIPS 140-3 validation.",

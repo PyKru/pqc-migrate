@@ -29,7 +29,7 @@
     "lifecycle": "passed",
     "expected": "identical shared secrets",
     "actual": "match",
-    "durationMs": 1,
+    "durationMs": 2,
     "detail": "noble keygen → mlkem encap → noble decap",
     "secretsExported": false
   },
@@ -46,7 +46,7 @@
     "lifecycle": "passed",
     "expected": "identical shared secrets",
     "actual": "match",
-    "durationMs": 2,
+    "durationMs": 1,
     "detail": "mlkem keygen → noble encap → mlkem decap",
     "secretsExported": false
   },
@@ -63,7 +63,7 @@
     "lifecycle": "passed",
     "expected": "identical shared secrets",
     "actual": "match",
-    "durationMs": 1,
+    "durationMs": 2,
     "detail": "noble keygen → mlkem encap → noble decap",
     "secretsExported": false
   },
@@ -97,7 +97,7 @@
     "lifecycle": "passed",
     "expected": "identical shared secrets",
     "actual": "match",
-    "durationMs": 3,
+    "durationMs": 2,
     "detail": "noble keygen → mlkem encap → noble decap",
     "secretsExported": false
   },
@@ -131,7 +131,7 @@
     "lifecycle": "passed",
     "expected": "mldsa-wasm verifies noble signature",
     "actual": "verified",
-    "durationMs": 4,
+    "durationMs": 7,
     "detail": "noble sign → mldsa-wasm verify (JWK import)",
     "secretsExported": false
   },
@@ -165,7 +165,7 @@
     "lifecycle": "passed",
     "expected": "mldsa-wasm verifies noble signature",
     "actual": "verified",
-    "durationMs": 5,
+    "durationMs": 6,
     "detail": "noble sign → mldsa-wasm verify (JWK import)",
     "secretsExported": false
   },
@@ -182,7 +182,7 @@
     "lifecycle": "passed",
     "expected": "noble verifies mldsa-wasm signature",
     "actual": "verified",
-    "durationMs": 2,
+    "durationMs": 3,
     "detail": "mldsa-wasm sign → SPKI unwrap → noble verify",
     "secretsExported": false
   },
@@ -199,7 +199,7 @@
     "lifecycle": "passed",
     "expected": "mldsa-wasm verifies noble signature",
     "actual": "verified",
-    "durationMs": 9,
+    "durationMs": 23,
     "detail": "noble sign → mldsa-wasm verify (JWK import)",
     "secretsExported": false
   },
@@ -311,7 +311,7 @@
     "negativeAssertionMet": true,
     "expected": "input_rejected (throw/reject truncated material)",
     "actual": "input_rejected",
-    "durationMs": 4,
+    "durationMs": 1,
     "detail": "Truncated ML-KEM ciphertext — exception path, not verification_false",
     "secretsExported": false
   },
@@ -329,7 +329,7 @@
     "negativeAssertionMet": true,
     "expected": "verification_false (boolean false, not throw)",
     "actual": "verification_false",
-    "durationMs": 9,
+    "durationMs": 6,
     "detail": "Modified ML-DSA signature: cryptographic verify returned false — not classified as input_rejected",
     "secretsExported": false
   },
@@ -399,7 +399,7 @@
     "negativeAssertionMet": true,
     "expected": "input_rejected for short public key",
     "actual": "input_rejected",
-    "durationMs": 1,
+    "durationMs": 0,
     "detail": "Incorrect public-key encoding",
     "secretsExported": false
   },
@@ -434,7 +434,7 @@
     "lifecycle": "not_detected",
     "expected": "execution through OpenSSL when opted-in + module present; else honest non-pass",
     "actual": "lifecycle=not_detected; executed=false",
-    "durationMs": 11,
+    "durationMs": 10,
     "detail": "oqs-provider not detected — OpenSSL PQ execution soft-skipped (noble remains default).",
     "secretsExported": false
   }

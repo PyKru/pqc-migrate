@@ -1,16 +1,16 @@
 #!/usr/bin/env npx tsx
 /**
  * Child-process crash worker for migration assurance.
- * Completes stages up to --crash-after, persists durable state, then exits 77.
- *
- * Parent recovers via resumeAssuranceRun / rollbackAssuranceRun — proving
- * durable rollback across a real process boundary (not an in-process call).
+ * Completes work up to the requested crash window, persists what the window
+ * allows, then exits 77 so the parent can resume/rollback across a real
+ * process boundary.
  */
 import {
   runAssuranceMigration,
   WORKER_EXIT_CRASH,
 } from "../migration/assurance/run";
 import type { AssuranceStage } from "../migration/assurance/types";
+import type { CrashWindow } from "../migration/assurance/faults";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
@@ -23,10 +23,12 @@ const runId = arg("--run-id");
 const operationId = arg("--operation-id");
 const plaintext = arg("--plaintext");
 const crashAfter = arg("--crash-after") as AssuranceStage | undefined;
+const crashWindow = (arg("--crash-window") as CrashWindow | undefined) ??
+  "after-persist";
 
 if (!storePath || !runId || !operationId || !crashAfter) {
   console.error(
-    "usage: assurance-crash-worker --store <path> --run-id <id> --operation-id <id> --crash-after <stage> [--plaintext <text>]",
+    "usage: assurance-crash-worker --store <path> --run-id <id> --operation-id <id> --crash-after <stage> [--crash-window before-persist|during-checkpoint-write|after-persist] [--plaintext <text>]",
   );
   process.exit(2);
 }
@@ -36,7 +38,7 @@ const result = runAssuranceMigration({
   runId,
   operationId,
   plaintext,
-  crashAfterStage: crashAfter,
+  crashPlan: { stage: crashAfter, window: crashWindow },
   workerMode: true,
   actor: "assurance-crash-worker",
 });
@@ -46,6 +48,7 @@ if (result.status === "crashed" || result.crashSignal) {
     JSON.stringify({
       status: "crashed",
       stage: result.crashSignal ?? result.evidence.stage,
+      window: result.crashWindow ?? crashWindow,
       storePath: result.storePath,
       operationId: result.operationId,
       runId: result.runId,

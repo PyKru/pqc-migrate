@@ -21,8 +21,11 @@ export class AssuranceProviderOutageError extends Error {
 
 export class AssuranceCrashSignal extends Error {
   readonly code = "ASSURANCE_CRASH" as const;
-  constructor(readonly afterStage: AssuranceStage) {
-    super(`Intentional crash after stage ${afterStage}`);
+  constructor(
+    readonly afterStage: AssuranceStage,
+    readonly window: CrashWindow = "after-persist",
+  ) {
+    super(`Intentional crash (${window}) at stage ${afterStage}`);
     this.name = "AssuranceCrashSignal";
   }
 }
@@ -33,6 +36,17 @@ export class AssuranceDowngradeRejectedError extends Error {
     super(message);
     this.name = "AssuranceDowngradeRejectedError";
   }
+}
+
+/** Where in the durable write cycle the crash is injected. */
+export type CrashWindow =
+  | "before-persist"
+  | "during-checkpoint-write"
+  | "after-persist";
+
+export interface AssuranceCrashPlan {
+  stage: AssuranceStage;
+  window: CrashWindow;
 }
 
 export interface ProviderOutageFlags {
@@ -83,9 +97,29 @@ export function rejectWeakerFallback(options?: {
   throw new AssuranceDowngradeRejectedError(result.error);
 }
 
+export function shouldCrash(
+  plan: AssuranceCrashPlan | null | undefined,
+  stage: AssuranceStage,
+  window: CrashWindow,
+): boolean {
+  return Boolean(plan && plan.stage === stage && plan.window === window);
+}
+
+/** @deprecated prefer shouldCrash with CrashWindow */
 export function shouldCrashAfter(
   crashAfterStage: AssuranceStage | null | undefined,
   completedStage: AssuranceStage,
 ): boolean {
   return Boolean(crashAfterStage && crashAfterStage === completedStage);
+}
+
+export function parseCrashPlan(options: {
+  crashAfterStage?: AssuranceStage | null;
+  crashPlan?: AssuranceCrashPlan | null;
+}): AssuranceCrashPlan | null {
+  if (options.crashPlan) return options.crashPlan;
+  if (options.crashAfterStage) {
+    return { stage: options.crashAfterStage, window: "after-persist" };
+  }
+  return null;
 }

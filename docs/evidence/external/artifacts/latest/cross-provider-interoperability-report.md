@@ -1,12 +1,12 @@
 # Cross-provider interoperability report
 
-- Report ID: e7ed175e-2eaa-44d4-8c50-e1b4e23d70d8
-- Generated: 2026-11-30T07:54:28.626Z
+- Report ID: 957256a6-595d-4943-8e69-654b0390a81d
+- Generated: 2026-11-30T08:51:37.255Z
 - Generator role: test-runner
-- Run ID: e97c4b5c-d659-4298-b190-d7e5e920bf11
+- Run ID: 65c61cb1-0d44-4fd3-a6c0-27e28f73d233
 - Package: 0.1.0
-- Commit: 4cb5ef56fa181a22b0a4acd5871576c60538983b
-- Content SHA-256: `915804a240f48c2f76a6edc5b6c74b8352d992795046e40dcfc7d1b36c73c049`
+- Commit: 8e9a0d99bde7c902e45660102be1f2f3e7d43c1f
+- Content SHA-256: `9e88d121a3271ff361b58cad420464c95d91a36bda8401d39bddd8004aeb5c92`
 
 ## Claims
 

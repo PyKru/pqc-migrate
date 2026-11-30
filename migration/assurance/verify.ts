@@ -9,10 +9,16 @@ import { verifyCanonicalContentDigest } from "../../core/interop/external/hash";
 import {
   assertNoSecretsInExport,
   rawFileSha256,
+  readCheckpoint,
   readEvidence,
   readManifest,
+  CorruptCheckpointError,
 } from "./store";
-import type { AssuranceOperationEvidence, AssuranceRunManifest } from "./types";
+import type {
+  AssuranceOperationEvidence,
+  AssuranceRunManifest,
+  AssuranceStateDigests,
+} from "./types";
 import { PACKAGE_VERSION_PIN } from "./types";
 
 export type AssuranceVerifyOutcome =
@@ -30,6 +36,15 @@ export interface AssuranceVerifyRequest {
   maxAgeMs?: number;
   /** Wall clock for stale checks (tests inject). */
   nowMs?: number;
+  /**
+   * Pin the exact evidence content digest observed for this operation.
+   * Substitution of another operation's valid evidence fails this check.
+   */
+  expectedContentSha256?: string;
+  /** Pin cryptographic state digests (anti-substitution). */
+  expectedStateDigests?: Partial<AssuranceStateDigests>;
+  /** Require evidence.checkpointId to match on-disk checkpoint. */
+  bindCheckpoint?: boolean;
 }
 
 export interface AssuranceVerifyReport {
@@ -96,7 +111,6 @@ export function verifyAssuranceStore(
     };
   }
 
-  // Secret scan on exported public artifacts (never private/)
   const evidenceText = readFileSync(
     path.join(storePath, "evidence.json"),
     "utf8",
@@ -174,6 +188,27 @@ export function verifyAssuranceStore(
     }
   }
 
+  // Evidence storePath must resolve to the store under verification (anti-relocation).
+  if (
+    !check(
+      checks,
+      "store-path-bind",
+      path.resolve(evidence.storePath) === storePath &&
+        path.resolve(manifest.storePath) === storePath,
+      `evidence.storePath bound to ${storePath}`,
+    )
+  ) {
+    return {
+      outcome: "verification_false",
+      ok: false,
+      detail: "evidence/manifest storePath does not match verified store",
+      checks,
+      secretsFound: false,
+      operationId: evidence.operationId,
+      runId: evidence.runId,
+    };
+  }
+
   if (
     !check(
       checks,
@@ -199,8 +234,9 @@ export function verifyAssuranceStore(
       checks,
       "manifest-operation-bind",
       manifest.operationId === evidence.operationId &&
-        manifest.evidenceContentSha256 === evidence.contentSha256,
-      "manifest bound to evidence operation + contentSha256",
+        manifest.evidenceContentSha256 === evidence.contentSha256 &&
+        manifest.runId === evidence.runId,
+      "manifest bound to evidence operation + run + contentSha256",
     )
   ) {
     return {
@@ -216,14 +252,7 @@ export function verifyAssuranceStore(
   }
 
   const canon = verifyCanonicalContentDigest(evidence);
-  if (
-    !check(
-      checks,
-      "content-digest",
-      canon.ok,
-      canon.detail,
-    )
-  ) {
+  if (!check(checks, "content-digest", canon.ok, canon.detail)) {
     return {
       outcome: "verification_false",
       ok: false,
@@ -234,6 +263,63 @@ export function verifyAssuranceStore(
       operationId: evidence.operationId,
       runId: evidence.runId,
     };
+  }
+
+  if (request.expectedContentSha256 !== undefined) {
+    if (
+      !check(
+        checks,
+        "pinned-content-sha",
+        evidence.contentSha256 === request.expectedContentSha256,
+        evidence.contentSha256 === request.expectedContentSha256
+          ? "pinned contentSha256 matches"
+          : "evidence contentSha256 does not match pinned operation digest (possible substitution)",
+      )
+    ) {
+      return {
+        outcome: "verification_false",
+        ok: false,
+        detail: "substituted or foreign evidence rejected",
+        checks,
+        secretsFound: false,
+        evidenceContentSha256: evidence.contentSha256,
+        operationId: evidence.operationId,
+        runId: evidence.runId,
+      };
+    }
+  }
+
+  if (request.expectedStateDigests) {
+    const s = evidence.state;
+    const exp = request.expectedStateDigests;
+    const ok =
+      (exp.legacyBlobSha256 === undefined ||
+        s.legacyBlobSha256 === exp.legacyBlobSha256) &&
+      (exp.hybridEnvelopeSha256 === undefined ||
+        s.hybridEnvelopeSha256 === exp.hybridEnvelopeSha256) &&
+      (exp.plaintextSha256 === undefined ||
+        s.plaintextSha256 === exp.plaintextSha256);
+    if (
+      !check(
+        checks,
+        "state-digests",
+        ok,
+        ok
+          ? "state digests match expected operation"
+          : "state digests do not match expected operation (possible substitution)",
+      )
+    ) {
+      return {
+        outcome: "verification_false",
+        ok: false,
+        detail: "state digest mismatch",
+        checks,
+        secretsFound: false,
+        evidenceContentSha256: evidence.contentSha256,
+        operationId: evidence.operationId,
+        runId: evidence.runId,
+      };
+    }
   }
 
   const evidenceRaw = rawFileSha256(path.join(storePath, "evidence.json"));
@@ -257,6 +343,77 @@ export function verifyAssuranceStore(
       operationId: evidence.operationId,
       runId: evidence.runId,
     };
+  }
+
+  const checkpointPath = path.join(storePath, "checkpoint.json");
+  if (existsSync(checkpointPath)) {
+    const declared = manifest.artifactHashes["checkpoint.json"];
+    const actual = rawFileSha256(checkpointPath);
+    if (
+      !check(
+        checks,
+        "raw-checkpoint-hash",
+        Boolean(declared) && declared === actual,
+        declared === actual
+          ? `checkpoint sha256 ${actual.slice(0, 16)}`
+          : "checkpoint.json raw hash mismatch vs manifest",
+      )
+    ) {
+      return {
+        outcome: "verification_false",
+        ok: false,
+        detail: "checkpoint hash mismatch (possible tamper)",
+        checks,
+        secretsFound: false,
+        evidenceContentSha256: evidence.contentSha256,
+        operationId: evidence.operationId,
+        runId: evidence.runId,
+      };
+    }
+
+    if (request.bindCheckpoint !== false) {
+      try {
+        const cp = readCheckpoint(storePath);
+        const bindOk =
+          cp !== null &&
+          (evidence.checkpointId === null || evidence.checkpointId === cp.id);
+        if (
+          !check(
+            checks,
+            "checkpoint-id-bind",
+            bindOk,
+            bindOk
+              ? `checkpointId ${evidence.checkpointId}`
+              : "evidence.checkpointId does not match on-disk checkpoint",
+          )
+        ) {
+          return {
+            outcome: "verification_false",
+            ok: false,
+            detail: "checkpoint identity mismatch",
+            checks,
+            secretsFound: false,
+            evidenceContentSha256: evidence.contentSha256,
+            operationId: evidence.operationId,
+            runId: evidence.runId,
+          };
+        }
+      } catch (err) {
+        if (err instanceof CorruptCheckpointError) {
+          check(checks, "checkpoint-id-bind", false, err.message);
+          return {
+            outcome: "verification_false",
+            ok: false,
+            detail: "corrupt checkpoint rejected",
+            checks,
+            secretsFound: false,
+            operationId: evidence.operationId,
+            runId: evidence.runId,
+          };
+        }
+        throw err;
+      }
+    }
   }
 
   if (request.maxAgeMs !== undefined) {

@@ -3,7 +3,7 @@
 **As of:** 2026-11-30 (evidence refresh)  
 **Package version:** `0.1.0` (intentionally pinned)  
 **Phase:** Enterprise Pilot Readiness  
-**Suite:** **199** tests exact (floor ≥157); four progressive gates green  
+**Suite:** **217** tests exact (floor ≥157); four progressive gates green  
 **Evidence SoT:** [`../evidence/REGISTER.md`](../evidence/REGISTER.md) · Provider SoT: [`../migration/provider-compatibility.md`](../migration/provider-compatibility.md) · Handoff: [`evidence-integrity-verification.md`](./evidence-integrity-verification.md)  
 
 ---

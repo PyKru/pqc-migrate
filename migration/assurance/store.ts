@@ -3,12 +3,20 @@
  * Secrets (keyring) live only under private/; never copied into evidence exports.
  */
 import {
+  closeSync,
   existsSync,
+  fsyncSync,
   mkdirSync,
+  openSync,
+  readdirSync,
   readFileSync,
   renameSync,
-  writeFileSync,
   rmSync,
+  unlinkSync,
+  writeFileSync,
+  writeSync,
+  accessSync,
+  constants as fsConstants,
 } from "node:fs";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
@@ -19,6 +27,22 @@ import type {
   AssuranceRunManifest,
 } from "./types";
 import { PACKAGE_VERSION_PIN } from "./types";
+
+export class CorruptCheckpointError extends Error {
+  readonly code = "CORRUPT_CHECKPOINT" as const;
+  constructor(message: string) {
+    super(message);
+    this.name = "CorruptCheckpointError";
+  }
+}
+
+export class AssurancePermissionError extends Error {
+  readonly code = "ASSURANCE_PERMISSION" as const;
+  constructor(message: string) {
+    super(message);
+    this.name = "AssurancePermissionError";
+  }
+}
 
 export function assuranceRoot(base?: string): string {
   return path.resolve(
@@ -39,11 +63,66 @@ export function createAssuranceRunDir(options?: {
   return { runId, storePath };
 }
 
-function atomicWrite(filePath: string, body: string, mode = 0o600) {
+/**
+ * Atomic replace: write temp → fsync → rename over target.
+ * Survives process death after rename; temp leftovers are detectable.
+ */
+export function atomicWrite(filePath: string, body: string, mode = 0o600) {
   mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
-  const tmp = `${filePath}.tmp.${process.pid}`;
-  writeFileSync(tmp, body, { mode });
+  const tmp = `${filePath}.tmp.${process.pid}.${randomUUID().slice(0, 8)}`;
+  const fd = openSync(tmp, "w", mode);
+  try {
+    writeSync(fd, body, undefined, "utf8");
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
   renameSync(tmp, filePath);
+  // Best-effort fsync of directory entry (POSIX durability).
+  try {
+    const dirFd = openSync(path.dirname(filePath), "r");
+    try {
+      fsyncSync(dirFd);
+    } finally {
+      closeSync(dirFd);
+    }
+  } catch {
+    /* some FS deny directory fsync — rename already happened */
+  }
+}
+
+/** Simulate an interrupted non-atomic write (truncated / torn file). */
+export function writeTornFile(filePath: string, partialBody: string): void {
+  mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
+  writeFileSync(filePath, partialBody, { mode: 0o600 });
+}
+
+export function listTempArtifacts(storePath: string): string[] {
+  if (!existsSync(storePath)) return [];
+  return readdirSync(storePath).filter((n) => n.includes(".tmp."));
+}
+
+export function cleanupTempArtifacts(storePath: string): string[] {
+  const temps = listTempArtifacts(storePath);
+  for (const name of temps) {
+    try {
+      unlinkSync(path.join(storePath, name));
+    } catch {
+      /* ignore */
+    }
+  }
+  return temps;
+}
+
+export function assertStoreWritable(storePath: string): void {
+  try {
+    accessSync(storePath, fsConstants.R_OK | fsConstants.W_OK);
+    accessSync(path.join(storePath, "private"), fsConstants.R_OK | fsConstants.W_OK);
+  } catch (err) {
+    throw new AssurancePermissionError(
+      `Store not writable: ${storePath} (${err instanceof Error ? err.message : String(err)})`,
+    );
+  }
 }
 
 export function rawFileSha256(filePath: string): string {
@@ -80,7 +159,39 @@ export function writeCheckpoint(
 export function readCheckpoint(storePath: string): MigrationCheckpoint | null {
   const p = path.join(storePath, "checkpoint.json");
   if (!existsSync(p)) return null;
-  return JSON.parse(readFileSync(p, "utf8")) as MigrationCheckpoint;
+  return parseCheckpointFile(p);
+}
+
+export function parseCheckpointFile(filePath: string): MigrationCheckpoint {
+  let raw: string;
+  try {
+    raw = readFileSync(filePath, "utf8");
+  } catch (err) {
+    throw new CorruptCheckpointError(
+      `Cannot read checkpoint: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new CorruptCheckpointError(
+      "Checkpoint JSON is truncated or corrupt (parse failed)",
+    );
+  }
+  if (!parsed || typeof parsed !== "object") {
+    throw new CorruptCheckpointError("Checkpoint is not an object");
+  }
+  const cp = parsed as Partial<MigrationCheckpoint>;
+  if (!cp.id || !cp.legacyBlob || !cp.plaintextHash || !cp.phaseBefore) {
+    throw new CorruptCheckpointError(
+      "Checkpoint missing required fields (id/legacyBlob/plaintextHash/phaseBefore)",
+    );
+  }
+  if (!cp.legacyBlob.ciphertext || cp.legacyBlob.padding !== "oaep-sha256") {
+    throw new CorruptCheckpointError("Checkpoint legacyBlob is invalid");
+  }
+  return cp as MigrationCheckpoint;
 }
 
 export function writeEvidence(
