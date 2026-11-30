@@ -357,7 +357,7 @@ describe("TB-REV-02 provenance stripping closure", () => {
     expect(exposures[0]!.state).toBe("UNKNOWN");
   });
 
-  it("missing provenance / unknown match without telemetry markers does not invent passive requirement", () => {
+  it("TB-REV-02-R2: UNKNOWN classification with path+digest binding still requires integrity", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "tb-rev-02miss-"));
     const file = path.join(dir, "cfg.json");
     writeFileSync(file, "{}\n");
@@ -387,8 +387,21 @@ describe("TB-REV-02 provenance stripping closure", () => {
       [match(unknownAsset.assetId, "UNKNOWN")],
       { assets: [unknownAsset] },
     );
-    // Not telemetry class → integrity not required solely from UNKNOWN
-    expect(exposures[0]!.evidenceTrust?.required).toBe(false);
+    // Authoritative artifact binding (path+digest) requires re-hash regardless of classification.
+    // UNKNOWN softens scientific state (not CONFIRMED) but must not waive integrity.
+    expect(exposures[0]!.evidenceTrust?.required).toBe(true);
+    expect(exposures[0]!.evidenceTrust?.trusted).toBe(true);
+    expect(exposures[0]!.state).not.toBe("CONFIRMED_AFFECTED");
+
+    writeFileSync(file, "mut\n");
+    const blocked = assessExposures(
+      [finding()],
+      [match(unknownAsset.assetId, "UNKNOWN")],
+      { assets: [unknownAsset] },
+    );
+    expect(blocked[0]!.evidenceTrust?.required).toBe(true);
+    expect(blocked[0]!.evidenceTrust?.trusted).toBe(false);
+    expect(blocked[0]!.state).not.toBe("CONFIRMED_AFFECTED");
   });
 });
 
