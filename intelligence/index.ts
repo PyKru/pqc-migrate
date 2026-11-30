@@ -23,3 +23,5 @@ export * from "./reassess";
 export * from "./orchestrator";
 export { runIntelligencePipeline, runReassessment, summarizeImpact } from "./orchestrator";
 export { createLocalFixtureAdapter } from "./sources/local-fixture";
+export * from "./cvr";
+export { runEmergencyCvr } from "./cvr";

@@ -238,6 +238,22 @@ const PRIMITIVES: PrimitiveRecord[] = [
     parameterSetIds: ["ps-ml-kem-768", "ps-x25519"],
     notes: ["Both component assumptions may independently matter."],
   },
+  {
+    primitiveId: "prim-hawk",
+    name: "HAWK",
+    family: "HAWK",
+    aliases: ["Hawk", "hawk-signature"],
+    primitiveType: "signature",
+    standardizedName: "HAWK (NIST PQC signature candidate)",
+    quantumClass: "post-quantum",
+    intendedProperties: ["EUF-CMA lattice signatures (candidate)"],
+    assumptionIds: ["assump-msis"],
+    parameterSetIds: [],
+    notes: [
+      "Not a FIPS standardized algorithm.",
+      "Prior public cryptanalysis (e.g. Anthropic HAWK work) targeted this candidate; production impact depends on deployment, not announcement headlines.",
+    ],
+  },
 ];
 
 export function getKnowledgeBaseVersion(): string {

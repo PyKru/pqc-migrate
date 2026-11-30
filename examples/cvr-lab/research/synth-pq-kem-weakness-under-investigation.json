@@ -1,0 +1,60 @@
+{
+  "documentId": "synth-pq-kem-weakness-under-investigation",
+  "title": "[SYNTHETIC SCENARIO] Hypothetical ML-KEM security-margin reassessment under investigation",
+  "publicationType": "synthetic",
+  "organizationOrAuthor": "PQC-Migrate CVR Lab (FICTIONAL primary-style fixture for KEM-path strategy)",
+  "publicationDate": "2026-11-30",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "isSecondaryReporting": false,
+  "claims": [
+    {
+      "id": "finding-synth-mlkem-margin",
+      "title": "[SYNTHETIC] ML-KEM security-margin reassessment (not demonstrated practical break)",
+      "summary": "FICTIONAL primary-style claim used only to exercise key-establishment CVR strategy: hybrid KEM may be appropriate while investigating a PQ KEM weakness. Not a statement about any real Anthropic finding.",
+      "findingType": "security-margin-reassessment",
+      "synthetic": true,
+      "securityImpact": "SYNTHETIC: possible reduced margin for ML-KEM-768; practical exploitability UNKNOWN.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": true,
+        "concrete": false,
+        "demonstrated": false,
+        "complexityNotes": [
+          "SYNTHETIC asymptotic margin question — no concrete break claimed"
+        ]
+      },
+      "relationships": [
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "Synthetic claim concerns ML-KEM key establishment.",
+          "evidenceRefs": ["synth-pq-kem-weakness-under-investigation"],
+          "inventoryProperty": "negotiatedKeyExchange"
+        },
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-768",
+          "rationale": "Synthetic focus on ML-KEM-768 margin.",
+          "evidenceRefs": ["synth-pq-kem-weakness-under-investigation"],
+          "inventoryProperty": "parameterSet"
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-concrete-kem",
+          "description": "Concrete costs for ML-KEM-768 must be established before confirmed production emergency.",
+          "required": true,
+          "status": "unknown"
+        }
+      ]
+    }
+  ]
+}

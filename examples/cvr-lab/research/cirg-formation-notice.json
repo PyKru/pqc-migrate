@@ -1,0 +1,34 @@
+{
+  "documentId": "cirg-formation-notice",
+  "title": "[COMMENTARY] Cryptography Incident Review Group (CIRG) formation noted",
+  "publicationType": "commentary",
+  "organizationOrAuthor": "Industry commentary (exercise fixture)",
+  "publicationDate": "2026-11-30",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "isSecondaryReporting": true,
+  "claims": [
+    {
+      "id": "cirg-not-a-break",
+      "title": "CIRG formation is not proof a deployed algorithm is broken",
+      "summary": "An independent Cryptography Incident Review Group may be formed around sensitive disclosures. Formation of CIRG is process infrastructure — not itself evidence that a particular post-quantum or classical algorithm has been broken.",
+      "findingType": "unknown",
+      "synthetic": true,
+      "securityImpact": "None by itself — review process, not a cryptanalytic result.",
+      "attackModel": {
+        "classicalAttacker": false,
+        "quantumAttacker": false,
+        "passive": false,
+        "active": false,
+        "offline": false,
+        "online": false,
+        "asymptotic": false,
+        "concrete": false,
+        "demonstrated": false,
+        "complexityNotes": ["Not an attack"]
+      },
+      "relationships": [],
+      "applicabilityConditions": []
+    }
+  ]
+}

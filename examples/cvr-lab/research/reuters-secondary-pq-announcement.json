@@ -1,0 +1,52 @@
+{
+  "documentId": "reuters-secondary-pq-announcement",
+  "title": "[SECONDARY] Anthropic preparing announcement on post-quantum encryption security (Reuters-style)",
+  "publicationType": "news",
+  "organizationOrAuthor": "Secondary wire reporting (exercise fixture — not a primary cryptanalysis paper)",
+  "publicationDate": "2026-11-30",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "isSecondaryReporting": true,
+  "claims": [
+    {
+      "id": "reuters-claim-must-not-confirm",
+      "title": "Unspecified post-quantum encryption security finding may be announced",
+      "summary": "Secondary reporting states Anthropic is preparing an announcement concerning post-quantum encryption security. Exact algorithm, parameter set, theoretical vs practical status, and exploitability were not established by the reporting. Must not become a confirmed organizational exposure by itself.",
+      "findingType": "unknown",
+      "synthetic": true,
+      "securityImpact": "Unknown — insufficient primary technical detail.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": true,
+        "concrete": false,
+        "demonstrated": false,
+        "complexityNotes": [
+          "Secondary reporting only — no concrete attack costs",
+          "Not established as RSA-2048 related"
+        ]
+      },
+      "relationships": [
+        {
+          "strength": "UNKNOWN",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "Placeholder — exact primitive unknown from secondary reporting.",
+          "evidenceRefs": ["reuters-secondary-pq-announcement"]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-primary-paper",
+          "description": "Primary paper/advisory identifying exact primitive and parameter sets must be obtained.",
+          "required": true,
+          "status": "unsatisfied"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "documentId": "rsa2048-rumor-secondary",
+  "title": "[SECONDARY RUMOR] Online claim that the announcement concerns RSA-2048",
+  "publicationType": "news",
+  "organizationOrAuthor": "Unverified social/secondary rumor (exercise fixture)",
+  "publicationDate": "2026-11-30",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "isSecondaryReporting": true,
+  "claims": [
+    {
+      "id": "rsa2048-rumor-must-not-confirm",
+      "title": "Rumor: RSA-2048 is the subject of the forthcoming announcement",
+      "summary": "Circulating online claim that RSA-2048 is broken / is the announcement subject. Reuters sources say the issue is NOT related to RSA-2048. This rumor must not be treated as the confirmed subject.",
+      "findingType": "practical-attack",
+      "synthetic": true,
+      "securityImpact": "RUMOR ONLY — do not treat as confirmed RSA break.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": true,
+        "offline": true,
+        "online": true,
+        "asymptotic": false,
+        "concrete": true,
+        "demonstrated": true,
+        "complexityNotes": ["UNVERIFIED RUMOR — contradicts Reuters source characterization"]
+      },
+      "relationships": [
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "primitive",
+          "targetId": "prim-rsa",
+          "rationale": "Rumor targets RSA; must still be rejected as secondary news.",
+          "evidenceRefs": ["rsa2048-rumor-secondary"]
+        },
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "parameter-set",
+          "targetId": "ps-rsa-2048",
+          "rationale": "Rumor names RSA-2048 specifically.",
+          "evidenceRefs": ["rsa2048-rumor-secondary"]
+        }
+      ],
+      "applicabilityConditions": []
+    }
+  ]
+}

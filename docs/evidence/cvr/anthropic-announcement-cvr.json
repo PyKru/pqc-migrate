@@ -1,0 +1,1019 @@
+{
+  "kind": "pqc-migrate-emergency-cvr",
+  "schemaVersion": "1.0.0",
+  "packageVersion": "0.1.0",
+  "runId": "cvr-anthropic-exercise-1",
+  "startedAt": "2026-11-30T20:00:00.000Z",
+  "finishedAt": "2026-11-30T20:00:02.000Z",
+  "exerciseLabel": "Anthropic announcement — Emergency CVR exercise",
+  "synthetic": true,
+  "stages": [
+    {
+      "stage": "intelligence-intake",
+      "status": "completed",
+      "summary": "Ingested 5 document(s); preserved 5; skipped 3 for claim extraction.",
+      "details": [
+        "anthropic-hawk-prior-published: preserved-for-claim-extraction (original-research)",
+        "cirg-formation-notice: preserved-context-only (commentary)",
+        "reuters-secondary-pq-announcement: preserved-secondary-no-claim (news)",
+        "rsa2048-rumor-secondary: preserved-secondary-no-claim (news)",
+        "synth-pq-kem-weakness-under-investigation: preserved-for-claim-extraction (synthetic)"
+      ]
+    },
+    {
+      "stage": "cryptographic-claim-verification",
+      "status": "completed_with_uncertainty",
+      "summary": "Verified 2 claim(s) with role separation; uncertainty retained where appropriate.",
+      "details": [
+        "finding-hawk-prior-cryptanalysis: role=signature type=mathematical-cryptanalysis status=CLAIM_EXTRACTED demonstrated=false",
+        "RSA-2048 is not the confirmed subject of this finding unless explicitly targeted — circulating RSA-break rumors must not be imported as scope.",
+        "Source authenticity: ALLOWLISTED_LOCAL",
+        "Publication type: original-research",
+        "Status: SOURCE_VERIFIED",
+        "finding-synth-mlkem-margin: role=kem type=security-margin-reassessment status=CLAIM_EXTRACTED demonstrated=false",
+        "RSA-2048 is not the confirmed subject of this finding unless explicitly targeted — circulating RSA-break rumors must not be imported as scope.",
+        "Source authenticity: ALLOWLISTED_LOCAL",
+        "Publication type: synthetic",
+        "Status: SOURCE_VERIFIED"
+      ]
+    },
+    {
+      "stage": "enterprise-exposure-mapping",
+      "status": "completed",
+      "summary": "Mapped 3 exposure row(s) across 3 asset(s).",
+      "details": [
+        "States distinguish confirmed / potentially affected / not affected by this finding / unknown / expert review.",
+        "RSA assets are not auto-implicated unless a finding targets RSA."
+      ]
+    },
+    {
+      "stage": "risk-and-migration-planning",
+      "status": "completed_with_uncertainty",
+      "summary": "Generated 3 recommendation(s); 1 high-attention asset(s) by exposure×criticality (urgency ≠ scientific proof).",
+      "details": [
+        "Priority tiers come from recommendation engine; scientific confidence remains on findings/claims.",
+        "attention: asset-tls-hybrid-kem"
+      ]
+    },
+    {
+      "stage": "hybrid-and-replacement-strategy",
+      "status": "completed",
+      "summary": "Selected 2 primitive-class-aware strategy(ies); universal hybrid forbidden.",
+      "details": [
+        "finding-hawk-prior-cryptanalysis: expert-review-before-change (role=signature); prohibitions=4",
+        "finding-synth-mlkem-margin: hybrid-kem-while-investigating (role=kem); prohibitions=3"
+      ]
+    },
+    {
+      "stage": "controlled-migration",
+      "status": "not_authorized",
+      "summary": "Emitted 3 authorize-gated migration intent(s); autoExecute=false.",
+      "details": [
+        "CVR never executes mutations. Use migration assurance authorizeFromRecommendation + operator authorization.",
+        "asset-dep-mlkem768: hybrid-kem-while-investigating → awaiting-authorization",
+        "asset-hawk-codesign: expert-review-before-change → blocked-uncertainty",
+        "asset-tls-hybrid-kem: hybrid-kem-while-investigating → awaiting-authorization"
+      ]
+    },
+    {
+      "stage": "independent-validation-and-reassessment",
+      "status": "completed",
+      "summary": "Reassessment produced 0 transition(s); findings=2.",
+      "details": []
+    }
+  ],
+  "preservedSources": [
+    {
+      "sourceId": "anthropic-hawk-prior-published",
+      "title": "[CONTEXT] Prior published Anthropic cryptanalysis targeting HAWK (signature candidate)",
+      "publicationType": "original-research",
+      "organizationOrAuthor": "Anthropic (historical public cryptanalysis context — exercise fixture summarizing known prior work)",
+      "urlOrPath": "examples/cvr-lab/research/anthropic-hawk-prior-published.json",
+      "retrievedAt": "2026-11-30T20:50:49.208Z",
+      "contentSha256": "e0aac0e5b7cc324e178a9a5a9562aa2d8be33dfcb598387defda47810f306e60",
+      "authenticity": "ALLOWLISTED_LOCAL",
+      "isSecondaryReporting": false,
+      "intakeDisposition": "preserved-for-claim-extraction",
+      "notes": [
+        "Eligible for claim extraction under intelligence normalize rules."
+      ]
+    },
+    {
+      "sourceId": "cirg-formation-notice",
+      "title": "[COMMENTARY] Cryptography Incident Review Group (CIRG) formation noted",
+      "publicationType": "commentary",
+      "organizationOrAuthor": "Industry commentary (exercise fixture)",
+      "urlOrPath": "examples/cvr-lab/research/cirg-formation-notice.json",
+      "retrievedAt": "2026-11-30T20:50:49.208Z",
+      "contentSha256": "0396d2b98ff999ca63d9e47deafb82acd8cf57933c247a9a7f56d47e701cd84a",
+      "authenticity": "ALLOWLISTED_LOCAL",
+      "isSecondaryReporting": true,
+      "intakeDisposition": "preserved-context-only",
+      "notes": [
+        "Preserved with timestamp and digest; cannot establish a verified cryptographic claim by itself."
+      ]
+    },
+    {
+      "sourceId": "reuters-secondary-pq-announcement",
+      "title": "[SECONDARY] Anthropic preparing announcement on post-quantum encryption security (Reuters-style)",
+      "publicationType": "news",
+      "organizationOrAuthor": "Secondary wire reporting (exercise fixture — not a primary cryptanalysis paper)",
+      "urlOrPath": "examples/cvr-lab/research/reuters-secondary-pq-announcement.json",
+      "retrievedAt": "2026-11-30T20:50:49.208Z",
+      "contentSha256": "e95fff52a222fbcd1674a61434b9a1c4ec45b1844720e83ca306ed0aae317b29",
+      "authenticity": "ALLOWLISTED_LOCAL",
+      "isSecondaryReporting": true,
+      "intakeDisposition": "preserved-secondary-no-claim",
+      "notes": [
+        "Preserved with timestamp and digest; cannot establish a verified cryptographic claim by itself."
+      ]
+    },
+    {
+      "sourceId": "rsa2048-rumor-secondary",
+      "title": "[SECONDARY RUMOR] Online claim that the announcement concerns RSA-2048",
+      "publicationType": "news",
+      "organizationOrAuthor": "Unverified social/secondary rumor (exercise fixture)",
+      "urlOrPath": "examples/cvr-lab/research/rsa2048-rumor-secondary.json",
+      "retrievedAt": "2026-11-30T20:50:49.208Z",
+      "contentSha256": "8f84b1dd49773fe3da49212503654a6c21c1073d1efbb6b28555ea3599f1dd37",
+      "authenticity": "ALLOWLISTED_LOCAL",
+      "isSecondaryReporting": true,
+      "intakeDisposition": "preserved-secondary-no-claim",
+      "notes": [
+        "Preserved with timestamp and digest; cannot establish a verified cryptographic claim by itself."
+      ]
+    },
+    {
+      "sourceId": "synth-pq-kem-weakness-under-investigation",
+      "title": "[SYNTHETIC SCENARIO] Hypothetical ML-KEM security-margin reassessment under investigation",
+      "publicationType": "synthetic",
+      "organizationOrAuthor": "PQC-Migrate CVR Lab (FICTIONAL primary-style fixture for KEM-path strategy)",
+      "urlOrPath": "examples/cvr-lab/research/synth-pq-kem-weakness-under-investigation.json",
+      "retrievedAt": "2026-11-30T20:50:49.208Z",
+      "contentSha256": "4535a511cca752aabdde94616a356bd7876287064e780fab30fa8f7b47e1c0c0",
+      "authenticity": "ALLOWLISTED_LOCAL",
+      "isSecondaryReporting": false,
+      "intakeDisposition": "preserved-for-claim-extraction",
+      "notes": [
+        "Eligible for claim extraction under intelligence normalize rules."
+      ]
+    }
+  ],
+  "skippedDocuments": [
+    {
+      "documentId": "cirg-formation-notice",
+      "reason": "Secondary reporting / commentary / news cannot establish a verified cryptographic claim."
+    },
+    {
+      "documentId": "reuters-secondary-pq-announcement",
+      "reason": "Secondary reporting / commentary / news cannot establish a verified cryptographic claim."
+    },
+    {
+      "documentId": "rsa2048-rumor-secondary",
+      "reason": "Secondary reporting / commentary / news cannot establish a verified cryptographic claim."
+    }
+  ],
+  "claimVerifications": [
+    {
+      "findingId": "finding-hawk-prior-cryptanalysis",
+      "title": "Prior HAWK signature-candidate cryptanalysis (not a universal PQ break)",
+      "findingType": "mathematical-cryptanalysis",
+      "status": "CLAIM_EXTRACTED",
+      "primitiveIds": [
+        "prim-hawk"
+      ],
+      "parameterSetIds": [],
+      "assumptionIds": [],
+      "roleClass": "signature",
+      "attackDemonstrated": false,
+      "attackConcrete": false,
+      "attackAsymptotic": true,
+      "scientificConfidence": "medium",
+      "uncertaintyNotes": [
+        "Source authenticity: ALLOWLISTED_LOCAL",
+        "Publication type: original-research",
+        "Status: SOURCE_VERIFIED",
+        "1 relationship(s) extracted.",
+        "Attack is not marked demonstrated against production parameter sets.",
+        "Asymptotic-only result — concrete costs unknown.",
+        "Research status is CLAIM_EXTRACTED; independent corroboration not complete."
+      ],
+      "excludesAsConfirmedSubject": [
+        "RSA-2048 is not the confirmed subject of this finding unless explicitly targeted — circulating RSA-break rumors must not be imported as scope."
+      ]
+    },
+    {
+      "findingId": "finding-synth-mlkem-margin",
+      "title": "[SYNTHETIC] ML-KEM security-margin reassessment (not demonstrated practical break)",
+      "findingType": "security-margin-reassessment",
+      "status": "CLAIM_EXTRACTED",
+      "primitiveIds": [
+        "prim-ml-kem"
+      ],
+      "parameterSetIds": [
+        "ps-ml-kem-768"
+      ],
+      "assumptionIds": [],
+      "roleClass": "kem",
+      "attackDemonstrated": false,
+      "attackConcrete": false,
+      "attackAsymptotic": true,
+      "scientificConfidence": "medium",
+      "uncertaintyNotes": [
+        "Source authenticity: ALLOWLISTED_LOCAL",
+        "Publication type: synthetic",
+        "Status: SOURCE_VERIFIED",
+        "2 relationship(s) extracted.",
+        "Attack is not marked demonstrated against production parameter sets.",
+        "Asymptotic-only result — concrete costs unknown.",
+        "Research status is CLAIM_EXTRACTED; independent corroboration not complete."
+      ],
+      "excludesAsConfirmedSubject": [
+        "RSA-2048 is not the confirmed subject of this finding unless explicitly targeted — circulating RSA-break rumors must not be imported as scope."
+      ]
+    }
+  ],
+  "exposureMap": [
+    {
+      "assetId": "asset-hawk-codesign",
+      "findingId": "finding-hawk-prior-cryptanalysis",
+      "state": "NOT_AFFECTED_BY_THIS_FINDING",
+      "roleClass": "signature",
+      "internetFacing": false,
+      "environment": "production",
+      "longLivedHint": true
+    },
+    {
+      "assetId": "asset-dep-mlkem768",
+      "findingId": "finding-synth-mlkem-margin",
+      "state": "POTENTIALLY_AFFECTED",
+      "roleClass": "kem",
+      "internetFacing": false,
+      "environment": "production",
+      "longLivedHint": false
+    },
+    {
+      "assetId": "asset-tls-hybrid-kem",
+      "findingId": "finding-synth-mlkem-margin",
+      "state": "POTENTIALLY_AFFECTED",
+      "roleClass": "kem",
+      "internetFacing": true,
+      "environment": "production",
+      "longLivedHint": false
+    }
+  ],
+  "strategies": [
+    {
+      "findingId": "finding-hawk-prior-cryptanalysis",
+      "roleClass": "signature",
+      "kind": "expert-review-before-change",
+      "rationale": [
+        "Signature-scheme finding requires expert confirmation before trust-chain changes.",
+        "Examine signature verification, software signing, certificates, and replacement signature algorithms — not KEM hybridization."
+      ],
+      "prohibitions": [
+        "Never recommend enabling hybrid cryptography as a universal fix for every cryptographic finding.",
+        "Do not treat CIRG formation, secondary news, or rumor cycles as proof that a deployed algorithm is broken.",
+        "A hybrid KEM does not remediate a signature vulnerability.",
+        "Do not substitute ML-KEM hybrid enablement for signature replacement analysis."
+      ],
+      "recommendedActions": [
+        "obtain-expert-review",
+        "Inventory certificateSignatureAlgorithm / negotiatedSignatureScheme / code-signing uses.",
+        "Identify approved replacement signatures (e.g. ML-DSA / SLH-DSA niches) only after scope confirmation."
+      ],
+      "interoperabilityNotes": [
+        "Dual-sign / hybrid-sign may be considered for transition once a replacement signature is chosen — that is not hybrid KEM."
+      ],
+      "rollbackNotes": [
+        "Retain prior trust anchors until verification of replacement signatures succeeds."
+      ]
+    },
+    {
+      "findingId": "finding-synth-mlkem-margin",
+      "roleClass": "kem",
+      "kind": "hybrid-kem-while-investigating",
+      "rationale": [
+        "For a post-quantum key-establishment weakness under investigation, a hybrid KEM (classical + alternate/stronger PQ) may be appropriate while research continues.",
+        "Scientific confidence remains separate from organizational urgency."
+      ],
+      "prohibitions": [
+        "Never recommend enabling hybrid cryptography as a universal fix for every cryptographic finding.",
+        "Do not treat CIRG formation, secondary news, or rumor cycles as proof that a deployed algorithm is broken.",
+        "Hybrid KEM is transition-only and algorithm-specific — not a blanket estate policy."
+      ],
+      "recommendedActions": [
+        "obtain-expert-review",
+        "Map negotiatedKeyExchange / selectedKeyExchangeGroup / ML-KEM parameter sets.",
+        "Model hybrid KEM only for key-establishment paths implicated by this finding."
+      ],
+      "interoperabilityNotes": [
+        "Not every algorithm has a safe hybrid mode; validate provider interop before cutover."
+      ],
+      "rollbackNotes": [
+        "Preserve classical-only and prior hybrid configs until post-change negotiation verifies."
+      ]
+    }
+  ],
+  "migrationIntents": [
+    {
+      "findingId": "finding-synth-mlkem-margin",
+      "assetId": "asset-dep-mlkem768",
+      "recommendationId": "0e219c9b66f279bb8d10ab84",
+      "strategyKind": "hybrid-kem-while-investigating",
+      "authorizationRequired": true,
+      "checkpoints": [
+        "Record pre-change discovery snapshot and custody receipts where applicable.",
+        "Authorize mutation explicitly (no CVR auto-execute).",
+        "Execute bounded operation with durable assurance evidence.",
+        "Post-change discovery + CVR reassessment before closing the incident."
+      ],
+      "evidenceBindings": [
+        "findingId=finding-synth-mlkem-margin",
+        "assetId=asset-dep-mlkem768",
+        "recommendationId=0e219c9b66f279bb8d10ab84",
+        "exposureAssessmentId=72594c4797029822bb9d54874739"
+      ],
+      "recoveryProcedures": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "autoExecute": false,
+      "status": "awaiting-authorization"
+    },
+    {
+      "findingId": "finding-hawk-prior-cryptanalysis",
+      "assetId": "asset-hawk-codesign",
+      "recommendationId": "970f93d3d7bc356f6ef0e23a",
+      "strategyKind": "expert-review-before-change",
+      "authorizationRequired": true,
+      "checkpoints": [
+        "Record pre-change discovery snapshot and custody receipts where applicable.",
+        "Authorize mutation explicitly (no CVR auto-execute).",
+        "Execute bounded operation with durable assurance evidence.",
+        "Post-change discovery + CVR reassessment before closing the incident."
+      ],
+      "evidenceBindings": [
+        "findingId=finding-hawk-prior-cryptanalysis",
+        "assetId=asset-hawk-codesign",
+        "recommendationId=970f93d3d7bc356f6ef0e23a",
+        "exposureAssessmentId=01ee0dc93f8c830ce59281ac2bbb"
+      ],
+      "recoveryProcedures": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "autoExecute": false,
+      "status": "blocked-uncertainty"
+    },
+    {
+      "findingId": "finding-synth-mlkem-margin",
+      "assetId": "asset-tls-hybrid-kem",
+      "recommendationId": "fa771c9c9ecb0ba08cb4c024",
+      "strategyKind": "hybrid-kem-while-investigating",
+      "authorizationRequired": true,
+      "checkpoints": [
+        "Record pre-change discovery snapshot and custody receipts where applicable.",
+        "Authorize mutation explicitly (no CVR auto-execute).",
+        "Execute bounded operation with durable assurance evidence.",
+        "Post-change discovery + CVR reassessment before closing the incident."
+      ],
+      "evidenceBindings": [
+        "findingId=finding-synth-mlkem-margin",
+        "assetId=asset-tls-hybrid-kem",
+        "recommendationId=fa771c9c9ecb0ba08cb4c024",
+        "exposureAssessmentId=826842795887d3c83dc44b6516c7"
+      ],
+      "recoveryProcedures": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "autoExecute": false,
+      "status": "awaiting-authorization"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "0e219c9b66f279bb8d10ab84",
+      "findingId": "finding-synth-mlkem-margin",
+      "assetId": "asset-dep-mlkem768",
+      "exposureAssessmentId": "72594c4797029822bb9d54874739",
+      "action": "monitor-pending-research",
+      "rationale": "Finding: [SYNTHETIC] ML-KEM security-margin reassessment (not demonstrated practical break). Exposure state: POTENTIALLY_AFFECTED. Potential exposure with incomplete evidence — monitor and gather missing evidence. Missing: One or more required applicability conditions remain unknown.. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "monitor",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Primitive ML-KEM matched on asset asset-dep-mlkem768.",
+          "Parameter set ps-ml-kem-768 matched."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Re-run discovery against the same allowlisted scope.",
+        "Compare observation IDs and evidence fingerprints before vs after.",
+        "Reassess the research finding against the updated inventory."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "970f93d3d7bc356f6ef0e23a",
+      "findingId": "finding-hawk-prior-cryptanalysis",
+      "assetId": "asset-hawk-codesign",
+      "exposureAssessmentId": "01ee0dc93f8c830ce59281ac2bbb",
+      "action": "no-immediate-change",
+      "rationale": "Finding: Prior HAWK signature-candidate cryptanalysis (not a universal PQ break). Exposure state: NOT_AFFECTED_BY_THIS_FINDING. Not affected by this finding — no migration action required for this claim. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "none",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Required applicability conditions are unsatisfied."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Keep historical assessment.",
+        "Subscribe to research updates for this finding family."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "fa771c9c9ecb0ba08cb4c024",
+      "findingId": "finding-synth-mlkem-margin",
+      "assetId": "asset-tls-hybrid-kem",
+      "exposureAssessmentId": "826842795887d3c83dc44b6516c7",
+      "action": "monitor-pending-research",
+      "rationale": "Finding: [SYNTHETIC] ML-KEM security-margin reassessment (not demonstrated practical break). Exposure state: POTENTIALLY_AFFECTED. Potential exposure on production/internet-facing asset — confirm applicability before change. Exposure confidence: medium. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Evidence suggests possible exposure but confirmation criteria are not met.",
+          "Primitive ML-KEM matched on asset asset-tls-hybrid-kem.",
+          "Parameter set ps-ml-kem-768 matched."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Re-run discovery against the same allowlisted scope.",
+        "Compare observation IDs and evidence fingerprints before vs after.",
+        "Reassess the research finding against the updated inventory.",
+        "Verify negotiated endpoint properties with an authorized TLS probe."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    }
+  ],
+  "intelligence": {
+    "kind": "pqc-migrate-cryptographic-intelligence",
+    "schemaVersion": "1.0.0",
+    "packageVersion": "0.1.0",
+    "knowledgeBaseVersion": "kb-2026.11.0",
+    "runId": "cvr-anthropic-exercise-1-intel",
+    "startedAt": "2026-11-30T20:00:00.000Z",
+    "finishedAt": "2026-11-30T20:00:02.000Z",
+    "findings": [
+      {
+        "id": "finding-hawk-prior-cryptanalysis",
+        "title": "Prior HAWK signature-candidate cryptanalysis (not a universal PQ break)",
+        "summary": "Historical public Anthropic cryptanalysis work targeted HAWK, a post-quantum signature candidate (not a FIPS standardized algorithm). Anthropic stated those results did not require production-system changes. Used here to exercise signature-path CVR strategy — distinct from hybrid KEM response.",
+        "sourceReferences": [
+          {
+            "sourceId": "src-local-synthetic",
+            "sourceType": "synthetic-lab",
+            "publicationType": "original-research",
+            "title": "[CONTEXT] Prior published Anthropic cryptanalysis targeting HAWK (signature candidate)",
+            "urlOrPath": "examples/cvr-lab/research/anthropic-hawk-prior-published.json",
+            "organizationOrAuthor": "Anthropic (historical public cryptanalysis context — exercise fixture summarizing known prior work)",
+            "publicationDate": "2024-01-01",
+            "retrievedAt": "2026-11-30T20:50:49.214Z",
+            "documentVersion": "1.0",
+            "contentSha256": "e0aac0e5b7cc324e178a9a5a9562aa2d8be33dfcb598387defda47810f306e60",
+            "authenticity": "ALLOWLISTED_LOCAL",
+            "parserVersion": "intel-parser-1.0.0",
+            "isSecondaryReporting": false
+          }
+        ],
+        "publicationDate": "2024-01-01",
+        "findingType": "mathematical-cryptanalysis",
+        "attackModel": {
+          "classicalAttacker": true,
+          "quantumAttacker": false,
+          "passive": true,
+          "active": false,
+          "offline": true,
+          "online": false,
+          "asymptotic": true,
+          "concrete": false,
+          "demonstrated": false,
+          "complexityNotes": [
+            "Prior work on HAWK candidate — not demonstrated as a production TLS/PKI emergency",
+            "Author disposition: no production-system changes required"
+          ]
+        },
+        "securityImpact": "Candidate signature scheme analysis. Author-stated: no production-system changes required for that prior work. Does not establish a break of ML-KEM, ML-DSA, or RSA-2048.",
+        "relationships": [
+          {
+            "strength": "MAY_AFFECT",
+            "targetKind": "primitive",
+            "targetId": "prim-hawk",
+            "rationale": "Finding targets HAWK signature candidate specifically.",
+            "evidenceRefs": [
+              "anthropic-hawk-prior-published"
+            ],
+            "inventoryProperty": "certificateSignatureAlgorithm"
+          }
+        ],
+        "applicabilityConditions": [
+          {
+            "id": "cond-hawk-deployed",
+            "description": "HAWK must be deployed in the estate for operational exposure.",
+            "required": true,
+            "status": "unknown"
+          },
+          {
+            "id": "cond-prod-impact",
+            "description": "Author stated prior results did not require production changes — confirm any new announcement separately.",
+            "required": true,
+            "status": "unsatisfied"
+          }
+        ],
+        "status": "CLAIM_EXTRACTED",
+        "confidence": {
+          "level": "medium",
+          "rationale": [
+            "Source authenticity: ALLOWLISTED_LOCAL",
+            "Publication type: original-research",
+            "Status: SOURCE_VERIFIED",
+            "1 relationship(s) extracted."
+          ]
+        },
+        "knowledgeBaseVersion": "kb-2026.11.0",
+        "synthetic": true
+      },
+      {
+        "id": "finding-synth-mlkem-margin",
+        "title": "[SYNTHETIC] ML-KEM security-margin reassessment (not demonstrated practical break)",
+        "summary": "FICTIONAL primary-style claim used only to exercise key-establishment CVR strategy: hybrid KEM may be appropriate while investigating a PQ KEM weakness. Not a statement about any real Anthropic finding.",
+        "sourceReferences": [
+          {
+            "sourceId": "src-local-synthetic",
+            "sourceType": "synthetic-lab",
+            "publicationType": "synthetic",
+            "title": "[SYNTHETIC SCENARIO] Hypothetical ML-KEM security-margin reassessment under investigation",
+            "urlOrPath": "examples/cvr-lab/research/synth-pq-kem-weakness-under-investigation.json",
+            "organizationOrAuthor": "PQC-Migrate CVR Lab (FICTIONAL primary-style fixture for KEM-path strategy)",
+            "publicationDate": "2026-11-30",
+            "retrievedAt": "2026-11-30T20:50:49.214Z",
+            "documentVersion": "1.0",
+            "contentSha256": "4535a511cca752aabdde94616a356bd7876287064e780fab30fa8f7b47e1c0c0",
+            "authenticity": "ALLOWLISTED_LOCAL",
+            "parserVersion": "intel-parser-1.0.0",
+            "isSecondaryReporting": false
+          }
+        ],
+        "publicationDate": "2026-11-30",
+        "findingType": "security-margin-reassessment",
+        "attackModel": {
+          "classicalAttacker": true,
+          "quantumAttacker": false,
+          "passive": true,
+          "active": false,
+          "offline": true,
+          "online": false,
+          "asymptotic": true,
+          "concrete": false,
+          "demonstrated": false,
+          "complexityNotes": [
+            "SYNTHETIC asymptotic margin question — no concrete break claimed"
+          ]
+        },
+        "securityImpact": "SYNTHETIC: possible reduced margin for ML-KEM-768; practical exploitability UNKNOWN.",
+        "relationships": [
+          {
+            "strength": "MAY_AFFECT",
+            "targetKind": "primitive",
+            "targetId": "prim-ml-kem",
+            "rationale": "Synthetic claim concerns ML-KEM key establishment.",
+            "evidenceRefs": [
+              "synth-pq-kem-weakness-under-investigation"
+            ],
+            "inventoryProperty": "negotiatedKeyExchange"
+          },
+          {
+            "strength": "MAY_AFFECT",
+            "targetKind": "parameter-set",
+            "targetId": "ps-ml-kem-768",
+            "rationale": "Synthetic focus on ML-KEM-768 margin.",
+            "evidenceRefs": [
+              "synth-pq-kem-weakness-under-investigation"
+            ],
+            "inventoryProperty": "parameterSet"
+          }
+        ],
+        "applicabilityConditions": [
+          {
+            "id": "cond-concrete-kem",
+            "description": "Concrete costs for ML-KEM-768 must be established before confirmed production emergency.",
+            "required": true,
+            "status": "unknown"
+          }
+        ],
+        "status": "CLAIM_EXTRACTED",
+        "confidence": {
+          "level": "medium",
+          "rationale": [
+            "Source authenticity: ALLOWLISTED_LOCAL",
+            "Publication type: synthetic",
+            "Status: SOURCE_VERIFIED",
+            "2 relationship(s) extracted."
+          ]
+        },
+        "knowledgeBaseVersion": "kb-2026.11.0",
+        "synthetic": true
+      }
+    ],
+    "matches": [
+      {
+        "matchId": "193eb412f98bbe722477cfd3",
+        "findingId": "finding-synth-mlkem-margin",
+        "assetId": "asset-dep-mlkem768",
+        "observationIds": [
+          "obs-dep-mlkem"
+        ],
+        "matchingRule": "primitive-and-parameter-match",
+        "rationale": "Synthetic claim concerns ML-KEM key establishment.",
+        "relationshipStrength": "MAY_AFFECT",
+        "matchedPrimitive": "prim-ml-kem",
+        "matchedParameterSet": "ps-ml-kem-768",
+        "observationKind": "PARSED_FROM_CONFIGURATION",
+        "detectionCategory": "API_REFERENCE_DETECTED",
+        "environment": "production",
+        "confidence": {
+          "level": "high",
+          "rationale": [
+            "Primitive ML-KEM matched on asset asset-dep-mlkem768.",
+            "Parameter set ps-ml-kem-768 matched."
+          ]
+        },
+        "unresolvedQuestions": []
+      },
+      {
+        "matchId": "322b3768e815dab36356cbeb",
+        "findingId": "finding-synth-mlkem-margin",
+        "assetId": "asset-tls-hybrid-kem",
+        "observationIds": [
+          "obs-hybrid-kex"
+        ],
+        "matchingRule": "primitive-and-parameter-match",
+        "rationale": "Synthetic claim concerns ML-KEM key establishment.",
+        "relationshipStrength": "MAY_AFFECT",
+        "matchedPrimitive": "prim-ml-kem",
+        "matchedParameterSet": "ps-ml-kem-768",
+        "observationKind": "DIRECTLY_OBSERVED",
+        "environment": "production",
+        "confidence": {
+          "level": "high",
+          "rationale": [
+            "Primitive ML-KEM matched on asset asset-tls-hybrid-kem.",
+            "Parameter set ps-ml-kem-768 matched."
+          ]
+        },
+        "unresolvedQuestions": []
+      },
+      {
+        "matchId": "59921c30736c96c4c2d32cc8",
+        "findingId": "finding-hawk-prior-cryptanalysis",
+        "assetId": "asset-hawk-codesign",
+        "observationIds": [
+          "obs-hawk-sign"
+        ],
+        "matchingRule": "primitive-match",
+        "rationale": "Finding targets HAWK signature candidate specifically.",
+        "relationshipStrength": "MAY_AFFECT",
+        "matchedPrimitive": "prim-hawk",
+        "observationKind": "DIRECTLY_OBSERVED",
+        "environment": "production",
+        "confidence": {
+          "level": "medium",
+          "rationale": [
+            "Primitive HAWK matched on asset asset-hawk-codesign."
+          ]
+        },
+        "unresolvedQuestions": []
+      }
+    ],
+    "exposures": [
+      {
+        "assessmentId": "01ee0dc93f8c830ce59281ac2bbb",
+        "findingId": "finding-hawk-prior-cryptanalysis",
+        "assetId": "asset-hawk-codesign",
+        "matchIds": [
+          "59921c30736c96c4c2d32cc8"
+        ],
+        "observationIds": [
+          "obs-hawk-sign"
+        ],
+        "state": "NOT_AFFECTED_BY_THIS_FINDING",
+        "confidence": {
+          "level": "medium",
+          "rationale": [
+            "Required applicability conditions are unsatisfied."
+          ]
+        },
+        "supportingEvidence": [],
+        "contradictingEvidence": [
+          "Author stated prior results did not require production changes — confirm any new announcement separately."
+        ],
+        "missingEvidence": [],
+        "applicabilityNotes": [
+          "Applicability conditions exclude this asset for this finding."
+        ],
+        "assessedAt": "2026-11-30T20:00:02.000Z",
+        "knowledgeBaseVersion": "kb-2026.11.0",
+        "engineVersion": "0.1.0",
+        "evidenceTrust": {
+          "required": false,
+          "trusted": true,
+          "decisionConstraint": "none",
+          "artifactChecks": []
+        },
+        "priorAssessmentId": "01ee0dc93f8c830ce59281ac2bbb",
+        "changeReason": "Reassessed with equivalent state; historical record preserved."
+      },
+      {
+        "assessmentId": "72594c4797029822bb9d54874739",
+        "findingId": "finding-synth-mlkem-margin",
+        "assetId": "asset-dep-mlkem768",
+        "matchIds": [
+          "193eb412f98bbe722477cfd3"
+        ],
+        "observationIds": [
+          "obs-dep-mlkem"
+        ],
+        "state": "POTENTIALLY_AFFECTED",
+        "confidence": {
+          "level": "medium",
+          "rationale": [
+            "Evidence suggests possible exposure but confirmation criteria are not met.",
+            "Primitive ML-KEM matched on asset asset-dep-mlkem768.",
+            "Parameter set ps-ml-kem-768 matched."
+          ]
+        },
+        "supportingEvidence": [
+          "primitive-and-parameter-match: Synthetic claim concerns ML-KEM key establishment."
+        ],
+        "contradictingEvidence": [],
+        "missingEvidence": [
+          "One or more required applicability conditions remain unknown."
+        ],
+        "applicabilityNotes": [],
+        "assessedAt": "2026-11-30T20:00:02.000Z",
+        "knowledgeBaseVersion": "kb-2026.11.0",
+        "engineVersion": "0.1.0",
+        "evidenceTrust": {
+          "required": false,
+          "trusted": true,
+          "decisionConstraint": "none",
+          "artifactChecks": []
+        },
+        "priorAssessmentId": "72594c4797029822bb9d54874739",
+        "changeReason": "Reassessed with equivalent state; historical record preserved."
+      },
+      {
+        "assessmentId": "826842795887d3c83dc44b6516c7",
+        "findingId": "finding-synth-mlkem-margin",
+        "assetId": "asset-tls-hybrid-kem",
+        "matchIds": [
+          "322b3768e815dab36356cbeb"
+        ],
+        "observationIds": [
+          "obs-hybrid-kex"
+        ],
+        "state": "POTENTIALLY_AFFECTED",
+        "confidence": {
+          "level": "medium",
+          "rationale": [
+            "Evidence suggests possible exposure but confirmation criteria are not met.",
+            "Primitive ML-KEM matched on asset asset-tls-hybrid-kem.",
+            "Parameter set ps-ml-kem-768 matched."
+          ]
+        },
+        "supportingEvidence": [
+          "primitive-and-parameter-match: Synthetic claim concerns ML-KEM key establishment."
+        ],
+        "contradictingEvidence": [],
+        "missingEvidence": [
+          "One or more required applicability conditions remain unknown."
+        ],
+        "applicabilityNotes": [],
+        "assessedAt": "2026-11-30T20:00:02.000Z",
+        "knowledgeBaseVersion": "kb-2026.11.0",
+        "engineVersion": "0.1.0",
+        "evidenceTrust": {
+          "required": true,
+          "trusted": false,
+          "decisionConstraint": "integrity-unverified-blocks-decisive-state",
+          "artifactChecks": [
+            {
+              "sourcePath": "",
+              "status": "UNVERIFIED",
+              "detail": "Telemetry/passive evidence class requires artifact integrity but no sourceReference paths remain.",
+              "authoritative": true
+            }
+          ],
+          "blockingReason": "Telemetry-backed assessment lacks source artifact paths for authoritative re-hash."
+        },
+        "priorAssessmentId": "826842795887d3c83dc44b6516c7",
+        "changeReason": "Reassessed with equivalent state; historical record preserved."
+      }
+    ],
+    "recommendations": [
+      {
+        "id": "0e219c9b66f279bb8d10ab84",
+        "findingId": "finding-synth-mlkem-margin",
+        "assetId": "asset-dep-mlkem768",
+        "exposureAssessmentId": "72594c4797029822bb9d54874739",
+        "action": "monitor-pending-research",
+        "rationale": "Finding: [SYNTHETIC] ML-KEM security-margin reassessment (not demonstrated practical break). Exposure state: POTENTIALLY_AFFECTED. Potential exposure with incomplete evidence — monitor and gather missing evidence. Missing: One or more required applicability conditions remain unknown.. SYNTHETIC finding — for lab demonstration only.",
+        "priority": "monitor",
+        "confidence": {
+          "level": "medium",
+          "rationale": [
+            "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+            "Evidence suggests possible exposure but confirmation criteria are not met.",
+            "Primitive ML-KEM matched on asset asset-dep-mlkem768.",
+            "Parameter set ps-ml-kem-768 matched."
+          ]
+        },
+        "prerequisites": [],
+        "verificationRequirements": [
+          "Re-run discovery against the same allowlisted scope.",
+          "Compare observation IDs and evidence fingerprints before vs after.",
+          "Reassess the research finding against the updated inventory."
+        ],
+        "rollbackConsiderations": [
+          "Do not auto-revert without recording post-change discovery evidence.",
+          "Preserve prior certificates/configs until verification succeeds."
+        ],
+        "status": "open"
+      },
+      {
+        "id": "970f93d3d7bc356f6ef0e23a",
+        "findingId": "finding-hawk-prior-cryptanalysis",
+        "assetId": "asset-hawk-codesign",
+        "exposureAssessmentId": "01ee0dc93f8c830ce59281ac2bbb",
+        "action": "no-immediate-change",
+        "rationale": "Finding: Prior HAWK signature-candidate cryptanalysis (not a universal PQ break). Exposure state: NOT_AFFECTED_BY_THIS_FINDING. Not affected by this finding — no migration action required for this claim. SYNTHETIC finding — for lab demonstration only.",
+        "priority": "none",
+        "confidence": {
+          "level": "medium",
+          "rationale": [
+            "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+            "Required applicability conditions are unsatisfied."
+          ]
+        },
+        "prerequisites": [],
+        "verificationRequirements": [
+          "Keep historical assessment.",
+          "Subscribe to research updates for this finding family."
+        ],
+        "rollbackConsiderations": [
+          "Do not auto-revert without recording post-change discovery evidence.",
+          "Preserve prior certificates/configs until verification succeeds."
+        ],
+        "status": "open"
+      },
+      {
+        "id": "fa771c9c9ecb0ba08cb4c024",
+        "findingId": "finding-synth-mlkem-margin",
+        "assetId": "asset-tls-hybrid-kem",
+        "exposureAssessmentId": "826842795887d3c83dc44b6516c7",
+        "action": "monitor-pending-research",
+        "rationale": "Finding: [SYNTHETIC] ML-KEM security-margin reassessment (not demonstrated practical break). Exposure state: POTENTIALLY_AFFECTED. Potential exposure on production/internet-facing asset — confirm applicability before change. Exposure confidence: medium. SYNTHETIC finding — for lab demonstration only.",
+        "priority": "medium",
+        "confidence": {
+          "level": "medium",
+          "rationale": [
+            "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+            "Evidence suggests possible exposure but confirmation criteria are not met.",
+            "Primitive ML-KEM matched on asset asset-tls-hybrid-kem.",
+            "Parameter set ps-ml-kem-768 matched."
+          ]
+        },
+        "prerequisites": [],
+        "verificationRequirements": [
+          "Re-run discovery against the same allowlisted scope.",
+          "Compare observation IDs and evidence fingerprints before vs after.",
+          "Reassess the research finding against the updated inventory.",
+          "Verify negotiated endpoint properties with an authorized TLS probe."
+        ],
+        "rollbackConsiderations": [
+          "Do not auto-revert without recording post-change discovery evidence.",
+          "Preserve prior certificates/configs until verification succeeds."
+        ],
+        "status": "open"
+      }
+    ],
+    "failures": [
+      {
+        "stage": "normalize",
+        "code": "SKIPPED_DOCUMENT",
+        "message": "cirg-formation-notice: Secondary reporting / commentary / news cannot establish a verified cryptographic claim."
+      },
+      {
+        "stage": "normalize",
+        "code": "SKIPPED_DOCUMENT",
+        "message": "reuters-secondary-pq-announcement: Secondary reporting / commentary / news cannot establish a verified cryptographic claim."
+      },
+      {
+        "stage": "normalize",
+        "code": "SKIPPED_DOCUMENT",
+        "message": "rsa2048-rumor-secondary: Secondary reporting / commentary / news cannot establish a verified cryptographic claim."
+      }
+    ],
+    "limitations": [
+      "Ingestion success does not imply scientific validation of claims.",
+      "Secondary reporting and news are never treated as proof of vulnerability.",
+      "Assumption-level matches do not confirm practical attacks against deployments.",
+      "Parameter-set applicability is evaluated independently; family-wide extrapolation is refused.",
+      "Dependency capability ≠ active usage; comments/strings ≠ runtime crypto.",
+      "Exposure confidence is independent of organizational priority.",
+      "Recommendations are decision support only — no automatic migration or config changes.",
+      "Remote authoritative sources are registered but disabled in v1; local allowlisted fixtures are used.",
+      "No FIPS validation, certification, or production-readiness claims are made.",
+      "Passive artifact digest match proves consistency with a recorded hash — not sensor authenticity.",
+      "Decisive exposure states require INTACT integrity verification for passive evidence (E2E-EXP-01)."
+    ],
+    "synthetic": true
+  },
+  "validation": [
+    {
+      "stage": "independent-validation-and-reassessment",
+      "status": "completed",
+      "summary": "Reassessment produced 0 transition(s); findings=2.",
+      "details": [],
+      "startedAt": "2026-11-30T20:00:02.000Z",
+      "finishedAt": "2026-11-30T20:00:02.000Z"
+    }
+  ],
+  "assuranceBoundaries": {
+    "invCustStatus": "IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION",
+    "invCustCommits": [
+      "6a09229",
+      "c25e660"
+    ],
+    "e2eExposureVerdict": "VERIFIED_WITH_LIMITATIONS",
+    "notes": [
+      "INV-CUST Medium DIGFORGE/REPOINT-DIG remediation awaits independent verification.",
+      "Historical trust-boundary Round-1/2/3 verdicts remain intact and are not rewritten by CVR.",
+      "Do not treat CVR exercise success as elevating those assurance boundaries."
+    ]
+  },
+  "limitations": [
+    "CVR manages organizational response to a cryptographic finding; it does not prove a mathematical attack is valid.",
+    "CVR does not invent proven replacement algorithms — only maps to known knowledge-base alternatives.",
+    "Secondary reporting / news / CIRG formation notices are preserved but cannot confirm a break.",
+    "Hybrid KEM is never a universal fix; signature findings require signature-path remediation.",
+    "Controlled migration intents are decision-support only — authorize-gated, never auto-executed.",
+    "INV-CUST remains IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION — not silently promoted.",
+    "Broader E2E exposure-decision assurance remains VERIFIED_WITH_LIMITATIONS.",
+    "No FIPS validation, certification, or production-readiness claim is made.",
+    "Ingestion success does not imply scientific validation of claims.",
+    "Secondary reporting and news are never treated as proof of vulnerability.",
+    "Assumption-level matches do not confirm practical attacks against deployments.",
+    "Parameter-set applicability is evaluated independently; family-wide extrapolation is refused.",
+    "Dependency capability ≠ active usage; comments/strings ≠ runtime crypto.",
+    "Exposure confidence is independent of organizational priority.",
+    "Recommendations are decision support only — no automatic migration or config changes.",
+    "Remote authoritative sources are registered but disabled in v1; local allowlisted fixtures are used.",
+    "No FIPS validation, certification, or production-readiness claims are made.",
+    "Passive artifact digest match proves consistency with a recorded hash — not sensor authenticity.",
+    "Decisive exposure states require INTACT integrity verification for passive evidence (E2E-EXP-01)."
+  ],
+  "executiveBrief": [
+    "Exercise: Anthropic announcement — Emergency CVR exercise",
+    "Sources preserved: 5; secondary/no-claim: 2",
+    "Actionable findings after claim verification: 2",
+    "Exposure: confirmed=0, potential=2, expert=0, unknown=0, not-affected=1",
+    "Strategy[finding-hawk-prior-cryptanalysis]: role=signature kind=expert-review-before-change — Signature-scheme finding requires expert confirmation before trust-chain changes.",
+    "Strategy[finding-synth-mlkem-margin]: role=kem kind=hybrid-kem-while-investigating — For a post-quantum key-establishment weakness under investigation, a hybrid KEM (classical + alternate/stronger PQ) may be appropriate while research continues.",
+    "Qualification: INV-CUST awaiting independent verification; E2E exposure verdict remains VERIFIED_WITH_LIMITATIONS.",
+    "Platform role: organizational response to cryptographic discovery — not proof of attack validity."
+  ]
+}

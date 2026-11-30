@@ -1,0 +1,59 @@
+{
+  "documentId": "anthropic-hawk-prior-published",
+  "title": "[CONTEXT] Prior published Anthropic cryptanalysis targeting HAWK (signature candidate)",
+  "publicationType": "original-research",
+  "organizationOrAuthor": "Anthropic (historical public cryptanalysis context — exercise fixture summarizing known prior work)",
+  "publicationDate": "2024-01-01",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "isSecondaryReporting": false,
+  "claims": [
+    {
+      "id": "finding-hawk-prior-cryptanalysis",
+      "title": "Prior HAWK signature-candidate cryptanalysis (not a universal PQ break)",
+      "summary": "Historical public Anthropic cryptanalysis work targeted HAWK, a post-quantum signature candidate (not a FIPS standardized algorithm). Anthropic stated those results did not require production-system changes. Used here to exercise signature-path CVR strategy — distinct from hybrid KEM response.",
+      "findingType": "mathematical-cryptanalysis",
+      "synthetic": true,
+      "securityImpact": "Candidate signature scheme analysis. Author-stated: no production-system changes required for that prior work. Does not establish a break of ML-KEM, ML-DSA, or RSA-2048.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": true,
+        "concrete": false,
+        "demonstrated": false,
+        "complexityNotes": [
+          "Prior work on HAWK candidate — not demonstrated as a production TLS/PKI emergency",
+          "Author disposition: no production-system changes required"
+        ]
+      },
+      "relationships": [
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "primitive",
+          "targetId": "prim-hawk",
+          "rationale": "Finding targets HAWK signature candidate specifically.",
+          "evidenceRefs": ["anthropic-hawk-prior-published"],
+          "inventoryProperty": "certificateSignatureAlgorithm"
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-hawk-deployed",
+          "description": "HAWK must be deployed in the estate for operational exposure.",
+          "required": true,
+          "status": "unknown"
+        },
+        {
+          "id": "cond-prod-impact",
+          "description": "Author stated prior results did not require production changes — confirm any new announcement separately.",
+          "required": true,
+          "status": "unsatisfied"
+        }
+      ]
+    }
+  ]
+}
