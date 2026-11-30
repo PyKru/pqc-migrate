@@ -23,7 +23,7 @@ git rev-parse HEAD
 |-------|---------|--------|
 | Discovery | `npm run test:discovery` | **20/20** passed (pre- and post-) |
 | Intelligence | `npm run test:intelligence` | **13/13** passed (incl. misleading-disclosure core scenario) |
-| Full suite | `npm test` | See latest push CI / local `npm test` after ADV-CORE-1 |
+| Full suite | `npm test` | **276/276** passed after ADV-CORE-1 |
 
 ## 3. Architecture decisions
 
