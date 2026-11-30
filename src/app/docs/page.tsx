@@ -143,7 +143,7 @@ npm run dev -- --port 3457`}
           <source src="/demo-workflow.mp4" type="video/mp4" />
         </video>
         <p className="mt-3 text-sm text-[var(--slate-soft)]">
-          ~4 min synthetic walkthrough (
+          ~3–4 min narrated synthetic walkthrough (
           <code className="rounded bg-white/70 px-1.5 py-0.5 text-[var(--ink)]">
             docs/media/design-partner-demo.mp4
           </code>

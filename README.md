@@ -34,7 +34,7 @@ Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturi
 
 ## Demonstration
 
-**Design-partner demo (~4 min, synthetic `sample-estate` only):** start → discover → RSA/ECC findings → risk scores → hybrid→PQ plan → evidence export.
+**Design-partner demo (~3–4 min with narration, synthetic `sample-estate` only):** start → discover → RSA/ECC findings → risk scores → hybrid→PQ plan → evidence export.
 
 - Video: [`docs/media/design-partner-demo.mp4`](./docs/media/design-partner-demo.mp4) (also `/design-partner-demo.mp4` when the app runs)
 - Short motion overview: [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif) / [`demo-workflow.mp4`](./docs/media/demo-workflow.mp4)
