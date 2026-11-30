@@ -41,6 +41,8 @@
     "interop:evidence:verify": "tsx scripts/independent-evidence-verify.ts",
     "interop:assurance-summary": "tsx scripts/assurance-summary.ts",
     "demo:migration-readiness": "tsx scripts/migration-readiness-demo.ts",
+    "demo:migration-assurance": "tsx scripts/migration-assurance-demo.ts",
+    "test:assurance": "vitest run tests/integration/migration-assurance.test.ts",
     "provenance": "bash scripts/release-provenance.sh",
     "pqc": "tsx cli/pqc-migrate.ts"
   },

@@ -13,7 +13,7 @@ The Foundation Release (v0.1.0) is implemented. The next milestone is **not** sh
 | Item | Status |
 |------|--------|
 | Version remains **0.1.0** | ✅ |
-| **184-test** suite preserved (floor ≥157) | ✅ |
+| **199-test** suite preserved (floor ≥157) | ✅ |
 | Four progressive validation gates passing | ✅ `npm run test:gates` |
 | Enterprise pilot skill created and linked | ✅ [`skills/enterprise-pilot-readiness/SKILL.md`](../../skills/enterprise-pilot-readiness/SKILL.md) |
 | Feature expansion intentionally deprioritized | ✅ |

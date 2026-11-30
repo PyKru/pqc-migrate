@@ -94,6 +94,8 @@ Prior v2 opportunities (CBOM, scanner/provider integrations, evidence packaging)
 | **2** | **Durable rollback/recovery wired to the readiness path** | Modules exist; demo still in-memory — hard gate to production trust |
 | **3** | **Provider-failure & downgrade-resistance hardening** | Closes weakest demo step without allowing weaker classical fallback |
 
+**Follow-up (same package `0.1.0`):** Production-Grade Migration Assurance lands under `migration/assurance/*` — operation-bound evidence, independent verify after restart, **child-process crash injection + durable resume/rollback**, provider outage fail-closed, weaker-fallback rejection, tamper/stale/mismatch rejection, no secrets in exports. See [`migration/production-grade-assurance.md`](./migration/production-grade-assurance.md). This is **not** a full orchestration platform.
+
 CBOM and scanner adapters remain **important supporting work** (Phase deepen), not the #1 greenfield gap.
 
 Acceptance criteria sketches: [`competitive-executive-summary.md`](./competitive-executive-summary.md) · gap detail: [`production-orchestration-gap-analysis.md`](./production-orchestration-gap-analysis.md).

@@ -87,6 +87,8 @@ Classifications used below:
 
 **Verdict:** Evidence-backed validation is a **product direction with partial machinery**. The readiness demo does **not** yet produce independently verifiable, operation-bound migration attestations comparable to the hardened external-interop evidence path.
 
+**Update (Production-Grade Migration Assurance):** `migration/assurance/*` now produces durable, operation-bound evidence with independent on-disk verification (tamper/stale/mismatch/secret checks). The readiness demo path remains separate; assurance is a focused milestone — **not** full production orchestration.
+
 ---
 
 ## D. Rollback and recovery (hard test)
@@ -107,6 +109,8 @@ Classifications used below:
 
 **Production-safe rollback would require:** durable encrypted checkpoint store, keyed to asset+run, authenticated policy binding, crash-consistent stages, tested restore after kill -9, and explicit non-secret key identifiers — **none of which the readiness demo establishes**.
 
+**Update:** `migration/assurance` demonstrates durable checkpoints + **real child-process crash** (exit 77) with resume/rollback and independent verify. Still single-operation / local-first — not fleet orchestration or kill -9 of arbitrary OS processes beyond the assurance worker.
+
 ---
 
 ## E. Provider failure and downgrade resistance (hard test)
@@ -125,6 +129,8 @@ Classifications used below:
 | Fallback to weaker classical | **IV** (refused when negotiated weaker) | Must remain fail-closed — **do not** add silent classical fallback |
 
 **Verdict:** Downgrade **policy** is strong. Provider **fault injection / mid-flight failure** is the weakest operational area and must not be papered over with insecure fallbacks.
+
+**Update:** Assurance milestone injects provider outage before/during execution and refuses weaker classical fallback; weaker negotiation attempts remain rejected under default policy (`npm run test:assurance`).
 
 ---
 

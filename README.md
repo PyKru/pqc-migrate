@@ -2,7 +2,7 @@
 
 **Infrastructure visibility and PQC migration-planning layer**  
 **Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)  
-**Suite:** **184** tests exact (floor ≥157) · four progressive gates · [Evidence register](./docs/evidence/REGISTER.md)
+**Suite:** **199** tests exact (floor ≥157) · four progressive gates · [Evidence register](./docs/evidence/REGISTER.md)
 
 PQC Migrate is an open-source **infrastructure visibility and migration-planning layer** for post-quantum readiness — not a drop-in RSA replacement, and not a product that declares RSA-2048 immediately obsolete. It helps organizations see cryptographic exposure and plan a **safe transition** toward standardized PQC (NIST ML-KEM / ML-DSA) while classical systems continue to run.
 
@@ -42,9 +42,11 @@ Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturi
 
 ```bash
 npm run demo:migration-readiness
+npm run demo:migration-assurance   # operation-bound evidence + process-crash rollback
+npm run test:assurance             # acceptance suite (incl. real child-process crash)
 ```
 
-Architecture: [`docs/media/rsa-ecdh-pqc-migration-architecture.png`](./docs/media/rsa-ecdh-pqc-migration-architecture.png) · Guide: [`docs/migration/operational-readiness-demo.md`](./docs/migration/operational-readiness-demo.md) · Evidence: `docs/evidence/migration-readiness/`
+Architecture: [`docs/media/rsa-ecdh-pqc-migration-architecture.png`](./docs/media/rsa-ecdh-pqc-migration-architecture.png) · Guide: [`docs/migration/operational-readiness-demo.md`](./docs/migration/operational-readiness-demo.md) · Assurance: [`docs/migration/production-grade-assurance.md`](./docs/migration/production-grade-assurance.md) · Evidence: `docs/evidence/migration-readiness/`
 
 **Design-partner demo (~3–4 min, synthetic `sample-estate` only):** start → discover → RSA/ECC findings → risk scores → hybrid→PQ plan → evidence export.
 
@@ -193,7 +195,7 @@ Acceptance: discover estate → assess risk → emit migration plan/report — *
 
 ### Active phase: Enterprise Pilot Readiness
 
-The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **184-test** suite (floor ≥157) and four progressive gates.
+The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **199-test** suite (floor ≥157) and four progressive gates.
 
 | Pointer | |
 |---------|---|

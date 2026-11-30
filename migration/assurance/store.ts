@@ -1,0 +1,170 @@
+/**
+ * Durable on-disk store for migration assurance runs.
+ * Secrets (keyring) live only under private/; never copied into evidence exports.
+ */
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+  rmSync,
+} from "node:fs";
+import path from "node:path";
+import { createHash, randomUUID } from "node:crypto";
+import type { HybridKeyring } from "../../core/crypto";
+import type { MigrationCheckpoint } from "../rollback";
+import type {
+  AssuranceOperationEvidence,
+  AssuranceRunManifest,
+} from "./types";
+import { PACKAGE_VERSION_PIN } from "./types";
+
+export function assuranceRoot(base?: string): string {
+  return path.resolve(
+    base ??
+      process.env.PQC_ASSURANCE_DIR ??
+      path.join(process.cwd(), ".pqc-migrate/assurance"),
+  );
+}
+
+export function createAssuranceRunDir(options?: {
+  root?: string;
+  runId?: string;
+}): { runId: string; storePath: string } {
+  const runId = options?.runId ?? randomUUID();
+  const storePath = path.join(assuranceRoot(options?.root), runId);
+  mkdirSync(path.join(storePath, "private"), { recursive: true, mode: 0o700 });
+  mkdirSync(storePath, { recursive: true, mode: 0o700 });
+  return { runId, storePath };
+}
+
+function atomicWrite(filePath: string, body: string, mode = 0o600) {
+  mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
+  const tmp = `${filePath}.tmp.${process.pid}`;
+  writeFileSync(tmp, body, { mode });
+  renameSync(tmp, filePath);
+}
+
+export function rawFileSha256(filePath: string): string {
+  return createHash("sha256").update(readFileSync(filePath)).digest("hex");
+}
+
+export function writePrivateKeyring(
+  storePath: string,
+  keyring: HybridKeyring,
+): void {
+  atomicWrite(
+    path.join(storePath, "private", "keyring.json"),
+    JSON.stringify(keyring, null, 2),
+    0o600,
+  );
+}
+
+export function readPrivateKeyring(storePath: string): HybridKeyring {
+  return JSON.parse(
+    readFileSync(path.join(storePath, "private", "keyring.json"), "utf8"),
+  ) as HybridKeyring;
+}
+
+export function writeCheckpoint(
+  storePath: string,
+  checkpoint: MigrationCheckpoint,
+): void {
+  atomicWrite(
+    path.join(storePath, "checkpoint.json"),
+    JSON.stringify(checkpoint, null, 2),
+  );
+}
+
+export function readCheckpoint(storePath: string): MigrationCheckpoint | null {
+  const p = path.join(storePath, "checkpoint.json");
+  if (!existsSync(p)) return null;
+  return JSON.parse(readFileSync(p, "utf8")) as MigrationCheckpoint;
+}
+
+export function writeEvidence(
+  storePath: string,
+  evidence: AssuranceOperationEvidence,
+): void {
+  atomicWrite(
+    path.join(storePath, "evidence.json"),
+    JSON.stringify(evidence, null, 2),
+  );
+}
+
+export function readEvidence(storePath: string): AssuranceOperationEvidence {
+  return JSON.parse(
+    readFileSync(path.join(storePath, "evidence.json"), "utf8"),
+  ) as AssuranceOperationEvidence;
+}
+
+export function writeManifest(
+  storePath: string,
+  manifest: AssuranceRunManifest,
+): void {
+  atomicWrite(
+    path.join(storePath, "manifest.json"),
+    JSON.stringify(manifest, null, 2),
+  );
+}
+
+export function readManifest(storePath: string): AssuranceRunManifest {
+  return JSON.parse(
+    readFileSync(path.join(storePath, "manifest.json"), "utf8"),
+  ) as AssuranceRunManifest;
+}
+
+export function buildManifest(options: {
+  storePath: string;
+  runId: string;
+  operationId: string;
+  createdAt: string;
+  stagesCompleted: AssuranceRunManifest["stagesCompleted"];
+  lastDurableStage: AssuranceRunManifest["lastDurableStage"];
+  status: AssuranceRunManifest["status"];
+  evidenceContentSha256: string;
+}): AssuranceRunManifest {
+  const evidencePath = path.join(options.storePath, "evidence.json");
+  const artifactHashes: AssuranceRunManifest["artifactHashes"] = {
+    "evidence.json": rawFileSha256(evidencePath),
+  };
+  const checkpointPath = path.join(options.storePath, "checkpoint.json");
+  if (existsSync(checkpointPath)) {
+    artifactHashes["checkpoint.json"] = rawFileSha256(checkpointPath);
+  }
+  const manifest: AssuranceRunManifest = {
+    kind: "migration-assurance-run",
+    schemaVersion: "1.0.0",
+    packageVersion: PACKAGE_VERSION_PIN,
+    runId: options.runId,
+    operationId: options.operationId,
+    createdAt: options.createdAt,
+    storePath: options.storePath,
+    stagesCompleted: options.stagesCompleted,
+    lastDurableStage: options.lastDurableStage,
+    status: options.status,
+    artifactHashes,
+    evidenceContentSha256: options.evidenceContentSha256,
+    secretsExported: false,
+  };
+  writeManifest(options.storePath, manifest);
+  return manifest;
+}
+
+export function wipePrivate(storePath: string): void {
+  const priv = path.join(storePath, "private");
+  if (existsSync(priv)) {
+    rmSync(priv, { recursive: true, force: true });
+  }
+}
+
+export function assertNoSecretsInExport(text: string): void {
+  if (
+    /BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|secretKeyB64|"sharedSecret"|"privateKeyPem"/i.test(
+      text,
+    )
+  ) {
+    throw new Error("Refusing to export assurance artifact containing secrets");
+  }
+}
