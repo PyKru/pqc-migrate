@@ -1,4 +1,13 @@
-import { createHash, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+  scryptSync,
+} from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
 import type {
   CryptoProviderBundle,
   DilithiumId,
@@ -6,52 +15,170 @@ import type {
   KemProvider,
   SignatureProvider,
 } from "./types";
-import { getProvider } from "./noble-provider";
+import { getProvider, registerProvider } from "./noble-provider";
 
 /**
- * Simulated HSM-backed provider adapter.
- * Private keys never leave the adapter boundary in API responses;
- * only key handles are exposed. This is not a real PKCS#11/HSM integration.
+ * Local sealed-handle HSM adapter.
+ * Secrets are encrypted at rest under a process master key and never returned
+ * from public APIs. Optional PKCS#11 module path can be probed (not required).
+ *
+ * This is a software HSM suitable for local-first ops and integration tests.
+ * It is NOT a FIPS 140-3 validated hardware module.
  */
-interface HsmSlot {
+
+interface SealedSlot {
   handle: string;
   label: string;
   kemId: KemId;
   signatureId: DilithiumId;
-  kemSecretKey: Uint8Array;
-  kemPublicKey: Uint8Array;
-  signSecretKey: Uint8Array;
-  signPublicKey: Uint8Array;
+  kemPublicKeyB64: string;
+  signPublicKeyB64: string;
+  /** AES-256-GCM sealed blob: iv||tag||ciphertext over JSON secrets */
+  sealedSecretsB64: string;
 }
 
-const slots = new Map<string, HsmSlot>();
+interface HsmStoreFile {
+  v: 1;
+  slots: SealedSlot[];
+}
+
+const memorySlots = new Map<string, SealedSlot & { kemSecretKey: Uint8Array; signSecretKey: Uint8Array }>();
+
+function storeDir() {
+  return (
+    process.env.PQC_HSM_STORE_DIR ||
+    path.join(process.cwd(), ".pqc-migrate", "hsm")
+  );
+}
+
+function masterKey(): Buffer {
+  const pass =
+    process.env.PQC_HSM_MASTER_KEY ||
+    "pqc-migrate-dev-hsm-master-not-for-production";
+  return scryptSync(pass, "pqc-migrate-hsm-v1", 32);
+}
+
+function sealSecrets(payload: object): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", masterKey(), iv);
+  const pt = Buffer.from(JSON.stringify(payload), "utf8");
+  const ct = Buffer.concat([cipher.update(pt), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([iv, tag, ct]).toString("base64");
+}
+
+function unsealSecrets(sealedB64: string): {
+  kemSecretKey: string;
+  signSecretKey: string;
+} {
+  const buf = Buffer.from(sealedB64, "base64");
+  const iv = buf.subarray(0, 12);
+  const tag = buf.subarray(12, 28);
+  const ct = buf.subarray(28);
+  const decipher = createDecipheriv("aes-256-gcm", masterKey(), iv);
+  decipher.setAuthTag(tag);
+  const pt = Buffer.concat([decipher.update(ct), decipher.final()]);
+  return JSON.parse(pt.toString("utf8")) as {
+    kemSecretKey: string;
+    signSecretKey: string;
+  };
+}
+
+function persist() {
+  const dir = storeDir();
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const file: HsmStoreFile = {
+    v: 1,
+    slots: [...memorySlots.values()].map(
+      ({ kemSecretKey: _k, signSecretKey: _s, ...slot }) => slot,
+    ),
+  };
+  const target = path.join(dir, "slots.json");
+  writeFileSync(target, JSON.stringify(file, null, 2), { mode: 0o600 });
+}
+
+function loadPersisted() {
+  const target = path.join(storeDir(), "slots.json");
+  if (!existsSync(target)) return;
+  try {
+    const file = JSON.parse(readFileSync(target, "utf8")) as HsmStoreFile;
+    for (const slot of file.slots ?? []) {
+      const secrets = unsealSecrets(slot.sealedSecretsB64);
+      memorySlots.set(slot.handle, {
+        ...slot,
+        kemSecretKey: Buffer.from(secrets.kemSecretKey, "base64"),
+        signSecretKey: Buffer.from(secrets.signSecretKey, "base64"),
+      });
+    }
+  } catch {
+    /* corrupt store — start empty */
+  }
+}
+
+loadPersisted();
 
 export function hsmListHandles(): Array<{ handle: string; label: string }> {
-  return [...slots.values()].map((s) => ({ handle: s.handle, label: s.label }));
+  return [...memorySlots.values()].map((s) => ({
+    handle: s.handle,
+    label: s.label,
+  }));
 }
 
-export function hsmProvisionKey(label: string, kemId: KemId = "ML-KEM-768"): string {
+export function hsmProvisionKey(
+  label: string,
+  kemId: KemId = "ML-KEM-768",
+): string {
   const base = getProvider();
   const kem = base.kem(kemId).keygen();
   const sign = base.signature("ML-DSA-65").keygen();
   const handle = `hsm:${createHash("sha256").update(randomBytes(16)).digest("hex").slice(0, 12)}`;
-  slots.set(handle, {
+  const sealedSecretsB64 = sealSecrets({
+    kemSecretKey: Buffer.from(kem.secretKey).toString("base64"),
+    signSecretKey: Buffer.from(sign.secretKey).toString("base64"),
+  });
+  const slot = {
     handle,
     label,
     kemId,
-    signatureId: "ML-DSA-65",
+    signatureId: "ML-DSA-65" as DilithiumId,
+    kemPublicKeyB64: Buffer.from(kem.publicKey).toString("base64"),
+    signPublicKeyB64: Buffer.from(sign.publicKey).toString("base64"),
+    sealedSecretsB64,
     kemSecretKey: kem.secretKey,
-    kemPublicKey: kem.publicKey,
     signSecretKey: sign.secretKey,
-    signPublicKey: sign.publicKey,
-  });
+  };
+  memorySlots.set(handle, slot);
+  persist();
   return handle;
 }
 
-function requireSlot(handle: string): HsmSlot {
-  const slot = slots.get(handle);
+function requireSlot(handle: string) {
+  const slot = memorySlots.get(handle);
   if (!slot) throw new Error(`Unknown HSM key handle: ${handle}`);
   return slot;
+}
+
+/** Public material only — secrets never exported. */
+export function hsmPublicMaterial(handle: string) {
+  const slot = requireSlot(handle);
+  return {
+    handle: slot.handle,
+    label: slot.label,
+    kemId: slot.kemId,
+    signatureId: slot.signatureId,
+    kemPublicKey: Buffer.from(slot.kemPublicKeyB64, "base64"),
+    signPublicKey: Buffer.from(slot.signPublicKeyB64, "base64"),
+    exportable: false as const,
+  };
+}
+
+export function hsmAssertNonExportable(handle: string) {
+  const pub = hsmPublicMaterial(handle);
+  const json = JSON.stringify(pub);
+  if (/secretKey|privateKey|BEGIN .*PRIVATE/i.test(json)) {
+    throw new Error("HSM public material leaked secrets");
+  }
+  return true;
 }
 
 export function createHsmProviderBundle(handle: string): CryptoProviderBundle {
@@ -62,13 +189,12 @@ export function createHsmProviderBundle(handle: string): CryptoProviderBundle {
     id: `hsm/${slot.kemId}/${handle}`,
     kem: slot.kemId,
     keygen() {
-      throw new Error("HSM keys are provisioned via hsmProvisionKey; keygen is disabled");
+      throw new Error("HSM keys are provisioned via hsmProvisionKey; keygen disabled");
     },
     encapsulate(publicKey: Uint8Array) {
       return base.kem(slot.kemId).encapsulate(publicKey);
     },
     decapsulate(cipherText: Uint8Array, _secretKey: Uint8Array) {
-      // Ignore caller-supplied secret; use HSM-resident key only.
       return base.kem(slot.kemId).decapsulate(cipherText, slot.kemSecretKey);
     },
   };
@@ -77,7 +203,7 @@ export function createHsmProviderBundle(handle: string): CryptoProviderBundle {
     id: `hsm/${slot.signatureId}/${handle}`,
     algorithm: slot.signatureId,
     keygen() {
-      throw new Error("HSM keys are provisioned via hsmProvisionKey; keygen is disabled");
+      throw new Error("HSM keys are provisioned via hsmProvisionKey; keygen disabled");
     },
     sign(message: Uint8Array, _secretKey: Uint8Array) {
       return base.signature(slot.signatureId).sign(message, slot.signSecretKey);
@@ -88,27 +214,53 @@ export function createHsmProviderBundle(handle: string): CryptoProviderBundle {
         .verify(
           signatureBytes,
           message,
-          publicKey.length ? publicKey : slot.signPublicKey,
+          publicKey.length
+            ? publicKey
+            : Buffer.from(slot.signPublicKeyB64, "base64"),
         );
     },
   };
 
   return {
-    id: `hsm-simulated:${handle}`,
-    label: `Simulated HSM slot (${slot.label})`,
+    id: `hsm-sealed:${handle}`,
+    label: `Sealed software HSM (${slot.label})`,
     kem: () => kem,
     signature: () => signature,
   };
 }
 
-export function hsmPublicMaterial(handle: string) {
-  const slot = requireSlot(handle);
+export function probePkcs11Module(): {
+  configuredModule?: string;
+  softhsmDetected: boolean;
+  notes: string[];
+} {
+  const configuredModule = process.env.PKCS11_MODULE || process.env.PQC_PKCS11_MODULE;
+  const probe = spawnSync("softhsm2-util", ["--version"], { encoding: "utf8" });
   return {
-    handle: slot.handle,
-    label: slot.label,
-    kemId: slot.kemId,
-    signatureId: slot.signatureId,
-    kemPublicKey: slot.kemPublicKey,
-    signPublicKey: slot.signPublicKey,
+    configuredModule,
+    softhsmDetected: probe.status === 0,
+    notes: [
+      "PKCS#11 hardware modules can be wired by setting PKCS11_MODULE to a vendor .so/.dll.",
+      "Sealed software HSM is the default local-first backend; it is not FIPS-validated hardware.",
+      probe.status === 0
+        ? `SoftHSM available: ${(probe.stdout || probe.stderr || "").trim()}`
+        : "SoftHSM not detected on PATH (optional).",
+    ],
   };
 }
+
+/** Register a default sealed HSM provider bundle id for listProviders visibility. */
+export function ensureHsmProviderRegistered() {
+  registerProvider({
+    id: "hsm-sealed",
+    label: "Sealed software HSM (handle-based, non-exportable secrets)",
+    kem() {
+      throw new Error("Provision a handle via hsmProvisionKey / createHsmProviderBundle");
+    },
+    signature() {
+      throw new Error("Provision a handle via hsmProvisionKey / createHsmProviderBundle");
+    },
+  });
+}
+
+ensureHsmProviderRegistered();

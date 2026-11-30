@@ -2,7 +2,11 @@
 export {
   discoverCryptoEstate,
   assessEncryptedData,
+  discoverManifestDeps,
+  discoverCryptoApiUsage,
+  discoverRuntimeCryptoHints,
 } from "../../migration/discovery";
+export type { DiscoverOptions } from "../../migration/discovery";
 export type {
   DiscoveryReport,
   DiscoveredDependency,

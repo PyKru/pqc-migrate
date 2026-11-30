@@ -89,17 +89,19 @@ function usage() {
   return `pqc-migrate — PQC Migrate (Post-Quantum Cryptographic Migration Platform)
 
 Discovery & assessment (first product):
-  discover --path <dir>
+  discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
   inventory --path <dir>
   assess --path <dir> [--weights <json>]
   report --path <dir> [--weights <json>] [--format json|yaml|html|csv] [--out <file>]
   maturity --path <dir>
   certificates inspect --path <dir>
   tls assess --path <dir>
-  tls endpoint --host <name> --authorize YES [--port 443]
+  tls endpoint --host <name> --authorize YES [--port 443] [--max-connections 12]
   data inspect --path <dir>
   ssh assess --path <dir>
   plan --path <dir> [--weights <json>]
+  hsm probe|provision --label <name>
+  kms create --alias <name>
 
 Crypto / providers:
   compatibility
@@ -457,6 +459,7 @@ async function main() {
     const host = argValue(args, "--host");
     const port = Number(argValue(args, "--port") || "443");
     const authorize = argValue(args, "--authorize") === "YES";
+    const maxConnections = Number(argValue(args, "--max-connections") || "12");
     if (!host) {
       console.error("tls endpoint requires --host <hostname>");
       process.exitCode = 3;
@@ -470,7 +473,36 @@ async function main() {
       return;
     }
     const { assessTlsEndpoint } = await import("../infrastructure/tls/endpoint");
-    print(await assessTlsEndpoint({ host, port }), format);
+    print(await assessTlsEndpoint({ host, port, maxConnections }), format);
+    return;
+  }
+
+  if (cmd === "hsm" && sub === "probe") {
+    const { probePkcs11Module, hsmListHandles } = await import(
+      "../core/providers/hsm-adapter"
+    );
+    print({ ...probePkcs11Module(), handles: hsmListHandles() }, format);
+    return;
+  }
+
+  if (cmd === "hsm" && sub === "provision") {
+    const { hsmProvisionKey, hsmPublicMaterial, hsmAssertNonExportable } =
+      await import("../core/providers/hsm-adapter");
+    const label = argValue(args, "--label") || "default";
+    const handle = hsmProvisionKey(label);
+    hsmAssertNonExportable(handle);
+    print({ handle, public: hsmPublicMaterial(handle) }, format);
+    return;
+  }
+
+  if (cmd === "kms" && sub === "create") {
+    const { kmsCreateKey, kmsAssertDescribeHasNoSecrets } = await import(
+      "../core/providers/kms-adapter"
+    );
+    const alias = argValue(args, "--alias") || `key-${Date.now()}`;
+    const created = kmsCreateKey(alias);
+    kmsAssertDescribeHasNoSecrets(alias);
+    print(created, format);
     return;
   }
 
@@ -522,8 +554,28 @@ async function main() {
     const weightsPath = argValue(args, "--weights");
 
     if (cmd === "discover" || cmd === "inventory") {
-      log("info", "discovery.start", { root, readOnly: true });
-      const report = await discoverCryptoEstate(root);
+      const deep = !hasFlag(args, "--no-deep");
+      const runtime =
+        hasFlag(args, "--runtime")
+          ? {
+              pid: Number(argValue(args, "--pid")),
+              authorize: argValue(args, "--authorize") === "YES",
+            }
+          : undefined;
+      if (runtime) {
+        if (!runtime.authorize) {
+          console.error("Runtime discovery requires --authorize YES");
+          process.exitCode = 2;
+          return;
+        }
+        if (!Number.isInteger(runtime.pid) || runtime.pid <= 0) {
+          console.error("Runtime discovery requires --pid <positive integer>");
+          process.exitCode = 3;
+          return;
+        }
+      }
+      log("info", "discovery.start", { root, readOnly: true, deep: deep });
+      const report = await discoverCryptoEstate(root, { deep, runtime });
       log("info", "discovery.complete", {
         total: report.summary.total,
         rsa: report.summary.rsaCount,

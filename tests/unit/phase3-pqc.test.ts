@@ -47,7 +47,7 @@ describe("phase 3 deeper PQC integration", () => {
     const pub = hsmPublicMaterial(handle);
     expect(pub.handle).toBe(handle);
     expect(pub.kemPublicKey.length).toBeGreaterThan(0);
-    expect(createHsmProviderBundle(handle).id).toContain("hsm-simulated");
+    expect(createHsmProviderBundle(handle).id).toContain("hsm-sealed");
 
     const alias = `test/${Date.now()}`;
     const created = kmsCreateKey(alias);

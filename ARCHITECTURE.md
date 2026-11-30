@@ -373,7 +373,9 @@ Polyglot clients under `integrations/{typescript,python,go,java,dotnet,c,openssl
 - Inspect **public** material and configuration hints.  
 - Never require private-key extraction to inventory an estate.  
 - Prefer inference with `inferred: true` over invasive probing.  
-- Sensitive inventory **does not leave** the environment unless the operator exports a report.
+- Sensitive inventory **does not leave** the environment unless the operator exports a report.  
+- **Deep discovery (default):** dependency manifests + static crypto API usage — **never executes** estate application code.  
+- **Runtime hints (opt-in):** authorized `/proc/<pid>/maps` library mapping only — not a debugger attach or memory dump.  
 
 ### 6.2 Scan pipeline
 

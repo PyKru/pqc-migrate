@@ -473,16 +473,25 @@ function scanTextContent(
   }
 }
 
+export interface DiscoverOptions {
+  /** Include dependency manifests + static crypto API usage (default true). */
+  deep?: boolean;
+  /** Optional authorized runtime /proc maps inspection. */
+  runtime?: { pid: number; authorize: boolean };
+}
+
 /**
  * Read-only cryptographic discovery over a filesystem tree.
- * Never modifies files; never prints private key material.
+ * Never modifies files; never prints private key material; never executes estate code.
  */
 export async function discoverCryptoEstate(
   rootPath: string,
+  options: DiscoverOptions = {},
 ): Promise<DiscoveryReport> {
   const abs = path.resolve(rootPath);
   const files = await walk(abs);
   const deps: DiscoveredDependency[] = [];
+  const deep = options.deep !== false;
 
   for (const file of files) {
     const ext = path.extname(file).toLowerCase();
@@ -496,6 +505,19 @@ export async function discoverCryptoEstate(
       continue;
     }
     scanTextContent(file, content, deps);
+  }
+
+  if (deep) {
+    const { discoverManifestDeps } = await import("./manifests");
+    const { discoverCryptoApiUsage } = await import("./api-usage");
+    deps.push(...(await discoverManifestDeps(abs)));
+    deps.push(...(await discoverCryptoApiUsage(abs)));
+  }
+
+  if (options.runtime) {
+    const { discoverRuntimeCryptoHints } = await import("./runtime");
+    const runtime = await discoverRuntimeCryptoHints(options.runtime);
+    deps.push(...runtime.dependencies);
   }
 
   // De-duplicate identical source+algorithm+purpose
@@ -515,7 +537,9 @@ export async function discoverCryptoEstate(
     summary: {
       total: dependencies.length,
       rsaCount: dependencies.filter((d) => d.algorithm.startsWith("RSA")).length,
-      eccCount: dependencies.filter((d) => d.algorithm.includes("ECC")).length,
+      eccCount: dependencies.filter(
+        (d) => d.algorithm.includes("ECC") || d.algorithm.startsWith("EC-"),
+      ).length,
       tlsHints: dependencies.filter((d) => d.purpose === "tls").length,
       highPriority: dependencies.filter((d) => d.migrationPriority >= 70).length,
       codeSigning: dependencies.filter((d) => d.purpose === "code-signing").length,

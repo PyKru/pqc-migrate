@@ -70,7 +70,14 @@ npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/p
 npm run pqc -- certificates inspect --path ./examples/sample-estate
 npm run pqc -- tls assess --path ./examples/sample-estate
 npm run pqc -- ssh assess --path ./examples/sample-estate
+# Optional authorized probes:
+# npm run pqc -- tls endpoint --host example.com --authorize YES
+# npm run pqc -- discover --path . --runtime --pid $$ --authorize YES
+npm run pqc -- hsm provision --label lab
+npm run pqc -- kms create --alias lab-kek
 ```
+
+Certification readiness (what is / is not claimed): [`docs/certification-readiness.md`](./docs/certification-readiness.md)
 
 ## Product lines
 
