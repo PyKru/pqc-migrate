@@ -7,10 +7,10 @@ PQC Migrate ships an OSS CI scanner matrix for pilot readiness. This is **not** 
 | Capability | Tooling | Where | Notes |
 |------------|---------|-------|-------|
 | **Code / test coverage** | Vitest + `@vitest/coverage-v8` | `ci.yml` · `npm run test:coverage` | Threshold floor on `core/`, `migration/`, `engines/`, `cli/`, `infrastructure/` |
-| **SCA** | `npm audit` (high+) + [OSV Scanner](https://google.github.io/osv-scanner/) + Dependabot | `security.yml` · `.github/dependabot.yml` | Blocks on high/critical known vulns when resolvable |
-| **SAST** | GitHub CodeQL + Semgrep (`p/default`, `p/typescript`, `p/nodejs`, `p/owasp-top-ten`) | `security.yml` | Excludes synthetic estates / evidence dumps |
-| **Secret detection** | Gitleaks + PEM marker grep | `security.yml` · `.gitleaks.toml` | Fixtures under `examples/**` allowlisted for demo RSA only |
-| **IaC scanning** | Trivy `config` on `deployment/` | `security.yml` | Docker Compose, Kubernetes, Terraform |
+| **SCA** | `npm audit` (high+) + [OSV Scanner](https://google.github.io/osv-scanner/) + Dependabot | `security.yml` · `.github/dependabot.yml` | OSV uses `--recursive ./` (no legacy `--skip-git`) |
+| **SAST** | GitHub CodeQL + Semgrep (`p/default`, `p/typescript`, `p/nodejs`, `p/owasp-top-ten`) | `security.yml` | Excludes estates/evidence; ignores mutable-tag/cooldown noise rules after hardening deploy + GCM |
+| **Secret detection** | Gitleaks + real PEM armor grep (`-----BEGIN … PRIVATE KEY-----`) | `security.yml` · `.gitleaks.toml` | Docs/regex mentions are not treated as leaked keys; `examples/**` allowlisted |
+| **IaC scanning** | Trivy `config` on `deployment/` via `aquasecurity/trivy-action@v0.36.0` | `security.yml` | Non-root Docker USER + K8s `runAsNonRoot` / no privilege escalation |
 | **Vulnerability scanner coverage** | Trivy `fs` (`vuln,secret,misconfig`) | `security.yml` | Critical/High; unfixed ignored |
 | **DAST** | OWASP ZAP baseline vs local dashboard `:3457` | `security.yml` | Builds + starts Next, then baseline scan |
 | **IAST** | **N/A in OSS CI** | Documented only | Needs a commercial runtime agent in the pilot env; behavioral gates (`test:gate:security`) cover authorize/policy/audit checks |

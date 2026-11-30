@@ -77,7 +77,9 @@ export function unsealKeyring(
   const packed = Buffer.from(fromBase64(sealed.ciphertextB64));
   const tag = packed.subarray(packed.length - 16);
   const body = packed.subarray(0, packed.length - 16);
-  const decipher = createDecipheriv("aes-256-gcm", key, nonce);
+  const decipher = createDecipheriv("aes-256-gcm", key, nonce, {
+    authTagLength: 16,
+  });
   decipher.setAuthTag(tag);
   const plain = Buffer.concat([decipher.update(body), decipher.final()]);
   const secrets = JSON.parse(utf8Decode(plain)) as KeyringSecrets;

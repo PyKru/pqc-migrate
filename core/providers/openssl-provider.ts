@@ -118,7 +118,9 @@ export function probeOpenSsl(): OpenSslProbe {
     const cipher = createCipheriv("aes-256-gcm", key, iv);
     const ct = Buffer.concat([cipher.update(msg), cipher.final()]);
     const tag = cipher.getAuthTag();
-    const decipher = createDecipheriv("aes-256-gcm", key, iv);
+    const decipher = createDecipheriv("aes-256-gcm", key, iv, {
+      authTagLength: 16,
+    });
     decipher.setAuthTag(tag);
     const pt = Buffer.concat([decipher.update(ct), decipher.final()]);
     if (!pt.equals(msg)) throw new Error("aes-gcm roundtrip");

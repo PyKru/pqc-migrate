@@ -39,6 +39,7 @@ export function aesGcmDecrypt(
     "aes-256-gcm",
     Buffer.from(key),
     Buffer.from(nonce),
+    { authTagLength: 16 },
   );
   decipher.setAuthTag(tag);
   if (aad?.length) decipher.setAAD(Buffer.from(aad));

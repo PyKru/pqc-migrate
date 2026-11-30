@@ -17,14 +17,21 @@ class PqcMigrateClient:
         self.base_url = base_url.rstrip("/")
 
     def _request(self, method: str, path: str, payload: Optional[dict] = None) -> Any:
+        if not path.startswith("/"):
+            raise PqcMigrateError("path must be absolute (start with /)")
+        if not self.base_url.startswith(("http://", "https://")):
+            raise PqcMigrateError("base_url must be http(s)")
         data = None if payload is None else json.dumps(payload).encode("utf-8")
+        # URL is built only from validated base_url + absolute API path (no file://).
+        url = f"{self.base_url}{path}"
         req = urllib.request.Request(
-            f"{self.base_url}{path}",
+            url,
             data=data,
             method=method,
             headers={"Content-Type": "application/json"},
         )
         try:
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             with urllib.request.urlopen(req) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:

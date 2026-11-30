@@ -47,7 +47,7 @@ const selftest = spawnSync("npm", ["run", "pqc", "--", "selftest"], {
   encoding: "utf8",
   cwd: root,
   env: process.env,
-  shell: true,
+  shell: false,
 });
 ok(
   selftest.status === 0,

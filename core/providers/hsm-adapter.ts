@@ -75,7 +75,9 @@ function unsealSecrets(sealedB64: string): {
   const iv = buf.subarray(0, 12);
   const tag = buf.subarray(12, 28);
   const ct = buf.subarray(28);
-  const decipher = createDecipheriv("aes-256-gcm", masterKey(), iv);
+  const decipher = createDecipheriv("aes-256-gcm", masterKey(), iv, {
+    authTagLength: 16,
+  });
   decipher.setAuthTag(tag);
   const pt = Buffer.concat([decipher.update(ct), decipher.final()]);
   return JSON.parse(pt.toString("utf8")) as {

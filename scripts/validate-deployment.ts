@@ -29,6 +29,7 @@ requireContains(
     "npm run build",
     '"npm", "run", "start"',
     "npm ci",
+    "USER pqc",
   ],
   "Dockerfile",
 );
@@ -47,6 +48,8 @@ requireContains(
     "readinessProbe",
     "livenessProbe",
     "ClusterIP",
+    "runAsNonRoot: true",
+    "allowPrivilegeEscalation: false",
   ],
   "k8s",
 );

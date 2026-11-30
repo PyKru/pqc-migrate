@@ -79,6 +79,8 @@ function connectOnce(options: {
         host: options.host,
         port: options.port,
         servername: options.host,
+        // Cipher/protocol inventory must observe peers with lab/self-signed certs.
+        // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
         rejectUnauthorized: false,
         minVersion: options.minVersion,
         maxVersion: options.maxVersion,

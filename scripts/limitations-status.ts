@@ -21,12 +21,23 @@ async function readGate(rel: string): Promise<string> {
 }
 
 function field(body: string, label: string): string | undefined {
-  const re = new RegExp(`\\*\\*${label}:\\*\\*\\s*(.+)`, "i");
-  const m = body.match(re);
-  if (m) return m[1]?.replace(/\*\*/g, "").trim();
+  const needle = `**${label}:**`;
+  const lower = body.toLowerCase();
+  const idx = lower.indexOf(needle.toLowerCase());
+  if (idx >= 0) {
+    const lineStart = idx + needle.length;
+    const lineEnd = body.indexOf("\n", lineStart);
+    const line = body.slice(lineStart, lineEnd < 0 ? undefined : lineEnd);
+    return line.replace(/\*\*/g, "").trim();
+  }
   if (/^status$/i.test(label)) {
-    const sm = body.match(/## Status\s*\n+([^\n#]+)/i);
-    return sm?.[1]?.replace(/\*\*/g, "").trim();
+    const marker = "## Status";
+    const statusIdx = lower.indexOf(marker.toLowerCase());
+    if (statusIdx >= 0) {
+      const after = body.slice(statusIdx + marker.length).replace(/^\s+/, "");
+      const line = after.split("\n").find((l) => l.trim().length > 0) ?? "";
+      return line.replace(/\*\*/g, "").trim();
+    }
   }
   return undefined;
 }

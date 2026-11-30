@@ -25,7 +25,11 @@ COPY --from=build /app/engines ./engines
 COPY --from=build /app/examples ./examples
 COPY --from=build /app/cli ./cli
 COPY --from=build /app/next.config.ts ./
-RUN mkdir -p /var/pqc/audit /var/pqc/checkpoints
+RUN groupadd --system --gid 10001 pqc \
+  && useradd --system --uid 10001 --gid pqc --home-dir /app --shell /usr/sbin/nologin pqc \
+  && mkdir -p /var/pqc/audit /var/pqc/checkpoints \
+  && chown -R pqc:pqc /app /var/pqc
+USER pqc
 VOLUME ["/var/pqc/audit", "/var/pqc/checkpoints"]
 EXPOSE 3457
 CMD ["npm", "run", "start"]
