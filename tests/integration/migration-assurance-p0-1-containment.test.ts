@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import {
   existsSync,
   mkdtempSync,
-  mkdirSync,
   readdirSync,
   readFileSync,
   symlinkSync,
@@ -101,8 +100,8 @@ describe("P0.1 — ADV-P0-001 symlink escape", () => {
     const cp = createMigrationCheckpoint({
       legacyBlob: legacy,
       plaintext: "x",
-      phaseBefore: "classical-only",
-      phaseAfter: "classical-only",
+      phaseBefore: "rsa-legacy",
+      phaseAfter: "rsa-legacy",
     });
     expect(() => writeCheckpoint(storePath, cp)).toThrow(AssurancePathError);
     expect(readFileSync(marker, "utf8")).toBe(before);

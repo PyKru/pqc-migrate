@@ -1,6 +1,6 @@
 import { createSign, publicEncrypt, createCipheriv, createHash } from "node:crypto";
 // Synthetic demo app — not production code
-export function signRsa(data: Buffer) {
+export function signRsa() {
   return createSign("RSA-SHA256");
 }
 export function encapsulate(pub: Buffer, plaintext: Buffer) {

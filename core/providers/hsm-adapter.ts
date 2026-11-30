@@ -91,9 +91,12 @@ function persist() {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const file: HsmStoreFile = {
     v: 1,
-    slots: [...memorySlots.values()].map(
-      ({ kemSecretKey: _k, signSecretKey: _s, ...slot }) => slot,
-    ),
+    slots: [...memorySlots.values()].map((entry) => {
+      const { kemSecretKey, signSecretKey, ...slot } = entry;
+      void kemSecretKey;
+      void signSecretKey;
+      return slot;
+    }),
   };
   const target = path.join(dir, "slots.json");
   writeFileSync(target, JSON.stringify(file, null, 2), { mode: 0o600 });
@@ -196,7 +199,8 @@ export function createHsmProviderBundle(handle: string): CryptoProviderBundle {
     encapsulate(publicKey: Uint8Array) {
       return base.kem(slot.kemId).encapsulate(publicKey);
     },
-    decapsulate(cipherText: Uint8Array, _secretKey: Uint8Array) {
+    decapsulate(cipherText: Uint8Array, secretKey: Uint8Array) {
+      void secretKey;
       return base.kem(slot.kemId).decapsulate(cipherText, slot.kemSecretKey);
     },
   };
@@ -207,7 +211,8 @@ export function createHsmProviderBundle(handle: string): CryptoProviderBundle {
     keygen() {
       throw new Error("HSM keys are provisioned via hsmProvisionKey; keygen disabled");
     },
-    sign(message: Uint8Array, _secretKey: Uint8Array) {
+    sign(message: Uint8Array, secretKey: Uint8Array) {
+      void secretKey;
       return base.signature(slot.signatureId).sign(message, slot.signSecretKey);
     },
     verify(signatureBytes, message, publicKey) {

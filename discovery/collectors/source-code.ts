@@ -5,6 +5,7 @@ import { fingerprintBytes } from "../identity";
 import { assertPathInScope } from "../scope";
 import type {
   CryptographicRole,
+  DiscoveryEvidence,
   DiscoveryObservation,
   ObservationKind,
   SourceDetectionCategory,
@@ -314,7 +315,7 @@ function emitFinding(
         contentFingerprint: fingerprintBytes(text.slice(0, 64_000)),
         confidence,
         notes: [rule.note, `detectionCategory=${category}`],
-      },
+      } satisfies DiscoveryEvidence,
     ],
     metadata: {
       languageHint: path.extname(file),
@@ -330,7 +331,7 @@ function emitFinding(
     asset: {
       ...draft,
       roles: [...draft.roles],
-      evidence: [...draft.evidence],
+      evidence: draft.evidence as DiscoveryEvidence[],
       classificationReasons: [...draft.classificationReasons],
       discoverySources: [...draft.discoverySources],
     },

@@ -35,7 +35,6 @@ export interface MigrationState {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var __pqmfStore: MigrationState | undefined;
 }
 

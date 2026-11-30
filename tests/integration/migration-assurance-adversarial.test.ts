@@ -33,8 +33,6 @@ import {
 } from "../../migration/assurance";
 import { verifyAssuranceStore } from "../../migration/assurance/verify";
 import {
-  readEvidence,
-  readManifest,
   createAssuranceRunDir,
   writePrivateKeyring,
 } from "../../migration/assurance/store";

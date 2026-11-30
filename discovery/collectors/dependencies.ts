@@ -3,10 +3,13 @@ import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
 import { fingerprintBytes } from "../identity";
 import { assertPathInScope } from "../scope";
-import type { CryptographicRole, DiscoveryObservation } from "../types";
+import type {
+  CryptographicRole,
+  DiscoveryEvidence,
+  DiscoveryObservation,
+} from "../types";
 import {
   COLLECTOR_VERSION,
-  type CollectorContext,
   type CollectorResult,
   type DiscoveryCollector,
 } from "./contract";
@@ -51,11 +54,14 @@ async function readJson(file: string): Promise<unknown | null> {
   }
 }
 
-function namesFromPackageJson(doc: any): string[] {
+function namesFromPackageJson(doc: unknown): string[] {
   const out: string[] = [];
+  if (!doc || typeof doc !== "object") return out;
+  const record = doc as Record<string, unknown>;
   for (const section of ["dependencies", "devDependencies", "optionalDependencies"]) {
-    if (doc?.[section] && typeof doc[section] === "object") {
-      out.push(...Object.keys(doc[section]));
+    const value = record[section];
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      out.push(...Object.keys(value as Record<string, unknown>));
     }
   }
   return out;
@@ -162,7 +168,7 @@ export const dependenciesCollector: DiscoveryCollector = {
                     contentFingerprint: fingerprintBytes(`${file}:${name}`),
                     confidence: 0.4,
                     notes: [hint.note],
-                  },
+                  } satisfies DiscoveryEvidence,
                 ],
                 metadata: { packageName: name },
               });
@@ -175,7 +181,7 @@ export const dependenciesCollector: DiscoveryCollector = {
                 asset: {
                   ...draft,
                   roles: [...draft.roles],
-                  evidence: [...draft.evidence],
+                  evidence: draft.evidence as DiscoveryEvidence[],
                   classificationReasons: [...draft.classificationReasons],
                   discoverySources: [...draft.discoverySources],
                 },

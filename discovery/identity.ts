@@ -165,10 +165,38 @@ export function deduplicateAssets(
       existing.observationKind = draft.observationKind;
     }
     // Prefer filling missing fields; do not overwrite conflicting scalars
-    for (const k of Object.keys(draft) as (keyof typeof draft)[]) {
-      if (draft[k] !== undefined && (existing as any)[k] === undefined) {
-        (existing as any)[k] = draft[k];
+    const fillKeys = [
+      "algorithm",
+      "algorithmFamily",
+      "signatureAlgorithm",
+      "parameterSet",
+      "keySize",
+      "protocol",
+      "protocolVersion",
+      "negotiatedCipher",
+      "subject",
+      "issuer",
+      "serialNumber",
+      "validFrom",
+      "validTo",
+      "fingerprintSha256",
+      "publicKeyFingerprint",
+      "endpoint",
+      "sourceLocation",
+      "environment",
+      "owner",
+      "detectionCategory",
+    ] as const;
+    for (const k of fillKeys) {
+      if (draft[k] !== undefined && existing[k] === undefined) {
+        Object.assign(existing, { [k]: draft[k] });
       }
+    }
+    if (draft.san !== undefined && existing.san === undefined) {
+      existing.san = draft.san;
+    }
+    if (draft.metadata !== undefined && existing.metadata === undefined) {
+      existing.metadata = draft.metadata;
     }
     // Prefer non-weak detection categories when merging
     if (

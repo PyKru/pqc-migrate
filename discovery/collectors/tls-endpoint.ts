@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
 import { assessTlsEndpoint } from "../../infrastructure/tls/endpoint";
 import { applyClassification, familyOf } from "../classify";
-import type { CryptographicRole, DiscoveryObservation } from "../types";
+import type {
+  CryptographicRole,
+  DiscoveryEvidence,
+  DiscoveryObservation,
+} from "../types";
 import {
   COLLECTOR_VERSION,
-  type CollectorContext,
   type CollectorResult,
   type DiscoveryCollector,
 } from "./contract";
@@ -92,7 +95,7 @@ export const tlsEndpointCollector: DiscoveryCollector = {
                 `peerAuthorized=${negotiated?.authorizedPeer ?? false}`,
                 ...result.inferred.map((i) => `inferred:${i}`),
               ],
-            },
+            } satisfies DiscoveryEvidence,
           ],
           metadata: {
             ciphersAccepted: result.observed.ciphersAccepted.slice(0, 8).join(","),
@@ -111,7 +114,7 @@ export const tlsEndpointCollector: DiscoveryCollector = {
           asset: {
             ...endpointObs,
             roles: [...endpointObs.roles],
-            evidence: [...endpointObs.evidence],
+            evidence: endpointObs.evidence as DiscoveryEvidence[],
             classificationReasons: [...endpointObs.classificationReasons],
             discoverySources: [...endpointObs.discoverySources],
           },

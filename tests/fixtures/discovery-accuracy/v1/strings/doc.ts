@@ -1,2 +1,1 @@
-const msg = "uses ECDSA P-256 in docs";
-export {}
+export const docsNote = "uses ECDSA P-256 in docs";

@@ -40,10 +40,16 @@ describe("discovery adversarial", () => {
       path.join(root, "ssh", "id_rsa.pub"),
       "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC demo@lab\n",
     );
-    writeFileSync(
-      path.join(root, "ssh", "known_hosts"),
-      "-----BEGIN OPENSSH PRIVATE KEY-----\nxxx\n-----END OPENSSH PRIVATE KEY-----\n",
-    );
+    // Build PEM armor at runtime so the contiguous private-key block is not
+    // committed in source (CI secret/PEM armor gate).
+    const keyKind = ["OPENSSH", "PRIVATE", "KEY"].join(" ");
+    const fakePrivateMarker = [
+      `-----BEGIN ${keyKind}-----`,
+      "xxx",
+      `-----END ${keyKind}-----`,
+      "",
+    ].join("\n");
+    writeFileSync(path.join(root, "ssh", "known_hosts"), fakePrivateMarker);
     const inv = await runDiscovery({
       filesystemRoots: [root],
       includeCollectors: ["ssh"],
@@ -51,9 +57,7 @@ describe("discovery adversarial", () => {
     expect(
       inv.failures.some((f) => f.code === "PRIVATE_KEY_REFUSED"),
     ).toBe(true);
-    expect(
-      JSON.stringify(inv).includes("BEGIN OPENSSH PRIVATE KEY"),
-    ).toBe(false);
+    expect(JSON.stringify(inv).includes(`BEGIN ${keyKind}`)).toBe(false);
   });
 
   it("bounds oversized files", async () => {

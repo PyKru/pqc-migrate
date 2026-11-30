@@ -4,10 +4,9 @@ import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
 import { fingerprintBytes } from "../identity";
 import { assertPathInScope } from "../scope";
-import type { DiscoveryObservation } from "../types";
+import type { DiscoveryEvidence, DiscoveryObservation } from "../types";
 import {
   COLLECTOR_VERSION,
-  type CollectorContext,
   type CollectorResult,
   type DiscoveryCollector,
 } from "./contract";
@@ -129,7 +128,7 @@ export const sshCollector: DiscoveryCollector = {
                       "SSH config declares algorithms; not a negotiated session",
                       kex ? `KexAlgorithms=${kex}` : "",
                     ].filter(Boolean),
-                  },
+                  } satisfies DiscoveryEvidence,
                 ],
                 metadata: {},
               });
@@ -143,7 +142,7 @@ export const sshCollector: DiscoveryCollector = {
                 asset: {
                   ...draft,
                   roles: [...draft.roles],
-                  evidence: [...draft.evidence],
+                  evidence: draft.evidence as DiscoveryEvidence[],
                   classificationReasons: [...draft.classificationReasons],
                   discoverySources: [...draft.discoverySources],
                 },
@@ -195,7 +194,7 @@ export const sshCollector: DiscoveryCollector = {
                   notes: [
                     "Public key material only — private keys never collected",
                   ],
-                },
+                } satisfies DiscoveryEvidence,
               ],
               metadata: { sshKeyType: sshType },
             });
@@ -208,7 +207,7 @@ export const sshCollector: DiscoveryCollector = {
               asset: {
                 ...draft,
                 roles: [...draft.roles],
-                evidence: [...draft.evidence],
+                evidence: draft.evidence as DiscoveryEvidence[],
                 classificationReasons: [...draft.classificationReasons],
                 discoverySources: [...draft.discoverySources],
               },

@@ -5,7 +5,11 @@ import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
 import { fingerprintBytes } from "../identity";
 import { assertPathInScope } from "../scope";
-import type { CryptographicRole, DiscoveryObservation } from "../types";
+import type {
+  CryptographicRole,
+  DiscoveryEvidence,
+  DiscoveryObservation,
+} from "../types";
 import {
   COLLECTOR_VERSION,
   type CollectorContext,
@@ -163,7 +167,7 @@ function parseCert(
             `certificateSignatureAlgorithm=${signatureAlgorithm}`,
             keyUsage.length ? `keyUsage=${keyUsage.join(",")}` : "keyUsage=unspecified",
           ],
-        },
+        } satisfies DiscoveryEvidence,
       ],
       metadata: {
         keyUsage: keyUsage.join(",") || "unspecified",
@@ -180,7 +184,7 @@ function parseCert(
       asset: {
         ...draft,
         roles: [...draft.roles],
-        evidence: [...draft.evidence],
+        evidence: draft.evidence as DiscoveryEvidence[],
         classificationReasons: [...draft.classificationReasons],
         discoverySources: [...draft.discoverySources],
       },

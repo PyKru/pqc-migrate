@@ -156,7 +156,11 @@ export interface DiscoveryObservation {
     | "lastObservedAt"
     | "relatedAssetIds"
     | "observationIds"
-  > & { assetId?: string; observationIds?: string[] };
+  > & {
+    assetId?: string;
+    observationIds?: string[];
+    relatedAssetIds?: string[];
+  };
 }
 
 export interface DiscoveryRunResult {
