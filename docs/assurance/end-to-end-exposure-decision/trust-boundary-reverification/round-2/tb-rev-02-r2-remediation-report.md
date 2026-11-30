@@ -158,7 +158,7 @@ npm test
 
 ## 11. Implementation commit and status
 
-**Implementation commit:** *(filled at commit time)*  
+**Implementation commit:** `73f8ad3` (docs tip `9bd2f66`)  
 
 **Status:** `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`
 
