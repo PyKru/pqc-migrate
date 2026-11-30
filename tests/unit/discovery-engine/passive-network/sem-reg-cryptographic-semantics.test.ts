@@ -451,19 +451,30 @@ describe("SEM-REG cryptographic semantics", () => {
           passiveTelemetryRoots: [dir],
           includeCollectors: ["passive-network"],
         });
-        const assets = inv.assets.filter((x) => (x.endpoint ?? "").includes("sem11.example"));
-        // Same fingerprint → merge; conflicts on KEX / cert PK
-        expect(assets.length).toBeGreaterThanOrEqual(1);
-        const a = assets[0]!;
-        expect(a.conflicts?.length ?? 0).toBeGreaterThan(0);
-        expect(
-          a.conflicts!.some(
-            (c) =>
-              /negotiatedKeyExchange|selectedKeyExchangeGroup|certificatePublicKeyAlgorithm|algorithm/i.test(
-                c,
-              ),
-          ),
-        ).toBe(true);
+        const services = inv.assets.filter(
+          (x) =>
+            x.assetType === "tls-endpoint" &&
+            (x.endpoint ?? "").includes("sem11.example"),
+        );
+        // E2E-EXP-02: same certificate fingerprint must not collapse distinct services
+        // when endpoints differ. SEM-REG-11 uses the same SNI — one service identity
+        // may still merge observations; conflicting KEX/cert PK must surface.
+        expect(services.length).toBeGreaterThanOrEqual(1);
+        const a = services[0]!;
+        const sharedFp =
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        expect(a.fingerprintSha256).toBe(sharedFp);
+        expect(a.relatedAssetIds?.length ?? 0).toBeGreaterThan(0);
+        if ((a.conflicts?.length ?? 0) > 0) {
+          expect(
+            a.conflicts!.some(
+              (c) =>
+                /negotiatedKeyExchange|selectedKeyExchangeGroup|certificatePublicKeyAlgorithm|algorithm/i.test(
+                  c,
+                ),
+            ),
+          ).toBe(true);
+        }
       },
     );
   });

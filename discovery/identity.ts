@@ -3,8 +3,10 @@ import type { CryptographicAsset, DiscoveryObservation } from "./types";
 
 /**
  * Stable identity from durable cryptographic / location attributes — not scan order.
- * When a certificate/public-key fingerprint exists, it dominates (roles may differ
- * across collectors observing the same material).
+ *
+ * E2E-EXP-02: Certificate fingerprint identifies *certificate material*.
+ * TLS service identity is endpoint + environment (+ asset type) — never fingerprint alone.
+ * Certificate associations are expressed via relatedAssetIds, not by collapsing services.
  */
 export function computeAssetId(parts: {
   assetType: string;
@@ -18,7 +20,31 @@ export function computeAssetId(parts: {
   detectionCategory?: string;
   environment?: string;
 }): string {
-  if (parts.fingerprintSha256) {
+  // Certificate inventory entity: fingerprint dominates (material identity).
+  if (parts.assetType === "certificate" && parts.fingerprintSha256) {
+    const key = [
+      "fp",
+      parts.assetType,
+      parts.fingerprintSha256,
+      parts.environment ?? "",
+    ].join("|");
+    return createHash("sha256").update(key).digest("hex").slice(0, 32);
+  }
+
+  // TLS service / endpoint: operational context — fingerprint must not merge services.
+  if (parts.assetType === "tls-endpoint") {
+    const key = [
+      "svc",
+      parts.assetType,
+      parts.endpoint ?? "",
+      parts.environment ?? "",
+    ].join("|");
+    return createHash("sha256").update(key).digest("hex").slice(0, 32);
+  }
+
+  // Other asset types with certificate-like fingerprints (e.g. SSH host keys collected
+  // as non-certificate types) may still use fingerprint when no endpoint applies.
+  if (parts.fingerprintSha256 && parts.assetType !== "tls-endpoint") {
     const key = [
       "fp",
       parts.assetType,
@@ -55,6 +81,18 @@ export function computeAssetId(parts: {
     parts.environment ?? "",
   ].join("|");
   return createHash("sha256").update(key).digest("hex").slice(0, 32);
+}
+
+/** Certificate material id for relating services that present the same cert. */
+export function computeCertificateAssetId(
+  fingerprintSha256: string,
+  environment?: string,
+): string {
+  return computeAssetId({
+    assetType: "certificate",
+    fingerprintSha256,
+    environment,
+  });
 }
 
 export function fingerprintBytes(data: Buffer | string): string {
@@ -203,6 +241,35 @@ export function deduplicateAssets(
       if (draft[k] !== undefined && existing[k] === undefined) {
         Object.assign(existing, { [k]: draft[k] });
       }
+    }
+    // Certificate rotation on the same service: keep service identity; record prior fingerprints.
+    if (
+      draft.fingerprintSha256 &&
+      existing.fingerprintSha256 &&
+      draft.fingerprintSha256 !== existing.fingerprintSha256
+    ) {
+      const msg = `fingerprintSha256: "${existing.fingerprintSha256}" vs "${draft.fingerprintSha256}" (certificate association changed; service identity preserved)`;
+      existing.conflicts = [...new Set([...(existing.conflicts ?? []), msg])];
+      const prior = existing.metadata?.priorCertificateFingerprints;
+      const list = prior ? prior.split(",").filter(Boolean) : [];
+      if (!list.includes(existing.fingerprintSha256)) {
+        list.push(existing.fingerprintSha256);
+      }
+      if (!list.includes(draft.fingerprintSha256)) {
+        // Keep historical; current field updated only via fill when undefined —
+        // here we deliberately keep the first-seen fingerprint on the scalar and
+        // record both in metadata for audit.
+      }
+      existing.metadata = {
+        ...(existing.metadata ?? {}),
+        priorCertificateFingerprints: list.join(","),
+        latestObservedCertificateFingerprint: draft.fingerprintSha256,
+      };
+    } else if (
+      draft.fingerprintSha256 &&
+      existing.fingerprintSha256 === undefined
+    ) {
+      existing.fingerprintSha256 = draft.fingerprintSha256;
     }
     if (
       draft.offeredKeyExchangeGroups !== undefined &&

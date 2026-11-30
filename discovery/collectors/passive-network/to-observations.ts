@@ -8,6 +8,7 @@
 
 import { createHash } from "node:crypto";
 import { applyClassification, familyOf } from "../../classify";
+import { computeCertificateAssetId } from "../../identity";
 import type { DiscoveryEvidence, DiscoveryObservation } from "../../types";
 import { isGreaseTlsIdentifier } from "./adapters/common";
 import type { CorrelatedPassiveObservation } from "./correlate";
@@ -190,6 +191,13 @@ export function correlatedToObservations(
     // Quantum posture follows negotiated KEX when present; never cert PK alone for KEX role.
     const classifyAlg = negotiatedKeyExchange ?? (certPk ? certPk : postureAlgorithm);
 
+    const certFp = ev.certificates?.[0]?.fingerprintSha256;
+    const environment = "unknown";
+    const relatedAssetIds: string[] = [];
+    if (certFp) {
+      relatedAssetIds.push(computeCertificateAssetId(certFp, environment));
+    }
+
     const classified = applyClassification({
       assetType: "tls-endpoint" as const,
       algorithm: postureAlgorithm,
@@ -208,16 +216,16 @@ export function correlatedToObservations(
       roles: ["tls" as const],
       subject: ev.certificates?.[0]?.subject ?? tls.serverName,
       issuer: ev.certificates?.[0]?.issuer,
-      fingerprintSha256: ev.certificates?.[0]?.fingerprintSha256,
+      fingerprintSha256: certFp,
       endpoint,
-      environment: "unknown",
+      environment,
       discoverySources: [`passive-network:${ev.provider}`],
       evidence,
       observationKind: "PARSED_FROM_TELEMETRY" as const,
       quantumClassification: "UNKNOWN" as const,
       migrationPriority: 0,
       classificationReasons: [] as string[],
-      relatedAssetIds: [] as string[],
+      relatedAssetIds,
       metadata: {
         passiveOnly: "true",
         passiveProvider: ev.provider,
@@ -243,6 +251,8 @@ export function correlatedToObservations(
         sourceArtifactByteLength: String(ev.source.sourceArtifactByteLength ?? ""),
         sourceRecordId: ev.source.sourceRecordId ?? ev.eventId,
         fieldProvenance: JSON.stringify(tls.fieldProvenance ?? {}),
+        identityModel: "tls-service-vs-certificate",
+        certificateAssetId: relatedAssetIds[0] ?? "",
       },
     });
 
@@ -257,12 +267,13 @@ export function correlatedToObservations(
       "passive",
       ev.provider,
       endpoint,
+      environment,
       tls.negotiatedVersion ?? "",
       tls.negotiatedCipherSuite ?? "",
       selectedGroup ?? "",
       negotiatedKeyExchange ?? "",
       certPk ?? "",
-      ev.certificates?.[0]?.fingerprintSha256 ?? "",
+      certFp ?? "",
     ]);
 
     out.push({
@@ -270,6 +281,60 @@ export function correlatedToObservations(
       provisionalId: pid,
       asset: draft,
     });
+
+    // Emit companion certificate material observation (shared across services).
+    if (certFp) {
+      const certEvidence: DiscoveryEvidence[] = evidence.map((e) => ({
+        ...e,
+        method: `${ev.provider}:certificate-metadata`,
+        notes: [
+          ...(e.notes ?? []),
+          "Certificate material related from passive TLS telemetry; not a negotiated KEX observation.",
+        ],
+      }));
+      const certClassified = applyClassification({
+        assetType: "certificate" as const,
+        algorithm: certPk ?? "UNKNOWN",
+        algorithmFamily: familyOf(certPk ?? "UNKNOWN"),
+        signatureAlgorithm: certSig,
+        certificatePublicKeyAlgorithm: certPk,
+        roles: ["certificate-authentication" as const],
+        subject: ev.certificates?.[0]?.subject ?? tls.serverName,
+        issuer: ev.certificates?.[0]?.issuer,
+        fingerprintSha256: certFp,
+        environment,
+        discoverySources: [`passive-network:${ev.provider}`],
+        evidence: certEvidence,
+        observationKind: "PARSED_FROM_TELEMETRY" as const,
+        quantumClassification: "UNKNOWN" as const,
+        migrationPriority: 0,
+        classificationReasons: [
+          "Certificate identity derived from passive TLS certificate metadata.",
+        ],
+        relatedAssetIds: [],
+        metadata: {
+          passiveOnly: "true",
+          passiveProvider: ev.provider,
+          relatedServiceEndpoint: endpoint,
+          identityModel: "certificate-material",
+          sourceArtifactHash: ev.source.sourceArtifactHash,
+          sourceArtifactByteLength: String(ev.source.sourceArtifactByteLength ?? ""),
+        },
+      });
+      out.push({
+        observationId: provisionalId([
+          "obs-cert",
+          corr.correlationId,
+          ev.eventId,
+          certFp,
+        ]),
+        provisionalId: provisionalId(["cert", certFp, environment]),
+        asset: {
+          ...certClassified,
+          assetId: computeCertificateAssetId(certFp, environment),
+        },
+      });
+    }
   }
 
   return out;
