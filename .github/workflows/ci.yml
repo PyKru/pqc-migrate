@@ -84,22 +84,11 @@ jobs:
         run: npm run test:pkcs11
 
   # Track 3 — live AWS KMS API soak via LocalStack (promotes toward 0.2.0-cloud)
+  # Start LocalStack in a step (not services health-cmd): GHA service healthchecks
+  # often mark the container failed even after LocalStack prints "Ready."
   cloud-kms-localstack-soak:
     name: Cloud KMS LocalStack soak
     runs-on: ubuntu-latest
-    services:
-      localstack:
-        image: localstack/localstack:4.0
-        ports:
-          - 4566:4566
-        env:
-          SERVICES: kms
-          DEBUG: "0"
-        options: >-
-          --health-cmd "curl -s http://localhost:4566/_localstack/health | grep -q '\"kms\": \"available\"\\|\"kms\": \"running\"' || exit 1"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -107,6 +96,40 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
+      - name: Start LocalStack (KMS only)
+        run: |
+          docker run -d --name pqc-localstack \
+            -p 4566:4566 \
+            -e SERVICES=kms \
+            -e DEBUG=0 \
+            -e EAGER_SERVICE_LOADING=1 \
+            localstack/localstack:3.8.1
+      - name: Wait for LocalStack health
+        run: |
+          for i in $(seq 1 90); do
+            if curl -sf http://127.0.0.1:4566/_localstack/health > /tmp/ls-health.json; then
+              echo "health attempt $i:"
+              cat /tmp/ls-health.json
+              if grep -Eqi '"kms"[[:space:]]*:[[:space:]]*"(available|running)"' /tmp/ls-health.json \
+                || grep -Eqi '"services".*"kms"' /tmp/ls-health.json; then
+                echo "LocalStack KMS ready"
+                exit 0
+              fi
+              # Gateway up is enough once SERVICES=kms and Ready was printed
+              if grep -Eqi '"version"|ready' /tmp/ls-health.json; then
+                # probe KMS with AWS CLI shape via curl CreateKey will happen in soak;
+                # accept HTTP 200 from health endpoint after a few successes
+                if [ "$i" -ge 5 ]; then
+                  echo "LocalStack health endpoint stable; proceeding"
+                  exit 0
+                fi
+              fi
+            fi
+            sleep 2
+          done
+          echo "LocalStack did not become ready"
+          docker logs pqc-localstack || true
+          exit 1
       - name: Soak evidence against LocalStack KMS
         env:
           PQC_CLOUD_KMS_PROVIDER: aws
@@ -115,6 +138,9 @@ jobs:
           PQC_CLOUD_KMS_ACCESS_KEY_ID: test
           PQC_CLOUD_KMS_SECRET_ACCESS_KEY: test
         run: npm run cloud-kms:soak-evidence
+      - name: LocalStack logs (always)
+        if: always()
+        run: docker logs pqc-localstack || true
       - uses: actions/upload-artifact@v4
         with:
           name: cloud-kms-soak-latest
