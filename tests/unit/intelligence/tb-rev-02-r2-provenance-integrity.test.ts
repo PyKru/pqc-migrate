@@ -110,6 +110,8 @@ function boundAsset(
     ],
     observationIds: ["o1"],
     observationKind: "PARSED_FROM_TELEMETRY",
+    firstObservedAt: "t",
+    lastObservedAt: "t",
     quantumClassification: "QUANTUM_VULNERABLE",
     migrationPriority: 80,
     classificationReasons: [],
@@ -578,6 +580,8 @@ describe("TB-REV-02-R2 F — positive controls", () => {
       certificatePublicKeyAlgorithm: "rsaEncryption",
       roles: ["certificate-authentication"],
       discoverySources: ["certificates"],
+      firstObservedAt: "t",
+      lastObservedAt: "t",
       evidence: [
         {
           collectorId: "certificates",

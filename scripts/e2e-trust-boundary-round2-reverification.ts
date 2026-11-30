@@ -135,6 +135,8 @@ function asset(file: string, hash: string): CryptographicAsset {
     ],
     observationIds: ["o"],
     observationKind: "PARSED_FROM_TELEMETRY",
+    firstObservedAt: "t",
+    lastObservedAt: "t",
     quantumClassification: "QUANTUM_VULNERABLE",
     migrationPriority: 80,
     classificationReasons: [],

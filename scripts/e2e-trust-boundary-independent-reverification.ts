@@ -793,12 +793,12 @@ async function main() {
 
   // Manifest/evidence subjectBinding tamper (digest will break — expect verify fail)
   const evidence = readEvidence(run.storePath);
+  const { contentSha256: _dropDigest, hashMetadata: _dropMeta, ...evidenceRest } =
+    evidence;
   const tampered = attachCanonicalDigest({
-    ...evidence,
+    ...(evidenceRest as unknown as Record<string, unknown>),
     subjectBinding: { ...evidence.subjectBinding, assetId: "tampered-asset" },
-    contentSha256: undefined,
-    hashMetadata: undefined,
-  } as typeof evidence);
+  }) as typeof evidence;
   writeFileSync(
     path.join(run.storePath, "evidence.json"),
     JSON.stringify(tampered, null, 2),
