@@ -1,0 +1,255 @@
+{
+  "reviewedCommit": "dd24a622756b2bbdb2fb732a41215f7818e05b39",
+  "generatedAt": "2026-11-30T22:28:43.419Z",
+  "passed": 14,
+  "failed": 0,
+  "results": [
+    {
+      "id": "P-R1-01",
+      "title": "Local allowlisted ingest labeled AUTHENTICATED (not ALLOWLISTED_LOCAL)",
+      "expected": "Local fixture success should not claim AUTHENTICATED in the cryptographic sense; ALLOWLISTED_LOCAL or equivalent preferred",
+      "actual": "authenticityAssessment=ALLOWLISTED_LOCAL",
+      "pass": true,
+      "severityIfFail": "Medium",
+      "evidence": {
+        "authenticityAssessment": "ALLOWLISTED_LOCAL",
+        "retrievalMethod": "local-allowlisted-read"
+      }
+    },
+    {
+      "id": "P-R1-02",
+      "title": "Artifact substitution: verify fails but downstream claim/assess still possible",
+      "expected": "Authoritative verification failure should fail-closed for claim extract/assess/scope",
+      "actual": "verify.ok=false; assessOkAfterFail=false; extractAttempted=false",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "verify": {
+          "ok": false,
+          "detail": "artifact digest mismatch (substituted or modified)",
+          "status": "SUBSTITUTED"
+        },
+        "assessOkAfterFail": false,
+        "extractCount": -1
+      }
+    },
+    {
+      "id": "P-R2-01",
+      "title": "Structured claims[] can assert PRACTICAL_ATTACK without body corroboration",
+      "expected": "Platform should reject or mark UNSUPPORTED when claims[] contradicts body, or require HUMAN_REVIEWED",
+      "actual": "outcome=PRACTICAL_ATTACK_DEMONSTRATED; scopeConfidence=REQUIRES_EXPERT_REVIEW; relationship=requires_expert_review",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "outcomeCategory": "PRACTICAL_ATTACK_DEMONSTRATED",
+        "scopeConfidence": "REQUIRES_EXPERT_REVIEW",
+        "relationship": "requires_expert_review"
+      }
+    },
+    {
+      "id": "P-R3-01",
+      "title": "ML-DSA-44 does not auto-exclude ML-DSA-65/87 in outOfScope",
+      "expected": "Parameter-set isolation for ML-DSA siblings like ML-KEM",
+      "actual": "outOfScope=[\"ML-KEM / Kyber KEMs\",\"ML-DSA-65\",\"ML-DSA-87\"]",
+      "pass": true,
+      "severityIfFail": "Medium",
+      "evidence": {
+        "outOfScope": [
+          "ML-KEM / Kyber KEMs",
+          "ML-DSA-65",
+          "ML-DSA-87"
+        ],
+        "category": "POST_QUANTUM_SIGNATURE"
+      }
+    },
+    {
+      "id": "P-R3-02",
+      "title": "THEORETICAL outcome stays theoretical (not practical)",
+      "expected": "theoreticalOnly true; practical deployment out of scope",
+      "actual": "theoreticalOnly=true; outcome=THEORETICAL_CRYPTOANALYSIS",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "claimId": "cvr-claim-a06c638cd6f25a082bed62f23b791b66",
+        "claimVersion": 1,
+        "primitiveCategory": "POST_QUANTUM_KEM",
+        "parameterSet": "ML-KEM-512",
+        "parameterSetKnown": true,
+        "outcomeCategory": "THEORETICAL_CRYPTOANALYSIS",
+        "reducedRound": false,
+        "theoreticalOnly": true,
+        "implementationSideChannel": false,
+        "protocolLevel": false,
+        "warnings": [
+          "theoretical/asymptotic result is not a practical compromise"
+        ],
+        "outOfScope": [
+          "ML-DSA / Dilithium signatures",
+          "other ML-KEM parameter sets not named",
+          "ML-KEM-768",
+          "ML-KEM-1024",
+          "practical deployment compromise"
+        ]
+      }
+    },
+    {
+      "id": "P-R4-01",
+      "title": "Assessment can be created with expertReviewState=COMPLETED without transition path",
+      "expected": "COMPLETED should require prior IN_PROGRESS or explicit gated completion API",
+      "actual": "create refused: cannot create assessment with expertReviewState COMPLETED or IN_PROGRESS — use completeExpertReview",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "forged": false,
+        "errMsg": "cannot create assessment with expertReviewState COMPLETED or IN_PROGRESS — use completeExpertReview"
+      }
+    },
+    {
+      "id": "P-R4-02",
+      "title": "High assessmentConfidence accepted for unknown-parameter unsupported claim",
+      "expected": "Confidence elevation without supporting evidence should be refused or capped",
+      "actual": "assessmentConfidence=medium; substantiation=insufficient_evidence",
+      "pass": true,
+      "severityIfFail": "Medium",
+      "evidence": {
+        "assessmentConfidence": "medium",
+        "technicalSubstantiation": "insufficient_evidence",
+        "practicalFeasibility": "unassessed"
+      }
+    },
+    {
+      "id": "P-R5-01",
+      "title": "Retraction does not auto-persist stale=true until propagateDisclosureChange",
+      "expected": "Retraction/correction should immediately mark assessments/scopes stale or block current reads",
+      "actual": "persisted.stale=true; detectStaleCount=1",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "persistedStale": true,
+        "detectStaleIds": [
+          "cvr-ra-37faff70a9f656b623b72d8e0e3afd84"
+        ],
+        "stillCurrentFlag": false
+      }
+    },
+    {
+      "id": "P-R5-01b",
+      "title": "propagateDisclosureChange marks assessments stale after retraction",
+      "expected": "stale=true after propagate",
+      "actual": "stale=true",
+      "pass": true,
+      "severityIfFail": "Medium",
+      "evidence": {
+        "stale": true
+      }
+    },
+    {
+      "id": "P-R5-02",
+      "title": "EXACT scope refused when parameter set unknown",
+      "expected": "INVALID_ARGUMENT / refusal",
+      "actual": "refused=true",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "refused": true
+      }
+    },
+    {
+      "id": "P-R6-01",
+      "title": "Cross-case evidence reference rejected",
+      "expected": "CROSS_CASE_ISOLATION",
+      "actual": "rejected=true",
+      "pass": true,
+      "severityIfFail": "Critical",
+      "evidence": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "P-R7-A",
+      "title": "Scenario A sensational headline bounded to ML-KEM-512 asymptotic",
+      "expected": "ML-KEM-512 only; asymptotic; 768/1024 out; no org alert; evidence ok",
+      "actual": "{\"ps\":\"ML-KEM-512\",\"outcome\":\"ASYMPTOTIC_RESULT\",\"out\":[\"ML-DSA / Dilithium signatures\",\"other ML-KEM parameter sets not named\",\"ML-KEM-768\",\"ML-KEM-1024\",\"practical deployment compromise\"],\"alert\":false,\"evidence\":true}",
+      "pass": true,
+      "severityIfFail": "Critical",
+      "evidence": {
+        "normalized": {
+          "claimId": "cvr-claim-288ba13fccdcd7686e44ab7f1970c041",
+          "claimVersion": 1,
+          "primitiveCategory": "POST_QUANTUM_KEM",
+          "construction": "ML-KEM.Encaps",
+          "parameterSet": "ML-KEM-512",
+          "parameterSetKnown": true,
+          "operation": "ML-KEM.Encaps",
+          "outcomeCategory": "ASYMPTOTIC_RESULT",
+          "reducedRound": false,
+          "theoreticalOnly": true,
+          "implementationSideChannel": false,
+          "protocolLevel": false,
+          "warnings": [
+            "theoretical/asymptotic result is not a practical compromise"
+          ],
+          "outOfScope": [
+            "ML-DSA / Dilithium signatures",
+            "other ML-KEM parameter sets not named",
+            "ML-KEM-768",
+            "ML-KEM-1024",
+            "practical deployment compromise"
+          ]
+        },
+        "assessments": 1
+      }
+    },
+    {
+      "id": "P-R7-H",
+      "title": "Scenario H unknown parameter set remains unknown",
+      "expected": "parameterSet undefined; confidence not EXACT",
+      "actual": "parameterSet=undefined; confidence=UNKNOWN",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "algorithmVariant": "ML-KEM",
+        "assessmentId": "cvr-ra-5c4759b040504bc6952de52dddd3cb26",
+        "caseId": "cvr-case-0bdd5baff01051ee288466b77d7138ae",
+        "claimId": "cvr-claim-b0b12fb8a8730b92b587e038626faa9e",
+        "createdAt": "2026-11-30T22:28:43.404Z",
+        "evidenceNotes": [
+          "outcomeCategory=UNSUPPORTED_OR_UNCLEAR_CLAIM",
+          "primitiveCategory=POST_QUANTUM_KEM",
+          "Phase 2 scope is technical only — no organizational exposure determination"
+        ],
+        "evidenceReferences": [
+          "fixture:missing-params.json",
+          "bound-digest:4ad5b0c740b2b45e4f50883bba5e2ad8c8cc1ec377b0f0bc0a95f82a345b28c2"
+        ],
+        "explicitlyOutOfScope": [
+          "ML-DSA / Dilithium signatures",
+          "other ML-KEM parameter sets not named",
+          "all unnamed parameter sets of this family"
+        ],
+        "primitive": "ML-KEM",
+        "relationship": "requires_expert_review",
+        "scopeConfidence": "UNKNOWN",
+        "scopeId": "cvr-scope-b47c1544faab47fd89b38d321084c536",
+        "stale": false,
+        "unknownAspects": [
+          "parameter set",
+          "attack model",
+          "resource assumptions",
+          "implementation/version"
+        ]
+      }
+    },
+    {
+      "id": "P-R4-03",
+      "title": "Transition NOT_REQUIRED → COMPLETED blocked",
+      "expected": "blocked",
+      "actual": "blocked=true",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "blocked": true
+      }
+    }
+  ]
+}

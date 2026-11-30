@@ -39,6 +39,12 @@ npx tsx cli/pqc-migrate.ts cvr research ingest --create-case --artifact tests/fi
 | [implementation-report.md](./implementation-report.md) | Commit lineage & evidence |
 | [independent-review-handoff.md](./independent-review-handoff.md) | Reviewer pack |
 
+## High-severity remediation
+
+See [`../phase-2-remediation/`](../phase-2-remediation/) for F-P2-01..04 remediations.
+Implementation status: `PHASE_2_HIGH_REMEDIATION_COMPLETE_READY_FOR_INDEPENDENT_REVERIFICATION`.
+Original independent review at [`../phase-2-independent-review/`](../phase-2-independent-review/) remains unchanged.
+
 ## Non-goals (explicit)
 
 Organizational asset matching, exposure verdicts, risk scoring, migration recommendations/execution, unrestricted crawling, new trust anchors, certification/FIPS claims.

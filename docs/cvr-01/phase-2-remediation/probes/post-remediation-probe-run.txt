@@ -1,0 +1,16 @@
+[PASS] P-R1-01: Local allowlisted ingest labeled AUTHENTICATED (not ALLOWLISTED_LOCAL)
+[PASS] P-R1-02: Artifact substitution: verify fails but downstream claim/assess still possible
+[PASS] P-R2-01: Structured claims[] can assert PRACTICAL_ATTACK without body corroboration
+[PASS] P-R3-01: ML-DSA-44 does not auto-exclude ML-DSA-65/87 in outOfScope
+[PASS] P-R3-02: THEORETICAL outcome stays theoretical (not practical)
+[PASS] P-R4-01: Assessment can be created with expertReviewState=COMPLETED without transition path
+[PASS] P-R4-02: High assessmentConfidence accepted for unknown-parameter unsupported claim
+[PASS] P-R5-01: Retraction does not auto-persist stale=true until propagateDisclosureChange
+[PASS] P-R5-01b: propagateDisclosureChange marks assessments stale after retraction
+[PASS] P-R5-02: EXACT scope refused when parameter set unknown
+[PASS] P-R6-01: Cross-case evidence reference rejected
+[PASS] P-R7-A: Scenario A sensational headline bounded to ML-KEM-512 asymptotic
+[PASS] P-R7-H: Scenario H unknown parameter set remains unknown
+[PASS] P-R4-03: Transition NOT_REQUIRED → COMPLETED blocked
+
+Summary: 14 passed, 0 failed → /agent/repos/tmp-5c1981dfdb3b4697/docs/cvr-01/phase-2-independent-review/probes/probe-results.json
