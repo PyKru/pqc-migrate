@@ -1,6 +1,8 @@
 # Milestone workstream — Enterprise Pilot Readiness (stays v0.1.0)
 
-**Product version remains:** `0.1.0` (no release bump)
+**Product version remains:** `0.1.0` (no release bump)  
+**Phase status:** **active** — see [`PHASE-ENTERPRISE-PILOT-READINESS.md`](./PHASE-ENTERPRISE-PILOT-READINESS.md).  
+**Intent:** Prove deploy / operate / trust — **not** feature development.
 
 Five deliverables deepen pilot operability without rebranding the platform version.
 

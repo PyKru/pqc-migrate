@@ -1,0 +1,52 @@
+# Phase: Enterprise Pilot Readiness
+
+**Package version:** `0.1.0` (unchanged)  
+**Phase name:** Enterprise Pilot Readiness  
+**Nature:** Pilot preparation — **not** feature development  
+
+---
+
+## PQC Migrate v0.1.0 — Pilot preparation
+
+The Foundation Release (v0.1.0) is implemented. The next milestone is **not** shipping new product capabilities. It is proving that the **existing** product can be **deployed, operated, and trusted** in a realistic enterprise environment.
+
+| Item | Status |
+|------|--------|
+| Version remains **0.1.0** | ✅ |
+| **123-test baseline** preserved (≥123 green) | ✅ |
+| Four progressive validation gates passing | ✅ `npm run test:gates` |
+| Enterprise pilot skill created and linked | ✅ [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) |
+| Feature expansion intentionally deprioritized | ✅ |
+
+---
+
+## What this phase optimizes for
+
+1. Reproducible installation and deployment  
+2. Coherent assessment of a realistic enterprise estate  
+3. Operational resilience (backup / restore / interrupted recovery)  
+4. Evidence integrity (correlated, secret-free audit export)  
+5. Honest security bounds (SoftHSM ≠ hardware; pilot ≠ certified)  
+
+**Success metric:** a stranger can run an end-to-end estate assessment demo and trust the outputs — not a higher test count or a version bump.
+
+## What this phase is not
+
+- Not `0.2.0` Assurance Hardening  
+- Not `1.0.0` Enterprise Readiness (RBAC/IdP productization)  
+- Not a mandate to add engines, providers, or UI features  
+- Not production certification  
+
+## Authoritative pointers
+
+| Doc | Role |
+|-----|------|
+| [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) | Agent instructions for this phase |
+| [`docs/pilot-readiness.md`](./pilot-readiness.md) | Deliverable map + verify commands |
+| [`docs/MILESTONE-0.1.0-PILOT-READINESS.md`](./MILESTONE-0.1.0-PILOT-READINESS.md) | Workstream criteria under v0.1.0 |
+| [`examples/enterprise-estate`](../examples/enterprise-estate) | Realistic estate for the demo |
+| [`ROADMAP.md`](../ROADMAP.md) | Milestone map (version tags unchanged) |
+
+---
+
+*Entered Enterprise Pilot Readiness while retaining package version 0.1.0.*

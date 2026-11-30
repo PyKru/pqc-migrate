@@ -5,6 +5,21 @@ description: Prepare PQC Migrate v0.1.0 for its first controlled enterprise pilo
 
 # Enterprise Pilot Readiness — SKILL.md
 
+## Phase status
+
+The project has **entered Enterprise Pilot Readiness** while retaining package version **0.1.0**.  
+Phase declaration: [`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](../../docs/PHASE-ENTERPRISE-PILOT-READINESS.md).
+
+| Checkpoint | Expectation |
+|------------|-------------|
+| Version | Remains **0.1.0** |
+| Tests | **123-test baseline** preserved (≥123 green) |
+| Gates | Four progressive validation gates passing |
+| Skill | This skill created and linked from root `SKILL.md` / roadmap / README |
+| Features | Expansion **intentionally deprioritized** |
+
+The next milestone is **not** feature development; it is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment.
+
 ## Mission
 
 Prepare **PQC Migrate v0.1.0** for its first **controlled enterprise pilot** through:

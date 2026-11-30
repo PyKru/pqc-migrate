@@ -1,6 +1,7 @@
 # PQC Migrate
 
-**Post-Quantum Cryptographic Migration Platform**
+**Post-Quantum Cryptographic Migration Platform**  
+**Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)
 
 PQC Migrate is an open-source, enterprise-oriented **infrastructure migration platform** — not another cryptographic library. It helps organizations make post-quantum readiness an **achievable upgrade** rather than a disruptive replacement.
 
@@ -117,10 +118,19 @@ npm run limitations:status
 ## Milestone 0.1.0 — Foundation Release
 
 See [`docs/MILESTONE-0.1.0.md`](./docs/MILESTONE-0.1.0.md).  
-Acceptance: discover estate → assess risk → emit migration plan/report — **no destructive defaults**.  
-Validation deepenings (E2E lifecycle, SoftHSM PKCS#11, evidence register) stay under **v0.1.0** — see [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md).  
-Enterprise Pilot Readiness: [`docs/pilot-readiness.md`](./docs/pilot-readiness.md) · `npm run install:smoke` · `npm run deploy:validate` · `npm run pilot:validate`.  
-Realistic enterprise estate: [`examples/enterprise-estate`](./examples/enterprise-estate) · `npm run estate:generate` · `npm run estate:assess`.
+Acceptance: discover estate → assess risk → emit migration plan/report — **no destructive defaults**.
+
+### Active phase: Enterprise Pilot Readiness
+
+The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **≥123** test baseline and four progressive gates.
+
+| Pointer | |
+|---------|---|
+| Phase declaration | [`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md) |
+| Agent skill | [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) |
+| Pilot pack | [`docs/pilot-readiness.md`](./docs/pilot-readiness.md) · `install:smoke` · `deploy:validate` · `pilot:validate` |
+| Realistic estate | [`examples/enterprise-estate`](./examples/enterprise-estate) · `estate:assess` |
+| Validation deepenings | [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md) |
 
 ## Development standards
 

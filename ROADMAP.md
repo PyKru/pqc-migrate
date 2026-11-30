@@ -41,9 +41,21 @@ Snapshot: `npm run limitations:status`
 | **0.3.0** | Provider Expansion | Optional OQS/OpenSSL PQC dispatch when modules exist |
 | **1.0.0** | Enterprise Readiness | Multi-env RBAC/IdP, hardened audit export, operator runbooks |
 
-Current public milestone: **0.1.0 Foundation** (implemented in this repository).  
-Validation deepenings (E2E lifecycle, SoftHSM PKCS#11, evidence register) remain under **v0.1.0** — see [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md).  
-Enterprise Pilot Readiness (install, Docker/K8s, operational audit, recovery, pilot estate) also stays under **v0.1.0** — see [`docs/MILESTONE-0.1.0-PILOT-READINESS.md`](./docs/MILESTONE-0.1.0-PILOT-READINESS.md), [`docs/pilot-readiness.md`](./docs/pilot-readiness.md), and [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md). Do not inflate the package version for these workstreams. Success metric: coherent E2E estate demo — not test-count inflation (preserve ≥123 baseline).
+**Package version:** `0.1.0`  
+**Active phase:** **Enterprise Pilot Readiness** (pilot preparation — not feature development)  
+See [`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md).
+
+Foundation (0.1.0) is implemented. Validation deepenings and pilot prep remain under **v0.1.0** — [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md), [`docs/MILESTONE-0.1.0-PILOT-READINESS.md`](./docs/MILESTONE-0.1.0-PILOT-READINESS.md), [`docs/pilot-readiness.md`](./docs/pilot-readiness.md), [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md).
+
+| Pilot-prep gate | Expectation |
+|-----------------|-------------|
+| Version | Remains **0.1.0** |
+| Tests | **≥123** baseline preserved |
+| Progressive gates | Four gates passing (`npm run test:gates`) |
+| Skill | Enterprise pilot skill created and linked |
+| Features | Expansion **intentionally deprioritized** |
+
+Success metric: coherent E2E estate demo (deploy / operate / trust) — not test-count inflation or a version bump.
 
 ---
 
