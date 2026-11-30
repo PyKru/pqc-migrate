@@ -74,31 +74,30 @@ function connectOnce(options: {
   peer: tls.DetailedPeerCertificate;
 }> {
   return new Promise((resolve, reject) => {
-    const socket = tls.connect(
-      {
-        host: options.host,
-        port: options.port,
-        servername: options.host,
-        // Cipher/protocol inventory must observe peers with lab/self-signed certs.
-        // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
-        rejectUnauthorized: false,
-        minVersion: options.minVersion,
-        maxVersion: options.maxVersion,
-        ciphers: options.ciphers,
-        timeout: options.timeoutMs,
-      },
-      () => {
-        const peer = socket.getPeerCertificate(true);
-        resolve({
-          protocol: socket.getProtocol() ?? undefined,
-          cipher: socket.getCipher()?.name,
-          authorized: socket.authorized,
-          certRaw: peer.raw,
-          peer,
-        });
-        socket.end();
-      },
-    );
+    // Cipher/protocol inventory must observe peers with lab/self-signed certs.
+    // Finding anchors on the connect options object, so ignore here (not app TLS policy).
+    // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
+    const probeTlsOptions: tls.ConnectionOptions = {
+      host: options.host,
+      port: options.port,
+      servername: options.host,
+      rejectUnauthorized: false, // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
+      minVersion: options.minVersion,
+      maxVersion: options.maxVersion,
+      ciphers: options.ciphers,
+      timeout: options.timeoutMs,
+    };
+    const socket = tls.connect(probeTlsOptions, () => {
+      const peer = socket.getPeerCertificate(true);
+      resolve({
+        protocol: socket.getProtocol() ?? undefined,
+        cipher: socket.getCipher()?.name,
+        authorized: socket.authorized,
+        certRaw: peer.raw,
+        peer,
+      });
+      socket.end();
+    });
     socket.on("error", reject);
     socket.setTimeout(options.timeoutMs, () => {
       socket.destroy();
