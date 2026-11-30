@@ -13,12 +13,6 @@ const nextConfig: NextConfig = {
       "@core": path.resolve(__dirname, "core"),
       "@migration": path.resolve(__dirname, "migration"),
     },
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
   },
 };
 

@@ -742,7 +742,17 @@ async function main() {
       for (let i = 0; i < 4 && job.status === "active"; i++) {
         job = advanceOrchestrator(job);
       }
-      print(migrationStatusFromOrchestrator(job), format);
+      print(
+        migrationStatusFromOrchestrator({
+          id: job.id,
+          stage: job.currentStage,
+          dryRun: job.dryRun,
+          status: job.status,
+          canaryPercent: job.canaryPercent,
+          history: job.checkpoints.map((c) => ({ detail: c.detail })),
+        }),
+        format,
+      );
       return;
     }
 

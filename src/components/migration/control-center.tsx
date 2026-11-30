@@ -24,6 +24,7 @@ type MigrationPhase =
   | "pq-only";
 
 interface StatusResponse {
+  version?: string;
   phase: MigrationPhase;
   keyring: {
     id: string;

@@ -105,14 +105,30 @@ function connectOnce(options: {
   });
 }
 
-function describeCert(raw?: Buffer, peer?: tls.DetailedPeerCertificate) {
+function certName(value: string | string[] | undefined, fallback: unknown): string {
+  if (Array.isArray(value)) return value.join(", ");
+  if (typeof value === "string" && value.length > 0) return value;
+  return typeof fallback === "string" ? fallback : JSON.stringify(fallback ?? {});
+}
+
+function describeCert(
+  raw?: Buffer,
+  peer?: tls.DetailedPeerCertificate,
+):
+  | {
+      subject: string;
+      issuer: string;
+      validTo: string;
+      publicKeyAlgorithm: string;
+    }
+  | undefined {
   if (raw) {
     try {
       const x = new X509Certificate(raw);
       const pub = x.publicKey;
       return {
-        subject: x.subject,
-        issuer: x.issuer,
+        subject: String(x.subject),
+        issuer: String(x.issuer),
         validTo: new Date(x.validTo).toISOString(),
         publicKeyAlgorithm:
           pub.asymmetricKeyType === "rsa"
@@ -127,8 +143,8 @@ function describeCert(raw?: Buffer, peer?: tls.DetailedPeerCertificate) {
   }
   if (!peer) return undefined;
   return {
-    subject: peer.subject?.CN ?? JSON.stringify(peer.subject ?? {}),
-    issuer: peer.issuer?.CN ?? JSON.stringify(peer.issuer ?? {}),
+    subject: certName(peer.subject?.CN, peer.subject),
+    issuer: certName(peer.issuer?.CN, peer.issuer),
     validTo: peer.valid_to ?? "",
     publicKeyAlgorithm: "unknown",
   };

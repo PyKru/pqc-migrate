@@ -13,6 +13,7 @@ export async function GET() {
   const status = statusSnapshot();
   return NextResponse.json({
     ...status,
+    version: "0.1.0",
     phases: MIGRATION_PHASES.map((phase) => ({
       id: phase,
       ...PHASE_META[phase],

@@ -136,7 +136,8 @@ export async function runE2ELifecycle(
 
   const keyring = createHybridKeyring();
   const proof = roundTripProof(keyring, "hybrid-dual", "e2e-lifecycle");
-  const cryptoValidated = proof.ok && proof.rsaOnlyOk && proof.pqOnlyOk;
+  const cryptoValidated =
+    proof.ok === true && proof.rsaOnlyOk === true && proof.pqOnlyOk === true;
   if (!cryptoValidated) failures.push("hybrid crypto validation failed");
   recordOperationEvidence({
     result: cryptoValidated ? "pass" : "fail",

@@ -15,7 +15,7 @@ export interface AuditEvent {
 }
 
 const memory: AuditEvent[] = [];
-let activeCorrelationId = randomUUID();
+let activeCorrelationId: string = randomUUID();
 
 export function beginAuditCorrelation(correlationId?: string): string {
   activeCorrelationId = correlationId ?? randomUUID();
