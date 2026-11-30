@@ -39,6 +39,10 @@ npx tsx cli/pqc-migrate.ts cvr research ingest --create-case --artifact tests/fi
 | [implementation-report.md](./implementation-report.md) | Commit lineage & evidence |
 | [independent-review-handoff.md](./independent-review-handoff.md) | Reviewer pack |
 
+## Medium residual hardening
+
+See [`../phase-2-medium-residual-hardening/`](../phase-2-medium-residual-hardening/).
+
 ## High-severity remediation
 
 See [`../phase-2-remediation/`](../phase-2-remediation/) for F-P2-01..04 remediations.
