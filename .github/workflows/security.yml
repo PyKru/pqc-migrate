@@ -19,7 +19,7 @@ jobs:
     name: SCA (npm audit + OSV)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
@@ -39,7 +39,7 @@ jobs:
     name: Secret Detection (Gitleaks + PEM)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Gitleaks
@@ -63,7 +63,7 @@ jobs:
     name: SAST (CodeQL)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v3
         with:
           languages: javascript-typescript
@@ -77,7 +77,7 @@ jobs:
     name: SAST (Semgrep)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Semgrep scan
         run: |
           docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep \
@@ -99,7 +99,7 @@ jobs:
     name: IaC + Vuln (Trivy)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Trivy filesystem (vuln + secret + misconfig)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -124,7 +124,7 @@ jobs:
     name: DAST (ZAP baseline)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
