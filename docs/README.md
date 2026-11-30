@@ -15,6 +15,10 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [`evidence/`](./evidence/) | Machine evidence JSON + external review (**path stable for CI**) |
 | [`media/`](./media/) | Workflow diagrams, social preview, demo GIF/MP4 |
 | [`migration/provider-compatibility.md`](./migration/provider-compatibility.md) | **Centralized** provider capability matrix (AWS mock vs live) |
+| [`competitive-landscape.md`](./competitive-landscape.md) | External PQC tooling landscape (evidence-graded) |
+| [`competitive-capability-matrix.md`](./competitive-capability-matrix.md) | Capability matrix vs peers (A–E categories) |
+| [`product-differentiation.md`](./product-differentiation.md) | Differentiation + top opportunities |
+| [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md) | CycloneDX CBOM interop plan (no code in v0.1.0) |
 
 **App docs landing:** run `npm run dev` and open `/docs` (dashboard remains `/`).  
 **Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md) (4–6 week evaluation).
