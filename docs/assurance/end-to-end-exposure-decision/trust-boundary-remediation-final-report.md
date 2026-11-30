@@ -139,8 +139,9 @@ Under `docs/assurance/end-to-end-exposure-decision/`:
 | `5b6e661` | fix(e2e-exp-02): separate TLS service identity from certificate fingerprint |
 | `fac139f` | fix(e2e-exp-03): bind migration assurance to assessment/asset/finding |
 | `becfffb` | docs/demo/cross-track suite + final report |
+| `9e71cd6` | docs tip pin for independent reverification |
 
-**Tip for independent reverification:** `becfffb33120990045b2e34d13c4c8c0666df4df`
+**Tip for independent reverification:** `9e71cd68e4932a2c61691e7eb58a89352ef77df4`
 
 ## 14. Compatibility impact
 
