@@ -1,8 +1,8 @@
 {
-  "tip": "c6242a7",
+  "tip": "3ea5b66",
   "remediationCommit": "73f8ad3",
   "docsTipReviewed": "7b01578",
-  "generatedAt": "2026-11-30T20:02:15.131Z",
+  "generatedAt": "2026-11-30T20:03:18.766Z",
   "summary": {
     "PASS": 10,
     "FAIL": 0,
@@ -19,7 +19,7 @@
       "result": "PASS",
       "severityIfFail": "High",
       "expected": "73f8ad3 is ancestor of HEAD (or is HEAD)",
-      "actual": "tip=c6242a7; merge-base-exit=0"
+      "actual": "tip=3ea5b66; merge-base-exit=0"
     },
     {
       "id": "R3-R2R2-01",
