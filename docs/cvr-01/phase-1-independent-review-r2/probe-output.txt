@@ -1,0 +1,30 @@
+CVR-01 Phase 1 R2 independent review probes @ 50cbab6
+
+[BLOCKED   ] R2-03a-sibling-incomplete: incomplete op set cannot RESOLVED
+[BLOCKED   ] R2-03b-sibling-inconsistent: mixed passed/failed tips blocked
+[BLOCKED   ] R2-03c-cross-case-op: cross-case operation rejected
+[BLOCKED   ] R2-03d-validation-asset-mismatch: asset mismatch rejected
+[BLOCKED   ] R2-04-validation-outcomes: blocked=[missing,failed,not_run,inconclusive,stale-tip] open=[]
+[PASS      ] R2-05a-genesis-present: new case has case_created seq1 with caseId
+[BLOCKED   ] R2-05b-genesis-tamper: del=true sub=true reorder=true wrongPayloadCase=true
+[BLOCKED   ] R2-06-atomic-cas-race: blind=true empty=true race oks=1 errs=1 rev=9
+[BLOCKED   ] R2-09a-assessment-after-approval: status=invalidated closeBlocked=true
+[BLOCKED   ] R2-09b-plan-supersession: oldStatus=invalidated closeBlocked=true
+[OBS       ] R2-09c-stale-approval-at-rest: store can persist approvalStatus=approved with divergent assessments; live binding check still blocks residual authorization
+[BLOCKED   ] R2-REG-high-closures: missing=true failed=true forge=true symlink=true
+[PASS      ] R2-POS-controls-matrix: resolved=true closed=true matrixOk=true
+[LIMITATION] R2-13-hash-chain-limitation: CONFIRMED: whole-store writer can rewrite genesis with valid digests (not external trust anchor)
+[PASS      ] R2-HIST-tracks-honesty: caseNotesInvCust=true hashLimited=true invCustSeparate=true phase2Gated=true
+
+--- summary ---
+{
+  "blocked": 10,
+  "open": 0,
+  "pass": 3,
+  "limitations": 1,
+  "observations": 1,
+  "openIds": [],
+  "obsIds": [
+    "R2-09c-stale-approval-at-rest"
+  ]
+}

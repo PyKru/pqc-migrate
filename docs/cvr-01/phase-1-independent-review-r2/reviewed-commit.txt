@@ -1,0 +1,17 @@
+50cbab60182ca6b6644ea189f78f7a10dd7232b7
+50cbab6 fix(cvr-01): residual remediation for IND-03..06 and IND-09
+ cvr/approval-binding.ts                            |  84 ++++++
+ cvr/index.ts                                       |   1 +
+ cvr/invariants.ts                                  |  83 +++++-
+ cvr/service.ts                                     |  79 ++++-
+ cvr/store.ts                                       |  26 +-
+ cvr/types.ts                                       |  19 ++
+ docs/cvr-01/README.md                              |  20 +-
+ docs/cvr-01/case-state-machine.md                  |   6 +-
+ docs/cvr-01/domain-model.md                        |   4 +-
+ docs/cvr-01/phase-1-residual-remediation-report.md |  43 +++
+ scripts/cvr-phase1-independent-review-probes.ts    |  78 +++--
+ .../cvr/phase1-adversarial-remediation.test.ts     |   4 +-
+ tests/unit/cvr/phase1-domain-lifecycle.test.ts     |   2 +-
+ tests/unit/cvr/phase1-residual-remediation.test.ts | 324 +++++++++++++++++++++
+ 14 files changed, 697 insertions(+), 76 deletions(-)

@@ -1,0 +1,26 @@
+CVR-01 Phase 1 independent review probes @ 1787765
+
+[BLOCKED   ] IND-01-failed-missing-RESOLVED: missing=true failed=true
+[BLOCKED   ] IND-02-store-forge-RESOLVED: store rejected forged RESOLVED (RESOLVED requires validation for every operation (missing: cvr-op-ebb33d27ad301e721efb5a968f13a618))
+[BLOCKED   ] IND-03-unvalidated-sibling-op: blocked sibling gap
+[BLOCKED   ] IND-04-latest-not_run: blocked not_run tip
+[BLOCKED   ] IND-05-history-without-case_created: history must begin with case_created at sequence 1
+[BLOCKED   ] IND-06-save-without-CAS: blindRejected=true emptyRejected=true staleCas=true
+[BLOCKED   ] IND-07-cross-process-CAS: oks=1 errs=1 finalRev=10
+[BLOCKED   ] IND-08-residual-missing-stale: missing=true stale=true
+[BLOCKED   ] IND-09-approval-assessment-binding: approval invalidated / closure blocked after post-approval assessment
+[BLOCKED   ] IND-10-scope-and-cycle: scopeCrossClaim=true cycle=true
+[BLOCKED   ] IND-11-symlink-history: symlink=true histTamper=true caseSeqBound=true
+[PASS      ] IND-12-transition-matrix: mismatches=0 semanticOk=true
+[LIMITATION] IND-13-hash-chain-trust-boundary: CONFIRMED: store-controlling writer can rewrite history with valid recomputed digests (not an external trust anchor)
+[BLOCKED   ] IND-14-cross-case: cross-case claim rejected
+[PASS      ] IND-15-positive-controls: resolved=true residualClosed=true
+
+--- summary ---
+{
+  "blocked": 12,
+  "open": 0,
+  "limitations": 1,
+  "pass": 2,
+  "openIds": []
+}
