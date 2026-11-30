@@ -5,7 +5,7 @@
 **Guide inspected:** [`operational-readiness-demo.md`](./operational-readiness-demo.md)  
 **Implementation inspected:** `migration/readiness/run-demo.ts`, `migration/rollback/index.ts`, `examples/migration-demo-app/`  
 **Package:** `0.1.0` · **Commit at verification:** `e5070ed`  
-**Independent run id:** `4ed1e0ed-0fa1-48af-95a2-73fcb32ae923` (out dir ephemeral `/tmp/mig-bench-*`)  
+**Independent run ids:** `4ed1e0ed-0fa1-48af-95a2-73fcb32ae923` (initial verification) · **`d1582f54-6a87-4cb7-8832-53c781c097c0`** (benchmark v3 re-run at `c63336d`, also **22/22**)  
 **Review date (UTC):** 2026-11-30  
 
 ---

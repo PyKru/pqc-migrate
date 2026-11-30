@@ -1,151 +1,96 @@
-# Product differentiation — PQC Migrate v0.1.0
+# Product differentiation — PQC Migrate v0.1.0 (benchmark v3)
 
 **Review date (UTC):** 2026-11-30  
-**Constraint:** Documentation analysis only. No production code changes. No version bump.  
-**Bases:** [`competitive-landscape.md`](./competitive-landscape.md) · [`competitive-capability-matrix.md`](./competitive-capability-matrix.md) · repo-verified limitations ([`LIMITATIONS.md`](../LIMITATIONS.md), [`provider-compatibility.md`](./migration/provider-compatibility.md))
+**HEAD:** `c63336da0dda0596e1e980f62e97c62edd79e443`  
+**Constraint:** Documentation assessment only. Package remains `0.1.0`. No production code changes.  
+**Bases:** [`competitive-landscape.md`](./competitive-landscape.md) · [`competitive-capability-matrix.md`](./competitive-capability-matrix.md) · [`production-orchestration-gap-analysis.md`](./production-orchestration-gap-analysis.md) · [`competitive-benchmark-v3-summary.md`](./competitive-benchmark-v3-summary.md)
+
+---
+
+## Recommended market statement
+
+> **PQC Migrate provides vendor-neutral cryptographic migration intelligence, policy enforcement, and evidence-backed migration validation** — locally, honestly, and without requiring organizations to replace their scanner, CA, or sensor stack.
+
+This is **more differentiated** than positioning as another PQC scanner.
 
 ---
 
 ## What “differentiation” means here
 
-Differentiation is **not** “more cells filled than DigiCert.” It is a **reproducible reason** an organization would run PQC Migrate for a job that other tools do not already own — or would run it **alongside** them.
-
-This review refuses unsupported superiority claims. Where commercial depth was not executed, we state **unknown**, not **worse**.
+A **reproducible reason** to run PQC Migrate for a job peers do not already own — or to run it **alongside** them. Unsupported superiority, certification, and “production orchestration” claims are refused.
 
 ---
 
-## Where PQC Migrate is competitive (repo-verified)
+## Differentiator scorecard
 
-| Theme | Evidence | Why it matters to enterprises |
-|-------|----------|-------------------------------|
-| **Local-first visibility + planning** | CLI discover/assess/plan/report; inventory stays on-prem unless operator exports (**RV**) | Regulated orgs often cannot ship crypto estate maps to a SaaS CBOM cloud on day one |
-| **Honest capability states** | Provider matrix + LIMITATIONS + claim verifier + four progressive gates (**RV**) | Auditors distrust “PQC ready 87%” dashboards without evidence grades |
-| **Hybrid transition model** | Classical ↔ PQ coexistence, sequencing, rollback-oriented migration model; ML-KEM/ML-DSA via providers (**RV**) | Matches NIST/hybrid guidance without forcing overnight RSA retirement |
-| **Executable readiness demo** | `demo:migration-readiness` — **22/22** independently reproduced; silent-downgrade refusal + in-memory checkpoint restore (**RV**) | Gives design partners a single command that exercises inventory→hybrid→rollback without claiming production orchestration |
-| **Vendor-neutral providers** | Modular providers; SoftHSM fixture and AWS adapter explicitly *not* over-claimed (**RV**) | Avoids lock-in to a single CA or sensor vendor for planning work |
-| **Reproducible pilot pack** | Reference estate demo, evidence register, design-partner checklist (**RV**) | Independent evaluation is the stated next milestone — process differentiation |
-
-**Positioning that remains credible:** infrastructure visibility and migration-planning layer for a **safe transition** toward NIST PQC — not an RSA drop-in, not a claim that RSA-2048 is classically obsolete today.
-
----
-
-## Where PQC Migrate is behind (public evidence)
-
-| Gap | Who is ahead (public) | Grade |
-|-----|------------------------|-------|
-| **CycloneDX CBOM emit/ingest** | PQC-MAT, CBOMkit, DigiCert (export), IBM Explorer (generate), SandboxAQ (ingest) | PM **—** (**RV**); peers **Y** (**SV/DS**) |
-| **Deep multi-language AST/CodeQL discovery** | PQC-MAT (CodeQL), IBM Explorer (multi-lang analysis) | PM **P** regex/API hints (**RV**) |
-| **Network-scale PQC protocol probing** | pqcscan; PQC-MAT VECTOR-Network; SandboxAQ network analyzer | PM TLS/SSH assess differs in job (**RV**) |
-| **Enterprise multi-sensor correlation + impact simulation** | SandboxAQ Impact Assessment (**DS**); commercial suites | PM **—** / partial runtime alpha (**RV**) |
-| **CA-integrated certificate remediation** | DigiCert Quantum Central (**DS**) | PM cert plan only; no auto-replace (**RV**) |
-| **Hardware HSM / live cloud KMS proven** | Commercial custody ecosystems (**DS**); PM SoftHSM + adapter-ready only (**RV**) |
-| **Production hardening claims** | Commercial products market production use (**DS/M**); PQC-MAT explicitly research (**SV**); PM pilot-readiness phase (**RV**) |
-
-Behind ≠ “must clone.” Several gaps are better closed by **interop** than by re-implementing CodeQL, a CA, or a packet broker.
+| Proposed differentiator | Implementation evidence | Tests | Competitive alternatives | Customer value | Limitations | To make defensible |
+|-------------------------|-------------------------|-------|--------------------------|----------------|-------------|--------------------|
+| Vendor-neutral migration intelligence | Providers, inventory→assess→plan, CBOM modules, adapters | gates, unit, estate | MAT/CBOMkit (inventory), commercials (platforms) | Plan without lock-in | Discovery depth trails CodeQL | Keep composing CBOM/probes |
+| Policy-controlled classical/hybrid/PQ | `PHASE_META`, `enforceNegotiation*`, readiness 22/22 | readiness demo, hybrid tests | Commercial policy (**DS**); sparse OSS | Safe transition without silent weaken | Policy version not evidence-bound | Bind policyVersion digests |
+| Evidence-backed validation | External independent verifier strong; readiness evidence **partial** | interop verifier tests | Commercial audit claims (**DS/M**) | Auditor-usable proofs | Demo evidence incomplete | **Investment #1** |
+| Provider abstraction | noble default; openssl/hsm/kms modules; OQS detection≠execution | oqs-boundary, gates | OQS as library; vendor stacks | Swap backends | Optional PQ exec soft-skip | Fault-injection suite |
+| Rollback-aware migration | In-memory restore **IV**; orchestrator/recovery **IN** | readiness + recovery code | Mostly claims elsewhere | Recover from failed cutover | Demo not durable | **Investment #2** |
+| CBOM interoperability | export/ingest/validate **IN** + CLI | `tests/unit/interop/cbom.test.ts` | MAT, CBOMkit, Explorer, DigiCert, SAQ | Interchange | Not readiness backbone; limited golden cross-tool IV | Deepen golden round-trips |
+| Local-first reproducibility | CLI, reference estates, evidence dirs | pilot/estate tests | SaaS gravity of commercials | Regulated on-prem | Runtime alpha | Keep |
 
 ---
 
-## Where a distinctive market position is plausible
+## Explicit answer
 
-The open niche that is **not** already saturated by a single dominant OSS peer:
+**Is differentiation from implementation or from architecture/direction?**
 
-> **Vendor-neutral, local-first crypto-estate planning with hybrid migration validation and auditable honesty gates — that speaks CBOM to the rest of the ecosystem.**
+**Both — with an honesty split:**
 
-Evidence for each clause:
+- **Implemented today:** hybrid phase execution, anti-downgrade policy, honesty gates, CBOM modules, adapters, reproducible readiness demo (synthetic estate).  
+- **Directional / incomplete:** production-grade evidence binding, durable rollback on the demo path, provider mid-flight failure resistance, live application orchestration.
 
-| Clause | Support |
-|--------|---------|
-| Vendor-neutral / local-first | Apache-2.0; on-box CLI (**RV**); vs DigiCert/SandboxAQ commercial gravity (**DS**) |
-| Estate planning + hybrid validation | discover→assess→plan→hybrid→validate in one OSS tree (**RV**); OQS/pqcscan do not own this whole loop (**SV**) |
-| Auditable honesty | LIMITATIONS + provider states + gates (**RV**) — uncommon as a product surface |
-| Speaks CBOM | **Not yet** (**RV** gap) — see opportunities below |
-
-PQC-MAT is the closest open peer on inventory/score, but it **disclaims production hardening** and does not ship hybrid provider orchestration + progressive custody gates as PQC Migrate does (**SV** vs **RV**). That is complementarity, not a feature-count contest.
+Implementation already exceeds “slideware,” but the product identity (**evidence-backed validation**) is only **partially earned** until Investments #1–#3 land.
 
 ---
 
-## Three highest-value opportunities
+## Target customer
 
-Prioritization weights (equal unless noted): customer demand · technical feasibility · competitive differentiation · enterprise adoption value · maintenance cost.  
-**Rule:** opportunities must not invent features solely to match competitors; prefer leverage of existing engines and external OSS.
-
-### Opportunity 1 — CycloneDX CBOM interchange (export first, then ingest)
-
-| Criterion | Assessment |
-|-----------|------------|
-| Customer demand | High — auditors and procurement increasingly ask for CBOM; DigiCert/IBM/SandboxAQ already speak it (**DS/SV**) |
-| Technical feasibility | High — map existing discovery/assessment objects to CycloneDX 1.6 `cryptographic-asset` (schema public) |
-| Differentiation | High — becomes the **planning layer that consumes/produces CBOM** without needing to beat CodeQL depth |
-| Enterprise adoption | High — unlocks design-partner interchange with CBOMkit / PQC-MAT / Explorer exports |
-| Maintenance cost | Medium — schema evolution + golden fixtures; lower than owning a CodeQL pack |
-| **Priority** | **#1** |
-
-Detail: [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md). Preserve v0.1.0 until an intentional minor that ships CBOM behind tests — this assignment does **not** implement it.
-
-### Opportunity 2 — Composable OSS toolchain adapters (pqcscan + OQS evidence cells)
-
-| Criterion | Assessment |
-|-----------|------------|
-| Customer demand | Medium-high — operators already use pqcscan for perimeter PQC support and OQS for TLS experiments (**SV**) |
-| Technical feasibility | High — ingest pqcscan JSON into estate assess; promote OpenSSL OQS interop cell from soft-skip to documented optional pass when module present (**RV** already sketches optional cell) |
-| Differentiation | High — “orchestrate best-of-breed OSS” vs rebuild scanners; reinforces vendor neutrality |
-| Enterprise adoption | Medium — shrinks “why another scanner?” objection |
-| Maintenance cost | Low-medium — adapter contracts + fixtures; upstream tools own crypto/protocol churn |
-| **Priority** | **#2** |
-
-Do **not** re-implement pqcscan’s probe set or fork liboqs. Document adapter boundaries and evidence grades.
-
-### Opportunity 3 — Evidence-pack productization for design-partner pilots
-
-| Criterion | Assessment |
-|-----------|------------|
-| Customer demand | High for the stated next milestone (independent org evaluation) (**RV** project phase) |
-| Technical feasibility | High — REGISTER, reference estate demo, gates, claim verifier already exist (**RV**) |
-| Differentiation | High vs brochure “readiness %”; few peers publish SoftHSM≠HSM / mock≠live invariants as product UX |
-| Enterprise adoption | High — shortens security review cycles |
-| Maintenance cost | Low — mostly documentation, CI artifacts, and pilot packaging (already started) |
-| **Priority** | **#3** |
-
-This is **not** a new engine. It is packaging the honesty system as the thing partners evaluate: reproducible estate run → evidence bundle → accepted/partial/open limitations. Commercial dashboards rarely expose equivalent negative evidence (**NO**/observation).
+Security/architecture teams that must **plan and validate** NIST PQC transition **locally**, keep classical compatibility during hybrid phases, and produce **auditable** migration evidence — without buying a full CA/sensor platform on day one.
 
 ---
 
-## Explicit non-goals (this review)
+## Where peers remain ahead
+
+| Gap | Ahead (public) |
+|-----|----------------|
+| Deep AST/network CBOM production | PQC-MAT, CBOMkit, IBM Explorer |
+| Perimeter PQC probing | pqcscan |
+| PQ protocol primitives | OQS |
+| Enterprise remediation ticketing / CA ops | DigiCert, IBM, SandboxAQ |
+
+Close via **interop**, not clones.
+
+---
+
+## Top three investments (reassessed)
+
+1. Operation-bound migration evidence + independent verification.  
+2. Durable rollback/recovery on the readiness path.  
+3. Provider-failure & downgrade-resistance hardening (fail-closed; no weaker fallback).  
+
+Prior “CBOM first” opportunity is **downgraded from greenfield #1** because export/ingest already shipped — deepen, don’t restart.
+
+Detail: [`competitive-executive-summary.md`](./competitive-executive-summary.md).
+
+---
+
+## Explicit non-goals
 
 | Non-goal | Reason |
 |----------|--------|
-| Match DigiCert CA remediation | Wrong job; partner via CBOM/cert metadata instead |
-| Match SandboxAQ multi-sensor enforcement | Capital- and maintenance-heavy; no evidence PM should own packet brokers |
-| Replace OQS as primitive library | OQS already is the ecosystem primitive supplier (**SV**); PM should remain provider-swappable |
-| Ship CodeQL packs solely because PQC-MAT has them | High maintenance; prefer CBOM ingest from MAT/CBOMkit |
-| Claim “best PQC platform” | Forbidden without head-to-head reproducible comparative evidence |
+| Become primary CodeQL/network scanner | Wrong job; ingest CBOM/probes |
+| Replace DigiCert CA remediation | Neighbor via CBOM/tickets |
+| Match SandboxAQ multi-sensor fabric | Out of scope capital |
+| Claim production orchestration from 22/22 demo | Violates evidence standard |
+| Claim FIPS / third-party certification | Forbidden without validation |
 
 ---
 
-## Recommendation (evidence-based)
+## Final partner-facing statement
 
-1. **Compete** on local-first hybrid planning + auditable honesty — already evidenced in `0.1.0`.  
-2. **Close the CBOM gap** as the next intentional interoperability milestone (not a vanity feature race).  
-3. **Compose** with pqcscan and OQS rather than cloning them.  
-4. **Sell the pilot evidence pack** as the enterprise adoption wedge.  
-5. Treat DigiCert / IBM / SandboxAQ as **ecosystem neighbors** (export/import, design-partner coexistence), not scoreboard enemies.
-
-### Operational readiness milestone (verified 2026-11-30)
-
-Independent reproduction confirmed the executable demo claim (**22/22**). Differentiation update:
-
-| Credit | Limit |
-|--------|-------|
-| Rare OSS combo: discover synthetic estate → real hybrid crypto phases → policy anti-downgrade → executable checkpoint restore | Estate is **demo fixtures**, not a customer production app |
-| Rollback is **code-executed**, not brochure-only | State is **in-memory** for the demo run |
-| Silent downgrade refusals are **policy-executed** | Optional-provider “outage” step does not inject failure |
-
-Do **not** market this milestone as production-ready migration orchestration versus DigiCert / IBM / SandboxAQ.
-
-Full step map: [`migration/operational-readiness-verification.md`](./migration/operational-readiness-verification.md).
-
----
-
-## Final market statement suitable for partners
-
-> PQC Migrate is competitive as a **local, vendor-neutral migration-planning and evidence layer**, now with a **reproducible operational readiness demonstration** (classical/hybrid/PQ paths, anti-downgrade, executable demo rollback). It is behind commercial multi-sensor and CA platforms on breadth of ingest/remediation, and behind CBOM-native open tools on interchange — until CBOM export/ingest ships. Its distinctive position is **honest, hybrid-aware planning that can interoperate** with CBOM producers and protocol scanners without requiring organizations to replace their CA or sensor stack — and without over-claiming the readiness demo as production orchestration.
+> PQC Migrate is competitive as a **local, vendor-neutral migration intelligence, policy, and evidence-validation layer**, with a reproducible readiness demonstration (classical/hybrid/PQ, anti-downgrade, executable demo rollback). It is **not** a production orchestration platform yet: evidence binding, durable rollback, and provider-fault resilience remain the hard gates. It is behind specialists on deep CBOM discovery and commercial remediation breadth — and should **interoperate** with them rather than imitate them.

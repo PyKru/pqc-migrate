@@ -1,9 +1,12 @@
 # Competitive landscape — PQC discovery & migration tooling
 
-**Review date (UTC):** 2026-11-30  
+**Review date (UTC):** 2026-11-30 (benchmark **v3**)  
 **PQC Migrate version under review:** `0.1.0` (unchanged by this document)  
-**Method:** Public documentation and public source only. No paid trials, no private demos, no inferred capabilities.  
-**Companion docs:** [`competitive-capability-matrix.md`](./competitive-capability-matrix.md) · [`product-differentiation.md`](./product-differentiation.md) · [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md)
+**HEAD assessed:** `c63336da0dda0596e1e980f62e97c62edd79e443`  
+**Method:** Public documentation and public source only for competitors. Repo inspection + independent demo reproduction for PQC Migrate. No paid trials.  
+**Companion docs:** [`competitive-capability-matrix.md`](./competitive-capability-matrix.md) · [`product-differentiation.md`](./product-differentiation.md) · [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md) · [`competitive-benchmark-v3-summary.md`](./competitive-benchmark-v3-summary.md) · [`production-orchestration-gap-analysis.md`](./production-orchestration-gap-analysis.md)
+
+**Product framing under review:** vendor-neutral cryptographic migration intelligence, policy enforcement, and evidence-backed migration validation — **not** “another scanner.”
 
 ---
 
@@ -31,9 +34,9 @@ The “PQC migration” label covers several different product jobs. Comparing f
 | **Network PQC support scanning** | pqcscan (Anvil Secure / pqcutils) |
 | **Cryptographic inventory + CBOM / risk scoring** | PQC-MAT (VECTOR), CycloneDX CBOM + CBOMkit |
 | **Enterprise crypto posture / remediation platforms (commercial)** | DigiCert Quantum Central, IBM Quantum Safe (Explorer + Guardium Cryptography Manager), SandboxAQ AQtive Guard |
-| **Local-first discovery → risk → hybrid plan → provider-backed validation** | PQC Migrate `0.1.0` |
+| **Local-first migration intelligence → policy → hybrid validation → evidence** | PQC Migrate `0.1.0` |
 
-PQC Migrate’s published positioning is an **infrastructure visibility and migration-planning layer**, not an RSA drop-in replacement and not a claim that RSA-2048 is classically broken today ([`README.md`](../README.md), [`LIMITATIONS.md`](../LIMITATIONS.md)).
+PQC Migrate’s published positioning is a **visibility, planning, policy, and evidence-validation layer**, not an RSA drop-in replacement and not a claim that RSA-2048 is classically broken today ([`README.md`](../README.md), [`LIMITATIONS.md`](../LIMITATIONS.md)). The operational readiness demo (`npm run demo:migration-readiness`, independently **22/22**) is an **executable demonstration**, not production orchestration.
 
 ---
 
@@ -49,9 +52,9 @@ PQC Migrate’s published positioning is an **infrastructure visibility and migr
 | Access | Public repo; runs locally (`npm ci`) |
 | Sources | This repository; [`docs/migration/provider-compatibility.md`](./migration/provider-compatibility.md); [`LIMITATIONS.md`](../LIMITATIONS.md) |
 
-**Verified strengths (RV):** filesystem/estate discovery (keys, certs, config, regex API hints across several languages); certificate inventory; TLS and SSH config assessment; explainable risk + maturity; hybrid migration planning; local ML-KEM/ML-DSA via `noble-post-quantum`; SoftHSM PKCS#11 classical fixture; AWS KMS adapter (not LIVE-SERVICE-VERIFIED without soak evidence); JSON/YAML/HTML/CSV reports; claim verifier / progressive gates; **operational readiness demo** (`npm run demo:migration-readiness`) independently reproduced **22/22** steps covering inventory→hybrid phases→lifecycle→protocol demos→anti-downgrade/rollback on a **synthetic** estate ([verification](./migration/operational-readiness-verification.md)).
+**Verified strengths (RV/IV):** filesystem/estate discovery; certificate inventory; TLS/SSH assess; explainable risk + maturity; hybrid migration planning; local ML-KEM/ML-DSA via `noble-post-quantum`; SoftHSM fixture; AWS KMS adapter (not LIVE without soak); reports; progressive gates; **CycloneDX 1.6 CBOM export/ingest/validate** (`core/interop/cbom/*`, unit tests, CLI); optional pqcscan/OQS adapters; operational readiness demo independently re-run **22/22** on synthetic estate (`demoId` `d1582f54-…` at v3).
 
-**Verified gaps (RV):** no CycloneDX CBOM emit/ingest in repo (grep of tree on review date); runtime visibility product is `0.1.0-alpha` (maps-only); SoftHSM ≠ hardware HSM; no whole-product FIPS claim; OpenSSL OQS interop optional/soft-skip; readiness demo is **not** production orchestration (ephemeral keyrings/checkpoints; fixture estate; weak optional-provider outage step; partial evidence binding).
+**Verified gaps (RV):** readiness **evidence binding incomplete**; readiness rollback **in-memory** (durable recovery modules exist but are not what the demo proves); provider-outage step **weak**; runtime visibility `0.1.0-alpha`; SoftHSM ≠ hardware HSM; no FIPS/third-party certification; OQS execution optional/soft-skip; **not** production orchestration; cross-tool CBOM golden round-trip with live PQC-MAT artifact **not executed** in this review.
 
 ---
 
@@ -162,7 +165,7 @@ PQC Migrate’s published positioning is an **infrastructure visibility and migr
 
 **Source/docs-verified (SV/DS):** CBOM models algorithms, protocols, certificates, keys, libraries, and provides/uses dependencies; enables automated reasoning and policy checks; consumed/produced by PQC-MAT, CBOMkit, DigiCert Quantum Central (export), IBM Explorer (generate), SandboxAQ (ingest), and others.
 
-**Role vs PQC Migrate:** CBOM is the emerging **interchange layer**. On review date, PQC Migrate has **no** CBOM emit/ingest (**RV** gap) — see [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md).
+**Role vs PQC Migrate:** CBOM is the emerging **interchange layer**. PQC Migrate now **implements** export/ingest/validate (**IN**, unit-tested) — see [`cbom-interoperability.md`](./cbom-interoperability.md). Remaining gap is **ecosystem depth** (golden cross-tool round-trips, readiness-demo integration), not greenfield absence.
 
 ---
 
@@ -193,7 +196,7 @@ Local planning + hybrid + evidence ──── PQC Migrate 0.1.0
 Interchange standard ────────────────── CycloneDX CBOM
 ```
 
-**Takeaway for evaluators:** PQC Migrate does not need to “win” every cell against DigiCert or SandboxAQ. Its defensible niche is **vendor-neutral, local-first planning and hybrid transition evidence** that can **interoperate** with CBOM producers/consumers and optional OQS/pqcscan tools — once CBOM interchange exists.
+**Takeaway for evaluators:** PQC Migrate does not need to “win” every cell against DigiCert or SandboxAQ. Its defensible niche is **vendor-neutral migration intelligence, policy enforcement, and evidence-backed validation** that **interoperates** with CBOM producers/consumers and optional OQS/pqcscan tools. Hard gates to trust: operation-bound evidence, durable rollback, provider-fault fail-closed behavior.
 
 ---
 

@@ -1,19 +1,22 @@
 # Competitive capability matrix
 
-**Review date (UTC):** 2026-11-30 (updated same day after independent `demo:migration-readiness` reproduction)  
-**PQC Migrate version:** `0.1.0`  
-**Operational demo verification:** [`migration/operational-readiness-verification.md`](./migration/operational-readiness-verification.md) — claim **22/22 reproduced**; **not** classified as production orchestration.  
-**Legend:** See [`competitive-landscape.md`](./competitive-landscape.md) evidence grades (**RV / SV / DS / M / NO**).  
-**Cell values:**
+**Review date (UTC):** 2026-11-30 (benchmark **v3**)  
+**PQC Migrate version:** `0.1.0` · **HEAD:** `c63336d`  
+**Operational demo:** independently re-run **22/22** (`demoId` `d1582f54-…`) — **not** production orchestration.  
+**Gap analysis:** [`production-orchestration-gap-analysis.md`](./production-orchestration-gap-analysis.md)  
+**Legend (competitors):** [`competitive-landscape.md`](./competitive-landscape.md) grades **SV / DS / M / NO**.  
+**Legend (PQC Migrate cells):** prefer **IV** (implemented+verified here), **IN** (implemented, not prod-orchestration-proven), **P** partial, **—** absent, **n/a** wrong job.
 
 | Symbol | Meaning |
 |--------|---------|
-| **Y** | Capability publicly evidenced for that project |
+| **Y** / **IV** | Capability evidenced (for PM: repo-verified this assessment) |
+| **IN** | Implemented in PM repo; not independently proven as production orchestration |
 | **P** | Partial / scoped / alpha / research-disclaimer |
-| **—** | Not observed in public materials on review date |
+| **—** | Not observed / not present |
 | **n/a** | Outside the project’s primary job (do not score as a “loss”) |
+| **?** | Unknown from public evidence (commercial) |
 
-**Rules:** Do not infer. Commercial **—** cells mean “not observed publicly,” not “proven absent.” Do not sum cells into a winner score.
+**Rules:** Do not infer. Commercial **—**/?** mean “not observed publicly,” not “proven absent.” Do not sum cells into a winner score. Categories are **not interchangeable** (library ≠ scanner ≠ inventory ≠ orchestrator).
 
 Abbreviations: **PM** = PQC Migrate · **MAT** = PQC-MAT · **OQS** = Open Quantum Safe · **PS** = pqcscan/pqcutils · **DC** = DigiCert Quantum Central · **IBM** = IBM Quantum Safe (Explorer + Guardium CM where noted) · **SAQ** = SandboxAQ AQtive Guard · **CBOM** = CycloneDX CBOM ecosystem / CBOMkit
 
@@ -42,7 +45,7 @@ Abbreviations: **PM** = PQC Migrate · **MAT** = PQC-MAT · **OQS** = Open Quant
 | Certificate chains | **P** inventory/inspect; not full CA lifecycle (**RV**) | — | **P** X.509 PQ demos via provider (**SV**) | — | **Y** enterprise cert focus (**DS**) | **P** metadata/relations (**DS**) | **P** (**DS**) | **Y** modelable (**SV**) |
 | Cryptographic libraries | **P** runtime maps + API hints (**RV**) | **P** via code findings (**SV**) | **Y** *is* the library layer (**SV**) | — | **Y** claimed in inventory (**DS**) | **Y** library tables (**DS**) | **Y** (**DS**) | **Y** (**SV**) |
 | HSM/KMS dependencies | **P** SoftHSM fixture + AWS adapter (not live-verified) (**RV**) | — | n/a | — | — | **P** vault/ingest (**DS**) | **P** cloud integrations (**DS**) | — |
-| CBOM support | **—** no emit/ingest (**RV**) | **Y** CycloneDX 1.6 (**SV**) | — | — | **Y** export (**DS**) | **Y** Explorer generate; CM ingest (**DS**) | **Y** ingest (**DS**) | **Y** standard + tooling (**SV**) |
+| CBOM support | **IN/Y** export+ingest+validate (**IV** unit tests; deepen cross-tool) | **Y** CycloneDX 1.6 (**SV**) | — | — | **Y** export (**DS**) | **Y** Explorer generate; CM ingest (**DS**) | **Y** ingest (**DS**) | **Y** standard + tooling (**SV**) |
 | Asset ownership & evidence | **Y** local evidence register + gates (**RV**) | **P** CBOM provenance/properties (**SV**) | n/a | **P** scan JSON reports (**SV**) | **Y** remediation ownership (**DS**) | **Y** tickets/portfolio (**DS**) | **Y** owners/correlation (**DS**) | **P** metadata (**SV**) |
 
 ---
@@ -91,17 +94,37 @@ Abbreviations: **PM** = PQC Migrate · **MAT** = PQC-MAT · **OQS** = Open Quant
 ## Cross-cutting observations (evidence-based, not scores)
 
 1. **OQS and pqcscan are not peers of DigiCert/SandboxAQ.** Treating them as incomplete “platforms” misreads their jobs (**SV**).
-2. **CBOM is the shared enterprise language** for inventory interchange. PQC Migrate is the only inventory-oriented project in this set with **no** CBOM emit/ingest on review date (**RV**).
-3. **PQC-MAT leads open CBOM-native discovery+score** for code/network (**SV**) but disclaims production hardening (**SV**).
-4. **Commercial suites lead multi-source enterprise ingest and remediation workflow** in public docs (**DS**); depth behind paywalls remains **NO**.
-5. **PQC Migrate’s uncommon combination (RV):** local estate discovery + risk/maturity + hybrid planning + in-repo PQC providers + progressive honesty gates/LIMITATIONS — without claiming CA replacement or full runtime tracing.
-6. **Operational readiness demo (RV 2026-11-30):** `npm run demo:migration-readiness` independently reproduced **22/22** on synthetic `examples/migration-demo-app`. Treat as **executable demonstration**, not production migration orchestration (no persistent ops state; inventory is demo fixtures; optional-provider “outage” step is weak).
+2. **CBOM is the shared enterprise language.** PQC Migrate now has **export/ingest/validate** (**IN**); remaining gap is ecosystem golden round-trips and using CBOM as readiness evidence backbone — not absence.
+3. **PQC-MAT leads open CBOM-native discovery+score** for code/network (**SV**; sources reviewed 2026-11-30: https://github.com/AbstractionsLab/pqc-mat) but disclaims production hardening (**SV**).
+4. **Commercial suites lead multi-source enterprise ingest and remediation workflow** (e.g. DigiCert Quantum Central docs https://docs.digicert.com/en/quantum-central.html, reviewed 2026-11-30) (**DS**); depth behind paywalls remains **NO**.
+5. **PQC Migrate’s uncommon combination (IV/IN):** local estate discovery + risk/maturity + hybrid planning + providers + honesty gates + CBOM modules + readiness demo — without claiming CA replacement, full runtime tracing, or production orchestration.
+6. **Hard gates to orchestration trust:** operation-bound evidence, durable rollback, provider-fault fail-closed (**see gap analysis**). The 22/22 demo does **not** clear those gates.
+
+---
+
+## F. Required v3 comparison dimensions (summary)
+
+| Dimension | PM | Notes vs peers |
+|-----------|----|----------------|
+| Cryptographic discovery | **P/IV** local estate | Trails MAT/Explorer depth; compose CBOM |
+| Persistent inventory | **P** | Reports on disk; not continuous CMDB |
+| Risk assessment | **IV** | Explainable scores; MAT VECTOR-Score peer |
+| Migration planning | **IV** | Sequencing/hybrid plans |
+| Policy enforcement | **IV** | Anti-downgrade strong |
+| Hybrid migration | **IV** demo paths | OQS protocol hybrids; commercials DS journeys |
+| Migration execution | **P** | Synthetic/demo helpers — **not** live app mutators |
+| Rollback | **IV** in-memory; **IN** durable modules unused by demo | |
+| Provider resilience | **P** | Downgrade refuse strong; outage injection weak |
+| Evidence | **P/IN** | External path stronger than readiness |
+| CBOM | **IN** | Export/ingest present |
+| Enterprise adoption | **P** | Local-first strong; SaaS suite breadth weak |
 
 ---
 
 ## How to use this matrix in a design-partner evaluation
 
-1. Pick the evaluator’s **primary job** (inventory export, protocol probe, code CBOM, CA remediation, local hybrid plan).
+1. Pick the evaluator’s **primary job** (inventory export, protocol probe, code CBOM, CA remediation, local hybrid **validation**).
 2. Compare only projects that claim that job.
-3. Require a **reproducible artifact** (CBOM, scan JSON, gate evidence) before accepting a **Y**.
+3. Require a **reproducible artifact** (CBOM, scan JSON, gate evidence, readiness report) before accepting a **Y/IV**.
 4. Prefer **interop** over feature cloning when another open tool already owns a narrow job well (pqcscan, CBOMkit, OQS).
+5. Do **not** treat 22/22 readiness as production orchestration.

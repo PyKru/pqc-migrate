@@ -1,8 +1,9 @@
 # CBOM interoperability roadmap
 
-**Review date (UTC):** 2026-11-30  
-**Status:** Phase 1 (export) + Phase 2 (ingest) implemented in `0.1.0` — see [`cbom-interoperability.md`](./cbom-interoperability.md).  
-**Related:** [`competitive-landscape.md`](./competitive-landscape.md) · [`product-differentiation.md`](./product-differentiation.md) Opportunity #1 · [`adapter-architecture.md`](./adapter-architecture.md)
+**Review date (UTC):** 2026-11-30 (benchmark v3)  
+**Status:** Phase 1 (export) + Phase 2 (ingest) + validate **implemented** in `0.1.0` (`core/interop/cbom/*`, CLI, unit tests) — see [`cbom-interoperability.md`](./cbom-interoperability.md).  
+**v3 note:** CBOM is **no longer the #1 greenfield investment**. Next CBOM work is **ecosystem deepening** (golden cross-tool round-trips, readiness-evidence integration). Top platform investments are evidence binding, durable rollback, and provider-fault hardening — [`competitive-executive-summary.md`](./competitive-executive-summary.md).  
+**Related:** [`competitive-landscape.md`](./competitive-landscape.md) · [`product-differentiation.md`](./product-differentiation.md) · [`adapter-architecture.md`](./adapter-architecture.md)
 
 ---
 
@@ -37,7 +38,7 @@ Without CBOM, PQC Migrate’s reports stay **siloed** even when discovery qualit
 
 ## Capability mapping (conceptual)
 
-Map existing PQC Migrate objects → CBOM concepts (implementation later):
+Map existing PQC Migrate objects → CBOM concepts (implemented in exporter; deepen coverage over time):
 
 | PQC Migrate source (today) | CBOM target | Notes |
 |----------------------------|-------------|-------|
@@ -61,9 +62,9 @@ Map existing PQC Migrate objects → CBOM concepts (implementation later):
 
 **Exit:** Partner-readable gap statement. **No code.**
 
-### Phase 1 — Export (highest ROI)
+### Phase 1 — Export (**done** in tree; deepen fixtures)
 
-**Goal:** `pqc report` / estate assess can emit CycloneDX 1.6 JSON CBOM alongside existing formats.
+**Goal:** Emit CycloneDX 1.6 JSON CBOM alongside existing formats.
 
 | Work item | Acceptance sketch |
 |-----------|-------------------|
@@ -77,7 +78,7 @@ Map existing PQC Migrate objects → CBOM concepts (implementation later):
 
 **Maintenance:** Medium (schema + fixtures).
 
-### Phase 2 — Ingest
+### Phase 2 — Ingest (**done** in tree; deepen partner golden files)
 
 **Goal:** Accept external CBOM as an additional discovery input to assess/plan.
 
@@ -133,11 +134,11 @@ Map existing PQC Migrate objects → CBOM concepts (implementation later):
 
 ## Success criteria for this roadmap document
 
-- Gap is **named** with evidence (**RV**).  
+- Implementation status is **honest** (Phases 1–2 present; Phase 3+ remaining).  
 - Interop preferred over cloning.  
-- Phases are ordered by adoption value, not vanity completeness.  
-- No production code or dependency added under this assignment.  
-- When Phase 1 is eventually implemented, it must update REGISTER + tests before any marketing language (“CBOM supported”) is used.
+- Phases ordered by adoption value; CBOM deepening does **not** displace evidence/rollback/provider-fault priorities.  
+- No production code or dependency added under the v3 documentation assignment.  
+- Marketing language (“CBOM supported”) must cite CLI + tests + known unmapped fields — never imply production orchestration.
 
 ---
 
