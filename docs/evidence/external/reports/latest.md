@@ -1,8 +1,8 @@
-# External interoperability run 2587de92-3832-485c-b7bf-5b86deaa1a31
+# External interoperability run e97c4b5c-d659-4298-b190-d7e5e920bf11
 
-- Created: 2026-11-30T07:01:05.178Z
+- Created: 2026-11-30T07:54:28.626Z
 - Package: 0.1.0
-- Commit: 9350e31eb880f4a1f56f36e682fc223f483a8ffc
+- Commit: 4cb5ef56fa181a22b0a4acd5871576c60538983b
 - Platform: linux/x64 Node v22.23.4
 - OpenSSL CLI: OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
 
@@ -10,13 +10,17 @@
 
 ```json
 {
-  "passed": 19,
-  "failed": 0,
+  "passed": 15,
+  "verificationFalse": 1,
+  "inputRejected": 3,
+  "unsupported": 4,
+  "notDetected": 2,
+  "requiresExternalInfrastructure": 0,
+  "executionError": 0,
   "skipped": 0,
-  "unsupported": 2,
   "partiallyVerified": 0,
-  "requiresExternalInfrastructure": 2,
-  "blockedMissingCapability": 0
+  "blockedMissingCapability": 0,
+  "failed": 0
 }
 ```
 
@@ -53,24 +57,30 @@
 | sig-ML-DSA-87-mldsa-noble-reverse | passed | passed | implementation-interoperability |
 | hybrid-combiner-vectors | passed | passed | protocol-hybrid-interoperability |
 | hybrid-encrypt-prefer-modes | passed | passed | protocol-hybrid-interoperability |
-| hybrid-malformed-reject | passed | passed | protocol-hybrid-interoperability |
-| neg-truncated-ciphertext | passed | passed | implementation-interoperability |
-| neg-tampered-signature | passed | passed | implementation-interoperability |
+| hybrid-cross-provider-not-claimed | unsupported | unsupported | protocol-hybrid-interoperability |
+| hybrid-malformed-reject | input_rejected | passed | protocol-hybrid-interoperability |
+| neg-truncated-ciphertext | input_rejected | passed | implementation-interoperability |
+| neg-tampered-signature | verification_false | passed | implementation-interoperability |
 | neg-unsupported-parameter-set | unsupported | unsupported | implementation-interoperability |
 | neg-incorrect-algorithm-id | unsupported | unsupported | implementation-interoperability |
-| neg-missing-oqs-module | requires_external_infrastructure | not_detected | provider-execution |
-| neg-invalid-public-key-encoding | passed | passed | implementation-interoperability |
-| openssl-oqs-execution-cell | requires_external_infrastructure | not_detected | provider-execution |
+| neg-missing-oqs-module | not_detected | not_detected | provider-execution |
+| neg-invalid-public-key-encoding | input_rejected | passed | implementation-interoperability |
+| neg-provider-algorithm-mismatch | unsupported | unsupported | implementation-interoperability |
+| openssl-oqs-execution-cell | not_detected | not_detected | provider-execution |
 
 ## Limitations
 
+- This package provides locally reproducible cryptographic interoperability and execution evidence. It is not third-party certification, independent organizational attestation, or proof of FIPS 140-3 validation.
+- The evidence demonstrates that the recorded tests were executed and independently re-verified within the documented environment. It does not establish certification, regulatory approval, or an external organization's endorsement.
 - Shared secrets and private keys are never written to evidence artifacts.
 - OpenSSL oqs-provider execution requires optional install + OpenSSL ≥ 3.4 + PQC_OPENSSL_PQ_EXEC=1.
 - hsm-sealed and default openssl-provider PQ paths share noble lineage — not independent counterparts.
-- Passing interop does not by itself prove complete FIPS standards conformance or FIPS 140-3 validation.
-- This package is locally generated evidence — not an external attestation.
 
-## Assurance boundary
+## Assurance boundary (do not weaken)
+
+> This package provides locally reproducible cryptographic interoperability and execution evidence. It is not third-party certification, independent organizational attestation, or proof of FIPS 140-3 validation.
+
+The evidence demonstrates that the recorded tests were executed and independently re-verified within the documented environment. It does not establish certification, regulatory approval, or an external organization's endorsement.
 
 | Claim level | This run |
 |-------------|----------|

@@ -89,7 +89,10 @@ describe("external interoperability program", () => {
     expect(neg.some((r) => r.id === "neg-unsupported-parameter-set")).toBe(true);
     expect(neg.every((r) => r.outcome !== undefined)).toBe(true);
     const tampered = neg.find((r) => r.id === "neg-tampered-signature");
-    expect(tampered?.outcome).toBe("passed");
+    expect(tampered?.outcome).toBe("verification_false");
+    expect(tampered?.negativeAssertionMet).toBe(true);
+    const truncated = neg.find((r) => r.id === "neg-truncated-ciphertext");
+    expect(truncated?.outcome).toBe("input_rejected");
   });
 
   it("builds verifiable evidence without secrets and rejects corruption", async () => {

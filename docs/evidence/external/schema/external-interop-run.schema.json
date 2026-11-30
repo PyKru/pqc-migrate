@@ -9,6 +9,7 @@
     "createdAt",
     "packageVersion",
     "commitSha",
+    "hashConventions",
     "platform",
     "results",
     "summary",
@@ -16,11 +17,27 @@
     "opensslOqs"
   ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
+    "schemaVersion": { "const": "1.1.0" },
     "runId": { "type": "string", "minLength": 8 },
     "createdAt": { "type": "string" },
     "packageVersion": { "type": "string" },
     "commitSha": { "type": "string" },
+    "hashConventions": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "manifestArtifactHashesScope",
+        "reportContentSha256Scope"
+      ],
+      "properties": {
+        "algorithm": { "const": "SHA-256" },
+        "manifestArtifactHashesScope": { "const": "raw-file" },
+        "reportContentSha256Scope": {
+          "const": "canonical-json-excluding-digests"
+        },
+        "note": { "type": "string" }
+      }
+    },
     "opensslOqs": {
       "type": "object",
       "required": ["lifecycle", "executedThroughOpenSsl"],
@@ -33,15 +50,20 @@
       "type": "object",
       "required": [
         "passed",
-        "failed",
-        "skipped",
+        "verificationFalse",
+        "inputRejected",
         "unsupported",
-        "partiallyVerified",
+        "notDetected",
         "requiresExternalInfrastructure",
-        "blockedMissingCapability"
+        "executionError",
+        "skipped",
+        "partiallyVerified",
+        "blockedMissingCapability",
+        "failed"
       ]
     },
     "artifactHashes": {
+      "description": "Raw-file SHA-256 digests of sibling artifact files (exact UTF-8 bytes).",
       "type": "object",
       "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
     }

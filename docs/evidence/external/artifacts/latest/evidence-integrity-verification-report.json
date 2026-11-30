@@ -1,0 +1,433 @@
+{
+  "kind": "evidence-integrity-verification-report",
+  "schemaVersion": "1.1.0",
+  "verificationId": "0a7b1923-5856-4619-97dd-ef6e105a97bb",
+  "verifiedAt": "2026-11-30T07:54:06.378Z",
+  "verifier": {
+    "role": "independent-verifier",
+    "packageVersion": "0.1.0",
+    "commitSha": "4cb5ef56fa181a22b0a4acd5871576c60538983b",
+    "node": "v22.23.4",
+    "pid": 86671,
+    "platform": "linux",
+    "arch": "x64",
+    "opensslCli": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "cwd": "/agent/repos/tmp-5c1981dfdb3b4697",
+    "invocation": "clean-environment independent-evidence-verify.ts pid=86671",
+    "cleanEnvironment": true
+  },
+  "subject": {
+    "runId": "92bcd1f7-7064-459e-bcad-5469857abf82",
+    "crossProviderReportPath": "/agent/repos/tmp-5c1981dfdb3b4697/docs/evidence/external/artifacts/latest/cross-provider-interoperability-report.json",
+    "executionAttestationPath": "/agent/repos/tmp-5c1981dfdb3b4697/docs/evidence/external/artifacts/latest/provider-execution-attestation.json",
+    "manifestPath": "/agent/repos/tmp-5c1981dfdb3b4697/docs/evidence/external/artifacts/latest/manifest.json",
+    "generatorCommitSha": "4cb5ef56fa181a22b0a4acd5871576c60538983b",
+    "generatorPackageVersion": "0.1.0"
+  },
+  "hashConventions": {
+    "algorithm": "SHA-256",
+    "manifestArtifactHashesScope": "raw-file",
+    "reportContentSha256Scope": "canonical-json-excluding-digests",
+    "note": "Verifier compares scopes explicitly; never regenerates subject artifacts."
+  },
+  "checks": [
+    {
+      "id": "cross-provider-report-exists",
+      "status": "pass",
+      "detail": "/agent/repos/tmp-5c1981dfdb3b4697/docs/evidence/external/artifacts/latest/cross-provider-interoperability-report.json"
+    },
+    {
+      "id": "execution-attestation-exists",
+      "status": "pass",
+      "detail": "/agent/repos/tmp-5c1981dfdb3b4697/docs/evidence/external/artifacts/latest/provider-execution-attestation.json"
+    },
+    {
+      "id": "cross-provider-no-secrets",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "cross-provider-content-hash",
+      "status": "pass",
+      "detail": "canonicalContentSha256 ok (cf641f76f0c74877) [scope=canonical-json-excluding-digests]"
+    },
+    {
+      "id": "cross-provider-kind",
+      "status": "pass",
+      "detail": "cross-provider-interoperability-report"
+    },
+    {
+      "id": "cross-provider-generator-role",
+      "status": "pass",
+      "detail": "test-runner"
+    },
+    {
+      "id": "cross-provider-no-independent-hybrid-claim",
+      "status": "pass",
+      "detail": "false"
+    },
+    {
+      "id": "attestation-no-secrets",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "attestation-content-hash",
+      "status": "pass",
+      "detail": "canonicalContentSha256 ok (99626a1f7d66db63) [scope=canonical-json-excluding-digests]"
+    },
+    {
+      "id": "attestation-detection-vs-execution",
+      "status": "pass",
+      "detail": "lifecycle=not_detected; executed=false"
+    },
+    {
+      "id": "attestation-detected-not-executed",
+      "status": "pass",
+      "detail": "ok"
+    },
+    {
+      "id": "run-id-consistency",
+      "status": "pass",
+      "detail": "92bcd1f7-7064-459e-bcad-5469857abf82"
+    },
+    {
+      "id": "secrets-scan:REPORT.md",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:artifact-hashes.json",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:compatibility-matrix.json",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:cross-provider-interoperability-report.json",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:cross-provider-interoperability-report.md",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:manifest.json",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:openssl-oqs.json",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:provider-execution-attestation.json",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:provider-execution-attestation.md",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:provider-inventory.json",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "secrets-scan:results.json",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "manifest-no-secrets",
+      "status": "pass",
+      "detail": "clean"
+    },
+    {
+      "id": "manifest-hash-conventions",
+      "status": "pass",
+      "detail": "{\"algorithm\":\"SHA-256\",\"manifestArtifactHashesScope\":\"raw-file\",\"reportContentSha256Scope\":\"canonical-json-excluding-digests\",\"note\":\"Do not compare raw-file digests to contentSha256; scopes differ by design.\"}"
+    },
+    {
+      "id": "manifest-run-id-vs-cross",
+      "status": "pass",
+      "detail": "92bcd1f7-7064-459e-bcad-5469857abf82"
+    },
+    {
+      "id": "manifest-hash:provider-inventory.json",
+      "status": "pass",
+      "detail": "1eb7585cea063a76 [scope=raw-file]"
+    },
+    {
+      "id": "manifest-hash:compatibility-matrix.json",
+      "status": "pass",
+      "detail": "991a274002afe550 [scope=raw-file]"
+    },
+    {
+      "id": "manifest-hash:results.json",
+      "status": "pass",
+      "detail": "36c36fc0ab0612e0 [scope=raw-file]"
+    },
+    {
+      "id": "manifest-hash:openssl-oqs.json",
+      "status": "pass",
+      "detail": "6f5f000228f4f0d7 [scope=raw-file]"
+    },
+    {
+      "id": "manifest-hash:cross-provider-interoperability-report.json",
+      "status": "pass",
+      "detail": "e4152dea798e3c6d [scope=raw-file]"
+    },
+    {
+      "id": "manifest-hash:provider-execution-attestation.json",
+      "status": "pass",
+      "detail": "2147719996c40b19 [scope=raw-file]"
+    },
+    {
+      "id": "reexecution-positive-12",
+      "status": "pass",
+      "detail": "12/12 positive (need ≥12); ids=kem-ML-KEM-512-noble-mlkem-forward,kem-ML-KEM-512-mlkem-noble-reverse,kem-ML-KEM-768-noble-mlkem-forward,kem-ML-KEM-768-mlkem-noble-reverse,kem-ML-KEM-1024-noble-mlkem-forward,kem-ML-KEM-1024-mlkem-noble-reverse,sig-ML-DSA-44-noble-mldsa-forward,sig-ML-DSA-44-mldsa-noble-reverse,sig-ML-DSA-65-noble-mldsa-forward,sig-ML-DSA-65-mldsa-noble-reverse,sig-ML-DSA-87-noble-mldsa-forward,sig-ML-DSA-87-mldsa-noble-reverse"
+    },
+    {
+      "id": "reexecution-negative-7",
+      "status": "pass",
+      "detail": "7/7 negative (need ≥7); ids=neg-truncated-ciphertext:input_rejected->input_rejected,neg-tampered-signature:verification_false->verification_false,neg-unsupported-parameter-set:unsupported->unsupported,neg-incorrect-algorithm-id:unsupported->unsupported,neg-missing-oqs-module:not_detected->not_detected,neg-invalid-public-key-encoding:input_rejected->input_rejected,neg-provider-algorithm-mismatch:unsupported->unsupported"
+    },
+    {
+      "id": "reexecution-hybrid-3",
+      "status": "pass",
+      "detail": "core 3/3 (need ≥3); allHybrid=4/4"
+    },
+    {
+      "id": "tamper-content-hash-detect",
+      "status": "pass",
+      "detail": "tampered cross-provider report rejected: canonical mismatch declared=cf641f76f0c74877 expected=7001a36da7775398 metaOk=true"
+    },
+    {
+      "id": "stale-run-id-detect",
+      "status": "pass",
+      "detail": "stale runId substitution changes canonical digest and mismatches subject"
+    },
+    {
+      "id": "missing-artifact-detect",
+      "status": "pass",
+      "detail": "missing attestation fixture correctly absent"
+    },
+    {
+      "id": "execution-reprobe-match",
+      "status": "pass",
+      "detail": "claimed=not_detected/false; observed=not_detected/false"
+    },
+    {
+      "id": "provenance-checked",
+      "status": "pass",
+      "detail": "{\"checked\":true,\"generatorRoleIsTestRunner\":true,\"verifierRoleIsIndependent\":true,\"packageVersionPinned010\":true,\"commitRecorded\":true,\"contentHashesBindArtifacts\":true}"
+    }
+  ],
+  "reexecution": {
+    "performed": true,
+    "positiveMatch": true,
+    "positiveCount": 12,
+    "negativeMatch": true,
+    "hybridMatch": true,
+    "cases": [
+      {
+        "id": "kem-ML-KEM-512-noble-mlkem-forward",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "kem-ML-KEM-512-mlkem-noble-reverse",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "kem-ML-KEM-768-noble-mlkem-forward",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "kem-ML-KEM-768-mlkem-noble-reverse",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "kem-ML-KEM-1024-noble-mlkem-forward",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "kem-ML-KEM-1024-mlkem-noble-reverse",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "sig-ML-DSA-44-noble-mldsa-forward",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "sig-ML-DSA-44-mldsa-noble-reverse",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "sig-ML-DSA-65-noble-mldsa-forward",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "sig-ML-DSA-65-mldsa-noble-reverse",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "sig-ML-DSA-87-noble-mldsa-forward",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "sig-ML-DSA-87-mldsa-noble-reverse",
+        "category": "positive",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "hybrid-combiner-vectors",
+        "category": "hybrid",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "hybrid-encrypt-prefer-modes",
+        "category": "hybrid",
+        "claimedOutcome": "passed",
+        "observedOutcome": "passed",
+        "match": true
+      },
+      {
+        "id": "hybrid-cross-provider-not-claimed",
+        "category": "hybrid",
+        "claimedOutcome": "unsupported",
+        "observedOutcome": "unsupported",
+        "match": true
+      },
+      {
+        "id": "hybrid-malformed-reject",
+        "category": "hybrid",
+        "claimedOutcome": "input_rejected",
+        "observedOutcome": "input_rejected",
+        "match": true
+      },
+      {
+        "id": "neg-truncated-ciphertext",
+        "category": "negative",
+        "claimedOutcome": "input_rejected",
+        "observedOutcome": "input_rejected",
+        "match": true
+      },
+      {
+        "id": "neg-tampered-signature",
+        "category": "negative",
+        "claimedOutcome": "verification_false",
+        "observedOutcome": "verification_false",
+        "match": true
+      },
+      {
+        "id": "neg-unsupported-parameter-set",
+        "category": "negative",
+        "claimedOutcome": "unsupported",
+        "observedOutcome": "unsupported",
+        "match": true
+      },
+      {
+        "id": "neg-incorrect-algorithm-id",
+        "category": "negative",
+        "claimedOutcome": "unsupported",
+        "observedOutcome": "unsupported",
+        "match": true
+      },
+      {
+        "id": "neg-missing-oqs-module",
+        "category": "negative",
+        "claimedOutcome": "not_detected",
+        "observedOutcome": "not_detected",
+        "match": true
+      },
+      {
+        "id": "neg-invalid-public-key-encoding",
+        "category": "negative",
+        "claimedOutcome": "input_rejected",
+        "observedOutcome": "input_rejected",
+        "match": true
+      },
+      {
+        "id": "neg-provider-algorithm-mismatch",
+        "category": "negative",
+        "claimedOutcome": "unsupported",
+        "observedOutcome": "unsupported",
+        "match": true
+      }
+    ]
+  },
+  "executionReprobe": {
+    "performed": true,
+    "claimedLifecycle": "not_detected",
+    "observedLifecycle": "not_detected",
+    "claimedExecuted": false,
+    "observedExecuted": false,
+    "match": true
+  },
+  "provenance": {
+    "checked": true,
+    "generatorRoleIsTestRunner": true,
+    "verifierRoleIsIndependent": true,
+    "packageVersionPinned010": true,
+    "commitRecorded": true,
+    "contentHashesBindArtifacts": true
+  },
+  "ok": true,
+  "contentSha256": "3da9fbd95d91d8fc19e72baeaa5d2da575851ca863851a384141b8d4e46fad45",
+  "hashMetadata": {
+    "algorithm": "SHA-256",
+    "digests": {
+      "canonicalContentSha256": "3da9fbd95d91d8fc19e72baeaa5d2da575851ca863851a384141b8d4e46fad45"
+    },
+    "scopes": {
+      "rawFile": "raw-file",
+      "canonicalContent": "canonical-json-excluding-digests"
+    }
+  }
+}

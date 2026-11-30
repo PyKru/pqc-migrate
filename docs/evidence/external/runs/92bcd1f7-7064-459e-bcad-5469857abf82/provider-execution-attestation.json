@@ -1,0 +1,48 @@
+{
+  "kind": "provider-execution-attestation",
+  "schemaVersion": "1.0.0",
+  "attestationId": "85506f3d-7f57-4333-9e34-297f61147449",
+  "generatedAt": "2026-11-30T07:53:31.689Z",
+  "generator": {
+    "role": "test-runner",
+    "packageVersion": "0.1.0",
+    "commitSha": "4cb5ef56fa181a22b0a4acd5871576c60538983b",
+    "runId": "92bcd1f7-7064-459e-bcad-5469857abf82"
+  },
+  "activeDefaultBackend": {
+    "id": "noble-post-quantum",
+    "fips1403ModuleValidated": false,
+    "oqsDetectionChangesDispatch": false
+  },
+  "opensslOqs": {
+    "lifecycle": "not_detected",
+    "executedThroughOpenSsl": false,
+    "cliVersion": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "providerName": null,
+    "modulePath": null,
+    "encapSupportedByCli": false,
+    "optInRequired": true,
+    "optInEnvVar": "PQC_OPENSSL_PQ_EXEC",
+    "detail": "oqs-provider not detected — OpenSSL PQ execution soft-skipped (noble remains default).",
+    "notes": [
+      "OpenSSL OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024) lacks reliable pkeyutl -encap (need ≥3.4) — execution remains skipped.",
+      "No OQS/OpenSSL PQ provider detected — optional noble↔OpenSSL-PQ interop cell soft-skips."
+    ]
+  },
+  "invariants": {
+    "detectionIsNotExecution": true,
+    "detectedNeverImpliesPassed": true,
+    "defaultDispatchRemainsNoble": true
+  },
+  "contentSha256": "99626a1f7d66db6361215344a51a3d36300b803101429ea4fe9913280c2d35a4",
+  "hashMetadata": {
+    "algorithm": "SHA-256",
+    "digests": {
+      "canonicalContentSha256": "99626a1f7d66db6361215344a51a3d36300b803101429ea4fe9913280c2d35a4"
+    },
+    "scopes": {
+      "rawFile": "raw-file",
+      "canonicalContent": "canonical-json-excluding-digests"
+    }
+  }
+}

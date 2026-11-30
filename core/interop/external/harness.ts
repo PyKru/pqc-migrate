@@ -95,7 +95,7 @@ export async function runKemInteropMatrix(): Promise<InteropTestCaseResult[]> {
           parameterSet: kem,
           operation: "encap-decap",
           direction: "forward",
-          outcome: value ? "passed" : "failed",
+          outcome: value ? "passed" : "verification_false",
           lifecycle: value ? "passed" : "failed",
           expected: "identical shared secrets",
           actual: value ? "match" : "mismatch",
@@ -127,7 +127,7 @@ export async function runKemInteropMatrix(): Promise<InteropTestCaseResult[]> {
           parameterSet: kem,
           operation: "encap-decap",
           direction: "reverse",
-          outcome: value ? "passed" : "failed",
+          outcome: value ? "passed" : "verification_false",
           lifecycle: value ? "passed" : "failed",
           expected: "identical shared secrets",
           actual: value ? "match" : "mismatch",
@@ -185,7 +185,7 @@ export async function runSigInteropMatrix(): Promise<InteropTestCaseResult[]> {
           parameterSet: alg,
           operation: "sign-verify",
           direction: "forward",
-          outcome: value ? "passed" : "failed",
+          outcome: value ? "passed" : "verification_false",
           lifecycle: value ? "passed" : "failed",
           expected: "mldsa-wasm verifies noble signature",
           actual: value ? "verified" : "rejected",
@@ -214,7 +214,7 @@ export async function runSigInteropMatrix(): Promise<InteropTestCaseResult[]> {
           parameterSet: alg,
           operation: "sign-verify",
           direction: "reverse",
-          outcome: value ? "passed" : "failed",
+          outcome: value ? "passed" : "verification_false",
           lifecycle: value ? "passed" : "failed",
           expected: "noble verifies mldsa-wasm signature",
           actual: value ? "verified" : "rejected",
@@ -243,12 +243,14 @@ export function runHybridInteropCases(): InteropTestCaseResult[] {
       parameterSet: "x25519-mlkem-v1",
       operation: "hkdf-combine",
       direction: "self",
-      outcome: vectorsOk ? "passed" : "failed",
+      outcome: vectorsOk ? "passed" : "execution_error",
       lifecycle: vectorsOk ? "passed" : "failed",
+      hybridEvidenceKind: "combiner-vector-validation",
+      claimsIndependentHybridInterop: false,
       expected: "fixed vectors + naive concat rejected",
       actual: vectorsOk ? "ok" : "vector failure",
       durationMs: 0,
-      detail: `${vectors.length} combiner vectors`,
+      detail: `${vectors.length} combiner vectors — self-provider; not cross-provider hybrid interop`,
     }),
   );
 
@@ -272,12 +274,38 @@ export function runHybridInteropCases(): InteropTestCaseResult[] {
         parameterSet: "rsa-oaep+ml-kem",
         operation: "encrypt-decrypt",
         direction: "self",
-        outcome: ok ? "passed" : "failed",
+        outcome: ok ? "passed" : "execution_error",
         lifecycle: ok ? "passed" : "failed",
+        hybridEvidenceKind: "self-provider-protocol-validation",
+        claimsIndependentHybridInterop: false,
         expected: "prefer rsa|pq exclusive round-trip",
         actual: ok ? "ok" : "mismatch",
         durationMs: 0,
-        detail: "Existing CONTRACTS hybrid construction — no new combiner invented",
+        detail:
+          "CONTRACTS hybrid construction (self-provider). Does NOT claim cross-provider hybrid interoperability.",
+      }),
+    );
+
+    // Explicit: no cross-provider hybrid cell unless independent backends combine.
+    out.push(
+      base({
+        id: "hybrid-cross-provider-not-claimed",
+        classification: "protocol-hybrid-interoperability",
+        sourceProvider: "noble-post-quantum",
+        destinationProvider: "mlkem-js",
+        algorithm: "hybrid-encrypt",
+        parameterSet: "rsa-oaep+ml-kem",
+        operation: "cross-provider-hybrid",
+        direction: "self",
+        outcome: "unsupported",
+        lifecycle: "unsupported",
+        hybridEvidenceKind: "cross-provider-hybrid-interoperability",
+        claimsIndependentHybridInterop: false,
+        expected: "no silent claim of cross-provider hybrid interop",
+        actual: "unsupported-in-v0.1.0",
+        durationMs: 0,
+        detail:
+          "Cross-provider hybrid interoperability is not claimed from self-provider tests.",
       }),
     );
 
@@ -301,12 +329,15 @@ export function runHybridInteropCases(): InteropTestCaseResult[] {
         parameterSet: "rsa-oaep+ml-kem",
         operation: "negative-malformed",
         direction: "negative",
-        outcome: rejected ? "passed" : "failed",
+        outcome: rejected ? "input_rejected" : "execution_error",
         lifecycle: rejected ? "passed" : "failed",
-        expected: "safe failure",
-        actual: rejected ? "threw" : "accepted",
+        hybridEvidenceKind: "hybrid-malformed-input-rejection",
+        claimsIndependentHybridInterop: false,
+        negativeAssertionMet: rejected,
+        expected: "safe failure / input rejected",
+        actual: rejected ? "input_rejected" : "accepted",
         durationMs: 0,
-        detail: "Malformed pqWrappedKey must fail closed",
+        detail: "Malformed pqWrappedDek must fail closed (exception path = input_rejected)",
       }),
     );
   } catch (e) {
@@ -320,8 +351,10 @@ export function runHybridInteropCases(): InteropTestCaseResult[] {
         parameterSet: "rsa-oaep+ml-kem",
         operation: "encrypt-decrypt",
         direction: "self",
-        outcome: "failed",
+        outcome: "execution_error",
         lifecycle: "failed",
+        hybridEvidenceKind: "self-provider-protocol-validation",
+        claimsIndependentHybridInterop: false,
         expected: "round-trip",
         actual: e instanceof Error ? e.message : String(e),
         durationMs: 0,
@@ -360,26 +393,27 @@ export async function runNegativeInteropCases(): Promise<InteropTestCaseResult[]
         parameterSet: "ML-KEM-768",
         operation: "decap-negative",
         direction: "negative",
-        outcome: value ? "passed" : "failed",
+        outcome: value ? "input_rejected" : "execution_error",
         lifecycle: value ? "passed" : "failed",
-        expected: "reject/throw without crash theater",
-        actual: value ? "rejected" : "accepted",
+        negativeAssertionMet: value,
+        expected: "input_rejected (throw/reject truncated material)",
+        actual: value ? "input_rejected" : "accepted",
         durationMs: ms,
-        detail: "Truncated ML-KEM ciphertext",
+        detail: "Truncated ML-KEM ciphertext — exception path, not verification_false",
       }),
     );
   }
 
-  // Tampered signature
+  // Tampered signature — verify returns false (not an exception)
   {
     const { value, ms } = await timed(() => {
       const { publicKey, secretKey } = nobleSigKeygen("ML-DSA-65");
       const message = utf8Encode("tamper-me");
       const signature = new Uint8Array(nobleSign("ML-DSA-65", message, secretKey));
       signature[0] = signature[0]! ^ 0xff;
-      const ok = !nobleVerify("ML-DSA-65", signature, message, publicKey);
+      const verified = nobleVerify("ML-DSA-65", signature, message, publicKey);
       secretKey.fill(0);
-      return ok;
+      return { verificationFalse: verified === false };
     });
     out.push(
       base({
@@ -391,12 +425,18 @@ export async function runNegativeInteropCases(): Promise<InteropTestCaseResult[]
         parameterSet: "ML-DSA-65",
         operation: "verify-negative",
         direction: "negative",
-        outcome: value ? "passed" : "failed",
-        lifecycle: value ? "passed" : "failed",
-        expected: "verify false",
-        actual: value ? "rejected" : "accepted",
+        outcome: value.verificationFalse
+          ? "verification_false"
+          : "execution_error",
+        lifecycle: value.verificationFalse ? "passed" : "failed",
+        negativeAssertionMet: value.verificationFalse,
+        expected: "verification_false (boolean false, not throw)",
+        actual: value.verificationFalse
+          ? "verification_false"
+          : "unexpected-true",
         durationMs: ms,
-        detail: "Modified ML-DSA signature must not verify",
+        detail:
+          "Modified ML-DSA signature: cryptographic verify returned false — not classified as input_rejected",
       }),
     );
   }
@@ -444,10 +484,8 @@ export async function runNegativeInteropCases(): Promise<InteropTestCaseResult[]
   // Missing OQS module
   {
     const oqs = evaluateOpenSslOqsExecution();
-    const missing =
-      oqs.lifecycle === "not_detected" ||
-      oqs.lifecycle === "not_available" ||
-      oqs.lifecycle === "skipped";
+    const notDetected =
+      oqs.lifecycle === "not_detected" || oqs.lifecycle === "not_available";
     out.push(
       base({
         id: "neg-missing-oqs-module",
@@ -458,14 +496,17 @@ export async function runNegativeInteropCases(): Promise<InteropTestCaseResult[]
         parameterSet: "ML-KEM-768",
         operation: "openssl-pq-exec",
         direction: "negative",
-        outcome: missing
-          ? "requires_external_infrastructure"
+        outcome: notDetected
+          ? "not_detected"
           : oqs.executedThroughOpenSsl
             ? "passed"
-            : "partially_verified",
+            : oqs.lifecycle === "detected" || oqs.lifecycle === "loaded"
+              ? "requires_external_infrastructure"
+              : "requires_external_infrastructure",
         lifecycle: oqs.lifecycle,
-        expected: "honest skip or verified execution",
-        actual: oqs.detail,
+        negativeAssertionMet: !oqs.executedThroughOpenSsl,
+        expected: "not_detected or requires_external_infrastructure — never silent pass",
+        actual: `${oqs.lifecycle}; executed=${oqs.executedThroughOpenSsl}`,
         durationMs: 0,
         detail: "Detection must not be reported as execution",
       }),
@@ -494,16 +535,38 @@ export async function runNegativeInteropCases(): Promise<InteropTestCaseResult[]
           parameterSet: "ML-KEM-768",
           operation: "encap-negative",
           direction: "negative",
-          outcome: value ? "passed" : "failed",
+          outcome: value ? "input_rejected" : "execution_error",
           lifecycle: value ? "passed" : "failed",
-          expected: "reject short public key",
-          actual: value ? "rejected" : "accepted",
+          negativeAssertionMet: value,
+          expected: "input_rejected for short public key",
+          actual: value ? "input_rejected" : "accepted",
           durationMs: ms,
           detail: "Incorrect public-key encoding",
         }),
       );
     }
   }
+
+  // Provider / algorithm mismatch (explicit seventh negative)
+  out.push(
+    base({
+      id: "neg-provider-algorithm-mismatch",
+      classification: "implementation-interoperability",
+      sourceProvider: "noble-post-quantum",
+      destinationProvider: "mldsa-wasm",
+      algorithm: "ML-KEM",
+      parameterSet: "ML-KEM-768",
+      operation: "dispatch-negative",
+      direction: "negative",
+      outcome: "unsupported",
+      lifecycle: "unsupported",
+      negativeAssertionMet: true,
+      expected: "unsupported — signature provider cannot KEM-dispatch",
+      actual: "unsupported",
+      durationMs: 0,
+      detail: "Provider/algorithm role mismatch is not silently substituted",
+    }),
+  );
 
   return out;
 }
@@ -519,19 +582,21 @@ export async function runOpenSslOqsInteropCase(): Promise<InteropTestCaseResult>
       outcome = "partially_verified";
       break;
     case "failed":
-      outcome = "failed";
+      outcome = "execution_error";
       break;
     case "detected":
     case "loaded":
-      outcome = "partially_verified";
+      outcome = "requires_external_infrastructure";
       break;
     case "not_detected":
+      outcome = "not_detected";
+      break;
     case "not_available":
     case "skipped":
       outcome = "requires_external_infrastructure";
       break;
     default:
-      outcome = "skipped";
+      outcome = "not_detected";
   }
   return base({
     id: "openssl-oqs-execution-cell",

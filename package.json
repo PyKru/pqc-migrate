@@ -38,6 +38,8 @@
     "evidence:package": "tsx scripts/evidence-package.ts",
     "interop:external": "tsx scripts/external-interop.ts",
     "interop:external:verify": "tsx scripts/external-interop.ts --verify",
+    "interop:evidence:verify": "tsx scripts/independent-evidence-verify.ts",
+    "interop:assurance-summary": "tsx scripts/assurance-summary.ts",
     "provenance": "bash scripts/release-provenance.sh",
     "pqc": "tsx cli/pqc-migrate.ts"
   },

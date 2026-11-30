@@ -2,6 +2,10 @@
 
 PQC Migrate **v0.1.0 is not a production-certified security product** and does **not** claim FIPS 140-3, Common Criteria, FedRAMP, or SOC 2 certification.
 
+> This package provides locally reproducible cryptographic interoperability and execution evidence. It is not third-party certification, independent organizational attestation, or proof of FIPS 140-3 validation.
+
+Do **not** weaken that disclaimer to appear more enterprise-ready. See [`docs/evidence/external/ASSURANCE-BOUNDARY.md`](../evidence/external/ASSURANCE-BOUNDARY.md).
+
 This document records what *is* evidenced in-repo versus what operators must obtain externally.
 
 ## In-repository evidence (available now)

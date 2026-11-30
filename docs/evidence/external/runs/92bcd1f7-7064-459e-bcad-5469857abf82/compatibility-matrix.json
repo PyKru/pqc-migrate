@@ -1,0 +1,198 @@
+[
+  {
+    "sourceProvider": "noble-post-quantum",
+    "destinationProvider": "mlkem-js",
+    "algorithm": "ML-KEM-512",
+    "operation": "kem-encap-decap",
+    "inputFormat": "raw FIPS 203 public key bytes",
+    "outputFormat": "raw ciphertext + shared secret (secret not persisted)",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "Both directions required"
+    ]
+  },
+  {
+    "sourceProvider": "mlkem-js",
+    "destinationProvider": "noble-post-quantum",
+    "algorithm": "ML-KEM-512",
+    "operation": "kem-encap-decap",
+    "inputFormat": "raw FIPS 203 public key bytes",
+    "outputFormat": "raw ciphertext + shared secret (secret not persisted)",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "Reverse direction"
+    ]
+  },
+  {
+    "sourceProvider": "noble-post-quantum",
+    "destinationProvider": "mlkem-js",
+    "algorithm": "ML-KEM-768",
+    "operation": "kem-encap-decap",
+    "inputFormat": "raw FIPS 203 public key bytes",
+    "outputFormat": "raw ciphertext + shared secret (secret not persisted)",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "Both directions required"
+    ]
+  },
+  {
+    "sourceProvider": "mlkem-js",
+    "destinationProvider": "noble-post-quantum",
+    "algorithm": "ML-KEM-768",
+    "operation": "kem-encap-decap",
+    "inputFormat": "raw FIPS 203 public key bytes",
+    "outputFormat": "raw ciphertext + shared secret (secret not persisted)",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "Reverse direction"
+    ]
+  },
+  {
+    "sourceProvider": "noble-post-quantum",
+    "destinationProvider": "mlkem-js",
+    "algorithm": "ML-KEM-1024",
+    "operation": "kem-encap-decap",
+    "inputFormat": "raw FIPS 203 public key bytes",
+    "outputFormat": "raw ciphertext + shared secret (secret not persisted)",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "Both directions required"
+    ]
+  },
+  {
+    "sourceProvider": "mlkem-js",
+    "destinationProvider": "noble-post-quantum",
+    "algorithm": "ML-KEM-1024",
+    "operation": "kem-encap-decap",
+    "inputFormat": "raw FIPS 203 public key bytes",
+    "outputFormat": "raw ciphertext + shared secret (secret not persisted)",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "Reverse direction"
+    ]
+  },
+  {
+    "sourceProvider": "noble-post-quantum",
+    "destinationProvider": "mldsa-wasm",
+    "algorithm": "ML-DSA-44",
+    "operation": "sig-sign-verify",
+    "inputFormat": "raw public key / JWK import for wasm",
+    "outputFormat": "raw signature bytes",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "SPKI unwrap for wasm→noble; JWK for noble→wasm"
+    ]
+  },
+  {
+    "sourceProvider": "mldsa-wasm",
+    "destinationProvider": "noble-post-quantum",
+    "algorithm": "ML-DSA-44",
+    "operation": "sig-sign-verify",
+    "inputFormat": "SPKI / raw public key",
+    "outputFormat": "raw signature bytes",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "Reverse direction"
+    ]
+  },
+  {
+    "sourceProvider": "noble-post-quantum",
+    "destinationProvider": "mldsa-wasm",
+    "algorithm": "ML-DSA-65",
+    "operation": "sig-sign-verify",
+    "inputFormat": "raw public key / JWK import for wasm",
+    "outputFormat": "raw signature bytes",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "SPKI unwrap for wasm→noble; JWK for noble→wasm"
+    ]
+  },
+  {
+    "sourceProvider": "mldsa-wasm",
+    "destinationProvider": "noble-post-quantum",
+    "algorithm": "ML-DSA-65",
+    "operation": "sig-sign-verify",
+    "inputFormat": "SPKI / raw public key",
+    "outputFormat": "raw signature bytes",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "Reverse direction"
+    ]
+  },
+  {
+    "sourceProvider": "noble-post-quantum",
+    "destinationProvider": "mldsa-wasm",
+    "algorithm": "ML-DSA-87",
+    "operation": "sig-sign-verify",
+    "inputFormat": "raw public key / JWK import for wasm",
+    "outputFormat": "raw signature bytes",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "SPKI unwrap for wasm→noble; JWK for noble→wasm"
+    ]
+  },
+  {
+    "sourceProvider": "mldsa-wasm",
+    "destinationProvider": "noble-post-quantum",
+    "algorithm": "ML-DSA-87",
+    "operation": "sig-sign-verify",
+    "inputFormat": "SPKI / raw public key",
+    "outputFormat": "raw signature bytes",
+    "supported": true,
+    "independenceClaim": "independent",
+    "notes": [
+      "Reverse direction"
+    ]
+  },
+  {
+    "sourceProvider": "noble-post-quantum",
+    "destinationProvider": "hsm-sealed",
+    "algorithm": "ML-KEM-768",
+    "operation": "kem-encap-decap",
+    "inputFormat": "raw",
+    "outputFormat": "raw",
+    "supported": true,
+    "independenceClaim": "same-lineage",
+    "notes": [
+      "Custody path — not independent crypto"
+    ]
+  },
+  {
+    "sourceProvider": "noble-post-quantum",
+    "destinationProvider": "oqs-openssl-provider",
+    "algorithm": "ML-KEM-768",
+    "operation": "kem-encap-decap",
+    "inputFormat": "PEM/DER via OpenSSL encoders when available",
+    "outputFormat": "ciphertext + secret (secret not persisted)",
+    "supported": false,
+    "independenceClaim": "independent",
+    "notes": [
+      "supported=true only when OpenSSL≥3.4 + oqs-provider loaded + execution verified",
+      "Default CI soft-skips"
+    ]
+  },
+  {
+    "sourceProvider": "noble-post-quantum",
+    "destinationProvider": "openssl-provider",
+    "algorithm": "ML-KEM-768",
+    "operation": "kem-encap-decap",
+    "inputFormat": "raw",
+    "outputFormat": "raw",
+    "supported": true,
+    "independenceClaim": "same-lineage",
+    "notes": [
+      "Default openssl bundle PQ path is noble — not independent"
+    ]
+  }
+]

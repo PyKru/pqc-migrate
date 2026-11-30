@@ -30,6 +30,8 @@ Then open **http://127.0.0.1:3457/docs** for the documentation landing page, or 
 
 **Honesty:** SoftHSM ≠ physical HSM · `cloud-kms-mock` ≠ live cloud · KATs ≠ FIPS.
 
+**Assurance boundary (do not weaken):** This package provides locally reproducible cryptographic interoperability and execution evidence. It is not third-party certification, independent organizational attestation, or proof of FIPS 140-3 validation. ([full note](./docs/evidence/external/ASSURANCE-BOUNDARY.md))
+
 Full verify matrix (lint, build, tests, gates, SoftHSM, pilot, evidence): [`docs/getting-started/install.md`](./docs/getting-started/install.md).
 
 Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturity`, `estate assess`. Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.

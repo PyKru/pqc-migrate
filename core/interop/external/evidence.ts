@@ -2,7 +2,7 @@
  * External interoperability evidence package — sanitized, hash-verified.
  * Never persists private keys, shared secrets, or credentials.
  */
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -29,6 +29,21 @@ import {
   runNegativeInteropCases,
   runOpenSslOqsInteropCase,
 } from "./harness";
+import {
+  buildCrossProviderInteropReport,
+  buildProviderExecutionAttestation,
+  type CrossProviderInteropReport,
+  type ProviderExecutionAttestation,
+} from "./artifacts";
+import {
+  ASSURANCE_BOUNDARY_CONTEXT,
+  ASSURANCE_BOUNDARY_DISCLAIMER,
+} from "./assurance-disclaimer";
+import {
+  rawFileSha256FromBytes,
+  rawFileSha256FromPath,
+  verifyCanonicalContentDigest,
+} from "./hash";
 
 const CLASSIFICATIONS: ValidationClassification[] = [
   "algorithm-correctness",
@@ -43,9 +58,6 @@ const CLASSIFICATIONS: ValidationClassification[] = [
 const SECRET_RE =
   /(-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"sharedSecret"|"secretKey"|"privateKey")/i;
 
-function sha256(buf: Buffer | string): string {
-  return createHash("sha256").update(buf).digest("hex");
-}
 
 function packageVersion(root: string): string {
   try {
@@ -76,32 +88,50 @@ function opensslVersion(): string | null {
 function summarize(results: InteropTestCaseResult[]) {
   const summary = {
     passed: 0,
-    failed: 0,
-    skipped: 0,
+    verificationFalse: 0,
+    inputRejected: 0,
     unsupported: 0,
-    partiallyVerified: 0,
+    notDetected: 0,
     requiresExternalInfrastructure: 0,
+    executionError: 0,
+    skipped: 0,
+    partiallyVerified: 0,
     blockedMissingCapability: 0,
+    failed: 0,
   };
   for (const r of results) {
     switch (r.outcome) {
       case "passed":
         summary.passed++;
         break;
-      case "failed":
-        summary.failed++;
+      case "verification_false":
+        summary.verificationFalse++;
         break;
-      case "skipped":
-        summary.skipped++;
+      case "input_rejected":
+        summary.inputRejected++;
         break;
       case "unsupported":
         summary.unsupported++;
         break;
-      case "partially_verified":
-        summary.partiallyVerified++;
+      case "not_detected":
+        summary.notDetected++;
         break;
       case "requires_external_infrastructure":
         summary.requiresExternalInfrastructure++;
+        break;
+      case "execution_error":
+        summary.executionError++;
+        summary.failed++;
+        break;
+      case "failed":
+        summary.failed++;
+        summary.executionError++;
+        break;
+      case "skipped":
+        summary.skipped++;
+        break;
+      case "partially_verified":
+        summary.partiallyVerified++;
         break;
       case "blocked_missing_capability":
         summary.blockedMissingCapability++;
@@ -122,6 +152,8 @@ export interface ExternalEvidenceBuildResult {
   manifestPath: string;
   manifest: ExternalInteropRunManifest;
   reportMarkdownPath: string;
+  crossProviderReportPath: string;
+  executionAttestationPath: string;
 }
 
 export async function runExternalInteropProgram(options?: {
@@ -203,19 +235,74 @@ export async function runExternalInteropProgram(options?: {
   writeFileSync(resultsPath, resultsJson);
   writeFileSync(oqsPath, oqsJson);
 
+  const pkgVer = packageVersion(repoRoot);
+  const commit = gitCommit(repoRoot);
+  const summary = summarize(results);
+
+  const crossReport = buildCrossProviderInteropReport({
+    runId,
+    packageVersion: pkgVer,
+    commitSha: commit,
+    providers,
+    matrix,
+    results,
+    summary,
+    reportId: randomUUID(),
+    generatedAt: createdAt,
+  });
+  const executionAttestation = buildProviderExecutionAttestation({
+    runId,
+    packageVersion: pkgVer,
+    commitSha: commit,
+    attestationId: randomUUID(),
+    generatedAt: createdAt,
+    oqs,
+  });
+
+  const crossJson = JSON.stringify(crossReport, null, 2);
+  const attestJson = JSON.stringify(executionAttestation, null, 2);
+  assertNoSecrets("cross-provider-report", crossJson);
+  assertNoSecrets("execution-attestation", attestJson);
+  writeFileSync(
+    path.join(outDir, "cross-provider-interoperability-report.json"),
+    crossJson,
+  );
+  writeFileSync(
+    path.join(outDir, "cross-provider-interoperability-report.md"),
+    renderCrossProviderMarkdown(crossReport),
+  );
+  writeFileSync(
+    path.join(outDir, "provider-execution-attestation.json"),
+    attestJson,
+  );
+  writeFileSync(
+    path.join(outDir, "provider-execution-attestation.md"),
+    renderExecutionAttestationMarkdown(executionAttestation),
+  );
+
+  // Manifest artifactHashes = raw-file SHA-256 of exact written bytes.
   const artifactHashes: Record<string, string> = {
-    "provider-inventory.json": sha256(inventoryJson),
-    "compatibility-matrix.json": sha256(matrixJson),
-    "results.json": sha256(resultsJson),
-    "openssl-oqs.json": sha256(oqsJson),
+    "provider-inventory.json": rawFileSha256FromBytes(inventoryJson),
+    "compatibility-matrix.json": rawFileSha256FromBytes(matrixJson),
+    "results.json": rawFileSha256FromBytes(resultsJson),
+    "openssl-oqs.json": rawFileSha256FromBytes(oqsJson),
+    "cross-provider-interoperability-report.json":
+      rawFileSha256FromBytes(crossJson),
+    "provider-execution-attestation.json": rawFileSha256FromBytes(attestJson),
   };
 
   const manifest: ExternalInteropRunManifest = {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     runId,
     createdAt,
-    packageVersion: packageVersion(repoRoot),
-    commitSha: gitCommit(repoRoot),
+    packageVersion: pkgVer,
+    commitSha: commit,
+    hashConventions: {
+      algorithm: "SHA-256",
+      manifestArtifactHashesScope: "raw-file",
+      reportContentSha256Scope: "canonical-json-excluding-digests",
+      note: "Do not compare raw-file digests to contentSha256; scopes differ by design.",
+    },
     platform: {
       os: process.platform,
       arch: process.arch,
@@ -234,14 +321,14 @@ export async function runExternalInteropProgram(options?: {
       detail: oqs.detail,
     },
     results,
-    summary: summarize(results),
+    summary,
     artifactHashes,
     limitations: [
+      ASSURANCE_BOUNDARY_DISCLAIMER,
+      ASSURANCE_BOUNDARY_CONTEXT,
       "Shared secrets and private keys are never written to evidence artifacts.",
       "OpenSSL oqs-provider execution requires optional install + OpenSSL ≥ 3.4 + PQC_OPENSSL_PQ_EXEC=1.",
       "hsm-sealed and default openssl-provider PQ paths share noble lineage — not independent counterparts.",
-      "Passing interop does not by itself prove complete FIPS standards conformance or FIPS 140-3 validation.",
-      "This package is locally generated evidence — not an external attestation.",
     ],
   };
 
@@ -249,7 +336,7 @@ export async function runExternalInteropProgram(options?: {
   assertNoSecrets("manifest", manifestBody);
   const manifestPath = path.join(outDir, "manifest.json");
   writeFileSync(manifestPath, manifestBody);
-  artifactHashes["manifest.json"] = sha256(manifestBody);
+  artifactHashes["manifest.json"] = rawFileSha256FromBytes(manifestBody);
   // rewrite hashes including manifest self-hash of body without circularity:
   // store separately
   writeFileSync(
@@ -287,7 +374,119 @@ export async function runExternalInteropProgram(options?: {
     manifestBody,
   );
 
-  return { outDir, manifestPath, manifest, reportMarkdownPath };
+  // Promote the three independently verifiable artifacts (+ siblings) for the
+  // independent verifier entrypoint. Does not rewrite hashes — byte-identical copy.
+  const artifactsLatest = path.join(externalRoot, "artifacts/latest");
+  mkdirSync(artifactsLatest, { recursive: true });
+  for (const name of [
+    "cross-provider-interoperability-report.json",
+    "cross-provider-interoperability-report.md",
+    "provider-execution-attestation.json",
+    "provider-execution-attestation.md",
+    "manifest.json",
+    "artifact-hashes.json",
+    "provider-inventory.json",
+    "compatibility-matrix.json",
+    "results.json",
+    "openssl-oqs.json",
+    "REPORT.md",
+  ]) {
+    const src = path.join(outDir, name);
+    if (existsSync(src)) {
+      writeFileSync(path.join(artifactsLatest, name), readFileSync(src));
+    }
+  }
+
+  return {
+    outDir,
+    manifestPath,
+    manifest,
+    reportMarkdownPath,
+    crossProviderReportPath: path.join(
+      outDir,
+      "cross-provider-interoperability-report.json",
+    ),
+    executionAttestationPath: path.join(
+      outDir,
+      "provider-execution-attestation.json",
+    ),
+  };
+}
+
+function renderCrossProviderMarkdown(r: CrossProviderInteropReport): string {
+  return [
+    `# Cross-provider interoperability report`,
+    ``,
+    `- Report ID: ${r.reportId}`,
+    `- Generated: ${r.generatedAt}`,
+    `- Generator role: ${r.generator.role}`,
+    `- Run ID: ${r.generator.runId}`,
+    `- Package: ${r.generator.packageVersion}`,
+    `- Commit: ${r.generator.commitSha}`,
+    `- Content SHA-256: \`${r.contentSha256}\``,
+    ``,
+    `## Claims`,
+    ``,
+    "```json",
+    JSON.stringify(r.claims, null, 2),
+    "```",
+    ``,
+    `## Summary`,
+    ``,
+    "```json",
+    JSON.stringify(r.summary, null, 2),
+    "```",
+    ``,
+    `## Independent counterparts`,
+    ``,
+    ...r.independence.counterpartsUsed.map(
+      (p) => `- **${p.id}** — ${p.library} ${p.libraryVersion ?? ""} (${p.implementationLineage})`,
+    ),
+    ``,
+    `Same-lineage (not independent claims): ${r.independence.sameLineageExcludedFromIndependentClaim.join(", ")}`,
+    ``,
+    `## Cases`,
+    ``,
+    `| ID | Outcome | Direction | Providers |`,
+    `|----|---------|-----------|-----------|`,
+    ...r.cases.map(
+      (c) =>
+        `| ${c.id} | ${c.outcome} | ${c.direction} | ${c.sourceProvider}→${c.destinationProvider} |`,
+    ),
+    ``,
+  ].join("\n");
+}
+
+function renderExecutionAttestationMarkdown(
+  a: ProviderExecutionAttestation,
+): string {
+  return [
+    `# Provider execution attestation`,
+    ``,
+    `- Attestation ID: ${a.attestationId}`,
+    `- Generated: ${a.generatedAt}`,
+    `- Generator role: ${a.generator.role}`,
+    `- Content SHA-256: \`${a.contentSha256}\``,
+    ``,
+    `## Active default backend`,
+    ``,
+    "```json",
+    JSON.stringify(a.activeDefaultBackend, null, 2),
+    "```",
+    ``,
+    `## OpenSSL OQS (detection ≠ execution)`,
+    ``,
+    "```json",
+    JSON.stringify(a.opensslOqs, null, 2),
+    "```",
+    ``,
+    `## Invariants`,
+    ``,
+    "```json",
+    JSON.stringify(a.invariants, null, 2),
+    "```",
+    ``,
+  ].join("\n");
 }
 
 function renderReport(m: ExternalInteropRunManifest): string {
@@ -326,7 +525,11 @@ function renderReport(m: ExternalInteropRunManifest): string {
   for (const l of m.limitations) lines.push(`- ${l}`);
   lines.push(
     "",
-    "## Assurance boundary",
+    "## Assurance boundary (do not weaken)",
+    "",
+    `> ${ASSURANCE_BOUNDARY_DISCLAIMER}`,
+    "",
+    ASSURANCE_BOUNDARY_CONTEXT,
     "",
     "| Claim level | This run |",
     "|-------------|----------|",
@@ -346,6 +549,35 @@ export interface EvidenceVerifyResult {
   checks: { id: string; status: "pass" | "fail"; detail: string }[];
 }
 
+/**
+ * Resolve a manifest path to the directory that holds sibling artifacts.
+ * `runs/latest-manifest.json` is a pointer copy — resolve via runId to
+ * `runs/<runId>/` so hashes are checked against the real files (never regenerated).
+ */
+function resolveManifestArtifactDir(manifestPath: string): {
+  manifestPath: string;
+  artifactDir: string;
+} {
+  const resolved = path.resolve(manifestPath);
+  const dir = path.dirname(resolved);
+  const base = path.basename(resolved);
+  if (base === "latest-manifest.json") {
+    try {
+      const m = JSON.parse(readFileSync(resolved, "utf8")) as { runId?: string };
+      if (m.runId) {
+        const runDir = path.join(dir, m.runId);
+        const runManifest = path.join(runDir, "manifest.json");
+        if (existsSync(runManifest)) {
+          return { manifestPath: runManifest, artifactDir: runDir };
+        }
+      }
+    } catch {
+      /* fall through */
+    }
+  }
+  return { manifestPath: resolved, artifactDir: dir };
+}
+
 export function verifyExternalInteropEvidence(
   manifestPath: string,
 ): EvidenceVerifyResult {
@@ -362,6 +594,8 @@ export function verifyExternalInteropEvidence(
       ],
     };
   }
+  const resolved = resolveManifestArtifactDir(manifestPath);
+  manifestPath = resolved.manifestPath;
   const raw = readFileSync(manifestPath, "utf8");
   checks.push({
     id: "no-secret-leak",
@@ -402,6 +636,7 @@ export function verifyExternalInteropEvidence(
     "summary",
     "artifactHashes",
     "opensslOqs",
+    "hashConventions",
   ];
   for (const k of required) {
     const ok = k in manifest;
@@ -412,7 +647,19 @@ export function verifyExternalInteropEvidence(
     });
   }
 
-  const dir = path.dirname(manifestPath);
+  const hc = manifest.hashConventions;
+  checks.push({
+    id: "hash-conventions",
+    status:
+      hc?.algorithm === "SHA-256" &&
+      hc?.manifestArtifactHashesScope === "raw-file" &&
+      hc?.reportContentSha256Scope === "canonical-json-excluding-digests"
+        ? "pass"
+        : "fail",
+    detail: hc ? JSON.stringify(hc) : "missing",
+  });
+
+  const dir = resolved.artifactDir;
   for (const [file, expected] of Object.entries(manifest.artifactHashes)) {
     if (file === "manifest.json") continue;
     const p = path.join(dir, file);
@@ -420,17 +667,71 @@ export function verifyExternalInteropEvidence(
       checks.push({
         id: `hash:${file}`,
         status: "fail",
-        detail: "missing artifact",
+        detail: "missing artifact [scope=raw-file]",
       });
       continue;
     }
-    const actual = sha256(readFileSync(p));
+    const actual = rawFileSha256FromPath(p);
     checks.push({
       id: `hash:${file}`,
       status: actual === expected ? "pass" : "fail",
       detail:
-        actual === expected ? actual.slice(0, 16) : `expected≠actual`,
+        actual === expected
+          ? `${actual.slice(0, 16)} [scope=raw-file]`
+          : `expected≠actual [scope=raw-file]`,
     });
+
+    // Report content digests must use canonical scope, distinct from raw-file
+    if (
+      file === "cross-provider-interoperability-report.json" ||
+      file === "provider-execution-attestation.json"
+    ) {
+      try {
+        const obj = JSON.parse(readFileSync(p, "utf8")) as {
+          contentSha256?: string;
+          generator?: { runId?: string };
+        };
+        const canon = verifyCanonicalContentDigest(obj);
+        checks.push({
+          id: `canonical:${file}`,
+          status: canon.ok ? "pass" : "fail",
+          detail: canon.detail,
+        });
+        if (obj.generator?.runId && obj.generator.runId !== manifest.runId) {
+          checks.push({
+            id: `run-id:${file}`,
+            status: "fail",
+            detail: `stale/mismatched runId ${obj.generator.runId}≠${manifest.runId}`,
+          });
+        } else if (obj.generator?.runId) {
+          checks.push({
+            id: `run-id:${file}`,
+            status: "pass",
+            detail: obj.generator.runId,
+          });
+        }
+        if (obj.contentSha256 && obj.contentSha256 === actual) {
+          checks.push({
+            id: `scope-separation:${file}`,
+            status: "fail",
+            detail:
+              "contentSha256 equals raw-file hash — scopes must remain distinct",
+          });
+        } else {
+          checks.push({
+            id: `scope-separation:${file}`,
+            status: "pass",
+            detail: "raw-file ≠ canonical content digest",
+          });
+        }
+      } catch (e) {
+        checks.push({
+          id: `canonical:${file}`,
+          status: "fail",
+          detail: e instanceof Error ? e.message : String(e),
+        });
+      }
+    }
   }
 
   // Outcome consistency: skipped must not be counted as passed

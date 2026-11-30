@@ -1,0 +1,25 @@
+{
+  "lifecycle": "not_detected",
+  "cliVersion": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+  "opensslMajorMinor": {
+    "major": 3,
+    "minor": 0
+  },
+  "encapSupportedByCli": false,
+  "providerName": null,
+  "modulePath": null,
+  "providersListed": [
+    "OpenSSL Default Provider"
+  ],
+  "algorithmsSample": [
+    "{ 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default"
+  ],
+  "optInEnabled": false,
+  "executedThroughOpenSsl": false,
+  "crossCheckWithNoble": null,
+  "detail": "oqs-provider not detected — OpenSSL PQ execution soft-skipped (noble remains default).",
+  "notes": [
+    "OpenSSL OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024) lacks reliable pkeyutl -encap (need ≥3.4) — execution remains skipped.",
+    "No OQS/OpenSSL PQ provider detected — optional noble↔OpenSSL-PQ interop cell soft-skips."
+  ]
+}
