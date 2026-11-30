@@ -25,3 +25,7 @@ npm run test:cvr:all
 | M4 Attestation | Constrained — explicit `CLAIMED_UNAUTHENTICATED`; no IdP invented |
 
 This status is an implementation report, not independent verification.
+
+## Independent reverification
+
+See [`../phase-2-medium-hardening-independent-review/`](../phase-2-medium-hardening-independent-review/) — verdict `PHASE_2_MEDIUM_HARDENING_VERIFIED_WITH_LIMITATIONS` (COI disclosed).

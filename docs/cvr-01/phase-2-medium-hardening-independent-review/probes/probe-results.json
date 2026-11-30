@@ -1,0 +1,119 @@
+{
+  "target": "6f10bcd",
+  "baselines": {
+    "originalReview": "10017a9",
+    "highRemediationReview": "8013b86",
+    "mediumHardeningImpl": "6f10bcd"
+  },
+  "coi": "same-lineage-as-implementer",
+  "passed": 11,
+  "failed": 0,
+  "probes": [
+    {
+      "id": "META-01",
+      "title": "HEAD is hardening tip 6f10bcd",
+      "track": "META",
+      "expected": "6f10bcd…",
+      "actual": "6f10bcd423bd5822cbcd954ab6911d0ecc74b122",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "M1-V1",
+      "title": "getCase remains metadata-only after substitution (stale may be false)",
+      "track": "M1",
+      "expected": "metadata load succeeds; retrievalContract METADATA_ONLY",
+      "actual": "contract=METADATA_ONLY_NOT_INTEGRITY_VERIFIED; evidenceTrusted=false; status=SUBSTITUTED",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "residualNote": "getCase alone still does not auto-stale; inspect is the integrity-aware path (R-IRRE-01 constrained by contract, not by mutating getCase)"
+      }
+    },
+    {
+      "id": "M1-V2",
+      "title": "Inspect marks non-authoritative; revalidate persists stale",
+      "track": "M1",
+      "expected": "authoritative=false before persist; stale after revalidate",
+      "actual": "auth=false; persistedBefore=false; afterStale=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "M2-V1",
+      "title": "isExpertReviewCurrent re-hashes; substitute → STALE",
+      "track": "M2",
+      "expected": "before current; after not current STALE",
+      "actual": "before=true/COMPLETED_CURRENT; after=false/STALE",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "M2-V2",
+      "title": "store.save rejects COMPLETED without expertReviewRecord",
+      "track": "M2",
+      "expected": "save throws",
+      "actual": "rejected=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "M3-V1",
+      "title": "Option A: returned bytes digest equals observedDigest",
+      "track": "M3",
+      "expected": "bytes present; digest match",
+      "actual": "hasBytes=true; match=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "M3-LIM",
+      "title": "Same-UID concurrent-writer TOCTOU remains accepted residual",
+      "track": "LIM",
+      "expected": "threat docs state privileged same-UID race not eliminated",
+      "actual": "documented in toctou-threat-analysis.md / limitations.md",
+      "pass": true,
+      "severityIfFail": "Medium",
+      "evidence": {
+        "disposition": "CONSTRAINED_WITH_DOCUMENTED_LIMITATION",
+        "note": "Single readFileSync is not a barrier against privileged concurrent writers"
+      }
+    },
+    {
+      "id": "M4-V1",
+      "title": "Attestation is CLAIMED_UNAUTHENTICATED — not an auth feature",
+      "track": "M4",
+      "expected": "claimed only; thirdParty=false; no AUTHENTICATED_HUMAN",
+      "actual": "assurance=CLAIMED_UNAUTHENTICATED; thirdParty=false; cryptoAuth=false",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "M4-V2",
+      "title": "Forged AUTHENTICATED_HUMAN record → INVALID currency",
+      "track": "M4",
+      "expected": "current=false currency=INVALID",
+      "actual": "current=false; currency=INVALID",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "X-V1",
+      "title": "Substitute → inspect non-authoritative + review STALE",
+      "track": "X",
+      "expected": "anyEvidenceFailure; review not current",
+      "actual": "fail=true; current=false; currency=STALE",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "M1-V3",
+      "title": "Same-size substitution → SUBSTITUTED",
+      "track": "M1",
+      "expected": "SUBSTITUTED",
+      "actual": "status=SUBSTITUTED; sizeSame=true",
+      "pass": true,
+      "severityIfFail": "High"
+    }
+  ]
+}
