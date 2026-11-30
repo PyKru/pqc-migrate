@@ -249,6 +249,19 @@ export interface MigrationRecommendation {
   intelligenceRecommendationId?: string;
 }
 
+/**
+ * Immutable snapshot of plan + assessment version IDs authorized at approval time.
+ * Approval is invalidated when the live binding set diverges.
+ */
+export interface PlanApprovalBinding {
+  planId: CvrId;
+  planVersion: number;
+  researchAssessmentIds: CvrId[];
+  exposureAssessmentIds: CvrId[];
+  riskAssessmentIds: CvrId[];
+  recommendationIds: CvrId[];
+}
+
 export interface ResponsePlan {
   responsePlanId: CvrId;
   caseId: CvrId;
@@ -261,6 +274,8 @@ export interface ResponsePlan {
   approvalStatus: ApprovalStatus;
   approvalEvidence?: string;
   approvedAt?: string;
+  /** Set when approvalStatus becomes approved; cleared/ignored when invalidated. */
+  approvalBinding?: PlanApprovalBinding;
   supersedesPlanId?: CvrId;
   residualRisks: string[];
 }
@@ -304,6 +319,10 @@ export interface ResidualRiskAcceptance {
   rationale: string;
   /** Must reference a currently approved plan in this case. */
   planId: CvrId;
+  /** Must match the plan's planVersion at acceptance. */
+  planVersion: number;
+  /** Must equal the plan's approvalBinding at acceptance and at closure. */
+  approvalBinding: PlanApprovalBinding;
 }
 
 export interface DecisionHistoryEntry {

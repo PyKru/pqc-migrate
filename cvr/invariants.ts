@@ -3,6 +3,10 @@
  */
 import { canTransition } from "./state-machine";
 import { verifyHistoryChain } from "./history";
+import {
+  approvalBindingsEqual,
+  isPlanApprovalBindingCurrent,
+} from "./approval-binding";
 import { CvrDomainError } from "./errors";
 import type { CvrCaseAggregate, CvrCaseState, CvrId } from "./types";
 
@@ -36,20 +40,14 @@ export function assertStatePrerequisites(
   const caseId = agg.case.caseId;
 
   if (state === "RESOLVED") {
+    const ops = Object.values(agg.operations).filter((o) => o.caseId === caseId);
+    if (ops.length === 0) {
+      throw new CvrDomainError(
+        "INVALID_TRANSITION",
+        "RESOLVED requires at least one case-bound operation with outcome=passed validation",
+      );
+    }
     const vals = Object.values(agg.validations).filter((v) => v.caseId === caseId);
-    if (vals.length === 0) {
-      throw new CvrDomainError(
-        "INVALID_TRANSITION",
-        "RESOLVED requires a case-bound ValidationResult with outcome=passed",
-      );
-    }
-    if (!vals.some((v) => v.outcome === "passed")) {
-      throw new CvrDomainError(
-        "INVALID_TRANSITION",
-        "RESOLVED requires a case-bound ValidationResult with outcome=passed",
-      );
-    }
-    // Latest validation per operation must not be failed/inconclusive
     const latestByOp = new Map<string, (typeof vals)[number]>();
     for (const v of vals) {
       const prev = latestByOp.get(v.operationId);
@@ -57,11 +55,18 @@ export function assertStatePrerequisites(
         latestByOp.set(v.operationId, v);
       }
     }
-    for (const v of latestByOp.values()) {
-      if (v.outcome === "failed" || v.outcome === "inconclusive") {
+    for (const op of ops) {
+      const latest = latestByOp.get(op.operationId);
+      if (!latest) {
         throw new CvrDomainError(
           "INVALID_TRANSITION",
-          `RESOLVED rejected: latest validation for operation ${v.operationId} is ${v.outcome}`,
+          `RESOLVED requires validation for every operation (missing: ${op.operationId})`,
+        );
+      }
+      if (latest.outcome !== "passed") {
+        throw new CvrDomainError(
+          "INVALID_TRANSITION",
+          `RESOLVED requires latest validation outcome=passed for operation ${op.operationId} (got ${latest.outcome})`,
         );
       }
     }
@@ -89,6 +94,30 @@ export function assertStatePrerequisites(
         { planId: acc.planId, approvalStatus: plan.approvalStatus },
       );
     }
+    if (!plan.approvalBinding) {
+      throw new CvrDomainError(
+        "INVALID_TRANSITION",
+        "CLOSED_WITH_RESIDUAL_RISK requires plan.approvalBinding",
+      );
+    }
+    if (acc.planVersion !== plan.planVersion) {
+      throw new CvrDomainError(
+        "INVALID_TRANSITION",
+        `residualRiskAcceptance.planVersion ${acc.planVersion} != plan ${plan.planVersion}`,
+      );
+    }
+    if (!approvalBindingsEqual(acc.approvalBinding, plan.approvalBinding)) {
+      throw new CvrDomainError(
+        "INVALID_TRANSITION",
+        "residualRiskAcceptance.approvalBinding does not match plan.approvalBinding",
+      );
+    }
+    if (!isPlanApprovalBindingCurrent(agg, plan)) {
+      throw new CvrDomainError(
+        "INVALID_TRANSITION",
+        "plan approvalBinding is stale relative to current assessment versions",
+      );
+    }
   }
 }
 
@@ -101,6 +130,28 @@ export function assertAggregateInvariants(agg: CvrCaseAggregate): void {
   const hist = verifyHistoryChain(agg.history);
   if (!hist.ok) {
     throw new CvrDomainError("CORRUPT_STORE", hist.detail);
+  }
+  if (agg.history.length === 0) {
+    throw new CvrDomainError("CORRUPT_STORE", "history must not be empty");
+  }
+  const genesis = agg.history[0]!;
+  if (genesis.kind !== "case_created" || genesis.sequence !== 1) {
+    throw new CvrDomainError(
+      "CORRUPT_STORE",
+      "history must begin with case_created at sequence 1",
+    );
+  }
+  if (genesis.caseId !== caseId) {
+    throw new CvrDomainError(
+      "CROSS_CASE_ISOLATION",
+      `genesis history caseId mismatch`,
+    );
+  }
+  if (genesis.payload.caseId !== caseId) {
+    throw new CvrDomainError(
+      "CORRUPT_STORE",
+      "case_created payload.caseId must bind case identity",
+    );
   }
   for (const h of agg.history) {
     if (h.caseId !== caseId) {
@@ -115,6 +166,12 @@ export function assertAggregateInvariants(agg: CvrCaseAggregate): void {
   let reconstructed: CvrCaseState | null = null;
   for (const h of agg.history) {
     if (h.kind === "case_created") {
+      if (reconstructed !== null) {
+        throw new CvrDomainError(
+          "CORRUPT_STORE",
+          "duplicate case_created in history",
+        );
+      }
       reconstructed = "INGESTED";
     } else if (h.kind === "state_transition") {
       const from = h.payload.from as CvrCaseState;

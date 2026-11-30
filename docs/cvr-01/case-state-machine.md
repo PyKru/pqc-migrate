@@ -64,8 +64,10 @@ REASSESSMENT_REQUIRED → UNDER_ASSESSMENT | AWAITING_EXPERT_REVIEW | EXPOSURE_A
 
 | Target state | Required proof |
 |---|---|
-| `RESOLVED` | ≥1 case-bound `ValidationResult` with `outcome=passed`; latest validation per operation must not be `failed`/`inconclusive` |
-| `CLOSED_WITH_RESIDUAL_RISK` | `residualRiskAcceptance` present; referenced plan exists in-case with `approvalStatus=approved` (not invalidated/stale) |
+| `RESOLVED` | ≥1 case-bound operation; **every** operation’s latest `ValidationResult` has `outcome=passed` (`not_run` / missing / failed / inconclusive block) |
+| `CLOSED_WITH_RESIDUAL_RISK` | `residualRiskAcceptance` present with `planVersion` + `approvalBinding`; plan `approved` with matching live `PlanApprovalBinding` (assessment version IDs) |
+
+History must begin with `case_created` (sequence 1, `payload.caseId` bound). `store.save` requires `expectedRevision` CAS under the store lock.
 
 Failed or missing validation → `RESOLVED` is rejected even when the structural edge exists. Direct `store.save` of a forged terminal aggregate is rejected by the same invariant checks.
 

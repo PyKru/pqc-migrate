@@ -6,6 +6,12 @@ import { contentSha256, newCvrId } from "./ids";
 import { appendHistoryEntry } from "./history";
 import { assertTransition } from "./state-machine";
 import { assertNoSupersessionCycles, assertStatePrerequisites } from "./invariants";
+import {
+  approvalBindingsEqual,
+  computePlanApprovalBinding,
+  invalidateStalePlanApprovals,
+  isPlanApprovalBindingCurrent,
+} from "./approval-binding";
 import { CvrCaseStore } from "./store";
 import { CvrDomainError } from "./errors";
 import type {
@@ -147,9 +153,18 @@ export class CvrCaseService {
    */
   acceptResidualRisk(
     caseId: CvrId,
-    acceptance: Omit<ResidualRiskAcceptance, "acceptedAt"> & { acceptedAt?: string },
+    acceptance: Omit<
+      ResidualRiskAcceptance,
+      "acceptedAt" | "planVersion" | "approvalBinding"
+    > & {
+      acceptedAt?: string;
+      /** Optional; defaults to the plan's current approved binding. */
+      planVersion?: number;
+      approvalBinding?: ResidualRiskAcceptance["approvalBinding"];
+    },
   ): CvrCaseAggregate {
     return this.mutate(caseId, (agg) => {
+      invalidateStalePlanApprovals(agg);
       const plan = agg.plans[acceptance.planId];
       if (!plan || plan.caseId !== caseId) {
         throw new CvrDomainError(
@@ -157,21 +172,49 @@ export class CvrCaseService {
           `residual risk plan missing: ${acceptance.planId}`,
         );
       }
-      if (plan.approvalStatus !== "approved") {
+      if (plan.approvalStatus !== "approved" || !plan.approvalBinding) {
         throw new CvrDomainError(
           "INVALID_ARGUMENT",
-          `residual risk requires currently approved plan (status=${plan.approvalStatus})`,
+          `residual risk requires currently approved plan with approvalBinding (status=${plan.approvalStatus})`,
+        );
+      }
+      if (!isPlanApprovalBindingCurrent(agg, plan)) {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          `residual risk rejected: plan ${plan.responsePlanId} approvalBinding is stale`,
+        );
+      }
+      if (
+        acceptance.planVersion !== undefined &&
+        acceptance.planVersion !== plan.planVersion
+      ) {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          `residual risk planVersion mismatch`,
+        );
+      }
+      if (
+        acceptance.approvalBinding &&
+        !approvalBindingsEqual(acceptance.approvalBinding, plan.approvalBinding)
+      ) {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          `residual risk approvalBinding must match plan.approvalBinding`,
         );
       }
       const full: ResidualRiskAcceptance = {
-        ...acceptance,
+        acceptedBy: acceptance.acceptedBy,
+        rationale: acceptance.rationale,
+        planId: plan.responsePlanId,
+        planVersion: plan.planVersion,
+        approvalBinding: structuredClone(plan.approvalBinding),
         acceptedAt: acceptance.acceptedAt ?? new Date().toISOString(),
       };
       agg.case.residualRiskAcceptance = full;
       agg.case.updatedAt = full.acceptedAt;
       this.pushHistory(agg, {
         kind: "residual_risk_accepted",
-        summary: `Residual risk accepted against plan ${full.planId}`,
+        summary: `Residual risk accepted against plan ${full.planId} v${full.planVersion}`,
         payload: { ...full },
       });
     });
@@ -366,6 +409,7 @@ export class CvrCaseService {
       );
       agg.researchAssessments[full.assessmentId] = full;
       agg.case.researchAssessmentIds.push(full.assessmentId);
+      const invalidated = invalidateStalePlanApprovals(agg);
       agg.case.updatedAt = full.assessedAt;
       this.pushHistory(agg, {
         kind: "research_assessment_added",
@@ -375,6 +419,7 @@ export class CvrCaseService {
           claimId: full.claimId,
           version: full.version,
           supersedesAssessmentId: full.supersedesAssessmentId ?? null,
+          invalidatedPlanApprovals: invalidated,
         },
       });
     });
@@ -467,6 +512,7 @@ export class CvrCaseService {
       );
       agg.exposures[full.exposureAssessmentId] = full;
       agg.case.exposureAssessmentIds.push(full.exposureAssessmentId);
+      const invalidated = invalidateStalePlanApprovals(agg);
       agg.case.updatedAt = full.assessedAt;
       this.pushHistory(agg, {
         kind: "exposure_assessment_added",
@@ -475,6 +521,7 @@ export class CvrCaseService {
           exposureAssessmentId: full.exposureAssessmentId,
           assetId: full.assetId,
           exposureState: full.exposureState,
+          invalidatedPlanApprovals: invalidated,
         },
       });
     });
@@ -500,6 +547,7 @@ export class CvrCaseService {
       const full: RiskAssessment = { ...risk, caseId };
       agg.risks[full.riskAssessmentId] = full;
       agg.case.riskAssessmentIds.push(full.riskAssessmentId);
+      const invalidated = invalidateStalePlanApprovals(agg);
       agg.case.updatedAt = full.assessedAt;
       this.pushHistory(agg, {
         kind: "risk_assessment_added",
@@ -508,6 +556,7 @@ export class CvrCaseService {
           riskAssessmentId: full.riskAssessmentId,
           exposureAssessmentId: full.exposureAssessmentId,
           priorityTier: full.priorityTier,
+          invalidatedPlanApprovals: invalidated,
         },
       });
     });
@@ -621,13 +670,27 @@ export class CvrCaseService {
       }
       plan.approvalStatus = approvalStatus;
       plan.approvalEvidence = approvalEvidence;
-      plan.approvedAt =
-        approvalStatus === "approved" ? new Date().toISOString() : undefined;
+      if (approvalStatus === "approved") {
+        plan.approvedAt = new Date().toISOString();
+        plan.approvalBinding = computePlanApprovalBinding(agg, plan);
+      } else {
+        plan.approvedAt = undefined;
+        if (approvalStatus === "invalidated" || approvalStatus === "rejected") {
+          // retain last binding for audit; status governs validity
+        }
+        if (approvalStatus === "none" || approvalStatus === "pending") {
+          plan.approvalBinding = undefined;
+        }
+      }
       agg.case.updatedAt = new Date().toISOString();
       this.pushHistory(agg, {
         kind: "plan_approval_changed",
         summary: `Plan ${responsePlanId} → ${approvalStatus}`,
-        payload: { responsePlanId, approvalStatus },
+        payload: {
+          responsePlanId,
+          approvalStatus,
+          approvalBinding: plan.approvalBinding ?? null,
+        },
       });
     });
   }

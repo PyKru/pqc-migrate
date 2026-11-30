@@ -217,7 +217,7 @@ describe("CVR-P1 adversarial remediation", () => {
     const g = seedBoundGraph(svc, "p102");
     walkToValidationPending(svc, g.caseId);
     expect(() => svc.transition(g.caseId, "RESOLVED", "no val")).toThrow(
-      /outcome=passed/,
+      /validation for every operation|outcome=passed/,
     );
   });
 
@@ -245,7 +245,7 @@ describe("CVR-P1 adversarial remediation", () => {
     );
     expect(() =>
       store.save(forged, { expectedRevision: env.manifest.revision }),
-    ).toThrow(/outcome=passed/);
+    ).toThrow(/validation for every operation|outcome=passed/);
   });
 
   it("CVR-P1-04: residual-risk closure with missing/stale approval is blocked", () => {

@@ -166,14 +166,26 @@ export class CvrCaseStore {
   }
 
   /**
-   * Persist aggregate under exclusive store lock with revision CAS + invariant checks.
+   * Persist aggregate under exclusive store lock with mandatory revision CAS + invariants.
+   * `expectedRevision` is required: 0 for create, current revision for update.
    * Callers cannot bypass domain invariants via crafted aggregates.
    */
   save(
     aggregate: CvrCaseAggregate,
-    options?: { expectedRevision?: number },
+    options: { expectedRevision: number },
   ): CvrStoreManifest {
     const caseId = aggregate.case.caseId;
+    if (
+      options == null ||
+      typeof options.expectedRevision !== "number" ||
+      !Number.isInteger(options.expectedRevision) ||
+      options.expectedRevision < 0
+    ) {
+      throw new CvrDomainError(
+        "INVALID_ARGUMENT",
+        `save requires expectedRevision (0 for create, current revision for update)`,
+      );
+    }
     try {
       assertSafeRunId(caseId);
     } catch (err) {
@@ -205,10 +217,7 @@ export class CvrCaseStore {
       let revision = 1;
       if (existsSync(file)) {
         const current = this.loadEnvelopeUnlocked(caseId, file);
-        if (
-          options?.expectedRevision !== undefined &&
-          current.manifest.revision !== options.expectedRevision
-        ) {
+        if (current.manifest.revision !== options.expectedRevision) {
           throw new CvrDomainError(
             "CONCURRENT_UPDATE",
             `case ${caseId} revision mismatch: expected ${options.expectedRevision}, found ${current.manifest.revision}`,
@@ -219,10 +228,7 @@ export class CvrCaseStore {
           );
         }
         revision = current.manifest.revision + 1;
-      } else if (
-        options?.expectedRevision !== undefined &&
-        options.expectedRevision !== 0
-      ) {
+      } else if (options.expectedRevision !== 0) {
         throw new CvrDomainError(
           "CONCURRENT_UPDATE",
           `case ${caseId} missing but expected revision ${options.expectedRevision}`,

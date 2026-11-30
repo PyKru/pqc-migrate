@@ -213,15 +213,20 @@ function probeStoreForgeResolved() {
     }),
   );
   let blocked = false;
+  let errMsg = "";
   try {
     store.save(forged, { expectedRevision: env.manifest.revision });
   } catch (e) {
-    blocked = /outcome=passed|INVALID_TRANSITION|CORRUPT/.test(String(e));
+    errMsg = String((e as Error).message);
+    blocked =
+      /outcome=passed|validation for every operation|INVALID_TRANSITION|CORRUPT|case_created/.test(
+        errMsg,
+      );
   }
   record(
     "IND-02-store-forge-RESOLVED",
     blocked ? "BLOCKED" : "OPEN",
-    blocked ? "store rejected forged RESOLVED" : "FORGE SUCCEEDED",
+    blocked ? `store rejected forged RESOLVED (${errMsg})` : "FORGE SUCCEEDED",
   );
 }
 
@@ -268,7 +273,7 @@ function probeUnresolvedSiblingOperation() {
     "IND-03-unvalidated-sibling-op",
     resolved ? "OPEN" : "BLOCKED",
     resolved
-      ? "RESOLVED allowed while second operation has no ValidationResult"
+      ? "REGRESSION: RESOLVED allowed while second operation has no ValidationResult"
       : "blocked sibling gap",
   );
 }
@@ -319,7 +324,7 @@ function probeLatestNotRun() {
     "IND-04-latest-not_run",
     resolved ? "OPEN" : "BLOCKED",
     resolved
-      ? "RESOLVED allowed when latest validation outcome is not_run"
+      ? "REGRESSION: RESOLVED allowed when latest validation outcome is not_run"
       : "blocked not_run tip",
   );
 }
@@ -368,7 +373,9 @@ function probeHistoryWithoutCaseCreated() {
   record(
     "IND-05-history-without-case_created",
     blocked ? "BLOCKED" : "OPEN",
-    blocked ? errMsg : "store accepted RESOLVED history lacking case_created genesis",
+    blocked
+      ? errMsg
+      : "REGRESSION: store accepted RESOLVED history lacking case_created genesis",
   );
 }
 
@@ -378,20 +385,35 @@ function probeSaveWithoutExpectedRevision() {
   const g = seed(svc, "ind-cas");
   const env = store.loadEnvelope(g.caseId);
   const a = structuredClone(env.aggregate) as CvrCaseAggregate;
-  const b = structuredClone(env.aggregate) as CvrCaseAggregate;
   a.case.label = "writer-a";
+  let rejectedBlind = false;
+  try {
+    // @ts-expect-error intentional missing CAS
+    store.save(a);
+  } catch {
+    rejectedBlind = true;
+  }
+  let rejectedEmpty = false;
+  try {
+    // @ts-expect-error intentional
+    store.save(a, {});
+  } catch {
+    rejectedEmpty = true;
+  }
+  // Proper CAS still serializes: first wins, second mismatches
+  store.save(a, { expectedRevision: env.manifest.revision });
+  const b = structuredClone(a) as CvrCaseAggregate;
   b.case.label = "writer-b";
-  // Blind saves (no expectedRevision) under sequential lock — second overwrites first
-  store.save(a);
-  store.save(b);
-  const final = store.load(g.caseId);
-  const lost = final.case.label === "writer-b";
+  let casBlocked = false;
+  try {
+    store.save(b, { expectedRevision: env.manifest.revision });
+  } catch {
+    casBlocked = true;
+  }
   record(
     "IND-06-save-without-CAS",
-    lost ? "OPEN" : "BLOCKED",
-    lost
-      ? "store.save without expectedRevision permits silent overwrite of prior save content"
-      : "unexpectedly preserved both",
+    rejectedBlind && rejectedEmpty && casBlocked ? "BLOCKED" : "OPEN",
+    `blindRejected=${rejectedBlind} emptyRejected=${rejectedEmpty} staleCas=${casBlocked}`,
   );
 }
 
@@ -467,14 +489,17 @@ function probeResidualStaleAndMissing() {
 }
 
 function probeApprovalNotBoundToAssessmentVersions() {
-  // Residual acceptance only checks plan.approvalStatus — not assessment/plan content binding.
-  // Document as limitation if residual can close against approved plan while assessments changed
-  // without invalidating that plan.
   const store = tmpStore();
   const svc = new CvrCaseService(store);
   const g = seed(svc, "ind-bind");
   walkTo(svc, g.caseId, "VALIDATION_PENDING");
-  // Add a new research assessment version after plan approval — plan stays approved
+  // Accept while approved + bound
+  svc.acceptResidualRisk(g.caseId, {
+    acceptedBy: "ciso",
+    rationale: "bound acceptance",
+    planId: g.planId,
+  });
+  // New research assessment after approval must invalidate plan approval
   svc.addResearchAssessment(g.caseId, {
     assessmentId: newCvrId("research", { seed: "ind-bind-ra1" }),
     claimId: g.claimId,
@@ -493,11 +518,7 @@ function probeApprovalNotBoundToAssessmentVersions() {
     correctionsOrDisputes: [],
     notes: ["v1 after approval"],
   });
-  svc.acceptResidualRisk(g.caseId, {
-    acceptedBy: "ciso",
-    rationale: "plan still approved despite new assessment",
-    planId: g.planId,
-  });
+  const status = svc.getCase(g.caseId).plans[g.planId]!.approvalStatus;
   let closed = false;
   try {
     svc.transition(g.caseId, "CLOSED_WITH_RESIDUAL_RISK", "post-assessment");
@@ -505,12 +526,13 @@ function probeApprovalNotBoundToAssessmentVersions() {
   } catch {
     closed = false;
   }
+  const blocked = status === "invalidated" && !closed;
   record(
     "IND-09-approval-assessment-binding",
-    closed ? "OPEN" : "BLOCKED",
-    closed
-      ? "closure allowed without re-binding approval to post-approval assessment versions"
-      : "unexpectedly blocked",
+    blocked ? "BLOCKED" : "OPEN",
+    blocked
+      ? "approval invalidated / closure blocked after post-approval assessment"
+      : `REGRESSION: status=${status} closed=${closed}`,
   );
 }
 
