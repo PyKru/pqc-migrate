@@ -32,6 +32,11 @@ export interface IntelligenceRunOptions {
   priorExposures?: ExposureAssessment[];
   priorRecommendations?: MigrationRecommendation[];
   reassessmentReason?: string;
+  /**
+   * PASS-ADV-15 integrity checks for passive artifacts.
+   * When omitted, passive-backed decisive exposure states fail closed (E2E-EXP-01).
+   */
+  artifactIntegrity?: import("../discovery/collectors/passive-network/types").ArtifactIntegrityCheck[];
 }
 
 const LIMITATIONS = [
@@ -44,6 +49,8 @@ const LIMITATIONS = [
   "Recommendations are decision support only — no automatic migration or config changes.",
   "Remote authoritative sources are registered but disabled in v1; local allowlisted fixtures are used.",
   "No FIPS validation, certification, or production-readiness claims are made.",
+  "Passive artifact digest match proves consistency with a recorded hash — not sensor authenticity.",
+  "Decisive exposure states require INTACT integrity verification for passive evidence (E2E-EXP-01).",
 ];
 
 export async function runIntelligencePipeline(
@@ -72,6 +79,8 @@ export async function runIntelligencePipeline(
   let exposures = assessExposures(findings, matches, {
     assessedAt: options.assessedAt ?? startedAt,
     prior: options.priorExposures,
+    assets: options.assets,
+    artifactIntegrity: options.artifactIntegrity,
   });
   let recommendations = generateRecommendations(findings, exposures, options.assets);
 

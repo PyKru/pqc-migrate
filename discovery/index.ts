@@ -19,4 +19,8 @@ export {
   verifyPassiveArtifactDigests,
   verifyPassiveArtifactManifest,
   verifyPassiveInventoryArtifacts,
+  createVerifiedArtifactSnapshot,
+  assertSnapshotDigestIntact,
+  trustHandleFromSnapshot,
 } from "./collectors/passive-network";
+export type { VerifiedArtifactSnapshot } from "./collectors/passive-network";

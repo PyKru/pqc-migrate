@@ -112,6 +112,7 @@ export function reassessAgainstInventory(
   const exposures = assessExposures(revised, matches, {
     assessedAt: recordedAt,
     prior: priorExposures,
+    assets,
   });
   let recommendations = generateRecommendations(revised, exposures, assets);
 

@@ -235,6 +235,27 @@ export interface InventoryMatch {
   unresolvedQuestions: string[];
 }
 
+/**
+ * Integrity lineage attached to exposure assessments (E2E-EXP-01).
+ * Digest match ≠ source authenticity (PASS-ADV-15 boundary).
+ */
+export interface ExposureEvidenceTrustLineage {
+  required: boolean;
+  trusted: boolean;
+  decisionConstraint:
+    | "none"
+    | "integrity-failure-blocks-decisive-state"
+    | "integrity-unverified-blocks-decisive-state";
+  artifactChecks: Array<{
+    sourcePath: string;
+    status: string;
+    expectedSha256?: string;
+    currentSha256?: string;
+    detail: string;
+  }>;
+  blockingReason?: string;
+}
+
 export interface ExposureAssessment {
   assessmentId: string;
   findingId: string;
@@ -252,6 +273,8 @@ export interface ExposureAssessment {
   engineVersion: string;
   priorAssessmentId?: string;
   changeReason?: string;
+  /** Artifact integrity lineage when passive evidence participates. */
+  evidenceTrust?: ExposureEvidenceTrustLineage;
 }
 
 export interface MigrationRecommendation {

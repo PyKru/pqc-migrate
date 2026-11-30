@@ -135,3 +135,9 @@ export {
   verifyPassiveArtifactManifest,
   verifyPassiveInventoryArtifacts,
 } from "./integrity";
+export {
+  createVerifiedArtifactSnapshot,
+  assertSnapshotDigestIntact,
+  trustHandleFromSnapshot,
+} from "./verified-snapshot";
+export type { VerifiedArtifactSnapshot } from "./verified-snapshot";

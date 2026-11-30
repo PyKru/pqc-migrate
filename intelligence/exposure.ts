@@ -1,12 +1,16 @@
 /**
  * Evidence-backed exposure assessment.
  * Never promotes weak research + strong inventory (or vice versa) to CONFIRMED_AFFECTED.
+ * E2E-EXP-01: decisive states require INTACT integrity for passive artifact evidence.
  */
 
 import { createHash } from "node:crypto";
+import type { CryptographicAsset } from "../discovery/types";
+import type { ArtifactIntegrityCheck } from "../discovery/collectors/passive-network/types";
 import type {
   CryptographicFinding,
   ExposureAssessment,
+  ExposureEvidenceTrustLineage,
   InventoryMatch,
   ResearchFindingStatus,
 } from "./types";
@@ -14,6 +18,11 @@ import {
   INTELLIGENCE_PACKAGE_VERSION,
   KNOWLEDGE_BASE_VERSION,
 } from "./types";
+import {
+  buildTrustByAssetId,
+  type AssetEvidenceTrustResult,
+  type EvidenceTrustContext,
+} from "./evidence-trust";
 
 function assessmentId(
   findingId: string,
@@ -61,14 +70,124 @@ function needsExpertReview(finding: CryptographicFinding): boolean {
   );
 }
 
+function lineageFromTrust(
+  trust: AssetEvidenceTrustResult | undefined,
+): ExposureEvidenceTrustLineage | undefined {
+  if (!trust) return undefined;
+  if (!trust.requiresPassiveIntegrity) {
+    return {
+      required: false,
+      trusted: true,
+      decisionConstraint: "none",
+      artifactChecks: [],
+    };
+  }
+  const unverified = trust.checks.some((c) => c.status === "UNVERIFIED");
+  return {
+    required: true,
+    trusted: trust.trusted,
+    decisionConstraint: trust.trusted
+      ? "none"
+      : unverified
+        ? "integrity-unverified-blocks-decisive-state"
+        : "integrity-failure-blocks-decisive-state",
+    artifactChecks: trust.checks.map((c) => ({
+      sourcePath: c.sourcePath,
+      status: c.status,
+      expectedSha256: c.expectedSha256,
+      currentSha256: c.currentSha256,
+      detail: c.detail,
+    })),
+    blockingReason: trust.blockingReason,
+  };
+}
+
+/**
+ * Block CONFIRMED_AFFECTED / NOT_AFFECTED_BY_THIS_FINDING when passive evidence
+ * is not integrity-trusted. Preserve the intended scientific rationale in notes.
+ */
+function applyIntegrityGate(
+  draft: ExposureAssessment,
+  trust: AssetEvidenceTrustResult | undefined,
+): ExposureAssessment {
+  const evidenceTrust = lineageFromTrust(trust);
+  if (!evidenceTrust || evidenceTrust.trusted || !evidenceTrust.required) {
+    return { ...draft, evidenceTrust };
+  }
+
+  if (
+    draft.state !== "CONFIRMED_AFFECTED" &&
+    draft.state !== "NOT_AFFECTED_BY_THIS_FINDING"
+  ) {
+    return { ...draft, evidenceTrust };
+  }
+
+  const state = "UNKNOWN" as const;
+  return {
+    ...draft,
+    assessmentId: assessmentId(
+      draft.findingId,
+      draft.assetId,
+      state,
+      draft.knowledgeBaseVersion,
+    ),
+    state,
+    confidence: {
+      level: "unknown",
+      rationale: [
+        "Integrity verification did not establish INTACT passive evidence for this asset.",
+        "Missing or failed integrity must not be interpreted as proof of safety or confirmed impact.",
+        ...draft.confidence.rationale,
+      ],
+    },
+    missingEvidence: [
+      ...draft.missingEvidence,
+      evidenceTrust.blockingReason ??
+        "Passive artifact integrity verification (INTACT) required for decisive exposure states.",
+      ...evidenceTrust.artifactChecks
+        .filter((c) => c.status !== "INTACT")
+        .map((c) => `${c.sourcePath || "(no-path)"}: ${c.status} — ${c.detail}`),
+    ],
+    applicabilityNotes: [
+      ...draft.applicabilityNotes,
+      `Integrity gate replaced decisive state ${draft.state} with UNKNOWN.`,
+    ],
+    evidenceTrust,
+  };
+}
+
+export interface AssessExposuresOptions {
+  assessedAt?: string;
+  prior?: ExposureAssessment[];
+  /** Inventory assets — required to bind matches to evidence source paths. */
+  assets?: CryptographicAsset[];
+  /**
+   * Integrity checks from verifyPassive* APIs.
+   * Omitting checks for passive-backed assets fails closed (no decisive states).
+   */
+  artifactIntegrity?: ArtifactIntegrityCheck[];
+  checksBySourcePath?: EvidenceTrustContext["checksBySourcePath"];
+}
+
 export function assessExposures(
   findings: CryptographicFinding[],
   matches: InventoryMatch[],
-  options?: { assessedAt?: string; prior?: ExposureAssessment[] }
+  options?: AssessExposuresOptions
 ): ExposureAssessment[] {
   const assessedAt = options?.assessedAt ?? new Date().toISOString();
   const byFinding = new Map(findings.map((f) => [f.id, f]));
   const exposures: ExposureAssessment[] = [];
+
+  const checksBySourcePath =
+    options?.checksBySourcePath ??
+    (options?.artifactIntegrity
+      ? new Map(options.artifactIntegrity.map((c) => [c.sourcePath, c]))
+      : undefined);
+
+  const trustByAsset = buildTrustByAssetId(matches, {
+    assets: options?.assets,
+    checksBySourcePath,
+  });
 
   // Group matches by finding+asset (environment already in asset id typically)
   const groups = new Map<string, InventoryMatch[]>();
@@ -83,6 +202,7 @@ export function assessExposures(
     const [findingId, assetId] = key.split("::");
     const finding = byFinding.get(findingId);
     if (!finding) continue;
+    const trust = trustByAsset.get(assetId);
 
     const supporting: string[] = [];
     const contradicting: string[] = [];
@@ -90,9 +210,13 @@ export function assessExposures(
     const notes: string[] = [];
     const observationIds = [...new Set(group.flatMap((m) => m.observationIds))];
 
+    const push = (draft: ExposureAssessment) => {
+      exposures.push(applyIntegrityGate(draft, trust));
+    };
+
     if (finding.status === "RETRACTED") {
       const state = "NOT_AFFECTED_BY_THIS_FINDING" as const;
-      exposures.push({
+      push({
         assessmentId: assessmentId(findingId, assetId, state, KNOWLEDGE_BASE_VERSION),
         findingId,
         assetId,
@@ -116,7 +240,7 @@ export function assessExposures(
 
     if (finding.status === "UNASSESSED" || finding.status === "DISPUTED") {
       const state = "UNKNOWN" as const;
-      exposures.push({
+      push({
         assessmentId: assessmentId(findingId, assetId, state, KNOWLEDGE_BASE_VERSION),
         findingId,
         assetId,
@@ -143,7 +267,7 @@ export function assessExposures(
     const notApplicable = group.every((m) => m.relationshipStrength === "NOT_APPLICABLE");
     if (notApplicable) {
       const state = "NOT_AFFECTED_BY_THIS_FINDING" as const;
-      exposures.push({
+      push({
         assessmentId: assessmentId(findingId, assetId, state, KNOWLEDGE_BASE_VERSION),
         findingId,
         assetId,
@@ -169,7 +293,7 @@ export function assessExposures(
 
     if (requiredConditionsUnsatisfied(finding)) {
       const state = "NOT_AFFECTED_BY_THIS_FINDING" as const;
-      exposures.push({
+      push({
         assessmentId: assessmentId(findingId, assetId, state, KNOWLEDGE_BASE_VERSION),
         findingId,
         assetId,
@@ -215,7 +339,7 @@ export function assessExposures(
       notes.push(
         "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
       );
-      exposures.push({
+      push({
         assessmentId: assessmentId(findingId, assetId, state, KNOWLEDGE_BASE_VERSION),
         findingId,
         assetId,
@@ -271,7 +395,7 @@ export function assessExposures(
       if (!researchEstablished(finding.status)) {
         missing.push("Research claim not sufficiently established for confirmation.");
       }
-      exposures.push({
+      push({
         assessmentId: assessmentId(findingId, assetId, state, KNOWLEDGE_BASE_VERSION),
         findingId,
         assetId,
@@ -317,7 +441,7 @@ export function assessExposures(
       ]);
       if (!confirmableTypes.has(finding.findingType)) {
         const state = "REQUIRES_EXPERT_REVIEW" as const;
-        exposures.push({
+        push({
           assessmentId: assessmentId(findingId, assetId, state, KNOWLEDGE_BASE_VERSION),
           findingId,
           assetId,
@@ -342,7 +466,7 @@ export function assessExposures(
       }
 
       const state = "CONFIRMED_AFFECTED" as const;
-      exposures.push({
+      push({
         assessmentId: assessmentId(findingId, assetId, state, KNOWLEDGE_BASE_VERSION),
         findingId,
         assetId,
@@ -369,7 +493,7 @@ export function assessExposures(
     }
 
     const state = "UNKNOWN" as const;
-    exposures.push({
+    push({
       assessmentId: assessmentId(findingId, assetId, state, KNOWLEDGE_BASE_VERSION),
       findingId,
       assetId,

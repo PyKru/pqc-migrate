@@ -6,6 +6,7 @@ export * from "./sources/local-fixture";
 export * from "./ingest";
 export * from "./normalize";
 export * from "./match";
+export * from "./evidence-trust";
 export * from "./exposure";
 export * from "./recommend";
 export * from "./reassess";
