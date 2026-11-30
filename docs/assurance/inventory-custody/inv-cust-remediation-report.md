@@ -4,6 +4,7 @@
 **Track:** INV-CUST (inventory custody)  
 **Residuals addressed:** Round-2 / Round-3 Medium DIGFORGE (`R2-TB01-DIGFORGE`) and REPOINT-DIG (`R2-TB02-REPOINT-DIG`)  
 **Baseline tip before this track:** `f244f2e`  
+**Implementation commit:** `6a09229`  
 **Package:** `0.1.0`  
 **Scope:** Inventory custody only — **not** a reopen of TB-REV-02-R2  
 
@@ -136,6 +137,7 @@ Historical TB-REV Round-1/2/3 verdict markdown was not overwritten.
 
 ## 11. Status and independent review handoff
 
+**Implementation commit:** `6a09229`  
 **Status:** `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`
 
 Independent reviewer must:
