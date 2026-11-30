@@ -110,8 +110,9 @@ This readiness check is **not** a substitute for the next independent reverifica
 | `7f562d8` | `test(tb-rev): adversarial bypass closure and cross-track regressions` |
 | `8956e0d` | `docs(assurance): TB-REV remediation closure ready for independent verification` |
 | `3c40295` | `docs(assurance): record TB-REV remediation commit SHAs in final report` |
+| `8adeb51` | `docs(assurance): pin TB-REV tip SHA after push` |
 
-Tip on `main` after push: `3c40295`.
+Tip on `main` after push: `8adeb51`.
 
 Primary code surfaces:
 
