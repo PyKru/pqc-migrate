@@ -36,10 +36,9 @@ Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturi
 
 **Design-partner demo (~3–4 min, synthetic `sample-estate` only):** start → discover → RSA/ECC findings → risk scores → hybrid→PQ plan → evidence export.
 
-![Design-partner demo walkthrough](./docs/media/design-partner-demo.gif)
+https://github.com/user-attachments/assets/19925722-2e3f-4e39-9572-7dff306291bc
 
 - **Plays on GitHub:** the GIF above (full walkthrough frames).
-- **Narrated MP4 (audio):** [`docs/media/design-partner-demo.mp4`](./docs/media/design-partner-demo.mp4) — opens as a download from the repo file view; plays in the local app at `/docs` (`npm run dev` → `/design-partner-demo.mp4`). GitHub README does not inline-play in-repo `.mp4` files (only uploaded `user-attachments` assets or GIFs).
 - Short motion overview: [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif)
 
 ## Visual overview
