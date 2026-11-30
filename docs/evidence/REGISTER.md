@@ -2,7 +2,7 @@
 
 | ID | Claim | How to reproduce | Artifact |
 |----|-------|------------------|----------|
-| EV-BASE-130 | Unit/integration suite green (130 tests) | `npm test` | CI / local log |
+| EV-BASE-130 | Unit/integration suite green (162 tests) | `npm test` | CI / local log |
 | EV-GATES | Four progressive gates green | `npm run test:gates` | `gates/*/GATE.md` |
 | EV-E2E | Full lifecycle on synthetic estate | `npm test -- tests/integration/e2e-lifecycle.test.ts` | `examples/e2e-estate` |
 | EV-PQC-SELF | ML-KEM/ML-DSA self-tests | `npm run pqc -- selftest` | stdout JSON |

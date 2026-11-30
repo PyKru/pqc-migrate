@@ -1,13 +1,16 @@
 # PQC Migrate
 
 **Post-Quantum Cryptographic Migration Platform**  
-**Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)
+**Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)  
+**Suite:** 162 tests (floor ≥157) · four progressive gates
 
 PQC Migrate is an open-source, enterprise-oriented **infrastructure migration platform** — not another cryptographic library. It helps organizations make post-quantum readiness an **achievable upgrade** rather than a disruptive replacement.
 
 ![PQC Migrate social preview](./docs/media/social-preview.jpg)
 
 **Docs landing (local):** `npm run dev` → [http://127.0.0.1:3457/docs](http://127.0.0.1:3457/docs) · Dashboard: [http://127.0.0.1:3457/](http://127.0.0.1:3457/) · Full index: [`docs/README.md`](./docs/README.md)
+
+**Navigate:** [Quick Start](#quick-start) · [Demonstration](#demonstration) · [Visual overview](#visual-overview) · [Provider matrix](./docs/migration/provider-compatibility.md) · [Design-partner invite](./docs/pilot/design-partner-invite.md) · [Install verify](./docs/getting-started/install.md) · [Limitations](./LIMITATIONS.md)
 
 ## Quick Start
 
@@ -31,11 +34,12 @@ Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturi
 
 ## Demonstration
 
-Short walkthrough of Discover → Assess → Hybrid → Migrate → Validate:
+**Design-partner demo (~4 min, synthetic `sample-estate` only):** start → discover → RSA/ECC findings → risk scores → hybrid→PQ plan → evidence export.
+
+- Video: [`docs/media/design-partner-demo.mp4`](./docs/media/design-partner-demo.mp4) (also `/design-partner-demo.mp4` when the app runs)
+- Short motion overview: [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif) / [`demo-workflow.mp4`](./docs/media/demo-workflow.mp4)
 
 ![Demo walkthrough](./docs/media/demo-workflow.gif)
-
-Video: [`docs/media/demo-workflow.mp4`](./docs/media/demo-workflow.mp4) — also at `/demo-workflow.mp4` and embedded on the docs landing page when the app is running.
 
 ## Visual overview
 
@@ -173,7 +177,7 @@ Acceptance: discover estate → assess risk → emit migration plan/report — *
 
 ### Active phase: Enterprise Pilot Readiness
 
-The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **≥157** test baseline and four progressive gates.
+The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **162-test** suite (floor ≥157) and four progressive gates.
 
 | Pointer | |
 |---------|---|

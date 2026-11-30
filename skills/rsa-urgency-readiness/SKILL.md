@@ -43,7 +43,7 @@ Stay on package version **0.1.0** unless a human explicitly opens a new mileston
 | **Historical honesty** | ML-KEM cannot decrypt historical RSA-OAEP ciphertext; playbooks must say so |
 | **Authorize-gated mutate** | Rewrap / cutover stays `--authorize YES` / org-controlled |
 | **Local-first** | Urgency reports stay customer-resident |
-| **Preserve pilot baseline** | Do not regress the ≥157-test / gates / estate demo bar |
+| **Preserve pilot baseline** | Do not regress below 157 tests / gates / estate demo bar (main is 162) |
 
 ---
 
@@ -135,7 +135,7 @@ When invoked:
 4. Implement against `docs/design/architecture.md` + `CONTRACTS.md`; update both when behavior changes.  
 5. Add tests that lock posture ranking and claim honesty (no “broken today” strings in default report output).  
 6. Update `LIMITATIONS.md` when custody/pure-PQ gaps change.  
-7. Run `npm test` and relevant gates; preserve pilot estate coherence (≥157 baseline).  
+7. Run `npm test` and relevant gates; preserve pilot estate coherence (162 tests (floor ≥157)).  
 8. Commit messages name the urgency outcome (e.g. “assess: elevated RSA posture ranking”), not news headlines.
 
 ---

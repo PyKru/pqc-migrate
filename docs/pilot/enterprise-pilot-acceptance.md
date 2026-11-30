@@ -47,7 +47,7 @@ npm run pilot:acceptance-snapshot -- --posture elevated
 npm run cloud-kms:mock-evidence   # optional custody track scaffold (not live cloud)
 npm run pilot:validate
 npm run test:gates
-npm test                          # ≥157 baseline
+npm test                          # 162 tests (floor ≥157)
 ```
 
 Optional regenerate (public material only):
@@ -83,7 +83,7 @@ Provider honesty for this pilot:
 - Default PQC: `@noble/post-quantum`  
 - Classical TLS/cert parse: Node/OpenSSL  
 - Key custody demo: sealed software HSM/KMS + **SoftHSM software fixture** (not hardware)  
-- Cloud KMS track: **`cloud-kms-mock`** account-less scaffold (`live: false`) — not AWS/GCP/Azure  
+- Cloud KMS track: default evidence is **`cloud-kms-mock`** (`live: false`). Optional **`aws-kms`** wrap adapter exists when credentials/endpoint are set — still not GATE `0.2.0-cloud` without soak evidence. See [`provider-compatibility.md`](../migration/provider-compatibility.md).
 
 ---
 
@@ -207,7 +207,7 @@ Cutover waves (pure-PQ path):
 | EV-PILOT | `npm run pilot:validate` (recovery + audit) |
 | EV-PKCS11 | `npm run test:pkcs11` (SoftHSM classical RSA) |
 | EV-GATES | `npm run test:gates` |
-| EV-BASE | `npm test` — preserve ≥157; refreshed suite includes urgency + cloud-mock gate coverage |
+| EV-BASE | `npm test` — preserve 162-test suite (floor ≥157); refreshed suite includes urgency + cloud-mock gate coverage |
 | Register | [`evidence/REGISTER.md`](../evidence/REGISTER.md) |
 | Historical playbook | [`rsa-historical-playbook.md`](./rsa-historical-playbook.md) |
 | Limitations | [`../LIMITATIONS.md`](../../LIMITATIONS.md) |
@@ -245,7 +245,7 @@ Material limits for design-partner conversations (full table in `LIMITATIONS.md`
 | Area | Limitation | Pilot implication |
 |------|------------|-------------------|
 | SoftHSM | Software PKCS#11 **fixture**; classical RSA only | Do not claim hardware HSM or SoftHSM ML-KEM/ML-DSA |
-| Sealed HSM/KMS | Local software adapters | Cloud vendor KMS not live; `cloud-kms-mock` is scaffolding only |
+| Sealed HSM/KMS | Local software adapters + optional `aws-kms` wrap | SoftHSM ≠ hardware; mock ≠ live; soak required before `0.2.0-cloud` |
 | Runtime visibility | Filesystem + optional maps; TLS config ≠ negotiated session | Use as assessment aid, not full live crypto tracer |
 | Scores / posture | Prioritization heuristics; posture is operator-selected | Not compliance certification or proof of a classical RSA break |
 | Estate | Synthetic authorized mirror | Partner must authorize a real non-prod mount |
@@ -294,7 +294,7 @@ PQC Migrate **v0.1.0** is accepted for **controlled, local-first, non-production
 | Criterion | Met? |
 |-----------|------|
 | Version remains 0.1.0 | ✅ |
-| ≥157-test baseline preserved | ✅ |
+| 162-test suite (floor ≥157) preserved | ✅ |
 | Four progressive gates passing | ✅ |
 | Enterprise pilot skill linked | ✅ |
 | RSA urgency Waves 1–4 reflected in evidence | ✅ |

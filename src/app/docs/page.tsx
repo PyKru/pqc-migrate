@@ -139,14 +139,19 @@ npm run dev -- --port 3457`}
           preload="metadata"
           poster="/og.jpg"
         >
+          <source src="/design-partner-demo.mp4" type="video/mp4" />
           <source src="/demo-workflow.mp4" type="video/mp4" />
         </video>
         <p className="mt-3 text-sm text-[var(--slate-soft)]">
-          Source assets also live under{" "}
+          ~4 min synthetic walkthrough (
+          <code className="rounded bg-white/70 px-1.5 py-0.5 text-[var(--ink)]">
+            docs/media/design-partner-demo.mp4
+          </code>
+          ). Assets under{" "}
           <code className="rounded bg-white/70 px-1.5 py-0.5 text-[var(--ink)]">
             docs/media/
-          </code>{" "}
-          in the repository.
+          </code>
+          .
         </p>
       </section>
 

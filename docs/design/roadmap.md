@@ -50,7 +50,7 @@ Foundation (0.1.0) is implemented. Validation deepenings and pilot prep remain u
 | Pilot-prep gate | Expectation |
 |-----------------|-------------|
 | Version | Remains **0.1.0** |
-| Tests | **≥157** baseline preserved |
+| Tests | **162** tests green (floor ≥157) |
 | Progressive gates | Four gates passing (`npm run test:gates`) |
 | Skill | Enterprise pilot skill created and linked |
 | Features | Expansion **intentionally deprioritized** |

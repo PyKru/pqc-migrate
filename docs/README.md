@@ -14,8 +14,10 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [`milestones/`](./milestones/) | Version milestone checklists |
 | [`evidence/`](./evidence/) | Machine evidence JSON + external review (**path stable for CI**) |
 | [`media/`](./media/) | Workflow diagrams, social preview, demo GIF/MP4 |
+| [`migration/provider-compatibility.md`](./migration/provider-compatibility.md) | **Centralized** provider capability matrix (AWS mock vs live) |
 
-**App docs landing:** run `npm run dev` and open `/docs` (dashboard remains `/`).
+**App docs landing:** run `npm run dev` and open `/docs` (dashboard remains `/`).  
+**Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md) (4–6 week evaluation).
 | [`adr/`](./adr/) | Architecture decision records |
 | [`compliance/`](./compliance/) | Control-mapping templates |
 

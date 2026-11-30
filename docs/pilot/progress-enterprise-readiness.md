@@ -3,7 +3,7 @@
 **As of:** 2026-11-29  
 **Package version:** `0.1.0` (intentionally pinned)  
 **Phase:** Enterprise Pilot Readiness  
-**Suite:** ≥157 tests; four progressive gates green  
+**Suite:** 162 tests (floor ≥157); four progressive gates green  
 
 ---
 

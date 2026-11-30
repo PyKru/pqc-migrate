@@ -12,5 +12,6 @@ Assets used in the root [`README.md`](../../README.md) to explain the product wo
 | [`demo-workflow.mp4`](./demo-workflow.mp4) | Same walkthrough as MP4 |
 | [`try-it-locally.jpg`](./try-it-locally.jpg) | Closing CTA slide (npm ci → discover → assess) |
 | [`social-preview.jpg`](./social-preview.jpg) | Social / Open Graph image (copied to `public/og.jpg`) |
+| [`design-partner-demo.mp4`](./design-partner-demo.mp4) | ~4 min synthetic estate demo (start→evidence) |
 
 Honesty captions in README remain authoritative: SoftHSM ≠ HSM · mock ≠ live cloud · KATs ≠ FIPS.

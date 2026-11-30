@@ -3,6 +3,7 @@
 **Status:** Reference estate demo **passed** (evidence refreshed 2026-11-29 after RSA urgency Waves 1–4) — ready to invite **one** carefully selected organization.  
 **Package version:** `0.1.0`  
 **Phase:** Enterprise Pilot Readiness  
+**Evaluation duration:** **4–6 weeks** (fixed window; extend only by written agreement)
 
 This is not a sales brochure and not a feature roadmap. It is the handoff from a reproducible engineering demonstration to a controlled adoption pilot.
 
@@ -20,23 +21,72 @@ A **local-first, non-production** design-partner pilot where the partner:
 
 Share: [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) (CONDITIONAL ACCEPT + reproduction commands) and [`rsa-historical-playbook.md`](./rsa-historical-playbook.md).
 
+## Pilot entry criteria
+
+The pilot may start only when **all** of the following are true:
+
+| # | Entry criterion |
+|---|-----------------|
+| E1 | One named security / crypto / PKI owner is authorized to run a **non-production** estate mirror |
+| E2 | Partner accepts that **scores ≠ certification**, **posture ≠ cryptanalysis proof**, SoftHSM ≠ hardware HSM, and `cloud-kms-mock` ≠ live cloud |
+| E3 | Partner can run Node 20/22/24 or the documented container image **without** a SaaS control plane |
+| E4 | Destructive migration / production cutover remain **off**; assessment is planning-only |
+| E5 | Both sides agree the **4–6 week** window, responsibilities below, and data-handling rules |
+| E6 | Reference reproduction on `examples/enterprise-estate` (or partner mirror) completes with `npm run pilot:validate` green |
+
+## Responsibilities
+
+| Party | Owns |
+|-------|------|
+| **Partner** | Authorize non-prod mirror; run install + assessment; keep secrets/estate data inside their boundary; submit structured feedback weekly |
+| **PQC Migrate maintainers** | Keep v0.1.0 stable; support reproduce-able assessment path; triage blockers that prevent the demo story; update `LIMITATIONS.md` when real gaps appear |
+| **Joint** | Kickoff within week 1; mid-point review ~week 3; exit review in final week |
+
+Out of scope for maintainers during this pilot: live hardware HSM certification, public-CA PQ leaf issuance, production cutover, multi-cloud KMS productization, or “prove RSA is broken” claims.
+
+## Data-handling expectations
+
+- **Local-first:** discovery inventory, reports, and evidence stay on partner-controlled systems unless the partner explicitly exports them.  
+- **No production secrets in tickets/chat:** redact key material, tokens, and customer PII from shared screenshots and feedback forms.  
+- **Synthetic / mirror data preferred:** use non-prod mirrors or the shipped `examples/*-estate` datasets for demos.  
+- **Retention:** partner deletes or archives pilot artifacts per their policy after exit; maintainers retain only partner-approved anonymized feedback.  
+- **Cloud KMS:** default custody evidence is `cloud-kms-mock` (`live: false`). The `aws-kms` adapter is **optional** and only used if the partner supplies their own non-prod credentials; soak evidence is not a FIPS claim and does not auto-promote GATE `0.2.0-cloud`.
+
+## Structured feedback collection
+
+Please file feedback against these IDs (issue template or shared doc):
+
+| ID | Prompt |
+|----|--------|
+| FB-INSTALL | Did `npm ci` + `install:smoke` / container path succeed on your lab image? Blockers? |
+| FB-DISCOVER | Were RSA/ECC/TLS/SSH/cert findings accurate for the mirror? False positives/negatives? |
+| FB-RISK | Were risk scores and maturity levels operationally useful for prioritization? |
+| FB-PLAN | Was the hybrid→pure-PQ plan understandable? Any unsafe recommendations? |
+| FB-EVIDENCE | Could you export/reproduce the evidence pack for an internal review? |
+| FB-HONESTY | Did any UI/docs blur SoftHSM, mock cloud, or KATs with certification? |
+| FB-GAP | Which `LIMITATIONS.md` items blocked your evaluation? |
+
+Weekly check-in: 30 minutes — status on FB-* items only (not a feature wishlist).
+
+## Pilot exit criteria
+
+| Outcome | Criteria |
+|---------|----------|
+| **Successful exit** | Partner independently reproduced an assessment they will socialize internally as a **safe migration planning** input; FB-* form completed; no unresolved honesty defects |
+| **Conditional exit** | Useful assessment produced, but documented gaps remain in `LIMITATIONS.md` with agreed follow-ups |
+| **Stop / defer** | Entry criteria broken (prod data, destructive asks, certification demands) or unfixed honesty defects |
+
+Success is **not** “more tests” or “more CLI commands.”
+
 ## Selection criteria (keep it to one org first)
 
-Prefer a partner who:
-
-- Has a security / crypto / PKI owner who can authorize a **non-prod** estate mirror  
-- Will accept **prioritization scores ≠ certification** and **posture ≠ cryptanalysis proof**  
-- Understands SoftHSM / sealed custody / `cloud-kms-mock` are **software / not live cloud**, not hardware HSM certification  
-- Can run Node 20/22/24 (or the container image) without requiring a SaaS control plane  
-- Agrees destructive migration remains **off** by default  
-
-Avoid first pilots that demand live hardware HSM certification, public-CA PQ leaf issuance, production cutover, or “prove RSA is broken” as day-one outcomes.
+Prefer a partner who meets entry criteria above and will not demand day-one hardware HSM certification, public-CA PQ leaves, production cutover, or classical-break proofs.
 
 ## Suggested invite outline
 
 > We have a reproducible Enterprise Pilot demonstration on PQC Migrate v0.1.0: deploy locally, assess a representative cryptographic estate (including an optional elevated RSA urgency posture), and produce an evidence-backed hybrid-first plan toward a pure-PQ destination — without destructive defaults or false break claims.  
-> We would like your team as our **first** controlled design partner: bring an authorized non-production mirror, run the same assessment path, and help us validate that the outputs are operationally useful.  
-> Scope is discovery → assessment → plan/evidence. Hardware HSM certification, live multi-cloud KMS, and production cutover are explicitly out of scope for this pilot.
+> We would like your team as our **first** controlled design partner for a **4–6 week** evaluation: bring an authorized non-production mirror, run the same assessment path, and return structured FB-* feedback.  
+> Scope is discovery → assessment → plan/evidence. Hardware HSM certification, assuming mock cloud is live cloud, and production cutover are explicitly out of scope.
 
 ## Guardrails during the partner pilot
 
@@ -44,8 +94,8 @@ Avoid first pilots that demand live hardware HSM certification, public-CA PQ lea
 - Do not expand CLI surface or rewrite architecture to “win” the pilot  
 - Fix only what blocks **their** reproduce-able assessment story  
 - Update `LIMITATIONS.md` when real gaps appear — do not hide them  
-- Capture partner feedback against the acceptance report sections, not a feature wishlist  
-- If cloud KMS becomes a partner blocker, use the documented **mock → real adapter** track under `gates/hsm-kms` — do not claim `0.2.0-cloud` from the mock alone  
+- Capture partner feedback against the FB-* table, not an open feature wishlist  
+- If cloud KMS becomes a partner blocker, use the documented **mock → aws-kms soak** track under `gates/hsm-kms` — do not claim `0.2.0-cloud` from the mock alone  
 
 ## Reproduction commands (partner lab)
 
@@ -66,6 +116,13 @@ Optional custody-track scaffold (not live cloud):
 npm run cloud-kms:mock-evidence
 ```
 
+Optional AWS/LocalStack path (partner-supplied non-prod credentials only):
+
+```bash
+# See docs/pilot/production-custody.md — still not a FIPS / GATE 0.2.0-cloud claim without soak evidence
+npm run cloud-kms:soak-evidence
+```
+
 ## Exit of this invite phase
 
-Success is not “more tests.” Success is the partner independently reproducing an assessment they trust enough to socialize internally as a **safe migration planning** input.
+Success is the partner independently reproducing an assessment they trust enough to socialize internally as a **safe migration planning** input — within the agreed window and honesty invariants.
