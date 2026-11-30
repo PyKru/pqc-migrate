@@ -10,5 +10,6 @@ Assets used in the root [`README.md`](../../README.md) to explain the product wo
 | [`hybrid-coexistence.jpg`](./hybrid-coexistence.jpg) | Illustrated hybrid path (optional / social) |
 | [`demo-workflow.gif`](./demo-workflow.gif) | Animated walkthrough preview |
 | [`demo-workflow.mp4`](./demo-workflow.mp4) | Same walkthrough as MP4 |
+| [`try-it-locally.jpg`](./try-it-locally.jpg) | Closing CTA slide (npm ci → discover → assess) |
 
 Honesty captions in README remain authoritative: SoftHSM ≠ HSM · mock ≠ live cloud · KATs ≠ FIPS.
