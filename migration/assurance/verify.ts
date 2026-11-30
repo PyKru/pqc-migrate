@@ -75,7 +75,10 @@ export interface AssuranceVerifyRequest {
   expectedAssetId?: string;
   expectedFindingId?: string | null;
   expectedRecommendationId?: string;
-  /** When true (default), require subjectBinding on evidence + manifest. */
+  /**
+   * @deprecated TB-REV-03 — subject binding is always mandatory.
+   * Passing `false` is rejected (`input_rejected`). Omit or pass true.
+   */
   requireSubjectBinding?: boolean;
 }
 
@@ -330,68 +333,81 @@ export function verifyAssuranceStore(
     return fail(checks, "verification_false", "manifest/evidence binding failed", evidence);
   }
 
-  const requireSubject = request.requireSubjectBinding !== false;
-  if (requireSubject) {
-    try {
-      const evidenceBinding = normalizeSubjectBinding(evidence.subjectBinding);
-      const manifestBinding = normalizeSubjectBinding(manifest.subjectBinding);
-      if (
-        !check(
-          checks,
-          "subject-binding-present",
-          true,
-          `assessment=${evidenceBinding.assessmentId} asset=${evidenceBinding.assetId}`,
-        )
-      ) {
-        return fail(checks, "verification_false", "subject binding missing", evidence);
-      }
-      if (
-        !check(
-          checks,
-          "subject-binding-manifest-match",
-          subjectBindingFingerprint(evidenceBinding) ===
-            subjectBindingFingerprint(manifestBinding),
-          "evidence and manifest subjectBinding fingerprints match",
-        )
-      ) {
-        return fail(
-          checks,
-          "verification_false",
-          "evidence/manifest subjectBinding mismatch",
-          evidence,
-        );
-      }
-      const subjectCheck = assertVerifySubjectBinding({
-        evidence: evidenceBinding,
-        expectedAssessmentId: request.expectedAssessmentId,
-        expectedAssetId: request.expectedAssetId,
-        expectedFindingId: request.expectedFindingId,
-        expectedRecommendationId: request.expectedRecommendationId,
-      });
-      if (
-        !check(
-          checks,
-          "subject-binding-expected",
-          subjectCheck.ok,
-          subjectCheck.detail,
-        )
-      ) {
-        return fail(checks, "input_rejected", subjectCheck.detail, evidence);
-      }
-    } catch (err) {
-      check(
+  // TB-REV-03: subject binding is a mandatory security invariant — not caller-optional.
+  if (request.requireSubjectBinding === false) {
+    check(
+      checks,
+      "subject-binding-opt-out-refused",
+      false,
+      "requireSubjectBinding:false is not permitted; subject binding cannot be disabled",
+    );
+    return fail(
+      checks,
+      "input_rejected",
+      "requireSubjectBinding:false refused — subject binding is mandatory",
+      evidence,
+    );
+  }
+
+  try {
+    const evidenceBinding = normalizeSubjectBinding(evidence.subjectBinding);
+    const manifestBinding = normalizeSubjectBinding(manifest.subjectBinding);
+    if (
+      !check(
         checks,
         "subject-binding-present",
-        false,
-        err instanceof Error ? err.message : String(err),
-      );
+        true,
+        `assessment=${evidenceBinding.assessmentId} asset=${evidenceBinding.assetId}`,
+      )
+    ) {
+      return fail(checks, "verification_false", "subject binding missing", evidence);
+    }
+    if (
+      !check(
+        checks,
+        "subject-binding-manifest-match",
+        subjectBindingFingerprint(evidenceBinding) ===
+          subjectBindingFingerprint(manifestBinding),
+        "evidence and manifest subjectBinding fingerprints match",
+      )
+    ) {
       return fail(
         checks,
         "verification_false",
-        "subjectBinding required but missing or invalid on evidence/manifest",
+        "evidence/manifest subjectBinding mismatch",
         evidence,
       );
     }
+    const subjectCheck = assertVerifySubjectBinding({
+      evidence: evidenceBinding,
+      expectedAssessmentId: request.expectedAssessmentId,
+      expectedAssetId: request.expectedAssetId,
+      expectedFindingId: request.expectedFindingId,
+      expectedRecommendationId: request.expectedRecommendationId,
+    });
+    if (
+      !check(
+        checks,
+        "subject-binding-expected",
+        subjectCheck.ok,
+        subjectCheck.detail,
+      )
+    ) {
+      return fail(checks, "input_rejected", subjectCheck.detail, evidence);
+    }
+  } catch (err) {
+    check(
+      checks,
+      "subject-binding-present",
+      false,
+      err instanceof Error ? err.message : String(err),
+    );
+    return fail(
+      checks,
+      "verification_false",
+      "subjectBinding required but missing or invalid on evidence/manifest",
+      evidence,
+    );
   }
 
   const canon = verifyCanonicalContentDigest(evidence);
