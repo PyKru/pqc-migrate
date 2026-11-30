@@ -2,8 +2,14 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import pkcs11js from "pkcs11js";
+import { createRequire } from "node:module";
 import { recordOperationEvidence } from "../evidence/operation-evidence";
+
+/** Lazy-load native addon so Next.js dashboard routes never bundle pkcs11.node. */
+function loadPkcs11(): typeof import("pkcs11js") {
+  const req = createRequire(__filename);
+  return req("pkcs11js") as typeof import("pkcs11js");
+}
 
 /**
  * Real SoftHSM2 PKCS#11 integration (classical RSA).
@@ -103,8 +109,11 @@ export function ensureSoftHsmToken(options?: {
   return { label, pin, initialized: true };
 }
 
+type Pkcs11Lib = ReturnType<typeof loadPkcs11>;
+type Pkcs11Handle = InstanceType<Pkcs11Lib["PKCS11"]>;
+
 function withSession<T>(
-  fn: (p11: pkcs11js.PKCS11, session: Buffer, slot: number) => T,
+  fn: (p11: Pkcs11Handle, session: Buffer, lib: Pkcs11Lib) => T,
   opts?: { label?: string; pin?: string },
 ): T {
   const avail = softhsmAvailable();
@@ -113,7 +122,8 @@ function withSession<T>(
   }
   ensureSoftHsmConf();
   const token = ensureSoftHsmToken({ label: opts?.label, pin: opts?.pin });
-  const p11 = new pkcs11js.PKCS11();
+  const lib = loadPkcs11();
+  const p11 = new lib.PKCS11();
   p11.load(avail.modulePath);
   p11.C_Initialize();
   try {
@@ -134,11 +144,11 @@ function withSession<T>(
     }
     const session = p11.C_OpenSession(
       slot,
-      pkcs11js.CKF_RW_SESSION | pkcs11js.CKF_SERIAL_SESSION,
+      lib.CKF_RW_SESSION | lib.CKF_SERIAL_SESSION,
     );
     try {
-      p11.C_Login(session, pkcs11js.CKU_USER, token.pin);
-      return fn(p11, session, slot);
+      p11.C_Login(session, lib.CKU_USER, token.pin);
+      return fn(p11, session, lib);
     } finally {
       try {
         p11.C_Logout(session);
@@ -159,31 +169,31 @@ function withSession<T>(
 /** Generate a non-exportable RSA-2048 key pair inside SoftHSM. */
 export function pkcs11GenerateRsaKey(label?: string): Pkcs11KeyHandle {
   const keyLabel = label ?? `pqc-rsa-${Date.now()}`;
-  return withSession((p11, session) => {
+  return withSession((p11, session, lib) => {
     const publicTemplate = [
-      { type: pkcs11js.CKA_CLASS, value: pkcs11js.CKO_PUBLIC_KEY },
-      { type: pkcs11js.CKA_KEY_TYPE, value: pkcs11js.CKK_RSA },
-      { type: pkcs11js.CKA_TOKEN, value: true },
-      { type: pkcs11js.CKA_VERIFY, value: true },
-      { type: pkcs11js.CKA_ENCRYPT, value: true },
-      { type: pkcs11js.CKA_MODULUS_BITS, value: 2048 },
-      { type: pkcs11js.CKA_PUBLIC_EXPONENT, value: Buffer.from([1, 0, 1]) },
-      { type: pkcs11js.CKA_LABEL, value: keyLabel },
+      { type: lib.CKA_CLASS, value: lib.CKO_PUBLIC_KEY },
+      { type: lib.CKA_KEY_TYPE, value: lib.CKK_RSA },
+      { type: lib.CKA_TOKEN, value: true },
+      { type: lib.CKA_VERIFY, value: true },
+      { type: lib.CKA_ENCRYPT, value: true },
+      { type: lib.CKA_MODULUS_BITS, value: 2048 },
+      { type: lib.CKA_PUBLIC_EXPONENT, value: Buffer.from([1, 0, 1]) },
+      { type: lib.CKA_LABEL, value: keyLabel },
     ];
     const privateTemplate = [
-      { type: pkcs11js.CKA_CLASS, value: pkcs11js.CKO_PRIVATE_KEY },
-      { type: pkcs11js.CKA_KEY_TYPE, value: pkcs11js.CKK_RSA },
-      { type: pkcs11js.CKA_TOKEN, value: true },
-      { type: pkcs11js.CKA_PRIVATE, value: true },
-      { type: pkcs11js.CKA_SENSITIVE, value: true },
-      { type: pkcs11js.CKA_EXTRACTABLE, value: false },
-      { type: pkcs11js.CKA_SIGN, value: true },
-      { type: pkcs11js.CKA_DECRYPT, value: true },
-      { type: pkcs11js.CKA_LABEL, value: keyLabel },
+      { type: lib.CKA_CLASS, value: lib.CKO_PRIVATE_KEY },
+      { type: lib.CKA_KEY_TYPE, value: lib.CKK_RSA },
+      { type: lib.CKA_TOKEN, value: true },
+      { type: lib.CKA_PRIVATE, value: true },
+      { type: lib.CKA_SENSITIVE, value: true },
+      { type: lib.CKA_EXTRACTABLE, value: false },
+      { type: lib.CKA_SIGN, value: true },
+      { type: lib.CKA_DECRYPT, value: true },
+      { type: lib.CKA_LABEL, value: keyLabel },
     ];
     const keys = p11.C_GenerateKeyPair(
       session,
-      { mechanism: pkcs11js.CKM_RSA_PKCS_KEY_PAIR_GEN },
+      { mechanism: lib.CKM_RSA_PKCS_KEY_PAIR_GEN },
       publicTemplate,
       privateTemplate,
     );
@@ -210,14 +220,15 @@ export function pkcs11GenerateRsaKey(label?: string): Pkcs11KeyHandle {
 }
 
 function findByLabel(
-  p11: pkcs11js.PKCS11,
+  p11: Pkcs11Handle,
   session: Buffer,
+  lib: Pkcs11Lib,
   cls: number,
   keyLabel: string,
 ): Buffer {
   p11.C_FindObjectsInit(session, [
-    { type: pkcs11js.CKA_CLASS, value: cls },
-    { type: pkcs11js.CKA_LABEL, value: keyLabel },
+    { type: lib.CKA_CLASS, value: cls },
+    { type: lib.CKA_LABEL, value: keyLabel },
   ]);
   try {
     const obj = p11.C_FindObjects(session);
@@ -233,9 +244,9 @@ export function pkcs11Sign(
   keyLabel: string,
   message: Buffer,
 ): { signature: Buffer; exportable: false } {
-  return withSession((p11, session) => {
-    const priv = findByLabel(p11, session, pkcs11js.CKO_PRIVATE_KEY, keyLabel);
-    p11.C_SignInit(session, { mechanism: pkcs11js.CKM_SHA256_RSA_PKCS }, priv);
+  return withSession((p11, session, lib) => {
+    const priv = findByLabel(p11, session, lib, lib.CKO_PRIVATE_KEY, keyLabel);
+    p11.C_SignInit(session, { mechanism: lib.CKM_SHA256_RSA_PKCS }, priv);
     const signature = p11.C_Sign(session, message, Buffer.alloc(512));
     recordOperationEvidence({
       result: "pass",
@@ -254,9 +265,9 @@ export function pkcs11Verify(
   message: Buffer,
   signature: Buffer,
 ): boolean {
-  return withSession((p11, session) => {
-    const pub = findByLabel(p11, session, pkcs11js.CKO_PUBLIC_KEY, keyLabel);
-    p11.C_VerifyInit(session, { mechanism: pkcs11js.CKM_SHA256_RSA_PKCS }, pub);
+  return withSession((p11, session, lib) => {
+    const pub = findByLabel(p11, session, lib, lib.CKO_PUBLIC_KEY, keyLabel);
+    p11.C_VerifyInit(session, { mechanism: lib.CKM_SHA256_RSA_PKCS }, pub);
     try {
       p11.C_Verify(session, message, signature);
       return true;
@@ -268,10 +279,10 @@ export function pkcs11Verify(
 
 /** Read CKA_EXTRACTABLE from the private key object on-token (not a typed claim). */
 export function pkcs11PrivateKeyExtractable(keyLabel: string): boolean {
-  return withSession((p11, session) => {
-    const priv = findByLabel(p11, session, pkcs11js.CKO_PRIVATE_KEY, keyLabel);
+  return withSession((p11, session, lib) => {
+    const priv = findByLabel(p11, session, lib, lib.CKO_PRIVATE_KEY, keyLabel);
     const attrs = p11.C_GetAttributeValue(session, priv, [
-      { type: pkcs11js.CKA_EXTRACTABLE },
+      { type: lib.CKA_EXTRACTABLE },
     ]);
     const raw = attrs[0]?.value;
     if (Buffer.isBuffer(raw)) return raw[0] === 1;
