@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { DiscoveryFsError, readFileNoFollow } from "../../discovery/safe-fs";
 import type { ResearchSourceAdapter, ResearchSourceResult, RawResearchDocument } from "./adapter";
 import { MAX_DOCUMENT_BYTES, PARSER_VERSION } from "./adapter";
 import { getRegisteredSource } from "./registry";
@@ -42,6 +43,8 @@ async function listJsonFiles(dir: string): Promise<string[]> {
   }
   for (const ent of entries) {
     const full = path.join(dir, ent.name);
+    // Skip symlink entries during walk — leaf reads also use O_NOFOLLOW.
+    if (ent.isSymbolicLink()) continue;
     if (ent.isDirectory()) {
       out.push(...(await listJsonFiles(full)));
     } else if (ent.isFile() && ent.name.endsWith(".json")) {
@@ -107,16 +110,32 @@ export function createLocalFixtureAdapter(
             continue;
           }
           try {
-            const stat = await fs.stat(file);
-            if (stat.size > MAX_DOCUMENT_BYTES) {
-              failures.push({
-                code: "DOCUMENT_TOO_LARGE",
-                message: `Oversized document (${stat.size} bytes): ${file}`,
-                retriable: false,
-              });
-              continue;
+            // TOCTOU-safe: open O_NOFOLLOW, fstat+read on the same fd (never stat-then-readFile).
+            let content: string;
+            try {
+              content = (await readFileNoFollow(file, {
+                maxBytes: MAX_DOCUMENT_BYTES,
+                encoding: "utf8",
+              })) as string;
+            } catch (err) {
+              if (err instanceof DiscoveryFsError && err.code === "FILE_TOO_LARGE") {
+                failures.push({
+                  code: "DOCUMENT_TOO_LARGE",
+                  message: `Oversized document (>${MAX_DOCUMENT_BYTES} bytes): ${file}`,
+                  retriable: false,
+                });
+                continue;
+              }
+              if (err instanceof DiscoveryFsError && err.code === "SYMLINK_REFUSED") {
+                failures.push({
+                  code: "SYMLINK_REFUSED",
+                  message: `Refused symlink leaf: ${file}`,
+                  retriable: false,
+                });
+                continue;
+              }
+              throw err;
             }
-            const content = await fs.readFile(file, "utf8");
             const hash = sha256(content);
             if (seenHashes.has(hash)) {
               failures.push({
