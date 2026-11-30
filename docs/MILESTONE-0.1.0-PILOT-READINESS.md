@@ -8,7 +8,7 @@ Five deliverables deepen pilot operability without rebranding the platform versi
 
 | Deliverable | Status criteria |
 |-------------|-----------------|
-| Clean installation | `npm run install:smoke` exits 0 on Node 20/22 |
+| Clean installation | `npm run install:smoke` exits 0 on Node 20/22/24 |
 | Enterprise deployment | `npm run deploy:validate` exits 0; Dockerfile uses Node 24 + `npm ci`; compose + K8s probes on 3457 |
 | Operational audit | Discovery/assessment share a correlation id; export bundle has digest; no secrets in events |
 | Recovery testing | Checkpoint restore + interrupted orchestrator resume + backup digest verified |

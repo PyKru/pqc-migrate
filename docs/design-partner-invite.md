@@ -25,7 +25,7 @@ Prefer a partner who:
 - Has a security / crypto / PKI owner who can authorize a **non-prod** estate mirror  
 - Will accept **prioritization scores ≠ certification**  
 - Understands SoftHSM / sealed custody are **software**, not hardware HSM certification  
-- Can run Node 20/22 (or the container image) without requiring a SaaS control plane  
+- Can run Node 20/22/24 (or the container image) without requiring a SaaS control plane  
 - Agrees destructive migration remains **off** by default  
 
 Avoid first pilots that demand live hardware HSM certification, public-CA PQ leaf issuance, or production cutover as day-one outcomes.

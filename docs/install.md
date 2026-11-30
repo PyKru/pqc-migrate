@@ -27,7 +27,7 @@ Air-gapped: copy the repo + `node_modules` tarball (or a pre-built image) into t
 ## Smoke checks (`npm run install:smoke`)
 
 1. `package.json` version is `0.1.0`  
-2. Node major is 20 or 22  
+2. Node major is 20, 22, or 24  
 3. Lockfile present  
 4. CLI `selftest` path resolves  
 5. Sample estate exists for discovery  

@@ -23,7 +23,10 @@ ok(existsSync(path.join(root, "package-lock.json")), "package-lock.json missing"
 ok(existsSync(path.join(root, "node_modules")), "node_modules missing — run npm ci");
 
 const major = Number(process.versions.node.split(".")[0]);
-ok(major === 20 || major === 22, `Node major must be 20 or 22, got ${major}`);
+ok(
+  major === 20 || major === 22 || major === 24,
+  `Node major must be 20, 22, or 24, got ${major}`,
+);
 
 ok(
   existsSync(path.join(root, "examples/sample-estate")),
