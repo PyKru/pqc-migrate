@@ -1,0 +1,19 @@
+{
+  "title": "FICTIONAL revision v2 correction",
+  "sourceRevision": "v2",
+  "claims": [
+    {
+      "seed": "rev-claim-v2",
+      "primitive": "ECDSA",
+      "algorithmFamily": "ECDSA",
+      "construction": "ECDSA-P256",
+      "parameterSet": "P-256",
+      "parameterSetKnown": true,
+      "claimedOutcome": "corrected: prior claim narrowed to implementation note only",
+      "outcomeCategory": "IMPLEMENTATION_SIDE_CHANNEL",
+      "implementationScope": "libexample",
+      "extractionOrigin": "DIRECTLY_STATED",
+      "evidenceReferences": ["fixture:revision-v2-correction.json"]
+    }
+  ]
+}

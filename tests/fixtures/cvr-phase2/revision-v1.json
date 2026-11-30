@@ -1,0 +1,18 @@
+{
+  "title": "FICTIONAL revision v1",
+  "sourceRevision": "v1",
+  "claims": [
+    {
+      "seed": "rev-claim-v1",
+      "primitive": "ECDSA",
+      "algorithmFamily": "ECDSA",
+      "construction": "ECDSA-P256",
+      "parameterSet": "P-256",
+      "parameterSetKnown": true,
+      "claimedOutcome": "initial theoretical note",
+      "outcomeCategory": "THEORETICAL_CRYPTOANALYSIS",
+      "extractionOrigin": "DIRECTLY_STATED",
+      "evidenceReferences": ["fixture:revision-v1.json"]
+    }
+  ]
+}

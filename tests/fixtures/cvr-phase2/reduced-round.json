@@ -1,0 +1,18 @@
+{
+  "title": "FICTIONAL: reduced-round result",
+  "claims": [
+    {
+      "seed": "rr-aes",
+      "primitive": "AES",
+      "algorithmFamily": "AES",
+      "construction": "AES-128",
+      "parameterSet": "AES-128",
+      "parameterSetKnown": true,
+      "claimedOutcome": "reduced-round distinguisher for 4 rounds",
+      "outcomeCategory": "REDUCED_ROUND_RESULT",
+      "experimentalConditions": "reduced-round r=4",
+      "extractionOrigin": "DIRECTLY_STATED",
+      "evidenceReferences": ["fixture:reduced-round.json"]
+    }
+  ]
+}

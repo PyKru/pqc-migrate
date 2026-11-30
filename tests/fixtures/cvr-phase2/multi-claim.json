@@ -1,0 +1,34 @@
+{
+  "title": "FICTIONAL: multi-claim disclosure",
+  "claims": [
+    {
+      "seed": "multi-rsa-sign",
+      "claimType": "signature-cryptanalysis",
+      "primitive": "RSA",
+      "algorithmFamily": "RSA",
+      "construction": "RSA-PSS",
+      "parameterSet": "RSA-2048",
+      "parameterSetKnown": true,
+      "claimedOutcome": "theoretical padding oracle observation for RSA signatures",
+      "outcomeCategory": "THEORETICAL_CRYPTOANALYSIS",
+      "attackModel": "chosen-message",
+      "extractionOrigin": "DIRECTLY_STATED",
+      "evidenceReferences": ["fixture:multi-claim.json#claim1"]
+    },
+    {
+      "seed": "multi-ecdh",
+      "claimType": "key-agreement",
+      "primitive": "ECDH",
+      "algorithmFamily": "ECDH",
+      "construction": "ECDH-P256",
+      "parameterSet": "P-256",
+      "parameterSetKnown": true,
+      "claimedOutcome": "implementation timing side-channel in one library version",
+      "outcomeCategory": "IMPLEMENTATION_SIDE_CHANNEL",
+      "implementationScope": "libexample",
+      "implementationVersion": "1.2.3",
+      "extractionOrigin": "STRUCTURALLY_EXTRACTED",
+      "evidenceReferences": ["fixture:multi-claim.json#claim2"]
+    }
+  ]
+}

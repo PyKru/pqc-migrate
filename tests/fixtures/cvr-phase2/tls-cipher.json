@@ -1,0 +1,16 @@
+{
+  "title": "FICTIONAL: TLS cipher suite naming",
+  "claims": [
+    {
+      "seed": "tls-cs",
+      "primitive": "TLS",
+      "algorithmFamily": "TLS_AES_128_GCM_SHA256",
+      "protocolContext": "TLS 1.3 cipher suite listing",
+      "claimedOutcome": "cipher suite mentioned without negotiated KEX evidence",
+      "outcomeCategory": "PROTOCOL_LEVEL_WEAKNESS",
+      "parameterSetKnown": false,
+      "extractionOrigin": "STRUCTURALLY_EXTRACTED",
+      "evidenceReferences": ["fixture:tls-cipher.json"]
+    }
+  ]
+}

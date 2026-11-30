@@ -1,0 +1,16 @@
+{
+  "title": "FICTIONAL: missing parameter set",
+  "claims": [
+    {
+      "seed": "missing-ps",
+      "primitive": "ML-KEM",
+      "algorithmFamily": "ML-KEM",
+      "parameterSetKnown": false,
+      "claimedOutcome": "unspecified parameter discussion",
+      "outcomeCategory": "UNSUPPORTED_OR_UNCLEAR_CLAIM",
+      "extractionOrigin": "STRUCTURALLY_EXTRACTED",
+      "extractionConfidence": "low",
+      "evidenceReferences": ["fixture:missing-params.json"]
+    }
+  ]
+}

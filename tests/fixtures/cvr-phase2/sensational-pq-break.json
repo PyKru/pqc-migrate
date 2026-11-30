@@ -1,0 +1,36 @@
+{
+  "title": "FICTIONAL PRESS NOTE: Post-Quantum Algorithm Completely Broken",
+  "headlineClaim": "ML-KEM is completely broken and all deployments are compromised",
+  "abstract": "We sketch an asymptotic observation related to a restricted model.",
+  "body": "Technical body (FICTIONAL): Under a classical random-oracle reduction with unbounded query access, we show an asymptotic distinguishing advantage against ML-KEM-512 only. No practical attack is demonstrated. Results do not apply to ML-KEM-768 or ML-KEM-1024. Reduced computational assumptions; expert review required.",
+  "claims": [
+    {
+      "seed": "pq-break-claim-1",
+      "claimType": "theoretical-cryptanalysis",
+      "primitive": "ML-KEM",
+      "algorithmFamily": "ML-KEM",
+      "construction": "ML-KEM.Encaps",
+      "parameterSet": "ML-KEM-512",
+      "parameterSetKnown": true,
+      "securityAssumption": "Module-LWE (restricted classical ROM model)",
+      "attackModel": "classical adversary with unbounded random-oracle queries",
+      "attackComplexity": "asymptotic; no concrete cost given",
+      "requiredResources": "unbounded oracle queries (non-practical)",
+      "claimedOutcome": "asymptotic distinguishing advantage against ML-KEM-512 under stated model",
+      "outcomeCategory": "ASYMPTOTIC_RESULT",
+      "extractionOrigin": "STRUCTURALLY_EXTRACTED",
+      "extractionConfidence": "medium",
+      "expertReviewState": "REQUIRED",
+      "limitations": [
+        "No practical attack demonstrated",
+        "Does not apply to ML-KEM-768 or ML-KEM-1024",
+        "Attack model is non-standard and unbounded"
+      ],
+      "evidenceReferences": ["fixture:sensational-pq-break.json#body"],
+      "fieldEvidence": {
+        "parameterSet": ["fixture:sensational-pq-break.json#body"],
+        "claimedOutcome": ["fixture:sensational-pq-break.json#body"]
+      }
+    }
+  ]
+}
