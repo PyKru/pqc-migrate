@@ -5,6 +5,7 @@ import {
   deduplicateAssets,
   familyOf,
 } from "../../../discovery";
+// classifyQuantum used for comment-priority regression (ADV-DISC-003)
 
 describe("discovery classify + identity", () => {
   it("distinguishes quantum-vulnerable PK from symmetric and hash", () => {
@@ -50,6 +51,7 @@ describe("discovery classify + identity", () => {
     const assets = deduplicateAssets(
       [
         {
+          observationId: "obs-a",
           provisionalId: "a",
           asset: {
             assetType: "certificate",
@@ -65,6 +67,7 @@ describe("discovery classify + identity", () => {
           },
         },
         {
+          observationId: "obs-b",
           provisionalId: "b",
           asset: {
             assetType: "certificate",
@@ -89,11 +92,23 @@ describe("discovery classify + identity", () => {
     ]);
     expect(assets[0]!.observationKind).toBe("DIRECTLY_OBSERVED");
     expect(assets[0]!.migrationPriority).toBe(80);
+    expect(assets[0]!.observationIds).toEqual(["obs-a", "obs-b"]);
     expect(
       computeAssetId({
         assetType: "certificate",
         fingerprintSha256: "abc",
       }),
     ).toBe(assets[0]!.assetId);
+  });
+
+  it("caps migration priority for comment-only detections", () => {
+    expect(
+      classifyQuantum({
+        algorithm: "ECDSA",
+        roles: ["digital-signature"],
+        observationKind: "UNKNOWN",
+        detectionCategory: "COMMENT_MATCH",
+      }).migrationPriority,
+    ).toBeLessThanOrEqual(10);
   });
 });

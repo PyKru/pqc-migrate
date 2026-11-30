@@ -15,25 +15,44 @@ export function computeAssetId(parts: {
   algorithm?: string;
   roles?: string[];
   subject?: string;
+  detectionCategory?: string;
+  environment?: string;
 }): string {
   if (parts.fingerprintSha256) {
-    const key = ["fp", parts.assetType, parts.fingerprintSha256].join("|");
+    const key = [
+      "fp",
+      parts.assetType,
+      parts.fingerprintSha256,
+      parts.environment ?? "",
+    ].join("|");
     return createHash("sha256").update(key).digest("hex").slice(0, 32);
   }
   if (parts.publicKeyFingerprint) {
-    const key = ["pub", parts.assetType, parts.publicKeyFingerprint].join("|");
+    const key = [
+      "pub",
+      parts.assetType,
+      parts.publicKeyFingerprint,
+      parts.environment ?? "",
+    ].join("|");
     return createHash("sha256").update(key).digest("hex").slice(0, 32);
   }
   if (parts.endpoint) {
-    const key = ["ep", parts.assetType, parts.endpoint].join("|");
+    const key = [
+      "ep",
+      parts.assetType,
+      parts.endpoint,
+      parts.environment ?? "",
+    ].join("|");
     return createHash("sha256").update(key).digest("hex").slice(0, 32);
   }
   const key = [
     parts.assetType,
     parts.sourceLocation ?? "",
     parts.algorithm ?? "",
+    parts.detectionCategory ?? "",
     (parts.roles ?? []).slice().sort().join(","),
     parts.subject ?? "",
+    parts.environment ?? "",
   ].join("|");
   return createHash("sha256").update(key).digest("hex").slice(0, 32);
 }
@@ -44,9 +63,19 @@ export function fingerprintBytes(data: Buffer | string): string {
     .digest("hex");
 }
 
+const SCALAR_CONFLICT_KEYS = [
+  "subject",
+  "issuer",
+  "algorithm",
+  "signatureAlgorithm",
+  "endpoint",
+  "sourceLocation",
+] as const;
+
 /**
  * Merge observations that share the same stable assetId.
- * Preserves all evidence and discoverySources; prefers DIRECTLY_OBSERVED.
+ * Preserves all evidence, observationIds, and discoverySources.
+ * Surfaces scalar conflicts instead of silently overwriting.
  */
 export function deduplicateAssets(
   observations: DiscoveryObservation[],
@@ -67,7 +96,11 @@ export function deduplicateAssets(
         algorithm: draft.algorithm,
         roles: draft.roles,
         subject: draft.subject,
+        detectionCategory: draft.detectionCategory,
+        environment: draft.environment,
       });
+
+    const observationId = obs.observationId;
 
     const existing = map.get(assetId);
     if (!existing) {
@@ -77,15 +110,20 @@ export function deduplicateAssets(
         firstObservedAt: nowIso,
         lastObservedAt: nowIso,
         relatedAssetIds: draft.relatedAssetIds ?? [],
+        observationIds: [observationId],
         discoverySources: [...new Set(draft.discoverySources)],
         evidence: [...draft.evidence],
         classificationReasons: [...draft.classificationReasons],
         roles: [...draft.roles],
+        conflicts: draft.conflicts ? [...draft.conflicts] : [],
       });
       continue;
     }
 
     existing.lastObservedAt = nowIso;
+    if (!existing.observationIds.includes(observationId)) {
+      existing.observationIds.push(observationId);
+    }
     existing.discoverySources = [
       ...new Set([...existing.discoverySources, ...draft.discoverySources]),
     ];
@@ -103,7 +141,16 @@ export function deduplicateAssets(
         ...draft.classificationReasons,
       ]),
     ];
-    // Prefer stronger observation kinds
+
+    for (const k of SCALAR_CONFLICT_KEYS) {
+      const a = existing[k];
+      const b = draft[k];
+      if (a !== undefined && b !== undefined && a !== b) {
+        const msg = `${k}: "${a}" vs "${b}"`;
+        existing.conflicts = [...new Set([...(existing.conflicts ?? []), msg])];
+      }
+    }
+
     const rank: Record<string, number> = {
       DIRECTLY_OBSERVED: 4,
       PARSED_FROM_CONFIGURATION: 3,
@@ -117,16 +164,36 @@ export function deduplicateAssets(
     ) {
       existing.observationKind = draft.observationKind;
     }
-    // Fill missing fields from newer observation
+    // Prefer filling missing fields; do not overwrite conflicting scalars
     for (const k of Object.keys(draft) as (keyof typeof draft)[]) {
       if (draft[k] !== undefined && (existing as any)[k] === undefined) {
         (existing as any)[k] = draft[k];
+      }
+    }
+    // Prefer non-weak detection categories when merging
+    if (
+      draft.detectionCategory &&
+      (!existing.detectionCategory ||
+        existing.detectionCategory === "COMMENT_MATCH" ||
+        existing.detectionCategory === "STRING_LITERAL_MATCH")
+    ) {
+      if (
+        draft.detectionCategory !== "COMMENT_MATCH" &&
+        draft.detectionCategory !== "STRING_LITERAL_MATCH"
+      ) {
+        existing.detectionCategory = draft.detectionCategory;
       }
     }
     existing.migrationPriority = Math.max(
       existing.migrationPriority,
       draft.migrationPriority,
     );
+    if (draft.signatureAlgorithm && !existing.signatureAlgorithm) {
+      existing.signatureAlgorithm = draft.signatureAlgorithm;
+    }
+    if (draft.negotiatedCipher && !existing.negotiatedCipher) {
+      existing.negotiatedCipher = draft.negotiatedCipher;
+    }
   }
 
   return [...map.values()].sort((a, b) => a.assetId.localeCompare(b.assetId));

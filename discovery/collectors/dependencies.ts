@@ -69,6 +69,39 @@ function namesFromRequirements(text: string): string[] {
     .map((l) => l.split(/[=<>!~]/)[0]!.trim());
 }
 
+async function findManifests(
+  root: string,
+  maxDepth: number,
+  maxFiles: number,
+): Promise<string[]> {
+  const out: string[] = [];
+  const names = new Set(["package.json", "requirements.txt", "pyproject.toml"]);
+  async function walk(dir: string, depth: number) {
+    if (out.length >= maxFiles || depth > maxDepth) return;
+    let entries;
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (e.name === "node_modules" || e.name === ".git" || e.name === "dist")
+        continue;
+      const full = path.join(dir, e.name);
+      try {
+        const st = await fs.lstat(full);
+        if (st.isSymbolicLink()) continue;
+        if (st.isDirectory()) await walk(full, depth + 1);
+        else if (st.isFile() && names.has(e.name)) out.push(full);
+      } catch {
+        /* skip */
+      }
+    }
+  }
+  await walk(root, 0);
+  return out;
+}
+
 export const dependenciesCollector: DiscoveryCollector = {
   id: "dependencies",
   version: COLLECTOR_VERSION,
@@ -77,11 +110,11 @@ export const dependenciesCollector: DiscoveryCollector = {
     const failures: CollectorResult["failures"] = [];
 
     for (const root of ctx.scope.filesystemRoots) {
-      const candidates = [
-        path.join(root, "package.json"),
-        path.join(root, "requirements.txt"),
-        path.join(root, "pyproject.toml"),
-      ];
+      const candidates = await findManifests(
+        root,
+        ctx.scope.maxDepth,
+        ctx.scope.maxFiles,
+      );
       for (const file of candidates) {
         try {
           assertPathInScope(ctx.scope, file);
@@ -133,8 +166,12 @@ export const dependenciesCollector: DiscoveryCollector = {
                 ],
                 metadata: { packageName: name },
               });
+              const observationId = fingerprintBytes(
+                `dependencies|${file}|${name}`,
+              ).slice(0, 32);
               observations.push({
-                provisionalId: fingerprintBytes(`${file}:${name}`).slice(0, 16),
+                observationId,
+                provisionalId: observationId.slice(0, 16),
                 asset: {
                   ...draft,
                   roles: [...draft.roles],

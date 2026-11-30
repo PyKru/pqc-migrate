@@ -60,6 +60,7 @@ export const tlsEndpointCollector: DiscoveryCollector = {
           algorithmFamily: familyOf(alg),
           protocol: "TLS",
           protocolVersion: negotiated?.protocol,
+          negotiatedCipher: negotiated?.cipher,
           roles: ["tls", "certificate-authentication"] satisfies CryptographicRole[],
           subject: cert?.subject,
           issuer: cert?.issuer,
@@ -84,8 +85,10 @@ export const tlsEndpointCollector: DiscoveryCollector = {
               sourceReference: endpoint,
               confidence: 0.9,
               notes: [
-                `protocols=${result.observed.protocolsAccepted.join(",")}`,
-                `ciphersAccepted=${result.observed.ciphersAccepted.length}`,
+                `subjectPublicKeyAlgorithm=${alg} (certificate property, not key exchange)`,
+                `negotiatedProtocol=${negotiated?.protocol ?? "unknown"}`,
+                `negotiatedCipher=${negotiated?.cipher ?? "unknown"}`,
+                `probeAcceptedCiphers=${result.observed.ciphersAccepted.length} (budgeted negotiations, not advertisement)`,
                 `peerAuthorized=${negotiated?.authorizedPeer ?? false}`,
                 ...result.inferred.map((i) => `inferred:${i}`),
               ],
@@ -93,11 +96,18 @@ export const tlsEndpointCollector: DiscoveryCollector = {
           ],
           metadata: {
             ciphersAccepted: result.observed.ciphersAccepted.slice(0, 8).join(","),
+            algorithmMeaning: "peer-certificate-public-key",
           },
         });
 
+        const observationId = createHash("sha256")
+          .update(`tls-endpoint|${endpoint}|${negotiated?.cipher ?? ""}`)
+          .digest("hex")
+          .slice(0, 32);
+
         observations.push({
-          provisionalId: createHash("sha256").update(endpoint).digest("hex").slice(0, 16),
+          observationId,
+          provisionalId: observationId.slice(0, 16),
           asset: {
             ...endpointObs,
             roles: [...endpointObs.roles],

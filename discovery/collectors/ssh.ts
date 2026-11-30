@@ -133,8 +133,13 @@ export const sshCollector: DiscoveryCollector = {
                 ],
                 metadata: {},
               });
+              const observationId = fingerprintBytes(`ssh-config|${file}`).slice(
+                0,
+                32,
+              );
               observations.push({
-                provisionalId: fingerprintBytes(file).slice(0, 16),
+                observationId,
+                provisionalId: observationId.slice(0, 16),
                 asset: {
                   ...draft,
                   roles: [...draft.roles],
@@ -194,8 +199,12 @@ export const sshCollector: DiscoveryCollector = {
               ],
               metadata: { sshKeyType: sshType },
             });
+            const observationId = fingerprintBytes(
+              `ssh-pub|${pubFp}|${file}`,
+            ).slice(0, 32);
             observations.push({
-              provisionalId: pubFp.slice(0, 16),
+              observationId,
+              provisionalId: observationId.slice(0, 16),
               asset: {
                 ...draft,
                 roles: [...draft.roles],
