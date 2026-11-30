@@ -6,3 +6,11 @@ paths-ignore:
   - "**/*.test.ts"
 queries:
   - uses: security-and-quality
+# TLS endpoint assessment intentionally connects with rejectUnauthorized=false
+# so authorized lab/self-signed cipher inventory remains observable. Peer trust
+# is reported, never used as app TLS policy. See infrastructure/tls/endpoint.ts.
+query-filters:
+  - exclude:
+      id: js/disabling-certificate-validation
+      paths:
+        - infrastructure/tls/endpoint.ts

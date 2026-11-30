@@ -50,34 +50,33 @@ export function verifyHybrid(options: {
     return { valid: false, rsaValid: null, pqValid: null };
   }
 
-  let rsaValid: boolean | null = null;
-  let pqValid: boolean | null = null;
+  // Always run both verifiers (fail closed). Absent signature material becomes
+  // an empty payload so an attacker cannot skip a check by omitting fields.
+  const rsaValid = rsaPssVerify(
+    keyring.rsa.publicKeyPem,
+    message,
+    signature.rsaSignature
+      ? fromBase64(signature.rsaSignature)
+      : new Uint8Array(0),
+  );
 
-  if (signature.rsaSignature) {
-    rsaValid = rsaPssVerify(
-      keyring.rsa.publicKeyPem,
-      message,
-      fromBase64(signature.rsaSignature),
-    );
-  }
-
-  if (signature.pqSignature) {
-    const signer = getProvider(keyring.providerId).signature(keyring.signatureId);
-    pqValid = signer.verify(
-      fromBase64(signature.pqSignature),
-      message,
-      fromBase64(keyring.sign.publicKeyB64),
-    );
-  }
+  const signer = getProvider(keyring.providerId).signature(keyring.signatureId);
+  const pqValid = signer.verify(
+    signature.pqSignature
+      ? fromBase64(signature.pqSignature)
+      : new Uint8Array(0),
+    message,
+    fromBase64(keyring.sign.publicKeyB64),
+  );
 
   const valid =
     require === "rsa"
-      ? rsaValid === true
+      ? rsaValid
       : require === "pq"
-        ? pqValid === true
+        ? pqValid
         : require === "both"
-          ? rsaValid === true && pqValid === true
-          : rsaValid === true || pqValid === true;
+          ? rsaValid && pqValid
+          : rsaValid || pqValid;
 
   return { valid, rsaValid, pqValid };
 }

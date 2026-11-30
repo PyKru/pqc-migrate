@@ -87,6 +87,36 @@ function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/**
+ * Build TLS options for a read-only cipher/protocol inventory probe.
+ * Certificate chain rejection is disabled so self-signed lab endpoints remain
+ * observable; callers must already gate live probes with operator authorization.
+ * `socket.authorized` is still recorded on the assessment result.
+ */
+function buildInventoryProbeTlsOptions(options: {
+  host: string;
+  port: number;
+  timeoutMs: number;
+  minVersion?: tls.SecureVersion;
+  maxVersion?: tls.SecureVersion;
+  ciphers?: string;
+  servername?: string;
+  alpnProtocols?: string[];
+}): tls.ConnectionOptions {
+  return {
+    host: options.host,
+    port: options.port,
+    servername: options.servername ?? options.host,
+    // Inventory-only: observe peer even when the chain is untrusted.
+    rejectUnauthorized: false,
+    minVersion: options.minVersion,
+    maxVersion: options.maxVersion,
+    ciphers: options.ciphers,
+    ALPNProtocols: options.alpnProtocols,
+    timeout: options.timeoutMs,
+  };
+}
+
 function connectOnce(options: {
   host: string;
   port: number;
@@ -106,20 +136,13 @@ function connectOnce(options: {
   sni?: string;
 }> {
   return new Promise((resolve, reject) => {
-    // Cipher/protocol inventory must observe peers with lab/self-signed certs.
-    // Finding anchors on the connect options object, so ignore here (not app TLS policy).
+    // Cipher/protocol inventory for authorized probes must observe lab and
+    // self-signed peers. This is not application TLS policy: peer trust is
+    // reported via socket.authorized and never used as a trust decision here.
+    // CodeQL: js/disabling-certificate-validation is excluded for this file in
+    // .github/codeql/codeql-config.yml (intentional inventory probe).
     // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
-    const probeTlsOptions: tls.ConnectionOptions = {
-      host: options.host,
-      port: options.port,
-      servername: options.servername ?? options.host,
-      rejectUnauthorized: false, // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
-      minVersion: options.minVersion,
-      maxVersion: options.maxVersion,
-      ciphers: options.ciphers,
-      ALPNProtocols: options.alpnProtocols,
-      timeout: options.timeoutMs,
-    };
+    const probeTlsOptions = buildInventoryProbeTlsOptions(options);
     const socket = tls.connect(probeTlsOptions, () => {
       const peer = socket.getPeerCertificate(true);
       resolve({

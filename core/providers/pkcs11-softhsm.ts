@@ -41,14 +41,18 @@ function ensureSoftHsmConf(): string {
     process.env.SOFTHSM2_CONF ||
     path.join(process.cwd(), ".pqc-migrate/softhsm/softhsm2.conf");
   const tokenDir = path.join(process.cwd(), ".pqc-migrate/softhsm/tokens");
-  if (!existsSync(conf)) {
-    mkdirSync(path.dirname(conf), { recursive: true, mode: 0o700 });
-    mkdirSync(tokenDir, { recursive: true, mode: 0o700 });
+  mkdirSync(path.dirname(conf), { recursive: true, mode: 0o700 });
+  mkdirSync(tokenDir, { recursive: true, mode: 0o700 });
+  // Atomic create (O_EXCL / flag wx) avoids existsSync→writeFile TOCTOU.
+  try {
     writeFileSync(
       conf,
       `directories.tokendir = ${tokenDir}\nobjectstore.backend = file\nlog.level = INFO\nslots.removable = false\n`,
-      { mode: 0o600 },
+      { mode: 0o600, flag: "wx" },
     );
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code !== "EEXIST") throw err;
   }
   process.env.SOFTHSM2_CONF = conf;
   return conf;

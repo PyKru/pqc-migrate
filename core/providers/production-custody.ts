@@ -84,11 +84,13 @@ export function assertProductionCustody(): ProductionCustodyReport {
         : `backend=${backend}`,
   });
 
-  let custodyPath: ProductionCustodyReport["custodyPath"] = "none";
-  if (awsOk) custodyPath = "aws-kms";
-  else if (vendorPkcs11) custodyPath = "vendor-pkcs11";
-  else if (soft.available) custodyPath = "softhsm-fixture";
-  else custodyPath = "local-sealed";
+  const custodyPath: ProductionCustodyReport["custodyPath"] = awsOk
+    ? "aws-kms"
+    : vendorPkcs11
+      ? "vendor-pkcs11"
+      : soft.available
+        ? "softhsm-fixture"
+        : "local-sealed";
 
   if (custodyPath === "softhsm-fixture") {
     notes.push(
