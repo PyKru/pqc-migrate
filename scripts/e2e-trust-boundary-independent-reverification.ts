@@ -19,7 +19,6 @@ import {
   computeAssetId,
   computeCertificateAssetId,
   createVerifiedArtifactSnapshot,
-  deduplicateAssets,
   mintInventoryCustodyReceiptForArtifact,
   runDiscovery,
 } from "../discovery";

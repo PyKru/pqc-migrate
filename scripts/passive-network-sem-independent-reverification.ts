@@ -14,8 +14,6 @@ import {
   ingestPassiveTelemetryRoots,
   deduplicateAssets,
 } from "../discovery";
-import { correlatePassiveEvents } from "../discovery/collectors/passive-network/correlate";
-import { correlatedToObservations } from "../discovery/collectors/passive-network/to-observations";
 import { matchFindingsToInventory } from "../intelligence/match";
 import type { CryptographicFinding } from "../intelligence/types";
 import { KNOWLEDGE_BASE_VERSION } from "../intelligence/types";

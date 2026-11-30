@@ -397,41 +397,46 @@ async function main(): Promise<void> {
     "sym",
     { "zeek/real.jsonl": '{"uid":"S","version":"TLSv12","cipher":"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256","established":true,"id.resp_h":"10.9.8.1","id.resp_p":443}\n' },
     async (dir) => {
-      const outside = path.join(os.tmpdir(), `pqc-outside-${Date.now()}.jsonl`);
-      await fs.writeFile(
-        outside,
-        '{"uid":"OUT","version":"TLSv12","cipher":"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256","established":true,"server_name":"escaped.example","id.resp_h":"10.9.8.9","id.resp_p":443}\n',
-      );
-      const link = path.join(dir, "zeek", "link.jsonl");
+      // Unpredictable dir via mkdtemp (CodeQL: insecure temporary file)
+      const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), "pqc-outside-"));
+      const outside = path.join(outsideDir, "target.jsonl");
       try {
-        await fs.symlink(outside, link);
-      } catch {
+        await fs.writeFile(
+          outside,
+          '{"uid":"OUT","version":"TLSv12","cipher":"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256","established":true,"server_name":"escaped.example","id.resp_h":"10.9.8.9","id.resp_p":443}\n',
+        );
+        const link = path.join(dir, "zeek", "link.jsonl");
+        try {
+          await fs.symlink(outside, link);
+        } catch {
+          cases.push({
+            id: "PASS-ADV-14",
+            title: "Symlink outside import root",
+            expected: "Reject without reading external target",
+            actual: "symlink creation failed in environment",
+            result: "NOT_COVERED",
+            evidence: "environment",
+          });
+          return;
+        }
+        const r = await ingestPassiveTelemetryRoots([dir], {
+          maxFileBytes: 1e6,
+          maxRecords: 100,
+          ingestedAt: "2026-06-02T00:00:00.000Z",
+        });
+        const escaped = r.events.some((e) => e.tls?.serverName === "escaped.example");
         cases.push({
           id: "PASS-ADV-14",
           title: "Symlink outside import root",
           expected: "Reject without reading external target",
-          actual: "symlink creation failed in environment",
-          result: "NOT_COVERED",
-          evidence: "environment",
+          actual: `escapedEvent=${escaped}; filesRead=${r.stats.filesRead}; events=${r.events.length}`,
+          result: escaped ? "FAIL" : "PASS",
+          severityIfFailed: "Critical",
+          evidence: "Dirent symlink skip + O_NOFOLLOW reads",
         });
-        return;
+      } finally {
+        await fs.rm(outsideDir, { recursive: true, force: true });
       }
-      const r = await ingestPassiveTelemetryRoots([dir], {
-        maxFileBytes: 1e6,
-        maxRecords: 100,
-        ingestedAt: "2026-06-02T00:00:00.000Z",
-      });
-      const escaped = r.events.some((e) => e.tls?.serverName === "escaped.example");
-      cases.push({
-        id: "PASS-ADV-14",
-        title: "Symlink outside import root",
-        expected: "Reject without reading external target",
-        actual: `escapedEvent=${escaped}; filesRead=${r.stats.filesRead}; events=${r.events.length}`,
-        result: escaped ? "FAIL" : "PASS",
-        severityIfFailed: "Critical",
-        evidence: "Dirent symlink skip + O_NOFOLLOW reads",
-      });
-      await fs.rm(outside, { force: true });
     },
   );
 
