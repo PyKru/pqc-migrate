@@ -153,3 +153,20 @@ CVR-01 **must consume** these interfaces. It must **not** create parallel trust,
 6. Stronger case↔assurance subject fields (`disclosureId`, `claimId`, `responsePlanId`, …).
 
 All extensions must call existing evidence-trust, custody, match, exposure, and assurance APIs — not reimplement them.
+
+---
+
+## Appendix — denser Phase 0 inventory (cross-link)
+
+A collector-level / export-level inventory produced during Phase 0 discovery lives in the Project Agent Store:
+
+`/cursor/stores/bc-0cb86bf3-7e2a-4671-bb84-a1b911b4461d/internal/cvr-01-phase0-reuse-inventory.md`
+
+Additional Phase 0 findings from that inventory (already consistent with this map):
+
+| Finding | Implication for Phase 1+ |
+|---|---|
+| Early CVR migration intents do not yet call `authorizeFromRecommendation` / `runAssuranceMigration` | Phase 4 must compose assurance APIs, not invent a second executor |
+| `recommend.ts` under-wires `review-hybrid-construction` | Phase 3 planner must use purpose-aware actions; do not treat current recommend as complete hybrid policy |
+| `discovery/prioritize.ts` exports a distinct `MigrationRecommendation` type from `intelligence/recommend.ts` | CVR must not conflate discovery priority hints with intelligence recommendations |
+| Passive integrity also lives in `discovery/collectors/passive-network/integrity.ts` | Reuse alongside `evidence-trust.ts` / verified-snapshot — no third integrity stack |

@@ -99,3 +99,13 @@ Documented only — **not implemented in Phase 0**:
 | Feature coding deferred | Yes |
 
 **Next allowed step:** Phase 1 — domain model and case lifecycle (only after coordinator/operator acknowledgment of this Phase 0 pack).
+
+---
+
+## 8. Supplemental discovery inventory
+
+Detailed per-collector / per-export tables (from a parallel Phase 0 discovery pass) are linked from [architecture-reuse-map.md](./architecture-reuse-map.md) appendix and stored at:
+
+`/cursor/stores/bc-0cb86bf3-7e2a-4671-bb84-a1b911b4461d/internal/cvr-01-phase0-reuse-inventory.md`
+
+That inventory reinforces: default disposition is reuse-unchanged for discovery/CBOM/intelligence/evidence-trust/INV-CUST/migration assurance; compose+selective-modify for `intelligence/cvr/`; additive CLI later.
