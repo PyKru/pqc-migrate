@@ -126,6 +126,11 @@ export class CvrCaseService {
     return aggregate;
   }
 
+  /**
+   * Metadata-only case load. Does NOT verify artifact integrity.
+   * Never treat returned assessments/claims as evidence-trusted solely because
+   * this method succeeded — use research.inspectCaseEvidenceAuthority.
+   */
   getCase(caseId: CvrId): CvrCaseAggregate {
     return this.store.load(caseId);
   }
@@ -971,6 +976,8 @@ export class CvrCaseService {
       actorSource: "local-unauthenticated-attestation";
       claimVersion: number;
       artifactDigest: string;
+      identityAssurance?: "CLAIMED_UNAUTHENTICATED";
+      authenticationMechanism?: "none";
     },
   ): CvrCaseAggregate {
     return this.mutate(caseId, (agg) => {
@@ -999,6 +1006,15 @@ export class CvrCaseService {
           "expert review decision and rationale required",
         );
       }
+      if (
+        record.identityAssurance &&
+        record.identityAssurance !== "CLAIMED_UNAUTHENTICATED"
+      ) {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          "Phase 2 only supports CLAIMED_UNAUTHENTICATED identity assurance",
+        );
+      }
       const prior = a.expertReviewState;
       a.expertReviewState = "COMPLETED";
       a.notes = [
@@ -1011,8 +1027,12 @@ export class CvrCaseService {
           claimVersion: record.claimVersion,
           artifactDigest: record.artifactDigest,
           completedAt: new Date().toISOString(),
+          identityAssurance: "CLAIMED_UNAUTHENTICATED",
+          authenticationMechanism: "none",
           authentication:
             "NOT_CRYPTOGRAPHICALLY_AUTHENTICATED — local attestation only",
+          thirdPartyAttestation: false,
+          cryptographicallyAuthenticatedReviewer: false,
         })}`,
       ];
       agg.case.updatedAt = new Date().toISOString();
@@ -1027,6 +1047,7 @@ export class CvrCaseService {
           actorSource: record.actorSource,
           claimVersion: record.claimVersion,
           artifactDigest: record.artifactDigest,
+          identityAssurance: "CLAIMED_UNAUTHENTICATED",
         },
       });
     });

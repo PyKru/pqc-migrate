@@ -2,7 +2,6 @@
  * Phase 2 M2 — structured claim extraction from ingested disclosures.
  * Supports JSON research fixtures with explicit claims[]; never invents precision.
  */
-import { readFileSync } from "node:fs";
 import { CvrDomainError } from "../errors";
 import { newCvrId } from "../ids";
 import type { CvrCaseService } from "../service";
@@ -88,23 +87,30 @@ export function extractClaimsFromDisclosure(
     );
   }
 
-  // F1: point-of-use integrity — substituted artifacts cannot authorize extraction
-  // (including structuredClaims overrides that would bypass a modified file).
+  // F1 + M3 Option A: verify exact bytes once; consume those bytes (do not re-open path).
+  let verifiedBytes: Buffer | undefined;
   if (disclosure.retrievalStatus !== "unavailable") {
-    assertArtifactIntactForConsumption(
+    const intact = assertArtifactIntactForConsumption(
       service,
       service.store,
       caseId,
       disclosureId,
       "claim-extraction",
     );
+    verifiedBytes = intact.bytes;
   }
 
   const warnings: string[] = [];
   let structured: ExtractedClaimInput[] = options?.structuredClaims ?? [];
 
   if (!structured.length && disclosure.contentLocation) {
-    const raw = readFileSync(disclosure.contentLocation, "utf8");
+    if (!verifiedBytes) {
+      throw new CvrDomainError(
+        "EVIDENCE_INTEGRITY",
+        "refusing extraction: no verified artifact bytes",
+      );
+    }
+    const raw = verifiedBytes.toString("utf8");
     let doc: FixtureDoc;
     try {
       doc = JSON.parse(raw) as FixtureDoc;

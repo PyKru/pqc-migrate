@@ -13,7 +13,11 @@ import type {
   ResearchAssessment,
   ScientificValidityDimension,
 } from "../types";
-import { assertClaimArtifactIntact } from "./integrity-gate";
+import {
+  assertClaimArtifactIntact,
+  evaluateExpertReviewCurrency,
+  type ExpertReviewCurrency,
+} from "./integrity-gate";
 import { normalizeClaim } from "./normalize";
 
 export interface AssessClaimInput {
@@ -464,6 +468,8 @@ export function completeExpertReview(
     actorSource: input.actor.actorSource,
     claimVersion: claim.claimVersion ?? a.claimVersion ?? 1,
     artifactDigest: boundDigest,
+    identityAssurance: "CLAIMED_UNAUTHENTICATED",
+    authenticationMechanism: "none",
   });
 
   return service.getCase(caseId).researchAssessments[input.assessmentId]!;
@@ -471,32 +477,68 @@ export function completeExpertReview(
 
 /**
  * Whether an assessment may be treated as currently expert-reviewed.
+ * M2: binds to live artifact digest, claim version, correction state, and review record.
+ * Raw COMPLETED is insufficient. Does not establish scientific truth.
  */
 export function isExpertReviewCurrent(
   service: CvrCaseService,
   caseId: CvrId,
   assessmentId: CvrId,
-): { current: boolean; reason: string } {
+): {
+  current: boolean;
+  reason: string;
+  currency: ExpertReviewCurrency;
+} {
   const agg = service.getCase(caseId);
   const a = agg.researchAssessments[assessmentId];
-  if (!a) return { current: false, reason: "missing" };
-  if (a.stale) return { current: false, reason: "stale" };
-  if (a.expertReviewState !== "COMPLETED") {
-    return { current: false, reason: `state=${a.expertReviewState}` };
+  if (!a) {
+    return { current: false, reason: "missing", currency: "UNKNOWN" };
   }
-  const hasRecord = a.notes.some((n) => n.startsWith("expertReviewRecord:"));
-  if (!hasRecord) {
-    return { current: false, reason: "COMPLETED without authoritative review record" };
+  const result = evaluateExpertReviewCurrency(
+    service.store,
+    caseId,
+    a,
+    agg,
+  );
+  return {
+    current: result.current,
+    reason: result.reason,
+    currency: result.currency,
+  };
+}
+
+/**
+ * M4 — explicit attestation assurance description (never upgrades claimed → authenticated).
+ */
+export function describeExpertReviewAttestation(
+  service: CvrCaseService,
+  caseId: CvrId,
+  assessmentId: CvrId,
+): {
+  identityAssurance:
+    | "UNATTRIBUTED"
+    | "CLAIMED_UNAUTHENTICATED"
+    | "AUTHENTICATED_SERVICE"
+    | "AUTHENTICATED_HUMAN"
+    | "MISSING";
+  thirdPartyAttestation: false;
+  cryptographicallyAuthenticatedReviewer: false;
+  note: string;
+} {
+  const review = isExpertReviewCurrent(service, caseId, assessmentId);
+  if (review.currency === "NOT_COMPLETED" || review.currency === "UNKNOWN") {
+    return {
+      identityAssurance: "MISSING",
+      thirdPartyAttestation: false,
+      cryptographicallyAuthenticatedReviewer: false,
+      note: "No current expert-review attestation",
+    };
   }
-  const claim = agg.claims[a.claimId];
-  const disclosure = claim ? agg.disclosures[claim.disclosureId] : undefined;
-  if (
-    disclosure &&
-    (disclosure.correctionStatus === "retracted" ||
-      disclosure.correctionStatus === "corrected" ||
-      disclosure.correctionStatus === "superseded")
-  ) {
-    return { current: false, reason: `disclosure ${disclosure.correctionStatus}` };
-  }
-  return { current: true, reason: "ok" };
+  return {
+    identityAssurance: "CLAIMED_UNAUTHENTICATED",
+    thirdPartyAttestation: false,
+    cryptographicallyAuthenticatedReviewer: false,
+    note:
+      "Phase 2 has no IdP — reviewer actorId is claimed local attestation only; not authenticated human or third-party assurance",
+  };
 }

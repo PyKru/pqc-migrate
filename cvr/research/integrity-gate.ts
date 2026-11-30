@@ -1,13 +1,21 @@
 /**
- * Phase 2 High remediation F1 — point-of-use artifact integrity gate.
- * Downstream extract/assess/scope must not consume substituted/modified artifacts.
+ * Phase 2 High + Medium residual — point-of-use artifact integrity gate.
+ *
+ * M1: integrity-aware inspection (read-only authority view).
+ * M3: Option A — verify the exact bytes consumed (single read → digest → same Buffer).
+ *
+ * Residual: privileged same-UID concurrent writer during a single read is not eliminated.
  */
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { CvrDomainError } from "../errors";
 import type { CvrCaseService } from "../service";
 import type { CvrCaseStore } from "../store";
-import type { CvrId } from "../types";
+import type {
+  CvrCaseAggregate,
+  CvrId,
+  ResearchAssessment,
+} from "../types";
 
 export type ArtifactIntegrityStatus =
   | "INTACT"
@@ -26,6 +34,52 @@ export interface ArtifactIntegrityResult {
   expectedDigest?: string;
   observedDigest?: string;
   disclosureId: CvrId;
+  /** Exact bytes whose digest was computed (Option A). Present when a file was read. */
+  bytes?: Buffer;
+}
+
+export type EvidenceAuthorityKind =
+  | "METADATA_ONLY"
+  | "INTEGRITY_CHECKED"
+  | "NON_AUTHORITATIVE";
+
+export interface DisclosureAuthorityView {
+  disclosureId: CvrId;
+  integrity: ArtifactIntegrityResult;
+  /** Never true unless integrity.status === INTACT. */
+  evidenceTrusted: boolean;
+}
+
+export interface AssessmentAuthorityView {
+  assessmentId: CvrId;
+  claimId: CvrId;
+  persistedStale: boolean;
+  authoritative: boolean;
+  reason: string;
+  expertReviewCurrency?: ExpertReviewCurrency;
+}
+
+export type ExpertReviewCurrency =
+  | "NOT_COMPLETED"
+  | "COMPLETED_CURRENT"
+  | "STALE"
+  | "INVALID"
+  | "UNKNOWN";
+
+export interface CaseEvidenceInspection {
+  caseId: CvrId;
+  /**
+   * Raw aggregate as loaded from the store (metadata).
+   * NOT an integrity-verified evidence authorization.
+   */
+  metadata: CvrCaseAggregate;
+  /**
+   * Explicit contract marker: `getCase` / metadata alone is never integrity-verified.
+   */
+  retrievalContract: "METADATA_ONLY_NOT_INTEGRITY_VERIFIED";
+  disclosures: DisclosureAuthorityView[];
+  assessments: AssessmentAuthorityView[];
+  anyEvidenceFailure: boolean;
 }
 
 function sha256Buffer(buf: Buffer): string {
@@ -34,7 +88,8 @@ function sha256Buffer(buf: Buffer): string {
 
 /**
  * Authoritative integrity check against disclosure.contentDigest.
- * Recomputes digest from bytes on disk — never trusts a stored "verified" flag.
+ * Recomputes digest from a single read of the path — never trusts a stored "verified" flag.
+ * When a file is read successfully, `bytes` is the exact Buffer that was hashed (M3 Option A).
  */
 export function evaluateDisclosureArtifactIntegrity(
   store: CvrCaseStore,
@@ -89,6 +144,7 @@ export function evaluateDisclosureArtifactIntegrity(
         disclosureId,
       };
     }
+    // Single read — digest and consumption must use these exact bytes (M3 Option A).
     const raw = readFileSync(d.contentLocation);
     if (raw.length === 0 && d.contentDigest) {
       return {
@@ -98,6 +154,7 @@ export function evaluateDisclosureArtifactIntegrity(
         expectedDigest: d.contentDigest,
         observedDigest: sha256Buffer(raw),
         disclosureId,
+        bytes: raw,
       };
     }
     const observed = sha256Buffer(raw);
@@ -108,10 +165,10 @@ export function evaluateDisclosureArtifactIntegrity(
         detail: "disclosure has empty contentDigest",
         observedDigest: observed,
         disclosureId,
+        bytes: raw,
       };
     }
     if (observed !== d.contentDigest) {
-      // Same path, different bytes — substitution or modification
       return {
         ok: false,
         status: "SUBSTITUTED",
@@ -119,6 +176,7 @@ export function evaluateDisclosureArtifactIntegrity(
         expectedDigest: d.contentDigest,
         observedDigest: observed,
         disclosureId,
+        bytes: raw,
       };
     }
     return {
@@ -128,6 +186,7 @@ export function evaluateDisclosureArtifactIntegrity(
       expectedDigest: d.contentDigest,
       observedDigest: observed,
       disclosureId,
+      bytes: raw,
     };
   } catch (err) {
     return {
@@ -141,7 +200,33 @@ export function evaluateDisclosureArtifactIntegrity(
 }
 
 /**
+ * M3 Option A helper: integrity-check and return the verified byte sequence for consumption.
+ * Callers MUST parse/use `bytes` and MUST NOT re-open the path for the same operation.
+ */
+export function readVerifiedArtifactBytes(
+  store: CvrCaseStore,
+  caseId: CvrId,
+  disclosureId: CvrId,
+): ArtifactIntegrityResult & { bytes: Buffer } {
+  const result = evaluateDisclosureArtifactIntegrity(store, caseId, disclosureId);
+  if (!result.ok || !result.bytes) {
+    throw new CvrDomainError(
+      "EVIDENCE_INTEGRITY",
+      `cannot obtain verified bytes: ${result.status} — ${result.detail}`,
+      {
+        disclosureId,
+        status: result.status,
+        expectedDigest: result.expectedDigest ?? null,
+        observedDigest: result.observedDigest ?? null,
+      },
+    );
+  }
+  return { ...result, bytes: result.bytes };
+}
+
+/**
  * Mark all claims/assessments/scopes for a disclosure as stale due to integrity failure.
+ * Explicit mutation API — not invoked by metadata-only getCase.
  */
 export function invalidateDependentsForIntegrityFailure(
   service: CvrCaseService,
@@ -168,8 +253,9 @@ export function invalidateDependentsForIntegrityFailure(
 }
 
 /**
- * Fail-closed gate: throw unless artifact is INTACT (or explicitly unavailable ingest path).
+ * Fail-closed gate: throw unless artifact is INTACT.
  * On integrity failure, invalidates dependent current conclusions.
+ * Returns the integrity result including verified `bytes` for Option A consumption.
  */
 export function assertArtifactIntactForConsumption(
   service: CvrCaseService,
@@ -177,7 +263,7 @@ export function assertArtifactIntactForConsumption(
   caseId: CvrId,
   disclosureId: CvrId,
   operation: string,
-): ArtifactIntegrityResult {
+): ArtifactIntegrityResult & { bytes?: Buffer } {
   const result = evaluateDisclosureArtifactIntegrity(store, caseId, disclosureId);
   if (result.ok) return result;
 
@@ -201,9 +287,6 @@ export function assertArtifactIntactForConsumption(
   );
 }
 
-/**
- * Resolve disclosure for a claim and enforce integrity before consumption.
- */
 export function assertClaimArtifactIntact(
   service: CvrCaseService,
   store: CvrCaseStore,
@@ -225,4 +308,264 @@ export function assertClaimArtifactIntact(
     claim.disclosureId,
     operation,
   );
+}
+
+export interface ExpertReviewRecordParsed {
+  decision: string;
+  rationale: string;
+  actorId: string;
+  actorSource: string;
+  claimVersion?: number;
+  artifactDigest?: string;
+  completedAt?: string;
+  authentication?: string;
+  identityAssurance?: string;
+}
+
+export function parseExpertReviewRecord(
+  assessment: ResearchAssessment,
+): ExpertReviewRecordParsed | null {
+  const note = assessment.notes.find((n) => n.startsWith("expertReviewRecord:"));
+  if (!note) return null;
+  try {
+    const raw = JSON.parse(note.slice("expertReviewRecord:".length)) as ExpertReviewRecordParsed;
+    if (!raw || typeof raw !== "object") return null;
+    return raw;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * M2 — review currency from subject binding + live integrity, not raw COMPLETED field.
+ */
+export function evaluateExpertReviewCurrency(
+  store: CvrCaseStore,
+  caseId: CvrId,
+  assessment: ResearchAssessment,
+  agg: CvrCaseAggregate,
+): { currency: ExpertReviewCurrency; current: boolean; reason: string } {
+  if (assessment.stale) {
+    return { currency: "STALE", current: false, reason: "assessment stale" };
+  }
+  if (assessment.expertReviewState !== "COMPLETED") {
+    return {
+      currency: "NOT_COMPLETED",
+      current: false,
+      reason: `state=${assessment.expertReviewState}`,
+    };
+  }
+  const record = parseExpertReviewRecord(assessment);
+  if (!record) {
+    return {
+      currency: "INVALID",
+      current: false,
+      reason: "COMPLETED without authoritative review record",
+    };
+  }
+  if (!record.decision?.trim() || !record.rationale?.trim()) {
+    return {
+      currency: "INVALID",
+      current: false,
+      reason: "review record missing decision/rationale",
+    };
+  }
+  // M4: claimed identity only — forged "authenticated" assurance is INVALID
+  if (
+    record.actorSource !== "local-unauthenticated-attestation" ||
+    record.identityAssurance === "AUTHENTICATED_HUMAN" ||
+    record.identityAssurance === "AUTHENTICATED_SERVICE"
+  ) {
+    return {
+      currency: "INVALID",
+      current: false,
+      reason:
+        "review record asserts unsupported authentication level (Phase 2: claimed/unauthenticated only)",
+    };
+  }
+
+  const claim = agg.claims[assessment.claimId];
+  if (!claim || claim.caseId !== caseId) {
+    return {
+      currency: "INVALID",
+      current: false,
+      reason: "review subject claim missing or cross-case",
+    };
+  }
+  if (
+    record.claimVersion != null &&
+    claim.claimVersion != null &&
+    record.claimVersion !== claim.claimVersion
+  ) {
+    return {
+      currency: "STALE",
+      current: false,
+      reason: `claimVersion mismatch record=${record.claimVersion} live=${claim.claimVersion}`,
+    };
+  }
+  if (
+    assessment.claimVersion != null &&
+    claim.claimVersion != null &&
+    assessment.claimVersion !== claim.claimVersion
+  ) {
+    return {
+      currency: "STALE",
+      current: false,
+      reason: "assessment claimVersion no longer matches live claim",
+    };
+  }
+
+  const disclosure = agg.disclosures[claim.disclosureId];
+  if (!disclosure) {
+    return {
+      currency: "INVALID",
+      current: false,
+      reason: "disclosure missing",
+    };
+  }
+  if (
+    disclosure.correctionStatus === "retracted" ||
+    disclosure.correctionStatus === "corrected" ||
+    disclosure.correctionStatus === "superseded"
+  ) {
+    return {
+      currency: "STALE",
+      current: false,
+      reason: `disclosure ${disclosure.correctionStatus}`,
+    };
+  }
+
+  // Live artifact integrity + digest binding (closes R-IRRE-02 digest gap)
+  if (disclosure.retrievalStatus !== "unavailable") {
+    const integrity = evaluateDisclosureArtifactIntegrity(
+      store,
+      caseId,
+      disclosure.disclosureId,
+    );
+    if (!integrity.ok) {
+      return {
+        currency: "STALE",
+        current: false,
+        reason: `artifact ${integrity.status}: ${integrity.detail}`,
+      };
+    }
+    if (
+      record.artifactDigest &&
+      record.artifactDigest !== "none" &&
+      integrity.observedDigest &&
+      record.artifactDigest !== integrity.observedDigest
+    ) {
+      return {
+        currency: "STALE",
+        current: false,
+        reason: "review artifactDigest does not match live artifact",
+      };
+    }
+  }
+
+  return { currency: "COMPLETED_CURRENT", current: true, reason: "ok" };
+}
+
+/**
+ * M1 — Read-only integrity-aware case inspection.
+ * Does not mutate the store. Never represents substituted evidence as trusted.
+ * `metadata` is the raw getCase aggregate and is explicitly not integrity-verified.
+ */
+export function inspectCaseEvidenceAuthority(
+  service: CvrCaseService,
+  store: CvrCaseStore,
+  caseId: CvrId,
+): CaseEvidenceInspection {
+  const metadata = service.getCase(caseId);
+  const disclosures: DisclosureAuthorityView[] = Object.values(
+    metadata.disclosures,
+  ).map((d) => {
+    const integrity =
+      d.retrievalStatus === "unavailable"
+        ? ({
+            ok: false,
+            status: "UNAVAILABLE" as const,
+            detail: "unavailable retrieval",
+            disclosureId: d.disclosureId,
+            expectedDigest: d.contentDigest || undefined,
+          } satisfies ArtifactIntegrityResult)
+        : evaluateDisclosureArtifactIntegrity(store, caseId, d.disclosureId);
+    // Strip bytes from inspection view (avoid large JSON / accidental reuse as auth)
+    const { bytes: _b, ...integrityView } = integrity;
+    void _b;
+    return {
+      disclosureId: d.disclosureId,
+      integrity: integrityView,
+      evidenceTrusted: integrity.ok && integrity.status === "INTACT",
+    };
+  });
+
+  const failByDisclosure = new Map(
+    disclosures.map((d) => [d.disclosureId, !d.evidenceTrusted] as const),
+  );
+
+  const assessments: AssessmentAuthorityView[] = Object.values(
+    metadata.researchAssessments,
+  ).map((a) => {
+    const claim = metadata.claims[a.claimId];
+    const discFail = claim
+      ? failByDisclosure.get(claim.disclosureId) === true
+      : true;
+    const review = evaluateExpertReviewCurrency(store, caseId, a, metadata);
+    let authoritative = !a.stale && !discFail;
+    let reason = authoritative ? "persisted current; evidence intact" : "";
+    if (a.stale) {
+      authoritative = false;
+      reason = "persisted stale";
+    } else if (discFail) {
+      authoritative = false;
+      reason = "source artifact integrity failure — non-authoritative";
+    }
+    if (a.expertReviewState === "COMPLETED" && !review.current) {
+      // completed-but-not-current cannot authorize
+      if (authoritative) {
+        reason = `${reason}; expert review ${review.currency}`;
+      }
+    }
+    return {
+      assessmentId: a.assessmentId,
+      claimId: a.claimId,
+      persistedStale: a.stale === true,
+      authoritative,
+      reason: reason || review.reason,
+      expertReviewCurrency: review.currency,
+    };
+  });
+
+  return {
+    caseId,
+    metadata,
+    retrievalContract: "METADATA_ONLY_NOT_INTEGRITY_VERIFIED",
+    disclosures,
+    assessments,
+    anyEvidenceFailure: disclosures.some((d) => !d.evidenceTrusted),
+  };
+}
+
+/**
+ * Explicit mutation: revalidate all disclosures and persist stale flags where integrity fails.
+ * Separate from metadata-only getCase / inspectCaseEvidenceAuthority.
+ */
+export function revalidateAndPersistEvidenceStaleness(
+  service: CvrCaseService,
+  store: CvrCaseStore,
+  caseId: CvrId,
+): CaseEvidenceInspection {
+  const inspection = inspectCaseEvidenceAuthority(service, store, caseId);
+  for (const d of inspection.disclosures) {
+    if (!d.evidenceTrusted && d.integrity.status !== "UNAVAILABLE") {
+      invalidateDependentsForIntegrityFailure(
+        service,
+        caseId,
+        d.disclosureId,
+        `revalidate: artifact ${d.integrity.status}`,
+      );
+    }
+  }
+  return inspectCaseEvidenceAuthority(service, store, caseId);
 }

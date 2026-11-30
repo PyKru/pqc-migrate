@@ -293,6 +293,22 @@ export function assertAggregateInvariants(agg: CvrCaseAggregate): void {
     }
   }
 
+  // M2: COMPLETED expert review requires authoritative review record (raw status insufficient)
+  for (const a of Object.values(agg.researchAssessments)) {
+    checkCase(a.assessmentId, a.caseId, "researchAssessment");
+    if (a.expertReviewState === "COMPLETED") {
+      const hasRecord = (a.notes ?? []).some((n) =>
+        n.startsWith("expertReviewRecord:"),
+      );
+      if (!hasRecord) {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          `researchAssessment ${a.assessmentId} COMPLETED without expertReviewRecord`,
+        );
+      }
+    }
+  }
+
   assertNoSupersessionCycles(
     Object.values(agg.researchAssessments).map((a) => ({
       id: a.assessmentId,
