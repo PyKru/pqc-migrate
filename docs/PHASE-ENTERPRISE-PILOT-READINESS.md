@@ -42,6 +42,7 @@ The Foundation Release (v0.1.0) is implemented. The next milestone is **not** sh
 | Doc | Role |
 |-----|------|
 | [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) | Agent instructions for this phase |
+| [`docs/enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) | **Pilot acceptance report** (design-partner artifact) |
 | [`docs/pilot-readiness.md`](./pilot-readiness.md) | Deliverable map + verify commands |
 | [`docs/MILESTONE-0.1.0-PILOT-READINESS.md`](./MILESTONE-0.1.0-PILOT-READINESS.md) | Workstream criteria under v0.1.0 |
 | [`examples/enterprise-estate`](../examples/enterprise-estate) | Realistic estate for the demo |

@@ -15,5 +15,6 @@
 | EV-DEPLOY | Docker/K8s structural validation | `npm run deploy:validate` | `deployment/**` |
 | EV-PILOT | Enterprise pilot validation | `npm run pilot:validate` | `examples/pilot-estate` |
 | EV-ESTATE | Realistic enterprise estate assessment | `npm run estate:assess` | `examples/enterprise-estate` · `docs/evidence/enterprise-estate-latest.json` |
+| EV-ACCEPT | Enterprise pilot acceptance report | Reproduce §2 of acceptance doc | `docs/enterprise-pilot-acceptance.md` · `docs/evidence/pilot-acceptance-snapshot.json` |
 
 Version field in all claims: **0.1.0**.

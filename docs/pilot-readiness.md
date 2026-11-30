@@ -19,9 +19,13 @@ Product version remains **0.1.0**. This pack prepares a controlled enterprise pi
 npm ci --legacy-peer-deps
 npm run install:smoke
 npm run deploy:validate
+npm run estate:assess
 npm run pilot:validate
+npm run pilot:acceptance-snapshot
 npm test
 ```
+
+Design-partner artifact: [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md).
 
 ## Deployment notes
 

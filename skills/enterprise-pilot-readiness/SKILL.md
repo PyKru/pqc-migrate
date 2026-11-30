@@ -77,6 +77,7 @@ If the demo story is unclear, **fix the demo** before adding features.
 
 | Concern | Path / command |
 |---------|----------------|
+| Pilot acceptance report | [`docs/enterprise-pilot-acceptance.md`](../../docs/enterprise-pilot-acceptance.md) |
 | Pilot pack overview | [`docs/pilot-readiness.md`](../../docs/pilot-readiness.md) |
 | Install | [`docs/install.md`](../../docs/install.md) · `npm run install:smoke` |
 | Deploy | `deployment/docker/*` · `deployment/kubernetes/*` · `npm run deploy:validate` |

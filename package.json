@@ -22,6 +22,7 @@
     "pilot:validate": "tsx scripts/pilot-validate.ts",
     "estate:generate": "tsx scripts/generate-enterprise-estate.ts",
     "estate:assess": "tsx scripts/estate-assess.ts",
+    "pilot:acceptance-snapshot": "tsx scripts/pilot-acceptance-snapshot.ts",
     "test:estate": "vitest run tests/integration/enterprise-estate.test.ts",
     "limitations:status": "tsx scripts/limitations-status.ts",
     "bench": "tsx benchmarks/run.ts",
