@@ -7,7 +7,7 @@
 
 ```bash
 git checkout main
-git log --oneline -20   # confirm Phase 2 commits after 8e46c73
+git log --oneline -20   # confirm Phase 2 commits after 8e46c73; freeze tip 11af20341ac7ef726928560783172e225402f5ad
 npm run test:cvr:phase2
 npm run test:cvr:phase1
 npm run demo:cvr:phase2

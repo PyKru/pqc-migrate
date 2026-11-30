@@ -103,3 +103,5 @@ None material. CLI uses suggested command shapes under `pqc cvr …`. Structured
 ## Explicit non-goals (not implemented)
 
 Organizational matching/exposure/risk/migration/execution · unrestricted crawling · new integrity/custody/trust-anchor engines · certification/FIPS claims · cryptanalytic attack engines · automated proof verification.
+
+**Frozen tip:** `11af20341ac7ef726928560783172e225402f5ad`
