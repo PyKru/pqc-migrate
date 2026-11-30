@@ -15,5 +15,19 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npm test
-      - run: npm run build
+      - name: Unit & integration tests
+        run: npm test
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build
+      - name: Dependency audit (high+)
+        run: npm audit --audit-level=high
+        continue-on-error: true
+      - name: Secret scan (private PEM markers in tracked files)
+        run: |
+          if git grep -n "BEGIN.*PRIVATE KEY" -- ':!docs/**' ':!**/REVIEW.md' ':!examples/sample-estate/.gitignore'; then
+            echo "Private key material must not be committed"
+            exit 1
+          fi
+          echo "No private key PEM markers in tracked sources"

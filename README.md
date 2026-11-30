@@ -58,6 +58,20 @@ Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
 
 **Modular · provider-independent · local-first.** Organizations run discovery inside their own infrastructure; cryptographic inventory does not need to leave their environment; providers are swappable; Enterprise management is optional; migration stays under organizational control — especially for government, banking, healthcare, and critical infrastructure.
 
+### Quick start (v0.1.0 discovery & assessment)
+
+```bash
+npm install
+npm test
+npm run pqc -- --version
+npm run pqc -- discover --path ./examples/sample-estate
+npm run pqc -- assess --path ./examples/sample-estate
+npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/pqc-report.html
+npm run pqc -- certificates inspect --path ./examples/sample-estate
+npm run pqc -- tls assess --path ./examples/sample-estate
+npm run pqc -- ssh assess --path ./examples/sample-estate
+```
+
 ## Product lines
 
 1. **Community** — CLI, engines, reports, examples (standalone / local-first)  

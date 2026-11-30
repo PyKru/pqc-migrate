@@ -3,11 +3,13 @@ export {
   assessDiscovery,
   loadRiskWeights,
   DEFAULT_WEIGHTS,
+  categorizeRisk,
 } from "../../migration/assessment";
 export type {
   AssessmentReport,
   AssetRisk,
   RiskWeights,
+  RiskCategory,
 } from "../../migration/assessment";
 export {
   assessMaturity,

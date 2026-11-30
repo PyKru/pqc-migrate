@@ -98,12 +98,17 @@ type AssetType =
   | "library" | "application" | "database" | "backup" | "cloud-kms"
   | "hsm" | "api-gateway" | "ca" | "code-signing" | "config" | "unknown";
 
+type ConfidenceLevel = "confirmed" | "inferred" | "unverified" | "unsupported";
+type AssessmentStatus = "pending" | "assessed" | "deferred" | "not-applicable";
+
 interface DiscoveredDependency {
   id: string;                    // sha256(sourcePath:algorithm:purpose).hex[0:16]
   sourcePath: string;
   assetType: AssetType;
   algorithm: string;
   keySize?: number;
+  publicExponent?: number;       // RSA e when parsed
+  keyFormat?: "spki-pem" | "pkcs1-pem" | "x509-pem" | "x509-der" | "jwk" | "textual" | "unknown";
   parameterSet?: string;
   purpose: CryptoPurpose;
   system: string;
@@ -117,7 +122,10 @@ interface DiscoveredDependency {
   compatibilityNotes: string;
   integrationRisks: string[];
   assessedAt: string;
-  inferred: boolean;
+  inferred: boolean;             // legacy; prefer confidence
+  confidence: ConfidenceLevel;
+  evidenceReference: string;
+  assessmentStatus: AssessmentStatus;
   readOnly: true;                // always true
 }
 
@@ -154,9 +162,13 @@ interface RiskWeights {
   hndlLifetime: number;     // default 0.15
 }
 
+type RiskCategory = "critical" | "high" | "medium" | "low" | "informational";
+// critical≥85 · high≥70 · medium≥45 · low≥25 · else informational
+
 interface AssetRisk {
   dependencyId: string;
   score: number;                 // 0..100 rounded
+  category: RiskCategory;
   factors: Record<string, number>;
   recommendedSequence: number;   // 1..N after sort by score desc
   rationale: string[];
@@ -169,6 +181,7 @@ interface AssessmentReport {
   assets: AssetRisk[];
   organizationScore: number;     // mean of asset scores
   quantumReadiness: number;      // max(0, 100 - organizationScore)
+  categoryDistribution: Record<RiskCategory, number>;
   encryptedDataOverlay?: {
     highHndlAssets: number;
     envelopeCandidates: number;

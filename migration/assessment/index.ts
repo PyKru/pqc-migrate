@@ -21,9 +21,25 @@ export const DEFAULT_WEIGHTS: RiskWeights = {
   hndlLifetime: 0.15,
 };
 
+export type RiskCategory =
+  | "critical"
+  | "high"
+  | "medium"
+  | "low"
+  | "informational";
+
+export function categorizeRisk(score: number): RiskCategory {
+  if (score >= 85) return "critical";
+  if (score >= 70) return "high";
+  if (score >= 45) return "medium";
+  if (score >= 25) return "low";
+  return "informational";
+}
+
 export interface AssetRisk {
   dependencyId: string;
   score: number;
+  category: RiskCategory;
   factors: Record<string, number>;
   recommendedSequence: number;
   rationale: string[];
@@ -36,6 +52,7 @@ export interface AssessmentReport {
   assets: AssetRisk[];
   organizationScore: number;
   quantumReadiness: number;
+  categoryDistribution: Record<RiskCategory, number>;
   encryptedDataOverlay?: {
     highHndlAssets: number;
     envelopeCandidates: number;
@@ -141,6 +158,7 @@ export function assessDiscovery(
     return {
       dependencyId: dep.id,
       score,
+      category: categorizeRisk(score),
       factors,
       recommendedSequence: 0,
       rationale,
@@ -157,15 +175,25 @@ export function assessDiscovery(
       ? 0
       : Math.round(assets.reduce((s, a) => s + a.score, 0) / assets.length);
 
+  const categoryDistribution: Record<RiskCategory, number> = {
+    critical: 0,
+    high: 0,
+    medium: 0,
+    low: 0,
+    informational: 0,
+  };
+  for (const a of assets) categoryDistribution[a.category] += 1;
+
   return {
     methodology:
-      "Normalized weighted sum of RSA dependency, sensitivity, classical key size, exposure, integration complexity, and HNDL/lifetime signals. Configurable via RiskWeights JSON.",
+      "Normalized weighted sum of RSA dependency, sensitivity, classical key size, exposure, integration complexity, and HNDL/lifetime signals. Configurable via RiskWeights JSON. Categories: critical≥85, high≥70, medium≥45, low≥25, else informational.",
     disclaimer:
-      "Scores prioritize migration work; they are not assurances of cryptographic strength or compliance.",
+      "Scores prioritize migration work; they are not assurances of cryptographic strength or compliance. Algorithm identification alone is not a complete vulnerability assessment.",
     weights: w,
     assets,
     organizationScore,
     quantumReadiness: Math.max(0, 100 - organizationScore),
+    categoryDistribution,
     encryptedDataOverlay: encrypted
       ? {
           highHndlAssets: encrypted.summary.highHndl,

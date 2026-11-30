@@ -2,29 +2,21 @@ import type { DiscoveryReport } from "../../migration/discovery";
 import type { AssessmentReport } from "../../migration/assessment";
 import type { MaturityAssessment } from "../../engines/risk/maturity";
 import { assetsToCsv, tableHtml, toHtmlReport, toYaml } from "./formats";
+import {
+  buildRecommendation,
+  type MigrationRecommendation,
+} from "./recommendations";
 
 export interface FoundationReportBundle {
   product: "PQC Migrate";
   release: "0.1.0";
   question: string;
   generatedAt: string;
+  localOnly: true;
   discovery: DiscoveryReport;
   assessment: AssessmentReport;
   maturity: MaturityAssessment;
-  recommendations: Array<{
-    dependencyId: string;
-    algorithm: string;
-    purpose: string;
-    path: string;
-    riskScore: number;
-    currentConfiguration: string;
-    riskExplanation: string;
-    recommendedApproach: string;
-    compatibilityNotes: string;
-    prerequisites: string;
-    validationRequirements: string;
-    priority: number;
-  }>;
+  recommendations: MigrationRecommendation[];
 }
 
 export function buildFoundationReportBundle(options: {
@@ -35,34 +27,9 @@ export function buildFoundationReportBundle(options: {
   const byId = new Map(
     options.discovery.dependencies.map((d) => [d.id, d] as const),
   );
-  const recommendations = options.assessment.assets.map((a) => {
-    const dep = byId.get(a.dependencyId);
-    const purpose = dep?.purpose ?? "unknown";
-    let approach = "Assess hybrid dual-envelope or protocol-specific PQC path.";
-    if (purpose === "certificate-auth" || purpose === "tls") {
-      approach =
-        "Inventory CA/client support; renew classical first; pilot hybrid cert binding — never auto-replace certs.";
-    } else if (purpose === "digital-signature") {
-      approach = "Plan dual-sign (RSA-PSS + ML-DSA) before pq-only signatures.";
-    } else if (purpose === "key-transport") {
-      approach = "Introduce ML-KEM alongside RSA-OAEP; retain RSA unwrap until clients migrate.";
-    }
-    return {
-      dependencyId: a.dependencyId,
-      algorithm: dep?.algorithm ?? "unknown",
-      purpose,
-      path: dep?.sourcePath ?? "",
-      riskScore: a.score,
-      currentConfiguration: `${dep?.algorithm ?? "?"} for ${purpose}`,
-      riskExplanation: a.rationale.join(" "),
-      recommendedApproach: approach,
-      compatibilityNotes: dep?.compatibilityNotes ?? "",
-      prerequisites: "Inventory owners; confirm no private-key extraction needed for discovery.",
-      validationRequirements:
-        "Round-trip encrypt/decrypt; RSA-path and PQ-path proofs; non-destructive dry-run first.",
-      priority: a.recommendedSequence,
-    };
-  });
+  const recommendations = options.assessment.assets.map((a) =>
+    buildRecommendation(byId.get(a.dependencyId), a, a.category),
+  );
 
   return {
     product: "PQC Migrate",
@@ -70,6 +37,7 @@ export function buildFoundationReportBundle(options: {
     question:
       "Where does my organization depend on quantum-vulnerable cryptography, and what should we migrate first?",
     generatedAt: new Date().toISOString(),
+    localOnly: true,
     discovery: options.discovery,
     assessment: options.assessment,
     maturity: options.maturity,
@@ -87,29 +55,40 @@ export function renderFoundationReport(
     return assetsToCsv(
       bundle.recommendations.map((r) => ({
         priority: r.priority,
+        category: r.riskCategory,
         algorithm: r.algorithm,
         purpose: r.purpose,
         score: r.riskScore,
         path: r.path,
         approach: r.recommendedApproach,
+        standards: r.relevantStandards.join("; "),
       })),
     );
   }
 
-  const rsaCount = bundle.discovery.summary.rsaCount;
-  const sizeRows = [["RSA assets", String(rsaCount)], ["ECC signals", String(bundle.discovery.summary.eccCount)], ["TLS hints", String(bundle.discovery.summary.tlsHints)], ["High priority", String(bundle.discovery.summary.highPriority)]];
+  const dist = bundle.assessment.categoryDistribution;
+  const sizeRows = [
+    ["RSA assets", String(bundle.discovery.summary.rsaCount)],
+    ["ECC signals", String(bundle.discovery.summary.eccCount)],
+    ["TLS hints", String(bundle.discovery.summary.tlsHints)],
+    ["High priority", String(bundle.discovery.summary.highPriority)],
+    ["Critical risks", String(dist.critical)],
+    ["High risks", String(dist.high)],
+    ["Medium risks", String(dist.medium)],
+  ];
   const mature = bundle.maturity;
   return toHtmlReport({
     title: "PQC Migrate — Discovery & Assessment",
-    subtitle: `${bundle.question} · Maturity Level ${mature.level} (${mature.label})`,
+    subtitle: `${bundle.question} · Maturity Level ${mature.level} (${mature.label}) · Local report`,
     sections: [
       {
-        heading: "Exposure summary",
+        heading: "Executive summary",
         html: `${tableHtml(["Metric", "Value"], sizeRows)}
           <p class="meta">Org risk score: <span class="pill">${bundle.assessment.organizationScore}</span>
           · Quantum-readiness index: <span class="pill">${bundle.assessment.quantumReadiness}</span>
           (not a security guarantee)</p>
-          <p class="meta">${escape(bundle.assessment.disclaimer)}</p>`,
+          <p class="meta">${escape(bundle.assessment.disclaimer)}</p>
+          <p class="meta">Generated locally — inventory was not uploaded to an external service.</p>`,
       },
       {
         heading: `Maturity — Level ${mature.level} ${mature.label}`,
@@ -120,15 +99,27 @@ export function renderFoundationReport(
           <h3>Blocking systems</h3><ul>${mature.blockingSystems.map((b) => `<li>${escape(b)}</li>`).join("") || "<li>None above threshold</li>"}</ul>`,
       },
       {
+        heading: "Technical inventory (sample)",
+        html: tableHtml(
+          ["Algorithm", "Purpose", "Confidence", "Path"],
+          bundle.discovery.dependencies.slice(0, 30).map((d) => [
+            d.algorithm,
+            d.purpose,
+            d.confidence,
+            d.sourcePath,
+          ]),
+        ),
+      },
+      {
         heading: "Migration recommendations (priority order)",
         html: tableHtml(
-          ["Priority", "Algorithm", "Purpose", "Score", "Path", "Approach"],
+          ["Priority", "Category", "Algorithm", "Purpose", "Score", "Approach"],
           bundle.recommendations.slice(0, 40).map((r) => [
             String(r.priority),
+            r.riskCategory,
             r.algorithm,
             r.purpose,
             String(r.riskScore),
-            r.path,
             r.recommendedApproach,
           ]),
         ),

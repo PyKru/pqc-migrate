@@ -81,6 +81,9 @@ function pushDep(
     | "dependencies"
     | "assessedAt"
     | "inferred"
+    | "confidence"
+    | "evidenceReference"
+    | "assessmentStatus"
   > & {
     migrationPriority?: number;
     assetType?: DiscoveredDependency["assetType"];
@@ -88,20 +91,34 @@ function pushDep(
     dependencies?: string[];
     assessedAt?: string;
     inferred?: boolean;
+    confidence?: DiscoveredDependency["confidence"];
+    evidenceReference?: string;
+    assessmentStatus?: DiscoveredDependency["assessmentStatus"];
     provider?: string;
     parameterSet?: string;
+    publicExponent?: number;
+    keyFormat?: DiscoveredDependency["keyFormat"];
   },
 ) {
   const migrationPriority =
     partial.migrationPriority ??
     priorityFor(partial.algorithm, partial.keySize, partial.dataSensitivity);
+  const confidence =
+    partial.confidence ??
+    (partial.inferred === false ? "confirmed" : "inferred");
   deps.push({
     ...partial,
     assetType: partial.assetType ?? "config",
     location: partial.location ?? partial.sourcePath,
     dependencies: partial.dependencies ?? [],
     assessedAt: partial.assessedAt ?? new Date().toISOString(),
-    inferred: partial.inferred ?? true,
+    inferred: confidence !== "confirmed",
+    confidence,
+    evidenceReference:
+      partial.evidenceReference ??
+      `${partial.sourcePath}#${partial.purpose}:${partial.algorithm}`,
+    assessmentStatus: partial.assessmentStatus ?? "pending",
+    keyFormat: partial.keyFormat ?? "textual",
     migrationPriority,
     id: createHash("sha256")
       .update(`${partial.sourcePath}:${partial.algorithm}:${partial.purpose}`)
@@ -145,25 +162,34 @@ function scanTextContent(
           ? createPublicKey(cert.publicKey)
           : cert.publicKey;
       const bits = pub.asymmetricKeyDetails?.modulusLength;
+      const exp = pub.asymmetricKeyDetails?.publicExponent;
       const alg =
         pub.asymmetricKeyType === "rsa"
           ? `RSA-${bits ?? "?"}`
-          : String(pub.asymmetricKeyType);
+          : pub.asymmetricKeyType === "ec"
+            ? `EC-${pub.asymmetricKeyDetails?.namedCurve ?? "unknown"}`
+            : String(pub.asymmetricKeyType);
       pushDep(deps, {
         sourcePath: filePath,
         algorithm: alg,
         keySize: bits,
+        publicExponent:
+          typeof exp === "bigint" ? Number(exp) : typeof exp === "number" ? exp : undefined,
+        keyFormat: "x509-pem",
         purpose: "certificate-auth",
         system,
         certificateExpiration: new Date(cert.validTo).toISOString(),
         dataSensitivity: sensitivity,
         compatibilityNotes:
-          "Certificate discovered read-only. Framework will not invalidate or replace it automatically.",
+          "Certificate discovered read-only. Framework will not invalidate or replace it automatically. Public-key algorithm ≠ issuer signature algorithm.",
         integrationRisks: [
           "Client trust store may lack PQC support",
           "CA may not issue hybrid/PQ certs yet",
         ],
         keyOwnership: cert.subject,
+        confidence: "confirmed",
+        inferred: false,
+        assetType: "certificate",
       });
     } catch {
       pushDep(deps, {

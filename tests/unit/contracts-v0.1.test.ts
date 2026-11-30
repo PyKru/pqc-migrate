@@ -22,6 +22,15 @@ describe("CONTRACTS.md v0.1.0 locks", () => {
     });
   });
 
+  it("documents risk category thresholds in CONTRACTS", () => {
+    const body = readFileSync(
+      path.resolve(__dirname, "../../CONTRACTS.md"),
+      "utf8",
+    );
+    expect(body).toContain("critical≥85");
+    expect(body).toContain("confidence: ConfidenceLevel");
+  });
+
   it("freezes orchestrator stage order", () => {
     expect(ORCHESTRATOR_STAGES).toEqual([
       "discovery",

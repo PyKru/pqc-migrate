@@ -42,6 +42,9 @@ import {
   listProviders,
 } from "../core/providers";
 import { toYaml } from "../core/reporting/formats";
+import { configureLogger, log } from "../core/logging/logger";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 type Format = "json" | "text" | "yaml" | "html" | "csv";
 
@@ -49,6 +52,21 @@ function argValue(args: string[], name: string): string | undefined {
   const idx = args.indexOf(name);
   if (idx === -1) return undefined;
   return args[idx + 1];
+}
+
+function hasFlag(args: string[], name: string): boolean {
+  return args.includes(name);
+}
+
+function packageVersion(): string {
+  try {
+    const pkg = JSON.parse(
+      readFileSync(path.resolve(__dirname, "../package.json"), "utf8"),
+    ) as { version?: string };
+    return pkg.version ?? "0.1.0";
+  } catch {
+    return "0.1.0";
+  }
 }
 
 function print(data: unknown, format: Format) {
@@ -78,6 +96,7 @@ Discovery & assessment (first product):
   maturity --path <dir>
   certificates inspect --path <dir>
   tls assess --path <dir>
+  tls endpoint --host <name> --authorize YES [--port 443]
   data inspect --path <dir>
   ssh assess --path <dir>
   plan --path <dir> [--weights <json>]
@@ -113,11 +132,17 @@ Migration:
   migration target --kind database-tde|backup-kek|cloud-kms|certificate|tls-terminator|application-envelope
 
 Global:
+  --version
+  --help
   --format json|yaml|html|csv|text
   --out <file>   (write report body for html/csv/json/yaml)
+  --verbose | --quiet
   --authorize YES
 
+Exit codes: 0 ok · 1 usage/error · 2 authorization refused · 3 invalid input
+
 Phases: ${MIGRATION_PHASES.join(", ")}
+Local-first: discovery and reports stay on this machine unless you copy --out files.
 `;
 }
 
@@ -157,7 +182,17 @@ async function main() {
   const cmd = args[0];
   const sub = args[1];
 
-  if (!cmd || cmd === "help" || cmd === "--help") {
+  configureLogger({
+    quiet: hasFlag(args, "--quiet"),
+    level: hasFlag(args, "--verbose") ? "debug" : "info",
+  });
+
+  if (cmd === "--version" || cmd === "-V" || cmd === "version") {
+    console.log(`pqc-migrate ${packageVersion()}`);
+    return;
+  }
+
+  if (!cmd || cmd === "help" || cmd === "--help" || cmd === "-h") {
     console.log(usage());
     return;
   }
@@ -418,6 +453,27 @@ async function main() {
     return;
   }
 
+  if (cmd === "tls" && sub === "endpoint") {
+    const host = argValue(args, "--host");
+    const port = Number(argValue(args, "--port") || "443");
+    const authorize = argValue(args, "--authorize") === "YES";
+    if (!host) {
+      console.error("tls endpoint requires --host <hostname>");
+      process.exitCode = 3;
+      return;
+    }
+    if (!authorize) {
+      console.error(
+        "Network TLS assessment requires --authorize YES and an explicit --host scope",
+      );
+      process.exitCode = 2;
+      return;
+    }
+    const { assessTlsEndpoint } = await import("../infrastructure/tls/endpoint");
+    print(await assessTlsEndpoint({ host, port }), format);
+    return;
+  }
+
   if (cmd === "tls" && sub === "assess") {
     print(
       await assessTlsConfigs(argValue(args, "--path") || "./examples/sample-estate"),
@@ -466,7 +522,13 @@ async function main() {
     const weightsPath = argValue(args, "--weights");
 
     if (cmd === "discover" || cmd === "inventory") {
-      print(await discoverCryptoEstate(root), format);
+      log("info", "discovery.start", { root, readOnly: true });
+      const report = await discoverCryptoEstate(root);
+      log("info", "discovery.complete", {
+        total: report.summary.total,
+        rsa: report.summary.rsaCount,
+      });
+      print(report, format);
       return;
     }
 

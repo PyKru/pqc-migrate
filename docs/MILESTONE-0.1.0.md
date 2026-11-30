@@ -33,5 +33,19 @@ npm run pqc -- maturity --path ./examples/sample-estate
 npm run evidence
 ```
 
+### Skill-aligned discovery MVP checks
+
+| Criterion | Status |
+|-----------|--------|
+| Local-first (no mandatory inventory upload) | ✅ |
+| RSA/ECC discovery + cert inspect (PEM/DER) | ✅ |
+| TLS/SSH assessment read-only | ✅ |
+| Inventory confidence / evidence fields | ✅ |
+| Risk categories + explainable scores | ✅ |
+| Purpose-aware migration recommendations | ✅ |
+| JSON/CSV/HTML reports via CLI | ✅ |
+| `pqc-migrate --version` / `--help` | ✅ |
+| Network TLS endpoint only with `--authorize YES` | ✅ |
+
 **Do not** mark the product production-ready solely because these criteria pass.
 See Definition of Done evidence under `docs/security-evidence.md`.

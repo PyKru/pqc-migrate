@@ -6,6 +6,8 @@ export {
 export type {
   DiscoveryReport,
   DiscoveredDependency,
+  ConfidenceLevel,
+  AssessmentStatus,
 } from "../../migration/discovery";
 export { inventoryCertificates } from "../../infrastructure/certificates/inventory";
 export { assessTlsConfigs } from "../../infrastructure/tls/assess";

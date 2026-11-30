@@ -29,12 +29,20 @@ export type AssetType =
   | "config"
   | "unknown";
 
+/** Confidence / verification status for inventory rows (skill §9). */
+export type ConfidenceLevel = "confirmed" | "inferred" | "unverified" | "unsupported";
+export type AssessmentStatus = "pending" | "assessed" | "deferred" | "not-applicable";
+
 export interface DiscoveredDependency {
   id: string;
   sourcePath: string;
   assetType: AssetType;
   algorithm: string;
   keySize?: number;
+  /** RSA public exponent when parsed from SPKI/cert (e.g. 65537). */
+  publicExponent?: number;
+  /** Observed key encoding when known. */
+  keyFormat?: "spki-pem" | "pkcs1-pem" | "x509-pem" | "x509-der" | "jwk" | "textual" | "unknown";
   parameterSet?: string;
   purpose: CryptoPurpose;
   system: string;
@@ -48,7 +56,11 @@ export interface DiscoveredDependency {
   compatibilityNotes: string;
   integrationRisks: string[];
   assessedAt: string;
+  /** @deprecated prefer confidence; retained for CONTRACTS compatibility */
   inferred: boolean;
+  confidence: ConfidenceLevel;
+  evidenceReference: string;
+  assessmentStatus: AssessmentStatus;
   readOnly: true;
 }
 
