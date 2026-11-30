@@ -47,13 +47,16 @@ Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
 
 ### Foundation documents
 
+Root holds conventions + normative SoTs; design narratives live under [`docs/`](./docs/README.md).
+
 | File | Role |
 |------|------|
 | [`SKILL.md`](./SKILL.md) | Development instructions for AI coding agents |
-| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Technical blueprint (components, interfaces, flows) |
+| [`docs/architecture.md`](./docs/architecture.md) | Technical blueprint (components, interfaces, flows) |
 | [`CONTRACTS.md`](./CONTRACTS.md) | Normative v0.1.0 detail contracts (schemas, formulas, RBAC, HTTP) |
-| [`THREAT_MODEL.md`](./THREAT_MODEL.md) | Security boundaries, adversaries, mitigations |
-| [`ROADMAP.md`](./ROADMAP.md) | Milestones, MVP acceptance criteria, releases |
+| [`docs/threat-model.md`](./docs/threat-model.md) | Security boundaries, adversaries, mitigations |
+| [`docs/roadmap.md`](./docs/roadmap.md) | Milestones, MVP acceptance criteria, releases |
+| [`LIMITATIONS.md`](./LIMITATIONS.md) | Progressive limitations (gate-locked) |
 
 ### Architectural stance
 

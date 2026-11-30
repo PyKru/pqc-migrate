@@ -38,4 +38,4 @@ Machine-readable checklist and classified findings ship in assessment reports (`
 ## Related
 
 - Pure-PQ destination: ML-KEM-768 + ML-DSA-65 + AES-256-GCM ([`migration/planning/destination-profile.ts`](../migration/planning/destination-profile.ts))  
-- Threat model rumor-vs-evidence: [`THREAT_MODEL.md`](../THREAT_MODEL.md) §5.1  
+- Threat model rumor-vs-evidence: [`threat-model.md`](./threat-model.md) §5.1  

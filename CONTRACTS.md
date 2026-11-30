@@ -1,7 +1,7 @@
 # CONTRACTS.md — PQC Migrate v0.1.0 detail contracts
 
 **Status:** Normative for v0.1.0.  
-**Parent blueprint:** [`ARCHITECTURE.md`](./ARCHITECTURE.md)  
+**Parent blueprint:** [`docs/architecture.md`](./docs/architecture.md)  
 **Rule:** Implementers must match these contracts. Changing a contract requires updating this file, the TypeScript source of truth named below, and tests in the same change. This document does **not** redefine architecture — it freezes the detail gaps (schemas, facades, formulas, state machines, RBAC, HTTP).
 
 Encoding: all binary crypto fields in JSON are **standard Base64** (Node `Buffer` / `toBase64`). Timestamps are ISO-8601 UTC strings.

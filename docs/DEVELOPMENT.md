@@ -6,7 +6,7 @@ Apache-2.0 — see `LICENSE`.
 
 ## Secure SDLC
 
-1. Read `SKILL.md` and `ARCHITECTURE.md` before changing engines.
+1. Read `SKILL.md` and `docs/architecture.md` before changing engines.
 2. Prefer small, tested changes behind engine facades (`engines/*`).
 3. Never invent cryptographic primitives; use registry + providers only.
 4. Discovery remains read-only by default; mutating migration requires `--authorize YES`.

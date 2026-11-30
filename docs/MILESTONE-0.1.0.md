@@ -6,7 +6,7 @@
 
 | Criterion | Status |
 |-----------|--------|
-| Repository architecture established | ✅ `ARCHITECTURE.md`, `engines/*`, modular core |
+| Repository architecture established | ✅ `docs/architecture.md`, `engines/*`, modular core |
 | Cryptographic provider abstraction | ✅ noble + openssl + HSM/KMS adapters |
 | RSA discovery operational | ✅ `migration/discovery` |
 | X.509 certificate inspection | ✅ `infrastructure/certificates` |

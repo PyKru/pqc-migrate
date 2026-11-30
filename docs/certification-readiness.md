@@ -11,7 +11,7 @@ This document records what *is* evidenced in-repo versus what operators must obt
 | Standardized algorithms only | `core/algorithm-registry`, `@noble/post-quantum`, Node/OpenSSL classical |
 | Automated tests | `npm test` (unit, negative, contract locks) |
 | Self-tests / KATs | `pqc-migrate selftest`, `kats` |
-| Threat model | `THREAT_MODEL.md` |
+| Threat model | `docs/threat-model.md` |
 | Security policy | `SECURITY.md` |
 | Evidence pack + claim verifier | `docs/security-evidence.md`, `npm run evidence` |
 | Non-exportable HSM/KMS handles | sealed software adapters + non-export asserts |

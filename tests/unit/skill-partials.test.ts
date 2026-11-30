@@ -106,7 +106,7 @@ describe("skill partials completion suite", () => {
 
   it("architecture/product docs exist", () => {
     for (const rel of [
-      "ARCHITECTURE.md",
+      "docs/architecture.md",
       "docs/api-reference.md",
       "docs/PRODUCTS.md",
       "docs/VISION-CHECKLIST.md",

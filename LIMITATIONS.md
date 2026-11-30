@@ -5,7 +5,7 @@ Every material limitation is **named**, **measured**, and **gated** so it can be
 
 **Invariants (never blur):** (1) SoftHSM ≠ physical HSM · (2) `cloud-kms-mock` ≠ live cloud KMS · (3) self-tests/KATs ≠ FIPS validation.
 
-Companion: [`ROADMAP.md`](./ROADMAP.md) · [`docs/certification-readiness.md`](./docs/certification-readiness.md) · gate specs under [`gates/`](./gates/)
+Companion: [`docs/roadmap.md`](./docs/roadmap.md) · [`docs/certification-readiness.md`](./docs/certification-readiness.md) · gate specs under [`gates/`](./gates/)
 
 ---
 

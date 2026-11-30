@@ -118,4 +118,4 @@ Foundation ──▶ Pilot-ready ──▶ Design partner ──▶ Custody soak
 3. Invite one design partner ([`design-partner-invite.md`](./design-partner-invite.md))  
 4. Platform **0.2.0** / **1.0.0** for SSO/RBAC + external attestation  
 
-Companions: [`production-custody.md`](./production-custody.md) · [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`../LIMITATIONS.md`](../LIMITATIONS.md) · [`../ROADMAP.md`](../ROADMAP.md)
+Companions: [`production-custody.md`](./production-custody.md) · [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`../LIMITATIONS.md`](../LIMITATIONS.md) · [`roadmap.md`](./roadmap.md)

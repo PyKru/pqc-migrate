@@ -61,7 +61,7 @@ When the **reference estate** passes (`examples/enterprise-estate` + acceptance 
 | **Local-first** | Estate inventory and audit exports stay customer-held |
 | **No destructive defaults** | Assessment and demos remain read-only / authorize-gated |
 
-Upstream project SoT: root [`SKILL.md`](../../SKILL.md), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`CONTRACTS.md`](../../CONTRACTS.md), [`LIMITATIONS.md`](../../LIMITATIONS.md).
+Upstream project SoT: root [`SKILL.md`](../../SKILL.md), [`docs/architecture.md`](../../docs/architecture.md), [`CONTRACTS.md`](../../CONTRACTS.md), [`LIMITATIONS.md`](../../LIMITATIONS.md).
 
 ---
 
