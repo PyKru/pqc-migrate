@@ -38,8 +38,9 @@ Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturi
 
 https://github.com/user-attachments/assets/19925722-2e3f-4e39-9572-7dff306291bc
 
-- **Plays on GitHub:** the GIF above (full walkthrough frames).
-- Short motion overview: [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif)
+- **Plays on GitHub:** narrated MP4 via the GitHub `user-attachments` embed above (in-repo `.mp4` paths do not inline-play).  
+- **In-repo copies:** [`docs/media/design-partner-demo.mp4`](./docs/media/design-partner-demo.mp4) · GIF walkthrough [`docs/media/design-partner-demo.gif`](./docs/media/design-partner-demo.gif) · short overview [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif)  
+- Local app: `/design-partner-demo.mp4` when `npm run dev` is running.
 
 ## Visual overview
 
