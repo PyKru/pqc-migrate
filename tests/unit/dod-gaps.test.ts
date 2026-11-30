@@ -119,7 +119,10 @@ describe("DoD gap fill — OpenSSL provider + hybrid binding", () => {
     expect(listProviders().some((p) => p.id === "openssl-provider")).toBe(true);
     const probe = probeOpenSsl();
     expect(probe.classicalOk).toBe(true);
-    expect(probe.pqcBackend).toBe("noble-fips-algorithms");
+    expect(probe.pqcBackend).toBe("noble-post-quantum");
+    expect(probe.pqcBackendLegacyAlias).toBe("noble-fips-algorithms");
+    expect(probe.fips1403ModuleValidated).toBe(false);
+    expect(probe.oqsDetectionChangesDispatch).toBe(false);
   });
 
   it("verifies pinned hybrid PQ cert binding and rejects tamper", async () => {

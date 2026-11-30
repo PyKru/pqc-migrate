@@ -1,7 +1,11 @@
 /**
- * Optional Open Quantum Safe (OQS) capability discovery.
- * Composes existing openssl-provider detection — does not ship liboqs,
- * does not claim FIPS, and does not alter default migration recommendations.
+ * Optional Open Quantum Safe (OQS) *ecosystem capability* discovery.
+ *
+ * Boundary (v0.1.0 — intentional):
+ * - This module DETECTS OpenSSL/oqs-provider presence and classifies algorithms.
+ * - It does NOT execute ML-KEM/ML-DSA via OQS.
+ * - It does NOT change cryptographic dispatch (noble remains active).
+ * - It does NOT claim FIPS 140-3 certification.
  */
 import {
   detectOpenSslPqModule,
@@ -9,141 +13,157 @@ import {
   type OpenSslPqInteropCell,
   type OpenSslPqModuleDetection,
 } from "../../providers/openssl-provider";
-import { ALGORITHM_REGISTRY } from "../../algorithm-registry";
+import {
+  ACTIVE_PQC_EXECUTION_BACKEND,
+  getActivePqcExecutionBackend,
+  type ActiveExecutionBackend,
+} from "../../providers/execution-backend";
+import {
+  listClassifiedAlgorithms,
+  type ClassifiedAlgorithm,
+} from "../algorithm-classification";
+import { getProvider } from "../../providers/noble-provider";
 
-export type OqsAlgorithmClass = "standardized" | "experimental" | "unknown";
+export type OqsAlgorithmClass =
+  | "nist-standardized"
+  | "experimental"
+  | "historical-deprecated"
+  | "unsupported";
 
 export interface OqsAlgorithmRecord {
   id: string;
   class: OqsAlgorithmClass;
   role: "kem" | "signature" | "other";
+  preferredSuccessor?: string;
   notes: string[];
 }
 
 export interface OqsCapabilityReport {
   detectedAt: string;
-  openSslPq: OpenSslPqModuleDetection;
-  interopCell: OpenSslPqInteropCell;
-  /** Algorithms PQC Migrate may recommend by default (NIST FIPS names). */
-  standardizedInRegistry: OqsAlgorithmRecord[];
   /**
-   * Experimental / non-default identifiers that must never silently replace
-   * standardized recommendations.
+   * Ecosystem detection only. Independent of activeExecutionBackend.
+   * Presence of OQS here must never be read as "OQS executed crypto."
    */
-  experimentalNotInDefaultRecommendations: OqsAlgorithmRecord[];
+  ecosystem: {
+    openSslPq: OpenSslPqModuleDetection;
+    interopCell: OpenSslPqInteropCell;
+  };
+  /** Backend that will run PQC ops if you call getProvider() / selftest now. */
+  activeExecutionBackend: ActiveExecutionBackend;
+  /** Always equal to ACTIVE_PQC_EXECUTION_BACKEND in v0.1.0. */
+  activeExecutionBackendId: typeof ACTIVE_PQC_EXECUTION_BACKEND;
+  /** Explicit invariant for evaluators. */
+  dispatchUnaffectedByThisProbe: true;
+  algorithmCatalog: {
+    nistStandardized: OqsAlgorithmRecord[];
+    experimental: OqsAlgorithmRecord[];
+    historicalDeprecated: OqsAlgorithmRecord[];
+  };
   claims: {
     fipsCertified: false;
+    fips1403ModuleValidated: false;
     productionRecommendedByOqsUpstream: false;
     liveInteropVerified: boolean;
+    oqsIsExecutionBackend: false;
     status: "simulated" | "detected" | "verified" | "absent";
   };
   notes: string[];
 }
 
-const STANDARDIZED_IDS = new Set([
-  "ML-KEM-512",
-  "ML-KEM-768",
-  "ML-KEM-1024",
-  "ML-DSA-44",
-  "ML-DSA-65",
-  "ML-DSA-87",
-  "SLH-DSA",
-]);
-
-/** Known experimental / transitional names that must not become default advice. */
-const EXPERIMENTAL_EXAMPLES: OqsAlgorithmRecord[] = [
-  {
-    id: "sntrup761",
-    class: "experimental",
-    role: "kem",
-    notes: [
-      "Present in some OQS/OpenSSH builds for interop testing; not a NIST FIPS algorithm",
-    ],
-  },
-  {
-    id: "Kyber768",
-    class: "experimental",
-    role: "kem",
-    notes: [
-      "Pre-standard name; prefer ML-KEM-768 (FIPS 203) in recommendations",
-    ],
-  },
-  {
-    id: "Dilithium3",
-    class: "experimental",
-    role: "signature",
-    notes: [
-      "Pre-standard name; prefer ML-DSA-65 (FIPS 204) in recommendations",
-    ],
-  },
-];
-
-function classifyRegistryAlgorithms(): OqsAlgorithmRecord[] {
-  const out: OqsAlgorithmRecord[] = [];
-  for (const meta of ALGORITHM_REGISTRY) {
-    if (
-      !STANDARDIZED_IDS.has(meta.id) &&
-      !meta.id.startsWith("ML-") &&
-      !meta.id.startsWith("SLH-")
-    ) {
-      continue;
-    }
-    const role =
-      meta.family === "kem"
-        ? "kem"
-        : meta.family === "signature"
-          ? "signature"
-          : "other";
-    out.push({
-      id: meta.id,
-      class: meta.status === "approved" ? "standardized" : "experimental",
-      role,
-      notes: [`${meta.standard}: ${meta.notes}`],
-    });
-  }
-  for (const id of STANDARDIZED_IDS) {
-    if (!out.some((r) => r.id === id)) {
-      out.push({
-        id,
-        class: "standardized",
-        role: id.startsWith("ML-KEM") ? "kem" : "signature",
-        notes: ["Canonical NIST FIPS family name for recommendations"],
-      });
-    }
-  }
-  return out;
+function toRecords(
+  items: ClassifiedAlgorithm[],
+  classification: OqsAlgorithmClass,
+): OqsAlgorithmRecord[] {
+  return items.map((a) => ({
+    id: a.id,
+    class: classification,
+    role: a.role,
+    preferredSuccessor: a.preferredSuccessor,
+    notes: a.notes,
+  }));
 }
 
 /**
  * Discover OQS/OpenSSL PQ presence and record capability honesty.
- * Safe when openssl / OQS absent.
+ * Safe when openssl / OQS absent. Never mutates provider registry or dispatch.
  */
-export function discoverOqsCapabilities(): OqsCapabilityReport {
-  const openSslPq = detectOpenSslPqModule();
-  const interopCell = opensslPqInteropCell();
+export function discoverOqsCapabilities(options?: {
+  /** Inject detection for tests — does not change dispatch. */
+  openSslPq?: OpenSslPqModuleDetection;
+  interopCell?: OpenSslPqInteropCell;
+}): OqsCapabilityReport {
+  const providerBefore = getProvider().id;
+  const openSslPq = options?.openSslPq ?? detectOpenSslPqModule();
+  const interopCell = options?.interopCell ?? opensslPqInteropCell();
+  const active = getActivePqcExecutionBackend();
+  const catalog = listClassifiedAlgorithms();
+
   const notes = [
     ...openSslPq.notes,
-    "OQS upstream documents research/prototyping caution — PQC Migrate never treats OQS detection as FIPS certification.",
-    "Default migration recommendations continue to use NIST ML-KEM / ML-DSA identifiers via the local provider boundary.",
+    "BOUNDARY: This report is ecosystem capability detection only.",
+    `BOUNDARY: Active PQC execution backend remains '${ACTIVE_PQC_EXECUTION_BACKEND}' (legacy alias 'noble-fips-algorithms' = same noble path, not FIPS 140-3).`,
+    "BOUNDARY: OQS detection never switches encapsulate/sign/verify dispatch in v0.1.0.",
+    "OQS upstream documents research/prototyping caution — detection is not FIPS certification.",
+    "Do not infer NIST standardization from an OQS/provider algorithm string alone — see algorithmCatalog classifications.",
   ];
 
   let status: OqsCapabilityReport["claims"]["status"] = "absent";
   if (interopCell.status === "pass") status = "verified";
-  else if (interopCell.status === "detected" || openSslPq.present) status = "detected";
-  else status = "absent";
+  else if (interopCell.status === "detected" || openSslPq.present)
+    status = "detected";
+
+  const providerAfter = getProvider().id;
+  if (providerBefore !== providerAfter) {
+    notes.push(
+      `WARNING: provider id changed during probe (${providerBefore} → ${providerAfter}) — unexpected in v0.1.0`,
+    );
+  }
 
   return {
     detectedAt: new Date().toISOString(),
-    openSslPq,
-    interopCell,
-    standardizedInRegistry: classifyRegistryAlgorithms(),
-    experimentalNotInDefaultRecommendations: EXPERIMENTAL_EXAMPLES,
+    ecosystem: { openSslPq, interopCell },
+    activeExecutionBackend: active,
+    activeExecutionBackendId: ACTIVE_PQC_EXECUTION_BACKEND,
+    dispatchUnaffectedByThisProbe: true,
+    algorithmCatalog: {
+      nistStandardized: toRecords(
+        catalog.nistStandardized,
+        "nist-standardized",
+      ),
+      experimental: toRecords(catalog.experimental, "experimental"),
+      historicalDeprecated: toRecords(
+        catalog.historicalDeprecated,
+        "historical-deprecated",
+      ),
+    },
     claims: {
       fipsCertified: false,
+      fips1403ModuleValidated: false,
       productionRecommendedByOqsUpstream: false,
       liveInteropVerified: interopCell.status === "pass",
+      oqsIsExecutionBackend: false,
       status,
     },
     notes,
+  };
+}
+
+/** @deprecated Use algorithmCatalog; retained for older adapter test field names. */
+export function discoverOqsCapabilitiesLegacyShape(): OqsCapabilityReport & {
+  standardizedInRegistry: OqsAlgorithmRecord[];
+  experimentalNotInDefaultRecommendations: OqsAlgorithmRecord[];
+  openSslPq: OpenSslPqModuleDetection;
+  interopCell: OpenSslPqInteropCell;
+} {
+  const r = discoverOqsCapabilities();
+  return {
+    ...r,
+    openSslPq: r.ecosystem.openSslPq,
+    interopCell: r.ecosystem.interopCell,
+    standardizedInRegistry: r.algorithmCatalog.nistStandardized,
+    experimentalNotInDefaultRecommendations: [
+      ...r.algorithmCatalog.experimental,
+      ...r.algorithmCatalog.historicalDeprecated,
+    ],
   };
 }

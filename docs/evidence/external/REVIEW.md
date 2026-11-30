@@ -17,7 +17,7 @@ Cryptographic *libraries* used by this project (`@noble/post-quantum`, Node/Open
 | ID | Severity | Finding | Disposition |
 |----|----------|---------|-------------|
 | F1 | High | Hybrid cert binding verified against untrusted PQ key (self-referential) | **Fixed** — signed message commits to PQ SPKI; production verify requires `requirePinnedPqPublicKeyB64` |
-| F2 | Medium | `probeOpenSsl` could report OQS backend when env set but dispatch still noble | **Fixed** — probe reports actual `noble-fips-algorithms` backend; hints no longer mislabel |
+| F2 | Medium | `probeOpenSsl` could report OQS backend when env set but dispatch still noble | **Fixed** — probe reports actual `noble-post-quantum` backend (legacy alias `noble-fips-algorithms` = same noble path, not FIPS 140-3); OQS detection cannot relabel dispatch |
 | F3 | Medium | Ephemeral RSA keys written under `/tmp` without mode 0600 | **Fixed** — `mode: 0o600` + private temp directory removed after use |
 | F4 | Medium | Unsanitized CN enabled DN injection into openssl `-subj` | **Fixed** — CN allowlist validation |
 

@@ -129,7 +129,7 @@ Related product moves (still not break claims): pure-PQ destination planning ([`
 | Private key leakage via UI/API | A5 | Public keyring view; no PEM private keys in status; sample estate ships public cert only |
 | Temp key file exposure | A6 | `mode: 0o600` + private temp dirs for lab cert mint |
 | Untrusted hybrid cert binding | A2, A5 | Binding message commits to PQ SPKI; production verify requires **pinned** PQ key |
-| False “OQS backend” reporting | A3 | Probe reports actual PQC backend (`noble-fips-algorithms` until OQS wired) |
+| False “OQS backend” reporting | A3 | Probe reports active execution `noble-post-quantum` (legacy alias `noble-fips-algorithms` ≠ FIPS 140-3); OQS detection never relabels dispatch — see `docs/providers/oqs-capability-boundary.md` |
 | Supply-chain weak crypto | A4 | No custom primitives; registry + providers; dependency lockfile; provenance script |
 | Over-claiming compliance | A3 | Disclaimers; standards registry marks `implementation-only` vs operator-validated modules |
 

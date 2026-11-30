@@ -4,6 +4,8 @@ import { createHybridKeyring } from "./keyring";
 import { encryptHybrid, decryptHybrid } from "./hybrid-encrypt";
 import { signHybrid, verifyHybrid } from "./hybrid-sign";
 import { utf8Encode, utf8Decode } from "./encoding";
+import { describeDispatchProvenance } from "./operation-provenance";
+import { ACTIVE_PQC_EXECUTION_BACKEND } from "../providers/execution-backend";
 
 export interface SelfTestResult {
   id: string;
@@ -18,9 +20,19 @@ export interface SelfTestResult {
 export function runPqcSelfTests(): {
   passed: boolean;
   results: SelfTestResult[];
+  provenance: ReturnType<typeof describeDispatchProvenance>;
 } {
   const results: SelfTestResult[] = [];
   const provider = getProvider();
+  const provenance = describeDispatchProvenance();
+  results.push({
+    id: "execution-backend-identity",
+    passed:
+      provenance.activeBackend.id === ACTIVE_PQC_EXECUTION_BACKEND &&
+      provenance.defaultProviderId === "noble-post-quantum" &&
+      provenance.activeBackend.fips1403ModuleValidated === false,
+    detail: `backend=${provenance.activeBackend.id}; provider=${provenance.defaultProviderId}; fips1403ModuleValidated=false`,
+  });
 
   for (const kemId of ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"] as const) {
     try {
@@ -130,5 +142,6 @@ export function runPqcSelfTests(): {
   return {
     passed: results.every((r) => r.passed),
     results,
+    provenance,
   };
 }

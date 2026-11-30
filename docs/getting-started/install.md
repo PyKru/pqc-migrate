@@ -65,7 +65,7 @@ Air-gapped: copy the repo + `node_modules` tarball (or a pre-built image) into t
 | Clean installation | `npm ci` | Exit 0; lockfile honored |
 | Lint | `npm run lint` | Exit 0 |
 | Production build | `npm run build` | Next.js build succeeds |
-| Unit / integration tests | `npm test` | 172 passed (floor ≥157) |
+| Unit / integration tests | `npm test` | 178 passed (floor ≥157) |
 | Progressive gates | `npm run test:gates` | All four gates green |
 | End-to-end | `npm run test:e2e` | Lifecycle suite green |
 | SoftHSM fixture | `npm run test:pkcs11` | Pass when SoftHSM installed; soft-skip otherwise |

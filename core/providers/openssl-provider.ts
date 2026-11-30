@@ -21,16 +21,21 @@ import type {
   SignatureProvider,
 } from "./types";
 import { registerProvider } from "./noble-provider";
+import {
+  ACTIVE_PQC_EXECUTION_BACKEND,
+  getActivePqcExecutionBackend,
+  LEGACY_PQC_BACKEND_ALIAS,
+  type PqcExecutionBackendId,
+} from "./execution-backend";
 
 /**
  * OpenSSL-backed provider bundle.
  *
  * Classical primitives (RSA-OAEP, AES-GCM, X25519) execute through Node's
  * OpenSSL-linked crypto / the `openssl` CLI probe.
- * PQC (ML-KEM / ML-DSA) uses a pluggable backend:
- *   - default: @noble/post-quantum (same algorithms, JS)
- *   - when OQS/openssl provider modules are configured later, swap without
- *     changing application call sites.
+ * PQC (ML-KEM / ML-DSA) dispatches to @noble/post-quantum in v0.1.0.
+ * OQS/oqs-provider may be *detected* for an optional interop cell but must
+ * never silently become the execution backend.
  *
  * This satisfies the provider-architecture requirement for OpenSSL without
  * inventing proprietary algorithms.
@@ -41,7 +46,17 @@ export interface OpenSslProbe {
   nodeOpenSslVersion: string | null;
   providers: string[];
   classicalOk: boolean;
-  pqcBackend: "noble-fips-algorithms" | "external-oqs-provider";
+  /**
+   * Backend that actually executes PQC today.
+   * Canonical: `noble-post-quantum`. Legacy alias `noble-fips-algorithms`
+   * meant NIST algorithm families via noble — NOT FIPS 140-3 validation.
+   */
+  pqcBackend: PqcExecutionBackendId;
+  /** Historical id kept for report readers that still key on the old string. */
+  pqcBackendLegacyAlias: typeof LEGACY_PQC_BACKEND_ALIAS;
+  fips1403ModuleValidated: false;
+  oqsDetected: boolean;
+  oqsDetectionChangesDispatch: false;
   externalProviderPath: string | null;
   notes: string[];
 }
@@ -133,13 +148,18 @@ export function probeOpenSsl(): OpenSslProbe {
   // Detect OQS for the optional interop cell, but never relabel pqcBackend
   // until encapsulate/decapsulate are routed through that module.
   const detected = detectOpenSslPqModule(providerNames);
-  const pqcBackend = "noble-fips-algorithms" as const;
+  const active = getActivePqcExecutionBackend();
+  const pqcBackend = ACTIVE_PQC_EXECUTION_BACKEND;
   notes.push(
     "RSA-OAEP, AES-256-GCM, and X25519 execute via Node OpenSSL-linked crypto.",
   );
   notes.push(
-    "PQC (ML-KEM/ML-DSA) currently dispatches to @noble/post-quantum behind this provider id (FIPS 203/204 algorithms).",
+    "PQC (ML-KEM/ML-DSA) dispatches to @noble/post-quantum (NIST FIPS 203/204 algorithm families — not a FIPS 140-3 validated module).",
   );
+  notes.push(
+    `Legacy probe alias '${LEGACY_PQC_BACKEND_ALIAS}' refers to the same noble execution backend.`,
+  );
+  notes.push(...active.notes);
   notes.push(...detected.notes);
 
   return {
@@ -152,6 +172,10 @@ export function probeOpenSsl(): OpenSslProbe {
         : [],
     classicalOk,
     pqcBackend,
+    pqcBackendLegacyAlias: LEGACY_PQC_BACKEND_ALIAS,
+    fips1403ModuleValidated: false,
+    oqsDetected: detected.present,
+    oqsDetectionChangesDispatch: false,
     externalProviderPath: detected.present ? detected.modulePath : null,
     notes,
   };

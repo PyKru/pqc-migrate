@@ -70,7 +70,7 @@ Success is **not** more tests, more CLI surface, or a version bump.
 | Check | Status on evidence host |
 |-------|-------------------------|
 | Version `0.1.0` | Yes |
-| Exact suite **172** / floor ≥157 | Yes (2026-11-30) |
+| Exact suite **178** / floor ≥157 | Yes (2026-11-30) |
 | Four gates green | Yes |
 | Reference estate assess elevated | Yes — CONDITIONAL ACCEPT path |
 | Provider matrix agrees with README/custody | Yes — SoT updated |

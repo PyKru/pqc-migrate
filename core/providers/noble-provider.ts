@@ -69,7 +69,8 @@ function makeSig(algorithm: DilithiumId): SignatureProvider {
 
 export const nobleProvider: CryptoProviderBundle = {
   id: "noble-post-quantum",
-  label: "@noble/post-quantum (FIPS 203/204 JS)",
+  // "FIPS 203/204" names the NIST algorithm standards implemented — not FIPS 140-3 module validation.
+  label: "@noble/post-quantum (NIST FIPS 203/204 algorithms; not FIPS 140-3 validated)",
   kem(kem: KemId = "ML-KEM-768") {
     return makeKem(kem);
   },

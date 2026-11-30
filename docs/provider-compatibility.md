@@ -29,12 +29,15 @@ This document records **interop-facing** provider detection used by adapters and
 ## OQS rules
 
 1. Record exact algorithm identifiers when observed.  
-2. Distinguish **standardized** (ML-KEM / ML-DSA / SLH-DSA) from **experimental** (e.g. sntrup761, Kyber768 legacy names).  
-3. Experimental identifiers must **not** enter default production migration recommendations.  
-4. `claims.fipsCertified` is always `false` in the OQS adapter report.  
-5. Upstream OQS documents research/prototyping caution — reflected in adapter notes.
+2. Distinguish **nist-standardized** / **experimental** / **historical-deprecated** / **unsupported** via `algorithm-classification.ts` — never from a provider name alone.  
+3. Experimental and historical identifiers must **not** auto-dispatch or enter default recommendations.  
+4. `claims.fipsCertified` and `fips1403ModuleValidated` are always `false` in the OQS adapter report.  
+5. Detection never changes `activeExecutionBackendId` (`noble-post-quantum`).  
+6. Legacy probe string `noble-fips-algorithms` is an alias for noble execution — **not** FIPS 140-3 evidence.  
+7. Upstream OQS documents research/prototyping caution — reflected in adapter notes.
 
-CLI: `npm run pqc -- adapter oqs probe`
+CLI: `npm run pqc -- adapter oqs probe`  
+Boundary doc: [`providers/oqs-capability-boundary.md`](./providers/oqs-capability-boundary.md) · Future execution: [`providers/future-cryptoprovider-bundle.md`](./providers/future-cryptoprovider-bundle.md)
 
 ---
 

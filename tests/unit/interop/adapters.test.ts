@@ -67,18 +67,24 @@ describe("external adapters", () => {
   it("detects OQS capability without claiming FIPS or altering defaults", () => {
     const report = discoverOqsCapabilities();
     expect(report.claims.fipsCertified).toBe(false);
+    expect(report.claims.fips1403ModuleValidated).toBe(false);
+    expect(report.claims.oqsIsExecutionBackend).toBe(false);
     expect(report.claims.productionRecommendedByOqsUpstream).toBe(false);
+    expect(report.activeExecutionBackendId).toBe("noble-post-quantum");
+    expect(report.dispatchUnaffectedByThisProbe).toBe(true);
     expect(["absent", "detected", "verified", "simulated"]).toContain(
       report.claims.status,
     );
     expect(
-      report.standardizedInRegistry.some((a) => a.id === "ML-KEM-768"),
+      report.algorithmCatalog.nistStandardized.some(
+        (a) => a.id === "ML-KEM-768",
+      ),
     ).toBe(true);
     expect(
-      report.experimentalNotInDefaultRecommendations.some(
+      report.algorithmCatalog.experimental.some(
         (a) => a.class === "experimental",
       ),
     ).toBe(true);
-    expect(report.notes.some((n) => /FIPS/i.test(n))).toBe(true);
+    expect(report.notes.some((n) => /BOUNDARY/i.test(n))).toBe(true);
   });
 });

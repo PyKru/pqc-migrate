@@ -11,3 +11,4 @@ export * from "./keyring-seal";
 export * from "./slh-dsa-eval";
 export * from "./self-tests";
 export * from "./kats";
+export * from "./operation-provenance";
