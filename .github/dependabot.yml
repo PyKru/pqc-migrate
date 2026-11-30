@@ -7,9 +7,7 @@ updates:
     open-pull-requests-limit: 10
     cooldown:
       default-days: 7
-    labels:
-      - dependencies
-      - security
+    # No custom labels — repo does not define `dependencies` / `security` / `ci`.
     groups:
       production-deps:
         dependency-type: production
@@ -28,6 +26,3 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-    labels:
-      - dependencies
-      - ci
