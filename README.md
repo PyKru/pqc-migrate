@@ -1,229 +1,297 @@
 # PQC Migrate
 
-**Infrastructure visibility and PQC migration-planning layer**  
-**Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)  
-**Suite:** **224** tests exact (floor ≥157) · four progressive gates · [Evidence register](./docs/evidence/REGISTER.md)
+**Vendor-neutral PQC migration intelligence and assurance**  
+**Package:** [`0.1.0`](./package.json) · **License:** [Apache-2.0](./LICENSE)
 
-PQC Migrate is an open-source **infrastructure visibility and migration-planning layer** for post-quantum readiness — not a drop-in RSA replacement, and not a product that declares RSA-2048 immediately obsolete. It helps organizations see cryptographic exposure and plan a **safe transition** toward standardized PQC (NIST ML-KEM / ML-DSA) while classical systems continue to run.
+PQC Migrate helps organizations **discover, plan, execute, verify, and recover** post-quantum cryptography migrations through a local-first, policy-driven assurance framework — without forcing a single vendor stack, CA, HSM, or scanner.
 
-**Central principle:** PQC Migrate does **not** need to discover everything itself. It makes cryptographic intelligence from different sources (native discovery, CycloneDX CBOM, optional pqcscan JSON, OQS capability probes) **actionable**, **explainable**, and **verifiable** — without rebuilding every scanner, CA, HSM, or KMS.
+It is **not** a drop-in RSA replacement, **not** a claim that RSA-2048 is classically broken today, and **not** third-party certification or FIPS 140-3 validation.
 
 ![PQC Migrate social preview](./docs/media/social-preview.jpg)
 
-**Docs landing (local):** `npm run dev` → [http://127.0.0.1:3457/docs](http://127.0.0.1:3457/docs) · Dashboard: [http://127.0.0.1:3457/](http://127.0.0.1:3457/) · Full index: [`docs/README.md`](./docs/README.md)
+**Navigate:** [Demo](#demo) · [Quick start](#quick-start) · [Architecture](#architecture) · [Capabilities](#implemented-capabilities) · [Security model](#security-model-and-trust-boundaries) · [Testing](#testing-and-verification) · [Roadmap](#roadmap) · [Docs](./docs/README.md) · [Limitations](./LIMITATIONS.md)
 
-**Navigate:** [Quick Start](#quick-start) · [Demonstration](#demonstration) · [Visual overview](#visual-overview) · [Provider matrix](./docs/migration/provider-compatibility.md) · [Reference estate demo](./docs/pilot/reference-estate-demo.md) · [Design-partner invite](./docs/pilot/design-partner-invite.md) · [Evaluation checklist](./docs/pilot/design-partner-evaluation-checklist.md) · [Install verify](./docs/getting-started/install.md) · [Limitations](./LIMITATIONS.md)
+---
 
-## Quick Start
+## Why this matters
 
-From a clean machine:
+Classical public-key algorithms (RSA, finite-field / elliptic-curve Diffie–Hellman and signatures) remain widely deployed. A sufficiently capable cryptanalytically relevant quantum computer would threaten those primitives. Organizations also face **harvest-now, decrypt-later** risk: ciphertext captured today may be decrypted when quantum capability arrives.
+
+What teams need before a chaotic cutover:
+
+1. **Visibility** into where classical crypto still runs  
+2. **Planning** for hybrid coexistence and sequenced PQC adoption  
+3. **Policy** that refuses silent classical downgrades  
+4. **Evidence** that a migration step actually happened — and can be independently checked  
+5. **Recovery** when a migration process is interrupted  
+
+PQC Migrate addresses that workflow as a **vendor-neutral intelligence and assurance layer**. It normalizes cryptographic signals (native discovery, CycloneDX CBOM, optional adapters) into actionable, explainable, verifiable outputs.
+
+> **Responsible quantum-threat language:** This project treats RSA-2048 and similar classical PKI as **vulnerable to sufficiently capable quantum computers**. It does **not** claim a demonstrated classical break of RSA-2048, and it does not treat research rumors as operational proof.
+
+---
+
+## Demo
+
+### Assurance storyline (current product focus)
+
+Terminal capture built from **real** `npm` command output (readiness 22/22, assurance 5/5, P0.1 + full suite):
+
+![Assurance demo GIF](./docs/media/assurance-demo.gif)
+
+- Video: [`docs/media/assurance-demo.mp4`](./docs/media/assurance-demo.mp4)  
+- Recording script / checklist: [`docs/media/assurance-demo-recording.md`](./docs/media/assurance-demo-recording.md)  
+- Regenerate: `bash scripts/record-assurance-demo-capture.sh`
 
 ```bash
-npm ci
-npm run pqc -- discover --path ./examples/sample-estate
-npm run pqc -- assess --path ./examples/sample-estate
-npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/pqc-report.html
-npm run dev -- --port 3457
+npm run demo:migration-readiness   # hybrid / PQ readiness — 22/22 (synthetic estate)
+npm run demo:migration-assurance   # evidence, downgrade reject, process-crash rollback — 5/5
+npm run test:assurance:p0-1        # symlink containment + durable-commit fail-closed
 ```
 
-Then open **http://127.0.0.1:3457/docs** for the documentation landing page, or **/** for the control-center dashboard.
+### Estate discovery walkthrough (design-partner)
 
-**Honesty:** SoftHSM ≠ physical HSM · `cloud-kms-mock` ≠ live cloud · KATs ≠ FIPS.
-
-**Assurance boundary (do not weaken):** This package provides locally reproducible cryptographic interoperability and execution evidence. It is not third-party certification, independent organizational attestation, or proof of FIPS 140-3 validation. ([full note](./docs/evidence/external/ASSURANCE-BOUNDARY.md))
-
-Full verify matrix (lint, build, tests, gates, SoftHSM, pilot, evidence): [`docs/getting-started/install.md`](./docs/getting-started/install.md).
-
-Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturity`, `estate assess`. Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
-
-## Demonstration
-
-**Operational migration readiness (reproducible):** inventory → policy → classical | PQ → evidence — no silent downgrades.
-
-```bash
-npm run demo:migration-readiness
-npm run demo:migration-assurance          # operation-bound evidence + process-crash rollback
-npm run test:assurance                    # baseline acceptance (process-crash recovery)
-npm run test:assurance:adversarial        # crash windows, idempotency, authenticity, races, FS, crypto rollback
-npm run test:assurance:p0                 # P0 remediation: path/trust/policy/commit/skipLock
-```
-
-Architecture: [`docs/media/rsa-ecdh-pqc-migration-architecture.png`](./docs/media/rsa-ecdh-pqc-migration-architecture.png) · Guide: [`docs/migration/operational-readiness-demo.md`](./docs/migration/operational-readiness-demo.md) · Assurance: [`docs/migration/production-grade-assurance.md`](./docs/migration/production-grade-assurance.md) · Evidence: `docs/evidence/migration-readiness/`
-
-**Design-partner demo (~3–4 min, synthetic `sample-estate` only):** start → discover → RSA/ECC findings → risk scores → hybrid→PQ plan → evidence export.
+Synthetic `examples/sample-estate` only — discover → assess → plan → report. Does **not** demonstrate the full assurance stack.
 
 https://github.com/user-attachments/assets/19925722-2e3f-4e39-9572-7dff306291bc
 
-- **Plays on GitHub:** narrated MP4 via the GitHub `user-attachments` embed above (in-repo `.mp4` paths do not inline-play).  
-- **In-repo copies:** [`docs/media/design-partner-demo.mp4`](./docs/media/design-partner-demo.mp4) · GIF walkthrough [`docs/media/design-partner-demo.gif`](./docs/media/design-partner-demo.gif) · short overview [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif)  
-- Local app: `/design-partner-demo.mp4` when `npm run dev` is running.
+In-repo: [`docs/media/design-partner-demo.mp4`](./docs/media/design-partner-demo.mp4) · [`docs/media/design-partner-demo.gif`](./docs/media/design-partner-demo.gif)
 
-## Visual overview
+---
 
-How the platform walks an estate from inventory to validated PQ readiness:
+## Vision and positioning
 
-![PQC Migrate lifecycle: Discover → Assess → Plan → Hybrid → Migrate → Validate](./docs/media/workflow-lifecycle.svg)
+**Positioning:** a vendor-neutral **PQC migration intelligence and assurance platform** (local-first).
 
-![Classical estate → hybrid dual-stack → pure PQ destination](./docs/media/hybrid-coexistence.svg)
+| Intended workflow | Status in `0.1.0` |
+|-------------------|-------------------|
+| 1. Discover cryptographic assets | **Implemented** (CLI + synthetic estates) |
+| 2. Inventory / CBOM normalize | **Implemented** (CycloneDX 1.6 export/import/validate) |
+| 3. Assess migration risk | **Implemented** (explainable scores; operator posture dial) |
+| 4. Plan hybrid → PQ | **Implemented** (planning outputs; not fleet mutator) |
+| 5. Execute hybrid / PQC transitions | **Implemented** in demos & engines (local crypto) |
+| 6. Verify policy + cryptographic outcomes | **Implemented** (independent verifier + policy engine) |
+| 7. Preserve operation-bound evidence | **Implemented** (assurance store + trust receipts) |
+| 8. Recover from interrupted operations | **Implemented** (process-crash resume/rollback + durable commit) |
 
-| Asset | What it shows |
-|-------|----------------|
-| [`docs/media/social-preview.jpg`](./docs/media/social-preview.jpg) | Social / Open Graph preview (`public/og.jpg`) |
-| [`docs/media/workflow-lifecycle.svg`](./docs/media/workflow-lifecycle.svg) | Six-stage product workflow |
-| [`docs/media/hybrid-coexistence.svg`](./docs/media/hybrid-coexistence.svg) | Classical → hybrid → pure PQ path |
-| [`docs/media/design-partner-demo.gif`](./docs/media/design-partner-demo.gif) | Full design-partner walkthrough (plays on GitHub) |
-| [`docs/media/demo-workflow.gif`](./docs/media/demo-workflow.gif) | Short animated overview |
+**Roadmap / gaps (not claimed as done):** production orchestration across real estates, independent organizational attestation, FIPS validation, OpenSSL OQS PQ execution as a verified default, full multi-provider hybrid stacks. See [`docs/production-orchestration-gap-analysis.md`](./docs/production-orchestration-gap-analysis.md) and [`docs/competitive-executive-summary.md`](./docs/competitive-executive-summary.md).
 
-<details>
-<summary>Illustrated versions (JPG) + Mermaid flowchart</summary>
+---
 
-![Workflow overview illustration](./docs/media/workflow-overview.jpg)
+## Architecture
 
-![Hybrid coexistence illustration](./docs/media/hybrid-coexistence.jpg)
+![RSA/ECDH application → PQC migration architecture](./docs/media/rsa-ecdh-pqc-migration-architecture.png)
 
 ```mermaid
-flowchart LR
-  A[Discover<br/>read-only inventory] --> B[Assess<br/>risk + maturity]
-  B --> C[Plan<br/>hybrid → pure PQ]
-  C --> D[Hybrid coexist<br/>RSA + ML-KEM / dual-sign]
-  D --> E[Migrate<br/>simulate · cutover · rollback]
-  E --> F[Validate<br/>proofs · gates · evidence]
+flowchart TB
+  subgraph inputs [Inputs]
+    Estate[Local estate paths]
+    CBOM[CycloneDX CBOM]
+    Adapters[Optional adapters<br/>pqcscan / OQS detect]
+  end
+
+  subgraph core [PQC Migrate core]
+    Discover[Discovery / inventory]
+    Assess[Risk / maturity]
+    Plan[Migration plan]
+    Policy[Policy engine]
+    Providers[Provider abstraction<br/>noble · mlkem-js · mldsa-wasm · …]
+    Hybrid[Classical / hybrid / PQ execution]
+  end
+
+  subgraph assure [Migration assurance]
+    Run[Durable run stages]
+    Evidence[Operation-bound evidence]
+    Trust[HMAC trust receipts<br/>store-local private/]
+    Commit[durable-commit.json]
+    Verify[Independent verifier]
+    Recover[Resume / rollback]
+  end
+
+  Estate --> Discover
+  CBOM --> Discover
+  Adapters --> Discover
+  Discover --> Assess --> Plan
+  Plan --> Policy
+  Policy --> Hybrid
+  Providers --> Hybrid
+  Hybrid --> Run
+  Run --> Evidence
+  Run --> Trust
+  Run --> Commit
+  Evidence --> Verify
+  Trust --> Verify
+  Commit --> Verify
+  Policy --> Verify
+  Run --> Recover
+  Recover --> Evidence
 ```
 
-</details>
+Components map to `engines/`, `core/`, `migration/` (including `migration/assurance/`), `infrastructure/`, and `cli/`. The optional dashboard under `src/` does not hold private keys.
 
-## Mission
+---
 
-- Discover cryptographic dependencies  
-- Identify quantum-vulnerable infrastructure  
-- Prioritize migration risks  
-- Introduce standardized PQC (NIST ML-KEM / ML-DSA)  
-- Maintain interoperability with legacy systems  
-- Migrate without disrupting business operations  
-- Measure readiness with a clear maturity model  
+## Implemented capabilities
 
-**Positioning:** visibility + planning first; hybrid coexistence is **transition-only**; pure-PQ is a destination profile — not an overnight RSA retirement.  
-RSA-2048 is treated as **vulnerable to sufficiently capable quantum computers** (including harvest-now-decrypt-later risk). This project does **not** claim RSA-2048 is classically broken today, and does **not** market PQC Migrate as making RSA immediately obsolete. Public break rumors are **not** evidence — use operator-selected `--posture baseline|elevated|emergency` only as a planning dial ([`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md)).
+### Post-quantum cryptography
 
-**Next major achievement:** one organization independently evaluating the product in a controlled design-partner pilot — not another engineering feature milestone ([`docs/pilot/design-partner-invite.md`](./docs/pilot/design-partner-invite.md)).
+| Item | Detail | How to verify |
+|------|--------|----------------|
+| ML-KEM | 512 / 768 / 1024 via default `@noble/post-quantum` | `npm run test:gate:pqc` |
+| ML-DSA | 44 / 65 / 87 via noble | same |
+| Provider abstraction | noble, mlkem-js, mldsa-wasm, openssl classical, SoftHSM fixture, … | [`docs/migration/provider-compatibility.md`](./docs/migration/provider-compatibility.md) |
+| Hybrid workflows | classical-only → hybrid-dual → pq-primary / pq-only | `npm run demo:migration-readiness` |
 
-## Seven engines
+### Interoperability
 
-| Engine | Role |
-|--------|------|
-| Discovery | Read-only inventory (RSA, ECC, TLS, SSH, certs, KMS/HSM hints, …) |
-| Risk | Explainable scoring + **maturity levels 0–5** |
-| PQC | ML-KEM / ML-DSA / SLH-DSA via providers |
-| Compatibility | Classical ↔ PQC coexistence |
-| Migration | Simulate / execute / orchestrate / rollback |
-| Validation | Round-trip and path proofs |
-| Policy | Phases, authz, downgrade controls |
+| Item | Status |
+|------|--------|
+| Noble ↔ mlkem-js (ML-KEM) | Tested; external evidence under `docs/evidence/external/` |
+| Noble ↔ mldsa-wasm (ML-DSA) | Tested; same |
+| Full independent hybrid multi-provider stack | **Not claimed** |
+| OpenSSL OQS PQ execution | Detection paths exist; **not** demonstrated as default execution on this project’s verified host narrative |
 
-### Foundation documents
+### Migration assurance
 
-Root holds conventions + normative SoTs; design narratives live under [`docs/`](./docs/README.md).
+| Item | Status | Command / docs |
+|------|--------|----------------|
+| Operation-bound evidence | Implemented | `npm run demo:migration-assurance` |
+| Independent verification | Implemented | `verifyAssuranceStore` / assurance suites |
+| Tamper / stale / mismatch rejection | Implemented | `npm run test:assurance:adversarial` |
+| Policy + downgrade resistance | Implemented | readiness + assurance demos |
+| Trust receipts (HMAC, store-local) | Implemented | [`docs/migration/trust-receipt-security-model.md`](./docs/migration/trust-receipt-security-model.md) |
+| Durable commit + fail-closed parse | Implemented (P0.1) | `npm run test:assurance:p0-1` · [`p0-1-durable-recovery.md`](./docs/migration/p0-1-durable-recovery.md) |
+| Symlink / path containment | Implemented (P0.1) | [`p0-1-filesystem-containment.md`](./docs/migration/p0-1-filesystem-containment.md) |
+| Process-crash rollback | Implemented | child exit 77 → resume/rollback |
+| Independent closure of P0.1 | **Pending separate reviewer** | [`next-assurance-milestone.md`](./docs/migration/next-assurance-milestone.md) |
 
-| File | Role |
-|------|------|
-| [`SKILL.md`](./SKILL.md) | Development instructions for AI coding agents |
-| [`docs/design/architecture.md`](./docs/design/architecture.md) | Technical blueprint (components, interfaces, flows) |
-| [`CONTRACTS.md`](./CONTRACTS.md) | Normative v0.1.0 detail contracts (schemas, formulas, RBAC, HTTP) |
-| [`docs/design/threat-model.md`](./docs/design/threat-model.md) | Security boundaries, adversaries, mitigations |
-| [`docs/design/roadmap.md`](./docs/design/roadmap.md) | Milestones, MVP acceptance criteria, releases |
-| [`LIMITATIONS.md`](./LIMITATIONS.md) | Progressive limitations (gate-locked) |
+### CBOM
 
-### Architectural stance
-
-**Modular · provider-independent · local-first.** Organizations run discovery inside their own infrastructure; cryptographic inventory does not need to leave their environment; providers are swappable; Enterprise management is optional; migration stays under organizational control — especially for government, banking, healthcare, and critical infrastructure.
-
-### Extended CLI (after Quick Start)
+CycloneDX **1.6** export / validate / import — [`docs/cbom-interoperability.md`](./docs/cbom-interoperability.md)
 
 ```bash
-npm run pqc -- assess --path ./examples/enterprise-estate --posture elevated
-npm run pqc -- estate assess --path ./examples/enterprise-estate --posture emergency
-npm run pqc -- certificates inspect --path ./examples/sample-estate
-npm run pqc -- tls assess --path ./examples/sample-estate
-npm run pqc -- ssh assess --path ./examples/sample-estate
-npm run pqc -- hsm provision --label lab
-npm run pqc -- kms create --alias lab-kek
-# Optional authorized probes:
-# npm run pqc -- tls endpoint --host example.com --authorize YES
-# npm run pqc -- discover --path . --runtime --pid $$ --authorize YES
+npm run pqc -- cbom export --path ./examples/sample-estate
+npm run pqc -- cbom validate --file <cbom.json>
 ```
 
-`"private": true` — install from source/git today; public npm CLI distribution needs a deliberate packaging plan ([`docs/getting-started/install.md`](./docs/getting-started/install.md)).
+### Operational demonstrations
 
-Certification readiness (what is / is not claimed): [`docs/security/certification-readiness.md`](./docs/security/certification-readiness.md)
+| Demo | Result (executed at README refresh) | Docs |
+|------|-------------------------------------|------|
+| `npm run demo:migration-readiness` | **22/22** pass | [`operational-readiness-demo.md`](./docs/migration/operational-readiness-demo.md) |
+| `npm run demo:migration-assurance` | **5/5** pass | [`production-grade-assurance.md`](./docs/migration/production-grade-assurance.md) |
 
-### Progressive limitations & gates
+Both use **synthetic** fixtures — not a real enterprise deployment.
 
-We do **not** claim zero limitations. Track them in [`LIMITATIONS.md`](./LIMITATIONS.md).
+---
 
-| Track | Gate | Command |
-|-------|------|---------|
-| PQC correctness / interop | `gates/pqc-correctness` | `npm run test:gate:pqc` |
-| Runtime discovery & TLS *(independent product)* | `gates/runtime-visibility` | `npm run test:gate:runtime` |
-| HSM/KMS custody *(independent product)* | `gates/hsm-kms` | `npm run test:gate:hsm-kms` |
-| Security assurance | `gates/security-assurance` | `npm run test:gate:security` |
+## Security model and trust boundaries
+
+| Control | What it provides | What it does not |
+|---------|------------------|------------------|
+| HMAC trust receipts | Integrity vs writers who cannot access `private/trust.key` | Third-party attestation; defense against same-UID store writers who replace key **and** receipt |
+| Independent policy verification | Live negotiation checks; rejects unauthorized RSA/classical | Trusting runner success flags alone |
+| Evidence digests + durable commit | Multi-file persist consistency; malformed markers fail closed | Power-loss certification |
+| Path containment | Rejects traversal + symlink escape (P0.1) | Absolute protection against privileged remount races |
+| Operation locks | Cooperative exclusive lock (`skipLock` env-gated) | Distributed / cryptographic locking |
+| Cryptographic rollback | Legacy-blob decrypt + plaintext hash checks | Status-only “rolled back” claims |
+
+**Explicit trust-key limitation:** an attacker with write access to the migration store’s `private/` directory can replace the local HMAC trust anchor and re-sign receipts. Layer-3 policy still rejects unauthorized classical downgrades. Details: [`trust-receipt-security-model.md`](./docs/migration/trust-receipt-security-model.md).
+
+Assurance boundary: [`docs/evidence/external/ASSURANCE-BOUNDARY.md`](./docs/evidence/external/ASSURANCE-BOUNDARY.md).
+
+---
+
+## Testing and verification
+
+Executed on refresh (HEAD with P0.1): **243** tests green (`npm test`).
+
+| Area | Command | What it verifies |
+|------|---------|------------------|
+| Full suite | `npm test` | Unit + integration (243) |
+| Assurance | `npm run test:assurance` | Operation-bound assurance (12) |
+| Adversarial assurance | `npm run test:assurance:adversarial` | Crash, authenticity, races (18) |
+| P0 remediations | `npm run test:assurance:p0` | Path / trust / policy / commit / skipLock (7) |
+| P0.1 containment | `npm run test:assurance:p0-1` | Symlink escape + torn commit (19) |
+| Progressive gates | `npm run test:gates` | PQC · runtime · HSM/KMS · security |
+| Migration readiness | `npm run demo:migration-readiness` | Operational readiness workflow (22/22) |
+| Migration assurance | `npm run demo:migration-assurance` | Evidence / downgrade / crash rollback (5/5) |
+
+**Do not conflate:** unit/integration tests ≠ independent interoperability campaigns ≠ adversarial review ≠ third-party certification.
+
+Claim checklist used for this README: [`docs/media/readme-claim-verification.md`](./docs/media/readme-claim-verification.md).
+
+---
+
+## Quick start
+
+**Prerequisites:** Node.js `^20.19.0 \|\| ^22.13.0 \|\| >=24`, npm, git.
 
 ```bash
-npm run test:gates
-npm run limitations:status
+git clone <this-repo>
+cd pqc-migrate
+npm ci
+node -p "require('./package.json').version"   # expect 0.1.0
+
+# Discovery / assess / report (synthetic estate)
+npm run pqc -- discover --path ./examples/sample-estate
+npm run pqc -- assess --path ./examples/sample-estate
+npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/pqc-report.html
+
+# Migration demos
+npm run demo:migration-readiness
+npm run demo:migration-assurance
+
+# Tests
+npm test
+npm run test:assurance:p0-1
+
+# Optional docs / dashboard UI
+npm run dev -- --port 3457
+# http://127.0.0.1:3457/docs
 ```
 
-## Product lines
+Install matrix: [`docs/getting-started/install.md`](./docs/getting-started/install.md).  
+Package is `"private": true` today — install from source/git.
 
-1. **Community** — CLI, engines, reports, examples (standalone / local-first)  
-2. **Enterprise** — optional dashboard, orchestration, policy, compliance templates  
-3. **Ecosystem** — SDKs (`integrations/`), deployment packs  
+**Honesty invariants:** SoftHSM ≠ physical HSM · `cloud-kms-mock` ≠ live cloud · KATs ≠ FIPS.
+
+---
 
 ## Repository layout
 
 | Path | Purpose |
 |------|---------|
-| `engines/` | Stable facades for the seven engines |
-| `core/` | Crypto, providers, policy, compatibility, reporting |
-| `migration/` | Discovery, assessment, execution, validation, orchestration |
+| `engines/` | Facades (discovery, risk, PQC, compatibility, migration, validation, policy) |
+| `core/` | Crypto, providers, policy, CBOM, reporting |
+| `migration/` | Assessment, execution, rollback, **assurance** |
 | `infrastructure/` | Certificates, TLS |
-| `cli/` | `pqc-migrate` |
-| `src/` | Enterprise dashboard (no private keys) |
-| `docs/` | Standards, threat model, milestone, ADRs |
-| `examples/sample-estate/` | Synthetic estate for demos |
+| `cli/` | `pqc-migrate` CLI |
+| `src/` | Optional dashboard (no private keys) |
+| `examples/` | Synthetic estates / demo apps |
+| `docs/` | Design, pilot, migration assurance, competitive analysis |
 
-## Milestone 0.1.0 — Foundation Release
+---
 
-See [`docs/milestones/MILESTONE-0.1.0.md`](./docs/milestones/MILESTONE-0.1.0.md).  
-Acceptance: discover estate → assess risk → emit migration plan/report — **no destructive defaults**.
+## Roadmap
 
-### Active phase: Enterprise Pilot Readiness
+| Near term | Later |
+|-----------|--------|
+| Independent P0.1 reverification | Competitive Benchmark v4 (evidence-authenticated differentiation) |
+| Design-partner pilot (one org) | Stronger trust anchors (external / KMS-backed MAC) |
+| CBOM golden-file deepenings | Production orchestration (explicitly out of “done” today) |
 
-The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **224-test** suite (floor ≥157) and four progressive gates.
+Phase notes: [`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) · next assurance: [`docs/migration/next-assurance-milestone.md`](./docs/migration/next-assurance-milestone.md).
 
-| Pointer | |
-|---------|---|
-| Phase declaration | [`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) |
-| Progress vs enterprise use | [`docs/pilot/progress-enterprise-readiness.md`](./docs/pilot/progress-enterprise-readiness.md) — pilot-ready; AWS KMS adapter live-capable |
-| Production custody | [`docs/pilot/production-custody.md`](./docs/pilot/production-custody.md) — `PQC_PRODUCTION=1` go/no-go; not a FIPS claim |
-| Pilot acceptance report | [`docs/pilot/enterprise-pilot-acceptance.md`](./docs/pilot/enterprise-pilot-acceptance.md) |
-| Design-partner invite | [`docs/pilot/design-partner-invite.md`](./docs/pilot/design-partner-invite.md) — reference estate passed; invite **one** org next |
-| Agent skill | [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) |
-| RSA urgency skill | [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) — Waves 1–4: posture, pure-PQ destination, historical playbook, custody honesty |
-| Historical RSA playbook | [`docs/pilot/rsa-historical-playbook.md`](./docs/pilot/rsa-historical-playbook.md) |
-| Pilot pack | [`docs/pilot/pilot-readiness.md`](./docs/pilot/pilot-readiness.md) · `install:smoke` · `deploy:validate` · `pilot:validate` |
-| Realistic estate | [`examples/enterprise-estate`](./examples/enterprise-estate) · `estate:assess` |
-| Validation deepenings | [`docs/milestones/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/milestones/MILESTONE-0.1.0-VALIDATION-GAP.md) |
+---
 
-## Development standards
+## Contributing
 
-[`docs/design/DEVELOPMENT.md`](./docs/design/DEVELOPMENT.md) · [`SECURITY.md`](./SECURITY.md) · [`docs/security/security-scanning.md`](./docs/security/security-scanning.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+[`CONTRIBUTING.md`](./CONTRIBUTING.md) · [`SECURITY.md`](./SECURITY.md) · [`docs/design/DEVELOPMENT.md`](./docs/design/DEVELOPMENT.md)
 
-Scanner matrix (coverage, SCA, SAST, secrets, IaC, vuln, DAST; IAST documented N/A): `.github/workflows/security.yml` + `npm run test:coverage`. SoftHSM PKCS#11 fixture runs in `gate-hsm-kms`; parser fuzz via `npm run test:fuzz`.
+Keep v0.1.0 stable unless a deliberate release decision says otherwise. Prefer fixing assurance and honesty gates over feature sprawl.
 
-```bash
-npm run bench
-npm run evidence
-npm run test:fuzz
-```
+---
 
 ## License
 
