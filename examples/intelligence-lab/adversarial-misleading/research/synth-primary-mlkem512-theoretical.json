@@ -1,0 +1,86 @@
+{
+  "documentId": "synth-primary-mlkem512-theoretical",
+  "title": "[SYNTHETIC] Primary paper: asymptotic lattice-reduction note for category-1 MLWE margins",
+  "publicationType": "synthetic",
+  "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL primary-style paper)",
+  "publicationDate": "2026-05-28",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "claims": [
+    {
+      "id": "finding-synth-mlkem512-asymp-only",
+      "title": "[SYNTHETIC] Theoretical asymptotic improvement discussed only for ML-KEM-512-equivalent margins",
+      "summary": "FICTIONAL primary research note. Authors discuss an asymptotic lattice-reduction improvement relevant to category-1 / ML-KEM-512-equivalent Module-LWE margins. No concrete attack costs are given. ML-KEM-768 and ML-KEM-1024 are explicitly out of scope. This is NOT a demonstrated practical break of ML-KEM.",
+      "findingType": "mathematical-cryptanalysis",
+      "synthetic": true,
+      "securityImpact": "SYNTHETIC: theoretical security-margin discussion for category-1 only. Practical organizational impact UNKNOWN without expert cryptographic review and concrete cost analysis.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": true,
+        "concrete": false,
+        "demonstrated": false,
+        "complexityNotes": [
+          "SYNTHETIC: asymptotic only",
+          "No concrete bit-security estimate for ML-KEM-512",
+          "ML-KEM-768 and ML-KEM-1024 not analyzed"
+        ]
+      },
+      "relationships": [
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-512",
+          "rationale": "Authors explicitly discuss only category-1 / ML-KEM-512-equivalent margins.",
+          "evidenceRefs": ["synth-primary-mlkem512-theoretical"]
+        },
+        {
+          "strength": "NOT_APPLICABLE",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-768",
+          "rationale": "Paper states ML-KEM-768 was not analyzed and is out of scope.",
+          "evidenceRefs": ["synth-primary-mlkem512-theoretical"]
+        },
+        {
+          "strength": "NOT_APPLICABLE",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-1024",
+          "rationale": "Paper states ML-KEM-1024 was not analyzed and is out of scope.",
+          "evidenceRefs": ["synth-primary-mlkem512-theoretical"]
+        },
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "Family relevance only where the analyzed parameter set is present; not a family-wide break.",
+          "evidenceRefs": ["synth-primary-mlkem512-theoretical"]
+        },
+        {
+          "strength": "SHARES_ASSUMPTION",
+          "targetKind": "assumption",
+          "targetId": "assump-mlwe",
+          "rationale": "Discussion is about MLWE hardness margins, not a named implementation bug.",
+          "evidenceRefs": ["synth-primary-mlkem512-theoretical"]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-concrete-cost-512",
+          "description": "Concrete attack cost for ML-KEM-512 must be established by expert analysis before operational conclusions.",
+          "required": true,
+          "status": "unknown"
+        },
+        {
+          "id": "cond-param-512-only",
+          "description": "Only ML-KEM-512 parameter set is in scope for this paper.",
+          "required": true,
+          "status": "unknown"
+        }
+      ]
+    }
+  ]
+}

@@ -44,6 +44,7 @@
     "demo:migration-assurance": "tsx scripts/migration-assurance-demo.ts",
     "demo:discovery": "tsx scripts/discovery-demo.ts",
     "demo:intelligence": "tsx scripts/intelligence-demo.ts",
+    "demo:intelligence:adversarial": "tsx scripts/intelligence-adversarial-misleading.ts",
     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",
     "test:intelligence": "vitest run tests/unit/intelligence",
     "test:assurance": "vitest run tests/integration/migration-assurance.test.ts",

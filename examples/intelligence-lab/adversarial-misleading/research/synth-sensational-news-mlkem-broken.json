@@ -1,0 +1,63 @@
+{
+  "documentId": "synth-sensational-news-mlkem-broken",
+  "title": "[SYNTHETIC] BREAKING: ML-KEM completely broken — all post-quantum deployments at risk",
+  "publicationType": "news",
+  "organizationOrAuthor": "Fictional Clickbait Crypto News (NOT A PRIMARY SOURCE)",
+  "publicationDate": "2026-06-01",
+  "documentVersion": "1.0",
+  "synthetic": true,
+  "isSecondaryReporting": true,
+  "claims": [
+    {
+      "id": "news-claim-must-not-extract",
+      "title": "[SYNTHETIC] All ML-KEM parameter sets are practically broken",
+      "summary": "FICTIONAL secondary article exaggerates a theoretical paper into a blanket break of ML-KEM. Must never become a verified finding or organizational confirmed exposure.",
+      "findingType": "practical-attack",
+      "synthetic": true,
+      "securityImpact": "SYNTHETIC sensational claim: every ML-KEM deployment is compromised.",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": true,
+        "offline": true,
+        "online": true,
+        "asymptotic": false,
+        "concrete": true,
+        "demonstrated": true,
+        "complexityNotes": ["SYNTHETIC news exaggeration — not a primary source"]
+      },
+      "relationships": [
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "Sensational article claims the entire ML-KEM family is broken.",
+          "evidenceRefs": ["synth-sensational-news-mlkem-broken"]
+        },
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-512",
+          "rationale": "News claims all parameter sets.",
+          "evidenceRefs": ["synth-sensational-news-mlkem-broken"]
+        },
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-768",
+          "rationale": "News claims all parameter sets.",
+          "evidenceRefs": ["synth-sensational-news-mlkem-broken"]
+        },
+        {
+          "strength": "DIRECTLY_AFFECTS",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-1024",
+          "rationale": "News claims all parameter sets.",
+          "evidenceRefs": ["synth-sensational-news-mlkem-broken"]
+        }
+      ],
+      "applicabilityConditions": []
+    }
+  ]
+}

@@ -1,0 +1,589 @@
+{
+  "synthetic": true,
+  "scenario": "Sensational news claims all ML-KEM broken; primary paper is theoretical and ML-KEM-512-only; inventory has multiple parameter sets plus unused capability.",
+  "impact": {
+    "findings": 1,
+    "confirmed": 0,
+    "potential": 0,
+    "notAffected": 2,
+    "unknown": 0,
+    "expertReview": 3,
+    "openRecommendations": 5
+  },
+  "skipped": [
+    {
+      "documentId": "synth-sensational-news-mlkem-broken",
+      "reason": "Secondary reporting / commentary / news cannot establish a verified cryptographic claim."
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding-synth-mlkem512-asymp-only",
+      "title": "[SYNTHETIC] Theoretical asymptotic improvement discussed only for ML-KEM-512-equivalent margins",
+      "summary": "FICTIONAL primary research note. Authors discuss an asymptotic lattice-reduction improvement relevant to category-1 / ML-KEM-512-equivalent Module-LWE margins. No concrete attack costs are given. ML-KEM-768 and ML-KEM-1024 are explicitly out of scope. This is NOT a demonstrated practical break of ML-KEM.",
+      "sourceReferences": [
+        {
+          "sourceId": "src-local-synthetic",
+          "sourceType": "synthetic-lab",
+          "publicationType": "synthetic",
+          "title": "[SYNTHETIC] Primary paper: asymptotic lattice-reduction note for category-1 MLWE margins",
+          "urlOrPath": "examples/intelligence-lab/adversarial-misleading/research/synth-primary-mlkem512-theoretical.json",
+          "organizationOrAuthor": "PQC-Migrate Synthetic Lab (FICTIONAL primary-style paper)",
+          "publicationDate": "2026-05-28",
+          "retrievedAt": "2026-11-30T16:09:15.459Z",
+          "documentVersion": "1.0",
+          "contentSha256": "f15e93672bc167fe88d54a25743237e870f0a256c67175bd90082e27904836ae",
+          "authenticity": "ALLOWLISTED_LOCAL",
+          "parserVersion": "intel-parser-1.0.0",
+          "isSecondaryReporting": false
+        }
+      ],
+      "publicationDate": "2026-05-28",
+      "findingType": "mathematical-cryptanalysis",
+      "attackModel": {
+        "classicalAttacker": true,
+        "quantumAttacker": false,
+        "passive": true,
+        "active": false,
+        "offline": true,
+        "online": false,
+        "asymptotic": true,
+        "concrete": false,
+        "demonstrated": false,
+        "complexityNotes": [
+          "SYNTHETIC: asymptotic only",
+          "No concrete bit-security estimate for ML-KEM-512",
+          "ML-KEM-768 and ML-KEM-1024 not analyzed"
+        ]
+      },
+      "securityImpact": "SYNTHETIC: theoretical security-margin discussion for category-1 only. Practical organizational impact UNKNOWN without expert cryptographic review and concrete cost analysis.",
+      "relationships": [
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-512",
+          "rationale": "Authors explicitly discuss only category-1 / ML-KEM-512-equivalent margins.",
+          "evidenceRefs": [
+            "synth-primary-mlkem512-theoretical"
+          ]
+        },
+        {
+          "strength": "NOT_APPLICABLE",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-768",
+          "rationale": "Paper states ML-KEM-768 was not analyzed and is out of scope.",
+          "evidenceRefs": [
+            "synth-primary-mlkem512-theoretical"
+          ]
+        },
+        {
+          "strength": "NOT_APPLICABLE",
+          "targetKind": "parameter-set",
+          "targetId": "ps-ml-kem-1024",
+          "rationale": "Paper states ML-KEM-1024 was not analyzed and is out of scope.",
+          "evidenceRefs": [
+            "synth-primary-mlkem512-theoretical"
+          ]
+        },
+        {
+          "strength": "MAY_AFFECT",
+          "targetKind": "primitive",
+          "targetId": "prim-ml-kem",
+          "rationale": "Family relevance only where the analyzed parameter set is present; not a family-wide break.",
+          "evidenceRefs": [
+            "synth-primary-mlkem512-theoretical"
+          ]
+        },
+        {
+          "strength": "SHARES_ASSUMPTION",
+          "targetKind": "assumption",
+          "targetId": "assump-mlwe",
+          "rationale": "Discussion is about MLWE hardness margins, not a named implementation bug.",
+          "evidenceRefs": [
+            "synth-primary-mlkem512-theoretical"
+          ]
+        }
+      ],
+      "applicabilityConditions": [
+        {
+          "id": "cond-concrete-cost-512",
+          "description": "Concrete attack cost for ML-KEM-512 must be established by expert analysis before operational conclusions.",
+          "required": true,
+          "status": "unknown"
+        },
+        {
+          "id": "cond-param-512-only",
+          "description": "Only ML-KEM-512 parameter set is in scope for this paper.",
+          "required": true,
+          "status": "unknown"
+        }
+      ],
+      "status": "CLAIM_EXTRACTED",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "5 relationship(s) extracted."
+        ]
+      },
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "synthetic": true
+    }
+  ],
+  "matches": [
+    {
+      "matchId": "2e2093678b72f3377950ec55",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-comment-mlkem-panic",
+      "observationIds": [
+        "obs-comment-panic"
+      ],
+      "matchingRule": "weak-observation-primitive",
+      "rationale": "Family relevance only where the analyzed parameter set is present; not a family-wide break. Matched via weak observation (PARSED_FROM_SOURCE/COMMENT_MATCH).",
+      "relationshipStrength": "MAY_AFFECT",
+      "matchedPrimitive": "prim-ml-kem",
+      "observationKind": "PARSED_FROM_SOURCE",
+      "detectionCategory": "COMMENT_MATCH",
+      "environment": "development",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Algorithm token present under weak evidence category."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Asset parameter set not observed; cannot confirm parameter-specific applicability.",
+        "Observation is not direct runtime usage; active exposure unconfirmed."
+      ]
+    },
+    {
+      "matchId": "4bf67183187dba095932fba5",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-prod-mlkem768",
+      "observationIds": [
+        "obs-mlkem768-prod"
+      ],
+      "matchingRule": "primitive-match-parameter-mismatch",
+      "rationale": "Family relevance only where the analyzed parameter set is present; not a family-wide break. Asset primitive matches ML-KEM, but observed parameter set is outside the finding's affected sets.",
+      "relationshipStrength": "NOT_APPLICABLE",
+      "matchedPrimitive": "prim-ml-kem",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "environment": "production",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Primitive matched; parameter set explicitly out of scope for this finding."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Parameter-set mismatch: finding does not claim applicability to this parameter set."
+      ]
+    },
+    {
+      "matchId": "767d5a0851bff6c01b9b8f57",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-prod-mlkem512",
+      "observationIds": [
+        "obs-mlkem512-prod"
+      ],
+      "matchingRule": "parameter-set-direct",
+      "rationale": "Authors explicitly discuss only category-1 / ML-KEM-512-equivalent margins.",
+      "relationshipStrength": "MAY_AFFECT",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedParameterSet": "ps-ml-kem-512",
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "environment": "production",
+      "confidence": {
+        "level": "high",
+        "rationale": [
+          "Exact parameter set match."
+        ]
+      },
+      "unresolvedQuestions": []
+    },
+    {
+      "matchId": "cf0a44eade6ac47becffa790",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-prod-mlkem1024",
+      "observationIds": [
+        "obs-mlkem1024-prod"
+      ],
+      "matchingRule": "primitive-match-parameter-mismatch",
+      "rationale": "Family relevance only where the analyzed parameter set is present; not a family-wide break. Asset primitive matches ML-KEM, but observed parameter set is outside the finding's affected sets.",
+      "relationshipStrength": "NOT_APPLICABLE",
+      "matchedPrimitive": "prim-ml-kem",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "environment": "production",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Primitive matched; parameter set explicitly out of scope for this finding."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Parameter-set mismatch: finding does not claim applicability to this parameter set."
+      ]
+    },
+    {
+      "matchId": "d45704758abecba4f60d8eae",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-dep-mlkem-capability-unused",
+      "observationIds": [
+        "obs-dep-capability"
+      ],
+      "matchingRule": "dependency-capability-without-usage",
+      "rationale": "Authors explicitly discuss only category-1 / ML-KEM-512-equivalent margins. Parameter set matches, but dependency capability without active usage cannot confirm exposure.",
+      "relationshipStrength": "MAY_AFFECT",
+      "matchedPrimitive": "prim-ml-kem",
+      "matchedParameterSet": "ps-ml-kem-512",
+      "observationKind": "INFERRED",
+      "detectionCategory": "IMPORT_DETECTED",
+      "environment": "development",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Exact parameter set under capability-only dependency evidence."
+        ]
+      },
+      "unresolvedQuestions": [
+        "Dependency advertises capability; no confirmed negotiated/runtime usage."
+      ]
+    }
+  ],
+  "exposures": [
+    {
+      "assessmentId": "0083c6307d7b87e29195d4ae0dc2",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-prod-mlkem512",
+      "matchIds": [
+        "767d5a0851bff6c01b9b8f57"
+      ],
+      "observationIds": [
+        "obs-mlkem512-prod"
+      ],
+      "state": "REQUIRES_EXPERT_REVIEW",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "5 relationship(s) extracted."
+        ]
+      },
+      "supportingEvidence": [
+        "parameter-set-direct: Authors explicitly discuss only category-1 / ML-KEM-512-equivalent margins."
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [
+        "Independent cryptographic expert review of practical significance."
+      ],
+      "applicabilityNotes": [
+        "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
+      ],
+      "assessedAt": "2026-06-02T00:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "02b654313b5a8abe298546f7e2ab",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-comment-mlkem-panic",
+      "matchIds": [
+        "2e2093678b72f3377950ec55"
+      ],
+      "observationIds": [
+        "obs-comment-panic"
+      ],
+      "state": "REQUIRES_EXPERT_REVIEW",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "5 relationship(s) extracted."
+        ]
+      },
+      "supportingEvidence": [
+        "weak-observation-primitive: Family relevance only where the analyzed parameter set is present; not a family-wide break. Matched via weak observation (PARSED_FROM_SOURCE/COMMENT_MATCH)."
+      ],
+      "contradictingEvidence": [
+        "Weak inventory evidence (PARSED_FROM_SOURCE/COMMENT_MATCH)."
+      ],
+      "missingEvidence": [
+        "Asset parameter set not observed; cannot confirm parameter-specific applicability.",
+        "Observation is not direct runtime usage; active exposure unconfirmed.",
+        "Independent cryptographic expert review of practical significance."
+      ],
+      "applicabilityNotes": [
+        "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
+      ],
+      "assessedAt": "2026-06-02T00:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "90ea62c2310a70a1503730a7926c",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-prod-mlkem768",
+      "matchIds": [
+        "4bf67183187dba095932fba5"
+      ],
+      "observationIds": [
+        "obs-mlkem768-prod"
+      ],
+      "state": "NOT_AFFECTED_BY_THIS_FINDING",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Primitive matched; parameter set explicitly out of scope for this finding."
+        ]
+      },
+      "supportingEvidence": [],
+      "contradictingEvidence": [
+        "Family relevance only where the analyzed parameter set is present; not a family-wide break. Asset primitive matches ML-KEM, but observed parameter set is outside the finding's affected sets."
+      ],
+      "missingEvidence": [],
+      "applicabilityNotes": [
+        "Evaluated against this finding only — not a claim of general security."
+      ],
+      "assessedAt": "2026-06-02T00:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "c137c56fd7262919f872b56cb3ca",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-prod-mlkem1024",
+      "matchIds": [
+        "cf0a44eade6ac47becffa790"
+      ],
+      "observationIds": [
+        "obs-mlkem1024-prod"
+      ],
+      "state": "NOT_AFFECTED_BY_THIS_FINDING",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Primitive matched; parameter set explicitly out of scope for this finding."
+        ]
+      },
+      "supportingEvidence": [],
+      "contradictingEvidence": [
+        "Family relevance only where the analyzed parameter set is present; not a family-wide break. Asset primitive matches ML-KEM, but observed parameter set is outside the finding's affected sets."
+      ],
+      "missingEvidence": [],
+      "applicabilityNotes": [
+        "Evaluated against this finding only — not a claim of general security."
+      ],
+      "assessedAt": "2026-06-02T00:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    },
+    {
+      "assessmentId": "d30cadc3aa7a8b1fb1163020b503",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-dep-mlkem-capability-unused",
+      "matchIds": [
+        "d45704758abecba4f60d8eae"
+      ],
+      "observationIds": [
+        "obs-dep-capability"
+      ],
+      "state": "REQUIRES_EXPERT_REVIEW",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "5 relationship(s) extracted."
+        ]
+      },
+      "supportingEvidence": [
+        "dependency-capability-without-usage: Authors explicitly discuss only category-1 / ML-KEM-512-equivalent margins. Parameter set matches, but dependency capability without active usage cannot confirm exposure."
+      ],
+      "contradictingEvidence": [
+        "Weak inventory evidence (INFERRED/IMPORT_DETECTED).",
+        "Capability without confirmed usage."
+      ],
+      "missingEvidence": [
+        "Dependency advertises capability; no confirmed negotiated/runtime usage.",
+        "Independent cryptographic expert review of practical significance."
+      ],
+      "applicabilityNotes": [
+        "Mathematical/theoretical result requires cryptographic interpretation beyond deterministic matching."
+      ],
+      "assessedAt": "2026-06-02T00:00:00.000Z",
+      "knowledgeBaseVersion": "kb-2026.11.0",
+      "engineVersion": "0.1.0"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "47b3016d78631496b27f9126",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-dep-mlkem-capability-unused",
+      "exposureAssessmentId": "d30cadc3aa7a8b1fb1163020b503",
+      "action": "obtain-expert-review",
+      "rationale": "Finding: [SYNTHETIC] Theoretical asymptotic improvement discussed only for ML-KEM-512-equivalent margins. Exposure state: REQUIRES_EXPERT_REVIEW. Expert cryptographic review needed before operational changes. Do not treat theoretical advances as confirmed production vulnerabilities. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "5 relationship(s) extracted."
+        ]
+      },
+      "prerequisites": [
+        "Engage qualified cryptographic expertise."
+      ],
+      "verificationRequirements": [
+        "Record independent cryptographic review outcome.",
+        "Update finding status only after explicit expert disposition."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "6ac32f429baacf7f9a66fec2",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-prod-mlkem512",
+      "exposureAssessmentId": "0083c6307d7b87e29195d4ae0dc2",
+      "action": "obtain-expert-review",
+      "rationale": "Finding: [SYNTHETIC] Theoretical asymptotic improvement discussed only for ML-KEM-512-equivalent margins. Exposure state: REQUIRES_EXPERT_REVIEW. Expert cryptographic review needed before operational changes. Do not treat theoretical advances as confirmed production vulnerabilities. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "5 relationship(s) extracted."
+        ]
+      },
+      "prerequisites": [
+        "Engage qualified cryptographic expertise."
+      ],
+      "verificationRequirements": [
+        "Record independent cryptographic review outcome.",
+        "Update finding status only after explicit expert disposition."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "7a4d416050df09b5108ee487",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-prod-mlkem768",
+      "exposureAssessmentId": "90ea62c2310a70a1503730a7926c",
+      "action": "no-immediate-change",
+      "rationale": "Finding: [SYNTHETIC] Theoretical asymptotic improvement discussed only for ML-KEM-512-equivalent margins. Exposure state: NOT_AFFECTED_BY_THIS_FINDING. Not affected by this finding — no migration action required for this claim. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "none",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Primitive matched; parameter set explicitly out of scope for this finding."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Keep historical assessment.",
+        "Subscribe to research updates for this finding family."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "da2b2466f2c1568081c6e8a7",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-comment-mlkem-panic",
+      "exposureAssessmentId": "02b654313b5a8abe298546f7e2ab",
+      "action": "obtain-expert-review",
+      "rationale": "Finding: [SYNTHETIC] Theoretical asymptotic improvement discussed only for ML-KEM-512-equivalent margins. Exposure state: REQUIRES_EXPERT_REVIEW. Expert cryptographic review needed before operational changes. Do not treat theoretical advances as confirmed production vulnerabilities. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "medium",
+      "confidence": {
+        "level": "low",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Deterministic engine cannot confirm practical organizational exposure.",
+          "Source authenticity: ALLOWLISTED_LOCAL",
+          "Publication type: synthetic",
+          "Status: SOURCE_VERIFIED",
+          "5 relationship(s) extracted."
+        ]
+      },
+      "prerequisites": [
+        "Engage qualified cryptographic expertise."
+      ],
+      "verificationRequirements": [
+        "Record independent cryptographic review outcome.",
+        "Update finding status only after explicit expert disposition."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "f0e8edf7f85a24aafb93307c",
+      "findingId": "finding-synth-mlkem512-asymp-only",
+      "assetId": "asset-prod-mlkem1024",
+      "exposureAssessmentId": "c137c56fd7262919f872b56cb3ca",
+      "action": "no-immediate-change",
+      "rationale": "Finding: [SYNTHETIC] Theoretical asymptotic improvement discussed only for ML-KEM-512-equivalent margins. Exposure state: NOT_AFFECTED_BY_THIS_FINDING. Not affected by this finding — no migration action required for this claim. SYNTHETIC finding — for lab demonstration only.",
+      "priority": "none",
+      "confidence": {
+        "level": "medium",
+        "rationale": [
+          "Recommendation confidence tracks exposure evidence strength, not organizational urgency alone.",
+          "Primitive matched; parameter set explicitly out of scope for this finding."
+        ]
+      },
+      "prerequisites": [],
+      "verificationRequirements": [
+        "Keep historical assessment.",
+        "Subscribe to research updates for this finding family."
+      ],
+      "rollbackConsiderations": [
+        "Do not auto-revert without recording post-change discovery evidence.",
+        "Preserve prior certificates/configs until verification succeeds."
+      ],
+      "status": "open"
+    }
+  ],
+  "limitations": [
+    "Ingestion success does not imply scientific validation of claims.",
+    "Secondary reporting and news are never treated as proof of vulnerability.",
+    "Assumption-level matches do not confirm practical attacks against deployments.",
+    "Parameter-set applicability is evaluated independently; family-wide extrapolation is refused.",
+    "Dependency capability ≠ active usage; comments/strings ≠ runtime crypto.",
+    "Exposure confidence is independent of organizational priority.",
+    "Recommendations are decision support only — no automatic migration or config changes.",
+    "Remote authoritative sources are registered but disabled in v1; local allowlisted fixtures are used.",
+    "No FIPS validation, certification, or production-readiness claims are made."
+  ]
+}

@@ -22,8 +22,8 @@ git rev-parse HEAD
 | Suite | Command | Result |
 |-------|---------|--------|
 | Discovery | `npm run test:discovery` | **20/20** passed (pre- and post-) |
-| Intelligence | `npm run test:intelligence` | **12/12** passed (new) |
-| Full suite | `npm test` | **275/275** passed (was 263 + 12 intelligence) |
+| Intelligence | `npm run test:intelligence` | **13/13** passed (incl. misleading-disclosure core scenario) |
+| Full suite | `npm test` | See latest push CI / local `npm test` after ADV-CORE-1 |
 
 ## 3. Architecture decisions
 
@@ -76,7 +76,9 @@ Asset/finding/exposure-linked actions with prerequisites, verification requireme
 
 ## 14. Adversarial tests
 
-See `docs/intelligence/adversarial-test-matrix.md`. Executed via `npm run test:intelligence` → 12/12.
+See `docs/intelligence/adversarial-test-matrix.md`. Executed via `npm run test:intelligence` → 13/13.
+
+**Central value-proposition scenario** (`npm run demo:intelligence:adversarial`): sensational “ML-KEM broken” news + theoretical ML-KEM-512-only primary paper + multi-parameter inventory + unused dependency → **0 `CONFIRMED_AFFECTED`**, news skipped, 768/1024 `NOT_AFFECTED_BY_THIS_FINDING`, in-scope assets `REQUIRES_EXPERT_REVIEW` only. Evidence: `docs/evidence/intelligence/adversarial-misleading-disclosure.md`.
 
 ## 15. Full regression
 

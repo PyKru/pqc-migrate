@@ -280,6 +280,39 @@ function evaluateFindingAgainstAsset(
         asset.parameterSet ?? String(asset.keySize ?? "")
       );
       if (assetPs?.parameterSetId === ps.parameterSetId) {
+        // Exact parameter identity still cannot upgrade weak/capability-only evidence.
+        if (isCapabilityOnly(asset)) {
+          return {
+            rule: "dependency-capability-without-usage",
+            strength: "MAY_AFFECT",
+            rationale: `${rel.rationale} Parameter set matches, but dependency capability without active usage cannot confirm exposure.`,
+            matchedPrimitive: prim?.primitiveId,
+            matchedParameterSet: ps.parameterSetId,
+            unresolved: [
+              "Dependency advertises capability; no confirmed negotiated/runtime usage.",
+            ],
+            confidenceLevel: "low",
+            confidenceRationale: [
+              "Exact parameter set under capability-only dependency evidence.",
+            ],
+          };
+        }
+        if (isWeakEvidence(asset)) {
+          return {
+            rule: "weak-observation-primitive",
+            strength: "MAY_AFFECT",
+            rationale: `${rel.rationale} Parameter set token matched under weak observation evidence.`,
+            matchedPrimitive: prim?.primitiveId,
+            matchedParameterSet: ps.parameterSetId,
+            unresolved: [
+              "Observation is not direct runtime usage; active exposure unconfirmed.",
+            ],
+            confidenceLevel: "low",
+            confidenceRationale: [
+              "Exact parameter set under weak inventory evidence.",
+            ],
+          };
+        }
         return {
           rule: "parameter-set-direct",
           strength: rel.strength,

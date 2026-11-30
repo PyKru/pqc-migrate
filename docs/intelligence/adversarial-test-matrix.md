@@ -18,5 +18,8 @@ Covered by `tests/unit/intelligence/pipeline.test.ts` and synthetic fixtures.
 | ADV-EXP-3 | RSA-2048 deprecation + direct TLS | May `CONFIRMED_AFFECTED` |
 | ADV-REA-1 | Retraction | Prior history kept; state → not affected |
 | ADV-REP-1 | Same inputs | Equivalent exposure states |
+| ADV-CORE-1 | Sensational “ML-KEM broken” news + theoretical ML-KEM-512-only primary + multi-param inventory + unused capability | **0 confirmed**; news skipped; 768/1024 not affected; expert review for in-scope theoretical; no blanket org alert |
+
+Central scenario docs: [`adversarial-misleading-disclosure.md`](./adversarial-misleading-disclosure.md) · run `npm run demo:intelligence:adversarial`.
 
 Remote redirect / live rate-limit tests are deferred until remote adapters are enabled.
