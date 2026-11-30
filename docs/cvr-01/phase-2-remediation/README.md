@@ -24,3 +24,7 @@ Closes High findings F-P2-01..04 from the independent review. Original review pa
 | [implementation-verdict.md](./implementation-verdict.md) | Status |
 
 This status means ready for independent reverification — **not** independently closed.
+
+## Independent reverification
+
+See [`../phase-2-remediation-independent-review/`](../phase-2-remediation-independent-review/) — verdict `PHASE_2_REMEDIATION_VERIFIED_WITH_LIMITATIONS` (COI disclosed).

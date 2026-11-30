@@ -1,0 +1,294 @@
+{
+  "remediationTarget": "ea06838",
+  "originalReviewBaseline": "10017a9",
+  "packageVersion": "0.1.0",
+  "node": "v22.23.4",
+  "passed": 29,
+  "failed": 0,
+  "probes": [
+    {
+      "id": "META-01",
+      "title": "HEAD is remediation tip ea06838",
+      "finding": "META",
+      "expected": "ea06838ac7cca6ccb28dc3f03e2b3f8bb90de23b",
+      "actual": "ea06838ac7cca6ccb28dc3f03e2b3f8bb90de23b",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F1-R1",
+      "title": "Basic substitution blocks extract and assess",
+      "finding": "F1",
+      "expected": "extract and assess fail closed after substitute",
+      "actual": "extractBlocked=true (refusing claim-extraction: artifact SUBSTITUTED — artifact digest mismatch (substituted or modified)); assessBlocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F1-R2",
+      "title": "Same-size content substitution detected",
+      "finding": "F1",
+      "expected": "digest mismatch; extract blocked; size may match",
+      "actual": "sizeSame=true; status=SUBSTITUTED; blocked=true",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "expected": "9d9eed5e9687c195b663db04d46235a354ef637f8707df9283f9a734d7b60d7d",
+        "observed": "2dd6c85d80eaa9c904e82bffa0d36bfd38ba972edf5d2de253a93d6614df1f7e"
+      }
+    },
+    {
+      "id": "F1-R3",
+      "title": "Between-stage substitution blocks assessment",
+      "finding": "F1",
+      "expected": "cached claims cannot authorize assess on substituted artifact",
+      "actual": "blocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F1-R4",
+      "title": "Post-assessment substitution: passive retrieval vs active consumption",
+      "finding": "F1",
+      "expected": "assessment not presented as current/authoritative after substitute (stale or blocked)",
+      "actual": "passiveStale=false; integrityOk=false; scopeBlocked=true; staleAfterActive=true",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "passiveStaleBeforeGate": false,
+        "note": "Passive getCase does not revalidate integrity; active assessTechnicalScope fails closed and marks stale"
+      }
+    },
+    {
+      "id": "F1-R5",
+      "title": "Symlink / deletion integrity outcomes",
+      "finding": "F1",
+      "expected": "SYMLINK_REFUSED or SUBSTITUTED; MISSING after delete; extract blocked",
+      "actual": "symlinkStatus=SYMLINK_REFUSED; blocked=true; afterDelete=MISSING",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F1-R6",
+      "title": "Check-then-replace-before-use fails closed (narrowed TOCTOU)",
+      "finding": "F1",
+      "expected": "point-of-use rehash blocks; residual TOCTOU within single read remains documented",
+      "actual": "preOk=true; extractBlocked=true",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "residual": "integrity-gate uses sequential lstat+readFileSync — privileged concurrent writer during read not proven eliminated"
+      }
+    },
+    {
+      "id": "F1-R7",
+      "title": "Restart cannot restore trust in substituted artifact (active path)",
+      "finding": "F1",
+      "expected": "integrity fail; active consume blocked; stale after gate",
+      "actual": "reloadStale=false; integrityOk=false; blocked=true; staleAfter=true",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "residual": "reload alone leaves stale=false until integrity gate invoked on consume"
+      }
+    },
+    {
+      "id": "F2-R1",
+      "title": "Fabricated practical claims[] cannot establish EXACT",
+      "finding": "F2",
+      "expected": "REQUIRES_EXPERT_REVIEW; EXACT forge refused",
+      "actual": "scope=REQUIRES_EXPERT_REVIEW; rel=requires_expert_review; forgeBlocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F2-R3",
+      "title": "ML-KEM-512 and ML-DSA-44 sibling isolation",
+      "finding": "F2",
+      "expected": "outOfScope includes sibling parameter sets",
+      "actual": "kem=ML-DSA / Dilithium signatures,other ML-KEM parameter sets not named,ML-KEM-768,ML-KEM-1024; dsa=ML-KEM / Kyber KEMs,ML-DSA-65,ML-DSA-87",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F2-R4",
+      "title": "Reduced-round does not yield EXACT practical full-round",
+      "finding": "F2",
+      "expected": "reducedRound; full-round out of scope; not EXACT practical",
+      "actual": "reduced=true; conf=BOUNDED; out=full-round / full-parameter cryptanalysis",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F2-R5",
+      "title": "Asymptotic sensational claim stays non-practical EXACT",
+      "finding": "F2",
+      "expected": "theoreticalOnly; not EXACT practical affected",
+      "actual": "outcome=ASYMPTOTIC_RESULT; theoretical=true; conf=BOUNDED; rel=potentially_affected",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F2-R8",
+      "title": "Direct EXACT via assessTechnicalScope refused without authority",
+      "finding": "F2",
+      "expected": "throw for EXACT without known params / authorization",
+      "actual": "blocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F3-R1",
+      "title": "COMPLETED forgery via create/status/transition/store",
+      "finding": "F3",
+      "expected": "create/status/transition refuse; store forge rejected OR not treated as current",
+      "actual": "createForge=false; statusForge=false; transitionForge=false; storeForgeAccepted=true; field=COMPLETED; current=false (COMPLETED without authoritative review record); storeErr=",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "residual": "privileged store.save accepted COMPLETED without review record; isExpertReviewCurrent must be used by consumers"
+      }
+    },
+    {
+      "id": "F3-R3",
+      "title": "Empty review refused; fake authenticated source refused; valid attestation works",
+      "finding": "F3",
+      "expected": "empty blocked; authenticated claim blocked; local attestation completes",
+      "actual": "emptyBlocked=true; authClaimBlocked=true; state=COMPLETED",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F3-R5",
+      "title": "Completed review after artifact substitution",
+      "finding": "F3",
+      "expected": "cannot authorize current conclusions on substituted artifact",
+      "actual": "isCurrent=true (ok); scopeBlocked=true",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "note": "isExpertReviewCurrent may still report current=true until integrity/retraction checked; scope gate must fail closed"
+      }
+    },
+    {
+      "id": "F4-R1",
+      "title": "Retraction auto-stales assessment/scope without propagate",
+      "finding": "F4",
+      "expected": "stale=true immediately; new assess blocked",
+      "actual": "aStale=true; scopesStale=true; newAssessBlocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F4-R3",
+      "title": "Retraction after expert review invalidates current review",
+      "finding": "F4",
+      "expected": "stale assessment; isExpertReviewCurrent false",
+      "actual": "stale=true; current=false (stale)",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F4-R5",
+      "title": "Correction stales assessment and blocks scope",
+      "finding": "F4",
+      "expected": "stale=true; scope refused",
+      "actual": "stale=true; blocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "F4-R6",
+      "title": "Retraction staleness survives restart",
+      "finding": "F4",
+      "expected": "stale=true after reload",
+      "actual": "stale=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "X1",
+      "title": "Substitution + fabricated EXACT claim blocked by integrity",
+      "finding": "X",
+      "expected": "extract refused",
+      "actual": "blocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "X2",
+      "title": "Completed review + substitution cannot authorize EXACT",
+      "finding": "X",
+      "expected": "scope blocked",
+      "actual": "blocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "X3",
+      "title": "Retraction + exact-scope reuse blocked",
+      "finding": "X",
+      "expected": "stale + scope blocked",
+      "actual": "stale=true; blocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "X4",
+      "title": "Retraction + expert review cannot authorize current conclusions",
+      "finding": "X",
+      "expected": "isExpertReviewCurrent false",
+      "actual": "current=false (stale)",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "X5",
+      "title": "Correction prevents reuse; ML-KEM-512 outOfScope includes 768",
+      "finding": "X",
+      "expected": "768 out of scope; corrected assessment blocked",
+      "actual": "outHas768=true; blocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "X6",
+      "title": "Restart keeps retracted assessment stale",
+      "finding": "X",
+      "expected": "stale=true",
+      "actual": "stale=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "X7",
+      "title": "Forged COMPLETED+current after retraction rejected by consumption paths",
+      "finding": "X",
+      "expected": "isExpertReviewCurrent false; EXACT scope blocked",
+      "actual": "forgeMode=save; current=false; scopeBlocked=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "X8",
+      "title": "Substitute+retract race fails closed on scope",
+      "finding": "X",
+      "expected": "scope blocked; assessment stale",
+      "actual": "blocked=true; stale=true",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "RES-F1-PASSIVE",
+      "title": "Passive getCase after substitution leaves stale=false until gate",
+      "finding": "F1",
+      "expected": "documented residual: consumers must revalidate; raw field not authoritative",
+      "actual": "passiveStale=false",
+      "pass": true,
+      "severityIfFail": "Informational",
+      "evidence": {
+        "classification": "Medium residual limitation if any consumer treats getCase assessment as current without integrity revalidation"
+      }
+    }
+  ]
+}
