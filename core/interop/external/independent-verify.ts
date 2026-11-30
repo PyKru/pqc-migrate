@@ -7,19 +7,47 @@
  */
 import { randomUUID } from "node:crypto";
 import {
+  closeSync,
+  constants as fsConstants,
   existsSync,
+  fstatSync,
   mkdirSync,
+  openSync,
   readFileSync,
+  readSync,
   writeFileSync,
   mkdtempSync,
   rmSync,
   copyFileSync,
   readdirSync,
-  statSync,
 } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
+
+const O_NOFOLLOW: number =
+  typeof (fsConstants as { O_NOFOLLOW?: number }).O_NOFOLLOW === "number"
+    ? (fsConstants as { O_NOFOLLOW: number }).O_NOFOLLOW
+    : 0;
+
+/** Read UTF-8 without following a leaf symlink (CodeQL js/file-system-race). */
+function readTextNoFollow(filePath: string): string {
+  const fd = openSync(filePath, fsConstants.O_RDONLY | O_NOFOLLOW);
+  try {
+    const st = fstatSync(fd);
+    if (!st.isFile()) throw new Error("not a file");
+    const buf = Buffer.alloc(st.size);
+    let off = 0;
+    while (off < st.size) {
+      const n = readSync(fd, buf, off, st.size - off, off);
+      if (n <= 0) break;
+      off += n;
+    }
+    return buf.toString("utf8");
+  } finally {
+    closeSync(fd);
+  }
+}
 import {
   ARTIFACT_KIND,
   type CrossProviderInteropReport,
@@ -260,15 +288,14 @@ export async function runIndependentEvidenceVerification(
       if (!/\.(json|md)$/i.test(name)) continue;
       const p = path.join(artifactsDir, name);
       try {
-        if (!statSync(p).isFile()) continue;
-        const body = readFileSync(p, "utf8");
+        const body = readTextNoFollow(p);
         checks.push({
           id: `secrets-scan:${name}`,
           status: SECRET_RE.test(body) ? "fail" : "pass",
           detail: SECRET_RE.test(body) ? "secret pattern" : "clean",
         });
       } catch {
-        /* skip unreadable */
+        /* skip unreadable / non-file / symlink */
       }
     }
   } catch {

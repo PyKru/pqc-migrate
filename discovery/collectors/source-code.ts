@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
 import { fingerprintBytes } from "../identity";
+import { DiscoveryFsError, readFileNoFollow } from "../safe-fs";
 import { assertPathInScope } from "../scope";
 import type {
   CryptographicRole,
@@ -350,9 +351,21 @@ export const sourceCodeCollector: DiscoveryCollector = {
       for (const file of files) {
         try {
           assertPathInScope(ctx.scope, file);
-          const st = await fs.lstat(file);
-          if (st.size > ctx.scope.maxFileBytes) continue;
-          const text = await fs.readFile(file, "utf8");
+          let text: string;
+          try {
+            text = (await readFileNoFollow(file, {
+              maxBytes: ctx.scope.maxFileBytes,
+              encoding: "utf8",
+            })) as string;
+          } catch (err) {
+            if (
+              err instanceof DiscoveryFsError &&
+              (err.code === "FILE_TOO_LARGE" || err.code === "SYMLINK_REFUSED")
+            ) {
+              continue;
+            }
+            throw err;
+          }
           const ext = path.extname(file).toLowerCase();
           const parts = partitionSourceText(text, ext);
 

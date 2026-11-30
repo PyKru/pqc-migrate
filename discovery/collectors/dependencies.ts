@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
 import { fingerprintBytes } from "../identity";
+import { DiscoveryFsError, readFileNoFollow } from "../safe-fs";
 import { assertPathInScope } from "../scope";
 import type {
   CryptographicRole,
@@ -45,14 +46,6 @@ const HINTS: Array<{
     note: "Password KDF library — not a public-key PQC migration driver",
   },
 ];
-
-async function readJson(file: string): Promise<unknown | null> {
-  try {
-    return JSON.parse(await fs.readFile(file, "utf8"));
-  } catch {
-    return null;
-  }
-}
 
 function namesFromPackageJson(doc: unknown): string[] {
   const out: string[] = [];
@@ -124,23 +117,40 @@ export const dependenciesCollector: DiscoveryCollector = {
       for (const file of candidates) {
         try {
           assertPathInScope(ctx.scope, file);
-          const st = await fs.lstat(file).catch(() => null);
-          if (!st || st.isSymbolicLink() || !st.isFile()) continue;
-          if (st.size > ctx.scope.maxFileBytes) continue;
+          let text: string;
+          try {
+            text = (await readFileNoFollow(file, {
+              maxBytes: ctx.scope.maxFileBytes,
+              encoding: "utf8",
+            })) as string;
+          } catch (err) {
+            if (
+              err instanceof DiscoveryFsError &&
+              (err.code === "FILE_TOO_LARGE" ||
+                err.code === "SYMLINK_REFUSED" ||
+                err.code === "NOT_A_FILE")
+            ) {
+              continue;
+            }
+            throw err;
+          }
 
           let names: string[] = [];
           if (file.endsWith("package.json")) {
-            const doc = await readJson(file);
+            let doc: unknown = null;
+            try {
+              doc = JSON.parse(text);
+            } catch {
+              doc = null;
+            }
             names = namesFromPackageJson(doc);
           } else if (file.endsWith("requirements.txt")) {
-            names = namesFromRequirements(await fs.readFile(file, "utf8"));
+            names = namesFromRequirements(text);
           } else if (file.endsWith("pyproject.toml")) {
-            const text = await fs.readFile(file, "utf8");
             names = [...text.matchAll(/["']([A-Za-z0-9_.-]+)["']\s*[>=<]/g)].map(
               (m) => m[1]!,
             );
           }
-
           for (const name of names) {
             for (const hint of HINTS) {
               if (!hint.pattern.test(name)) continue;

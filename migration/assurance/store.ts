@@ -36,6 +36,7 @@ import {
   assertStoreBoundary,
   containedArtifactPath,
   openCreateNoFollowFlags,
+  openDirectoryNoFollowFd,
   openReadNoFollowFlags,
   prepareContainedStoreDir,
 } from "./paths";
@@ -133,11 +134,14 @@ export function atomicWrite(filePath: string, body: string, mode = 0o600) {
   assertNotSymlink(filePath, "atomicWrite result");
 
   try {
-    const dirFd = openSync(dir, fsConstants.O_RDONLY);
-    try {
-      fsyncSync(dirFd);
-    } finally {
-      closeSync(dirFd);
+    // Same O_NOFOLLOW|O_DIRECTORY fd used for fsync (CodeQL TOCTOU).
+    const dirFd = openDirectoryNoFollowFd(dir);
+    if (dirFd >= 0) {
+      try {
+        fsyncSync(dirFd);
+      } finally {
+        closeSync(dirFd);
+      }
     }
   } catch {
     /* some FS deny directory fsync — rename already happened */

@@ -13,10 +13,9 @@ import {
 } from "../migration/assurance/run";
 import { verifyAssuranceStore } from "../migration/assurance/verify";
 
-const out =
-  process.argv.includes("--out")
-    ? process.argv[process.argv.indexOf("--out") + 1]
-    : path.join(tmpdir(), `pqc-assurance-demo-${Date.now()}`);
+const out = process.argv.includes("--out")
+  ? process.argv[process.argv.indexOf("--out") + 1]!
+  : mkdtempSync(path.join(tmpdir(), "pqc-assurance-demo-"));
 mkdirSync(out, { recursive: true });
 const root = mkdtempSync(path.join(out, "runs-"));
 

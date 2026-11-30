@@ -168,12 +168,12 @@ export function assertRealDirectory(absPath: string, label = "directory"): void 
 
 /**
  * Open a directory with O_NOFOLLOW|O_DIRECTORY when the platform supports it.
+ * Returns an fd the caller must close (or -1 when no-follow is unavailable).
  */
-export function openDirectoryNoFollow(dirPath: string): void {
+export function openDirectoryNoFollowFd(dirPath: string): number {
   const flags = fsConstants.O_RDONLY | O_NOFOLLOW | O_DIRECTORY;
   try {
-    const fd = openSync(dirPath, flags);
-    closeSync(fd);
+    return openSync(dirPath, flags);
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === "ELOOP" || code === "EINVAL" || code === "ENOTDIR") {
@@ -184,7 +184,7 @@ export function openDirectoryNoFollow(dirPath: string): void {
     }
     // If O_NOFOLLOW unsupported (flags 0), fall through — already lstat'd.
     if (O_NOFOLLOW === 0 && code !== "ENOENT") {
-      return;
+      return -1;
     }
     if (code === "ENOENT") {
       throw new AssurancePathError(
@@ -194,6 +194,14 @@ export function openDirectoryNoFollow(dirPath: string): void {
     }
     throw err;
   }
+}
+
+/**
+ * Open a directory with O_NOFOLLOW|O_DIRECTORY when the platform supports it.
+ */
+export function openDirectoryNoFollow(dirPath: string): void {
+  const fd = openDirectoryNoFollowFd(dirPath);
+  if (fd >= 0) closeSync(fd);
 }
 
 /**

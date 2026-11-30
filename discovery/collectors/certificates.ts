@@ -4,6 +4,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
 import { fingerprintBytes } from "../identity";
+import { DiscoveryFsError, readFileNoFollow } from "../safe-fs";
 import { assertPathInScope } from "../scope";
 import type {
   CryptographicRole,
@@ -214,19 +215,27 @@ export const certificatesCollector: DiscoveryCollector = {
         if (!CERT_EXT.has(ext) && !file.toLowerCase().includes("cert")) continue;
         try {
           assertPathInScope(ctx.scope, file);
-          const st = await fs.lstat(file);
-          if (st.isSymbolicLink()) continue;
-          if (st.size > ctx.scope.maxFileBytes) {
-            failures.push({
-              collectorId: "certificates",
-              status: "partial",
-              code: "FILE_TOO_LARGE",
-              message: `skipped oversized file`,
-              retriable: false,
-            });
-            continue;
+          let raw: Buffer;
+          try {
+            raw = (await readFileNoFollow(file, {
+              maxBytes: ctx.scope.maxFileBytes,
+            })) as Buffer;
+          } catch (err) {
+            if (err instanceof DiscoveryFsError && err.code === "FILE_TOO_LARGE") {
+              failures.push({
+                collectorId: "certificates",
+                status: "partial",
+                code: "FILE_TOO_LARGE",
+                message: `skipped oversized file`,
+                retriable: false,
+              });
+              continue;
+            }
+            if (err instanceof DiscoveryFsError && err.code === "SYMLINK_REFUSED") {
+              continue;
+            }
+            throw err;
           }
-          const raw = await fs.readFile(file);
           const obs = parseCert(file, raw, ctx);
           if (obs) observations.push(obs);
         } catch (err) {

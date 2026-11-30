@@ -1,0 +1,87 @@
+/**
+ * TOCTOU-safe file reads for discovery collectors (CodeQL js/file-system-race).
+ * Open with O_NOFOLLOW, then fstat/read on the same fd — never lstat-then-readFile.
+ */
+import {
+  closeSync,
+  constants as fsConstants,
+  fstatSync,
+  openSync,
+  readSync,
+} from "node:fs";
+import { promises as fsp } from "node:fs";
+
+const O_NOFOLLOW: number =
+  typeof (fsConstants as { O_NOFOLLOW?: number }).O_NOFOLLOW === "number"
+    ? (fsConstants as { O_NOFOLLOW: number }).O_NOFOLLOW
+    : 0;
+
+export class DiscoveryFsError extends Error {
+  readonly code: string;
+  constructor(message: string, code: string) {
+    super(message);
+    this.name = "DiscoveryFsError";
+    this.code = code;
+  }
+}
+
+function openReadNoFollow(filePath: string): number {
+  try {
+    return openSync(filePath, fsConstants.O_RDONLY | O_NOFOLLOW);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "ELOOP") {
+      throw new DiscoveryFsError("refusing symlink leaf", "SYMLINK_REFUSED");
+    }
+    throw err;
+  }
+}
+
+/**
+ * Read a regular file without following a leaf symlink.
+ * Optionally enforce maxBytes using fstat on the opened fd.
+ */
+export function readFileNoFollowSync(
+  filePath: string,
+  options?: { maxBytes?: number; encoding?: BufferEncoding },
+): Buffer | string {
+  const fd = openReadNoFollow(filePath);
+  try {
+    const st = fstatSync(fd);
+    if (!st.isFile()) {
+      throw new DiscoveryFsError("not a regular file", "NOT_A_FILE");
+    }
+    if (options?.maxBytes !== undefined && st.size > options.maxBytes) {
+      throw new DiscoveryFsError("file exceeds maxBytes", "FILE_TOO_LARGE");
+    }
+    const buf = Buffer.alloc(st.size);
+    let off = 0;
+    while (off < st.size) {
+      const n = readSync(fd, buf, off, st.size - off, off);
+      if (n <= 0) break;
+      off += n;
+    }
+    return options?.encoding ? buf.toString(options.encoding) : buf;
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** Async wrapper — still uses sync open/fstat/read for atomic no-follow semantics. */
+export async function readFileNoFollow(
+  filePath: string,
+  options?: { maxBytes?: number; encoding?: BufferEncoding },
+): Promise<Buffer | string> {
+  // Yield once so callers remain async-friendly without using readFile TOCTOU.
+  await Promise.resolve();
+  return readFileNoFollowSync(filePath, options);
+}
+
+/** Async walk helper still uses lstat for directory traversal (skip links). */
+export async function lstatNoThrow(filePath: string) {
+  try {
+    return await fsp.lstat(filePath);
+  } catch {
+    return null;
+  }
+}
