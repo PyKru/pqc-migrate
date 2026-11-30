@@ -75,6 +75,7 @@ Crypto / providers:
   compatibility
   algorithms
   providers
+  openssl probe
   phase3 evaluate
 
 Enterprise (phases 4–5):
@@ -125,6 +126,17 @@ async function main() {
 
   if (!cmd || cmd === "help" || cmd === "--help") {
     console.log(usage());
+    return;
+  }
+
+  if (cmd === "openssl" && (sub === "probe" || !sub)) {
+    const { probeOpenSsl, opensslCliRsaRoundTrip, ensureOpenSslProviderRegistered } =
+      await import("../core/providers/openssl-provider");
+    ensureOpenSslProviderRegistered();
+    print(
+      { probe: probeOpenSsl(), cliRsa: opensslCliRsaRoundTrip() },
+      format,
+    );
     return;
   }
 

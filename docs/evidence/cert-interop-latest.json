@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-11-29T23:52:29.487Z",
+  "createdAt": "2026-11-30T00:00:25.693Z",
   "cases": [
     {
       "id": "inventory-count",
@@ -35,19 +35,19 @@
       "id": "pem-api-2048-2048.crt",
       "category": "pem-roundtrip",
       "status": "pass",
-      "detail": "parsed RSA-2048 fp=5c62af4c18f1"
+      "detail": "parsed RSA-2048 fp=992e8b9efda5"
     },
     {
       "id": "pem-api-3072-3072.crt",
       "category": "pem-roundtrip",
       "status": "pass",
-      "detail": "parsed RSA-3072 fp=3f425130b2bb"
+      "detail": "parsed RSA-3072 fp=f02cdae23fad"
     },
     {
       "id": "pem-api-4096-4096.crt",
       "category": "pem-roundtrip",
       "status": "pass",
-      "detail": "parsed RSA-4096 fp=b66a713c1b5e"
+      "detail": "parsed RSA-4096 fp=9fc1d7260579"
     },
     {
       "id": "tls-matrix-size",
@@ -92,14 +92,44 @@
       "detail": "Java JSSE: unsupported"
     },
     {
+      "id": "hybrid-pq-binding-lab",
+      "category": "hybrid-pq-binding",
+      "status": "pass",
+      "detail": "Lab structural verify OK — pin PQ key before production trust"
+    },
+    {
+      "id": "hybrid-pq-binding-pinned",
+      "category": "hybrid-pq-binding",
+      "status": "pass",
+      "detail": "PKIX-candidate classical cert + pinned ML-DSA binding verified"
+    },
+    {
+      "id": "hybrid-pq-binding-tamper",
+      "category": "hybrid-pq-binding",
+      "status": "pass",
+      "detail": "tampered binding rejected"
+    },
+    {
       "id": "pq-ca-issued-leaf",
       "category": "x509-parse",
       "status": "skip",
-      "detail": "Skipped: public CA PQ/hybrid leaf issuance is not universally available — pilot only after CA + client sign-off."
+      "detail": "Public CA PQ leaf issuance still not universal — hybrid binding lab covers the migration interop path; CA pilots remain operator-specific."
+    },
+    {
+      "id": "openssl-probe",
+      "category": "openssl-provider",
+      "status": "pass",
+      "detail": "cli=OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024); nodeOpenSsl=3.5.9; pqcBackend=noble-fips-algorithms"
+    },
+    {
+      "id": "openssl-cli-rsa",
+      "category": "openssl-provider",
+      "status": "pass",
+      "detail": "openssl genrsa + Node OAEP round-trip (rsa)"
     }
   ],
   "summary": {
-    "pass": 15,
+    "pass": 20,
     "fail": 0,
     "skip": 1
   },

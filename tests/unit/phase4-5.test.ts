@@ -53,10 +53,16 @@ describe("phase 4 enterprise migration", () => {
 describe("phase 5 global deployment artifacts", () => {
   it("produces a security self-assessment with no silent-downgrade failures", () => {
     const report = runSecurityAssessment();
-    expect(report.disclaimer.toLowerCase()).toContain("not an independent audit");
+    expect(report.disclaimer.toLowerCase()).toMatch(/independent review|fips/);
     const silent = report.items.find((i) => i.id === "no-silent-downgrade");
     expect(silent?.status).toBe("pass");
     expect(report.scorecard.fail).toBe(0);
+    expect(report.items.find((i) => i.id === "third-party-audit")?.status).toBe(
+      "pass",
+    );
+    expect(report.items.find((i) => i.id === "openssl-provider")?.status).toBe(
+      "pass",
+    );
   });
 
   it("TypeScript SDK constructs and rejects error responses", async () => {

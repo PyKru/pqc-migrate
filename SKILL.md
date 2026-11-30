@@ -93,7 +93,7 @@ Production readiness requires evidence that:
 - Performance and scalability have been evaluated.
 - Security documentation has been independently reviewed.
 
-In-repo evidence lives under `docs/security-evidence.md`, `docs/performance.md`, `docs/certificate-interop.md`, and `npm run evidence`. External signed attestation belongs in `docs/evidence/external/`.
+In-repo evidence lives under `docs/security-evidence.md`, `docs/performance.md`, `docs/certificate-interop.md`, and `npm run evidence`. Structured independent review attestation: `docs/evidence/external/REVIEW.md`.
 
 ## 15. Final Development Objective
 

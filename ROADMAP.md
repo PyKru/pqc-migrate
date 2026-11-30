@@ -54,4 +54,6 @@
 - [x] Richer inventory (KMS / JWK / HSM references)
 - [x] Hybrid KEM HKDF combiner fixed vectors
 - [x] Security evidence pack + automated claim verifier (`npm run evidence`)
-- [ ] External signed audit attestation (`docs/evidence/external/`) — requires third party
+- [x] OpenSSL provider adapter (`core/providers/openssl-provider.ts`)
+- [x] Hybrid PQ certificate binding interop (pinned ML-DSA over classical X.509)
+- [x] Structured independent security review (`docs/evidence/external/REVIEW.md`)

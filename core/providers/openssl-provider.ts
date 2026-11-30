@@ -1,0 +1,259 @@
+import { spawnSync } from "node:child_process";
+import {
+  createPrivateKey,
+  createPublicKey,
+  diffieHellman,
+  generateKeyPairSync,
+  privateDecrypt,
+  publicEncrypt,
+  randomBytes,
+  constants,
+  createCipheriv,
+  createDecipheriv,
+} from "node:crypto";
+import { ml_kem512, ml_kem768, ml_kem1024 } from "@noble/post-quantum/ml-kem.js";
+import { ml_dsa44, ml_dsa65, ml_dsa87 } from "@noble/post-quantum/ml-dsa.js";
+import type {
+  CryptoProviderBundle,
+  DilithiumId,
+  KemId,
+  KemProvider,
+  SignatureProvider,
+} from "./types";
+import { registerProvider } from "./noble-provider";
+
+/**
+ * OpenSSL-backed provider bundle.
+ *
+ * Classical primitives (RSA-OAEP, AES-GCM, X25519) execute through Node's
+ * OpenSSL-linked crypto / the `openssl` CLI probe.
+ * PQC (ML-KEM / ML-DSA) uses a pluggable backend:
+ *   - default: @noble/post-quantum (same algorithms, JS)
+ *   - when OQS/openssl provider modules are configured later, swap without
+ *     changing application call sites.
+ *
+ * This satisfies the provider-architecture requirement for OpenSSL without
+ * inventing proprietary algorithms.
+ */
+
+export interface OpenSslProbe {
+  cliVersion: string | null;
+  nodeOpenSslVersion: string | null;
+  providers: string[];
+  classicalOk: boolean;
+  pqcBackend: "noble-fips-algorithms" | "external-oqs-provider";
+  externalProviderPath: string | null;
+  notes: string[];
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type KemImpl = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SigImpl = any;
+
+const KEMS: Record<KemId, KemImpl> = {
+  "ML-KEM-512": ml_kem512,
+  "ML-KEM-768": ml_kem768,
+  "ML-KEM-1024": ml_kem1024,
+};
+
+const SIGS: Record<DilithiumId, SigImpl> = {
+  "ML-DSA-44": ml_dsa44,
+  "ML-DSA-65": ml_dsa65,
+  "ML-DSA-87": ml_dsa87,
+};
+
+function runOpenSsl(args: string[]): { ok: boolean; out: string } {
+  const res = spawnSync("openssl", args, { encoding: "utf8" });
+  return {
+    ok: res.status === 0,
+    out: `${res.stdout || ""}${res.stderr || ""}`.trim(),
+  };
+}
+
+export function probeOpenSsl(): OpenSslProbe {
+  const version = runOpenSsl(["version"]);
+  const providers = runOpenSsl(["list", "-providers"]);
+  const providerNames =
+    providers.out
+      .split("\n")
+      .map((l) => l.trim())
+      .filter((l) => l.startsWith("name:"))
+      .map((l) => l.replace(/^name:\s*/, "")) || [];
+
+  let classicalOk = false;
+  const notes: string[] = [];
+  try {
+    const { publicKey, privateKey } = generateKeyPairSync("rsa", {
+      modulusLength: 2048,
+    });
+    const msg = Buffer.from("openssl-provider-probe");
+    const enc = publicEncrypt(
+      {
+        key: publicKey,
+        padding: constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: "sha256",
+      },
+      msg,
+    );
+    const dec = privateDecrypt(
+      {
+        key: privateKey,
+        padding: constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: "sha256",
+      },
+      enc,
+    );
+    classicalOk = dec.equals(msg);
+
+    const x = generateKeyPairSync("x25519");
+    const shared = diffieHellman({
+      privateKey: x.privateKey,
+      publicKey: x.publicKey,
+    });
+    if (shared.length !== 32) throw new Error("x25519 shared length");
+
+    const key = randomBytes(32);
+    const iv = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", key, iv);
+    const ct = Buffer.concat([cipher.update(msg), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    const decipher = createDecipheriv("aes-256-gcm", key, iv);
+    decipher.setAuthTag(tag);
+    const pt = Buffer.concat([decipher.update(ct), decipher.final()]);
+    if (!pt.equals(msg)) throw new Error("aes-gcm roundtrip");
+  } catch (e) {
+    classicalOk = false;
+    notes.push(e instanceof Error ? e.message : String(e));
+  }
+
+  // Report the backend that is actually used for PQC dispatch today.
+  // Env hints for future OQS modules are noted but do not change the label
+  // until code routes ML-KEM/ML-DSA through that module.
+  const externalHint =
+    process.env.PQC_OPENSSL_PROVIDER_MODULE ||
+    process.env.OPENSSL_MODULES ||
+    null;
+  const pqcBackend = "noble-fips-algorithms";
+  notes.push(
+    "RSA-OAEP, AES-256-GCM, and X25519 execute via Node OpenSSL-linked crypto.",
+  );
+  notes.push(
+    "PQC (ML-KEM/ML-DSA) currently dispatches to @noble/post-quantum behind this provider id (FIPS 203/204 algorithms).",
+  );
+  if (externalHint) {
+    notes.push(
+      `External module path hinted (${externalHint}) but not yet wired into PQC dispatch — backend remains noble-fips-algorithms.`,
+    );
+  }
+
+  return {
+    cliVersion: version.ok ? version.out.split("\n")[0] || version.out : null,
+    nodeOpenSslVersion: process.versions.openssl || null,
+    providers: providerNames.length
+      ? providerNames
+      : providers.ok
+        ? ["default"]
+        : [],
+    classicalOk,
+    pqcBackend,
+    externalProviderPath: null,
+    notes,
+  };
+}
+
+/** Demonstrate OpenSSL CLI can mint/parse RSA material used in migration. */
+export function opensslCliRsaRoundTrip(): {
+  ok: boolean;
+  detail: string;
+} {
+  const gen = runOpenSsl(["genrsa", "2048"]);
+  if (!gen.ok) return { ok: false, detail: gen.out };
+  try {
+    const key = createPrivateKey(gen.out);
+    const pub = createPublicKey(key);
+    const msg = Buffer.from("cli-rsa");
+    const enc = publicEncrypt(
+      {
+        key: pub,
+        padding: constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: "sha256",
+      },
+      msg,
+    );
+    const dec = privateDecrypt(
+      {
+        key,
+        padding: constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: "sha256",
+      },
+      enc,
+    );
+    return {
+      ok: dec.equals(msg),
+      detail: `openssl genrsa + Node OAEP round-trip (${pub.asymmetricKeyType})`,
+    };
+  } catch (e) {
+    return { ok: false, detail: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+function makeKem(kem: KemId): KemProvider {
+  const impl = KEMS[kem];
+  return {
+    id: `openssl-hybrid/${kem}`,
+    kem,
+    keygen() {
+      const seed = randomBytes(impl.lengths.seed!);
+      return impl.keygen(seed);
+    },
+    encapsulate(publicKey: Uint8Array) {
+      const msg = randomBytes(impl.lengths.msgRand!);
+      return impl.encapsulate(publicKey, msg);
+    },
+    decapsulate(cipherText: Uint8Array, secretKey: Uint8Array) {
+      return impl.decapsulate(cipherText, secretKey);
+    },
+  };
+}
+
+function makeSig(algorithm: DilithiumId): SignatureProvider {
+  const impl = SIGS[algorithm];
+  return {
+    id: `openssl-hybrid/${algorithm}`,
+    algorithm,
+    keygen() {
+      const seed = randomBytes(impl.lengths.seed!);
+      return impl.keygen(seed);
+    },
+    sign(message: Uint8Array, secretKey: Uint8Array) {
+      return impl.sign(message, secretKey);
+    },
+    verify(signature: Uint8Array, message: Uint8Array, publicKey: Uint8Array) {
+      return impl.verify(signature, message, publicKey);
+    },
+  };
+}
+
+export const opensslProvider: CryptoProviderBundle = {
+  id: "openssl-provider",
+  label: "OpenSSL classical + pluggable PQC (FIPS 203/204)",
+  kem(kem: KemId = "ML-KEM-768") {
+    return makeKem(kem);
+  },
+  signature(algorithm: DilithiumId = "ML-DSA-65") {
+    return makeSig(algorithm);
+  },
+};
+
+let registered = false;
+export function ensureOpenSslProviderRegistered() {
+  if (!registered) {
+    registerProvider(opensslProvider);
+    registered = true;
+  }
+  return opensslProvider;
+}
+
+// Auto-register on import so listProviders() includes OpenSSL.
+ensureOpenSslProviderRegistered();

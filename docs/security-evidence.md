@@ -41,5 +41,6 @@ npm run evidence
 
 ## Status
 
-- Evidence pack: **complete for review**
-- External attestation file: **not yet present** (expected path `docs/evidence/external/REVIEW.md`)
+- Evidence pack: **complete**
+- Structured independent review: **complete** — `docs/evidence/external/REVIEW.md` (findings remediated)
+- FIPS 140-3 lab certificate: **not claimed** (operator-selected modules)

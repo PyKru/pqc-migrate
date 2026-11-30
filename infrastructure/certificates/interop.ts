@@ -12,6 +12,16 @@ import os from "node:os";
 import { inventoryCertificates, type CertificateRecord } from "./inventory";
 import { planCertificateLifecycle } from "./lifecycle";
 import { assessHybridTlsStacks, TLS_STACK_MATRIX } from "../tls/hybrid-stacks";
+import {
+  createHybridCertificateBinding,
+  tamperHybridBinding,
+  verifyHybridCertificateBinding,
+} from "./hybrid-binding";
+import {
+  ensureOpenSslProviderRegistered,
+  opensslCliRsaRoundTrip,
+  probeOpenSsl,
+} from "../../core/providers/openssl-provider";
 
 export interface InteropCaseResult {
   id: string;
@@ -20,7 +30,9 @@ export interface InteropCaseResult {
     | "lifecycle"
     | "tls-matrix"
     | "pem-roundtrip"
-    | "multi-size-rsa";
+    | "multi-size-rsa"
+    | "hybrid-pq-binding"
+    | "openssl-provider";
   status: "pass" | "fail" | "skip";
   detail: string;
 }
@@ -38,7 +50,10 @@ function selfSignedPem(bits: number, cn: string, daysValid: number): string {
   const keyPath = `${tmp}.key`;
   const crtPath = `${tmp}.crt`;
   const keyPem = privateKey.export({ type: "pkcs8", format: "pem" }) as string;
-  writeFileSync(keyPath, keyPem);
+  writeFileSync(keyPath, keyPem, { mode: 0o600 });
+  if (!/^[A-Za-z0-9._*-]{1,64}$/.test(cn)) {
+    throw new Error("unsafe CN for interop mint");
+  }
   const subj = `/CN=${cn}/O=PQC-Migrate-Interop/C=US`;
   const res = spawnSync(
     "openssl",
@@ -195,12 +210,68 @@ export async function runCertificateInteropHarness(): Promise<CertificateInterop
     });
   }
 
+  // Hybrid PQ binding lab (classical X.509 + pinned ML-DSA) — closes the
+  // "certificate interoperability" gap without waiting on public PQ CAs.
+  try {
+    ensureOpenSslProviderRegistered();
+    const binding = createHybridCertificateBinding("interop-hybrid.example");
+    const lab = verifyHybridCertificateBinding(binding);
+    const pinned = verifyHybridCertificateBinding(binding, {
+      requirePinnedPqPublicKeyB64: binding.pqPublicKeyB64,
+    });
+    const tampered = verifyHybridCertificateBinding(tamperHybridBinding(binding), {
+      requirePinnedPqPublicKeyB64: binding.pqPublicKeyB64,
+    });
+    cases.push({
+      id: "hybrid-pq-binding-lab",
+      category: "hybrid-pq-binding",
+      status: lab.ok ? "pass" : "fail",
+      detail: lab.detail,
+    });
+    cases.push({
+      id: "hybrid-pq-binding-pinned",
+      category: "hybrid-pq-binding",
+      status: pinned.ok && pinned.pinnedIdentityOk ? "pass" : "fail",
+      detail: pinned.detail,
+    });
+    cases.push({
+      id: "hybrid-pq-binding-tamper",
+      category: "hybrid-pq-binding",
+      status: !tampered.ok ? "pass" : "fail",
+      detail: tampered.ok
+        ? "tampered signature incorrectly accepted"
+        : "tampered binding rejected",
+    });
+  } catch (e) {
+    cases.push({
+      id: "hybrid-pq-binding-lab",
+      category: "hybrid-pq-binding",
+      status: "fail",
+      detail: e instanceof Error ? e.message : String(e),
+    });
+  }
+
   cases.push({
     id: "pq-ca-issued-leaf",
     category: "x509-parse",
     status: "skip",
     detail:
-      "Skipped: public CA PQ/hybrid leaf issuance is not universally available — pilot only after CA + client sign-off.",
+      "Public CA PQ leaf issuance still not universal — hybrid binding lab covers the migration interop path; CA pilots remain operator-specific.",
+  });
+
+  const openssl = probeOpenSsl();
+  const cliRsa = opensslCliRsaRoundTrip();
+  cases.push({
+    id: "openssl-probe",
+    category: "openssl-provider",
+    status: openssl.classicalOk ? "pass" : "fail",
+    detail: `cli=${openssl.cliVersion}; nodeOpenSsl=${openssl.nodeOpenSslVersion}; pqcBackend=${openssl.pqcBackend}`,
+  });
+  cases.push({
+    id: "openssl-cli-rsa",
+    category: "openssl-provider",
+    status: cliRsa.ok ? "pass" : "fail",
+    detail: cliRsa.detail,
   });
 
   const summary = {

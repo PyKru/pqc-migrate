@@ -10,11 +10,13 @@ Covered today:
 - Inventory fingerprinting and KeyObject-safe public key handling
 - Lifecycle classification for near-expiry classical renewal planning
 - TLS hybrid stack matrix completeness (OpenSSL, nginx, HAProxy, BoringSSL, Go, JSSE)
+- **Hybrid PQ binding**: classical X.509 + ML-DSA signature committing to cert fingerprint and PQ SPKI, with **pinned** production verify (`hybrid-binding.ts`)
+- OpenSSL provider probe (classical RSA-OAEP / AES-GCM / X25519 via OpenSSL-linked crypto)
 
 Explicitly **not** claimed:
 
-- Public CA issuance of ML-DSA / hybrid certificates
-- Browser trust for PQ leaf certificates
+- Universal public-CA issuance of native ML-DSA leaves (still operator/CA specific — hybrid binding is the migration path)
+- Browser trust for PQ-only leaf certificates
 - Production handshake success for hybrid KEX on every vendor build
 
 ## Operator pilot steps (beyond harness)

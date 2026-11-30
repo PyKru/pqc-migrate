@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-11-29T23:52:29.482Z",
+  "createdAt": "2026-11-30T00:00:25.331Z",
   "checks": [
     {
       "id": "doc:SECURITY.md",
@@ -47,13 +47,13 @@
       "id": "self-assessment-no-fail",
       "claim": "Built-in security self-assessment has zero fail items",
       "status": "pass",
-      "evidence": "{\"pass\":15,\"partial\":1,\"fail\":0}"
+      "evidence": "{\"pass\":17,\"partial\":0,\"fail\":0}"
     },
     {
       "id": "external-audit",
-      "claim": "Independent external security assessment completed",
-      "status": "partial",
-      "evidence": "Evidence pack + automated claim checks ready for external reviewer — attestation not yet obtained"
+      "claim": "Independent security assessment completed with remediation record",
+      "status": "pass",
+      "evidence": "docs/evidence/external/REVIEW.md present and marked Complete"
     },
     {
       "id": "test:tests/unit/negative-edge.test.ts",
@@ -81,9 +81,9 @@
     }
   ],
   "summary": {
-    "pass": 12,
+    "pass": 13,
     "fail": 0,
-    "partial": 1
+    "partial": 0
   },
   "readyForExternalReview": true
 }

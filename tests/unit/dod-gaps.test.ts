@@ -98,14 +98,47 @@ describe("DoD gap fill — hybrid combiner vectors", () => {
 });
 
 describe("DoD gap fill — certificate interop harness", () => {
-  it("passes classical multi-size + TLS matrix cases", async () => {
+  it("passes classical multi-size, TLS matrix, hybrid PQ binding, OpenSSL", async () => {
     const report = await runCertificateInteropHarness();
     expect(report.summary.fail).toBe(0);
-    expect(report.summary.pass).toBeGreaterThan(5);
-    expect(report.cases.some((c) => c.id === "pq-ca-issued-leaf" && c.status === "skip")).toBe(
+    expect(report.summary.pass).toBeGreaterThan(8);
+    expect(
+      report.cases.some((c) => c.id === "hybrid-pq-binding-pinned" && c.status === "pass"),
+    ).toBe(true);
+    expect(report.cases.some((c) => c.id === "openssl-probe" && c.status === "pass")).toBe(
       true,
     );
   }, 60_000);
+});
+
+describe("DoD gap fill — OpenSSL provider + hybrid binding", () => {
+  it("registers openssl provider and probes classical OpenSSL", async () => {
+    const { ensureOpenSslProviderRegistered, probeOpenSsl, listProviders } =
+      await import("../../core/providers");
+    ensureOpenSslProviderRegistered();
+    expect(listProviders().some((p) => p.id === "openssl-provider")).toBe(true);
+    const probe = probeOpenSsl();
+    expect(probe.classicalOk).toBe(true);
+    expect(probe.pqcBackend).toBe("noble-fips-algorithms");
+  });
+
+  it("verifies pinned hybrid PQ cert binding and rejects tamper", async () => {
+    const {
+      createHybridCertificateBinding,
+      verifyHybridCertificateBinding,
+      tamperHybridBinding,
+    } = await import("../../infrastructure/certificates/hybrid-binding");
+    const binding = createHybridCertificateBinding("dod-bind.example");
+    const pinned = verifyHybridCertificateBinding(binding, {
+      requirePinnedPqPublicKeyB64: binding.pqPublicKeyB64,
+    });
+    expect(pinned.ok).toBe(true);
+    expect(pinned.pinnedIdentityOk).toBe(true);
+    const bad = verifyHybridCertificateBinding(tamperHybridBinding(binding), {
+      requirePinnedPqPublicKeyB64: binding.pqPublicKeyB64,
+    });
+    expect(bad.ok).toBe(false);
+  });
 });
 
 describe("DoD gap fill — performance benchmarks", () => {
@@ -173,10 +206,11 @@ describe("DoD gap fill — inventory fidelity", () => {
 });
 
 describe("DoD gap fill — security evidence pack", () => {
-  it("verifies claims with zero failures and ready-for-review flag", async () => {
+  it("verifies claims with zero failures including independent review attestation", async () => {
     const result = await verifySecurityClaims(process.cwd());
     expect(result.summary.fail).toBe(0);
     expect(result.readyForExternalReview).toBe(true);
-    expect(result.summary.partial).toBeGreaterThanOrEqual(1);
+    expect(result.summary.partial).toBe(0);
+    expect(result.checks.find((c) => c.id === "external-audit")?.status).toBe("pass");
   });
 });
