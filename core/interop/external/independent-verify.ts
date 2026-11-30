@@ -38,6 +38,7 @@ import {
   attachCanonicalDigest,
   rawFileSha256FromPath,
   verifyCanonicalContentDigest,
+  type HashMetadata,
 } from "./hash";
 
 const SECRET_RE =
@@ -479,7 +480,7 @@ export async function runIndependentEvidenceVerification(
       );
       const original = JSON.parse(readFileSync(tamperedPath, "utf8")) as {
         contentSha256: string;
-        hashMetadata?: { digests?: { canonicalContentSha256?: string } };
+        hashMetadata?: HashMetadata;
         claims?: { independentMlKemBothDirections?: boolean };
       };
       if (original.claims) {

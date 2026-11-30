@@ -802,7 +802,7 @@ export function resumeAssuranceRun(
     const next =
       last === "complete"
         ? "complete"
-        : last === "crashed" || last === "failed" || last === "rolled-back"
+        : last === "failed" || last === "rolled-back"
           ? "init"
           : nextStage(last);
 
