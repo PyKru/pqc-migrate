@@ -11,9 +11,9 @@
     ],
     "note": "Prefer AWS KMS (or LocalStack soak) behind this alias interface. Mock remains for account-less CI."
   },
-  "generatedAt": "2026-11-30T03:36:51.797Z",
+  "generatedAt": "2026-11-29T20:17:01.861Z",
   "live": false,
-  "alias": "pilot-1796009811752",
+  "alias": "pilot-1795983421817",
   "created": {
     "kemId": "ML-KEM-768",
     "exportable": false,
@@ -45,7 +45,7 @@
     ],
     "liveProbe": null,
     "evidenceHint": "docs/evidence/cloud-kms-mock-latest.json",
-    "auditIdSample": "de347c3b324727d8"
+    "auditIdSample": "a30fb79b6b025eb3"
   },
   "honesty": "Account-less mock only. Pair with docs/evidence/cloud-kms-soak-latest.json (AWS or LocalStack) before promoting gates/hsm-kms to 0.2.0-cloud."
 }

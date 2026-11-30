@@ -72,7 +72,7 @@ Air-gapped: copy the repo + `node_modules` tarball (or a pre-built image) into t
 | Pilot validation | `npm run pilot:validate` | Pilot checks pass |
 | Evidence generation | `npm run evidence` | Evidence pack written under `docs/evidence/` |
 
-**Clean-machine verification (this workspace, 2026-11-30):** after `rm -rf node_modules .next` and a fresh `npm ci`, the full matrix above exited **0** for lint, build, test, test:gates, test:e2e, test:pkcs11, pilot:validate, and evidence. Re-run the same commands on your machine before treating a clone as independently confirmed.
+**Clean-machine verification (this workspace, 2026-11-29):** after `rm -rf node_modules .next` and a fresh `npm ci`, the full matrix above exited **0** for lint, build, test, test:gates, test:e2e, test:pkcs11, pilot:validate, and evidence. Re-run the same commands on your machine before treating a clone as independently confirmed.
 
 ---
 

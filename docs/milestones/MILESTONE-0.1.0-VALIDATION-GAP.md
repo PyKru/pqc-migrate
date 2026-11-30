@@ -1,7 +1,7 @@
 # PQC Migrate v0.1.0 — Validation workstream gap analysis
 
 **Product version remains:** `0.1.0` (no release bump)  
-**Baseline suite:** `npm test` → **≥157 passed** (updated 2026-11-30; was 119 at doc creation)  
+**Baseline suite:** `npm test` → **≥157 passed** (updated 2026-11-29; was 119 at doc creation)  
 **Baseline gates:** `npm run test:gates`  
 **Principle:** Advance discovery→migrate→validate evidence under **v0.1.0**. Do not claim a new version number. Do not claim completion without reproducible tests.
 
@@ -11,7 +11,7 @@ These workstreams came from the validation skill (E2E, PQC interop, historical R
 
 ## Acceptance-style criteria (mapped to 0.1.0)
 
-| # | Criterion | Status (2026-11-30) | Notes |
+| # | Criterion | Status (2026-11-29) | Notes |
 |---|-----------|---------------------|-------|
 | 1 | Existing 0.1.0 functionality remains | **Met** | Preserve; regression via full suite |
 | 2 | End-to-end DISCOVER→…→AUDIT workflow | **Met** | Estate + `tests/integration/e2e-lifecycle.test.ts` |

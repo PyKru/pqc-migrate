@@ -1,6 +1,6 @@
 # Design-partner invitation (next human step)
 
-**Status:** Reference estate demo **passed** (evidence refreshed 2026-11-30 after RSA urgency Waves 1–4) — ready to invite **one** carefully selected organization.  
+**Status:** Reference estate demo **passed** (evidence refreshed 2026-11-29 after RSA urgency Waves 1–4) — ready to invite **one** carefully selected organization.  
 **Package version:** `0.1.0`  
 **Phase:** Enterprise Pilot Readiness  
 

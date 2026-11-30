@@ -1,6 +1,6 @@
 # PQC Migrate — Progress so far & path to enterprise use
 
-**As of:** 2026-11-30  
+**As of:** 2026-11-29  
 **Package version:** `0.1.0` (intentionally pinned)  
 **Phase:** Enterprise Pilot Readiness  
 **Suite:** ≥157 tests; four progressive gates green  

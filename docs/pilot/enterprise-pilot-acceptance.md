@@ -4,7 +4,7 @@
 **Package version:** `0.1.0`  
 **Phase:** Enterprise Pilot Readiness (pilot preparation — not feature development)  
 **Reference environment:** `examples/enterprise-estate`  
-**Report date:** 2026-11-30 (evidence refreshed after RSA urgency Waves 1–4)  
+**Report date:** 2026-11-29 (evidence refreshed after RSA urgency Waves 1–4)  
 **Decision:** **CONDITIONAL ACCEPT** for controlled local-first design-partner pilots  
 **Reference estate:** **PASSED** — next step is invite **one** carefully selected design partner ([`design-partner-invite.md`](./design-partner-invite.md))
 
