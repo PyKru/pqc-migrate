@@ -20,6 +20,7 @@ import {
   computeCertificateAssetId,
   createVerifiedArtifactSnapshot,
   deduplicateAssets,
+  mintInventoryCustodyReceiptForArtifact,
   runDiscovery,
 } from "../discovery";
 import {
@@ -249,8 +250,10 @@ async function main() {
     expectedSha256: hash,
     expectedByteLength: Buffer.byteLength(body),
   });
+  const custodyIntact = mintInventoryCustodyReceiptForArtifact(file);
   const intact = assessExposures([finding()], [strongMatch(asset.assetId)], {
     assets: [asset],
+    inventoryCustodyReceipts: [custodyIntact],
     artifactIntegrity: [
       {
         sourcePath: file,
@@ -281,6 +284,7 @@ async function main() {
   });
   const mutated = assessExposures([finding()], [strongMatch(asset.assetId)], {
     assets: [asset],
+    inventoryCustodyReceipts: [custodyIntact],
     artifactIntegrity: [
       {
         sourcePath: file,
@@ -888,6 +892,7 @@ async function main() {
   };
   const xExp = assessExposures([finding()], [xMatch], {
     assets: [xTarget],
+    inventoryCustodyReceipts: xInv.inventoryCustodyReceipts,
     artifactIntegrity: [
       {
         sourcePath: xFile,

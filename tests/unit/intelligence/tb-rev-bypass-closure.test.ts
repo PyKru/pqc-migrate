@@ -8,6 +8,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { assessExposures, type CryptographicFinding, type InventoryMatch } from "../../../intelligence";
 import type { CryptographicAsset } from "../../../discovery/types";
+import { mintInventoryCustodyReceiptForArtifact } from "../../../discovery/inventory-custody";
 import {
   AssuranceSubjectBindingError,
   labSubjectBinding,
@@ -224,8 +225,10 @@ describe("TB-REV-01 forged integrity closure", () => {
     const file = path.join(dir, "ssl.log");
     writeFileSync(file, "intact\n");
     const hash = sha256("intact\n");
+    const custody = mintInventoryCustodyReceiptForArtifact(file);
     const exposures = assessExposures([finding()], [match("asset-tb")], {
       assets: [asset(file, hash)],
+      inventoryCustodyReceipts: [custody],
     });
     expect(exposures[0]!.state).toBe("CONFIRMED_AFFECTED");
     expect(exposures[0]!.evidenceTrust?.trusted).toBe(true);
@@ -259,8 +262,10 @@ describe("TB-REV-02 provenance stripping closure", () => {
         },
       ],
     };
+    const custody = mintInventoryCustodyReceiptForArtifact(file);
     const exposures = assessExposures([finding()], [match(stripped.assetId)], {
       assets: [stripped],
+      inventoryCustodyReceipts: [custody],
     });
     expect(exposures[0]!.evidenceTrust?.required).toBe(true);
     expect(exposures[0]!.state).toBe("CONFIRMED_AFFECTED");
@@ -268,6 +273,7 @@ describe("TB-REV-02 provenance stripping closure", () => {
     writeFileSync(file, "mutated\n");
     const blocked = assessExposures([finding()], [match(stripped.assetId)], {
       assets: [stripped],
+      inventoryCustodyReceipts: [custody],
     });
     expect(blocked[0]!.state).toBe("UNKNOWN");
   });
@@ -384,10 +390,11 @@ describe("TB-REV-02 provenance stripping closure", () => {
         },
       ],
     };
+    const custody = mintInventoryCustodyReceiptForArtifact(file);
     const exposures = assessExposures(
       [finding()],
       [match(unknownAsset.assetId, "UNKNOWN")],
-      { assets: [unknownAsset] },
+      { assets: [unknownAsset], inventoryCustodyReceipts: [custody] },
     );
     // Authoritative artifact binding (path+digest) requires re-hash regardless of classification.
     // UNKNOWN softens scientific state (not CONFIRMED) but must not waive integrity.
@@ -399,7 +406,7 @@ describe("TB-REV-02 provenance stripping closure", () => {
     const blocked = assessExposures(
       [finding()],
       [match(unknownAsset.assetId, "UNKNOWN")],
-      { assets: [unknownAsset] },
+      { assets: [unknownAsset], inventoryCustodyReceipts: [custody] },
     );
     expect(blocked[0]!.evidenceTrust?.required).toBe(true);
     expect(blocked[0]!.evidenceTrust?.trusted).toBe(false);
@@ -538,8 +545,10 @@ describe("TB-REV cross-track adversarial composition", () => {
 
     // Legitimate: restore intact bytes → CONFIRMED; correct binding verifies
     writeFileSync(file, "intact\n");
+    const okCustody = mintInventoryCustodyReceiptForArtifact(file);
     const okExp = assessExposures([finding()], [match("svc-a")], {
       assets: [asset(file, hash, "svc-a")],
+      inventoryCustodyReceipts: [okCustody],
     });
     expect(okExp[0]!.state).toBe("CONFIRMED_AFFECTED");
     const okVerify = verifyAssuranceStore({

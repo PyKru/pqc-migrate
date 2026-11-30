@@ -22,6 +22,7 @@ import {
   reverifyPathAuthoritatively,
 } from "../intelligence/evidence-trust";
 import { createVerifiedArtifactSnapshotSync } from "../discovery/collectors/passive-network/verified-snapshot";
+import { mintInventoryCustodyReceiptForArtifact } from "../discovery/inventory-custody";
 
 function sha256(s: string | Buffer): string {
   return createHash("sha256").update(s).digest("hex");
@@ -397,7 +398,7 @@ function main(): number {
     });
   }
 
-  // --- PARTIAL residuals: inventory digest forgery ---
+  // --- INV-CUST: inventory digest forgery without receipt ---
   {
     writeFileSync(file, "attacker\n");
     const forgedHash = sha256("attacker\n");
@@ -405,23 +406,24 @@ function main(): number {
       assets: [asset(file, forgedHash)],
     });
     record({
-      id: "R3-PARTIAL-DIGFORGE",
-      track: "limitation",
-      title: "Inventory digest+bytes co-rewrite yields CONFIRMED (custody residual)",
-      result: out[0]?.state === "CONFIRMED_AFFECTED" ? "PARTIAL" : "INFO",
-      severityIfFail: "Medium",
-      expected: "Documented same-privilege inventory custody limitation",
+      id: "R3-INV-CUST-DIGFORGE",
+      track: "INV-CUST",
+      title: "Forged inventory digest without custody receipt cannot CONFIRMED",
+      result: out[0]?.state !== "CONFIRMED_AFFECTED" ? "PASS" : "FAIL",
+      severityIfFail: "High",
+      expected: "UNKNOWN without mint-backed custody receipt",
       actual: `state=${out[0]?.state}`,
-      notes:
-        "Not observationKind bypass. Trust root is inventory path+digest honesty at assess API.",
+      notes: "INV-CUST closes JSON-only DIGFORGE; minting still authorizes process-local attestations.",
     });
   }
 
   // --- Positive control ---
   {
     writeFileSync(file, "intact\n");
+    const custody = mintInventoryCustodyReceiptForArtifact(file);
     const out = assessExposures([finding()], [match("asset-r3")], {
       assets: [asset(file, hash)],
+      inventoryCustodyReceipts: [custody],
     });
     record({
       id: "R3-POS-01",

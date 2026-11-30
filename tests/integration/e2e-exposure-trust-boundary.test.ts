@@ -12,6 +12,7 @@ import {
   createVerifiedArtifactSnapshot,
   verifyPassiveArtifactManifest,
   buildPassiveArtifactManifest,
+  mintInventoryCustodyReceiptForArtifact,
 } from "../../discovery";
 import {
   assessExposures,
@@ -155,9 +156,11 @@ describe("cross-track E2E exposure trust boundary", () => {
       },
     ];
 
+    const custody = mintInventoryCustodyReceiptForArtifact(file);
     const exposures = assessExposures([finding], matches, {
       assets: [target],
       artifactIntegrity: integrity,
+      inventoryCustodyReceipts: [custody],
     });
     const exposure = exposures.find((e) => e.assetId === target.assetId)!;
     expect(exposure.state).toBe("CONFIRMED_AFFECTED");

@@ -21,6 +21,7 @@ import {
 } from "../intelligence";
 import type { CryptographicAsset } from "../discovery/types";
 import { createVerifiedArtifactSnapshotSync } from "../discovery/collectors/passive-network/verified-snapshot";
+import { mintInventoryCustodyReceiptForArtifact } from "../discovery/inventory-custody";
 import {
   labSubjectBinding,
   runAssuranceMigration,
@@ -216,8 +217,10 @@ function main(): number {
   // --- TB-REV-01 post-assess mutation (point-in-time) ---
   {
     writeFileSync(file, "intact\n");
+    const custody = mintInventoryCustodyReceiptForArtifact(file);
     const out = assessExposures([finding()], [match("asset-r2")], {
       assets: [asset(file, hash)],
+      inventoryCustodyReceipts: [custody],
     });
     writeFileSync(file, "post-assess\n");
     record({
@@ -232,7 +235,7 @@ function main(): number {
     });
   }
 
-  // --- Inventory digest forgery (same-privilege) ---
+  // --- Inventory digest forgery without custody receipt (INV-CUST) ---
   {
     writeFileSync(file, "attacker-bytes\n");
     const forged = sha256("attacker-bytes\n");
@@ -241,13 +244,13 @@ function main(): number {
     });
     record({
       id: "R2-TB01-DIGFORGE",
-      track: "TB-REV-01",
-      title: "Caller-rewritten inventory digest matching current bytes yields CONFIRMED",
-      result: out[0]?.state === "CONFIRMED_AFFECTED" ? "PARTIAL" : "INFO",
-      severityIfFail: "Medium",
-      expected: "Document inventory digest custody as trust root",
-      actual: `state=${out[0]?.state}`,
-      notes: "Not forged-INTACT-row; same-privilege inventory+bytes rewrite.",
+      track: "INV-CUST",
+      title: "Closed: forged inventory digest without custody receipt cannot CONFIRMED",
+      result: out[0]?.state !== "CONFIRMED_AFFECTED" ? "PASS" : "FAIL",
+      severityIfFail: "High",
+      expected: "UNKNOWN / untrusted without mint-backed custody receipt",
+      actual: `state=${out[0]?.state}; trusted=${out[0]?.evidenceTrust?.trusted}`,
+      notes: "INV-CUST: path+digest bindings require HMAC custody receipts minted from verified bytes.",
     });
   }
 
@@ -414,12 +417,13 @@ function main(): number {
     const out2 = assessExposures([finding()], [match(a.assetId)], { assets: [a] });
     record({
       id: "R2-TB02-REPOINT-DIG",
-      track: "TB-REV-02",
-      title: "Repoint sourceReference + forge digest substitutes artifact",
-      result: out2[0]?.state === "CONFIRMED_AFFECTED" ? "PARTIAL" : "INFO",
-      severityIfFail: "Medium",
-      expected: "Document path+digest custody as inventory trust root",
+      track: "INV-CUST",
+      title: "Closed: repoint+forge digest without custody receipt cannot CONFIRMED",
+      result: out2[0]?.state !== "CONFIRMED_AFFECTED" ? "PASS" : "FAIL",
+      severityIfFail: "High",
+      expected: "UNKNOWN without mint-backed custody receipt",
       actual: `state=${out2[0]?.state}`,
+      notes: "INV-CUST closes JSON-only path+digest substitution; minting for the substitute file remains process-local authority.",
     });
   }
 

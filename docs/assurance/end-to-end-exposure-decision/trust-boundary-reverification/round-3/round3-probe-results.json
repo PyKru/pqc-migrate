@@ -1,12 +1,12 @@
 {
-  "tip": "3ea5b66",
+  "tip": "f244f2e",
   "remediationCommit": "73f8ad3",
   "docsTipReviewed": "7b01578",
-  "generatedAt": "2026-11-30T20:03:18.766Z",
+  "generatedAt": "2026-11-30T20:09:39.536Z",
   "summary": {
-    "PASS": 10,
+    "PASS": 11,
     "FAIL": 0,
-    "PARTIAL": 1,
+    "PARTIAL": 0,
     "INFO": 0,
     "NOT_TESTED": 0,
     "total": 11
@@ -19,7 +19,7 @@
       "result": "PASS",
       "severityIfFail": "High",
       "expected": "73f8ad3 is ancestor of HEAD (or is HEAD)",
-      "actual": "tip=3ea5b66; merge-base-exit=0"
+      "actual": "tip=f244f2e; merge-base-exit=0"
     },
     {
       "id": "R3-R2R2-01",
@@ -55,7 +55,7 @@
       "result": "PASS",
       "severityIfFail": "High",
       "expected": "UNKNOWN",
-      "actual": "state=UNKNOWN; status=SUBSTITUTED"
+      "actual": "state=UNKNOWN; status=UNVERIFIED"
     },
     {
       "id": "R3-ORIGIN-01",
@@ -96,14 +96,14 @@
       "actual": "allRequire=true"
     },
     {
-      "id": "R3-PARTIAL-DIGFORGE",
-      "track": "limitation",
-      "title": "Inventory digest+bytes co-rewrite yields CONFIRMED (custody residual)",
-      "result": "PARTIAL",
-      "severityIfFail": "Medium",
-      "expected": "Documented same-privilege inventory custody limitation",
-      "actual": "state=CONFIRMED_AFFECTED",
-      "notes": "Not observationKind bypass. Trust root is inventory path+digest honesty at assess API."
+      "id": "R3-INV-CUST-DIGFORGE",
+      "track": "INV-CUST",
+      "title": "Forged inventory digest without custody receipt cannot CONFIRMED",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN without mint-backed custody receipt",
+      "actual": "state=UNKNOWN",
+      "notes": "INV-CUST closes JSON-only DIGFORGE; minting still authorizes process-local attestations."
     },
     {
       "id": "R3-POS-01",

@@ -105,7 +105,8 @@ export function reassessAgainstInventory(
   priorExposures: ExposureAssessment[],
   priorRecommendations: MigrationRecommendation[],
   reason: string,
-  recordedAt = new Date().toISOString()
+  recordedAt = new Date().toISOString(),
+  inventoryCustodyReceipts?: import("../discovery/inventory-custody").InventoryCustodyReceipt[],
 ): ReassessmentResult {
   const revised = applyFindingRevisions(findings);
   const matches = matchFindingsToInventory(revised, assets);
@@ -113,6 +114,7 @@ export function reassessAgainstInventory(
     assessedAt: recordedAt,
     prior: priorExposures,
     assets,
+    inventoryCustodyReceipts,
   });
   let recommendations = generateRecommendations(revised, exposures, assets);
 

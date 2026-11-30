@@ -168,6 +168,8 @@ export interface AssessExposuresOptions {
    */
   artifactIntegrity?: ArtifactIntegrityCheck[];
   checksBySourcePath?: EvidenceTrustContext["checksBySourcePath"];
+  /** INV-CUST: receipts minted from verified artifact bytes (required for bound digests). */
+  inventoryCustodyReceipts?: import("../discovery/inventory-custody").InventoryCustodyReceipt[];
 }
 
 export function assessExposures(
@@ -188,6 +190,7 @@ export function assessExposures(
   const trustByAsset = buildTrustByAssetId(matches, {
     assets: options?.assets,
     checksBySourcePath,
+    inventoryCustodyReceipts: options?.inventoryCustodyReceipts,
   });
 
   // Group matches by finding+asset (environment already in asset id typically)

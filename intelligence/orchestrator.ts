@@ -37,6 +37,8 @@ export interface IntelligenceRunOptions {
    * When omitted, passive-backed decisive exposure states fail closed (E2E-EXP-01).
    */
   artifactIntegrity?: import("../discovery/collectors/passive-network/types").ArtifactIntegrityCheck[];
+  /** INV-CUST receipts from discovery ingest (or mintInventoryCustodyReceiptsForAssets). */
+  inventoryCustodyReceipts?: import("../discovery/inventory-custody").InventoryCustodyReceipt[];
 }
 
 const LIMITATIONS = [
@@ -81,6 +83,7 @@ export async function runIntelligencePipeline(
     prior: options.priorExposures,
     assets: options.assets,
     artifactIntegrity: options.artifactIntegrity,
+    inventoryCustodyReceipts: options.inventoryCustodyReceipts,
   });
   let recommendations = generateRecommendations(findings, exposures, options.assets);
 

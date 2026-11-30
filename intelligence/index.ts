@@ -7,6 +7,16 @@ export * from "./ingest";
 export * from "./normalize";
 export * from "./match";
 export * from "./evidence-trust";
+export {
+  mintInventoryCustodyReceiptForArtifact,
+  mintInventoryCustodyReceiptsForAssets,
+  verifyInventoryCustodyReceipt,
+  findCustodyReceiptForBinding,
+  setInventoryCustodyKeyForTests,
+  resetInventoryCustodyKeyForTests,
+  type InventoryCustodyReceipt,
+  INVENTORY_CUSTODY_KIND,
+} from "../discovery/inventory-custody";
 export * from "./exposure";
 export * from "./recommend";
 export * from "./reassess";

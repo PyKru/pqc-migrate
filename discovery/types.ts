@@ -218,6 +218,19 @@ export interface DiscoveryRunResult {
     collectorFailures: number;
   };
   limitations: string[];
+  /**
+   * INV-CUST: optional custody receipts for artifact-bound inventory digests.
+   * Minted at ingest from verified bytes; required by exposure integrity for CONFIRMED.
+   */
+  inventoryCustodyReceipts?: Array<{
+    kind: "pqc-migrate-inventory-custody-receipt";
+    v: 1;
+    sourcePath: string;
+    contentSha256: string;
+    byteLength: number;
+    mintedAt: string;
+    mac: string;
+  }>;
 }
 
 export interface DiscoveryScope {

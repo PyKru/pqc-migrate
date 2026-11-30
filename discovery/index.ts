@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./inventory-custody";
 export * from "./scope";
 export * from "./identity";
 export { computeCertificateAssetId } from "./identity";

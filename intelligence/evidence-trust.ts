@@ -13,6 +13,10 @@
  * `observationKind`. Rewriting classification to DIRECTLY_OBSERVED (or UNKNOWN)
  * cannot skip re-hash when a sourceReference+digest binding exists.
  *
+ * INV-CUST: Path+digest bindings that require integrity also require a valid
+ * inventory custody receipt minted from verified artifact bytes. Forged
+ * inventory digests alone cannot authorize CONFIRMED (DIGFORGE residual).
+ *
  * A matching digest proves consistency with a recorded hash — not source
  * authenticity. Decisive exposure states require INTACT re-verification.
  */
@@ -24,6 +28,11 @@ import type {
   ArtifactIntegrityStatus,
 } from "../discovery/collectors/passive-network/types";
 import type { InventoryMatch } from "./types";
+import {
+  findCustodyReceiptForBinding,
+  verifyInventoryCustodyReceipt,
+  type InventoryCustodyReceipt,
+} from "../discovery/inventory-custody";
 
 export interface EvidenceTrustCheckRecord {
   sourcePath: string;
@@ -53,6 +62,8 @@ export interface EvidenceTrustContext {
   assets?: CryptographicAsset[];
   /** Matches for provenance class detection (TB-REV-02). */
   matches?: InventoryMatch[];
+  /** INV-CUST: custody receipts minted from verified artifact bytes. */
+  inventoryCustodyReceipts?: InventoryCustodyReceipt[];
   maxFileBytes?: number;
 }
 
@@ -311,6 +322,42 @@ export function evaluateAssetEvidenceTrust(
     // Prefer inventory-recorded digest; fall back to hint expected only if inventory lacks one
     const expected = recorded.expectedSha256 ?? hint?.expectedSha256;
     const byteLen = recorded.expectedByteLength ?? hint?.expectedByteLength;
+
+    // INV-CUST: forged inventory digests without a mint-backed receipt cannot trust
+    if (expected) {
+      const receipt = findCustodyReceiptForBinding(
+        context.inventoryCustodyReceipts,
+        sourcePath,
+        expected,
+      );
+      if (!receipt) {
+        checks.push({
+          sourcePath,
+          status: "UNVERIFIED",
+          expectedSha256: expected,
+          authoritative: true,
+          detail:
+            "Missing inventory custody receipt for path+digest binding — forged or unbound inventory digests cannot authorize decisive states.",
+        });
+        trusted = false;
+        continue;
+      }
+      const custody = verifyInventoryCustodyReceipt(receipt, {
+        sourcePath,
+        contentSha256: expected,
+      });
+      if (!custody.ok) {
+        checks.push({
+          sourcePath,
+          status: "UNVERIFIED",
+          expectedSha256: expected,
+          authoritative: true,
+          detail: `Inventory custody verification failed: ${custody.detail}`,
+        });
+        trusted = false;
+        continue;
+      }
+    }
 
     // If only a hint exists with status but we have no expected at all — UNVERIFIED
     // Never use hint.status

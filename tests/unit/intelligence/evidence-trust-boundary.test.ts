@@ -17,6 +17,7 @@ import {
   assertSnapshotDigestIntact,
   buildPassiveArtifactManifest,
   verifyPassiveArtifactManifest,
+  mintInventoryCustodyReceiptForArtifact,
 } from "../../../discovery";
 import type { NormalizedPassiveEvent } from "../../../discovery/collectors/passive-network/types";
 
@@ -135,8 +136,10 @@ describe("E2E-EXP-01 evidence trust boundary", () => {
     expect(assertSnapshotDigestIntact(snap).ok).toBe(true);
 
     const asset = passiveAsset(file, hash);
+    const custody = mintInventoryCustodyReceiptForArtifact(file);
     const exposures = assessExposures([baseFinding()], [strongMatch(asset.assetId)], {
       assets: [asset],
+      inventoryCustodyReceipts: [custody],
       artifactIntegrity: [
         {
           sourcePath: file,

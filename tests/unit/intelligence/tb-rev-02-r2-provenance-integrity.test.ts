@@ -15,6 +15,7 @@ import {
 } from "../../../intelligence";
 import type { CryptographicAsset } from "../../../discovery/types";
 import { createVerifiedArtifactSnapshotSync } from "../../../discovery/collectors/passive-network/verified-snapshot";
+import { mintInventoryCustodyReceiptForArtifact } from "../../../discovery/inventory-custody";
 import {
   labSubjectBinding,
   runAssuranceMigration,
@@ -565,8 +566,10 @@ describe("TB-REV-02-R2 E — alternate paths", () => {
 describe("TB-REV-02-R2 F — positive controls", () => {
   it("R2-23: valid bound evidence with intact artifact CONFIRMED", () => {
     const { file, hash } = tmpFile();
+    const custody = mintInventoryCustodyReceiptForArtifact(file);
     const out = assessExposures([finding()], [match("asset-r2r2")], {
       assets: [boundAsset(file, hash)],
+      inventoryCustodyReceipts: [custody],
     });
     expect(out[0]!.state).toBe("CONFIRMED_AFFECTED");
     expect(out[0]!.evidenceTrust?.trusted).toBe(true);

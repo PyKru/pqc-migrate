@@ -20,6 +20,7 @@ import {
   DISCOVERY_PACKAGE_VERSION,
   DISCOVERY_SCHEMA_VERSION,
 } from "./types";
+import { mintInventoryCustodyReceiptsForAssets } from "./inventory-custody";
 
 const REGISTRY: DiscoveryCollector[] = [
   certificatesCollector,
@@ -81,6 +82,15 @@ export async function runDiscovery(
     if (a.observationKind === "INFERRED") inferredOnly++;
   }
 
+  let inventoryCustodyReceipts: DiscoveryRunResult["inventoryCustodyReceipts"];
+  try {
+    inventoryCustodyReceipts = mintInventoryCustodyReceiptsForAssets(assets, {
+      maxBytes: scope.maxFileBytes,
+    });
+  } catch {
+    inventoryCustodyReceipts = [];
+  }
+
   return {
     kind: "pqc-migrate-discovery-inventory",
     schemaVersion: DISCOVERY_SCHEMA_VERSION,
@@ -91,6 +101,7 @@ export async function runDiscovery(
     scope,
     assets,
     failures,
+    inventoryCustodyReceipts,
     summary: {
       totalAssets: assets.length,
       byType,
@@ -107,6 +118,7 @@ export async function runDiscovery(
       "Private keys are never collected",
       "Cloud/infrastructure collectors are not implemented in this milestone",
       "Symlinks are not followed",
+      "Inventory custody receipts authenticate path+digest bindings for exposure decisions (INV-CUST)",
       ...(scope.passiveTelemetryRoots.length
         ? [
             "Passive telemetry is local-file ingestion only — no outbound network during import",
