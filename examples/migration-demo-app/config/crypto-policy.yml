@@ -1,0 +1,18 @@
+# Application crypto policy before PQC migration (synthetic).
+application: payment-demo
+legacy:
+  confidentiality: RSA-OAEP-2048
+  signatures: ECDSA-P256
+  key_agreement: ECDH-X25519
+post_quantum_targets:
+  kem: ML-KEM-768
+  signature: ML-DSA-65
+hybrid:
+  allowed_phases:
+    - rsa-legacy
+    - hybrid-dual
+    - pq-primary
+    - pq-only
+policy:
+  allow_silent_downgrade: false
+  require_audit_for_explicit_downgrade: true

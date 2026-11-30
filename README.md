@@ -38,6 +38,14 @@ Also useful: `plan`, `certificates inspect`, `tls assess`, `ssh assess`, `maturi
 
 ## Demonstration
 
+**Operational migration readiness (reproducible):** inventory → policy → classical | PQ → evidence — no silent downgrades.
+
+```bash
+npm run demo:migration-readiness
+```
+
+Architecture: [`docs/media/rsa-ecdh-pqc-migration-architecture.png`](./docs/media/rsa-ecdh-pqc-migration-architecture.png) · Guide: [`docs/migration/operational-readiness-demo.md`](./docs/migration/operational-readiness-demo.md) · Evidence: `docs/evidence/migration-readiness/`
+
 **Design-partner demo (~3–4 min, synthetic `sample-estate` only):** start → discover → RSA/ECC findings → risk scores → hybrid→PQ plan → evidence export.
 
 https://github.com/user-attachments/assets/19925722-2e3f-4e39-9572-7dff306291bc

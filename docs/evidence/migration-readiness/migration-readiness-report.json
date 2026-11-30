@@ -1,0 +1,428 @@
+{
+  "kind": "migration-readiness-demo",
+  "schemaVersion": "1.0.0",
+  "packageVersion": "0.1.0",
+  "demoId": "30990d9a-c149-45b9-b2b4-0dbaee75798c",
+  "createdAt": "2026-11-30T08:12:21.721Z",
+  "commitSha": "4fb4e1ed65680b953a0373540a31701208e3d7dd",
+  "estatePath": "/agent/repos/tmp-5c1981dfdb3b4697/examples/migration-demo-app",
+  "architecture": [
+    {
+      "id": "legacy-application",
+      "label": "Legacy application — RSA / ECDH / ECDSA",
+      "findings": [
+        "Estate examples/migration-demo-app",
+        "RSA dependencies: 4 (summary rsaCount=4)",
+        "ECC/ECDH-like dependencies: 7 (summary eccCount=5)"
+      ]
+    },
+    {
+      "id": "pqc-migration-layer",
+      "label": "PQC migration layer — inventory · policy · provider selection",
+      "findings": [
+        "Inventory assets assessed: 12",
+        "Active provider: noble-post-quantum",
+        "Silent downgrade allowed: false"
+      ]
+    },
+    {
+      "id": "split-execution",
+      "label": "Classical | Post-quantum — ML-KEM / ML-DSA",
+      "findings": [
+        "Classical rsa-legacy: ok",
+        "Hybrid hybrid-dual: ok",
+        "Post-quantum pq-only: ok"
+      ]
+    },
+    {
+      "id": "migration-evidence",
+      "label": "Migration evidence — compatibility · policy · rollback · audit",
+      "findings": [
+        "Steps recorded: 22",
+        "Operation evidence entries: 1",
+        "Policy audit events: 2"
+      ]
+    }
+  ],
+  "areas": {
+    "migration-inventory": {
+      "status": "pass",
+      "steps": [
+        {
+          "id": "inv-discover-estate",
+          "area": "migration-inventory",
+          "title": "Discover RSA / ECDSA / ECDH legacy dependencies",
+          "status": "pass",
+          "detail": "dependencies=12; rsa=4; eccLike=7; rsaCount=4; eccCount=5",
+          "evidence": {
+            "summary": {
+              "total": 12,
+              "rsaCount": 4,
+              "eccCount": 5,
+              "tlsHints": 1,
+              "highPriority": 3,
+              "codeSigning": 0,
+              "apiAuth": 0,
+              "database": 0,
+              "caInfrastructure": 0
+            },
+            "sampleIds": [
+              {
+                "id": "1e4e433a316c6bac",
+                "algorithm": "RSA-2048",
+                "purpose": "certificate-auth",
+                "sourcePath": "/agent/repos/tmp-5c1981dfdb3b4697/examples/migration-demo-app/keys/api.crt"
+              },
+              {
+                "id": "658fdc610cb2c513",
+                "algorithm": "RSA-2048",
+                "purpose": "key-transport",
+                "sourcePath": "/agent/repos/tmp-5c1981dfdb3b4697/examples/migration-demo-app/keys/legacy-rsa-2048.pub.pem"
+              },
+              {
+                "id": "ff677bddf1584e62",
+                "algorithm": "RSA-2048",
+                "purpose": "key-transport",
+                "sourcePath": "/agent/repos/tmp-5c1981dfdb3b4697/examples/migration-demo-app/tls/nginx.conf"
+              },
+              {
+                "id": "7dbd7d79b351d086",
+                "algorithm": "ECC/ECDH",
+                "purpose": "digital-signature",
+                "sourcePath": "/agent/repos/tmp-5c1981dfdb3b4697/examples/migration-demo-app/apps/payment-api.properties"
+              },
+              {
+                "id": "ad082860911457c3",
+                "algorithm": "ECC/ECDH",
+                "purpose": "digital-signature",
+                "sourcePath": "/agent/repos/tmp-5c1981dfdb3b4697/examples/migration-demo-app/src/payment-service.ts"
+              },
+              {
+                "id": "981fc60d4c7bf533",
+                "algorithm": "RSA-OAEP-API",
+                "purpose": "key-transport",
+                "sourcePath": "/agent/repos/tmp-5c1981dfdb3b4697/examples/migration-demo-app/src/payment-service.ts"
+              },
+              {
+                "id": "ed8fa2bf549c7072",
+                "algorithm": "ECDH-API",
+                "purpose": "key-transport",
+                "sourcePath": "/agent/repos/tmp-5c1981dfdb3b4697/examples/migration-demo-app/src/payment-service.ts"
+              },
+              {
+                "id": "725735bf3f45f459",
+                "algorithm": "ECDSA-API",
+                "purpose": "digital-signature",
+                "sourcePath": "/agent/repos/tmp-5c1981dfdb3b4697/examples/migration-demo-app/src/payment-service.ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "inv-assessment-score",
+          "area": "migration-inventory",
+          "title": "Assess discovered estate for migration priority",
+          "status": "pass",
+          "detail": "organizationScore=47; assets=12",
+          "evidence": {
+            "organizationScore": 47,
+            "topAssets": [
+              {
+                "dependencyId": "1e4e433a316c6bac",
+                "score": 62,
+                "recommendedSequence": 1,
+                "category": "medium"
+              },
+              {
+                "dependencyId": "ff677bddf1584e62",
+                "score": 57,
+                "recommendedSequence": 2,
+                "category": "medium"
+              },
+              {
+                "dependencyId": "658fdc610cb2c513",
+                "score": 55,
+                "recommendedSequence": 3,
+                "category": "medium"
+              },
+              {
+                "dependencyId": "981fc60d4c7bf533",
+                "score": 55,
+                "recommendedSequence": 4,
+                "category": "medium"
+              },
+              {
+                "dependencyId": "7dbd7d79b351d086",
+                "score": 51,
+                "recommendedSequence": 5,
+                "category": "medium"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "hybrid-transition": {
+      "status": "pass",
+      "steps": [
+        {
+          "id": "hybrid-phase-rsa-legacy",
+          "area": "hybrid-transition",
+          "title": "Phase rsa-legacy classical/PQ path",
+          "status": "pass",
+          "detail": "encrypt=true; decrypt=true",
+          "evidence": {
+            "phase": "rsa-legacy",
+            "encryptOk": true,
+            "decryptOk": true
+          }
+        },
+        {
+          "id": "hybrid-phase-hybrid-dual",
+          "area": "hybrid-transition",
+          "title": "Phase hybrid-dual classical/PQ path",
+          "status": "pass",
+          "detail": "encrypt=true; decrypt=true",
+          "evidence": {
+            "phase": "hybrid-dual",
+            "encryptOk": true,
+            "decryptOk": true
+          }
+        },
+        {
+          "id": "hybrid-phase-pq-primary",
+          "area": "hybrid-transition",
+          "title": "Phase pq-primary classical/PQ path",
+          "status": "pass",
+          "detail": "encrypt=true; decrypt=true",
+          "evidence": {
+            "phase": "pq-primary",
+            "encryptOk": true,
+            "decryptOk": true
+          }
+        },
+        {
+          "id": "hybrid-phase-pq-only",
+          "area": "hybrid-transition",
+          "title": "Phase pq-only classical/PQ path",
+          "status": "pass",
+          "detail": "encrypt=true; decrypt=true",
+          "evidence": {
+            "phase": "pq-only",
+            "encryptOk": true,
+            "decryptOk": true
+          }
+        },
+        {
+          "id": "hybrid-no-silent-downgrade",
+          "area": "hybrid-transition",
+          "title": "Refuse silent security downgrade",
+          "status": "pass",
+          "detail": "Refusing downgrade ML-KEM-768 → RSA-OAEP-SHA256. Enable allowExplicitDowngrade, allowlist the pair, and supply a reason.",
+          "evidence": {
+            "requested": "ML-KEM-768",
+            "negotiated": "RSA-OAEP-SHA256",
+            "refused": true,
+            "allowSilentDowngrade": false,
+            "auditLogHead": {
+              "at": "2026-11-30T08:12:21.858Z",
+              "requested": "ML-KEM-768",
+              "negotiated": "RSA-OAEP-SHA256",
+              "allowed": false,
+              "actor": "migration-readiness-demo",
+              "reason": "should-be-refused"
+            }
+          }
+        },
+        {
+          "id": "hybrid-emergency-downgrade-refused",
+          "area": "hybrid-transition",
+          "title": "Emergency posture still refuses unaudited downgrade",
+          "status": "pass",
+          "detail": "Emergency posture refuses downgrade ML-KEM-768 → RSA-OAEP-SHA256 without an audited reason prefixed \"emergency-audit:\". Silent downgrades are never allowed."
+        },
+        {
+          "id": "hybrid-exclusive-paths",
+          "area": "hybrid-transition",
+          "title": "Classical and PQ unwrap paths both work without fallback confusion",
+          "status": "pass",
+          "detail": "rsaPath=true; pqPath=true"
+        }
+      ]
+    },
+    "key-lifecycle": {
+      "status": "pass",
+      "steps": [
+        {
+          "id": "life-generate",
+          "area": "key-lifecycle",
+          "title": "Generate hybrid keyring (RSA + ML-KEM + ML-DSA)",
+          "status": "pass",
+          "detail": "provider=noble-post-quantum; kem=ML-KEM-768; keyringId=cd7744f6-8833-44e9-9751-7e48f9dd6419",
+          "evidence": {
+            "providerId": "noble-post-quantum",
+            "fips1403ModuleValidated": false,
+            "kemId": "ML-KEM-768"
+          }
+        },
+        {
+          "id": "life-rotate-rewrap",
+          "area": "key-lifecycle",
+          "title": "Rotate via legacy RSA → hybrid rewrap",
+          "status": "pass",
+          "detail": "job=completed; newKeyringDistinct=true",
+          "evidence": {
+            "jobId": "bb513c37-afe2-4bea-bb25-89af3478df3c",
+            "targetPhase": "hybrid-dual",
+            "rotatedKeyringId": "4d544649-e242-4222-aaf3-7a07992950ca"
+          }
+        },
+        {
+          "id": "life-retire-pq-only",
+          "area": "key-lifecycle",
+          "title": "Retire classical wrap path only with explicit authorization",
+          "status": "pass",
+          "detail": "unauthorizedBlocked=true; authorized=completed"
+        },
+        {
+          "id": "life-backup-recovery",
+          "area": "key-lifecycle",
+          "title": "Backup checkpoint and recover legacy plaintext",
+          "status": "pass",
+          "detail": "matchesCheckpoint=true; phase=rsa-legacy",
+          "evidence": {
+            "checkpointId": "50d738b4-7306-44ae-9323-93fd86ace2ee",
+            "guidance": [
+              "Continue serving the retained legacy RSA blob / certificate.",
+              "Stop issuing new PQ-only envelopes for affected systems."
+            ]
+          }
+        }
+      ]
+    },
+    "protocol-interoperability": {
+      "status": "pass",
+      "steps": [
+        {
+          "id": "proto-app-envelope-modes",
+          "area": "protocol-interoperability",
+          "title": "Application envelope writes across classical / hybrid / PQ",
+          "status": "pass",
+          "detail": "simulateNewWrite round-trips for rsa-legacy, hybrid-dual, pq-only",
+          "evidence": {
+            "classicalMode": "rsa-legacy",
+            "hybridMode": "hybrid-dual",
+            "pqMode": "pq-only"
+          }
+        },
+        {
+          "id": "proto-dual-sign",
+          "area": "protocol-interoperability",
+          "title": "Application dual-sign (RSA-PSS + ML-DSA) verify",
+          "status": "pass",
+          "detail": "rsa=true; mldsa=true",
+          "evidence": {
+            "valid": true,
+            "rsaValid": true,
+            "pqValid": true
+          }
+        },
+        {
+          "id": "proto-hybrid-kem-session",
+          "area": "protocol-interoperability",
+          "title": "Hybrid KEM session (X25519 + ML-KEM) replaces ECDH-only",
+          "status": "pass",
+          "detail": "shared secrets agree"
+        },
+        {
+          "id": "proto-provider-selection",
+          "area": "protocol-interoperability",
+          "title": "Provider selection — noble default, optional providers listed",
+          "status": "pass",
+          "detail": "active=noble-post-quantum; available=noble-post-quantum,openssl-provider,hsm-sealed,local-sealed-kms",
+          "evidence": {
+            "active": "noble-post-quantum",
+            "available": [
+              "noble-post-quantum",
+              "openssl-provider",
+              "hsm-sealed",
+              "local-sealed-kms"
+            ]
+          }
+        }
+      ]
+    },
+    "failure-recovery": {
+      "status": "pass",
+      "steps": [
+        {
+          "id": "fail-unsupported-alias",
+          "area": "failure-recovery",
+          "title": "Historical algorithm alias does not silently substitute",
+          "status": "pass",
+          "detail": "Refusing downgrade ML-KEM-768 → Kyber768. Enable allowExplicitDowngrade, allowlist the pair, and supply a reason.",
+          "evidence": {
+            "result": {
+              "ok": false,
+              "error": "Refusing downgrade ML-KEM-768 → Kyber768. Enable allowExplicitDowngrade, allowlist the pair, and supply a reason."
+            }
+          }
+        },
+        {
+          "id": "fail-malformed-envelope",
+          "area": "failure-recovery",
+          "title": "Malformed PQ wrap fails closed",
+          "status": "pass",
+          "detail": "decrypt threw as expected"
+        },
+        {
+          "id": "fail-optional-provider-outage",
+          "area": "failure-recovery",
+          "title": "Optional provider absence does not change default dispatch",
+          "status": "pass",
+          "detail": "default remains noble; oqsListed=true"
+        },
+        {
+          "id": "fail-rollback-downgrade-attempt",
+          "area": "failure-recovery",
+          "title": "Unaudited algorithm downgrade attempt refused",
+          "status": "pass",
+          "detail": "Refusing downgrade ML-DSA-65 → RSA-PSS-SHA256. Enable allowExplicitDowngrade, allowlist the pair, and supply a reason."
+        },
+        {
+          "id": "fail-authorized-rollback",
+          "area": "failure-recovery",
+          "title": "Authorized rollback restores from retained legacy material",
+          "status": "pass",
+          "detail": "recoveredFrom=legacy-rsa; matches=true",
+          "evidence": {
+            "checkpointId": "2f130b06-6919-4363-b296-0393ad62f873",
+            "guidance": {
+              "jobId": "2f130b06-6919-4363-b296-0393ad62f873",
+              "destructive": false,
+              "steps": [
+                "Continue serving the retained legacy RSA blob / certificate.",
+                "Stop issuing new PQ-only envelopes for affected systems.",
+                "Revert phase to hybrid-dual or rsa-legacy via explicit authorization.",
+                "Invalidate only the newly emitted hybrid envelopes if they were never consumed.",
+                "Restore from MigrationCheckpoint when a failed cutover left dual state inconsistent."
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "summary": {
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "silentDowngradePrevented": true,
+    "classicalCompatible": true,
+    "pqOperational": true,
+    "hybridOperational": true,
+    "rollbackVerified": true
+  },
+  "ok": true,
+  "disclaimer": "This package provides locally reproducible cryptographic interoperability and execution evidence. It is not third-party certification, independent organizational attestation, or proof of FIPS 140-3 validation."
+}
