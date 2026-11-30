@@ -20,6 +20,7 @@ import type {
   CvrId,
 } from "../types";
 import { ALLOWED_CONTENT_TYPES, CVR_RESEARCH_PARSER_VERSION, MAX_ARTIFACT_BYTES } from "./constants";
+import { evaluateDisclosureArtifactIntegrity } from "./integrity-gate";
 import { assertSourceEnabled, getResearchSource } from "./registry";
 
 export { getResearchSource };
@@ -90,11 +91,12 @@ function mapAuthenticity(
   sourceEnabled: boolean,
   digestOk: boolean,
   unavailable: boolean,
-): "UNAVAILABLE" | "AUTHENTICATION_FAILED" | "AUTHENTICATED" {
+): "UNAVAILABLE" | "AUTHENTICATION_FAILED" | "ALLOWLISTED_LOCAL" {
   if (unavailable) return "UNAVAILABLE";
   if (!sourceEnabled) return "AUTHENTICATION_FAILED";
   if (!digestOk) return "AUTHENTICATION_FAILED";
-  return "AUTHENTICATED";
+  // Local allowlist success ≠ cryptographic authenticity of a remote publisher.
+  return "ALLOWLISTED_LOCAL";
 }
 
 /**
@@ -268,7 +270,7 @@ export function ingestResearchArtifact(
     retrievalMethod: "local-allowlisted-read",
     sourceRevision: input.sourceRevision,
     contentLocation: dest,
-    authenticityAssessment: "AUTHENTICATED",
+    authenticityAssessment: "ALLOWLISTED_LOCAL",
     ingestionWarnings: warnings.length ? warnings : undefined,
   });
   const disclosure = service.getCase(caseId).disclosures[r.disclosure.disclosureId]!;
@@ -291,24 +293,9 @@ export function verifyDisclosureArtifact(
   store: CvrCaseStore,
   caseId: CvrId,
   disclosureId: CvrId,
-): { ok: boolean; detail: string } {
-  const agg = store.load(caseId);
-  const d = agg.disclosures[disclosureId];
-  if (!d) return { ok: false, detail: "disclosure not found" };
-  if (!d.contentLocation || d.retrievalStatus === "unavailable") {
-    return { ok: false, detail: "no stored artifact" };
-  }
-  try {
-    assertSafeArtifactPath(d.contentLocation);
-    const raw = readFileSync(d.contentLocation);
-    const digest = sha256Buffer(raw);
-    if (digest !== d.contentDigest) {
-      return { ok: false, detail: "artifact digest mismatch" };
-    }
-    return { ok: true, detail: "artifact digest matches" };
-  } catch (err) {
-    return { ok: false, detail: (err as Error).message };
-  }
+): { ok: boolean; detail: string; status?: string } {
+  const r = evaluateDisclosureArtifactIntegrity(store, caseId, disclosureId);
+  return { ok: r.ok, detail: r.detail, status: r.status };
 }
 
 export function contentDigestOf(content: string): string {

@@ -64,6 +64,27 @@ export function runResearchPipeline(
     ingest.disclosure.disclosureId,
   );
 
+  // F1: fail-closed — do not extract/assess/scope against non-intact artifacts
+  if (
+    !evidenceVerification.ok &&
+    ingest.disclosure.retrievalStatus !== "unavailable"
+  ) {
+    return {
+      ingest,
+      extract: {
+        claims: [],
+        warnings: [
+          `pipeline halted: artifact integrity failure — ${evidenceVerification.detail}`,
+        ],
+      },
+      normalized: [],
+      assessments: [],
+      scopes: [],
+      evidenceVerification,
+      organizationalAlertEmitted: false,
+    };
+  }
+
   let extract: ExtractClaimsResult | undefined;
   const assessments: AssessClaimResult[] = [];
   const scopes: ScopeAssessmentResult[] = [];

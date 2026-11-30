@@ -4,6 +4,7 @@
 export * from "./constants";
 export * from "./registry";
 export * from "./ingest";
+export * from "./integrity-gate";
 export * from "./extract";
 export * from "./normalize";
 export * from "./assess";

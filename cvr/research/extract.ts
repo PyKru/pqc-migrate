@@ -13,6 +13,7 @@ import type {
   CvrId,
   ExpertReviewState,
 } from "../types";
+import { assertArtifactIntactForConsumption } from "./integrity-gate";
 
 export interface ExtractedClaimInput {
   claimType?: string;
@@ -84,6 +85,18 @@ export function extractClaimsFromDisclosure(
     throw new CvrDomainError(
       "MISSING_RELATIONSHIP",
       `disclosure not in case: ${disclosureId}`,
+    );
+  }
+
+  // F1: point-of-use integrity — substituted artifacts cannot authorize extraction
+  // (including structuredClaims overrides that would bypass a modified file).
+  if (disclosure.retrievalStatus !== "unavailable") {
+    assertArtifactIntactForConsumption(
+      service,
+      service.store,
+      caseId,
+      disclosureId,
+      "claim-extraction",
     );
   }
 
@@ -192,11 +205,27 @@ export function extractClaimsFromDisclosure(
         ? (c.extractionConfidence ?? "low")
         : (c.extractionConfidence ?? "medium");
 
-    const expertReviewState: ExpertReviewState =
-      c.expertReviewState ??
-      (origin === "MODEL_ASSISTED" || !parameterSetKnown
+    // Extraction cannot forge COMPLETED expert review or treat practical impact as settled.
+    let expertReviewState: ExpertReviewState =
+      c.expertReviewState === "COMPLETED" || c.expertReviewState === "IN_PROGRESS"
         ? "REQUIRED"
-        : "RECOMMENDED");
+        : (c.expertReviewState ??
+          (origin === "MODEL_ASSISTED" || !parameterSetKnown
+            ? "REQUIRED"
+            : "RECOMMENDED"));
+
+    const practicalAsserted =
+      c.outcomeCategory === "PRACTICAL_ATTACK_DEMONSTRATED";
+    if (practicalAsserted && origin !== "HUMAN_REVIEWED") {
+      warnings.push(
+        "practical-impact claim from non-human-reviewed extraction remains an assertion — exact scope requires assessment + expert review",
+      );
+      expertReviewState = "REQUIRED";
+    }
+
+    const boundDigest = disclosure.contentDigest
+      ? [`bound-digest:${disclosure.contentDigest}`]
+      : [];
 
     service.addClaim(caseId, {
       claimId,
@@ -219,7 +248,7 @@ export function extractClaimsFromDisclosure(
       attackerCapabilities: c.attackerCapabilities,
       claimedOutcome: c.claimedOutcome,
       outcomeCategory: c.outcomeCategory,
-      evidenceReferences: evidenceRefs,
+      evidenceReferences: [...evidenceRefs, ...boundDigest],
       fieldEvidence: c.fieldEvidence,
       extractionMethod: `cvr-research-extract:${origin}`,
       extractionOrigin: origin,
@@ -227,12 +256,17 @@ export function extractClaimsFromDisclosure(
       expertReviewStatus:
         expertReviewState === "REQUIRED" || expertReviewState === "RECOMMENDED"
           ? "pending"
-          : expertReviewState === "COMPLETED"
-            ? "completed"
-            : "not_required",
+          : "not_required",
       expertReviewState,
       confidence: confidence === "unknown" ? "unknown" : confidence,
-      limitations: c.limitations ?? [],
+      limitations: [
+        ...(c.limitations ?? []),
+        ...(practicalAsserted && origin !== "HUMAN_REVIEWED"
+          ? [
+              "Extracted practical-impact assertion is not an assessed technical conclusion",
+            ]
+          : []),
+      ],
       counterevidence: c.counterevidence,
       claimVersion: versionBase,
       supersedesClaimId: c.supersedesClaimId,
