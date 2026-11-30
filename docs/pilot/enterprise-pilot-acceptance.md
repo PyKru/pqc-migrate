@@ -4,9 +4,9 @@
 **Package version:** `0.1.0`  
 **Phase:** Enterprise Pilot Readiness (pilot preparation — not feature development)  
 **Reference environment:** `examples/enterprise-estate`  
-**Report date:** 2026-11-29 (evidence refreshed after RSA urgency Waves 1–4)  
+**Report date:** 2026-11-30 (evidence re-run; suite **162** exact / floor ≥157)  
 **Decision:** **CONDITIONAL ACCEPT** for controlled local-first design-partner pilots  
-**Reference estate:** **PASSED** — next step is invite **one** carefully selected design partner ([`design-partner-invite.md`](./design-partner-invite.md))
+**Reference estate:** **PASSED** — next step is invite **one** carefully selected design partner ([`design-partner-invite.md`](./design-partner-invite.md) · [`design-partner-evaluation-checklist.md`](./design-partner-evaluation-checklist.md) · [`reference-estate-demo.md`](./reference-estate-demo.md))
 
 ### What success looks like
 
@@ -14,7 +14,7 @@ One reproducible, independently reviewable demonstration — not 500 tests, not 
 
 This artifact records a complete run of the pilot readiness skill against **one** representative estate, including operator-selected RSA urgency posture (`elevated` primary demo), pure-PQ destination planning, historical break-glass appendix, and SoftHSM / cloud-KMS-mock custody honesty.
 
-Companion: [`PHASE-ENTERPRISE-PILOT-READINESS.md`](./PHASE-ENTERPRISE-PILOT-READINESS.md) · [`skills/enterprise-pilot-readiness/SKILL.md`](../../skills/enterprise-pilot-readiness/SKILL.md) · [`skills/rsa-urgency-readiness/SKILL.md`](../../skills/rsa-urgency-readiness/SKILL.md) · [`evidence/pilot-acceptance-snapshot.json`](../evidence/pilot-acceptance-snapshot.json)
+Companion: [`PHASE-ENTERPRISE-PILOT-READINESS.md`](./PHASE-ENTERPRISE-PILOT-READINESS.md) · [`../evidence/REGISTER.md`](../evidence/REGISTER.md) · [`../migration/provider-compatibility.md`](../migration/provider-compatibility.md) · [`skills/enterprise-pilot-readiness/SKILL.md`](../../skills/enterprise-pilot-readiness/SKILL.md) · [`skills/rsa-urgency-readiness/SKILL.md`](../../skills/rsa-urgency-readiness/SKILL.md) · [`evidence/pilot-acceptance-snapshot.json`](../evidence/pilot-acceptance-snapshot.json)
 
 ---
 

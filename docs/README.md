@@ -72,8 +72,15 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [PHASE-ENTERPRISE-PILOT-READINESS.md](./pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) | Active phase |
 | [progress-enterprise-readiness.md](./pilot/progress-enterprise-readiness.md) | Qualitative readiness ladder |
 | [enterprise-pilot-acceptance.md](./pilot/enterprise-pilot-acceptance.md) | Acceptance artifact |
+| [reference-estate-demo.md](./pilot/reference-estate-demo.md) | Reproducible enterprise-estate procedure |
 | [design-partner-invite.md](./pilot/design-partner-invite.md) | Invite pack |
+| [design-partner-evaluation-checklist.md](./pilot/design-partner-evaluation-checklist.md) | Partner evaluation checklist |
+| [dependabot-review-2026-11-30.md](./pilot/dependabot-review-2026-11-30.md) | Dependabot decisions (all deferred) |
+| [github-presentation-checklist.md](./pilot/github-presentation-checklist.md) | GitHub metadata owner checklist |
+| [evidence-integrity-verification.md](./pilot/evidence-integrity-verification.md) | Evidence integrity final verification |
 | [rsa-historical-playbook.md](./pilot/rsa-historical-playbook.md) | Break-glass historical playbook |
+| [REGISTER.md](./evidence/REGISTER.md) | Authoritative evidence register |
+| [provider-compatibility.md](./migration/provider-compatibility.md) | Authoritative provider capability matrix |
 
 ## Milestones (archive-ish)
 

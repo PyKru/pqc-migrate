@@ -1,8 +1,8 @@
 # PQC Migrate
 
-**Post-Quantum Cryptographic Migration Platform**  
+**Infrastructure visibility and PQC migration-planning layer**  
 **Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)  
-**Suite:** 162 tests (floor ≥157) · four progressive gates
+**Suite:** **162** tests exact (floor ≥157) · four progressive gates · [Evidence register](./docs/evidence/REGISTER.md)
 
 PQC Migrate is an open-source **infrastructure visibility and migration-planning layer** for post-quantum readiness — not a drop-in RSA replacement, and not a product that declares RSA-2048 immediately obsolete. It helps organizations see cryptographic exposure and plan a **safe transition** toward standardized PQC (NIST ML-KEM / ML-DSA) while classical systems continue to run.
 
@@ -10,7 +10,7 @@ PQC Migrate is an open-source **infrastructure visibility and migration-planning
 
 **Docs landing (local):** `npm run dev` → [http://127.0.0.1:3457/docs](http://127.0.0.1:3457/docs) · Dashboard: [http://127.0.0.1:3457/](http://127.0.0.1:3457/) · Full index: [`docs/README.md`](./docs/README.md)
 
-**Navigate:** [Quick Start](#quick-start) · [Demonstration](#demonstration) · [Visual overview](#visual-overview) · [Provider matrix](./docs/migration/provider-compatibility.md) · [Design-partner invite](./docs/pilot/design-partner-invite.md) · [Install verify](./docs/getting-started/install.md) · [Limitations](./LIMITATIONS.md)
+**Navigate:** [Quick Start](#quick-start) · [Demonstration](#demonstration) · [Visual overview](#visual-overview) · [Provider matrix](./docs/migration/provider-compatibility.md) · [Reference estate demo](./docs/pilot/reference-estate-demo.md) · [Design-partner invite](./docs/pilot/design-partner-invite.md) · [Evaluation checklist](./docs/pilot/design-partner-evaluation-checklist.md) · [Install verify](./docs/getting-started/install.md) · [Limitations](./LIMITATIONS.md)
 
 ## Quick Start
 

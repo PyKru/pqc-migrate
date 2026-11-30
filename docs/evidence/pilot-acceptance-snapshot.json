@@ -1,7 +1,7 @@
 {
   "productVersion": "0.1.0",
   "phase": "Enterprise Pilot Readiness",
-  "assessedAt": "2026-11-29T20:19:02.963Z",
+  "assessedAt": "2026-11-30T05:26:35.334Z",
   "estate": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate",
   "primaryPosture": "elevated",
   "baseline": {
@@ -9,7 +9,7 @@
     "estate": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate",
     "riskPosture": "baseline",
     "postureBanner": "RSA-2048 remains the public baseline for classical hardness; this tool prioritizes quantum / HNDL migration. Posture is operator-selected — not cryptographic proof that RSA is broken.",
-    "assessedAt": "2026-11-29T20:19:02.775Z",
+    "assessedAt": "2026-11-30T05:26:35.146Z",
     "discoverySummary": {
       "total": 45,
       "rsaCount": 25,
@@ -286,7 +286,7 @@
     "estate": "/agent/repos/tmp-5c1981dfdb3b4697/examples/enterprise-estate",
     "riskPosture": "elevated",
     "postureBanner": "Operator selected elevated posture: prioritize RSA-1024 and long-lived RSA key-transport for accelerated migration planning. This is not a claim that RSA-2048 is broken. Posture is operator-selected.",
-    "assessedAt": "2026-11-29T20:19:02.957Z",
+    "assessedAt": "2026-11-30T05:26:35.328Z",
     "discoverySummary": {
       "total": 45,
       "rsaCount": 25,

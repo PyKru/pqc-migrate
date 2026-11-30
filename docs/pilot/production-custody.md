@@ -2,9 +2,10 @@
 
 **Not a certification.** This document explains how to run PQC Migrate with **production-usable key custody** (AWS KMS and/or vendor PKCS#11) without claiming FIPS 140-3 or lab attestation.
 
-**Invariants:** SoftHSM ≠ physical HSM · mock cloud KMS ≠ live integration · KATs/self-tests ≠ FIPS validation.
+**Invariants:** SoftHSM ≠ physical HSM · mock cloud KMS ≠ live integration · LocalStack ≠ customer AWS compliance · KATs/self-tests ≠ FIPS validation.
 
-Platform version stays **0.1.0**. Independent custody product advances via `gates/hsm-kms/GATE.md`.
+Platform version stays **0.1.0**. Independent custody product advances via `gates/hsm-kms/GATE.md`.  
+**Authoritative provider states:** [`../migration/provider-compatibility.md`](../migration/provider-compatibility.md) — `aws-kms` is **not** LIVE-SERVICE-VERIFIED until `docs/evidence/cloud-kms-soak-latest.json` exists with honest `live: true`.
 
 ## What “production-usable” means here
 

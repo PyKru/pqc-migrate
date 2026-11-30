@@ -1,22 +1,82 @@
 # Implementation evidence register (v0.1.0)
 
-| ID | Claim | How to reproduce | Artifact |
-|----|-------|------------------|----------|
-| EV-BASE-130 | Unit/integration suite green (162 tests) | `npm test` | CI / local log |
-| EV-GATES | Four progressive gates green | `npm run test:gates` | `gates/*/GATE.md` |
-| EV-E2E | Full lifecycle on synthetic estate | `npm test -- tests/integration/e2e-lifecycle.test.ts` | `examples/e2e-estate` |
-| EV-PQC-SELF | ML-KEM/ML-DSA self-tests | `npm run pqc -- selftest` | stdout JSON |
-| EV-PQC-KAT | Official-style KATs + combiner | `npm run pqc -- kats` | stdout JSON |
-| EV-PKCS11 | SoftHSM RSA sign/verify | `npm test -- tests/integration/pkcs11-softhsm.test.ts` | SoftHSM token |
-| EV-BENCH | Microbenchmarks | `npm run bench` | `docs/evidence/performance-latest.json` |
-| EV-CLAIMS | Claim verifier | `npm run evidence` | `docs/evidence/claims-latest.json` |
-| EV-LIMIT | Limitations snapshot | `npm run limitations:status` | `docs/evidence/limitations-status.json` |
-| EV-INSTALL | Clean install smoke | `npm run install:smoke` | stdout JSON |
-| EV-DEPLOY | Docker/K8s structural validation | `npm run deploy:validate` | `deployment/**` |
-| EV-PILOT | Enterprise pilot validation | `npm run pilot:validate` | `examples/pilot-estate` |
-| EV-ESTATE | Realistic enterprise estate assessment (elevated posture demo) | `npm run estate:assess -- --posture elevated` | `examples/enterprise-estate` · `docs/evidence/enterprise-estate-latest.json` |
-| EV-ACCEPT | Enterprise pilot acceptance report + baseline/elevated snapshot | `npm run pilot:acceptance-snapshot -- --posture elevated` | `docs/pilot/enterprise-pilot-acceptance.md` · `docs/evidence/pilot-acceptance-snapshot.json` |
-| EV-CLOUD-MOCK | Account-less cloud KMS mock track (not live; not 0.2.0-cloud) | `npm run cloud-kms:mock-evidence` | `docs/evidence/cloud-kms-mock-latest.json` · `core/providers/cloud-kms-adapter.ts` |
-| EV-DESIGN | Design-partner invite ready (one org) | Human handoff | `docs/pilot/design-partner-invite.md` |
+**Authoritative register** for implementation and verification status.  
+**Package version:** `0.1.0` (do not bump for documentation-only work)  
+**Minimum test baseline:** ≥157 · **Exact observed suite:** **162** (`npm test`, 2026-11-30T05:24:41Z UTC)  
+**Git commit (this refresh):** `160bb48c3067f41ce1067ba869dda32d9517dfe8`  
+**Host:** Linux 6.12.113+ x86_64 · Node.js v22.23.4  
 
-Version field in all claims: **0.1.0**.
+**Kinds of content**
+
+| Kind | Meaning |
+|------|---------|
+| **Generated** | Machine-written JSON under `docs/evidence/*.json` from a named command — timestamps must match real execution |
+| **Manual** | Human-authored Markdown (this file, pilot docs) — must cite generated artifacts, never invent exit codes or timestamps |
+
+**Never store** private keys, credentials, tokens, passwords, or customer secrets in evidence.
+
+Provider truth SoT: [`docs/migration/provider-compatibility.md`](../migration/provider-compatibility.md).
+
+---
+
+## Required fields (per generated run)
+
+Where applicable, generated artifacts and the verification log below record:
+
+Evidence ID · product version · git SHA · UTC timestamp · OS · Node.js · command · exit status · test count · gate result · provider id · execution mode · artifact path · known limitations.
+
+---
+
+## Register
+
+| ID | Claim | Command | Exit (this host) | Mode / provider | Artifact | Limitations |
+|----|-------|---------|------------------|-----------------|----------|-------------|
+| EV-BASE-162 | Unit/integration suite green — **162** tests (floor ≥157) | `npm test` | 0 | n/a | CI / `/tmp` log · this register | Floor is 157; do not document 162 as the floor |
+| EV-GATES | Four progressive gates green | `npm run test:gates` | 0 | n/a | `gates/*/GATE.md` | Gate pass ≠ certification |
+| EV-E2E | Full lifecycle on synthetic estate | `npm run test:e2e` | 0 | synthetic | `examples/e2e-estate` | Synthetic only |
+| EV-PQC-SELF | ML-KEM/ML-DSA self-tests | `npm run pqc -- selftest` | (on demand) | `noble-post-quantum` | stdout JSON | ≠ FIPS |
+| EV-PQC-KAT | Official-style KATs + combiner | `npm run pqc -- kats` | (on demand) | `noble-post-quantum` | stdout JSON | ≠ FIPS |
+| EV-PKCS11 | SoftHSM RSA sign/verify | `npm run test:pkcs11` | 0 | `softhsm2-pkcs11` LOCAL-INTEGRATION | SoftHSM token | SoftHSM ≠ hardware |
+| EV-BENCH | Microbenchmarks | `npm run bench` | (on demand) | n/a | `docs/evidence/performance-latest.json` | Lab machine only |
+| EV-CLAIMS | Claim verifier | `npm run evidence` | 0 | n/a | `docs/evidence/claims-latest.json` | Generated 2026-11-30T05:26:15Z |
+| EV-LIMIT | Limitations snapshot | `npm run limitations:status` | 0 | n/a | `docs/evidence/limitations-status.json` | Keep LIMITATIONS.md visible |
+| EV-INSTALL | Clean install smoke | `npm run install:smoke` | 0 | n/a | stdout JSON | Node 20/22/24 |
+| EV-DEPLOY | Docker/K8s structural validation | `npm run deploy:validate` | 0 | templates | `deployment/**` | Structural ≠ cluster soak |
+| EV-PILOT | Enterprise pilot validation | `npm run pilot:validate` | 0 | `examples/pilot-estate` | stdout JSON | Synthetic |
+| EV-ESTATE | Enterprise estate assessment (elevated) | `npm run estate:assess -- --posture elevated` | 0 | synthetic estate | `docs/evidence/enterprise-estate-latest.json` | Scores ≠ security guarantee; posture ≠ break proof |
+| EV-ACCEPT | Pilot acceptance snapshot | `npm run pilot:acceptance-snapshot -- --posture elevated` | 0 | synthetic | `docs/evidence/pilot-acceptance-snapshot.json` · [`enterprise-pilot-acceptance.md`](../pilot/enterprise-pilot-acceptance.md) | CONDITIONAL ACCEPT |
+| EV-CLOUD-MOCK | Account-less cloud KMS mock | `npm run cloud-kms:mock-evidence` | 0 | `cloud-kms-mock` SIMULATED | `docs/evidence/cloud-kms-mock-latest.json` | `live: false` — not AWS |
+| EV-CLOUD-SOAK | Live AWS/LocalStack soak | `npm run cloud-kms:soak-evidence` | **SKIPPED** (no credentials / no artifact) | `aws-kms` | `docs/evidence/cloud-kms-soak-latest.json` **absent** | Not LIVE-SERVICE-VERIFIED |
+| EV-FUZZ | Security fuzz / corpus | `npm run test:fuzz` | 0 | n/a | `tests/security/` | Lab corpus |
+| EV-LINT | ESLint | `npm run lint` | 0 (warnings only) | n/a | stdout | 5 unused-var warnings |
+| EV-BUILD | Next.js production build | `npm run build` | 0 | n/a | `.next/` | n/a |
+| EV-DESIGN | Design-partner invite ready (one org) | Human handoff | n/a | Manual | [`design-partner-invite.md`](../pilot/design-partner-invite.md) · checklist | Owner sends invite — agents do not |
+
+---
+
+## Latest generated artifact timestamps (this host)
+
+| Artifact | UTC timestamp | Notes |
+|----------|---------------|-------|
+| `claims-latest.json` | 2026-11-30T05:26:15.188Z | `readyForExternalReview: true` |
+| `enterprise-estate-latest.json` | 2026-11-30T05:26:32.564Z (`assessedAt`) | discoveryTotal **45** · org score **64** · maturity **3** · posture **elevated** |
+| `pilot-acceptance-snapshot.json` | 2026-11-30T05:26:35.334Z | baseline org 54 → elevated 64 |
+| `cloud-kms-mock-latest.json` | 2026-11-30T05:26:36.667Z | `live: false` |
+| `cloud-kms-soak-latest.json` | — | **Not present** — soak skipped |
+
+---
+
+## Reproduction (independent reviewer)
+
+See [`docs/pilot/reference-estate-demo.md`](../pilot/reference-estate-demo.md).
+
+```bash
+git checkout 160bb48c3067f41ce1067ba869dda32d9517dfe8   # or latest main at/after this SHA
+npm ci
+npm run install:smoke && npm run deploy:validate
+npm test                    # expect 162
+npm run test:gates
+npm run estate:assess -- --posture elevated
+npm run pilot:acceptance-snapshot -- --posture elevated
+npm run evidence
+```

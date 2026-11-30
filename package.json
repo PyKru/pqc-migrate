@@ -2,7 +2,7 @@
   "name": "pqc-migrate",
   "version": "0.1.0",
   "private": true,
-  "description": "PQC Migrate — Post-Quantum Cryptographic Migration Platform",
+  "description": "PQC Migrate — local-first infrastructure visibility and migration-planning for a safe transition to NIST PQC",
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
   },

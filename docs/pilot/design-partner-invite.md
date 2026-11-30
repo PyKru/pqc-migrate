@@ -23,7 +23,7 @@ A **local-first, non-production** design-partner pilot where the partner:
 6. Receives an evidence-backed assessment they can reproduce.  
 7. Keeps inventory and evidence inside their environment.
 
-Share: [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) (CONDITIONAL ACCEPT + reproduction commands) and [`rsa-historical-playbook.md`](./rsa-historical-playbook.md).
+Share: [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) (CONDITIONAL ACCEPT + reproduction commands), [`reference-estate-demo.md`](./reference-estate-demo.md) (clean-checkout procedure), [`design-partner-evaluation-checklist.md`](./design-partner-evaluation-checklist.md), [`../evidence/REGISTER.md`](../evidence/REGISTER.md), [`../migration/provider-compatibility.md`](../migration/provider-compatibility.md), and [`rsa-historical-playbook.md`](./rsa-historical-playbook.md).
 
 ## Pilot entry criteria
 

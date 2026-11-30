@@ -1,9 +1,10 @@
 # PQC Migrate — Progress so far & path to enterprise use
 
-**As of:** 2026-11-29  
+**As of:** 2026-11-30 (evidence refresh)  
 **Package version:** `0.1.0` (intentionally pinned)  
 **Phase:** Enterprise Pilot Readiness  
-**Suite:** 162 tests (floor ≥157); four progressive gates green  
+**Suite:** **162** tests exact (floor ≥157); four progressive gates green  
+**Evidence SoT:** [`../evidence/REGISTER.md`](../evidence/REGISTER.md) · Provider SoT: [`../migration/provider-compatibility.md`](../migration/provider-compatibility.md) · Handoff: [`evidence-integrity-verification.md`](./evidence-integrity-verification.md)  
 
 ---
 
@@ -115,9 +116,10 @@ Foundation ──▶ Pilot-ready ──▶ Design partner ──▶ Custody soak
 
 ## Shortest path from here
 
-1. **Invite one design partner** for independent evaluation ([`design-partner-invite.md`](./design-partner-invite.md)) — the primary next achievement  
-2. Clean-machine verify remains available for their lab ([`install.md`](../getting-started/install.md))  
-3. Optional later: LocalStack/AWS soak → GATE `0.2.0-cloud` when evidence is honest  
+1. **Invite one design partner** for independent evaluation ([`design-partner-invite.md`](./design-partner-invite.md) + [`design-partner-evaluation-checklist.md`](./design-partner-evaluation-checklist.md)) — the primary next achievement  
+2. Partner reproduces [`reference-estate-demo.md`](./reference-estate-demo.md) then their authorized non-prod mirror  
+3. Optional later: LocalStack/AWS soak → GATE `0.2.0-cloud` only when `cloud-kms-soak-latest.json` is honest (`live: true`)  
 4. Platform **0.2.0** / **1.0.0** only after partner learning — SSO/RBAC + external attestation  
+5. Dependabot majors remain **deferred** ([`dependabot-review-2026-11-30.md`](./dependabot-review-2026-11-30.md)) until after the evaluation window  
 
 Companions: [`production-custody.md`](./production-custody.md) · [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`../LIMITATIONS.md`](../../LIMITATIONS.md) · [`roadmap.md`](../design/roadmap.md)
