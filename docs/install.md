@@ -1,8 +1,20 @@
 # Clean installation (v0.1.0)
 
-Reproducible local-first install for supported platforms. Product version stays **0.1.0**.
+Reproducible **local-first** install for supported platforms. Product version stays **0.1.0**.
 
-## Supported platforms
+This package is published as a **source repository** (`"private": true` in `package.json`). Install from git or an internal mirror with `npm ci`. A public npm CLI distribution (`npx pqc-migrate` / registry package) needs a **separate packaging decision** later — do not assume `npm install -g pqc-migrate` works today.
+
+---
+
+## Honesty (read before you install SoftHSM or cloud adapters)
+
+1. SoftHSM ≠ physical HSM  
+2. `cloud-kms-mock` ≠ live cloud KMS  
+3. Self-tests / KATs ≠ FIPS validation  
+
+---
+
+## Prerequisites
 
 | Platform | Runtime | Notes |
 |----------|---------|-------|
@@ -10,38 +22,77 @@ Reproducible local-first install for supported platforms. Product version stays 
 | macOS arm64/x86_64 | Node.js **20**, **22**, or **24** | SoftHSM optional via Homebrew |
 | Windows | Node.js **20**, **22**, or **24** + WSL2 recommended | Native SoftHSM optional |
 
-### SoftHSM2 (PKCS#11 classical RSA fixture)
+Optional tools: Docker (compose deploy), SoftHSM2 (PKCS#11 **fixture**), OpenSSL CLI (cert interop helpers).
 
-SoftHSM is a **software** PKCS#11 token for labs/CI — not hardware validated. CI job `gate-hsm-kms` installs it and runs `npm run test:pkcs11` with `PQC_REQUIRE_SOFTHSM=1`.
+---
 
-**Ubuntu / Debian (matches GitHub `ubuntu-latest`):**
+## Exceptional path: clone → verify in one sitting
+
+From a **completely clean** machine (no prior `node_modules`):
+
+```bash
+git clone <repo-url> pqc-migrate && cd pqc-migrate
+
+# 1) Lockfile install (preferred — matches CI)
+npm ci
+
+# 2) Fast confidence
+npm run install:smoke
+npm run lint
+npm run build
+
+# 3) Full suite + progressive gates
+npm test
+npm run test:gates
+
+# 4) Integration / pilot / evidence
+npm run test:e2e
+npm run test:pkcs11          # soft-skips without SoftHSM unless PQC_REQUIRE_SOFTHSM=1
+npm run deploy:validate
+npm run pilot:validate
+npm run evidence
+npm run limitations:status
+```
+
+Air-gapped: copy the repo + `node_modules` tarball (or a pre-built image) into the environment; after install, discover → assess → plan → simulate need no outbound network.
+
+---
+
+## Verification matrix (clean machine)
+
+| Step | Command | Expect |
+|------|---------|--------|
+| Clean installation | `npm ci` | Exit 0; lockfile honored |
+| Lint | `npm run lint` | Exit 0 |
+| Production build | `npm run build` | Next.js build succeeds |
+| Unit / integration tests | `npm test` | ≥157 passed |
+| Progressive gates | `npm run test:gates` | All four gates green |
+| End-to-end | `npm run test:e2e` | Lifecycle suite green |
+| SoftHSM fixture | `npm run test:pkcs11` | Pass when SoftHSM installed; soft-skip otherwise |
+| Pilot validation | `npm run pilot:validate` | Pilot checks pass |
+| Evidence generation | `npm run evidence` | Evidence pack written under `docs/evidence/` |
+
+**Clean-machine verification (this workspace, 2026-11-30):** after `rm -rf node_modules .next` and a fresh `npm ci`, the full matrix above exited **0** for lint, build, test, test:gates, test:e2e, test:pkcs11, pilot:validate, and evidence. Re-run the same commands on your machine before treating a clone as independently confirmed.
+
+---
+
+## SoftHSM2 (software PKCS#11 fixture — not hardware)
+
+CI job `gate-hsm-kms` installs SoftHSM and runs `PQC_REQUIRE_SOFTHSM=1 npm run test:pkcs11`.
+
+**Ubuntu / Debian:**
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y softhsm2 libsofthsm2
-# Module paths (first existing wins via PKCS11_MODULE / auto-detect):
-#   /usr/lib/x86_64-linux-gnu/softhsm/libsofthsm2.so
-#   /usr/lib/softhsm/libsofthsm2.so
 export PKCS11_MODULE=/usr/lib/x86_64-linux-gnu/softhsm/libsofthsm2.so
 export SOFTHSM2_CONF="$PWD/.pqc-migrate/softhsm/softhsm2.conf"
 npm run test:pkcs11
 ```
 
-**macOS:** `brew install softhsm` then set `PKCS11_MODULE` to the Homebrew `libsofthsm2.so` path.
+**macOS:** `brew install softhsm`, then point `PKCS11_MODULE` at Homebrew’s `libsofthsm2.so`.
 
-Without SoftHSM, integration tests soft-skip unless `PQC_REQUIRE_SOFTHSM=1`.
-
-## Reproducible install
-
-```bash
-git clone <repo-url> pqc-migrate && cd pqc-migrate
-# Prefer lockfile install (peer deps: pkcs11js)
-npm ci
-npm test
-npm run install:smoke
-```
-
-Air-gapped: copy the repo + `node_modules` tarball (or a pre-built image) into the environment; no outbound network is required for discover → assess → plan → simulate after install.
+---
 
 ## Smoke checks (`npm run install:smoke`)
 
@@ -51,6 +102,20 @@ Air-gapped: copy the repo + `node_modules` tarball (or a pre-built image) into t
 4. CLI `selftest` path resolves  
 5. Sample estate exists for discovery  
 
+---
+
+## First useful commands after install
+
+```bash
+npm run pqc -- --version
+npm run pqc -- discover --path ./examples/sample-estate
+npm run pqc -- assess --path ./examples/enterprise-estate --posture elevated
+npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/pqc-report.html
+npm run dev   # dashboard on port 3457
+```
+
+---
+
 ## Docker install
 
 ```bash
@@ -59,4 +124,15 @@ docker compose -f deployment/docker/docker-compose.yml up -d
 curl -sf http://127.0.0.1:3457/api/status
 ```
 
-See [`docs/pilot-readiness.md`](./pilot-readiness.md) for the full pilot pack.
+---
+
+## Packaging note (`"private": true`)
+
+| Today | Later (deliberate) |
+|-------|--------------------|
+| Source/git install via `npm ci` | Publish a scoped public package or binary |
+| `"private": true` prevents accidental npm publish | Versioning, LICENSE, CLI `bin` entry, provenance |
+
+Do not change `private` without a written distribution plan.
+
+See [`pilot-readiness.md`](./pilot-readiness.md) for the full pilot pack and [`production-custody.md`](./production-custody.md) for AWS KMS / production go/no-go.

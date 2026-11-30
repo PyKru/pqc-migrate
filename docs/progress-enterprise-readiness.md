@@ -7,16 +7,27 @@
 
 ---
 
-## Bottom line
+## Non-negotiable honesty invariants
+
+These claims are **never** allowed to blur in docs, UI, or marketing:
+
+1. **SoftHSM is not a physical HSM.** It is a software PKCS#11 fixture for labs/CI.  
+2. **A mock cloud KMS adapter is not a live cloud integration.** `cloud-kms-mock` stays `live: false` until a real AWS/LocalStack soak is recorded.  
+3. **Test-vector / self-test / KAT success is not FIPS validation.** Passing gates proves engineering correctness checks — not whole-product FIPS 140-3 or lab certification.
+
+---
+
+## Bottom line (qualitative)
 
 | Question | Answer |
 |----------|--------|
-| Ready for **unrestricted production / “enterprise certified”?** | **No FIPS/lab certification** — and we do not claim that. |
-| Ready for **production-usable custody** (AWS KMS / vendor PKCS#11)? | **Yes, when configured** — `PQC_PRODUCTION=1` + AWS KMS (or vendor module); see `docs/production-custody.md`. |
+| Ready for **unrestricted production / “enterprise certified”?** | **No** — FIPS/lab certification is not claimed. |
+| Ready for **production-usable custody** when AWS KMS or vendor PKCS#11 is configured? | **Adapter-ready** — see [`production-custody.md`](./production-custody.md); soak + `PQC_PRODUCTION=1` still required for promotion language. |
 | Ready for a **controlled design-partner pilot?** | **Yes — CONDITIONAL ACCEPT** on the reference estate. |
-| How far along the enterprise path? | Roughly **~75–80%** of a honest “enterprise usable” bar once AWS credentials + soak are in place; certification remains separate. |
 
-Enterprise *use* here means: an org can deploy locally, assess a representative estate, get an evidence-backed hybrid→pure-PQ plan, and operate without false security claims — **not** that live AWS KMS, vendor HSM, or FIPS whole-product certification are done.
+**How far along?** We do **not** use a numeric “percent ready.” Readiness is the stage table below: engineering is **pilot-ready**; custody is **adapter-ready** (not GATE-promoted `0.2.0-cloud` until soak evidence lands); certification remains **not claimed**.
+
+Enterprise *use* here means: deploy locally, assess a representative estate, produce an evidence-backed hybrid→pure-PQ plan, and operate without false security claims.
 
 ---
 
@@ -25,7 +36,7 @@ Enterprise *use* here means: an org can deploy locally, assess a representative 
 ### Foundation (0.1.0 core)
 
 - Discover → assess → plan → (non-destructive) migrate simulation → validate → audit  
-- ML-KEM / ML-DSA / hybrid crypto with self-tests + KATs  
+- ML-KEM / ML-DSA / hybrid crypto with self-tests + KATs (**≠ FIPS validation**)  
 - Enterprise dashboard + CLI (`pqc-migrate`)  
 - Docker / Compose / Kubernetes templates (non-root, read-only root FS)  
 - Local-first: works without a vendor control plane  
@@ -42,80 +53,69 @@ Enterprise *use* here means: an org can deploy locally, assess a representative 
 1. Operator `baseline` / `elevated` / `emergency` posture (no false “RSA broken today” claims)  
 2. Pure-PQ destination (ML-KEM-768 + ML-DSA-65 + AES-256-GCM; hybrid **transition-only**)  
 3. Historical break-glass playbook in docs + report appendix  
-4. Custody honesty: SoftHSM = software fixture; cloud path = `scaffolded-mock` only  
+4. Custody honesty: SoftHSM = software fixture; mock cloud ≠ live; AWS KMS wrap path adapter-ready  
 
 ### Security & quality hardening
 
-- CI scanner matrix: coverage, SCA (OSV), SAST (CodeQL + Semgrep), secrets, Trivy IaC/vuln, ZAP DAST  
-- SoftHSM2 **required** in `gate-hsm-kms` CI (`PQC_REQUIRE_SOFTHSM=1`) — L-HSM-04 **mitigated**  
-- Fuzz corpus: hybrid + PEM/DER/TLS (`npm run test:fuzz`)  
-- TLS endpoint audit: broader cipher dictionary + ALPN/SNI matrices  
+- CI scanner matrix: coverage, SCA, SAST, secrets, Trivy, ZAP DAST  
+- SoftHSM2 required in `gate-hsm-kms` CI as a **fixture** — never marketed as hardware  
+- Fuzz corpus + TLS ALPN/SNI matrices  
 - Optional OpenSSL PQ interop cell (soft-skips without OQS)  
 
 ---
 
-## How far to enterprise use (honest ladder)
-
-```
-[████████████████░░░░░░░░]  Pilot-ready
-                           │
-                           ├─ You are here: controlled design-partner pilots
-                           │
-                           ├─ Next: one live design partner + feedback
-                           │
-                           ├─ Then: live cloud KMS soak → custody 0.2.0-cloud
-                           │        (and/or vendor PKCS#11 → 0.2.0-pkcs11)
-                           │
-                           └─ Later: platform 0.2.0 / 1.0.0 (SSO, RBAC, runbooks)
-                                      + external attestation — production decisions
-```
+## Readiness stages (qualitative ladder)
 
 | Stage | Status | What “done” means |
 |-------|--------|-------------------|
 | **A. Foundation product** | **Done** | Discover/assess/plan under v0.1.0 |
 | **B. Pilot readiness** | **Done (engineering)** | Estate demo + acceptance artifact + invite pack |
 | **C. First design partner** | **Open (human)** | One org runs authorized non-prod mirror |
-| **D. Enterprise custody** | **Adapter-ready** | SoftHSM fixture + AWS KMS live wrap path; promote `0.2.0-cloud` after soak |
+| **D. Enterprise custody** | **Adapter-ready** | SoftHSM fixture + AWS KMS live wrap path; mock remains mock; promote `0.2.0-cloud` only after soak |
 | **E. Runtime visibility product** | **Alpha** | Maps-based runtime; TLS audit improved; not full tracer |
-| **F. Production enterprise** | **Not started as claim** | IdP/RBAC, soak, external pen-test/lab — roadmap 0.2→1.0 |
+| **F. Certified / regulated production language** | **Not claimed** | External lab/pen-test + operator attestation — never inferred from KATs |
+
+```
+Foundation ──▶ Pilot-ready ──▶ Design partner ──▶ Custody soak (0.2.0-cloud)
+                                      │
+                                      └──▶ Platform 0.2 / 1.0 + external attestation
+```
 
 ---
 
-## Gate scoreboard (enterprise-relevant)
+## Gate scoreboard
 
-| Track | Product | Blocks platform 0.x? | Today | Blocks “enterprise custody done”? |
-|-------|---------|----------------------|-------|-------------------------------------|
-| 1 PQC correctness | core crypto | Yes | Partial (core locked; OpenSSL PQ optional) | No |
-| 2 Runtime visibility | `0.1.0-alpha` | No | Alpha | Yes if you need live process tracing |
-| 3 Key custody | `0.1.0-software-sealed+pkcs11-softhsm` | No | Software + SoftHSM fixture | **Yes** until `0.2.0-cloud` or `0.2.0-pkcs11` |
-| 4 Security assurance | honesty/evidence | Yes | Partial (no third-party cert) | Yes for regulated “certified” language |
+| Track | Product | Blocks platform 0.x? | Today |
+|-------|---------|----------------------|-------|
+| 1 PQC correctness | core crypto | Yes | Partial (vectors locked; ≠ FIPS) |
+| 2 Runtime visibility | `0.1.0-alpha` | No | Alpha |
+| 3 Key custody | `…+pkcs11-softhsm+cloud-kms` | No | Adapter-ready; SoftHSM = fixture; mock ≠ live |
+| 4 Security assurance | honesty/evidence | Yes | Partial (no third-party cert) |
 
 ---
 
 ## What enterprise buyers can do **now**
 
-- Install on Node 20/22/24 or containers; run local-first  
+- Install on Node 20/22/24 or containers; run local-first ([`install.md`](./install.md))  
 - Assess a **non-production** estate mirror with optional elevated RSA posture  
 - Get pure-PQ destination planning + break-glass historical guidance  
 - Export evidence without shipping private keys to a SaaS plane  
-- Trust SoftHSM / sealed adapters as **lab fixtures**, not hardware HSM proof  
+- Configure AWS KMS wrap when credentials exist — without calling mock “live”  
 
 ## What they **cannot** claim yet
 
-- Live AWS/GCP/Azure KMS or vendor HSM validation  
-- Whole-product FIPS 140-3  
+- SoftHSM = hardware HSM  
+- `cloud-kms-mock` = live AWS/GCP/Azure  
+- Self-tests / KATs / scanners = FIPS 140-3 or production certification  
 - Production cutover / auto certificate replacement  
-- “Runtime discovery complete” or “quantum-safe deployment certified”  
-- Scanner-green = production-ready  
 
 ---
 
-## Shortest path from here to broader enterprise use
+## Shortest path from here
 
-1. Add AWS KMS values in Cursor secrets (`PQC_CLOUD_KMS_*`) — or rely on CI LocalStack soak  
-2. `npm run cloud-kms:soak-evidence` → promote GATE to `0.2.0-cloud`  
-3. Run with `PQC_PRODUCTION=1` + `npm run custody:production-check`  
-4. Invite one design partner ([`design-partner-invite.md`](./design-partner-invite.md))  
-5. Platform **0.2.0** / **1.0.0** for SSO/RBAC + external attestation  
+1. Clean-machine verify ([`install.md`](./install.md) verification matrix)  
+2. LocalStack/AWS soak → GATE `0.2.0-cloud` when evidence is honest  
+3. Invite one design partner ([`design-partner-invite.md`](./design-partner-invite.md))  
+4. Platform **0.2.0** / **1.0.0** for SSO/RBAC + external attestation  
 
 Companions: [`production-custody.md`](./production-custody.md) · [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`../LIMITATIONS.md`](../LIMITATIONS.md) · [`../ROADMAP.md`](../ROADMAP.md)

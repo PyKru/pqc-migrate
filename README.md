@@ -61,9 +61,15 @@ Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
 
 ### Quick start (v0.1.0 discovery & assessment)
 
+Prefer a **clean lockfile install** — full matrix in [`docs/install.md`](./docs/install.md).
+
+**Honesty:** SoftHSM ≠ physical HSM · `cloud-kms-mock` ≠ live cloud · KATs ≠ FIPS.
+
 ```bash
-npm install
-npm test
+npm ci
+npm run install:smoke
+npm run lint && npm run build
+npm test && npm run test:gates
 npm run pqc -- --version
 npm run pqc -- discover --path ./examples/sample-estate
 npm run pqc -- assess --path ./examples/sample-estate
@@ -79,6 +85,8 @@ npm run pqc -- ssh assess --path ./examples/sample-estate
 npm run pqc -- hsm provision --label lab
 npm run pqc -- kms create --alias lab-kek
 ```
+
+`"private": true` — install from source/git today; public npm CLI distribution needs a deliberate packaging plan ([`docs/install.md`](./docs/install.md)).
 
 Certification readiness (what is / is not claimed): [`docs/certification-readiness.md`](./docs/certification-readiness.md)
 
