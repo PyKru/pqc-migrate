@@ -20,6 +20,8 @@ import {
 } from "../../core/providers";
 
 describe("phase 3 deeper PQC integration", () => {
+  // SLH-DSA-SHA2-128s sign is hash-heavy; V8 coverage on shared CI runners
+  // routinely exceeds 30s (observed ~36s). Keep a generous per-test budget.
   it(
     "evaluates SLH-DSA round-trip",
     () => {
@@ -28,7 +30,7 @@ describe("phase 3 deeper PQC integration", () => {
       expect(report.roundTripOk).toBe(true);
       expect(report.signatureBytes).toBeGreaterThan(1000);
     },
-    30_000,
+    120_000,
   );
 
   it("establishes X25519 + ML-KEM hybrid shared secret via HKDF combiner", () => {

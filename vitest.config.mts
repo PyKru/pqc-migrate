@@ -1,10 +1,15 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts", "tests/security/**/*.test.ts"],
+    // Default stays 30s; SLH-DSA eval tests override locally (see phase3-pqc).
+    testTimeout: 30_000,
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov", "json-summary"],
@@ -21,6 +26,8 @@ export default defineConfig({
         "**/node_modules/**",
         "tests/**",
         "src/**",
+        // Pure SPHINCS+/SLH-DSA loops become pathologically slow under V8 coverage.
+        "core/crypto/slh-dsa-eval.ts",
       ],
       // Floor is intentionally modest: raise as pilot suites deepen coverage.
       thresholds: {
@@ -33,9 +40,9 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
-      "@core": path.resolve(__dirname, "./core"),
-      "@migration": path.resolve(__dirname, "./migration"),
+      "@": path.resolve(rootDir, "./src"),
+      "@core": path.resolve(rootDir, "./core"),
+      "@migration": path.resolve(rootDir, "./migration"),
     },
   },
 });
