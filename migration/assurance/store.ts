@@ -321,6 +321,7 @@ export function buildManifest(options: {
   lastDurableStage: AssuranceRunManifest["lastDurableStage"];
   status: AssuranceRunManifest["status"];
   evidenceContentSha256: string;
+  subjectBinding: AssuranceRunManifest["subjectBinding"];
 }): AssuranceRunManifest {
   const storePath = assertStoreBoundary(options.storePath);
   const evidencePath = containedArtifactPath(storePath, "evidence.json");
@@ -345,6 +346,7 @@ export function buildManifest(options: {
     status: options.status,
     artifactHashes,
     evidenceContentSha256: options.evidenceContentSha256,
+    subjectBinding: options.subjectBinding,
     secretsExported: false,
   };
   writeManifest(storePath, manifest);

@@ -13,6 +13,7 @@ import type {
   AssuranceProviderSnapshot,
   AssuranceStage,
   AssuranceStateDigests,
+  AssuranceSubjectBinding,
 } from "./types";
 import { ASSURANCE_SCHEMA_VERSION, PACKAGE_VERSION_PIN } from "./types";
 
@@ -70,6 +71,7 @@ export function buildEvidenceDraft(input: {
   crashAfterStage: AssuranceStage | null;
   providerOutage: AssuranceOperationEvidence["providerOutage"];
   result: string;
+  subjectBinding: AssuranceSubjectBinding;
 }): AssuranceOperationEvidence {
   const draft = {
     kind: "migration-assurance-evidence" as const,
@@ -89,6 +91,7 @@ export function buildEvidenceDraft(input: {
     crashAfterStage: input.crashAfterStage,
     providerOutage: input.providerOutage,
     result: input.result,
+    subjectBinding: input.subjectBinding,
   };
   return attachCanonicalDigest(draft) as AssuranceOperationEvidence;
 }

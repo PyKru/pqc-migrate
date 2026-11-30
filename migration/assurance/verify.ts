@@ -42,6 +42,11 @@ import type {
   AssuranceStateDigests,
 } from "./types";
 import { PACKAGE_VERSION_PIN } from "./types";
+import {
+  assertVerifySubjectBinding,
+  normalizeSubjectBinding,
+  subjectBindingFingerprint,
+} from "./subject-binding";
 
 export type AssuranceVerifyOutcome =
   | "verification_true"
@@ -65,6 +70,13 @@ export interface AssuranceVerifyRequest {
    * When true (default), require durable-commit.json for completed/rolled-back.
    */
   requireDurableCommit?: boolean;
+  /** E2E-EXP-03 — expected assessment/asset/finding subject binding. */
+  expectedAssessmentId?: string;
+  expectedAssetId?: string;
+  expectedFindingId?: string | null;
+  expectedRecommendationId?: string;
+  /** When true (default), require subjectBinding on evidence + manifest. */
+  requireSubjectBinding?: boolean;
 }
 
 export interface AssuranceVerifyReport {
@@ -316,6 +328,70 @@ export function verifyAssuranceStore(
     )
   ) {
     return fail(checks, "verification_false", "manifest/evidence binding failed", evidence);
+  }
+
+  const requireSubject = request.requireSubjectBinding !== false;
+  if (requireSubject) {
+    try {
+      const evidenceBinding = normalizeSubjectBinding(evidence.subjectBinding);
+      const manifestBinding = normalizeSubjectBinding(manifest.subjectBinding);
+      if (
+        !check(
+          checks,
+          "subject-binding-present",
+          true,
+          `assessment=${evidenceBinding.assessmentId} asset=${evidenceBinding.assetId}`,
+        )
+      ) {
+        return fail(checks, "verification_false", "subject binding missing", evidence);
+      }
+      if (
+        !check(
+          checks,
+          "subject-binding-manifest-match",
+          subjectBindingFingerprint(evidenceBinding) ===
+            subjectBindingFingerprint(manifestBinding),
+          "evidence and manifest subjectBinding fingerprints match",
+        )
+      ) {
+        return fail(
+          checks,
+          "verification_false",
+          "evidence/manifest subjectBinding mismatch",
+          evidence,
+        );
+      }
+      const subjectCheck = assertVerifySubjectBinding({
+        evidence: evidenceBinding,
+        expectedAssessmentId: request.expectedAssessmentId,
+        expectedAssetId: request.expectedAssetId,
+        expectedFindingId: request.expectedFindingId,
+        expectedRecommendationId: request.expectedRecommendationId,
+      });
+      if (
+        !check(
+          checks,
+          "subject-binding-expected",
+          subjectCheck.ok,
+          subjectCheck.detail,
+        )
+      ) {
+        return fail(checks, "input_rejected", subjectCheck.detail, evidence);
+      }
+    } catch (err) {
+      check(
+        checks,
+        "subject-binding-present",
+        false,
+        err instanceof Error ? err.message : String(err),
+      );
+      return fail(
+        checks,
+        "verification_false",
+        "subjectBinding required but missing or invalid on evidence/manifest",
+        evidence,
+      );
+    }
   }
 
   const canon = verifyCanonicalContentDigest(evidence);

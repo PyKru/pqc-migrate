@@ -17,5 +17,6 @@ export * from "./lock";
 export * from "./trust";
 export * from "./commit";
 export * from "./crypto-state";
+export * from "./subject-binding";
 export * from "./run";
 export * from "./verify";

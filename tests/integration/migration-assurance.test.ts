@@ -22,6 +22,7 @@ import {
 import { verifyAssuranceStore } from "../../migration/assurance/verify";
 import { readEvidence, readManifest } from "../../migration/assurance/store";
 import { PACKAGE_VERSION_PIN } from "../../migration/assurance/types";
+import { labSubjectBinding } from "../../migration/assurance/subject-binding";
 
 function tmpRoot(): string {
   return mkdtempSync(path.join(tmpdir(), "pqc-assurance-"));
@@ -32,6 +33,7 @@ describe("migration assurance — happy path + evidence binding", () => {
     const root = tmpRoot();
     const operationId = "op-bind-001";
     const first = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId,
       plaintext: "assurance-bind-payload",
@@ -70,6 +72,7 @@ describe("migration assurance — process crash + durable recovery", () => {
   it("injects crash in a child process and resumes to completion", () => {
     const root = tmpRoot();
     const result = runAssuranceWithProcessCrash({
+      subjectBinding: labSubjectBinding(),
       root,
       crashAfterStage: "migrate-hybrid",
       plaintext: "crash-resume-payload",
@@ -91,6 +94,7 @@ describe("migration assurance — process crash + durable recovery", () => {
   it("injects crash in a child process and rolls back from durable checkpoint", () => {
     const root = tmpRoot();
     const result = runAssuranceWithProcessCrash({
+      subjectBinding: labSubjectBinding(),
       root,
       crashAfterStage: "migrate-hybrid",
       plaintext: "crash-rollback-payload",
@@ -116,6 +120,7 @@ describe("migration assurance — process crash + durable recovery", () => {
   it("recovers after partial state (crash after legacy-seal) via resume", () => {
     const root = tmpRoot();
     const result = runAssuranceWithProcessCrash({
+      subjectBinding: labSubjectBinding(),
       root,
       crashAfterStage: "legacy-seal",
       plaintext: "partial-state-payload",
@@ -133,6 +138,7 @@ describe("migration assurance — provider outage", () => {
   it("rejects migration when provider is unavailable before execution", () => {
     const root = tmpRoot();
     const result = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "outage-before",
       providerOutage: { beforeExecution: true },
@@ -146,6 +152,7 @@ describe("migration assurance — provider outage", () => {
   it("rejects mid-flight when provider fails during execution (no weaker fallback)", () => {
     const root = tmpRoot();
     const result = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "outage-during",
       providerOutage: { duringExecution: true },
@@ -163,6 +170,7 @@ describe("migration assurance — weaker fallback rejection", () => {
   it("rejects weaker fallback algorithms under default policy", () => {
     const root = tmpRoot();
     const result = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "no-downgrade",
       attemptWeakerFallback: true,
@@ -178,6 +186,7 @@ describe("migration assurance — tampered / stale / mismatched evidence", () =>
   it("rejects tampered evidence (content digest)", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-tamper",
       plaintext: "tamper-me",
@@ -204,6 +213,7 @@ describe("migration assurance — tampered / stale / mismatched evidence", () =>
   it("rejects stale evidence", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-stale",
       plaintext: "stale-me",
@@ -221,6 +231,7 @@ describe("migration assurance — tampered / stale / mismatched evidence", () =>
   it("rejects mismatched operation id", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-real",
       plaintext: "mismatch",
@@ -238,6 +249,7 @@ describe("migration assurance — no secrets in exported evidence", () => {
   it("keeps private keyring out of evidence/manifest exports", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "secret-scan",
     });
@@ -273,6 +285,7 @@ describe("migration assurance — in-process crash signal still distinct from du
   it("records crashed status when crashAfterStage fires in-process", () => {
     const root = tmpRoot();
     const crashed = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "in-process-crash",
       crashAfterStage: "checkpoint",
@@ -284,6 +297,7 @@ describe("migration assurance — in-process crash signal still distinct from du
     expect(resumed.status).toBe("completed");
 
     const rolled = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       plaintext: "then-rollback",
       crashAfterStage: "legacy-seal",

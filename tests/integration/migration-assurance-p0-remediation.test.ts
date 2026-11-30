@@ -27,6 +27,7 @@ import {
 import { createHybridKeyring } from "../../core/crypto";
 import { attachCanonicalDigest } from "../../core/interop/external/hash";
 import { createHash } from "node:crypto";
+import { labSubjectBinding } from "../../migration/assurance/subject-binding";
 
 function tmpRoot(): string {
   return mkdtempSync(path.join(tmpdir(), "pqc-p0-"));
@@ -95,6 +96,7 @@ describe("P0 — self-consistent forged evidence rejected", () => {
         detail: "",
       },
       result: "FORGED",
+      subjectBinding: labSubjectBinding("forged-p0"),
     };
     const forged = attachCanonicalDigest(forgedDraft);
     writeFileSync(
@@ -121,6 +123,7 @@ describe("P0 — self-consistent forged evidence rejected", () => {
               .digest("hex"),
           },
           evidenceContentSha256: forged.contentSha256,
+          subjectBinding: forged.subjectBinding,
           secretsExported: false,
         },
         null,
@@ -146,6 +149,7 @@ describe("P0 — unauthorized policy-to-RSA rewrite rejected", () => {
   it("rejects self-consistent RSA negotiatedAlgorithm rewrite", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-policy-pin",
       plaintext: "policy-pin",
@@ -204,6 +208,7 @@ describe("P1 — durable commit and skipLock gate", () => {
   it("writes durable-commit that matches artifact hashes", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-commit",
       plaintext: "commit-me",
@@ -225,6 +230,7 @@ describe("P1 — durable commit and skipLock gate", () => {
     try {
       expect(() =>
         runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
           storePath,
           operationId: "op-skiplock",
           plaintext: "x",
@@ -243,6 +249,7 @@ describe("P0 — honest completed run still verifies", () => {
   it("trust receipt + policy + commit yield verification_true", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-honest",
       plaintext: "honest-payload",

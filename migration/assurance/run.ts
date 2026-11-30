@@ -71,6 +71,7 @@ import type {
   AssuranceProviderSnapshot,
   AssuranceRunManifest,
   AssuranceStage,
+  AssuranceSubjectBinding,
 } from "./types";
 import { PACKAGE_VERSION_PIN } from "./types";
 import { assertRolledBackCryptoState } from "./crypto-state";
@@ -79,6 +80,11 @@ import {
   assertSafeStorePath,
   assertStoreBoundary,
 } from "./paths";
+import {
+  AssuranceSubjectBindingError,
+  assertSameSubjectBinding,
+  normalizeSubjectBinding,
+} from "./subject-binding";
 
 const WORKER_EXIT_CRASH = 77;
 
@@ -103,6 +109,11 @@ export interface AssuranceRunOptions {
    * Not for production callers.
    */
   skipLock?: boolean;
+  /**
+   * Required for new operations (E2E-EXP-03). Bind assessment/asset/finding.
+   * On resume, omit to use the persisted binding; providing a different binding fails closed.
+   */
+  subjectBinding?: AssuranceSubjectBinding;
 }
 
 export interface AssuranceRunResult {
@@ -138,6 +149,7 @@ interface WorkingState {
   outage: ProviderOutageFlags;
   workerMode: boolean;
   actor: string;
+  subjectBinding: AssuranceSubjectBinding;
 }
 
 function outageFlags(
@@ -218,6 +230,7 @@ function persistEvidence(
       detail: outageDetail,
     },
     result,
+    subjectBinding: state.subjectBinding,
   });
   assertNoSecretLeak(evidence);
   writeEvidence(state.storePath, evidence);
@@ -230,6 +243,7 @@ function persistEvidence(
     lastDurableStage: stage,
     status,
     evidenceContentSha256: evidence.contentSha256,
+    subjectBinding: state.subjectBinding,
   });
   assertNoSecretLeak(manifest);
   // Layer 2 authenticity anchor (private/) then multi-file commit marker (last).
@@ -310,7 +324,18 @@ export function runAssuranceMigration(
       workerMode: options.workerMode,
       actor: options.actor,
       skipLock: options.skipLock,
+      subjectBinding: options.subjectBinding,
     });
+  }
+
+  let subjectBinding: AssuranceSubjectBinding;
+  try {
+    subjectBinding = normalizeSubjectBinding(options.subjectBinding);
+  } catch (err) {
+    if (err instanceof AssuranceSubjectBindingError) {
+      throw err;
+    }
+    throw err;
   }
 
   const created = options.storePath
@@ -361,6 +386,7 @@ export function runAssuranceMigration(
         outage: outageFlags(options.providerOutage),
         workerMode: options.workerMode ?? false,
         actor: options.actor ?? "assurance-runner",
+        subjectBinding,
       };
 
       try {
@@ -411,6 +437,7 @@ export function runAssuranceMigration(
             detail: "",
           },
           result: err.message,
+          subjectBinding,
           contentSha256: "",
           hashMetadata: {
             algorithm: "SHA-256",
@@ -434,6 +461,7 @@ export function runAssuranceMigration(
           status: "failed",
           artifactHashes: { "evidence.json": "" },
           evidenceContentSha256: "",
+          subjectBinding,
           secretsExported: false,
         },
         stagesCompleted: [],
@@ -760,6 +788,7 @@ export function resumeAssuranceRun(
     workerMode?: boolean;
     actor?: string;
     skipLock?: boolean;
+    subjectBinding?: AssuranceSubjectBinding;
   },
 ): AssuranceRunResult {
   const safeStore = assertSafeStorePath(storePath);
@@ -769,6 +798,23 @@ export function resumeAssuranceRun(
     cleanupTempArtifacts(safeStore);
 
     const evidence = readEvidence(safeStore);
+    const persistedBinding = normalizeSubjectBinding(evidence.subjectBinding);
+    if (options?.subjectBinding) {
+      assertSameSubjectBinding(
+        persistedBinding,
+        options.subjectBinding,
+        "resume subjectBinding",
+      );
+    }
+    const manifestBinding = readManifest(safeStore).subjectBinding;
+    if (manifestBinding) {
+      assertSameSubjectBinding(
+        persistedBinding,
+        manifestBinding,
+        "manifest subjectBinding",
+      );
+    }
+
     if (evidence.status === "completed" && evidence.stage === "complete") {
       return {
         storePath: safeStore,
@@ -833,6 +879,7 @@ export function resumeAssuranceRun(
       outage: { beforeExecution: false, duringExecution: false },
       workerMode: options?.workerMode ?? false,
       actor: options?.actor ?? "assurance-resume",
+      subjectBinding: persistedBinding,
     };
 
     const next =
@@ -949,6 +996,7 @@ export function rollbackAssuranceRun(storePath: string, options?: {
       outage: { beforeExecution: false, duringExecution: false },
       workerMode: false,
       actor: "assurance-rollback",
+      subjectBinding: normalizeSubjectBinding(evidence.subjectBinding),
     };
     const rolled = persistEvidence(
       state,
@@ -987,6 +1035,7 @@ export function runAssuranceWithProcessCrash(options: {
   plaintext?: string;
   operationId?: string;
   recovery: "resume" | "rollback";
+  subjectBinding?: AssuranceSubjectBinding;
 }): AssuranceRunResult & {
   childExitCode: number | null;
   childCrashed: boolean;
@@ -1000,6 +1049,8 @@ export function runAssuranceWithProcessCrash(options: {
   if (!plan) {
     throw new Error("crashAfterStage or crashPlan required");
   }
+
+  const subjectBinding = normalizeSubjectBinding(options.subjectBinding);
 
   const { runId, storePath } = createAssuranceRunDir({ root: options.root });
   const operationId = options.operationId ?? randomUUID();
@@ -1026,6 +1077,8 @@ export function runAssuranceWithProcessCrash(options: {
       plan.stage,
       "--crash-window",
       plan.window,
+      "--subject-binding-json",
+      JSON.stringify(subjectBinding),
     ],
     {
       encoding: "utf8",

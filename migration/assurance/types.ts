@@ -4,9 +4,12 @@
  */
 
 import type { HashMetadata } from "../../core/interop/external/hash";
+import type { AssuranceSubjectBinding } from "./subject-binding";
 
 export const ASSURANCE_SCHEMA_VERSION = "1.0.0" as const;
 export const PACKAGE_VERSION_PIN = "0.1.0" as const;
+
+export type { AssuranceSubjectBinding } from "./subject-binding";
 
 export type AssuranceStage =
   | "init"
@@ -80,6 +83,11 @@ export interface AssuranceOperationEvidence {
     detail: string;
   };
   result: string;
+  /**
+   * Immutable exposure/assessment subject binding (E2E-EXP-03).
+   * Required for new operations; resume must preserve the original binding.
+   */
+  subjectBinding: AssuranceSubjectBinding;
   /** Canonical content digest of this evidence object (excluding digest fields). */
   contentSha256: string;
   hashMetadata: HashMetadata;
@@ -103,5 +111,7 @@ export interface AssuranceRunManifest {
   };
   /** Evidence contentSha256 must match evidence.json binding. */
   evidenceContentSha256: string;
+  /** Mirror of evidence subject binding for independent verify without trusting evidence alone. */
+  subjectBinding: AssuranceSubjectBinding;
   secretsExported: false;
 }

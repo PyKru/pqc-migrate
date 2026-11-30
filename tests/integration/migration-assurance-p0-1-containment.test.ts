@@ -35,6 +35,7 @@ import {
 import { createHybridKeyring, utf8Encode } from "../../core/crypto";
 import { createMigrationCheckpoint } from "../../migration/rollback";
 import { sealLegacyRsaDemo } from "../../migration/execution";
+import { labSubjectBinding } from "../../migration/assurance/subject-binding";
 
 function tmpRoot(): string {
   return mkdtempSync(path.join(tmpdir(), "pqc-p01-"));
@@ -79,6 +80,7 @@ describe("P0.1 — ADV-P0-001 symlink escape", () => {
     );
     expect(() =>
       runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
         storePath: link,
         operationId: "x",
         plaintext: "p",
@@ -120,6 +122,7 @@ describe("P0.1 — ADV-P0-001 symlink escape", () => {
 
   it("rejects commit-marker symlink", () => {
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "csym",
       plaintext: "c",
@@ -153,6 +156,7 @@ describe("P0.1 — ADV-P0-001 symlink escape", () => {
 
   it("rejects resume through symlinked operation path", () => {
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "res-sym",
       plaintext: "r",
@@ -166,6 +170,7 @@ describe("P0.1 — ADV-P0-001 symlink escape", () => {
 
   it("rejects rollback through symlinked operation path", () => {
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "rb-sym",
       plaintext: "r",
@@ -195,6 +200,7 @@ describe("P0.1 — ADV-P0-001 symlink escape", () => {
 describe("P0.1 — durable commit fail-closed", () => {
   it("torn/truncated marker yields structured failure not SyntaxError", () => {
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "torn",
       plaintext: "t",
@@ -221,6 +227,7 @@ describe("P0.1 — durable commit fail-closed", () => {
 
   it("empty marker fails closed", () => {
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "empty",
       plaintext: "e",
@@ -233,6 +240,7 @@ describe("P0.1 — durable commit fail-closed", () => {
 
   it("invalid schema / wrong operation id rejected", () => {
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "schema",
       plaintext: "s",
@@ -244,6 +252,7 @@ describe("P0.1 — durable commit fail-closed", () => {
     expect(verifyDurableCommit(run.storePath).code).toBe("COMMIT_SCHEMA");
 
     const good = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "opid",
       plaintext: "s",
@@ -257,6 +266,7 @@ describe("P0.1 — durable commit fail-closed", () => {
 
   it("missing and stale commit rejected; no false success", () => {
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "miss",
       plaintext: "m",
@@ -270,6 +280,7 @@ describe("P0.1 — durable commit fail-closed", () => {
     expect(v.ok).toBe(false);
 
     const run2 = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "stale",
       plaintext: "s",
@@ -286,6 +297,7 @@ describe("P0.1 — durable commit fail-closed", () => {
 
   it("missing referenced file detected", () => {
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "reff",
       plaintext: "r",
@@ -298,6 +310,7 @@ describe("P0.1 — durable commit fail-closed", () => {
 
   it("recovery after crash remains idempotent and commit-consistent", () => {
     const crashed = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "crash-rec",
       plaintext: "c",
@@ -317,6 +330,7 @@ describe("P0.1 — durable commit fail-closed", () => {
 
   it("rollback after completed run preserves crypto and commit", () => {
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root: tmpRoot(),
       operationId: "rb",
       plaintext: "rollback-me",
@@ -410,6 +424,7 @@ describe("P0.1 — prior P0 remediations still hold", () => {
     delete process.env.PQC_ASSURANCE_ALLOW_SKIP_LOCK;
     expect(() =>
       runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
         storePath,
         operationId: "skip",
         plaintext: "x",

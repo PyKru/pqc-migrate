@@ -12,6 +12,7 @@ import {
   WORKER_EXIT_CRASH,
 } from "../migration/assurance/run";
 import { verifyAssuranceStore } from "../migration/assurance/verify";
+import { labSubjectBinding } from "../migration/assurance/subject-binding";
 
 const out = process.argv.includes("--out")
   ? process.argv[process.argv.indexOf("--out") + 1]!
@@ -27,6 +28,7 @@ function step(id: string, ok: boolean, detail: string) {
 }
 
 const happy = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
   root,
   operationId: "demo-op-happy",
   plaintext: "assurance-demo-payload",
@@ -42,6 +44,7 @@ step(
 );
 
 const outage = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
   root,
   plaintext: "outage-demo",
   providerOutage: { duringExecution: true },
@@ -54,6 +57,7 @@ step(
 );
 
 const downgrade = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
   root,
   plaintext: "downgrade-demo",
   attemptWeakerFallback: true,
@@ -65,6 +69,7 @@ step(
 );
 
 const crashed = runAssuranceWithProcessCrash({
+      subjectBinding: labSubjectBinding(),
   root,
   crashAfterStage: "migrate-hybrid",
   plaintext: "demo-crash-rollback",

@@ -38,6 +38,7 @@ import {
 } from "../../migration/assurance/store";
 import { createHybridKeyring } from "../../core/crypto";
 import { attachCanonicalDigest } from "../../core/interop/external/hash";
+import { labSubjectBinding } from "../../migration/assurance/subject-binding";
 
 function tmpRoot(): string {
   return mkdtempSync(path.join(tmpdir(), "pqc-adv-"));
@@ -47,6 +48,7 @@ describe("1 — crash-window coverage", () => {
   it("crashes before persistence and resumes by retrying the incomplete stage", () => {
     const root = tmpRoot();
     const crashed = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "before-persist-payload",
       crashPlan: { stage: "migrate-hybrid", window: "before-persist" },
@@ -67,6 +69,7 @@ describe("1 — crash-window coverage", () => {
   it("crashes after persistence and resumes forward", () => {
     const root = tmpRoot();
     const result = runAssuranceWithProcessCrash({
+      subjectBinding: labSubjectBinding(),
       root,
       crashPlan: { stage: "migrate-hybrid", window: "after-persist" },
       plaintext: "after-persist-payload",
@@ -80,6 +83,7 @@ describe("1 — crash-window coverage", () => {
   it("crashes during hybrid-envelope writing; corrupt checkpoint fails closed", () => {
     const root = tmpRoot();
     const crashed = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "during-write-payload",
       crashPlan: {
@@ -100,6 +104,7 @@ describe("1 — crash-window coverage", () => {
   it("recovers after partial migration (process crash after legacy-seal)", () => {
     const root = tmpRoot();
     const result = runAssuranceWithProcessCrash({
+      subjectBinding: labSubjectBinding(),
       root,
       crashPlan: { stage: "legacy-seal", window: "after-persist" },
       plaintext: "partial-mig-payload",
@@ -116,6 +121,7 @@ describe("2 — recovery idempotency", () => {
   it("repeated resume after completion is idempotent", () => {
     const root = tmpRoot();
     const crashed = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "idem-resume",
       crashAfterStage: "migrate-hybrid",
@@ -133,6 +139,7 @@ describe("2 — recovery idempotency", () => {
   it("repeated rollback does not corrupt state or contradict evidence", () => {
     const root = tmpRoot();
     const crashed = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "idem-rollback",
       crashAfterStage: "migrate-hybrid",
@@ -165,11 +172,13 @@ describe("3 — evidence authenticity", () => {
   it("rejects cross-operation evidence substitution", () => {
     const root = tmpRoot();
     const opA = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-alpha",
       plaintext: "payload-alpha",
     });
     const opB = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-beta",
       plaintext: "payload-beta",
@@ -205,6 +214,7 @@ describe("3 — evidence authenticity", () => {
   it("rejects altered evidence that recomputes contentSha256 but breaks raw manifest hash", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-alter",
       plaintext: "alter-me",
@@ -232,11 +242,13 @@ describe("3 — evidence authenticity", () => {
   it("rejects state-digest mismatch when verifying against the wrong operation digests", () => {
     const root = tmpRoot();
     const a = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-state-a",
       plaintext: "state-a",
     });
     const b = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-state-b",
       plaintext: "state-b",
@@ -261,6 +273,7 @@ describe("4 — concurrent execution", () => {
     const lock = acquireStoreLock(storePath);
     try {
       const blocked = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
         storePath,
         operationId: "op-race",
         plaintext: "race-payload",
@@ -316,6 +329,7 @@ describe("4 — concurrent execution", () => {
     expect(statuses.every((s) => s !== 0)).toBe(true);
 
     const winner = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       storePath,
       runId,
       operationId: "op-concurrent-winner",
@@ -329,6 +343,7 @@ describe("5 — filesystem durability", () => {
   it("detects leftover temp artifacts after interrupted atomic write", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "tmp-artifact",
     });
@@ -360,6 +375,7 @@ describe("5 — filesystem durability", () => {
   it("torn checkpoint is rejected by reader and verifier", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       operationId: "op-torn",
       plaintext: "torn-cp",
@@ -379,6 +395,7 @@ describe("5 — filesystem durability", () => {
   it("permission denial on private/ fails closed", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "perm-check",
       crashAfterStage: "legacy-seal",
@@ -398,6 +415,7 @@ describe("6 — rollback cryptographic correctness", () => {
     const root = tmpRoot();
     const plaintext = "crypto-rollback-truth";
     const result = runAssuranceWithProcessCrash({
+      subjectBinding: labSubjectBinding(),
       root,
       crashPlan: { stage: "migrate-hybrid", window: "after-persist" },
       plaintext,
@@ -423,6 +441,7 @@ describe("6 — rollback cryptographic correctness", () => {
   it("status-only success is insufficient — crypto assertion catches digest lies", () => {
     const root = tmpRoot();
     const run = runAssuranceMigration({
+      subjectBinding: labSubjectBinding(),
       root,
       plaintext: "lie-digest",
       crashAfterStage: "migrate-hybrid",
