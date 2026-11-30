@@ -36,6 +36,7 @@ import {
   evaluateOpenSslOqsExecution,
   legacyCellStatusFromLifecycle,
 } from "../interop/external/openssl-oqs-exec";
+import type { ProviderLifecycleStatus } from "../interop/external/types";
 
 export type { OpenSslPqModuleDetection };
 
@@ -197,15 +198,7 @@ export type OpenSslPqInteropCell = {
   nobleKemOk: boolean;
   openSslPqPresent: boolean;
   /** Fine-grained lifecycle — detection never implies execution. */
-  lifecycle?:
-    | "not_available"
-    | "not_detected"
-    | "detected"
-    | "loaded"
-    | "execution_verified"
-    | "passed"
-    | "failed"
-    | "skipped";
+  lifecycle?: ProviderLifecycleStatus;
   executedThroughOpenSsl?: boolean;
 };
 
