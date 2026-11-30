@@ -1,7 +1,7 @@
 # PQC Migrate
 
 **Post-Quantum Cryptographic Migration Platform**  
-**Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)
+**Package version:** `0.1.0` · **Active phase:** [Enterprise Pilot Readiness](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) (pilot preparation — not feature development)
 
 PQC Migrate is an open-source, enterprise-oriented **infrastructure migration platform** — not another cryptographic library. It helps organizations make post-quantum readiness an **achievable upgrade** rather than a disruptive replacement.
 
@@ -52,10 +52,10 @@ Root holds conventions + normative SoTs; design narratives live under [`docs/`](
 | File | Role |
 |------|------|
 | [`SKILL.md`](./SKILL.md) | Development instructions for AI coding agents |
-| [`docs/architecture.md`](./docs/architecture.md) | Technical blueprint (components, interfaces, flows) |
+| [`docs/design/architecture.md`](./docs/design/architecture.md) | Technical blueprint (components, interfaces, flows) |
 | [`CONTRACTS.md`](./CONTRACTS.md) | Normative v0.1.0 detail contracts (schemas, formulas, RBAC, HTTP) |
-| [`docs/threat-model.md`](./docs/threat-model.md) | Security boundaries, adversaries, mitigations |
-| [`docs/roadmap.md`](./docs/roadmap.md) | Milestones, MVP acceptance criteria, releases |
+| [`docs/design/threat-model.md`](./docs/design/threat-model.md) | Security boundaries, adversaries, mitigations |
+| [`docs/design/roadmap.md`](./docs/design/roadmap.md) | Milestones, MVP acceptance criteria, releases |
 | [`LIMITATIONS.md`](./LIMITATIONS.md) | Progressive limitations (gate-locked) |
 
 ### Architectural stance
@@ -64,7 +64,7 @@ Root holds conventions + normative SoTs; design narratives live under [`docs/`](
 
 ### Quick start (v0.1.0 discovery & assessment)
 
-Prefer a **clean lockfile install** — full matrix in [`docs/install.md`](./docs/install.md).
+Prefer a **clean lockfile install** — full matrix in [`docs/getting-started/install.md`](./docs/getting-started/install.md).
 
 **Honesty:** SoftHSM ≠ physical HSM · `cloud-kms-mock` ≠ live cloud · KATs ≠ FIPS.
 
@@ -89,9 +89,9 @@ npm run pqc -- hsm provision --label lab
 npm run pqc -- kms create --alias lab-kek
 ```
 
-`"private": true` — install from source/git today; public npm CLI distribution needs a deliberate packaging plan ([`docs/install.md`](./docs/install.md)).
+`"private": true` — install from source/git today; public npm CLI distribution needs a deliberate packaging plan ([`docs/getting-started/install.md`](./docs/getting-started/install.md)).
 
-Certification readiness (what is / is not claimed): [`docs/certification-readiness.md`](./docs/certification-readiness.md)
+Certification readiness (what is / is not claimed): [`docs/security/certification-readiness.md`](./docs/security/certification-readiness.md)
 
 ### Progressive limitations & gates
 
@@ -130,7 +130,7 @@ npm run limitations:status
 
 ## Milestone 0.1.0 — Foundation Release
 
-See [`docs/MILESTONE-0.1.0.md`](./docs/MILESTONE-0.1.0.md).  
+See [`docs/milestones/MILESTONE-0.1.0.md`](./docs/milestones/MILESTONE-0.1.0.md).  
 Acceptance: discover estate → assess risk → emit migration plan/report — **no destructive defaults**.
 
 ### Active phase: Enterprise Pilot Readiness
@@ -139,21 +139,21 @@ The next milestone is proving the existing product can be **deployed, operated, 
 
 | Pointer | |
 |---------|---|
-| Phase declaration | [`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md) |
-| Progress vs enterprise use | [`docs/progress-enterprise-readiness.md`](./docs/progress-enterprise-readiness.md) — pilot-ready; AWS KMS adapter live-capable |
-| Production custody | [`docs/production-custody.md`](./docs/production-custody.md) — `PQC_PRODUCTION=1` go/no-go; not a FIPS claim |
-| Pilot acceptance report | [`docs/enterprise-pilot-acceptance.md`](./docs/enterprise-pilot-acceptance.md) |
-| Design-partner invite | [`docs/design-partner-invite.md`](./docs/design-partner-invite.md) — reference estate passed; invite **one** org next |
+| Phase declaration | [`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) |
+| Progress vs enterprise use | [`docs/pilot/progress-enterprise-readiness.md`](./docs/pilot/progress-enterprise-readiness.md) — pilot-ready; AWS KMS adapter live-capable |
+| Production custody | [`docs/pilot/production-custody.md`](./docs/pilot/production-custody.md) — `PQC_PRODUCTION=1` go/no-go; not a FIPS claim |
+| Pilot acceptance report | [`docs/pilot/enterprise-pilot-acceptance.md`](./docs/pilot/enterprise-pilot-acceptance.md) |
+| Design-partner invite | [`docs/pilot/design-partner-invite.md`](./docs/pilot/design-partner-invite.md) — reference estate passed; invite **one** org next |
 | Agent skill | [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) |
 | RSA urgency skill | [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) — Waves 1–4: posture, pure-PQ destination, historical playbook, custody honesty |
-| Historical RSA playbook | [`docs/rsa-historical-playbook.md`](./docs/rsa-historical-playbook.md) |
-| Pilot pack | [`docs/pilot-readiness.md`](./docs/pilot-readiness.md) · `install:smoke` · `deploy:validate` · `pilot:validate` |
+| Historical RSA playbook | [`docs/pilot/rsa-historical-playbook.md`](./docs/pilot/rsa-historical-playbook.md) |
+| Pilot pack | [`docs/pilot/pilot-readiness.md`](./docs/pilot/pilot-readiness.md) · `install:smoke` · `deploy:validate` · `pilot:validate` |
 | Realistic estate | [`examples/enterprise-estate`](./examples/enterprise-estate) · `estate:assess` |
-| Validation deepenings | [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/MILESTONE-0.1.0-VALIDATION-GAP.md) |
+| Validation deepenings | [`docs/milestones/MILESTONE-0.1.0-VALIDATION-GAP.md`](./docs/milestones/MILESTONE-0.1.0-VALIDATION-GAP.md) |
 
 ## Development standards
 
-[`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md) · [`SECURITY.md`](./SECURITY.md) · [`docs/security-scanning.md`](./docs/security-scanning.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+[`docs/design/DEVELOPMENT.md`](./docs/design/DEVELOPMENT.md) · [`SECURITY.md`](./SECURITY.md) · [`docs/security/security-scanning.md`](./docs/security/security-scanning.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 
 Scanner matrix (coverage, SCA, SAST, secrets, IaC, vuln, DAST; IAST documented N/A): `.github/workflows/security.yml` + `npm run test:coverage`. SoftHSM PKCS#11 fixture runs in `gate-hsm-kms`; parser fuzz via `npm run test:fuzz`.
 

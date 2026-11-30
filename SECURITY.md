@@ -23,4 +23,4 @@ Security fixes target the `main` branch of this repository.
 
 ## Automated scanning
 
-CI runs coverage, SCA, SAST, secret detection, IaC, vulnerability scanning, and DAST. IAST is out of scope for OSS CI (use an enterprise agent in pilot environments). See [`docs/security-scanning.md`](./docs/security-scanning.md).
+CI runs coverage, SCA, SAST, secret detection, IaC, vulnerability scanning, and DAST. IAST is out of scope for OSS CI (use an enterprise agent in pilot environments). See [`docs/security/security-scanning.md`](./docs/security/security-scanning.md).

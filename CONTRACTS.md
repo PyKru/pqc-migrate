@@ -1,7 +1,7 @@
 # CONTRACTS.md — PQC Migrate v0.1.0 detail contracts
 
 **Status:** Normative for v0.1.0.  
-**Parent blueprint:** [`docs/architecture.md`](./docs/architecture.md)  
+**Parent blueprint:** [`docs/design/architecture.md`](./docs/design/architecture.md)  
 **Rule:** Implementers must match these contracts. Changing a contract requires updating this file, the TypeScript source of truth named below, and tests in the same change. This document does **not** redefine architecture — it freezes the detail gaps (schemas, facades, formulas, state machines, RBAC, HTTP).
 
 Encoding: all binary crypto fields in JSON are **standard Base64** (Node `Buffer` / `toBase64`). Timestamps are ISO-8601 UTC strings.
@@ -747,7 +747,7 @@ CLI mutations additionally require `--authorize YES`.
 
 ## 8. HTTP API contracts (v0.1.0)
 
-Normative machine file: `integrations/api-contract.json` (additive-only required fields within `0.x`). Human detail: `docs/api-reference.md`.
+Normative machine file: `integrations/api-contract.json` (additive-only required fields within `0.x`). Human detail: `docs/getting-started/api-reference.md`.
 
 | Method | Path | Required body | Optional | Success keys | Errors |
 |--------|------|---------------|----------|--------------|--------|

@@ -17,7 +17,7 @@ PQC Migrate’s job is **not** to invent a new cipher and **not** to panic-marke
 | Near future | Treat accelerated classical RSA failure as a **planning scenario** with concrete product moves. |
 | Always | CRQC + harvest-now-decrypt-later (HNDL) already justify migration; a classical break only **compresses the timeline**. |
 
-Upstream SoT: root [`SKILL.md`](../../SKILL.md), [`docs/architecture.md`](../../docs/architecture.md), [`CONTRACTS.md`](../../CONTRACTS.md), [`docs/threat-model.md`](../../docs/threat-model.md), [`LIMITATIONS.md`](../../LIMITATIONS.md), [`docs/cryptographic-standards.md`](../../docs/cryptographic-standards.md).
+Upstream SoT: root [`SKILL.md`](../../SKILL.md), [`docs/design/architecture.md`](../../docs/design/architecture.md), [`CONTRACTS.md`](../../CONTRACTS.md), [`docs/design/threat-model.md`](../../docs/design/threat-model.md), [`LIMITATIONS.md`](../../LIMITATIONS.md), [`docs/security/cryptographic-standards.md`](../../docs/security/cryptographic-standards.md).
 
 Companion phase skill: [`skills/enterprise-pilot-readiness/SKILL.md`](../enterprise-pilot-readiness/SKILL.md) (deploy/demo trust). **This skill does not replace pilot readiness** — it adds an urgency track on top of a stable v0.1.0 core.
 
@@ -118,8 +118,8 @@ Agents and contributors should advance **one wave at a time**. Do not skip to �
 | Planning waves | `migration/planning/*`, `migration/workflows/targets.ts` |
 | Report / dashboard copy | reporting under `core/reporting/*`, `src/components/migration/*`, CLI `cli/pqc-migrate.ts` |
 | Policy / downgrade | `core/policy-engine/*` |
-| Standards & claims | `docs/cryptographic-standards.md`, `docs/threat-model.md`, `README.md`, `LIMITATIONS.md` |
-| Estate demo | `examples/enterprise-estate`, `docs/enterprise-pilot-acceptance.md` |
+| Standards & claims | `docs/security/cryptographic-standards.md`, `docs/design/threat-model.md`, `README.md`, `LIMITATIONS.md` |
+| Estate demo | `examples/enterprise-estate`, `docs/pilot/enterprise-pilot-acceptance.md` |
 
 Do **not** invent parallel contracts. Extend `CONTRACTS.md` in the same change when schemas/HTTP/CLI flags change.
 
@@ -132,7 +132,7 @@ When invoked:
 1. Re-read threat posture: **rumor ≠ break**; plan for compressed timelines anyway.  
 2. Waves 1–4 are **landed** on main — prefer custody followthrough (live cloud KMS soak) or pilot ops unless the user names an earlier wave.  
 3. Keep version **0.1.0**; do not open platform 0.2.0 casually (independent GATE product versions may advance).  
-4. Implement against `docs/architecture.md` + `CONTRACTS.md`; update both when behavior changes.  
+4. Implement against `docs/design/architecture.md` + `CONTRACTS.md`; update both when behavior changes.  
 5. Add tests that lock posture ranking and claim honesty (no “broken today” strings in default report output).  
 6. Update `LIMITATIONS.md` when custody/pure-PQ gaps change.  
 7. Run `npm test` and relevant gates; preserve pilot estate coherence (≥157 baseline).  
@@ -171,7 +171,7 @@ Use in README / report banners:
 - [x] `npm test` + gates still green; version remains `0.1.0`  
 - [x] `LIMITATIONS.md` still honest about HSM/KMS and FIPS  
 - [ ] Live cloud KMS soak evidence for GATE `0.2.0-cloud` (mock is scaffolding only)  
-- [ ] Human: invite one design partner (`docs/design-partner-invite.md`)  
+- [ ] Human: invite one design partner (`docs/pilot/design-partner-invite.md`)  
 
 ---
 

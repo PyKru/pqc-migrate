@@ -22,7 +22,7 @@ describe("gate:security-assurance", () => {
 
   it("certification readiness blocks false production-certified claims", () => {
     const body = readFileSync(
-      path.resolve(__dirname, "../../docs/certification-readiness.md"),
+      path.resolve(__dirname, "../../docs/security/certification-readiness.md"),
       "utf8",
     );
     expect(body).toMatch(/not a production-certified/i);

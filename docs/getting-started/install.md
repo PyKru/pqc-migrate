@@ -135,4 +135,4 @@ curl -sf http://127.0.0.1:3457/api/status
 
 Do not change `private` without a written distribution plan.
 
-See [`pilot-readiness.md`](./pilot-readiness.md) for the full pilot pack and [`production-custody.md`](./production-custody.md) for AWS KMS / production go/no-go.
+See [`pilot-readiness.md`](../pilot/pilot-readiness.md) for the full pilot pack and [`production-custody.md`](../pilot/production-custody.md) for AWS KMS / production go/no-go.

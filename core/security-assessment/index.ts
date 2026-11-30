@@ -148,7 +148,7 @@ export function runSecurityAssessment(): SecurityAssessmentReport {
       category: "assurance",
       requirement: "Security evidence pack ready for external review",
       status: "pass",
-      evidence: "docs/security-evidence.md + verifySecurityClaims()",
+      evidence: "docs/security/security-evidence.md + verifySecurityClaims()",
     },
     {
       id: "third-party-audit",

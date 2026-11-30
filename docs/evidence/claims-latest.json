@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-11-30T03:54:14.737Z",
+  "createdAt": "2026-11-30T04:16:56.881Z",
   "checks": [
     {
       "id": "doc:SECURITY.md",
@@ -8,32 +8,32 @@
       "evidence": "file exists"
     },
     {
-      "id": "doc:docs/threat-model.md",
-      "claim": "Security documentation present: docs/threat-model.md",
+      "id": "doc:docs/design/threat-model.md",
+      "claim": "Security documentation present: docs/design/threat-model.md",
       "status": "pass",
       "evidence": "file exists"
     },
     {
-      "id": "doc:docs/cryptographic-standards.md",
-      "claim": "Security documentation present: docs/cryptographic-standards.md",
+      "id": "doc:docs/security/cryptographic-standards.md",
+      "claim": "Security documentation present: docs/security/cryptographic-standards.md",
       "status": "pass",
       "evidence": "file exists"
     },
     {
-      "id": "doc:docs/security-evidence.md",
-      "claim": "Security documentation present: docs/security-evidence.md",
+      "id": "doc:docs/security/security-evidence.md",
+      "claim": "Security documentation present: docs/security/security-evidence.md",
       "status": "pass",
       "evidence": "file exists"
     },
     {
-      "id": "doc:docs/performance.md",
-      "claim": "Security documentation present: docs/performance.md",
+      "id": "doc:docs/migration/performance.md",
+      "claim": "Security documentation present: docs/migration/performance.md",
       "status": "pass",
       "evidence": "file exists"
     },
     {
-      "id": "doc:docs/certification-readiness.md",
-      "claim": "Security documentation present: docs/certification-readiness.md",
+      "id": "doc:docs/security/certification-readiness.md",
+      "claim": "Security documentation present: docs/security/certification-readiness.md",
       "status": "pass",
       "evidence": "file exists"
     },

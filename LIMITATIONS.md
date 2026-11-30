@@ -5,7 +5,7 @@ Every material limitation is **named**, **measured**, and **gated** so it can be
 
 **Invariants (never blur):** (1) SoftHSM ≠ physical HSM · (2) `cloud-kms-mock` ≠ live cloud KMS · (3) self-tests/KATs ≠ FIPS validation.
 
-Companion: [`docs/roadmap.md`](./docs/roadmap.md) · [`docs/certification-readiness.md`](./docs/certification-readiness.md) · gate specs under [`gates/`](./gates/)
+Companion: [`docs/design/roadmap.md`](./docs/design/roadmap.md) · [`docs/security/certification-readiness.md`](./docs/security/certification-readiness.md) · gate specs under [`gates/`](./gates/)
 
 ---
 
@@ -90,7 +90,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 
 | ID | Limitation | Metric | Gate | Status | Next |
 |----|------------|--------|------|--------|------|
-| L-SEC-01 | In-repo evidence ≠ third-party certification | `docs/certification-readiness.md` + claim verifier | `gates/security-assurance` | **mitigated** | Attach lab/pen-test under `docs/evidence/external/` |
+| L-SEC-01 | In-repo evidence ≠ third-party certification | `docs/security/certification-readiness.md` + claim verifier | `gates/security-assurance` | **mitigated** | Attach lab/pen-test under `docs/evidence/external/` |
 | L-SEC-02 | External REVIEW may age | REVIEW.md status + date freshness policy | `gates/security-assurance` | **partial** | Schedule re-review; track finding SLAs |
 | L-SEC-03 | Fuzzing is light coverage | Fuzz cases ≥ floor (hybrid + PEM/DER/TLS corpus); `npm run test:fuzz` | `gates/security-assurance` | **partial** | Grow corpus; keep floor asserted in gate |
 | L-SEC-04 | Production deployment is an operator decision | No CI job sets `production-certified=true` | `gates/security-assurance` | **accepted-risk** | Keep claim verifier blocking false claims |

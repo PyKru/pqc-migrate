@@ -96,7 +96,7 @@ Foundation ──▶ Pilot-ready ──▶ Design partner ──▶ Custody soak
 
 ## What enterprise buyers can do **now**
 
-- Install on Node 20/22/24 or containers; run local-first ([`install.md`](./install.md))  
+- Install on Node 20/22/24 or containers; run local-first ([`install.md`](../getting-started/install.md))  
 - Assess a **non-production** estate mirror with optional elevated RSA posture  
 - Get pure-PQ destination planning + break-glass historical guidance  
 - Export evidence without shipping private keys to a SaaS plane  
@@ -113,9 +113,9 @@ Foundation ──▶ Pilot-ready ──▶ Design partner ──▶ Custody soak
 
 ## Shortest path from here
 
-1. Clean-machine verify ([`install.md`](./install.md) verification matrix)  
+1. Clean-machine verify ([`install.md`](../getting-started/install.md) verification matrix)  
 2. LocalStack/AWS soak → GATE `0.2.0-cloud` when evidence is honest  
 3. Invite one design partner ([`design-partner-invite.md`](./design-partner-invite.md))  
 4. Platform **0.2.0** / **1.0.0** for SSO/RBAC + external attestation  
 
-Companions: [`production-custody.md`](./production-custody.md) · [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`../LIMITATIONS.md`](../LIMITATIONS.md) · [`roadmap.md`](./roadmap.md)
+Companions: [`production-custody.md`](./production-custody.md) · [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`../LIMITATIONS.md`](../../LIMITATIONS.md) · [`roadmap.md`](../design/roadmap.md)

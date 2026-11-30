@@ -85,11 +85,11 @@ describe("Enterprise pilot evidence refresh (v0.1.0)", () => {
 
   it("acceptance and invite docs stay on 0.1.0 without break claims", () => {
     const accept = readFileSync(
-      path.join(root, "docs/enterprise-pilot-acceptance.md"),
+      path.join(root, "docs/pilot/enterprise-pilot-acceptance.md"),
       "utf8",
     );
     const invite = readFileSync(
-      path.join(root, "docs/design-partner-invite.md"),
+      path.join(root, "docs/pilot/design-partner-invite.md"),
       "utf8",
     );
     expect(accept).toContain("0.1.0");

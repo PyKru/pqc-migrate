@@ -46,6 +46,6 @@ trivy config deployment
 
 ## Related
 
-- Product security policy: [`SECURITY.md`](../SECURITY.md)
+- Product security policy: [`SECURITY.md`](../../SECURITY.md)
 - Progressive security gate: `npm run test:gate:security`
-- Pilot acceptance: [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md)
+- Pilot acceptance: [`enterprise-pilot-acceptance.md`](../pilot/enterprise-pilot-acceptance.md)

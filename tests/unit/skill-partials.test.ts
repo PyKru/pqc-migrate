@@ -106,10 +106,10 @@ describe("skill partials completion suite", () => {
 
   it("architecture/product docs exist", () => {
     for (const rel of [
-      "docs/architecture.md",
-      "docs/api-reference.md",
-      "docs/PRODUCTS.md",
-      "docs/VISION-CHECKLIST.md",
+      "docs/design/architecture.md",
+      "docs/getting-started/api-reference.md",
+      "docs/design/PRODUCTS.md",
+      "docs/design/VISION-CHECKLIST.md",
       "integrations/c/pqc_migrate.h",
       "integrations/openssl/README.md",
       "integrations/windows/README.md",

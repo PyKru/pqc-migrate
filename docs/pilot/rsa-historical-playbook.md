@@ -1,6 +1,6 @@
 # Historical RSA ciphertext & recovery playbook
 
-**Wave 3** of [`skills/rsa-urgency-readiness/SKILL.md`](../skills/rsa-urgency-readiness/SKILL.md).  
+**Wave 3** of [`skills/rsa-urgency-readiness/SKILL.md`](../../skills/rsa-urgency-readiness/SKILL.md).  
 Package version: **0.1.0**. This document does **not** claim RSA-2048 is classically broken today.
 
 ## Honesty first
@@ -33,9 +33,9 @@ Machine-readable checklist and classified findings ship in assessment reports (`
 
 - `createMigrationCheckpoint` / `restoreFromCheckpoint` — keep legacy blobs  
 - Mutating paths require `--authorize YES`  
-- SoftHSM classical RSA is a **fixture**, not hardware-validated custody (see [`LIMITATIONS.md`](../LIMITATIONS.md) Track 3)
+- SoftHSM classical RSA is a **fixture**, not hardware-validated custody (see [`LIMITATIONS.md`](../../LIMITATIONS.md) Track 3)
 
 ## Related
 
-- Pure-PQ destination: ML-KEM-768 + ML-DSA-65 + AES-256-GCM ([`migration/planning/destination-profile.ts`](../migration/planning/destination-profile.ts))  
-- Threat model rumor-vs-evidence: [`threat-model.md`](./threat-model.md) §5.1  
+- Pure-PQ destination: ML-KEM-768 + ML-DSA-65 + AES-256-GCM ([`migration/planning/destination-profile.ts`](../../migration/planning/destination-profile.ts))  
+- Threat model rumor-vs-evidence: [`threat-model.md`](../design/threat-model.md) §5.1  

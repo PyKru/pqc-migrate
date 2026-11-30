@@ -1,9 +1,9 @@
 # ROADMAP.md — PQC Migrate
 
 **Role:** development milestones, MVP acceptance criteria, and release planning.  
-**Blueprint:** [`docs/architecture.md`](./architecture.md)  
-**Threat model:** [`docs/threat-model.md`](./threat-model.md)  
-**Agent instructions:** [`SKILL.md`](../SKILL.md)
+**Blueprint:** [`docs/design/architecture.md`](./architecture.md)  
+**Threat model:** [`docs/design/threat-model.md`](./threat-model.md)  
+**Agent instructions:** [`SKILL.md`](../../SKILL.md)
 
 ---
 
@@ -16,7 +16,7 @@
 5. Keep Community / Enterprise / Ecosystem on **one cryptographic core**.  
 6. Preserve **local-first** operation: Community releases must work on-prem / air-gapped without a vendor management plane.  
 7. Keep providers **replaceable**; Enterprise features remain optional add-ons.  
-8. Keep limitations **visible and measurable** ([`LIMITATIONS.md`](../LIMITATIONS.md)); never claim “no limitations.”  
+8. Keep limitations **visible and measurable** ([`LIMITATIONS.md`](../../LIMITATIONS.md)); never claim “no limitations.”  
 9. **Runtime visibility** and **HSM/KMS custody** are independent products with their own gates/versions under `gates/` — platform tags must not silently declare them complete.  
 
 ### Independent release gates
@@ -43,9 +43,9 @@ Snapshot: `npm run limitations:status`
 
 **Package version:** `0.1.0`  
 **Active phase:** **Enterprise Pilot Readiness** (pilot preparation — not feature development)  
-See [`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](./PHASE-ENTERPRISE-PILOT-READINESS.md).
+See [`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](../pilot/PHASE-ENTERPRISE-PILOT-READINESS.md).
 
-Foundation (0.1.0) is implemented. Validation deepenings and pilot prep remain under **v0.1.0** — [`docs/MILESTONE-0.1.0-VALIDATION-GAP.md`](./MILESTONE-0.1.0-VALIDATION-GAP.md), [`docs/MILESTONE-0.1.0-PILOT-READINESS.md`](./MILESTONE-0.1.0-PILOT-READINESS.md), [`docs/pilot-readiness.md`](./pilot-readiness.md), [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md).
+Foundation (0.1.0) is implemented. Validation deepenings and pilot prep remain under **v0.1.0** — [`docs/milestones/MILESTONE-0.1.0-VALIDATION-GAP.md`](../milestones/MILESTONE-0.1.0-VALIDATION-GAP.md), [`docs/milestones/MILESTONE-0.1.0-PILOT-READINESS.md`](../milestones/MILESTONE-0.1.0-PILOT-READINESS.md), [`docs/pilot/pilot-readiness.md`](../pilot/pilot-readiness.md), [`skills/enterprise-pilot-readiness/SKILL.md`](../../skills/enterprise-pilot-readiness/SKILL.md).
 
 | Pilot-prep gate | Expectation |
 |-----------------|-------------|
@@ -71,8 +71,8 @@ Demonstrate that an organization can **discover** quantum-vulnerable cryptograph
 
 | # | Criterion | Status |
 |---|-----------|--------|
-| 1 | Repository architecture documented (`docs/architecture.md`) | ✅ |
-| 2 | Threat model published (`docs/threat-model.md`) | ✅ |
+| 1 | Repository architecture documented (`docs/design/architecture.md`) | ✅ |
+| 2 | Threat model published (`docs/design/threat-model.md`) | ✅ |
 | 3 | Cryptographic provider abstraction | ✅ |
 | 4 | RSA discovery operational | ✅ |
 | 5 | X.509 certificate inspection operational | ✅ |
@@ -91,7 +91,7 @@ Demonstrate that an organization can **discover** quantum-vulnerable cryptograph
 | 18 | Security docs + evidence pack | ✅ |
 | 19 | No destructive operations by default | ✅ |
 
-Detail checklist: [`docs/MILESTONE-0.1.0.md`](./MILESTONE-0.1.0.md).
+Detail checklist: [`docs/milestones/MILESTONE-0.1.0.md`](../milestones/MILESTONE-0.1.0.md).
 
 ### Verify 0.1.0 locally
 
@@ -193,7 +193,7 @@ SDKs, deploy packs, integration adapters.
 | Enterprise | Dashboard + policy + orch | IdP/RBAC depth | Multi-env ops |
 | Ecosystem | SDKs + deploy packs | More adapters | Plugin patterns |
 
-See [`docs/PRODUCTS.md`](./PRODUCTS.md).
+See [`docs/design/PRODUCTS.md`](./PRODUCTS.md).
 
 ---
 
@@ -208,4 +208,4 @@ See [`docs/PRODUCTS.md`](./PRODUCTS.md).
 
 ## Agent reminder
 
-Before implementing roadmap items: read **`SKILL.md`** (instructions) → follow **`docs/architecture.md`** (blueprint) → respect **`docs/threat-model.md`** (boundaries) → update **this file** when milestone status changes.
+Before implementing roadmap items: read **`SKILL.md`** (instructions) → follow **`docs/design/architecture.md`** (blueprint) → respect **`docs/design/threat-model.md`** (boundaries) → update **this file** when milestone status changes.

@@ -56,4 +56,4 @@ SoftHSM remains the CI **fixture**. For production mode SoftHSM is rejected unle
 
 ## Honesty
 
-Scanner green + soak green ≠ quantum-safe certified deployment. See `LIMITATIONS.md`, `docs/certification-readiness.md`, and `docs/progress-enterprise-readiness.md`.
+Scanner green + soak green ≠ quantum-safe certified deployment. See `LIMITATIONS.md`, `docs/security/certification-readiness.md`, and `docs/pilot/progress-enterprise-readiness.md`.

@@ -1,6 +1,6 @@
 # API reference
 
-Contract source of truth: [`integrations/api-contract.json`](../integrations/api-contract.json).
+Contract source of truth: [`integrations/api-contract.json`](../../integrations/api-contract.json).
 
 | Method | Path | Purpose |
 |--------|------|---------|

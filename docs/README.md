@@ -1,6 +1,20 @@
 # Documentation index
 
-PQC Migrate keeps a **small root** for conventions and normative SoTs, and puts narrative / design / pilot docs here.
+PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative docs live in topic folders below.
+
+## Layout
+
+| Folder | Contents |
+|--------|----------|
+| [`design/`](./design/) | Architecture, threat model, roadmap, products, vision, development |
+| [`getting-started/`](./getting-started/) | Install + verify matrix, API reference |
+| [`security/`](./security/) | Certification, standards, evidence, scanning, compliance overview |
+| [`pilot/`](./pilot/) | Pilot phase, acceptance, custody, design-partner invite |
+| [`migration/`](./migration/) | Migration guides, compatibility, interop, performance |
+| [`milestones/`](./milestones/) | Version milestone checklists |
+| [`evidence/`](./evidence/) | Machine evidence JSON + external review (**path stable for CI**) |
+| [`adr/`](./adr/) | Architecture decision records |
+| [`compliance/`](./compliance/) | Control-mapping templates |
 
 ## Root (do not relocate casually)
 
@@ -18,66 +32,66 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs, and puts 
 
 | Doc | Role |
 |-----|------|
-| [architecture.md](./architecture.md) | Technical blueprint |
-| [threat-model.md](./threat-model.md) | Adversaries, boundaries, mitigations |
-| [roadmap.md](./roadmap.md) | Milestones and acceptance criteria |
-| [DEVELOPMENT.md](./DEVELOPMENT.md) | Local development notes |
-| [PRODUCTS.md](./PRODUCTS.md) | Product surface map |
-| [VISION-CHECKLIST.md](./VISION-CHECKLIST.md) | Vision checklist |
+| [architecture.md](./design/architecture.md) | Technical blueprint |
+| [threat-model.md](./design/threat-model.md) | Adversaries, boundaries, mitigations |
+| [roadmap.md](./design/roadmap.md) | Milestones and acceptance criteria |
+| [DEVELOPMENT.md](./design/DEVELOPMENT.md) | Local development notes |
+| [PRODUCTS.md](./design/PRODUCTS.md) | Product surface map |
+| [VISION-CHECKLIST.md](./design/VISION-CHECKLIST.md) | Vision checklist |
 
 ## Getting started & ops
 
 | Doc | Role |
 |-----|------|
-| [install.md](./install.md) | Clean-machine install + verify matrix |
-| [pilot-readiness.md](./pilot-readiness.md) | Pilot pack |
-| [production-custody.md](./production-custody.md) | AWS KMS / production go-no-go |
-| [enterprise-deployment.md](./enterprise-deployment.md) | Deploy patterns |
-| [api-reference.md](./api-reference.md) | HTTP / API surface |
+| [install.md](./getting-started/install.md) | Clean-machine install + verify matrix |
+| [pilot-readiness.md](./pilot/pilot-readiness.md) | Pilot pack |
+| [production-custody.md](./pilot/production-custody.md) | AWS KMS / production go-no-go |
+| [enterprise-deployment.md](./pilot/enterprise-deployment.md) | Deploy patterns |
+| [api-reference.md](./getting-started/api-reference.md) | HTTP / API surface |
 
 ## Security & assurance
 
 | Doc | Role |
 |-----|------|
-| [certification-readiness.md](./certification-readiness.md) | What is / is not claimed |
-| [security-assessment.md](./security-assessment.md) | Assessment scorecard |
-| [security-evidence.md](./security-evidence.md) | Evidence pack map |
-| [security-scanning.md](./security-scanning.md) | Scanner matrix |
-| [cryptographic-standards.md](./cryptographic-standards.md) | FIPS 203/204/205 usage |
-| [compliance.md](./compliance.md) | Compliance pointers |
+| [certification-readiness.md](./security/certification-readiness.md) | What is / is not claimed |
+| [security-assessment.md](./security/security-assessment.md) | Assessment scorecard |
+| [security-evidence.md](./security/security-evidence.md) | Evidence pack map |
+| [security-scanning.md](./security/security-scanning.md) | Scanner matrix |
+| [cryptographic-standards.md](./security/cryptographic-standards.md) | FIPS 203/204/205 usage |
+| [compliance.md](./security/compliance.md) | Compliance pointers |
 
 ## Pilot & enterprise phase
 
 | Doc | Role |
 |-----|------|
-| [PHASE-ENTERPRISE-PILOT-READINESS.md](./PHASE-ENTERPRISE-PILOT-READINESS.md) | Active phase |
-| [progress-enterprise-readiness.md](./progress-enterprise-readiness.md) | Qualitative readiness ladder |
-| [enterprise-pilot-acceptance.md](./enterprise-pilot-acceptance.md) | Acceptance artifact |
-| [design-partner-invite.md](./design-partner-invite.md) | Invite pack |
-| [rsa-historical-playbook.md](./rsa-historical-playbook.md) | Break-glass historical playbook |
+| [PHASE-ENTERPRISE-PILOT-READINESS.md](./pilot/PHASE-ENTERPRISE-PILOT-READINESS.md) | Active phase |
+| [progress-enterprise-readiness.md](./pilot/progress-enterprise-readiness.md) | Qualitative readiness ladder |
+| [enterprise-pilot-acceptance.md](./pilot/enterprise-pilot-acceptance.md) | Acceptance artifact |
+| [design-partner-invite.md](./pilot/design-partner-invite.md) | Invite pack |
+| [rsa-historical-playbook.md](./pilot/rsa-historical-playbook.md) | Break-glass historical playbook |
 
 ## Milestones (archive-ish)
 
 | Doc | Role |
 |-----|------|
-| [MILESTONE-0.1.0.md](./MILESTONE-0.1.0.md) | 0.1.0 criteria |
-| [MILESTONE-0.1.0-PILOT-READINESS.md](./MILESTONE-0.1.0-PILOT-READINESS.md) | Pilot readiness milestone |
-| [MILESTONE-0.1.0-VALIDATION-GAP.md](./MILESTONE-0.1.0-VALIDATION-GAP.md) | Validation gaps |
+| [MILESTONE-0.1.0.md](./milestones/MILESTONE-0.1.0.md) | 0.1.0 criteria |
+| [MILESTONE-0.1.0-PILOT-READINESS.md](./milestones/MILESTONE-0.1.0-PILOT-READINESS.md) | Pilot readiness milestone |
+| [MILESTONE-0.1.0-VALIDATION-GAP.md](./milestones/MILESTONE-0.1.0-VALIDATION-GAP.md) | Validation gaps |
 
 ## Compatibility & migration
 
 | Doc | Role |
 |-----|------|
-| [compatibility.md](./compatibility.md) | Classical ↔ PQC coexistence |
-| [provider-compatibility.md](./provider-compatibility.md) | Provider matrix |
-| [interoperability.md](./interoperability.md) | Interop notes |
-| [certificate-interop.md](./certificate-interop.md) | Cert paths |
-| [migration-guide.md](./migration-guide.md) | Migration guide |
-| [data-migration.md](./data-migration.md) | Data/blob paths |
-| [performance.md](./performance.md) | Perf notes |
+| [compatibility.md](./migration/compatibility.md) | Classical ↔ PQC coexistence |
+| [provider-compatibility.md](./migration/provider-compatibility.md) | Provider matrix |
+| [interoperability.md](./migration/interoperability.md) | Interop notes |
+| [certificate-interop.md](./migration/certificate-interop.md) | Cert paths |
+| [migration-guide.md](./migration/migration-guide.md) | Migration guide |
+| [data-migration.md](./migration/data-migration.md) | Data/blob paths |
+| [performance.md](./migration/performance.md) | Perf notes |
 
 ## Evidence
 
-Runtime evidence JSON and external review notes live under [`evidence/`](./evidence/). ADRs under [`adr/`](./adr/).
+Keep writing evidence under [`evidence/`](./evidence/) — CI, soak scripts, and custody status resolve those paths. ADRs under [`adr/`](./adr/).
 
 **Honesty invariants:** SoftHSM ≠ physical HSM · mock cloud KMS ≠ live cloud · KATs ≠ FIPS validation.

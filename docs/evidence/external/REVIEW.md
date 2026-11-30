@@ -4,7 +4,7 @@
 |-------|-------|
 | Review date | 2026-11-29 |
 | Scope | Post-quantum migration framework (`pqc-migrate`), with emphasis on new OpenSSL provider adapter, hybrid certificate binding, key handling, migration rollback, and API/dashboard secret exposure |
-| Method | Separate security-review process (not the implementing author), static analysis of changed and related modules, threat-model cross-check against `docs/threat-model.md` and `docs/security-evidence.md` |
+| Method | Separate security-review process (not the implementing author), static analysis of changed and related modules, threat-model cross-check against `docs/design/threat-model.md` and `docs/security/security-evidence.md` |
 | Reviewer process id | `bc-394d57ae-2939-565a-bcad-084be50714f0` |
 | Status | **Complete — findings remediated and re-tested** |
 

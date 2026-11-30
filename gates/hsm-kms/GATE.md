@@ -50,7 +50,7 @@ Enable enterprise adoption via handle/alias key custody. Software-sealed adapter
 2. Sets `PKCS11_MODULE` to the Debian multiarch `.so` when present
 3. Runs `PQC_REQUIRE_SOFTHSM=1 npm run test:pkcs11` (fails if SoftHSM missing or RSA sign fails)
 
-Local/dev without SoftHSM may still soft-skip. See `docs/install.md`.
+Local/dev without SoftHSM may still soft-skip. See `docs/getting-started/install.md`.
 
 ## Cloud KMS track
 
@@ -60,7 +60,7 @@ Local/dev without SoftHSM may still soft-skip. See `docs/install.md`.
 | `core/providers/aws-kms-live.ts` | Live Encrypt/Decrypt wrap of ML-KEM secrets |
 | Mock evidence | `npm run cloud-kms:mock-evidence` → `docs/evidence/cloud-kms-mock-latest.json` |
 | Soak evidence | `npm run cloud-kms:soak-evidence` → `docs/evidence/cloud-kms-soak-latest.json` |
-| Production go/no-go | `npm run custody:production-check` · `docs/production-custody.md` |
+| Production go/no-go | `npm run custody:production-check` · `docs/pilot/production-custody.md` |
 | CI LocalStack soak | job `cloud-kms-localstack-soak` (optional→required for 0.2.0-cloud tag) |
 
 Cert/TLS cutover stays assessment + sequencing only — never auto-replace production certificates. Limitation statuses move only with gate evidence.

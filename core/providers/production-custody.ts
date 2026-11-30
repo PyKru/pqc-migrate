@@ -117,7 +117,7 @@ export function requireProductionCustody() {
   if (report.productionMode && !report.ready) {
     const failed = report.checks.filter((c) => !c.ok).map((c) => c.id);
     throw new Error(
-      `Production custody checks failed: ${failed.join(", ")}. See docs/production-custody.md`,
+      `Production custody checks failed: ${failed.join(", ")}. See docs/pilot/production-custody.md`,
     );
   }
   return report;

@@ -14,7 +14,7 @@ One reproducible, independently reviewable demonstration — not 500 tests, not 
 
 This artifact records a complete run of the pilot readiness skill against **one** representative estate, including operator-selected RSA urgency posture (`elevated` primary demo), pure-PQ destination planning, historical break-glass appendix, and SoftHSM / cloud-KMS-mock custody honesty.
 
-Companion: [`PHASE-ENTERPRISE-PILOT-READINESS.md`](./PHASE-ENTERPRISE-PILOT-READINESS.md) · [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) · [`skills/rsa-urgency-readiness/SKILL.md`](../skills/rsa-urgency-readiness/SKILL.md) · [`evidence/pilot-acceptance-snapshot.json`](./evidence/pilot-acceptance-snapshot.json)
+Companion: [`PHASE-ENTERPRISE-PILOT-READINESS.md`](./PHASE-ENTERPRISE-PILOT-READINESS.md) · [`skills/enterprise-pilot-readiness/SKILL.md`](../../skills/enterprise-pilot-readiness/SKILL.md) · [`skills/rsa-urgency-readiness/SKILL.md`](../../skills/rsa-urgency-readiness/SKILL.md) · [`evidence/pilot-acceptance-snapshot.json`](../evidence/pilot-acceptance-snapshot.json)
 
 ---
 
@@ -201,16 +201,16 @@ Cutover waves (pure-PQ path):
 |---------------|------------------|
 | EV-INSTALL | `npm run install:smoke` |
 | EV-DEPLOY | `npm run deploy:validate` |
-| EV-ESTATE | `npm run estate:assess -- --posture elevated` → [`evidence/enterprise-estate-latest.json`](./evidence/enterprise-estate-latest.json) |
-| EV-SNAPSHOT | `npm run pilot:acceptance-snapshot -- --posture elevated` → [`evidence/pilot-acceptance-snapshot.json`](./evidence/pilot-acceptance-snapshot.json) |
-| EV-CLOUD-MOCK | `npm run cloud-kms:mock-evidence` → [`evidence/cloud-kms-mock-latest.json`](./evidence/cloud-kms-mock-latest.json) |
+| EV-ESTATE | `npm run estate:assess -- --posture elevated` → [`evidence/enterprise-estate-latest.json`](../evidence/enterprise-estate-latest.json) |
+| EV-SNAPSHOT | `npm run pilot:acceptance-snapshot -- --posture elevated` → [`evidence/pilot-acceptance-snapshot.json`](../evidence/pilot-acceptance-snapshot.json) |
+| EV-CLOUD-MOCK | `npm run cloud-kms:mock-evidence` → [`evidence/cloud-kms-mock-latest.json`](../evidence/cloud-kms-mock-latest.json) |
 | EV-PILOT | `npm run pilot:validate` (recovery + audit) |
 | EV-PKCS11 | `npm run test:pkcs11` (SoftHSM classical RSA) |
 | EV-GATES | `npm run test:gates` |
 | EV-BASE | `npm test` — preserve ≥157; refreshed suite includes urgency + cloud-mock gate coverage |
-| Register | [`evidence/REGISTER.md`](./evidence/REGISTER.md) |
+| Register | [`evidence/REGISTER.md`](../evidence/REGISTER.md) |
 | Historical playbook | [`rsa-historical-playbook.md`](./rsa-historical-playbook.md) |
-| Limitations | [`../LIMITATIONS.md`](../LIMITATIONS.md) |
+| Limitations | [`../LIMITATIONS.md`](../../LIMITATIONS.md) |
 
 Machine results captured for this acceptance refresh:
 

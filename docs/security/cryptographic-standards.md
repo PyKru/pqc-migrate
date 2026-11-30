@@ -30,4 +30,4 @@ naive concatenation of the two shared secrets.
 - Automatic regulatory compliance from algorithm choice alone
 - That RSA-2048 is classically broken today
 - That an evidence pack replaces an independent external audit attestation
-- That operator-selected `elevated` / `emergency` risk posture is cryptographic proof of a classical RSA break (rumor ≠ evidence; see [`skills/rsa-urgency-readiness/SKILL.md`](../skills/rsa-urgency-readiness/SKILL.md) and [`threat-model.md`](./threat-model.md) §5.1)
+- That operator-selected `elevated` / `emergency` risk posture is cryptographic proof of a classical RSA break (rumor ≠ evidence; see [`skills/rsa-urgency-readiness/SKILL.md`](../../skills/rsa-urgency-readiness/SKILL.md) and [`threat-model.md`](../design/threat-model.md) §5.1)

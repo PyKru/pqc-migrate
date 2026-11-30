@@ -15,7 +15,7 @@ The Foundation Release (v0.1.0) is implemented. The next milestone is **not** sh
 | Version remains **0.1.0** | ✅ |
 | **157-test baseline** preserved (≥157 green) | ✅ |
 | Four progressive validation gates passing | ✅ `npm run test:gates` |
-| Enterprise pilot skill created and linked | ✅ [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) |
+| Enterprise pilot skill created and linked | ✅ [`skills/enterprise-pilot-readiness/SKILL.md`](../../skills/enterprise-pilot-readiness/SKILL.md) |
 | Feature expansion intentionally deprioritized | ✅ |
 
 ---
@@ -43,13 +43,13 @@ The Foundation Release (v0.1.0) is implemented. The next milestone is **not** sh
 
 | Doc | Role |
 |-----|------|
-| [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) | Agent instructions for this phase |
-| [`docs/enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) | **Pilot acceptance report** (design-partner artifact) |
-| [`docs/design-partner-invite.md`](./design-partner-invite.md) | Next human step: invite **one** design partner |
-| [`docs/pilot-readiness.md`](./pilot-readiness.md) | Deliverable map + verify commands |
-| [`docs/MILESTONE-0.1.0-PILOT-READINESS.md`](./MILESTONE-0.1.0-PILOT-READINESS.md) | Workstream criteria under v0.1.0 |
-| [`examples/enterprise-estate`](../examples/enterprise-estate) | Realistic estate for the demo |
-| [`roadmap.md`](./roadmap.md) | Milestone map (version tags unchanged) |
+| [`skills/enterprise-pilot-readiness/SKILL.md`](../../skills/enterprise-pilot-readiness/SKILL.md) | Agent instructions for this phase |
+| [`docs/pilot/enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) | **Pilot acceptance report** (design-partner artifact) |
+| [`docs/pilot/design-partner-invite.md`](./design-partner-invite.md) | Next human step: invite **one** design partner |
+| [`docs/pilot/pilot-readiness.md`](./pilot-readiness.md) | Deliverable map + verify commands |
+| [`docs/milestones/MILESTONE-0.1.0-PILOT-READINESS.md`](../milestones/MILESTONE-0.1.0-PILOT-READINESS.md) | Workstream criteria under v0.1.0 |
+| [`examples/enterprise-estate`](../../examples/enterprise-estate) | Realistic estate for the demo |
+| [`roadmap.md`](../design/roadmap.md) | Milestone map (version tags unchanged) |
 
 ---
 

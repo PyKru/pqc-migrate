@@ -1,6 +1,6 @@
 # Enterprise deployment
 
-See also [`pilot-readiness.md`](./pilot-readiness.md) and [`install.md`](./install.md) for the v0.1.0 pilot pack (Docker/K8s validation, install smoke, recovery).
+See also [`pilot-readiness.md`](./pilot-readiness.md) and [`install.md`](../getting-started/install.md) for the v0.1.0 pilot pack (Docker/K8s validation, install smoke, recovery).
 
 ## Recommended adoption path
 

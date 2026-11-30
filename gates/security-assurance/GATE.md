@@ -12,7 +12,7 @@ Establish evidence operators can use for production *decisions*. This gate **fai
 ## Exit criteria
 
 1. `LIMITATIONS.md` exists and names all four tracks.  
-2. `docs/certification-readiness.md` states product is not production-certified / FIPS not claimed.  
+2. `docs/security/certification-readiness.md` states product is not production-certified / FIPS not claimed.  
 3. `npm run evidence` / claim verifier: no required check `fail` (partials allowed).  
 4. Negative/security tests included in assurance suite floor; `npm run test:fuzz` covers hybrid + PEM/DER/TLS corpus (≥ floor).  
 5. No machine flag asserts `production-certified=true`.  

@@ -7,10 +7,10 @@ This pack is the **reviewable evidence** an independent assessor should use. It 
 | Artifact | Location | Purpose |
 |----------|----------|---------|
 | Security policy | `SECURITY.md` | Principles and reporting |
-| Threat model | `docs/threat-model.md` | Assets, adversaries, mitigations |
-| Cryptographic standards | `docs/cryptographic-standards.md` | NIST algorithm mapping |
-| Compatibility posture | `docs/compatibility.md` | Non-breaking migration rules |
-| Performance evidence | `docs/performance.md` + `docs/evidence/performance-latest.json` | Measured hot paths |
+| Threat model | `docs/design/threat-model.md` | Assets, adversaries, mitigations |
+| Cryptographic standards | `docs/security/cryptographic-standards.md` | NIST algorithm mapping |
+| Compatibility posture | `docs/migration/compatibility.md` | Non-breaking migration rules |
+| Performance evidence | `docs/migration/performance.md` + `docs/evidence/performance-latest.json` | Measured hot paths |
 | Cert/TLS interop harness | `infrastructure/certificates/interop.ts` | Classical multi-size X.509 + TLS matrix |
 | Hybrid combiner vectors | `core/crypto/hybrid-vectors.ts` | HKDF combiner ≠ naive concat |
 | Negative/edge tests | `tests/unit/negative-edge*.test.ts`, `api-negative.test.ts` | Tamper, authz, downgrade |
@@ -44,4 +44,4 @@ npm run evidence
 - Evidence pack: **complete**
 - Structured independent review: **complete** — `docs/evidence/external/REVIEW.md` (findings remediated)
 - FIPS 140-3 lab certificate: **not claimed** (operator-selected modules)
-- Certification readiness (honest scope): [`docs/certification-readiness.md`](./certification-readiness.md)
+- Certification readiness (honest scope): [`docs/security/certification-readiness.md`](./certification-readiness.md)

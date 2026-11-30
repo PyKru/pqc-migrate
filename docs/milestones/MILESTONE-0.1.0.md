@@ -6,7 +6,7 @@
 
 | Criterion | Status |
 |-----------|--------|
-| Repository architecture established | ✅ `docs/architecture.md`, `engines/*`, modular core |
+| Repository architecture established | ✅ `docs/design/architecture.md`, `engines/*`, modular core |
 | Cryptographic provider abstraction | ✅ noble + openssl + HSM/KMS adapters |
 | RSA discovery operational | ✅ `migration/discovery` |
 | X.509 certificate inspection | ✅ `infrastructure/certificates` |
@@ -48,4 +48,4 @@ npm run evidence
 | Network TLS endpoint only with `--authorize YES` | ✅ |
 
 **Do not** mark the product production-ready solely because these criteria pass.
-See Definition of Done evidence under `docs/security-evidence.md`.
+See Definition of Done evidence under `docs/security/security-evidence.md`.

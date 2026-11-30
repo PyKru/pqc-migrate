@@ -29,7 +29,7 @@ export function buildProviderStandardsRegistry(): ProviderAlgorithmStatus[] {
           "Using NIST algorithms does not certify the whole product.",
           "Select FIPS 140-3 validated modules where regulation requires.",
         ],
-        interoperability: `Documented in docs/cryptographic-standards.md; tested via self-tests/KATs for ${algo.family}`,
+        interoperability: `Documented in docs/security/cryptographic-standards.md; tested via self-tests/KATs for ${algo.family}`,
       });
     }
   }

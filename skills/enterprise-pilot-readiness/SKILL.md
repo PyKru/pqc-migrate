@@ -8,7 +8,7 @@ description: Prepare PQC Migrate v0.1.0 for its first controlled enterprise pilo
 ## Phase status
 
 The project has **entered Enterprise Pilot Readiness** while retaining package version **0.1.0**.  
-Phase declaration: [`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](../../docs/PHASE-ENTERPRISE-PILOT-READINESS.md).
+Phase declaration: [`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](../../docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md).
 
 | Checkpoint | Expectation |
 |------------|-------------|
@@ -61,7 +61,7 @@ When the **reference estate** passes (`examples/enterprise-estate` + acceptance 
 | **Local-first** | Estate inventory and audit exports stay customer-held |
 | **No destructive defaults** | Assessment and demos remain read-only / authorize-gated |
 
-Upstream project SoT: root [`SKILL.md`](../../SKILL.md), [`docs/architecture.md`](../../docs/architecture.md), [`CONTRACTS.md`](../../CONTRACTS.md), [`LIMITATIONS.md`](../../LIMITATIONS.md).
+Upstream project SoT: root [`SKILL.md`](../../SKILL.md), [`docs/design/architecture.md`](../../docs/design/architecture.md), [`CONTRACTS.md`](../../CONTRACTS.md), [`LIMITATIONS.md`](../../LIMITATIONS.md).
 
 ---
 
@@ -88,7 +88,7 @@ And observe:
 - **Resilience proof:** checkpoint restore + interrupted orchestrator resume (via `npm run pilot:validate` or estate recovery paths)  
 - **Evidence:** `docs/evidence/enterprise-estate-latest.json` + `pilot-acceptance-snapshot.json` + audit correlation / digest export  
 
-If the demo story is unclear, **fix the demo** before adding features. Next human step after reference estate passes: [`docs/design-partner-invite.md`](../../docs/design-partner-invite.md) (**one** org).
+If the demo story is unclear, **fix the demo** before adding features. Next human step after reference estate passes: [`docs/pilot/design-partner-invite.md`](../../docs/pilot/design-partner-invite.md) (**one** org).
 
 ---
 
@@ -96,9 +96,9 @@ If the demo story is unclear, **fix the demo** before adding features. Next huma
 
 | Concern | Path / command |
 |---------|----------------|
-| Pilot acceptance report | [`docs/enterprise-pilot-acceptance.md`](../../docs/enterprise-pilot-acceptance.md) |
-| Pilot pack overview | [`docs/pilot-readiness.md`](../../docs/pilot-readiness.md) |
-| Install | [`docs/install.md`](../../docs/install.md) · `npm run install:smoke` |
+| Pilot acceptance report | [`docs/pilot/enterprise-pilot-acceptance.md`](../../docs/pilot/enterprise-pilot-acceptance.md) |
+| Pilot pack overview | [`docs/pilot/pilot-readiness.md`](../../docs/pilot/pilot-readiness.md) |
+| Install | [`docs/getting-started/install.md`](../../docs/getting-started/install.md) · `npm run install:smoke` |
 | Deploy | `deployment/docker/*` · `deployment/kubernetes/*` · `npm run deploy:validate` |
 | Realistic estate | [`examples/enterprise-estate`](../../examples/enterprise-estate) · `npm run estate:assess` |
 | Smaller estates | `examples/e2e-estate`, `examples/pilot-estate` |
@@ -145,7 +145,7 @@ When invoked:
 - [x] No private keys, SoftHSM token DBs, or production PINs committed  
 - [x] Docs distinguish software-token testing from hardware HSM validation  
 - [x] A stranger can reproduce the E2E estate demo from README + this skill  
-- [ ] **Human next step:** invite one carefully selected design-partner organization (see [`docs/design-partner-invite.md`](../../docs/design-partner-invite.md))  
+- [ ] **Human next step:** invite one carefully selected design-partner organization (see [`docs/pilot/design-partner-invite.md`](../../docs/pilot/design-partner-invite.md))  
 
 ---
 

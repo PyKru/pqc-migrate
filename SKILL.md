@@ -10,18 +10,18 @@ description: Build PQC Migrate, an enterprise-grade, open-source post-quantum cr
 | File | Role |
 |------|------|
 | **`SKILL.md`** (this file) | **Development instructions** for AI coding agents and contributors — mission, principles, what to build |
-| **`docs/architecture.md`** | **Technical blueprint** agents **must follow** — components, interfaces, data flows |
+| **`docs/design/architecture.md`** | **Technical blueprint** agents **must follow** — components, interfaces, data flows |
 | **`CONTRACTS.md`** | **Normative detail IDL** for v0.1.0 — schemas, facades, formulas, state machines, RBAC, HTTP |
-| **`docs/threat-model.md`** | Security boundaries, adversaries, risks, mitigations |
-| **`docs/roadmap.md`** | Milestones, MVP acceptance criteria, release planning |
+| **`docs/design/threat-model.md`** | Security boundaries, adversaries, risks, mitigations |
+| **`docs/design/roadmap.md`** | Milestones, MVP acceptance criteria, release planning |
 | **`LIMITATIONS.md`** | Visible, measurable limitations + progressive tracks/gates |
 | **`gates/*/GATE.md`** | Independent release gates (PQC, runtime, HSM/KMS, assurance) |
 | **`skills/enterprise-pilot-readiness/SKILL.md`** | Controlled enterprise pilot on stable **v0.1.0** — demo over feature sprawl |
 | **`skills/rsa-urgency-readiness/SKILL.md`** | Compressed classical-RSA timeline planning (`baseline` \| `elevated` \| `emergency`) without false break claims |
 
-**Rule:** Implement against `docs/architecture.md` + `CONTRACTS.md`. Do not invent parallel architectures or alternate wire/scoring contracts. If behavior changes, update the blueprint/contracts and code SoT in the same change.  
+**Rule:** Implement against `docs/design/architecture.md` + `CONTRACTS.md`. Do not invent parallel architectures or alternate wire/scoring contracts. If behavior changes, update the blueprint/contracts and code SoT in the same change.  
 **Rule:** Do not claim “no limitations.” Update `LIMITATIONS.md` when gaps change. Runtime visibility and HSM/KMS are **independent products** — do not mark them complete via platform MVP alone.  
-**Rule:** The project is in **Enterprise Pilot Readiness** ([`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md)). For pilot/deploy/estate-demo work, follow [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) — keep v0.1.0, preserve the ≥157-test baseline, deprioritize feature expansion, prioritize a coherent E2E estate demonstration.  
+**Rule:** The project is in **Enterprise Pilot Readiness** ([`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md)). For pilot/deploy/estate-demo work, follow [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) — keep v0.1.0, preserve the ≥157-test baseline, deprioritize feature expansion, prioritize a coherent E2E estate demonstration.  
 **Rule:** For RSA urgency / “what if classical RSA fails sooner” work, follow [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) one wave at a time — never claim RSA-2048 is classically broken without public evidence; posture is always operator-selected.
 
 ---
@@ -70,23 +70,23 @@ Support organizations regardless of size, geography, industry, or stack.
 
 **This project is a cryptographic migration platform, not a new cryptographic algorithm.**
 
-Blueprint detail: `docs/architecture.md` → *Architectural stance — modular, provider-independent, local-first*.
+Blueprint detail: `docs/design/architecture.md` → *Architectural stance — modular, provider-independent, local-first*.
 
 ## 3. Seven Engines
 
 1. Discovery · 2. Risk · 3. PQC · 4. Compatibility · 5. Migration · 6. Validation · 7. Policy  
 
-Module mapping, interfaces, and data flows: **`docs/architecture.md`** (authoritative).
+Module mapping, interfaces, and data flows: **`docs/design/architecture.md`** (authoritative).
 
 ## 4. Mandatory agent workflow
 
 Before coding:
 
 1. Read this `SKILL.md`.  
-2. Read **`docs/architecture.md`** and implement only within its components/interfaces.  
+2. Read **`docs/design/architecture.md`** and implement only within its components/interfaces.  
 3. Read **`CONTRACTS.md`** for schemas, scoring, discovery detectors, orchestrator, RBAC, and HTTP — do not invent alternatives.  
-4. For security-impacting work, read **`docs/threat-model.md`**.  
-5. Check **`docs/roadmap.md`** for the active milestone’s acceptance criteria.  
+4. For security-impacting work, read **`docs/design/threat-model.md`**.  
+5. Check **`docs/design/roadmap.md`** for the active milestone’s acceptance criteria.  
 6. Inspect existing modules; do not rewrite working behavior without cause.  
 7. Write tests; never expose private keys; keep destructive paths opt-in.  
 8. Update docs/contracts when behavior changes.  
@@ -106,12 +106,12 @@ Never equate maturity with guaranteed quantum security. Implementation: `engines
 ## 7. Initial release
 
 **v0.1.0 Foundation Release** — discover + assess + prepare migration safely.  
-Acceptance criteria: `docs/roadmap.md` and `docs/MILESTONE-0.1.0.md`.  
+Acceptance criteria: `docs/design/roadmap.md` and `docs/milestones/MILESTONE-0.1.0.md`.  
 Do not mark production-ready solely because MVP tests pass.
 
 ## 8. Evidence & security pointers
 
-- Threat model: `docs/threat-model.md`  
-- Evidence pack: `docs/security-evidence.md`  
-- Standards: `docs/cryptographic-standards.md`  
+- Threat model: `docs/design/threat-model.md`  
+- Evidence pack: `docs/security/security-evidence.md`  
+- Standards: `docs/security/cryptographic-standards.md`  
 - Independent review record: `docs/evidence/external/REVIEW.md`  

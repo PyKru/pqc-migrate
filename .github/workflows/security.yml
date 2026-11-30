@@ -168,4 +168,4 @@ jobs:
           echo "IAST is out of scope for this OSS CI pipeline."
           echo "Use enterprise IAST agents in pilot environments;"
           echo "repo runtime security gates cover authorize/policy/audit behavior."
-          echo "See docs/security-scanning.md"
+          echo "See docs/security/security-scanning.md"

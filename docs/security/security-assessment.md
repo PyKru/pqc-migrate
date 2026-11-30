@@ -9,5 +9,5 @@
 | Key custody | SoftHSM non-extractable keys; sealed stores | Hardware tamper resistance |
 
 Authoritative certification posture: [`certification-readiness.md`](./certification-readiness.md).  
-Progressive gaps: [`../LIMITATIONS.md`](../LIMITATIONS.md).  
-Evidence register: [`evidence/REGISTER.md`](./evidence/REGISTER.md).
+Progressive gaps: [`../LIMITATIONS.md`](../../LIMITATIONS.md).  
+Evidence register: [`evidence/REGISTER.md`](../evidence/REGISTER.md).

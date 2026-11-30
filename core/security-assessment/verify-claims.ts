@@ -27,11 +27,11 @@ export async function verifySecurityClaims(
 
   const requiredDocs = [
     "SECURITY.md",
-    "docs/threat-model.md",
-    "docs/cryptographic-standards.md",
-    "docs/security-evidence.md",
-    "docs/performance.md",
-    "docs/certification-readiness.md",
+    "docs/design/threat-model.md",
+    "docs/security/cryptographic-standards.md",
+    "docs/security/security-evidence.md",
+    "docs/migration/performance.md",
+    "docs/security/certification-readiness.md",
     "LIMITATIONS.md",
     "gates/pqc-correctness/GATE.md",
     "gates/runtime-visibility/GATE.md",
@@ -126,7 +126,7 @@ export async function verifySecurityClaims(
   let certReadyOk = false;
   try {
     const cert = await fs.readFile(
-      path.join(repoRoot, "docs/certification-readiness.md"),
+      path.join(repoRoot, "docs/security/certification-readiness.md"),
       "utf8",
     );
     certReadyOk =

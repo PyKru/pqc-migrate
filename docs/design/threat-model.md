@@ -1,7 +1,7 @@
 # THREAT_MODEL.md — PQC Migrate
 
 **Role:** security boundaries, adversaries, risks, and mitigations for the platform.  
-Companion docs: [`docs/architecture.md`](./architecture.md) (blueprint), [`SKILL.md`](../SKILL.md) (agent instructions), [`docs/security-evidence.md`](./security-evidence.md) (evidence pack).
+Companion docs: [`docs/design/architecture.md`](./architecture.md) (blueprint), [`SKILL.md`](../../SKILL.md) (agent instructions), [`docs/security/security-evidence.md`](../security/security-evidence.md) (evidence pack).
 
 This model informs design. It is **not** a certification, penetration-test report, or FIPS validation.
 
@@ -48,7 +48,7 @@ Government, banking, healthcare, and critical-infrastructure operators treat cry
 - Inventory, checkpoints, and audit do **not** require egress to a vendor cloud.  
 - Optional Enterprise aggregation is customer-hosted and explicit.
 
-See [`docs/architecture.md`](./architecture.md) → *Architectural stance — modular, provider-independent, local-first*.
+See [`docs/design/architecture.md`](./architecture.md) → *Architectural stance — modular, provider-independent, local-first*.
 
 ---
 
@@ -112,9 +112,9 @@ Public rumor cycles (e.g. claims that a lab “cracked RSA-2048”) are **not** 
 - Still prioritizes quantum / harvest-now-decrypt-later (HNDL) migration under `baseline`; elevated/emergency only **compress ranking** for RSA-1024, long-lived wraps, and classical-only TLS / signature auth.  
 - Never auto-deletes or auto-rotates keys from urgency scoring.
 
-See [`skills/rsa-urgency-readiness/SKILL.md`](../skills/rsa-urgency-readiness/SKILL.md) and [`docs/cryptographic-standards.md`](./cryptographic-standards.md).
+See [`skills/rsa-urgency-readiness/SKILL.md`](../../skills/rsa-urgency-readiness/SKILL.md) and [`docs/security/cryptographic-standards.md`](../security/cryptographic-standards.md).
 
-Related product moves (still not break claims): pure-PQ destination planning ([`migration/planning/destination-profile.ts`](../migration/planning/destination-profile.ts)), historical break-glass playbook ([`docs/rsa-historical-playbook.md`](./rsa-historical-playbook.md)), and custody honesty ([`LIMITATIONS.md`](../LIMITATIONS.md) Track 3 — SoftHSM is a fixture).  
+Related product moves (still not break claims): pure-PQ destination planning ([`migration/planning/destination-profile.ts`](../../migration/planning/destination-profile.ts)), historical break-glass playbook ([`docs/pilot/rsa-historical-playbook.md`](../pilot/rsa-historical-playbook.md)), and custody honesty ([`LIMITATIONS.md`](../../LIMITATIONS.md) Track 3 — SoftHSM is a fixture).  
 
 ---
 
@@ -185,7 +185,7 @@ Related product moves (still not break claims): pure-PQ destination planning ([`
 
 When changing security-sensitive code:
 
-1. Re-read this threat model and [`docs/architecture.md`](./architecture.md).  
+1. Re-read this threat model and [`docs/design/architecture.md`](./architecture.md).  
 2. Do not weaken authz, public-key-only views, or non-destructive defaults.  
 3. Add negative tests for tamper, downgrade, and unauthorized mutate paths.  
 4. Document new residual risks rather than implying certification.  
