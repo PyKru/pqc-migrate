@@ -44,6 +44,7 @@
     "demo:migration-assurance": "tsx scripts/migration-assurance-demo.ts",
     "demo:discovery": "tsx scripts/discovery-demo.ts",
     "demo:passive-network": "tsx scripts/passive-network-demo.ts",
+    "review:passive-network": "tsx scripts/passive-network-independent-review-probe.ts",
     "demo:intelligence": "tsx scripts/intelligence-demo.ts",
     "demo:intelligence:adversarial": "tsx scripts/intelligence-adversarial-misleading.ts",
     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",
