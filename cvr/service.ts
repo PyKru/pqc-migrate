@@ -5,6 +5,7 @@
 import { contentSha256, newCvrId } from "./ids";
 import { appendHistoryEntry } from "./history";
 import { assertTransition } from "./state-machine";
+import { assertNoSupersessionCycles, assertStatePrerequisites } from "./invariants";
 import { CvrCaseStore } from "./store";
 import { CvrDomainError } from "./errors";
 import type {
@@ -16,6 +17,7 @@ import type {
   ExposureAssessment,
   MigrationRecommendation,
   ResearchAssessment,
+  ResidualRiskAcceptance,
   ResponseOperation,
   ResponsePlan,
   RiskAssessment,
@@ -92,6 +94,7 @@ export class CvrCaseService {
     const history = [
       appendHistoryEntry({
         caseId,
+        sequence: 1,
         kind: "case_created",
         summary: `Case created: ${input.label}`,
         payload: { caseId, label: input.label, state: "INGESTED" },
@@ -122,9 +125,12 @@ export class CvrCaseService {
   }
 
   transition(caseId: CvrId, to: CvrCaseState, reason: string): CvrCaseAggregate {
-    return this.mutate(caseId, (agg, rev) => {
+    return this.mutate(caseId, (agg) => {
       assertTransition(agg.case.state, to);
       const from = agg.case.state;
+      // Semantic prerequisites for the *target* state (failed validation ≠ RESOLVED, etc.)
+      const probe = { ...agg, case: { ...agg.case, state: to } };
+      assertStatePrerequisites(probe, to);
       agg.case.state = to;
       agg.case.updatedAt = new Date().toISOString();
       this.pushHistory(agg, {
@@ -132,7 +138,42 @@ export class CvrCaseService {
         summary: `${from} → ${to}: ${reason}`,
         payload: { from, to, reason },
       });
-      return rev;
+    });
+  }
+
+  /**
+   * Explicit residual-risk acceptance bound to a currently approved plan.
+   * Required before CLOSED_WITH_RESIDUAL_RISK.
+   */
+  acceptResidualRisk(
+    caseId: CvrId,
+    acceptance: Omit<ResidualRiskAcceptance, "acceptedAt"> & { acceptedAt?: string },
+  ): CvrCaseAggregate {
+    return this.mutate(caseId, (agg) => {
+      const plan = agg.plans[acceptance.planId];
+      if (!plan || plan.caseId !== caseId) {
+        throw new CvrDomainError(
+          "MISSING_RELATIONSHIP",
+          `residual risk plan missing: ${acceptance.planId}`,
+        );
+      }
+      if (plan.approvalStatus !== "approved") {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          `residual risk requires currently approved plan (status=${plan.approvalStatus})`,
+        );
+      }
+      const full: ResidualRiskAcceptance = {
+        ...acceptance,
+        acceptedAt: acceptance.acceptedAt ?? new Date().toISOString(),
+      };
+      agg.case.residualRiskAcceptance = full;
+      agg.case.updatedAt = full.acceptedAt;
+      this.pushHistory(agg, {
+        kind: "residual_risk_accepted",
+        summary: `Residual risk accepted against plan ${full.planId}`,
+        payload: { ...full },
+      });
     });
   }
 
@@ -254,6 +295,16 @@ export class CvrCaseService {
         caseId,
         createdAt: claim.createdAt ?? new Date().toISOString(),
       };
+      assertNoSupersessionCycles(
+        [
+          ...Object.values(agg.claims).map((c) => ({
+            id: c.claimId,
+            supersedes: c.supersedesClaimId,
+          })),
+          { id: full.claimId, supersedes: full.supersedesClaimId },
+        ],
+        "claim",
+      );
       agg.claims[full.claimId] = full;
       agg.case.claimIds.push(full.claimId);
       agg.case.updatedAt = full.createdAt;
@@ -303,6 +354,16 @@ export class CvrCaseService {
         );
       }
       const full: ResearchAssessment = { ...assessment, caseId };
+      assertNoSupersessionCycles(
+        [
+          ...Object.values(agg.researchAssessments).map((a) => ({
+            id: a.assessmentId,
+            supersedes: a.supersedesAssessmentId,
+          })),
+          { id: full.assessmentId, supersedes: full.supersedesAssessmentId },
+        ],
+        "researchAssessment",
+      );
       agg.researchAssessments[full.assessmentId] = full;
       agg.case.researchAssessmentIds.push(full.assessmentId);
       agg.case.updatedAt = full.assessedAt;
@@ -360,14 +421,20 @@ export class CvrCaseService {
           `exposure.claimId missing: ${exposure.claimId}`,
         );
       }
-      if (
-        exposure.findingScopeId &&
-        !agg.scopes[exposure.findingScopeId]
-      ) {
-        throw new CvrDomainError(
-          "MISSING_RELATIONSHIP",
-          `exposure.findingScopeId missing: ${exposure.findingScopeId}`,
-        );
+      if (exposure.findingScopeId) {
+        const scope = agg.scopes[exposure.findingScopeId];
+        if (!scope) {
+          throw new CvrDomainError(
+            "MISSING_RELATIONSHIP",
+            `exposure.findingScopeId missing: ${exposure.findingScopeId}`,
+          );
+        }
+        if (scope.claimId !== exposure.claimId) {
+          throw new CvrDomainError(
+            "MISSING_RELATIONSHIP",
+            `exposure scope ${exposure.findingScopeId} belongs to claim ${scope.claimId}, not ${exposure.claimId}`,
+          );
+        }
       }
       if (agg.exposures[exposure.exposureAssessmentId]) {
         throw new CvrDomainError(
@@ -385,6 +452,19 @@ export class CvrCaseService {
         );
       }
       const full: ExposureAssessment = { ...exposure, caseId };
+      assertNoSupersessionCycles(
+        [
+          ...Object.values(agg.exposures).map((a) => ({
+            id: a.exposureAssessmentId,
+            supersedes: a.supersedesAssessmentId,
+          })),
+          {
+            id: full.exposureAssessmentId,
+            supersedes: full.supersedesAssessmentId,
+          },
+        ],
+        "exposureAssessment",
+      );
       agg.exposures[full.exposureAssessmentId] = full;
       agg.case.exposureAssessmentIds.push(full.exposureAssessmentId);
       agg.case.updatedAt = full.assessedAt;
@@ -586,6 +666,16 @@ export class CvrCaseService {
         caseId,
         supersedesPlanId: previousPlanId,
       };
+      assertNoSupersessionCycles(
+        [
+          ...Object.values(agg.plans).map((p) => ({
+            id: p.responsePlanId,
+            supersedes: p.supersedesPlanId,
+          })),
+          { id: full.responsePlanId, supersedes: full.supersedesPlanId },
+        ],
+        "responsePlan",
+      );
       agg.plans[full.responsePlanId] = full;
       agg.case.responsePlanIds.push(full.responsePlanId);
       agg.case.updatedAt = full.createdAt;
@@ -745,9 +835,11 @@ export class CvrCaseService {
     },
   ): void {
     const prior = agg.history[agg.history.length - 1];
+    const sequence = prior ? prior.sequence + 1 : 1;
     agg.history.push(
       appendHistoryEntry({
         caseId: agg.case.caseId,
+        sequence,
         kind: input.kind,
         summary: input.summary,
         payload: input.payload,
@@ -758,12 +850,12 @@ export class CvrCaseService {
 
   private mutate(
     caseId: CvrId,
-    fn: (agg: CvrCaseAggregate, revision: number) => void,
+    fn: (agg: CvrCaseAggregate) => void,
   ): CvrCaseAggregate {
     const envelope = this.store.loadEnvelope(caseId);
     // Deep clone via canonical JSON for isolation
     const agg = JSON.parse(JSON.stringify(envelope.aggregate)) as CvrCaseAggregate;
-    fn(agg, envelope.manifest.revision);
+    fn(agg);
     this.store.save(agg, { expectedRevision: envelope.manifest.revision });
     return this.store.load(caseId);
   }

@@ -298,9 +298,19 @@ export interface ValidationResult {
   reassessmentRequired: boolean;
 }
 
+export interface ResidualRiskAcceptance {
+  acceptedAt: string;
+  acceptedBy: string;
+  rationale: string;
+  /** Must reference a currently approved plan in this case. */
+  planId: CvrId;
+}
+
 export interface DecisionHistoryEntry {
   entryId: CvrId;
   caseId: CvrId;
+  /** Monotonic per-case sequence (1-based), bound into entryDigest. */
+  sequence: number;
   recordedAt: string;
   kind:
     | "case_created"
@@ -316,13 +326,17 @@ export interface DecisionHistoryEntry {
     | "plan_approval_changed"
     | "operation_added"
     | "validation_added"
-    | "entity_superseded";
+    | "entity_superseded"
+    | "residual_risk_accepted";
   summary: string;
   /** Canonical JSON payload digest for tamper-evident history. */
   payloadDigest: string;
   /** Previous history tip digest (hash chain). */
   prevEntryDigest?: string;
-  /** Full entry digest over entryId|recordedAt|kind|summary|payloadDigest|prevEntryDigest. */
+  /**
+   * Digest over caseId|sequence|entryId|recordedAt|kind|summary|payloadDigest|prevEntryDigest.
+   * Tamper-evident within the store trust boundary — not an independent trust anchor.
+   */
   entryDigest: string;
   payload: Record<string, unknown>;
 }
@@ -347,6 +361,8 @@ export interface VulnerabilityResponseCase {
   responsePlanIds: CvrId[];
   operationIds: CvrId[];
   validationIds: CvrId[];
+  /** Required before CLOSED_WITH_RESIDUAL_RISK. */
+  residualRiskAcceptance?: ResidualRiskAcceptance;
   /** Assurance / INV-CUST boundary notices — not elevated by case creation. */
   assuranceBoundaryNotes: string[];
 }

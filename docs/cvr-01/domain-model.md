@@ -1,6 +1,7 @@
 # CVR-01 Domain Model (Phase 1)
 
-**Status:** `PHASE_1_IMPLEMENTATION_COMPLETE_READY_FOR_REVIEW`  
+**Status:** `PHASE_1_REMEDIATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
+(See [phase-1-remediation-report.md](./phase-1-remediation-report.md).)  
 **Module:** `cvr/`  
 **Schema:** `CVR_DOMAIN_SCHEMA_VERSION = 1.0.0`  
 **Package:** `0.1.0`  

@@ -3,8 +3,9 @@
 **Milestone:** CVR-01  
 **Package:** `0.1.0` (preserve)  
 **Branch:** `main`  
-**Current phase:** **Phase 1 complete** — `PHASE_1_IMPLEMENTATION_COMPLETE_READY_FOR_REVIEW`  
+**Current phase:** **Phase 1 remediation complete** — `PHASE_1_REMEDIATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
 
+Phase 2 remains **gated** pending independent verification of Phase 1 remediation.  
 Target completion status (after Phases 1–7): `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
 **Not** `VERIFIED`. **Not** `PRODUCTION_READY`.
 
@@ -15,8 +16,8 @@ Target completion status (after Phases 1–7): `IMPLEMENTATION_COMPLETE_READY_FO
 | Phase | Status |
 |---|---|
 | 0 Baseline & reuse discovery | **Complete** — [phase-0-baseline.md](./phase-0-baseline.md), [architecture-reuse-map.md](./architecture-reuse-map.md) |
-| 1 Domain model & case lifecycle | **Complete — ready for review** — [domain-model.md](./domain-model.md), [case-state-machine.md](./case-state-machine.md), [phase-1-implementation-report.md](./phase-1-implementation-report.md) |
-| 2 Intelligence & exposure integration | Not started (await authorization) |
+| 1 Domain model & case lifecycle | **Remediation complete — ready for independent verification** — [phase-1-remediation-report.md](./phase-1-remediation-report.md) |
+| 2 Intelligence & exposure integration | **Not started** (await independent Phase 1 verification + authorization) |
 | 3 Risk & migration planning | Not started |
 | 4 Controlled response integration | Not started |
 | 5 Reassessment & history | Not started |
@@ -42,7 +43,7 @@ Target completion status (after Phases 1–7): `IMPLEMENTATION_COMPLETE_READY_FO
 | Path | Role |
 |---|---|
 | `cvr/` | Durable domain + case lifecycle |
-| `npm run test:cvr:phase1` | Phase 1 domain tests |
+| `npm run test:cvr:phase1` | Phase 1 domain + adversarial remediation tests |
 
 Precursor emergency spine remains at `intelligence/cvr/` (lab workflow). Phase 1 does not replace it; later phases compose both.
 
@@ -55,6 +56,7 @@ Precursor emergency spine remains at `intelligence/cvr/` (lab workflow). Phase 1
 | [phase-0-baseline.md](./phase-0-baseline.md) | Baseline commit, tests, coding gate |
 | [architecture-reuse-map.md](./architecture-reuse-map.md) | Subsystem reuse map |
 | [domain-model.md](./domain-model.md) | Phase 1 entities & identity |
-| [case-state-machine.md](./case-state-machine.md) | Transitions & invalid paths |
-| [phase-1-implementation-report.md](./phase-1-implementation-report.md) | Persistence, tests, review handoff |
-| [phase-1-review/](./phase-1-review/) | **Code-level review pack** (diff, tests, gaps) |
+| [case-state-machine.md](./case-state-machine.md) | Transitions & semantic prerequisites |
+| [phase-1-implementation-report.md](./phase-1-implementation-report.md) | Original Phase 1 delivery (`85eb1cf`) |
+| [phase-1-remediation-report.md](./phase-1-remediation-report.md) | **Remediation closure** (P0/P1 fixes + CVR-P1-01..14) |
+| [phase-1-review/](./phase-1-review/) | Prior review pack (pre-remediation gaps) |

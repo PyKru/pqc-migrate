@@ -1,8 +1,31 @@
 import { digestCanonical, newCvrId } from "./ids";
 import type { DecisionHistoryEntry, CvrId } from "./types";
 
+export function historyEntryDigestPreimage(e: {
+  caseId: CvrId;
+  sequence: number;
+  entryId: CvrId;
+  recordedAt: string;
+  kind: DecisionHistoryEntry["kind"];
+  summary: string;
+  payloadDigest: string;
+  prevEntryDigest?: string;
+}): Record<string, unknown> {
+  return {
+    caseId: e.caseId,
+    sequence: e.sequence,
+    entryId: e.entryId,
+    recordedAt: e.recordedAt,
+    kind: e.kind,
+    summary: e.summary,
+    payloadDigest: e.payloadDigest,
+    prevEntryDigest: e.prevEntryDigest ?? null,
+  };
+}
+
 export function appendHistoryEntry(input: {
   caseId: CvrId;
+  sequence: number;
   kind: DecisionHistoryEntry["kind"];
   summary: string;
   payload: Record<string, unknown>;
@@ -14,17 +37,30 @@ export function appendHistoryEntry(input: {
   const recordedAt = input.recordedAt ?? new Date().toISOString();
   const payloadDigest = digestCanonical(input.payload);
   const prevEntryDigest = input.prior?.entryDigest;
-  const entryDigest = digestCanonical({
-    entryId,
-    recordedAt,
-    kind: input.kind,
-    summary: input.summary,
-    payloadDigest,
-    prevEntryDigest: prevEntryDigest ?? null,
-  });
+  if (input.prior && input.sequence !== input.prior.sequence + 1) {
+    throw new Error(
+      `history sequence must be prior+1 (got ${input.sequence}, prior ${input.prior.sequence})`,
+    );
+  }
+  if (!input.prior && input.sequence !== 1) {
+    throw new Error(`first history sequence must be 1 (got ${input.sequence})`);
+  }
+  const entryDigest = digestCanonical(
+    historyEntryDigestPreimage({
+      caseId: input.caseId,
+      sequence: input.sequence,
+      entryId,
+      recordedAt,
+      kind: input.kind,
+      summary: input.summary,
+      payloadDigest,
+      prevEntryDigest,
+    }),
+  );
   return {
     entryId,
     caseId: input.caseId,
+    sequence: input.sequence,
     recordedAt,
     kind: input.kind,
     summary: input.summary,
@@ -41,22 +77,37 @@ export function verifyHistoryChain(history: DecisionHistoryEntry[]): {
   detail: string;
 } {
   let prev: string | undefined;
+  const seenIds = new Set<string>();
   for (let i = 0; i < history.length; i++) {
     const e = history[i]!;
+    if (e.sequence !== i + 1) {
+      return {
+        ok: false,
+        detail: `history sequence gap at index ${i}: expected ${i + 1}, got ${e.sequence}`,
+      };
+    }
+    if (seenIds.has(e.entryId)) {
+      return { ok: false, detail: `duplicate history entryId at index ${i}` };
+    }
+    seenIds.add(e.entryId);
     if ((e.prevEntryDigest ?? undefined) !== prev) {
       return {
         ok: false,
         detail: `history chain break at index ${i}: prev mismatch`,
       };
     }
-    const expect = digestCanonical({
-      entryId: e.entryId,
-      recordedAt: e.recordedAt,
-      kind: e.kind,
-      summary: e.summary,
-      payloadDigest: e.payloadDigest,
-      prevEntryDigest: e.prevEntryDigest ?? null,
-    });
+    const expect = digestCanonical(
+      historyEntryDigestPreimage({
+        caseId: e.caseId,
+        sequence: e.sequence,
+        entryId: e.entryId,
+        recordedAt: e.recordedAt,
+        kind: e.kind,
+        summary: e.summary,
+        payloadDigest: e.payloadDigest,
+        prevEntryDigest: e.prevEntryDigest,
+      }),
+    );
     if (expect !== e.entryDigest) {
       return {
         ok: false,

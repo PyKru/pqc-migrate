@@ -1,7 +1,11 @@
 # CVR-01 Case State Machine (Phase 1)
 
-**Implementation:** `cvr/state-machine.ts`  
-**Enforcement:** `CvrCaseService.transition` → `assertTransition` (throws `INVALID_TRANSITION`)
+**Implementation:** `cvr/state-machine.ts` + `cvr/invariants.ts`  
+**Enforcement:**
+- `CvrCaseService.transition` → `assertTransition` (structural edge) then `assertStatePrerequisites` (semantic gate)
+- `CvrCaseStore.save` → `assertAggregateInvariants` (defense in depth; direct persistence cannot forge terminal states)
+
+A permitted edge is **not** sufficient. Terminal states require proof that prerequisites still hold.
 
 ---
 
@@ -52,16 +56,27 @@ REASSESSMENT_REQUIRED → UNDER_ASSESSMENT | AWAITING_EXPERT_REVIEW | EXPOSURE_A
 | `IN_PROGRESS` | `RESOLVED` | Command success ≠ validated |
 | `APPROVED` | `RESOLVED` | Approval ≠ completion |
 
-`RESOLVED` is reachable **only** from `VALIDATION_PENDING`.
+`RESOLVED` is structurally reachable **only** from `VALIDATION_PENDING`, and only when semantic prerequisites pass.
+
+---
+
+## Semantic prerequisites (remediation)
+
+| Target state | Required proof |
+|---|---|
+| `RESOLVED` | ≥1 case-bound `ValidationResult` with `outcome=passed`; latest validation per operation must not be `failed`/`inconclusive` |
+| `CLOSED_WITH_RESIDUAL_RISK` | `residualRiskAcceptance` present; referenced plan exists in-case with `approvalStatus=approved` (not invalidated/stale) |
+
+Failed or missing validation → `RESOLVED` is rejected even when the structural edge exists. Direct `store.save` of a forged terminal aggregate is rejected by the same invariant checks.
 
 ---
 
 ## Approval supersession
 
-`supersedePlan` creates a new plan version and sets the previous plan’s `approvalStatus` to `invalidated` when it was `approved`. Stale approvals cannot authorize new operations bound to the old plan version (operation binding checks plan + recommendation membership).
+`supersedePlan` creates a new plan version and sets the previous plan’s `approvalStatus` to `invalidated` when it was `approved`. Stale approvals cannot authorize residual-risk closure or new operations bound to the old plan version (operation binding checks plan + recommendation membership). Explicit `acceptResidualRisk` is required before `CLOSED_WITH_RESIDUAL_RISK`.
 
 ---
 
 ## History
 
-Every transition appends a hash-chained `DecisionHistoryEntry`. Prior decisions are never erased. Corruption of history digests fails store load (`CORRUPT_STORE`).
+Every transition appends a hash-chained `DecisionHistoryEntry` with monotonic `sequence` and `caseId` bound into `entryDigest`. Prior decisions are never erased. Corruption, reorder, duplication, or cross-case substitution of history fails store load (`CORRUPT_STORE`). The chain is tamper-evident **within the store trust boundary** — not an independent trust anchor against full-store rewrite.

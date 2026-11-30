@@ -1,6 +1,7 @@
 # CVR-01 Phase 1 Implementation Report
 
-**Status:** `PHASE_1_IMPLEMENTATION_COMPLETE_READY_FOR_REVIEW`  
+**Status (original delivery):** `PHASE_1_IMPLEMENTATION_COMPLETE_READY_FOR_REVIEW` (`85eb1cf`)  
+**Superseded for gatekeeping by:** `PHASE_1_REMEDIATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION` — see [phase-1-remediation-report.md](./phase-1-remediation-report.md)  
 **Not** independently verified.  
 **Package:** `0.1.0`  
 

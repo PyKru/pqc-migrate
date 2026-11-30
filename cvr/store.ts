@@ -1,6 +1,8 @@
 /**
- * Durable CVR case persistence — filesystem, restart-safe, corruption-detecting.
- * Not a claim of admin-proof tamper resistance; detects accidental/corrupt mutation.
+ * Durable CVR case persistence — P0.1-aligned containment, exclusive lock, invariant checks.
+ *
+ * Limitation: hash-chained history is tamper-evident within the store trust boundary;
+ * a writer who controls the entire store can rewrite digests. Not an independent trust anchor.
  */
 import {
   closeSync,
@@ -12,26 +14,29 @@ import {
   renameSync,
   writeSync,
   readdirSync,
+  lstatSync,
 } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { canonicalJson, digestCanonical } from "./ids";
 import { verifyHistoryChain } from "./history";
+import { assertAggregateInvariants } from "./invariants";
 import { CvrDomainError } from "./errors";
 import type { CvrCaseAggregate, CvrId } from "./types";
 import { CVR_DOMAIN_PACKAGE_VERSION, CVR_DOMAIN_SCHEMA_VERSION } from "./types";
-
-const OPEN_EXCL =
-  // eslint-disable-next-line no-bitwise
-  (process as NodeJS.Process & { platform: string }).platform === "win32"
-    ? // Windows: fall back without O_NOFOLLOW
-      require("node:fs").constants.O_WRONLY |
-      require("node:fs").constants.O_CREAT |
-      require("node:fs").constants.O_EXCL
-    : require("node:fs").constants.O_WRONLY |
-      require("node:fs").constants.O_CREAT |
-      require("node:fs").constants.O_EXCL |
-      require("node:fs").constants.O_NOFOLLOW;
+import {
+  AssurancePathError,
+  assertNotSymlink,
+  assertRealDirectory,
+  assertSafeRunId,
+  containedStorePath,
+  openCreateNoFollowFlags,
+  prepareContainedStoreDir,
+} from "../migration/assurance/paths";
+import {
+  AssuranceLockError,
+  acquireStoreLock,
+} from "../migration/assurance/lock";
 
 export interface CvrStoreManifest {
   kind: "pqc-migrate-cvr-case-store";
@@ -39,9 +44,7 @@ export interface CvrStoreManifest {
   packageVersion: typeof CVR_DOMAIN_PACKAGE_VERSION;
   caseId: CvrId;
   updatedAt: string;
-  /** Digest of canonical aggregate JSON (excluding this manifest wrapper). */
   aggregateDigest: string;
-  /** Optimistic concurrency token — increments on each successful write. */
   revision: number;
 }
 
@@ -50,13 +53,31 @@ export interface PersistedCaseEnvelope {
   aggregate: CvrCaseAggregate;
 }
 
+function mapPathError(err: unknown): never {
+  if (err instanceof AssurancePathError) {
+    throw new CvrDomainError("CORRUPT_STORE", `path safety: ${err.message}`, {
+      reason: err.reason,
+    });
+  }
+  throw err;
+}
+
 function atomicWriteFile(filePath: string, body: string): void {
   const dir = path.dirname(filePath);
-  if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
+  try {
+    assertRealDirectory(dir, "atomicWrite parent");
+  } catch (err) {
+    mapPathError(err);
+  }
   const tmp = `${filePath}.tmp.${process.pid}.${randomUUID().slice(0, 8)}`;
+  try {
+    assertNotSymlink(tmp, "atomicWrite temp");
+  } catch (err) {
+    mapPathError(err);
+  }
   let fd: number;
   try {
-    fd = openSync(tmp, OPEN_EXCL, 0o600);
+    fd = openSync(tmp, openCreateNoFollowFlags(), 0o600);
   } catch (err) {
     throw new CvrDomainError(
       "CORRUPT_STORE",
@@ -69,18 +90,55 @@ function atomicWriteFile(filePath: string, body: string): void {
   } finally {
     closeSync(fd);
   }
+  try {
+    assertRealDirectory(dir, "atomicWrite parent before rename");
+    try {
+      const destStat = lstatSync(filePath);
+      if (destStat.isSymbolicLink()) {
+        throw new AssurancePathError("destination is symlink", "SYMLINK_DETECTED");
+      }
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
+        if (err instanceof AssurancePathError) mapPathError(err);
+        if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+      }
+    }
+  } catch (err) {
+    try {
+      // best-effort cleanup
+      const { unlinkSync } = require("node:fs") as typeof import("node:fs");
+      unlinkSync(tmp);
+    } catch {
+      /* ignore */
+    }
+    mapPathError(err);
+  }
   renameSync(tmp, filePath);
 }
 
 export class CvrCaseStore {
-  constructor(readonly rootDir: string) {
-    if (!existsSync(rootDir)) {
-      mkdirSync(rootDir, { recursive: true, mode: 0o700 });
+  readonly rootDir: string;
+
+  constructor(rootDir: string) {
+    const resolved = path.resolve(rootDir);
+    if (!existsSync(resolved)) {
+      mkdirSync(resolved, { recursive: true, mode: 0o700 });
     }
+    try {
+      assertRealDirectory(resolved, "cvr store root");
+    } catch (err) {
+      mapPathError(err);
+    }
+    this.rootDir = resolved;
   }
 
   caseDir(caseId: CvrId): string {
-    return path.join(this.rootDir, caseId);
+    try {
+      assertSafeRunId(caseId);
+      return containedStorePath(this.rootDir, caseId);
+    } catch (err) {
+      mapPathError(err);
+    }
   }
 
   caseFile(caseId: CvrId): string {
@@ -88,7 +146,11 @@ export class CvrCaseStore {
   }
 
   listCaseIds(): CvrId[] {
-    if (!existsSync(this.rootDir)) return [];
+    try {
+      assertRealDirectory(this.rootDir, "cvr store root");
+    } catch (err) {
+      mapPathError(err);
+    }
     return readdirSync(this.rootDir, { withFileTypes: true })
       .filter((d) => d.isDirectory() && d.name.startsWith("cvr-case-"))
       .map((d) => d.name)
@@ -96,67 +158,137 @@ export class CvrCaseStore {
   }
 
   exists(caseId: CvrId): boolean {
-    return existsSync(this.caseFile(caseId));
+    try {
+      return existsSync(this.caseFile(caseId));
+    } catch {
+      return false;
+    }
   }
 
   /**
-   * Write aggregate. If expectedRevision is set, reject concurrent updates.
+   * Persist aggregate under exclusive store lock with revision CAS + invariant checks.
+   * Callers cannot bypass domain invariants via crafted aggregates.
    */
   save(
     aggregate: CvrCaseAggregate,
     options?: { expectedRevision?: number },
   ): CvrStoreManifest {
     const caseId = aggregate.case.caseId;
-    const file = this.caseFile(caseId);
-    let revision = 1;
-    if (existsSync(file)) {
-      const current = this.loadEnvelope(caseId);
-      if (
+    try {
+      assertSafeRunId(caseId);
+    } catch (err) {
+      mapPathError(err);
+    }
+
+    // Ensure contained case directory (symlink-safe)
+    let storePath: string;
+    try {
+      ({ storePath } = prepareContainedStoreDir(this.rootDir, caseId));
+    } catch (err) {
+      mapPathError(err);
+    }
+
+    let lock;
+    try {
+      lock = acquireStoreLock(storePath);
+    } catch (err) {
+      if (err instanceof AssuranceLockError) {
+        throw new CvrDomainError(
+          "CONCURRENT_UPDATE",
+          `case ${caseId} store lock held by another process`,
+        );
+      }
+      throw err;
+    }
+    try {
+      const file = path.join(storePath, "case.json");
+      let revision = 1;
+      if (existsSync(file)) {
+        const current = this.loadEnvelopeUnlocked(caseId, file);
+        if (
+          options?.expectedRevision !== undefined &&
+          current.manifest.revision !== options.expectedRevision
+        ) {
+          throw new CvrDomainError(
+            "CONCURRENT_UPDATE",
+            `case ${caseId} revision mismatch: expected ${options.expectedRevision}, found ${current.manifest.revision}`,
+            {
+              expected: options.expectedRevision,
+              found: current.manifest.revision,
+            },
+          );
+        }
+        revision = current.manifest.revision + 1;
+      } else if (
         options?.expectedRevision !== undefined &&
-        current.manifest.revision !== options.expectedRevision
+        options.expectedRevision !== 0
       ) {
         throw new CvrDomainError(
           "CONCURRENT_UPDATE",
-          `case ${caseId} revision mismatch: expected ${options.expectedRevision}, found ${current.manifest.revision}`,
-          {
-            expected: options.expectedRevision,
-            found: current.manifest.revision,
-          },
+          `case ${caseId} missing but expected revision ${options.expectedRevision}`,
         );
       }
-      revision = current.manifest.revision + 1;
-    } else if (options?.expectedRevision !== undefined && options.expectedRevision !== 0) {
-      throw new CvrDomainError(
-        "CONCURRENT_UPDATE",
-        `case ${caseId} missing but expected revision ${options.expectedRevision}`,
-      );
-    }
 
-    const historyCheck = verifyHistoryChain(aggregate.history);
-    if (!historyCheck.ok) {
-      throw new CvrDomainError("CORRUPT_STORE", historyCheck.detail);
-    }
+      // Defense in depth: service + store both enforce invariants
+      assertAggregateInvariants(aggregate);
 
-    const aggregateDigest = digestCanonical(aggregate);
-    const updatedAt = new Date().toISOString();
-    const manifest: CvrStoreManifest = {
-      kind: "pqc-migrate-cvr-case-store",
-      schemaVersion: CVR_DOMAIN_SCHEMA_VERSION,
-      packageVersion: CVR_DOMAIN_PACKAGE_VERSION,
-      caseId,
-      updatedAt,
-      aggregateDigest,
-      revision,
-    };
-    const envelope: PersistedCaseEnvelope = { manifest, aggregate };
-    atomicWriteFile(file, canonicalJson(envelope) + "\n");
-    return manifest;
+      const historyCheck = verifyHistoryChain(aggregate.history);
+      if (!historyCheck.ok) {
+        throw new CvrDomainError("CORRUPT_STORE", historyCheck.detail);
+      }
+
+      const aggregateDigest = digestCanonical(aggregate);
+      const updatedAt = new Date().toISOString();
+      const manifest: CvrStoreManifest = {
+        kind: "pqc-migrate-cvr-case-store",
+        schemaVersion: CVR_DOMAIN_SCHEMA_VERSION,
+        packageVersion: CVR_DOMAIN_PACKAGE_VERSION,
+        caseId,
+        updatedAt,
+        aggregateDigest,
+        revision,
+      };
+      const envelope: PersistedCaseEnvelope = { manifest, aggregate };
+      atomicWriteFile(file, canonicalJson(envelope) + "\n");
+      return manifest;
+    } finally {
+      lock.release();
+    }
   }
 
   loadEnvelope(caseId: CvrId): PersistedCaseEnvelope {
     const file = this.caseFile(caseId);
+    const storePath = this.caseDir(caseId);
+    let lock;
+    try {
+      lock = acquireStoreLock(storePath);
+    } catch (err) {
+      if (err instanceof AssuranceLockError) {
+        throw new CvrDomainError(
+          "CONCURRENT_UPDATE",
+          `case ${caseId} store lock held by another process`,
+        );
+      }
+      throw err;
+    }
+    try {
+      return this.loadEnvelopeUnlocked(caseId, file);
+    } finally {
+      lock.release();
+    }
+  }
+
+  private loadEnvelopeUnlocked(
+    caseId: CvrId,
+    file: string,
+  ): PersistedCaseEnvelope {
     if (!existsSync(file)) {
       throw new CvrDomainError("CASE_NOT_FOUND", `case not found: ${caseId}`);
+    }
+    try {
+      assertNotSymlink(file, "case.json");
+    } catch (err) {
+      mapPathError(err);
     }
     let raw: string;
     try {
@@ -184,7 +316,10 @@ export class CvrCaseStore {
         `case ${caseId}: missing manifest/aggregate`,
       );
     }
-    if (envelope.manifest.caseId !== caseId || envelope.aggregate.case.caseId !== caseId) {
+    if (
+      envelope.manifest.caseId !== caseId ||
+      envelope.aggregate.case.caseId !== caseId
+    ) {
       throw new CvrDomainError(
         "CORRUPT_STORE",
         `case ${caseId}: identity mismatch in store`,
@@ -197,10 +332,7 @@ export class CvrCaseStore {
         `case ${caseId}: aggregate digest mismatch`,
       );
     }
-    const historyCheck = verifyHistoryChain(envelope.aggregate.history);
-    if (!historyCheck.ok) {
-      throw new CvrDomainError("CORRUPT_STORE", historyCheck.detail);
-    }
+    assertAggregateInvariants(envelope.aggregate);
     return envelope;
   }
 
@@ -208,8 +340,12 @@ export class CvrCaseStore {
     return this.loadEnvelope(caseId).aggregate;
   }
 
-  /** Test/lab helper: overwrite file bytes to simulate corruption. */
+  /** Test helper: overwrite raw bytes (bypasses invariants — for corruption tests). */
   unsafeOverwriteRaw(caseId: CvrId, body: string): void {
-    atomicWriteFile(this.caseFile(caseId), body);
+    const storePath = this.caseDir(caseId);
+    if (!existsSync(storePath)) {
+      prepareContainedStoreDir(this.rootDir, caseId);
+    }
+    atomicWriteFile(path.join(storePath, "case.json"), body);
   }
 }

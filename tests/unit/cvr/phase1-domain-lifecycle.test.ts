@@ -73,8 +73,10 @@ describe("CVR-01 Phase 1 domain lifecycle", () => {
     svc.transition(c.caseId, "APPROVED", "ok");
     svc.transition(c.caseId, "IN_PROGRESS", "go");
     svc.transition(c.caseId, "VALIDATION_PENDING", "validate");
-    const done = svc.transition(c.caseId, "RESOLVED", "validated");
-    expect(done.case.state).toBe("RESOLVED");
+    // RESOLVED without successful validation must fail (see adversarial suite)
+    expect(() => svc.transition(c.caseId, "RESOLVED", "no validation")).toThrow(
+      /outcome=passed/,
+    );
     expect(CVR_CASE_STATES).toContain("REASSESSMENT_REQUIRED");
   });
 
