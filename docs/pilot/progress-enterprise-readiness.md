@@ -120,6 +120,6 @@ Foundation ──▶ Pilot-ready ──▶ Design partner ──▶ Custody soak
 2. Partner reproduces [`reference-estate-demo.md`](./reference-estate-demo.md) then their authorized non-prod mirror  
 3. Optional later: LocalStack/AWS soak → GATE `0.2.0-cloud` only when `cloud-kms-soak-latest.json` is honest (`live: true`)  
 4. Platform **0.2.0** / **1.0.0** only after partner learning — SSO/RBAC + external attestation  
-5. Dependabot majors remain **deferred** ([`dependabot-review-2026-11-30.md`](./dependabot-review-2026-11-30.md)) until after the evaluation window  
+5. Dependabot: Actions checkout/upload-artifact **merged**; TypeScript / `@types/node` / CodeQL majors **deferred** ([`dependabot-review-2026-11-30.md`](./dependabot-review-2026-11-30.md))  
 
 Companions: [`production-custody.md`](./production-custody.md) · [`enterprise-pilot-acceptance.md`](./enterprise-pilot-acceptance.md) · [`../LIMITATIONS.md`](../../LIMITATIONS.md) · [`roadmap.md`](../design/roadmap.md)

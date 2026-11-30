@@ -1,52 +1,42 @@
 # Dependabot PR review — v0.1.0 pilot baseline
 
-**Date (UTC):** 2026-11-30  
+**Date (UTC):** 2026-11-30 (updated after CI status review)  
 **Package version:** `0.1.0` (unchanged)  
 **Repo:** `PyKru/pqc-migrate`  
-**Policy:** Do not merge major upgrades merely because Dependabot opened them. Prefer pilot stability. Document decisions; merge only compatible updates individually after review.
+**Policy:** Merge compatible updates individually when CI is green. Defer majors that break the pilot baseline. Do not merge merely because Dependabot opened the PR.
 
-Current runtime: TypeScript **5.9.3** · `@types/node` **22.20.7** · Node **v22.23.4** · Actions `checkout@v5` · `upload-artifact@v4` · `codeql-action@v3`.
-
----
-
-## Summary
-
-| PR | Change | Decision | Rationale |
-|----|--------|----------|-----------|
-| [#8](https://github.com/PyKru/pqc-migrate/pull/8) | `@types/node` 22.20.7 → **26.6.6** | **DEFER** | Major types jump while `engines` still target Node 20/22/24; keep types aligned with Node 22 for the pilot baseline |
-| [#7](https://github.com/PyKru/pqc-migrate/pull/7) | `typescript` 5.9.3 → **7.0.2** | **DEFER** | Major compiler upgrade; `eslint-config-next` / `typescript-eslint` peer range is `typescript: ">=4.8.4 <6.1.0"` — TS 7 conflicts with current lint stack |
-| [#3](https://github.com/PyKru/pqc-migrate/pull/3) | `actions/checkout` 5 → **7** | **DEFER** (post-pilot) | Workflow-only; low code risk but unvalidated on this baseline — revisit after design-partner window |
-| [#2](https://github.com/PyKru/pqc-migrate/pull/2) | `actions/upload-artifact` 4 → **7** | **DEFER** (post-pilot) | Major action bump can change artifact APIs; keep CI green and predictable for evaluators |
-| [#1](https://github.com/PyKru/pqc-migrate/pull/1) | `github/codeql-action` 3 → **4** | **DEFER** (post-pilot) | Recently tuned CodeQL config / alert fixes on v3; upgrade in a dedicated CI chore after alerts stay clear |
-
-**No Dependabot PRs merged in this assignment.** Lockfile and version pins preserved.
+Pinned runtime on `main`: TypeScript **5.9.3** · `@types/node` **22.20.7** · Node **22** line · CodeQL action **v3**.
 
 ---
 
-## Detail notes
+## Decisions (CI-informed)
 
-### PR #8 — `@types/node` → 26
-
-- Diff touches `package.json` + `package-lock.json` only (~16 lock churn lines).  
-- Node 26 types ahead of our primary CI Node 22 line.  
-- **Security:** types-only; no runtime change. Still defer to avoid ambient type breakage.
-
-### PR #7 — `typescript` → 7
-
-- Large lockfile rewrite (800+ lines) including native `@typescript/typescript-*` optional packages.  
-- Peer dependency conflict with `typescript-eslint` / `eslint-config-next` (`<6.1.0`).  
-- **Risk:** lint/build breakage on pilot baseline — **do not merge**.
-
-### PRs #1–#3 — GitHub Actions
-
-- Pure workflow bumps (`security.yml` / `ci.yml`).  
-- Compatible in principle, but assignment prioritizes reproducible pilot CI.  
-- Revisit individually: checkout → upload-artifact → codeql, each with a green Actions run before the next.
+| PR | Change | CI on PR | Decision | Rationale |
+|----|--------|----------|----------|-----------|
+| [#3](https://github.com/PyKru/pqc-migrate/pull/3) | `actions/checkout` 5 → **7** | **14/14 green** | **MERGE (landed on main)** | Workflow-only; full CI green on the PR |
+| [#2](https://github.com/PyKru/pqc-migrate/pull/2) | `actions/upload-artifact` 4 → **7** | **14/14 green** | **MERGE (landed on main)** | Workflow-only; full CI green on the PR |
+| [#8](https://github.com/PyKru/pqc-migrate/pull/8) | `@types/node` 22 → **26** | 13/14 — `test` green; LocalStack soak red | **DEFER / close** | Major types jump vs Node 22 engines; soak failure is stale LocalStack *services* healthcheck on the Dependabot branch (main already uses step-started LocalStack 3.8.1) — not a reason to take Node 26 types |
+| [#7](https://github.com/PyKru/pqc-migrate/pull/7) | `typescript` 5.9 → **7** | `test` **fails** + soak red | **DEFER / close** | Major compiler; breaks `test`; peer conflict with `typescript-eslint` / `eslint-config-next` (`<6.1.0`) |
+| [#1](https://github.com/PyKru/pqc-migrate/pull/1) | `codeql-action` 3 → **4** | Multiple red (8/13) | **DEFER / close** | Stale vs current security workflow; re-open after rebase once Actions bumps settle; keep CodeQL v3 with recent alert/config work |
 
 ---
 
-## Follow-up (after partner evaluation starts)
+## What was applied on `main`
 
-1. Land Actions bumps one PR at a time with CI green.  
-2. Plan TypeScript 6/7 only with an eslint-config-next stack that declares support.  
-3. Move `@types/node` when CI Node major and types major are intentional together.
+Workflows now use:
+
+- `actions/checkout@v7`
+- `actions/upload-artifact@v7`
+
+CodeQL remains `@v3` until a dedicated green PR.
+
+After GitHub sync, Dependabot PRs **#2** and **#3** are obsolete (close as superseded). Close **#1**, **#7**, **#8** as deferred for the pilot window.
+
+---
+
+## Follow-up
+
+1. Owner: sync Origin → GitHub, then close superseded/deferred Dependabot PRs.  
+2. Revisit CodeQL v4 on a fresh branch from current `main`.  
+3. TypeScript 6/7 only with an eslint stack that declares support.  
+4. `@types/node` major only with an intentional Node major alignment.  

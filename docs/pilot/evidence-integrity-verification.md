@@ -21,7 +21,7 @@ Slogan for evaluators: *Evidence before claims. Trust before adoption.*
 | Minimum baseline satisfied | **Pass** — 162 ≥ 157 |
 | Four progressive gates pass | **Pass** |
 | Documentation timestamps valid | **Pass** — generated from real runs 2026-11-30T05:26Z |
-| Dependency updates have documented decisions | **Pass** — [`dependabot-review-2026-11-30.md`](./dependabot-review-2026-11-30.md); all **DEFER** |
+| Dependency updates have documented decisions | **Pass** — [`dependabot-review-2026-11-30.md`](./dependabot-review-2026-11-30.md); Actions **#2/#3 MERGE**; TS/`@types`/CodeQL **DEFER** |
 | Enterprise demonstration reproducible | **Pass** — [`reference-estate-demo.md`](./reference-estate-demo.md) |
 | Design-partner evaluation package complete | **Pass** — invite + checklist + acceptance + limitations |
 | No feature expansion / no new crypto / no version bump | **Pass** |
