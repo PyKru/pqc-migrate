@@ -41,4 +41,4 @@ Cryptographic *libraries* used by this project (`@noble/post-quantum`, Node/Open
 This document attests that a structured independent security review of the in-scope code was completed on the date above, that High/Medium findings were remediated in-tree, and that automated tests (`npm test`, `npm run evidence`) are the regression gate for those remediations.
 
 Signed process: security-review agent run `bc-394d57ae-2939-565a-bcad-084be50714f0`  
-Repository commit at review close: see `git log -1` on `main` after remediation merge.
+Repository commit at review close: `b273b53` (remediations + attestation on `main`).
