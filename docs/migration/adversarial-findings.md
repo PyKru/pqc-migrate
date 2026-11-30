@@ -1,10 +1,11 @@
 # Adversarial assurance findings register
 
 **Review ID:** `pqc-migrate-adversarial-assurance-review`  
-**HEAD:** `c0cf57bd36b70a7bf338e84385116b367697266b`  
+**HEAD (review):** `c0cf57bd36b70a7bf338e84385116b367697266b`  
 **Package:** `0.1.0`  
-**Method:** Code inspection + disposable `/tmp` experiments (no production code changes)  
-**Experiment log:** `/tmp/pqc-adv-review-86sURw/adversarial-experiment-results.json` (ephemeral)
+**Method:** Code inspection + disposable `/tmp` experiments (no production code changes at review time)  
+**Experiment log:** `/tmp/pqc-adv-review-86sURw/adversarial-experiment-results.json` (ephemeral)  
+**P0 remediation:** See [`p0-security-remediation.md`](./p0-security-remediation.md) — ADV-001/002/003 **closed in code**.
 
 Severity uses the review skill scale. Confirmed findings require reproduction; theoretical items are marked Informational/Low with confidence noted.
 
@@ -16,6 +17,7 @@ Severity uses the review skill scale. Confirmed findings require reproduction; t
 
 | Field | Value |
 |-------|-------|
+| **Status** | **REMEDIATED** (`paths.ts` / `containedStorePath`) |
 | **Severity** | **High** |
 | **Component** | `migration/assurance/store.ts` → `createAssuranceRunDir` |
 | **Preconditions** | Attacker or caller can supply `runId` containing `..` path segments |
@@ -33,6 +35,7 @@ Severity uses the review skill scale. Confirmed findings require reproduction; t
 
 | Field | Value |
 |-------|-------|
+| **Status** | **REMEDIATED** (private HMAC `trust-receipt` required) |
 | **Severity** | **High** |
 | **Component** | `migration/assurance/verify.ts` → `verifyAssuranceStore` |
 | **Preconditions** | Local write access to a store directory; caller omits `expectedContentSha256` / state pins |
@@ -50,6 +53,7 @@ Severity uses the review skill scale. Confirmed findings require reproduction; t
 
 | Field | Value |
 |-------|-------|
+| **Status** | **REMEDIATED** (`independentlyVerifyPolicy` + RSA ban) |
 | **Severity** | **High** (same class as ADV-002) |
 | **Component** | `verify.ts` (no live policy re-check) |
 | **Preconditions** | Store write access; omit external pins |
@@ -71,6 +75,7 @@ Severity uses the review skill scale. Confirmed findings require reproduction; t
 
 | Field | Value |
 |-------|-------|
+| **Status** | **REMEDIATED** (requires `PQC_ASSURANCE_ALLOW_SKIP_LOCK=1`) |
 | **Severity** | **Medium** |
 | **Component** | `run.ts` `AssuranceRunOptions.skipLock` |
 | **Reproduction** | `CN-05-skipLock-bypass` — migration completed while another holder owned `operation.lock` |
@@ -93,6 +98,7 @@ Severity uses the review skill scale. Confirmed findings require reproduction; t
 
 | Field | Value |
 |-------|-------|
+| **Status** | **MITIGATED** (`durable-commit.json` written last; verifier checks hashes) |
 | **Severity** | **Medium** |
 | **Component** | `store.ts` / `run.ts` persist ordering |
 | **Evidence** | Code inspection `CC-06`; separate `atomicWrite` for checkpoint, evidence, manifest |

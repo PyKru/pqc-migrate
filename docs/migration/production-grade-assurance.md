@@ -11,8 +11,9 @@ It does **not** automatically establish production readiness, enterprise SLA fit
 
 Follow-ups:
 
-1. **Independent adversarial assurance review** — completed: [`adversarial-assurance-review.md`](./adversarial-assurance-review.md) (findings, matrix, threat model, remediation). Verdict: **ready after specified remediation** (not certification).
-2. Competitive benchmark **v4** — whether these capabilities materially change position vs enterprise migration platforms (after P0 remediations).
+1. **Independent adversarial assurance review** — [`adversarial-assurance-review.md`](./adversarial-assurance-review.md).  
+2. **P0 security remediation** — [`p0-security-remediation.md`](./p0-security-remediation.md): ADV-001/002/003 closed (path containment, trust receipt, independent policy).  
+3. Competitive benchmark **v4** — reassess position vs enterprise migration platforms after independent reverification.
 
 ## What this is (and is not)
 

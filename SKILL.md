@@ -21,7 +21,7 @@ description: Build PQC Migrate as an enterprise-grade, open-source infrastructur
 
 **Rule:** Implement against `docs/design/architecture.md` + `CONTRACTS.md`. Do not invent parallel architectures or alternate wire/scoring contracts. If behavior changes, update the blueprint/contracts and code SoT in the same change.  
 **Rule:** Do not claim “no limitations.” Update `LIMITATIONS.md` when gaps change. Runtime visibility and HSM/KMS are **independent products** — do not mark them complete via platform MVP alone.  
-**Rule:** The project is in **Enterprise Pilot Readiness** ([`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md)). For pilot/deploy/estate-demo work, follow [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) — keep v0.1.0, preserve the 217-test suite (floor ≥157), deprioritize feature expansion, prioritize a coherent E2E estate demonstration.  
+**Rule:** The project is in **Enterprise Pilot Readiness** ([`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md)). For pilot/deploy/estate-demo work, follow [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) — keep v0.1.0, preserve the 224-test suite (floor ≥157), deprioritize feature expansion, prioritize a coherent E2E estate demonstration.  
 **Rule:** For RSA urgency / “what if classical RSA fails sooner” work, follow [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) one wave at a time — never claim RSA-2048 is classically broken without public evidence; posture is always operator-selected.
 
 ---

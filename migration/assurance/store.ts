@@ -27,6 +27,7 @@ import type {
   AssuranceRunManifest,
 } from "./types";
 import { PACKAGE_VERSION_PIN } from "./types";
+import { assertSafeRunId, containedStorePath } from "./paths";
 
 export class CorruptCheckpointError extends Error {
   readonly code = "CORRUPT_CHECKPOINT" as const;
@@ -56,8 +57,9 @@ export function createAssuranceRunDir(options?: {
   root?: string;
   runId?: string;
 }): { runId: string; storePath: string } {
-  const runId = options?.runId ?? randomUUID();
-  const storePath = path.join(assuranceRoot(options?.root), runId);
+  const root = assuranceRoot(options?.root);
+  const runId = assertSafeRunId(options?.runId ?? randomUUID());
+  const storePath = containedStorePath(root, runId);
   mkdirSync(path.join(storePath, "private"), { recursive: true, mode: 0o700 });
   mkdirSync(storePath, { recursive: true, mode: 0o700 });
   return { runId, storePath };

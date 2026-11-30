@@ -9,10 +9,13 @@
  * the tested conditions — not production readiness or third-party certification.
  */
 export * from "./types";
+export * from "./paths";
 export * from "./store";
 export * from "./evidence";
 export * from "./faults";
 export * from "./lock";
+export * from "./trust";
+export * from "./commit";
 export * from "./crypto-state";
 export * from "./run";
 export * from "./verify";

@@ -48,6 +48,7 @@ import {
   type ProviderOutageFlags,
 } from "./faults";
 import { AssuranceLockError, withStoreLock } from "./lock";
+import { writeDurableCommit } from "./commit";
 import {
   assertStoreWritable,
   buildManifest,
@@ -63,6 +64,7 @@ import {
   writePrivateKeyring,
   writeTornFile,
 } from "./store";
+import { writeTrustReceipt } from "./trust";
 import type {
   AssuranceOperationEvidence,
   AssurancePolicySnapshot,
@@ -72,6 +74,7 @@ import type {
 } from "./types";
 import { PACKAGE_VERSION_PIN } from "./types";
 import { assertRolledBackCryptoState } from "./crypto-state";
+import { assertSafeRunId } from "./paths";
 
 const WORKER_EXIT_CRASH = 77;
 
@@ -91,7 +94,10 @@ export interface AssuranceRunOptions {
   keyring?: HybridKeyring;
   actor?: string;
   workerMode?: boolean;
-  /** Skip exclusive lock (tests only — never for concurrent workers). */
+  /**
+   * Skip exclusive lock — REQUIRES env `PQC_ASSURANCE_ALLOW_SKIP_LOCK=1`.
+   * Not for production callers.
+   */
   skipLock?: boolean;
 }
 
@@ -222,6 +228,16 @@ function persistEvidence(
     evidenceContentSha256: evidence.contentSha256,
   });
   assertNoSecretLeak(manifest);
+  // Layer 2 authenticity anchor (private/) then multi-file commit marker (last).
+  writeTrustReceipt(state.storePath, evidence);
+  writeDurableCommit(state.storePath, {
+    operationId: state.operationId,
+    runId: state.runId,
+    at: evidence.updatedAt,
+    stage,
+    status,
+    evidenceContentSha256: evidence.contentSha256,
+  });
   return evidence;
 }
 
@@ -257,12 +273,23 @@ function markStage(state: WorkingState, stage: AssuranceStage): void {
   }
 }
 
+function skipLockAllowed(): boolean {
+  return process.env.PQC_ASSURANCE_ALLOW_SKIP_LOCK === "1";
+}
+
 function locked<T>(
   storePath: string,
   skipLock: boolean | undefined,
   fn: () => T,
 ): T {
-  if (skipLock) return fn();
+  if (skipLock) {
+    if (!skipLockAllowed()) {
+      throw new Error(
+        "skipLock is disabled unless PQC_ASSURANCE_ALLOW_SKIP_LOCK=1 (test/internal only)",
+      );
+    }
+    return fn();
+  }
   return withStoreLock(storePath, fn);
 }
 
@@ -284,8 +311,10 @@ export function runAssuranceMigration(
 
   const created = options.storePath
     ? {
-        runId: options.runId ?? path.basename(options.storePath),
-        storePath: options.storePath,
+        runId: assertSafeRunId(
+          options.runId ?? path.basename(options.storePath),
+        ),
+        storePath: path.resolve(options.storePath),
       }
     : createAssuranceRunDir({
         root: options.root,

@@ -1,19 +1,35 @@
 /**
  * Independent verification of durable assurance artifacts.
- * Reads only from disk — does not reuse in-memory run state.
+ *
+ * Three layers:
+ * 1. Execution integrity — assumed already performed by runner (not re-executed here)
+ * 2. Evidence authenticity — HMAC trust receipt under private/ + optional external pin
+ * 3. Independent policy verification — live enforceNegotiation / strength checks
+ *
+ * Does not reuse in-memory runner state. Does not silently regenerate evidence.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { assertNoSecretLeak } from "../../core/crypto/keyring-seal";
+import { publicKeyringView } from "../../core/crypto/keyring";
+import {
+  createDefaultPolicy,
+  enforceNegotiation,
+  strengthOf,
+} from "../../core/policy-engine";
 import { verifyCanonicalContentDigest } from "../../core/interop/external/hash";
+import { verifyDurableCommit } from "./commit";
+import { keyringPublicFingerprint, sha256Canonical } from "./evidence";
 import {
   assertNoSecretsInExport,
   rawFileSha256,
   readCheckpoint,
   readEvidence,
   readManifest,
+  readPrivateKeyring,
   CorruptCheckpointError,
 } from "./store";
+import { verifyTrustReceipt } from "./trust";
 import type {
   AssuranceOperationEvidence,
   AssuranceRunManifest,
@@ -28,23 +44,21 @@ export type AssuranceVerifyOutcome =
 
 export interface AssuranceVerifyRequest {
   storePath: string;
-  /** Must match evidence.operationId — mismatch → input_rejected. */
   expectedOperationId: string;
-  /** Optional expected runId. */
   expectedRunId?: string;
-  /** Reject evidence older than this many ms (stale). */
   maxAgeMs?: number;
-  /** Wall clock for stale checks (tests inject). */
   nowMs?: number;
   /**
-   * Pin the exact evidence content digest observed for this operation.
-   * Substitution of another operation's valid evidence fails this check.
+   * Optional additional out-of-band pin (layer-2 reinforcement).
+   * Trust receipt under private/ is always required.
    */
   expectedContentSha256?: string;
-  /** Pin cryptographic state digests (anti-substitution). */
   expectedStateDigests?: Partial<AssuranceStateDigests>;
-  /** Require evidence.checkpointId to match on-disk checkpoint. */
   bindCheckpoint?: boolean;
+  /**
+   * When true (default), require durable-commit.json for completed/rolled-back.
+   */
+  requireDurableCommit?: boolean;
 }
 
 export interface AssuranceVerifyReport {
@@ -68,9 +82,93 @@ function check(
   return ok;
 }
 
+function fail(
+  checks: AssuranceVerifyReport["checks"],
+  outcome: AssuranceVerifyOutcome,
+  detail: string,
+  evidence?: AssuranceOperationEvidence,
+): AssuranceVerifyReport {
+  return {
+    outcome,
+    ok: false,
+    detail,
+    checks,
+    secretsFound: false,
+    evidenceContentSha256: evidence?.contentSha256,
+    operationId: evidence?.operationId,
+    runId: evidence?.runId,
+  };
+}
+
 /**
- * Independently verify operation-bound assurance evidence on disk.
+ * Live policy verification — does not trust runner-supplied negotiationOk alone.
  */
+export function independentlyVerifyPolicy(
+  evidence: AssuranceOperationEvidence,
+): { ok: boolean; detail: string } {
+  if (evidence.policy.allowExplicitDowngrade !== false) {
+    return { ok: false, detail: "allowExplicitDowngrade must be false" };
+  }
+  if (evidence.policy.allowSilentDowngrade !== false) {
+    return { ok: false, detail: "allowSilentDowngrade must be false" };
+  }
+  const policy = createDefaultPolicy();
+  const nego = enforceNegotiation(policy, {
+    requested: evidence.policy.requestedAlgorithm,
+    negotiated: evidence.policy.negotiatedAlgorithm,
+    actor: "independent-verifier",
+    reason: "assurance-independent-policy-check",
+  });
+  if (!nego.ok) {
+    return { ok: false, detail: `independent negotiation reject: ${nego.error}` };
+  }
+  // Explicitly refuse classical RSA as negotiated KEM/strength under default min
+  if (
+    strengthOf(evidence.policy.negotiatedAlgorithm) <
+    strengthOf(policy.minKem)
+  ) {
+    return {
+      ok: false,
+      detail: `negotiatedAlgorithm ${evidence.policy.negotiatedAlgorithm} weaker than policy minKem ${policy.minKem}`,
+    };
+  }
+  if (/^RSA-/i.test(evidence.policy.negotiatedAlgorithm)) {
+    return {
+      ok: false,
+      detail: `unauthorized classical RSA negotiatedAlgorithm rejected: ${evidence.policy.negotiatedAlgorithm}`,
+    };
+  }
+  if (evidence.policy.negotiationOk !== true && evidence.status === "completed") {
+    return {
+      ok: false,
+      detail: "completed evidence claims negotiationOk=false",
+    };
+  }
+  // Recompute fingerprint exactly as runner policySnapshot
+  const snap = {
+    policyVersion: evidence.policy.policyVersion,
+    allowExplicitDowngrade: false as const,
+    allowSilentDowngrade: false as const,
+    requestedAlgorithm: evidence.policy.requestedAlgorithm,
+    negotiatedAlgorithm: evidence.policy.negotiatedAlgorithm,
+    negotiationOk: evidence.policy.negotiationOk,
+    fingerprint: "",
+  };
+  const expectedFp = sha256Canonical({
+    ...snap,
+    fingerprint: undefined,
+    minKem: policy.minKem,
+    minSignature: policy.minSignature,
+  });
+  if (evidence.policy.fingerprint !== expectedFp) {
+    return {
+      ok: false,
+      detail: "policy fingerprint does not match independent recomputation",
+    };
+  }
+  return { ok: true, detail: "independent policy verification ok" };
+}
+
 export function verifyAssuranceStore(
   request: AssuranceVerifyRequest,
 ): AssuranceVerifyReport {
@@ -78,22 +176,10 @@ export function verifyAssuranceStore(
   const storePath = path.resolve(request.storePath);
 
   if (!existsSync(path.join(storePath, "evidence.json"))) {
-    return {
-      outcome: "input_rejected",
-      ok: false,
-      detail: "evidence.json missing",
-      checks: [{ id: "store-exists", ok: false, detail: "evidence.json missing" }],
-      secretsFound: false,
-    };
+    return fail(checks, "input_rejected", "evidence.json missing");
   }
   if (!existsSync(path.join(storePath, "manifest.json"))) {
-    return {
-      outcome: "input_rejected",
-      ok: false,
-      detail: "manifest.json missing",
-      checks: [{ id: "manifest-exists", ok: false, detail: "manifest.json missing" }],
-      secretsFound: false,
-    };
+    return fail(checks, "input_rejected", "manifest.json missing");
   }
 
   let evidence: AssuranceOperationEvidence;
@@ -102,13 +188,11 @@ export function verifyAssuranceStore(
     evidence = readEvidence(storePath);
     manifest = readManifest(storePath);
   } catch (err) {
-    return {
-      outcome: "input_rejected",
-      ok: false,
-      detail: err instanceof Error ? err.message : String(err),
-      checks: [{ id: "parse", ok: false, detail: "unreadable artifacts" }],
-      secretsFound: false,
-    };
+    return fail(
+      checks,
+      "input_rejected",
+      err instanceof Error ? err.message : String(err),
+    );
   }
 
   const evidenceText = readFileSync(
@@ -132,15 +216,7 @@ export function verifyAssuranceStore(
       false,
       err instanceof Error ? err.message : String(err),
     );
-    return {
-      outcome: "verification_false",
-      ok: false,
-      detail: "secret material in exported evidence",
-      checks,
-      secretsFound: false,
-      operationId: evidence.operationId,
-      runId: evidence.runId,
-    };
+    return fail(checks, "verification_false", "secret material in exported evidence", evidence);
   }
 
   if (
@@ -150,18 +226,10 @@ export function verifyAssuranceStore(
       evidence.operationId === request.expectedOperationId,
       evidence.operationId === request.expectedOperationId
         ? `operationId bound ${evidence.operationId}`
-        : `operationId mismatch evidence=${evidence.operationId} expected=${request.expectedOperationId}`,
+        : `operationId mismatch`,
     )
   ) {
-    return {
-      outcome: "input_rejected",
-      ok: false,
-      detail: "operationId mismatch",
-      checks,
-      secretsFound: false,
-      operationId: evidence.operationId,
-      runId: evidence.runId,
-    };
+    return fail(checks, "input_rejected", "operationId mismatch", evidence);
   }
 
   if (request.expectedRunId !== undefined) {
@@ -171,24 +239,13 @@ export function verifyAssuranceStore(
         "run-id",
         evidence.runId === request.expectedRunId &&
           manifest.runId === request.expectedRunId,
-        evidence.runId === request.expectedRunId
-          ? `runId ${evidence.runId}`
-          : `runId mismatch`,
+        `runId ${evidence.runId}`,
       )
     ) {
-      return {
-        outcome: "input_rejected",
-        ok: false,
-        detail: "runId mismatch",
-        checks,
-        secretsFound: false,
-        operationId: evidence.operationId,
-        runId: evidence.runId,
-      };
+      return fail(checks, "input_rejected", "runId mismatch", evidence);
     }
   }
 
-  // Evidence storePath must resolve to the store under verification (anti-relocation).
   if (
     !check(
       checks,
@@ -198,15 +255,12 @@ export function verifyAssuranceStore(
       `evidence.storePath bound to ${storePath}`,
     )
   ) {
-    return {
-      outcome: "verification_false",
-      ok: false,
-      detail: "evidence/manifest storePath does not match verified store",
+    return fail(
       checks,
-      secretsFound: false,
-      operationId: evidence.operationId,
-      runId: evidence.runId,
-    };
+      "verification_false",
+      "evidence/manifest storePath does not match verified store",
+      evidence,
+    );
   }
 
   if (
@@ -218,15 +272,7 @@ export function verifyAssuranceStore(
       `packageVersion ${evidence.packageVersion}`,
     )
   ) {
-    return {
-      outcome: "verification_false",
-      ok: false,
-      detail: "package version mismatch",
-      checks,
-      secretsFound: false,
-      operationId: evidence.operationId,
-      runId: evidence.runId,
-    };
+    return fail(checks, "verification_false", "package version mismatch", evidence);
   }
 
   if (
@@ -239,30 +285,76 @@ export function verifyAssuranceStore(
       "manifest bound to evidence operation + run + contentSha256",
     )
   ) {
-    return {
-      outcome: "verification_false",
-      ok: false,
-      detail: "manifest/evidence binding failed",
-      checks,
-      secretsFound: false,
-      evidenceContentSha256: evidence.contentSha256,
-      operationId: evidence.operationId,
-      runId: evidence.runId,
-    };
+    return fail(checks, "verification_false", "manifest/evidence binding failed", evidence);
   }
 
   const canon = verifyCanonicalContentDigest(evidence);
   if (!check(checks, "content-digest", canon.ok, canon.detail)) {
-    return {
-      outcome: "verification_false",
-      ok: false,
-      detail: "tampered or altered evidence content digest",
+    return fail(
       checks,
-      secretsFound: false,
-      evidenceContentSha256: evidence.contentSha256,
-      operationId: evidence.operationId,
-      runId: evidence.runId,
-    };
+      "verification_false",
+      "tampered or altered evidence content digest",
+      evidence,
+    );
+  }
+
+  // Layer 2 — authenticity via private trust receipt (rejects public-only forgery)
+  const trust = verifyTrustReceipt(storePath, evidence);
+  if (!check(checks, "trust-receipt", trust.ok, trust.detail)) {
+    return fail(
+      checks,
+      "verification_false",
+      `evidence authenticity failed: ${trust.detail}`,
+      evidence,
+    );
+  }
+
+  // Keyring public fingerprint must match private keyring (anti-substitution)
+  try {
+    const keyring = readPrivateKeyring(storePath);
+    const fp = keyringPublicFingerprint(keyring);
+    const pub = publicKeyringView(keyring);
+    if (
+      !check(
+        checks,
+        "keyring-fingerprint",
+        fp === evidence.provider.keyringPublicFingerprint &&
+          pub.providerId === evidence.provider.providerId &&
+          keyring.id === evidence.provider.keyringId,
+        "provider keyring fingerprint matches private keyring",
+      )
+    ) {
+      return fail(
+        checks,
+        "verification_false",
+        "provider/keyring identity mismatch vs private keyring",
+        evidence,
+      );
+    }
+  } catch (err) {
+    check(
+      checks,
+      "keyring-fingerprint",
+      false,
+      err instanceof Error ? err.message : String(err),
+    );
+    return fail(
+      checks,
+      "verification_false",
+      "private keyring unavailable for authenticity check",
+      evidence,
+    );
+  }
+
+  // Layer 3 — independent policy verification
+  const policy = independentlyVerifyPolicy(evidence);
+  if (!check(checks, "independent-policy", policy.ok, policy.detail)) {
+    return fail(
+      checks,
+      "verification_false",
+      `independent policy verification failed: ${policy.detail}`,
+      evidence,
+    );
   }
 
   if (request.expectedContentSha256 !== undefined) {
@@ -273,20 +365,99 @@ export function verifyAssuranceStore(
         evidence.contentSha256 === request.expectedContentSha256,
         evidence.contentSha256 === request.expectedContentSha256
           ? "pinned contentSha256 matches"
-          : "evidence contentSha256 does not match pinned operation digest (possible substitution)",
+          : "evidence contentSha256 does not match pinned operation digest",
       )
     ) {
-      return {
-        outcome: "verification_false",
-        ok: false,
-        detail: "substituted or foreign evidence rejected",
+      return fail(
         checks,
-        secretsFound: false,
-        evidenceContentSha256: evidence.contentSha256,
-        operationId: evidence.operationId,
-        runId: evidence.runId,
-      };
+        "verification_false",
+        "substituted or foreign evidence rejected",
+        evidence,
+      );
     }
+  }
+
+  // Recompute state digests from on-disk checkpoint when present
+  const checkpointPath = path.join(storePath, "checkpoint.json");
+  if (existsSync(checkpointPath)) {
+    try {
+      const cp = readCheckpoint(storePath);
+      if (cp) {
+        const legacyDigest = sha256Canonical(cp.legacyBlob);
+        const hybridDigest = cp.hybridEnvelope
+          ? sha256Canonical(cp.hybridEnvelope)
+          : null;
+        // Rolled-back evidence clears hybrid claim even if checkpoint retains envelope
+        const expectHybrid =
+          evidence.status === "rolled-back"
+            ? null
+            : hybridDigest;
+        const digestsOk =
+          evidence.state.legacyBlobSha256 === legacyDigest &&
+          evidence.state.hybridEnvelopeSha256 === expectHybrid &&
+          evidence.state.plaintextSha256 === cp.plaintextHash;
+        if (
+          !check(
+            checks,
+            "checkpoint-state-digests",
+            digestsOk,
+            digestsOk
+              ? "evidence state digests match checkpoint"
+              : "evidence state digests do not match on-disk checkpoint",
+          )
+        ) {
+          return fail(
+            checks,
+            "verification_false",
+            "state digest mismatch vs checkpoint",
+            evidence,
+          );
+        }
+        if (request.bindCheckpoint !== false) {
+          const bindOk =
+            evidence.checkpointId === null || evidence.checkpointId === cp.id;
+          if (
+            !check(
+              checks,
+              "checkpoint-id-bind",
+              bindOk,
+              bindOk
+                ? `checkpointId ${evidence.checkpointId}`
+                : "evidence.checkpointId does not match on-disk checkpoint",
+            )
+          ) {
+            return fail(
+              checks,
+              "verification_false",
+              "checkpoint identity mismatch",
+              evidence,
+            );
+          }
+        }
+      }
+    } catch (err) {
+      if (err instanceof CorruptCheckpointError) {
+        check(checks, "checkpoint-state-digests", false, err.message);
+        return fail(checks, "verification_false", "corrupt checkpoint rejected", evidence);
+      }
+      throw err;
+    }
+  } else if (
+    evidence.status === "completed" ||
+    evidence.status === "rolled-back"
+  ) {
+    check(
+      checks,
+      "checkpoint-required",
+      false,
+      "completed/rolled-back evidence requires checkpoint.json",
+    );
+    return fail(
+      checks,
+      "verification_false",
+      "missing checkpoint for terminal status",
+      evidence,
+    );
   }
 
   if (request.expectedStateDigests) {
@@ -306,19 +477,10 @@ export function verifyAssuranceStore(
         ok,
         ok
           ? "state digests match expected operation"
-          : "state digests do not match expected operation (possible substitution)",
+          : "state digests do not match expected operation",
       )
     ) {
-      return {
-        outcome: "verification_false",
-        ok: false,
-        detail: "state digest mismatch",
-        checks,
-        secretsFound: false,
-        evidenceContentSha256: evidence.contentSha256,
-        operationId: evidence.operationId,
-        runId: evidence.runId,
-      };
+      return fail(checks, "verification_false", "state digest mismatch", evidence);
     }
   }
 
@@ -328,24 +490,17 @@ export function verifyAssuranceStore(
       checks,
       "raw-evidence-hash",
       evidenceRaw === manifest.artifactHashes["evidence.json"],
-      evidenceRaw === manifest.artifactHashes["evidence.json"]
-        ? `raw evidence sha256 ${evidenceRaw.slice(0, 16)}`
-        : "raw evidence file hash mismatch vs manifest",
+      "raw evidence sha256 vs manifest",
     )
   ) {
-    return {
-      outcome: "verification_false",
-      ok: false,
-      detail: "evidence.json raw hash mismatch (possible tamper)",
+    return fail(
       checks,
-      secretsFound: false,
-      evidenceContentSha256: evidence.contentSha256,
-      operationId: evidence.operationId,
-      runId: evidence.runId,
-    };
+      "verification_false",
+      "evidence.json raw hash mismatch (possible tamper)",
+      evidence,
+    );
   }
 
-  const checkpointPath = path.join(storePath, "checkpoint.json");
   if (existsSync(checkpointPath)) {
     const declared = manifest.artifactHashes["checkpoint.json"];
     const actual = rawFileSha256(checkpointPath);
@@ -354,65 +509,31 @@ export function verifyAssuranceStore(
         checks,
         "raw-checkpoint-hash",
         Boolean(declared) && declared === actual,
-        declared === actual
-          ? `checkpoint sha256 ${actual.slice(0, 16)}`
-          : "checkpoint.json raw hash mismatch vs manifest",
+        "checkpoint sha256 vs manifest",
       )
     ) {
-      return {
-        outcome: "verification_false",
-        ok: false,
-        detail: "checkpoint hash mismatch (possible tamper)",
+      return fail(
         checks,
-        secretsFound: false,
-        evidenceContentSha256: evidence.contentSha256,
-        operationId: evidence.operationId,
-        runId: evidence.runId,
-      };
+        "verification_false",
+        "checkpoint hash mismatch (possible tamper)",
+        evidence,
+      );
     }
+  }
 
-    if (request.bindCheckpoint !== false) {
-      try {
-        const cp = readCheckpoint(storePath);
-        const bindOk =
-          cp !== null &&
-          (evidence.checkpointId === null || evidence.checkpointId === cp.id);
-        if (
-          !check(
-            checks,
-            "checkpoint-id-bind",
-            bindOk,
-            bindOk
-              ? `checkpointId ${evidence.checkpointId}`
-              : "evidence.checkpointId does not match on-disk checkpoint",
-          )
-        ) {
-          return {
-            outcome: "verification_false",
-            ok: false,
-            detail: "checkpoint identity mismatch",
-            checks,
-            secretsFound: false,
-            evidenceContentSha256: evidence.contentSha256,
-            operationId: evidence.operationId,
-            runId: evidence.runId,
-          };
-        }
-      } catch (err) {
-        if (err instanceof CorruptCheckpointError) {
-          check(checks, "checkpoint-id-bind", false, err.message);
-          return {
-            outcome: "verification_false",
-            ok: false,
-            detail: "corrupt checkpoint rejected",
-            checks,
-            secretsFound: false,
-            operationId: evidence.operationId,
-            runId: evidence.runId,
-          };
-        }
-        throw err;
-      }
+  const requireCommit = request.requireDurableCommit !== false;
+  if (
+    requireCommit &&
+    (evidence.status === "completed" || evidence.status === "rolled-back")
+  ) {
+    const commit = verifyDurableCommit(storePath);
+    if (!check(checks, "durable-commit", commit.ok, commit.detail)) {
+      return fail(
+        checks,
+        "verification_false",
+        `durable commit failed: ${commit.detail}`,
+        evidence,
+      );
     }
   }
 
@@ -431,16 +552,7 @@ export function verifyAssuranceStore(
           : `stale evidence ageMs=${age} maxAgeMs=${request.maxAgeMs}`,
       )
     ) {
-      return {
-        outcome: "input_rejected",
-        ok: false,
-        detail: "stale evidence rejected",
-        checks,
-        secretsFound: false,
-        evidenceContentSha256: evidence.contentSha256,
-        operationId: evidence.operationId,
-        runId: evidence.runId,
-      };
+      return fail(checks, "input_rejected", "stale evidence rejected", evidence);
     }
   } else {
     check(checks, "freshness", true, "maxAgeMs not required");
@@ -454,15 +566,7 @@ export function verifyAssuranceStore(
       "manifest.secretsExported === false",
     )
   ) {
-    return {
-      outcome: "verification_false",
-      ok: false,
-      detail: "secretsExported flag invalid",
-      checks,
-      secretsFound: false,
-      operationId: evidence.operationId,
-      runId: evidence.runId,
-    };
+    return fail(checks, "verification_false", "secretsExported flag invalid", evidence);
   }
 
   return {
