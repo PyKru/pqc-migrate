@@ -61,9 +61,9 @@ Coverage includes: create/duplicate case, transitions, disclosure digest identit
 
 ## 5. Exact commits
 
-Recorded after push in this report’s tip commit (implementation). Phase 0 baselines remain `1a89656` / `2f846e9`.
+**Implementation commit:** `85eb1cf`
 
----
+Phase 0 baselines remain `1a89656` / `2f846e9`.
 
 ## 6. INV-CUST / historical boundaries
 
