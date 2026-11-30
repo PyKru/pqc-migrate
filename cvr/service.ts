@@ -915,6 +915,7 @@ export class CvrCaseService {
 
   /**
    * Phase 2 — update expert-review state on an assessment without replacing it.
+   * COMPLETED is refused here — use completeResearchAssessmentExpertReview.
    */
   updateResearchAssessmentExpertReview(
     caseId: CvrId,
@@ -929,10 +930,16 @@ export class CvrCaseService {
           `research assessment missing: ${assessmentId}`,
         );
       }
-      if (expertReviewState === "COMPLETED" && a.expertReviewState === "NOT_REQUIRED") {
+      if (expertReviewState === "COMPLETED") {
         throw new CvrDomainError(
           "INVALID_ARGUMENT",
-          "cannot complete expert review that was NOT_REQUIRED without reassessment",
+          "COMPLETED requires completeResearchAssessmentExpertReview with decision/rationale/actor",
+        );
+      }
+      if (expertReviewState === "NOT_REQUIRED" && a.expertReviewState === "COMPLETED") {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          "cannot downgrade COMPLETED review via status field",
         );
       }
       const prior = a.expertReviewState;
@@ -945,6 +952,81 @@ export class CvrCaseService {
           assessmentId,
           priorExpertReviewState: prior ?? null,
           expertReviewState,
+        },
+      });
+    });
+  }
+
+  /**
+   * Phase 2 F3 — authoritative expert-review completion with bound review record.
+   * Raw status COMPLETED is not accepted elsewhere.
+   */
+  completeResearchAssessmentExpertReview(
+    caseId: CvrId,
+    assessmentId: CvrId,
+    record: {
+      decision: string;
+      rationale: string;
+      actorId: string;
+      actorSource: "local-unauthenticated-attestation";
+      claimVersion: number;
+      artifactDigest: string;
+    },
+  ): CvrCaseAggregate {
+    return this.mutate(caseId, (agg) => {
+      const a = agg.researchAssessments[assessmentId];
+      if (!a) {
+        throw new CvrDomainError(
+          "ENTITY_NOT_FOUND",
+          `research assessment missing: ${assessmentId}`,
+        );
+      }
+      if (a.stale) {
+        throw new CvrDomainError(
+          "STALE_ASSESSMENT",
+          "cannot complete expert review on stale assessment",
+        );
+      }
+      if (a.expertReviewState === "NOT_REQUIRED") {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          "cannot complete expert review that was NOT_REQUIRED",
+        );
+      }
+      if (!record.decision.trim() || !record.rationale.trim()) {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          "expert review decision and rationale required",
+        );
+      }
+      const prior = a.expertReviewState;
+      a.expertReviewState = "COMPLETED";
+      a.notes = [
+        ...a.notes.filter((n) => !n.startsWith("expertReviewRecord:")),
+        `expertReviewRecord:${JSON.stringify({
+          decision: record.decision,
+          rationale: record.rationale,
+          actorId: record.actorId,
+          actorSource: record.actorSource,
+          claimVersion: record.claimVersion,
+          artifactDigest: record.artifactDigest,
+          completedAt: new Date().toISOString(),
+          authentication:
+            "NOT_CRYPTOGRAPHICALLY_AUTHENTICATED — local attestation only",
+        })}`,
+      ];
+      agg.case.updatedAt = new Date().toISOString();
+      this.pushHistory(agg, {
+        kind: "entity_superseded",
+        summary: `Expert review COMPLETED for ${assessmentId}`,
+        payload: {
+          assessmentId,
+          priorExpertReviewState: prior ?? null,
+          expertReviewState: "COMPLETED",
+          actorId: record.actorId,
+          actorSource: record.actorSource,
+          claimVersion: record.claimVersion,
+          artifactDigest: record.artifactDigest,
         },
       });
     });
@@ -995,7 +1077,8 @@ export class CvrCaseService {
       >
     >,
   ): CvrCaseAggregate {
-    return this.mutate(caseId, (agg) => {
+    const before = this.getCase(caseId).disclosures[disclosureId]?.correctionStatus;
+    const result = this.mutate(caseId, (agg) => {
       const d = agg.disclosures[disclosureId];
       if (!d) {
         throw new CvrDomainError(
@@ -1010,7 +1093,53 @@ export class CvrCaseService {
         summary: `Disclosure ${disclosureId} provenance enriched`,
         payload: { disclosureId, patchKeys: Object.keys(patch) },
       });
+
+      // F4: auto-propagate retraction/correction/supersession to dependents
+      const status = d.correctionStatus;
+      if (
+        status !== before &&
+        (status === "retracted" ||
+          status === "corrected" ||
+          status === "superseded")
+      ) {
+        const claimIds = Object.values(agg.claims)
+          .filter((c) => c.disclosureId === disclosureId)
+          .map((c) => c.claimId);
+        for (const claimId of claimIds) {
+          for (const a of Object.values(agg.researchAssessments).filter(
+            (x) => x.claimId === claimId && !x.stale,
+          )) {
+            a.stale = true;
+            this.pushHistory(agg, {
+              kind: "entity_superseded",
+              summary: `ResearchAssessment ${a.assessmentId} marked stale: disclosure ${status}`,
+              payload: {
+                assessmentId: a.assessmentId,
+                reason: `disclosure ${status}`,
+                stale: true,
+                disclosureId,
+              },
+            });
+          }
+          for (const s of Object.values(agg.scopes).filter(
+            (x) => x.claimId === claimId && !x.stale,
+          )) {
+            s.stale = true;
+            this.pushHistory(agg, {
+              kind: "entity_superseded",
+              summary: `Scope ${s.scopeId} marked stale: disclosure ${status}`,
+              payload: {
+                scopeId: s.scopeId,
+                reason: `disclosure ${status}`,
+                stale: true,
+                disclosureId,
+              },
+            });
+          }
+        }
+      }
     });
+    return result;
   }
 
   private assertSameCase(_caseId: CvrId, _entityId: CvrId, _label: string): void {

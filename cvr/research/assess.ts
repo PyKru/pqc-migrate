@@ -2,6 +2,7 @@
  * Phase 2 M4 — versioned research assessments.
  * Separates source authenticity, scientific validity, confidence, and limitations.
  * Never silently overwrites; never treats confidence as severity.
+ * F3 remediation: COMPLETED only via completeExpertReview with attributable record.
  */
 import { CvrDomainError } from "../errors";
 import { newCvrId } from "../ids";
@@ -12,6 +13,7 @@ import type {
   ResearchAssessment,
   ScientificValidityDimension,
 } from "../types";
+import { assertClaimArtifactIntact } from "./integrity-gate";
 import { normalizeClaim } from "./normalize";
 
 export interface AssessClaimInput {
@@ -43,6 +45,21 @@ export interface AssessClaimResult {
   normalizedWarnings: string[];
 }
 
+export interface CompleteExpertReviewInput {
+  assessmentId: CvrId;
+  decision: string;
+  rationale: string;
+  /**
+   * Actor attestation. Phase 2 has no production IdP — authenticated claims are refused.
+   * Use local-unauthenticated-attestation explicitly; identity is attributable but not verified.
+   */
+  actor: {
+    actorId: string;
+    actorSource: "local-unauthenticated-attestation";
+    acknowledgment: "REVIEWER_IDENTITY_NOT_CRYPTOGRAPHICALLY_AUTHENTICATED";
+  };
+}
+
 function nextAssessmentVersion(
   service: CvrCaseService,
   caseId: CvrId,
@@ -54,9 +71,16 @@ function nextAssessmentVersion(
   return prior.length ? Math.max(...prior.map((a) => a.version)) + 1 : 1;
 }
 
+const CREATE_ALLOWED_REVIEW: ExpertReviewState[] = [
+  "NOT_REQUIRED",
+  "RECOMMENDED",
+  "REQUIRED",
+];
+
 /**
  * Create a new versioned research assessment for a claim.
  * High-confidence theoretical results remain theoretical — not practical compromises.
+ * Cannot set COMPLETED/IN_PROGRESS at creation (F3).
  */
 export function assessClaim(
   service: CvrCaseService,
@@ -79,6 +103,30 @@ export function assessClaim(
     );
   }
 
+  // F1: refuse assessment against substituted artifact
+  if (disclosure.retrievalStatus !== "unavailable") {
+    assertClaimArtifactIntact(
+      service,
+      service.store,
+      caseId,
+      input.claimId,
+      "research-assessment",
+    );
+  }
+
+  // F4: refuse current assessment against retracted/corrected source
+  if (
+    disclosure.correctionStatus === "retracted" ||
+    disclosure.correctionStatus === "corrected" ||
+    disclosure.correctionStatus === "superseded"
+  ) {
+    throw new CvrDomainError(
+      "STALE_ASSESSMENT",
+      `refusing assessment: disclosure ${disclosure.correctionStatus}`,
+      { disclosureId: disclosure.disclosureId },
+    );
+  }
+
   const normalized = normalizeClaim(service, caseId, input.claimId);
   const version = nextAssessmentVersion(service, caseId, input.claimId);
 
@@ -92,20 +140,55 @@ export function assessClaim(
     }
   }
 
+  if (
+    input.expertReviewState &&
+    !CREATE_ALLOWED_REVIEW.includes(input.expertReviewState)
+  ) {
+    throw new CvrDomainError(
+      "INVALID_ARGUMENT",
+      "cannot create assessment with expertReviewState COMPLETED or IN_PROGRESS — use completeExpertReview",
+      { attempted: input.expertReviewState },
+    );
+  }
+
   const practicalFeasibility: ScientificValidityDimension =
     input.practicalFeasibility ??
     (normalized.theoreticalOnly || normalized.reducedRound
       ? "insufficient_evidence"
-      : normalized.outcomeCategory === "PRACTICAL_ATTACK_DEMONSTRATED"
+      : normalized.outcomeCategory === "PRACTICAL_ATTACK_DEMONSTRATED" &&
+          claim.extractionOrigin === "HUMAN_REVIEWED"
         ? "partially_substantiated"
-        : "unassessed");
+        : normalized.outcomeCategory === "PRACTICAL_ATTACK_DEMONSTRATED"
+          ? "insufficient_evidence"
+          : "unassessed");
 
-  const expertReviewState: ExpertReviewState =
+  let expertReviewState: ExpertReviewState =
     input.expertReviewState ??
-    claim.expertReviewState ??
-    (normalized.theoreticalOnly || !normalized.parameterSetKnown
+    (claim.expertReviewState === "COMPLETED" ||
+    claim.expertReviewState === "IN_PROGRESS"
       ? "REQUIRED"
-      : "RECOMMENDED");
+      : (claim.expertReviewState ??
+        (normalized.theoreticalOnly ||
+        !normalized.parameterSetKnown ||
+        normalized.outcomeCategory === "PRACTICAL_ATTACK_DEMONSTRATED"
+          ? "REQUIRED"
+          : "RECOMMENDED")));
+
+  if (!CREATE_ALLOWED_REVIEW.includes(expertReviewState)) {
+    expertReviewState = "REQUIRED";
+  }
+
+  // Cap confidence for unsupported / unknown-parameter claims (F-P2-07 mitigation)
+  let assessmentConfidence =
+    input.assessmentConfidence ?? claim.confidence;
+  if (
+    normalized.outcomeCategory === "UNSUPPORTED_OR_UNCLEAR_CLAIM" ||
+    !normalized.parameterSetKnown
+  ) {
+    if (assessmentConfidence === "high") {
+      assessmentConfidence = "medium";
+    }
+  }
 
   const assessmentId = newCvrId(
     "research",
@@ -123,6 +206,14 @@ export function assessClaim(
       "Assessment confidence does not imply practical exploitability or organizational exposure",
     );
   }
+  if (
+    normalized.outcomeCategory === "PRACTICAL_ATTACK_DEMONSTRATED" &&
+    claim.extractionOrigin !== "HUMAN_REVIEWED"
+  ) {
+    limitations.push(
+      "Practical-impact category originates from extraction assertion — not independently established by this assessment",
+    );
+  }
 
   service.addResearchAssessment(caseId, {
     assessmentId,
@@ -137,7 +228,7 @@ export function assessClaim(
         (normalized.parameterSetKnown
           ? ` (parameter set ${normalized.parameterSet})`
           : " (parameter set unknown)"),
-    assessmentConfidence: input.assessmentConfidence ?? claim.confidence,
+    assessmentConfidence,
     sourceAuthenticity: disclosure.authenticityAssessment,
     researchProvenance: disclosure.provenance,
     technicalSubstantiation:
@@ -178,6 +269,8 @@ export function assessClaim(
     notes: [
       ...(input.notes ?? []),
       `outOfScope:${normalized.outOfScope.join("|") || "none"}`,
+      `boundClaimVersion:${claim.claimVersion ?? normalized.claimVersion}`,
+      `boundArtifactDigest:${disclosure.contentDigest || "none"}`,
       "No organizational exposure or risk score is produced in Phase 2.",
     ],
   });
@@ -232,12 +325,178 @@ export function detectStaleAssessments(
   return stale;
 }
 
+/**
+ * Transition expert review — COMPLETED is refused here (use completeExpertReview).
+ */
 export function transitionExpertReview(
   service: CvrCaseService,
   caseId: CvrId,
   assessmentId: CvrId,
   next: ExpertReviewState,
 ): ResearchAssessment {
+  if (next === "COMPLETED") {
+    throw new CvrDomainError(
+      "INVALID_ARGUMENT",
+      "COMPLETED requires completeExpertReview with decision, rationale, and actor attestation",
+    );
+  }
   service.updateResearchAssessmentExpertReview(caseId, assessmentId, next);
   return service.getCase(caseId).researchAssessments[assessmentId]!;
+}
+
+/**
+ * Authoritative expert-review completion (F3).
+ * Status-only COMPLETED is not accepted. Identity is attributable attestation only —
+ * Phase 2 does not provide cryptographic authentication of reviewers.
+ */
+export function completeExpertReview(
+  service: CvrCaseService,
+  caseId: CvrId,
+  input: CompleteExpertReviewInput,
+): ResearchAssessment {
+  const agg = service.getCase(caseId);
+  const a = agg.researchAssessments[input.assessmentId];
+  if (!a || a.caseId !== caseId) {
+    throw new CvrDomainError(
+      "ENTITY_NOT_FOUND",
+      `assessment not in case: ${input.assessmentId}`,
+    );
+  }
+  if (a.stale) {
+    throw new CvrDomainError(
+      "STALE_ASSESSMENT",
+      "cannot complete expert review on stale assessment",
+    );
+  }
+  if (a.expertReviewState === "NOT_REQUIRED") {
+    throw new CvrDomainError(
+      "INVALID_ARGUMENT",
+      "cannot complete expert review that was NOT_REQUIRED",
+    );
+  }
+  if (!input.decision?.trim() || !input.rationale?.trim()) {
+    throw new CvrDomainError(
+      "INVALID_ARGUMENT",
+      "expert review requires non-empty decision and rationale",
+    );
+  }
+  if (
+    !input.actor?.actorId?.trim() ||
+    input.actor.actorSource !== "local-unauthenticated-attestation" ||
+    input.actor.acknowledgment !==
+      "REVIEWER_IDENTITY_NOT_CRYPTOGRAPHICALLY_AUTHENTICATED"
+  ) {
+    throw new CvrDomainError(
+      "INVALID_ARGUMENT",
+      "expert review requires local-unauthenticated-attestation actor with explicit acknowledgment (no IdP in Phase 2)",
+    );
+  }
+
+  const claim = agg.claims[a.claimId];
+  if (!claim) {
+    throw new CvrDomainError("MISSING_RELATIONSHIP", "assessment claim missing");
+  }
+  const disclosure = agg.disclosures[claim.disclosureId];
+  if (!disclosure) {
+    throw new CvrDomainError(
+      "MISSING_RELATIONSHIP",
+      "assessment disclosure missing",
+    );
+  }
+  if (
+    disclosure.correctionStatus === "retracted" ||
+    disclosure.correctionStatus === "corrected" ||
+    disclosure.correctionStatus === "superseded"
+  ) {
+    throw new CvrDomainError(
+      "STALE_ASSESSMENT",
+      `cannot complete review: disclosure ${disclosure.correctionStatus}`,
+    );
+  }
+
+  // F1: integrity at completion time
+  if (disclosure.retrievalStatus !== "unavailable") {
+    assertClaimArtifactIntact(
+      service,
+      service.store,
+      caseId,
+      a.claimId,
+      "expert-review-completion",
+    );
+  }
+
+  // Claim version binding
+  if (
+    a.claimVersion != null &&
+    claim.claimVersion != null &&
+    a.claimVersion !== claim.claimVersion
+  ) {
+    throw new CvrDomainError(
+      "STALE_ASSESSMENT",
+      "assessment claimVersion no longer matches live claim — reassess before review",
+    );
+  }
+
+  const boundDigest = disclosure.contentDigest || "";
+  const digestNote = a.notes.find((n) => n.startsWith("boundArtifactDigest:"));
+  if (digestNote && boundDigest) {
+    const expected = digestNote.slice("boundArtifactDigest:".length);
+    if (expected !== "none" && expected !== boundDigest) {
+      throw new CvrDomainError(
+        "EVIDENCE_INTEGRITY",
+        "artifact digest changed since assessment — reassess before review completion",
+      );
+    }
+  }
+
+  // Move to IN_PROGRESS then COMPLETED via service with review record in history
+  if (a.expertReviewState !== "IN_PROGRESS") {
+    service.updateResearchAssessmentExpertReview(
+      caseId,
+      input.assessmentId,
+      "IN_PROGRESS",
+    );
+  }
+  service.completeResearchAssessmentExpertReview(caseId, input.assessmentId, {
+    decision: input.decision.trim(),
+    rationale: input.rationale.trim(),
+    actorId: input.actor.actorId.trim(),
+    actorSource: input.actor.actorSource,
+    claimVersion: claim.claimVersion ?? a.claimVersion ?? 1,
+    artifactDigest: boundDigest,
+  });
+
+  return service.getCase(caseId).researchAssessments[input.assessmentId]!;
+}
+
+/**
+ * Whether an assessment may be treated as currently expert-reviewed.
+ */
+export function isExpertReviewCurrent(
+  service: CvrCaseService,
+  caseId: CvrId,
+  assessmentId: CvrId,
+): { current: boolean; reason: string } {
+  const agg = service.getCase(caseId);
+  const a = agg.researchAssessments[assessmentId];
+  if (!a) return { current: false, reason: "missing" };
+  if (a.stale) return { current: false, reason: "stale" };
+  if (a.expertReviewState !== "COMPLETED") {
+    return { current: false, reason: `state=${a.expertReviewState}` };
+  }
+  const hasRecord = a.notes.some((n) => n.startsWith("expertReviewRecord:"));
+  if (!hasRecord) {
+    return { current: false, reason: "COMPLETED without authoritative review record" };
+  }
+  const claim = agg.claims[a.claimId];
+  const disclosure = claim ? agg.disclosures[claim.disclosureId] : undefined;
+  if (
+    disclosure &&
+    (disclosure.correctionStatus === "retracted" ||
+      disclosure.correctionStatus === "corrected" ||
+      disclosure.correctionStatus === "superseded")
+  ) {
+    return { current: false, reason: `disclosure ${disclosure.correctionStatus}` };
+  }
+  return { current: true, reason: "ok" };
 }

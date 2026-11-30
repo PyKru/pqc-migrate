@@ -6,12 +6,15 @@ import { CvrDomainError } from "../errors";
 import { newCvrId } from "../ids";
 import type { CvrCaseService } from "../service";
 import type {
+  CryptographicClaim,
   CryptographicScope,
   CvrId,
+  ResearchAssessment,
   ScopeRelationship,
   TechnicalScopeConfidence,
 } from "../types";
-import { detectStaleAssessments } from "./assess";
+import { detectStaleAssessments, isExpertReviewCurrent } from "./assess";
+import { assertClaimArtifactIntact } from "./integrity-gate";
 import { normalizeClaim, type NormalizedClaimView } from "./normalize";
 
 export interface ScopeAssessmentInput {
@@ -23,6 +26,12 @@ export interface ScopeAssessmentInput {
   unknownAspects?: string[];
   evidenceNotes?: string[];
   seed?: string;
+  /**
+   * Explicit assessed evidence acceptance for EXACT scope.
+   * Extraction alone cannot supply this — requires assessment + completed expert review
+   * for practical-impact categories.
+   */
+  exactScopeAuthorizedByAssessment?: boolean;
 }
 
 export interface ScopeAssessmentResult {
@@ -46,6 +55,9 @@ export interface ReassessmentSignal {
 
 function inferScopeConfidence(
   normalized: NormalizedClaimView,
+  claim: CryptographicClaim,
+  assessment: ResearchAssessment | undefined,
+  exactAuthorized: boolean,
 ): TechnicalScopeConfidence {
   if (!normalized.parameterSetKnown) {
     return normalized.theoreticalOnly ? "BROAD_THEORETICAL" : "UNKNOWN";
@@ -56,18 +68,43 @@ function inferScopeConfidence(
   if (normalized.outcomeCategory === "UNSUPPORTED_OR_UNCLEAR_CLAIM") {
     return "REQUIRES_EXPERT_REVIEW";
   }
+
+  const practical =
+    normalized.outcomeCategory === "PRACTICAL_ATTACK_DEMONSTRATED";
+  const extractionOnly =
+    !assessment ||
+    claim.extractionOrigin === "STRUCTURALLY_EXTRACTED" ||
+    claim.extractionOrigin === "MODEL_ASSISTED" ||
+    claim.extractionOrigin === "UNKNOWN";
+
+  // F2: extraction cannot independently establish EXACT practical impact
+  if (practical && (extractionOnly || !exactAuthorized)) {
+    return "REQUIRES_EXPERT_REVIEW";
+  }
+
   if (
-    normalized.outcomeCategory === "PARAMETER_SET_SPECIFIC_RESULT" ||
-    normalized.outcomeCategory === "PRACTICAL_ATTACK_DEMONSTRATED" ||
-    normalized.outcomeCategory === "EXPERIMENTAL_RESULT"
+    (normalized.outcomeCategory === "PARAMETER_SET_SPECIFIC_RESULT" ||
+      normalized.outcomeCategory === "EXPERIMENTAL_RESULT" ||
+      practical) &&
+    exactAuthorized
   ) {
     return "EXACT";
+  }
+
+  if (
+    normalized.outcomeCategory === "PARAMETER_SET_SPECIFIC_RESULT" ||
+    normalized.outcomeCategory === "EXPERIMENTAL_RESULT"
+  ) {
+    // Parameter-set-specific without practical escalation → bounded until expert review for EXACT
+    return assessment ? "BOUNDED" : "REQUIRES_EXPERT_REVIEW";
   }
   return "BOUNDED";
 }
 
 function inferRelationship(
   normalized: NormalizedClaimView,
+  claim: CryptographicClaim,
+  exactAuthorized: boolean,
 ): ScopeRelationship {
   if (normalized.outcomeCategory === "UNSUPPORTED_OR_UNCLEAR_CLAIM") {
     return "requires_expert_review";
@@ -76,7 +113,13 @@ function inferRelationship(
   if (normalized.theoreticalOnly || normalized.reducedRound) {
     return "potentially_affected";
   }
-  return "affected";
+  if (
+    normalized.outcomeCategory === "PRACTICAL_ATTACK_DEMONSTRATED" &&
+    (!exactAuthorized || claim.extractionOrigin !== "HUMAN_REVIEWED")
+  ) {
+    return "requires_expert_review";
+  }
+  return exactAuthorized ? "affected" : "potentially_affected";
 }
 
 /**
@@ -95,27 +138,89 @@ export function assessTechnicalScope(
       `claim not in case: ${input.claimId}`,
     );
   }
-  if (input.assessmentId && !agg.researchAssessments[input.assessmentId]) {
+  const disclosure = agg.disclosures[claim.disclosureId];
+  if (!disclosure) {
     throw new CvrDomainError(
       "MISSING_RELATIONSHIP",
-      `assessment not in case: ${input.assessmentId}`,
+      `claim disclosure missing: ${claim.disclosureId}`,
     );
   }
 
-  const normalized = normalizeClaim(service, caseId, input.claimId);
-  const scopeConfidence =
-    input.scopeConfidence ?? inferScopeConfidence(normalized);
-  const relationship = input.relationship ?? inferRelationship(normalized);
+  // F1: integrity gate
+  if (disclosure.retrievalStatus !== "unavailable") {
+    assertClaimArtifactIntact(
+      service,
+      service.store,
+      caseId,
+      input.claimId,
+      "technical-scope",
+    );
+  }
 
-  // Refuse silent broadening: caller cannot force EXACT when parameter set unknown
+  // F4: retracted sources cannot authorize current scope
   if (
-    input.scopeConfidence === "EXACT" &&
-    !normalized.parameterSetKnown
+    disclosure.correctionStatus === "retracted" ||
+    disclosure.correctionStatus === "corrected" ||
+    disclosure.correctionStatus === "superseded"
   ) {
     throw new CvrDomainError(
-      "INVALID_ARGUMENT",
-      "refusing EXACT scope confidence without known parameter set",
+      "STALE_ASSESSMENT",
+      `refusing technical scope: disclosure ${disclosure.correctionStatus}`,
     );
+  }
+
+  let assessment: ResearchAssessment | undefined;
+  if (input.assessmentId) {
+    assessment = agg.researchAssessments[input.assessmentId];
+    if (!assessment) {
+      throw new CvrDomainError(
+        "MISSING_RELATIONSHIP",
+        `assessment not in case: ${input.assessmentId}`,
+      );
+    }
+    if (assessment.stale) {
+      throw new CvrDomainError(
+        "STALE_ASSESSMENT",
+        `refusing scope bound to stale assessment ${input.assessmentId}`,
+      );
+    }
+  }
+
+  const normalized = normalizeClaim(service, caseId, input.claimId);
+
+  const reviewOk =
+    assessment != null &&
+    isExpertReviewCurrent(service, caseId, assessment.assessmentId).current;
+
+  const exactAuthorized =
+    input.exactScopeAuthorizedByAssessment === true &&
+    assessment != null &&
+    !assessment.stale &&
+    (reviewOk ||
+      (normalized.outcomeCategory !== "PRACTICAL_ATTACK_DEMONSTRATED" &&
+        claim.extractionOrigin === "HUMAN_REVIEWED"));
+
+  const scopeConfidence =
+    input.scopeConfidence ??
+    inferScopeConfidence(normalized, claim, assessment, exactAuthorized);
+  const relationship =
+    input.relationship ??
+    inferRelationship(normalized, claim, exactAuthorized);
+
+  // Refuse silent broadening
+  if (input.scopeConfidence === "EXACT") {
+    if (!normalized.parameterSetKnown) {
+      throw new CvrDomainError(
+        "INVALID_ARGUMENT",
+        "refusing EXACT scope confidence without known parameter set",
+      );
+    }
+    if (!exactAuthorized) {
+      throw new CvrDomainError(
+        "INVALID_ARGUMENT",
+        "refusing EXACT scope: requires assessment authorization and (for practical impact) completed expert review",
+      );
+    }
   }
 
   const unknownAspects = [

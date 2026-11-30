@@ -217,6 +217,13 @@ export function normalizeClaim(
     } else if (/ml[-_]?kem[-_]?1024/i.test(claim.parameterSet)) {
       moreOut.push("ML-KEM-512", "ML-KEM-768");
     }
+    if (/ml[-_]?dsa[-_]?44/i.test(claim.parameterSet)) {
+      moreOut.push("ML-DSA-65", "ML-DSA-87");
+    } else if (/ml[-_]?dsa[-_]?65/i.test(claim.parameterSet)) {
+      moreOut.push("ML-DSA-44", "ML-DSA-87");
+    } else if (/ml[-_]?dsa[-_]?87/i.test(claim.parameterSet)) {
+      moreOut.push("ML-DSA-44", "ML-DSA-65");
+    }
   } else {
     moreWarn.push("parameter set unknown — refusing algorithm-wide generalization");
     moreOut.push("all unnamed parameter sets of this family");
