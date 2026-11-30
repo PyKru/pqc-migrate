@@ -13,7 +13,7 @@ Phase declaration: [`docs/pilot/PHASE-ENTERPRISE-PILOT-READINESS.md`](../../docs
 | Checkpoint | Expectation |
 |------------|-------------|
 | Version | Remains **0.1.0** |
-| Tests | **162** green (floor ≥157) |
+| Tests | **172** green (floor ≥157) |
 | Gates | Four progressive validation gates passing |
 | Skill | This skill created and linked from root `SKILL.md` / roadmap / README |
 | Features | Expansion **intentionally deprioritized** |
@@ -55,7 +55,7 @@ When the **reference estate** passes (`examples/enterprise-estate` + acceptance 
 | Rule | Meaning |
 |------|---------|
 | **Stay on v0.1.0** | Do not bump `package.json` version for this workstream |
-| **Preserve the test floor** | The suite must not regress below **157** green tests; current main is **162**. New tests are allowed only when they lock pilot-demo behavior |
+| **Preserve the test floor** | The suite must not regress below **157** green tests; current main is **172**. New tests are allowed only when they lock pilot-demo behavior |
 | **Demo over sprawl** | Prefer one coherent estate assessment story over many thin modules |
 | **Honesty** | SoftHSM ≠ hardware HSM; pilot readiness ≠ production-certified |
 | **Local-first** | Estate inventory and audit exports stay customer-held |
@@ -77,7 +77,7 @@ npm run estate:generate    # optional regenerate
 npm run estate:assess -- --posture elevated
 npm run pilot:acceptance-snapshot -- --posture elevated
 npm run cloud-kms:mock-evidence   # optional custody scaffold — not live cloud
-npm test                   # 162 tests green (floor ≥157); four progressive gates still pass
+npm test                   # 172 tests green (floor ≥157); four progressive gates still pass
 ```
 
 And observe:

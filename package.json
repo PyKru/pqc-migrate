@@ -35,6 +35,7 @@
     "limitations:status": "tsx scripts/limitations-status.ts",
     "bench": "tsx benchmarks/run.ts",
     "evidence": "tsx scripts/evidence.ts",
+    "evidence:package": "tsx scripts/evidence-package.ts",
     "provenance": "bash scripts/release-provenance.sh",
     "pqc": "tsx cli/pqc-migrate.ts"
   },

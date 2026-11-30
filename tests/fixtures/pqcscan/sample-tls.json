@@ -1,0 +1,24 @@
+{
+  "tool": "pqcscan",
+  "version": "0.8.0",
+  "scan_type": "tls",
+  "results": [
+    {
+      "target": "example.internal",
+      "port": 443,
+      "scanned_at": "2026-11-30T00:00:00Z",
+      "pqc_algorithms": ["X25519MLKEM768"],
+      "non_pqc_algorithms": ["X25519", "secp256r1"],
+      "supports_pqc": true
+    },
+    {
+      "target": "legacy.internal",
+      "port": 443,
+      "scanned_at": "2026-11-30T00:00:01Z",
+      "pqc_algorithms": [],
+      "non_pqc_algorithms": ["secp256r1"],
+      "supports_pqc": false,
+      "extra_vendor_field": "retained-in-raw"
+    }
+  ]
+}

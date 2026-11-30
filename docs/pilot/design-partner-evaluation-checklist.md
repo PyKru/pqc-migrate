@@ -19,6 +19,9 @@ Product framing: **infrastructure visibility and migration-planning layer** for 
 - [ ] Known limitations ([`LIMITATIONS.md`](../../LIMITATIONS.md)) + certification honesty ([`../security/certification-readiness.md`](../security/certification-readiness.md))  
 - [ ] Provider truth matrix ([`../migration/provider-compatibility.md`](../migration/provider-compatibility.md))  
 - [ ] Evidence register ([`../evidence/REGISTER.md`](../evidence/REGISTER.md))  
+- [ ] One-command evidence package (`npm run evidence:package`) + [`../evidence-package-specification.md`](../evidence-package-specification.md)  
+- [ ] CBOM export/import docs ([`../cbom-interoperability.md`](../cbom-interoperability.md))  
+- [ ] Technical reviewer feedback template ([`technical-reviewer-feedback-template.md`](./technical-reviewer-feedback-template.md))  
 - [ ] Invite pack + FB-* feedback IDs ([`design-partner-invite.md`](./design-partner-invite.md))  
 - [ ] Production custody go/no-go (optional) ([`production-custody.md`](./production-custody.md))  
 - [ ] Narrated/local demo assets (`docs/media/design-partner-demo.*`)
@@ -67,7 +70,7 @@ Success is **not** more tests, more CLI surface, or a version bump.
 | Check | Status on evidence host |
 |-------|-------------------------|
 | Version `0.1.0` | Yes |
-| Exact suite **162** / floor ≥157 | Yes (2026-11-30) |
+| Exact suite **172** / floor ≥157 | Yes (2026-11-30) |
 | Four gates green | Yes |
 | Reference estate assess elevated | Yes — CONDITIONAL ACCEPT path |
 | Provider matrix agrees with README/custody | Yes — SoT updated |

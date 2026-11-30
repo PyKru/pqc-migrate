@@ -1,9 +1,8 @@
 # CBOM interoperability roadmap
 
 **Review date (UTC):** 2026-11-30  
-**Status:** Planning document only — **no** CBOM implementation in v0.1.0  
-**Current fact (RV):** PQC Migrate tree has no CycloneDX / CBOM emit or ingest on this date.  
-**Related:** [`competitive-landscape.md`](./competitive-landscape.md) · [`product-differentiation.md`](./product-differentiation.md) Opportunity #1
+**Status:** Phase 1 (export) + Phase 2 (ingest) implemented in `0.1.0` — see [`cbom-interoperability.md`](./cbom-interoperability.md).  
+**Related:** [`competitive-landscape.md`](./competitive-landscape.md) · [`product-differentiation.md`](./product-differentiation.md) Opportunity #1 · [`adapter-architecture.md`](./adapter-architecture.md)
 
 ---
 

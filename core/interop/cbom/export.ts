@@ -1,0 +1,325 @@
+import { createHash, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import type { DiscoveredDependency, DiscoveryReport } from "../../../migration/discovery/types";
+import type { CertificateInventoryReport } from "../../../infrastructure/certificates/inventory";
+import type { TlsAssessmentReport } from "../../../infrastructure/tls/assess";
+import type { SshFinding } from "../../../infrastructure/ssh/assess";
+import {
+  CBOM_BOM_FORMAT,
+  CBOM_SPEC_VERSION,
+  type CbomComponent,
+  type CbomDependency,
+  type CbomDocument,
+  type CbomExportResult,
+  type CbomProperty,
+  type CbomUnmappedField,
+} from "./types";
+import { validateCbomDocument } from "./validate";
+
+function packageVersion(): string {
+  try {
+    const pkg = JSON.parse(
+      readFileSync(path.resolve(__dirname, "../../../package.json"), "utf8"),
+    ) as { version?: string };
+    return pkg.version ?? "0.1.0";
+  } catch {
+    return "0.1.0";
+  }
+}
+
+function prop(name: string, value: string | undefined | null): CbomProperty | null {
+  if (value === undefined || value === null || value === "") return null;
+  return { name, value: String(value) };
+}
+
+function props(...items: Array<CbomProperty | null>): CbomProperty[] {
+  return items.filter((x): x is CbomProperty => Boolean(x));
+}
+
+function primitiveForAlgorithm(algorithm: string): string | undefined {
+  const a = algorithm.toUpperCase();
+  if (a.includes("RSA") && (a.includes("SIGN") || a.includes("PSS") || a.includes("SHA"))) {
+    return "sig";
+  }
+  if (a.includes("RSA") || a.includes("OAEP") || a.includes("KEM") || a.includes("ECDH")) {
+    return "kem";
+  }
+  if (a.includes("ECDSA") || a.includes("ED25519") || a.includes("DSA") || a.includes("ML-DSA")) {
+    return "sig";
+  }
+  if (a.includes("AES") || a.includes("CHACHA")) return "ae";
+  if (a.includes("SHA") || a.includes("HASH")) return "hash";
+  return undefined;
+}
+
+function mapDiscoveryComponent(dep: DiscoveredDependency): {
+  component: CbomComponent;
+  unmapped: CbomUnmappedField[];
+} {
+  const unmapped: CbomUnmappedField[] = [];
+  // migrationPriority / dataSensitivity lack direct CycloneDX crypto fields
+  unmapped.push({
+    source: dep.id,
+    field: "migrationPriority",
+    reason: "No standard CycloneDX cryptoProperties field; retained only in local inventory",
+  });
+  unmapped.push({
+    source: dep.id,
+    field: "dataSensitivity",
+    reason: "Organizational classification — not a CycloneDX cryptoProperties field",
+  });
+
+  const bomRef = `pqcmigrate:dep:${dep.id}`;
+  const parameterSet =
+    dep.parameterSet ??
+    (dep.keySize !== undefined ? String(dep.keySize) : undefined);
+
+  const component: CbomComponent = {
+    type: "cryptographic-asset",
+    "bom-ref": bomRef,
+    name: dep.algorithm,
+    description: `${dep.assetType} / ${dep.purpose}`,
+    cryptoProperties: {
+      assetType: "algorithm",
+      algorithmProperties: {
+        primitive: primitiveForAlgorithm(dep.algorithm),
+        parameterSetIdentifier: parameterSet,
+        executionEnvironment: "other",
+        cryptoFunctions: [dep.purpose],
+      },
+    },
+    properties: props(
+      prop("pqcmigrate:confidence", dep.confidence),
+      prop("pqcmigrate:assessment-status", dep.assessmentStatus),
+      prop("pqcmigrate:evidence-reference", dep.evidenceReference),
+      prop("pqcmigrate:source-path", dep.sourcePath),
+      prop("pqcmigrate:asset-type", dep.assetType),
+      prop("pqcmigrate:purpose", dep.purpose),
+      prop("pqcmigrate:key-format", dep.keyFormat),
+      prop(
+        "pqcmigrate:public-exponent",
+        dep.publicExponent !== undefined ? String(dep.publicExponent) : undefined,
+      ),
+      prop("pqcmigrate:origin", "local-discovery"),
+    ),
+    externalReferences: [
+      {
+        type: "other",
+        url: `file://${dep.sourcePath}`,
+        comment: "Local filesystem evidence path (not a network URL)",
+      },
+    ],
+  };
+  return { component, unmapped };
+}
+
+function mapCertificateComponent(cert: CertificateInventoryReport["certificates"][number]): CbomComponent {
+  return {
+    type: "cryptographic-asset",
+    "bom-ref": `pqcmigrate:cert:${cert.id}`,
+    name: cert.publicKeyAlgorithm,
+    description: `X.509 certificate ${cert.subject}`,
+    cryptoProperties: {
+      assetType: "certificate",
+      certificateProperties: {
+        subjectName: cert.subject,
+        issuerName: cert.issuer,
+        notValidBefore: cert.validFrom,
+        notValidAfter: cert.validTo,
+        signatureAlgorithmRef: cert.signatureAlgorithm,
+      },
+      algorithmProperties: {
+        primitive: primitiveForAlgorithm(cert.publicKeyAlgorithm),
+        parameterSetIdentifier:
+          cert.keySize !== undefined ? String(cert.keySize) : undefined,
+        executionEnvironment: "other",
+      },
+    },
+    properties: props(
+      prop("pqcmigrate:confidence", cert.confidence),
+      prop("pqcmigrate:evidence-reference", cert.evidenceReference),
+      prop("pqcmigrate:source-path", cert.sourcePath),
+      prop("pqcmigrate:fingerprint-sha256", cert.fingerprintSha256),
+      prop("pqcmigrate:serial-number", cert.serialNumber),
+      prop("pqcmigrate:origin", "local-discovery"),
+    ),
+    externalReferences: [
+      {
+        type: "other",
+        url: `file://${cert.sourcePath}`,
+        comment: "Certificate file path",
+      },
+    ],
+  };
+}
+
+function mapTlsComponent(finding: TlsAssessmentReport["findings"][number], index: number): CbomComponent {
+  const id = createHash("sha256")
+    .update(`${finding.sourcePath}:${finding.system}:${index}`)
+    .digest("hex")
+    .slice(0, 16);
+  return {
+    type: "cryptographic-asset",
+    "bom-ref": `pqcmigrate:tls:${id}`,
+    name: `TLS:${finding.system}`,
+    description: finding.migrationAdvice,
+    cryptoProperties: {
+      assetType: "protocol",
+      protocolProperties: {
+        type: "tls",
+        version: finding.protocols.join(",") || "unknown",
+      },
+    },
+    properties: props(
+      prop("pqcmigrate:confidence", "inferred"),
+      prop("pqcmigrate:assessment-status", "assessed"),
+      prop("pqcmigrate:evidence-reference", finding.sourcePath),
+      prop("pqcmigrate:source-path", finding.sourcePath),
+      prop("pqcmigrate:hybrid-kex-likely", finding.hybridKexLikely),
+      prop(
+        "pqcmigrate:classical-only-termination",
+        String(finding.classicalOnlyTermination),
+      ),
+      prop("pqcmigrate:origin", "local-discovery"),
+      ...finding.notes.slice(0, 5).map((n, i) => prop(`pqcmigrate:note-${i}`, n)),
+    ),
+  };
+}
+
+function mapSshComponent(finding: SshFinding, index: number): CbomComponent {
+  const id = createHash("sha256")
+    .update(`${finding.sourcePath}:${index}`)
+    .digest("hex")
+    .slice(0, 16);
+  return {
+    type: "cryptographic-asset",
+    "bom-ref": `pqcmigrate:ssh:${id}`,
+    name: "SSH",
+    description: "SSH configuration assessment",
+    cryptoProperties: {
+      assetType: "protocol",
+      protocolProperties: {
+        type: "ssh",
+        version: "unknown",
+      },
+    },
+    properties: props(
+      prop("pqcmigrate:confidence", finding.confidence),
+      prop("pqcmigrate:evidence-reference", finding.evidenceReference),
+      prop("pqcmigrate:source-path", finding.sourcePath),
+      prop(
+        "pqcmigrate:host-key-algorithms",
+        finding.hostKeyAlgorithms.join(","),
+      ),
+      prop(
+        "pqcmigrate:kex-hints",
+        finding.keyExchangeHints.join(","),
+      ),
+      prop(
+        "pqcmigrate:pq-or-hybrid-hints",
+        finding.pqOrHybridHints.join(",") || "none",
+      ),
+      prop("pqcmigrate:origin", "local-discovery"),
+    ),
+  };
+}
+
+export interface CbomExportInput {
+  discovery?: DiscoveryReport;
+  certificates?: CertificateInventoryReport;
+  tls?: TlsAssessmentReport;
+  ssh?: { findings: SshFinding[] };
+  rootName?: string;
+  gitCommit?: string;
+}
+
+/**
+ * Export PQC Migrate inventory surfaces to CycloneDX 1.6 CBOM JSON.
+ * Never embeds private keys or credentials.
+ */
+export function exportCbom(input: CbomExportInput): CbomExportResult {
+  const components: CbomComponent[] = [];
+  const dependencies: CbomDependency[] = [];
+  const unmapped: CbomUnmappedField[] = [];
+  const version = packageVersion();
+
+  for (const dep of input.discovery?.dependencies ?? []) {
+    const mapped = mapDiscoveryComponent(dep);
+    components.push(mapped.component);
+    unmapped.push(...mapped.unmapped);
+    if (dep.dependencies.length > 0) {
+      dependencies.push({
+        ref: mapped.component["bom-ref"],
+        dependsOn: dep.dependencies.map((d) => `pqcmigrate:dep:${d}`),
+      });
+    }
+  }
+
+  for (const cert of input.certificates?.certificates ?? []) {
+    components.push(mapCertificateComponent(cert));
+  }
+
+  (input.tls?.findings ?? []).forEach((f, i) => {
+    components.push(mapTlsComponent(f, i));
+  });
+
+  (input.ssh?.findings ?? []).forEach((f, i) => {
+    components.push(mapSshComponent(f, i));
+  });
+
+  const document: CbomDocument = {
+    $schema:
+      "http://cyclonedx.org/schema/bom-1.6.schema.json",
+    bomFormat: CBOM_BOM_FORMAT,
+    specVersion: CBOM_SPEC_VERSION,
+    serialNumber: `urn:uuid:${randomUUID()}`,
+    version: 1,
+    metadata: {
+      timestamp: new Date().toISOString(),
+      tools: {
+        components: [
+          {
+            type: "application",
+            name: "pqc-migrate",
+            version,
+          },
+        ],
+      },
+      component: {
+        type: "application",
+        name: input.rootName ?? "crypto-estate",
+        version: "inventory",
+      },
+      properties: props(
+        prop("pqcmigrate:package-version", version),
+        prop("pqcmigrate:git-commit", input.gitCommit),
+        prop(
+          "pqcmigrate:export-kind",
+          "cryptographic-inventory-cbom",
+        ),
+        prop(
+          "pqcmigrate:private-keys-included",
+          "false",
+        ),
+      ),
+    },
+    components,
+    dependencies,
+  };
+
+  const validation = validateCbomDocument(document);
+  if (!validation.ok) {
+    throw new Error(
+      `Internal CBOM export failed validation: ${validation.issues
+        .map((i) => i.message)
+        .join("; ")}`,
+    );
+  }
+
+  return {
+    document,
+    unmapped,
+    componentCount: components.length,
+  };
+}

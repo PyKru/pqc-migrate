@@ -18,7 +18,12 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [`competitive-landscape.md`](./competitive-landscape.md) | External PQC tooling landscape (evidence-graded) |
 | [`competitive-capability-matrix.md`](./competitive-capability-matrix.md) | Capability matrix vs peers (A–E categories) |
 | [`product-differentiation.md`](./product-differentiation.md) | Differentiation + top opportunities |
-| [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md) | CycloneDX CBOM interop plan (no code in v0.1.0) |
+| [`cbom-interoperability.md`](./cbom-interoperability.md) | CycloneDX 1.6 CBOM export/import |
+| [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md) | CBOM phased roadmap |
+| [`adapter-architecture.md`](./adapter-architecture.md) | Optional pqcscan / OQS adapters |
+| [`provider-compatibility.md`](./provider-compatibility.md) | Interop lens (SoT remains migration/) |
+| [`evidence-package-specification.md`](./evidence-package-specification.md) | Design-partner evidence package |
+| [`interoperability-validation.md`](./interoperability-validation.md) | Interop validation matrix |
 
 **App docs landing:** run `npm run dev` and open `/docs` (dashboard remains `/`).  
 **Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md) (4–6 week evaluation).

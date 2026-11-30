@@ -1,0 +1,67 @@
+# CycloneDX CBOM interoperability
+
+**Package version:** `0.1.0`  
+**Schema:** CycloneDX **1.6** (`bomFormat: CycloneDX`, cryptographic-asset components)  
+**Principle:** PQC Migrate does not need to discover everything itself — it normalizes cryptographic intelligence (including CBOM) into actionable, explainable, verifiable planning outputs.
+
+---
+
+## Scope
+
+| Direction | CLI | Module |
+|-----------|-----|--------|
+| Export | `npm run pqc -- cbom export --path <dir> [--out file.json]` | `core/interop/cbom/export.ts` |
+| Validate | `npm run pqc -- cbom validate --file <cbom.json>` | `core/interop/cbom/validate.ts` |
+| Import | `npm run pqc -- cbom import --file <cbom.json>` | `core/interop/cbom/ingest.ts` |
+
+Evidence packages also embed `cbom.json` via `npm run evidence:package`.
+
+---
+
+## Mapping (standard fields first)
+
+| PQC Migrate source | CycloneDX field |
+|--------------------|-----------------|
+| Algorithm name | `component.name` + `cryptoProperties.assetType=algorithm` |
+| Key size / parameter set | `algorithmProperties.parameterSetIdentifier` |
+| Certificate subject/issuer/validity | `certificateProperties.*` |
+| TLS / SSH assessment | `cryptoProperties.assetType=protocol` + `protocolProperties` |
+| bom-ref / relationships | `bom-ref`, `dependencies[].ref/dependsOn` |
+
+**Namespaced properties** (`pqcmigrate:*`) are used only when no standard field exists:
+
+- `pqcmigrate:confidence`
+- `pqcmigrate:assessment-status`
+- `pqcmigrate:evidence-reference`
+- `pqcmigrate:source-path`
+- `pqcmigrate:origin` (`local-discovery` \| imported tool name)
+
+**Explicitly unmapped** (recorded in export `unmapped` list, not silently invented as CBOM fields): `migrationPriority`, `dataSensitivity`.
+
+Private keys and credentials are **never** exported (`pqcmigrate:private-keys-included=false`).
+
+---
+
+## Validation
+
+Structural validation enforces CycloneDX 1.6 CBOM subset requirements (bomFormat, specVersion, serialNumber `urn:uuid:`, metadata.timestamp, component shape, cryptoProperties for cryptographic-asset). Malformed or unsupported `specVersion` values fail with actionable `path: message` errors.
+
+Full upstream JSON Schema suite coverage is not claimed; `$schema` points at `http://cyclonedx.org/schema/bom-1.6.schema.json` for external validators.
+
+---
+
+## Ingestion rules
+
+1. Validate before normalize.  
+2. Preserve producer tool/version from `metadata.tools`.  
+3. Dedupe on `bom-ref` (and content id).  
+4. Non-cryptographic or unrecognized asset types → `unsupportedComponents` (visible, not dropped).  
+5. Round-trip: export → ingest preserves cryptographic-asset `bom-ref`s (`roundTripCbomRefs`).
+
+---
+
+## Related
+
+- Roadmap history: [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md)  
+- Adapters: [`adapter-architecture.md`](./adapter-architecture.md)  
+- Validation matrix: [`interoperability-validation.md`](./interoperability-validation.md)

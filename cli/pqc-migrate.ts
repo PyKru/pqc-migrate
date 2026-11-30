@@ -109,6 +109,16 @@ Discovery & assessment (first product):
   hsm probe|provision --label <name>
   kms create --alias <name>
 
+Interop (compose external intelligence — do not rebuild scanners):
+  cbom export --path <dir> [--out <file.json>]
+  cbom import --file <cbom.json>
+  cbom validate --file <cbom.json>
+  adapter pqcscan parse --file <scan.json>
+  adapter oqs probe
+  evidence package --path <dir> [--out <dir>] [--posture baseline|elevated|emergency]
+  evidence verify --dir <evidence-dir>
+  pilot evidence --path <dir> [--out <dir>]
+
 Crypto / providers:
   compatibility
   algorithms
@@ -222,6 +232,168 @@ async function main() {
       { probe: probeOpenSsl(), cliRsa: opensslCliRsaRoundTrip() },
       format,
     );
+    return;
+  }
+
+  if (cmd === "cbom") {
+    const root = argValue(args, "--path") || "./examples/sample-estate";
+    if (sub === "export") {
+      const { assessSshConfigs } = await import("../infrastructure/ssh/assess");
+      const { exportCbom } = await import("../core/interop/cbom");
+      const discovery = await discoverCryptoEstate(root);
+      const certificates = await inventoryCertificates(root);
+      const tls = await assessTlsConfigs(root);
+      const ssh = await assessSshConfigs(root);
+      const result = exportCbom({
+        discovery,
+        certificates,
+        tls,
+        ssh,
+        rootName: root,
+      });
+      const body = JSON.stringify(result.document, null, 2);
+      await writeOut(outPath || argValue(args, "--out"), body);
+      if (outPath || argValue(args, "--out")) {
+        print(
+          {
+            ok: true,
+            componentCount: result.componentCount,
+            unmappedCount: result.unmapped.length,
+            out: outPath || argValue(args, "--out"),
+          },
+          format,
+        );
+      }
+      return;
+    }
+    if (sub === "import" || sub === "validate") {
+      const file = argValue(args, "--file");
+      if (!file) {
+        console.error("cbom import/validate requires --file <cbom.json>");
+        process.exitCode = 3;
+        return;
+      }
+      const { validateCbomDocument, ingestCbom } = await import(
+        "../core/interop/cbom"
+      );
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(readFileSync(file, "utf8"));
+      } catch (e) {
+        console.error(
+          `Malformed JSON: ${e instanceof Error ? e.message : String(e)}`,
+        );
+        process.exitCode = 3;
+        return;
+      }
+      if (sub === "validate") {
+        const validation = validateCbomDocument(parsed);
+        print(validation, format);
+        if (!validation.ok) process.exitCode = 3;
+        return;
+      }
+      const ingested = ingestCbom(parsed);
+      print(ingested, format);
+      if (!ingested.ok) process.exitCode = 3;
+      return;
+    }
+    console.error("cbom requires export | import | validate");
+    process.exitCode = 1;
+    return;
+  }
+
+  if (cmd === "adapter") {
+    if (sub === "pqcscan") {
+      const action = args[2] || "parse";
+      if (action !== "parse") {
+        console.error(
+          "adapter pqcscan supports parse only (does not recreate scanning)",
+        );
+        process.exitCode = 1;
+        return;
+      }
+      const file = argValue(args, "--file");
+      if (!file) {
+        console.error("adapter pqcscan parse requires --file <scan.json>");
+        process.exitCode = 3;
+        return;
+      }
+      const {
+        parsePqcscanJsonFile,
+        pqcscanFindingsToDependencies,
+      } = await import("../core/interop/adapters/pqcscan");
+      const parsed = parsePqcscanJsonFile(file);
+      print(
+        {
+          ...parsed,
+          dependencies: pqcscanFindingsToDependencies(parsed.findings),
+        },
+        format,
+      );
+      if (!parsed.ok) process.exitCode = 3;
+      return;
+    }
+    if (sub === "oqs") {
+      const { discoverOqsCapabilities } = await import(
+        "../core/interop/adapters/oqs"
+      );
+      print(discoverOqsCapabilities(), format);
+      return;
+    }
+    console.error("adapter requires pqcscan | oqs");
+    process.exitCode = 1;
+    return;
+  }
+
+  if (cmd === "evidence" || (cmd === "pilot" && sub === "evidence")) {
+    const action = cmd === "evidence" ? sub : "package";
+    if (action === "verify") {
+      const dir = argValue(args, "--dir") || argValue(args, "--out");
+      if (!dir) {
+        console.error("evidence verify requires --dir <evidence-dir>");
+        process.exitCode = 3;
+        return;
+      }
+      const { verifyEvidencePackage } = await import(
+        "../core/evidence/package"
+      );
+      const result = verifyEvidencePackage(dir);
+      print(result, format);
+      if (!result.ok) process.exitCode = 3;
+      return;
+    }
+    if (action === "package" || cmd === "pilot") {
+      const root = argValue(args, "--path") || "./examples/sample-estate";
+      const out =
+        argValue(args, "--out") ||
+        `./docs/evidence/partner-package-${Date.now()}`;
+      const { buildEvidencePackage } = await import(
+        "../core/evidence/package"
+      );
+      try {
+        const result = await buildEvidencePackage({
+          estatePath: root,
+          outDir: out,
+          posture: argValue(args, "--posture"),
+        });
+        print(
+          {
+            ok: true,
+            outDir: result.outDir,
+            bundleSha256: result.manifest.integrity.bundleSha256,
+            packageVersion: result.manifest.packageVersion,
+            fileCount: result.manifest.files.length,
+          },
+          format,
+        );
+      } catch (e) {
+        console.error(e instanceof Error ? e.message : String(e));
+        process.exitCode = 1;
+      }
+      return;
+    }
+    console.error("evidence requires package | verify");
+    process.exitCode = 1;
     return;
   }
 
