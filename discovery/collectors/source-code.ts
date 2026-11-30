@@ -3,7 +3,12 @@ import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
 import { fingerprintBytes } from "../identity";
 import { assertPathInScope } from "../scope";
-import type { CryptographicRole, DiscoveryObservation } from "../types";
+import type {
+  CryptographicRole,
+  DiscoveryObservation,
+  ObservationKind,
+  SourceDetectionCategory,
+} from "../types";
 import {
   COLLECTOR_VERSION,
   type CollectorContext,
@@ -28,56 +33,212 @@ const PATTERNS: Array<{
   algorithm: string;
   roles: CryptographicRole[];
   note: string;
+  categoryIfCode: SourceDetectionCategory;
+  /**
+   * api-shaped patterns include string-literal arguments (createSign("RSA-…")).
+   * Match those against full text; name-only patterns use partitioned channels
+   * so comments/strings cannot look like active usage.
+   */
+  matchMode: "api-shaped" | "name-only";
 }> = [
   {
-    pattern: /createSign\s*\(\s*['"]RSA-|RSA-PSS|publicEncrypt|privateDecrypt|RSA-OAEP/i,
+    pattern:
+      /createSign\s*\(\s*['"]RSA-|RSA-PSS|publicEncrypt|privateDecrypt|RSA-OAEP/i,
     algorithm: "RSA",
     roles: ["digital-signature", "key-encapsulation"],
     note: "Static RSA API reference in source — not runtime proof",
+    categoryIfCode: "API_CALL_DETECTED",
+    matchMode: "api-shaped",
   },
   {
     pattern: /createECDH|ECDH\.|X25519|diffieHellman/i,
     algorithm: "ECDH",
     roles: ["key-establishment"],
     note: "Static ECDH/X25519 API reference",
+    categoryIfCode: "API_CALL_DETECTED",
+    matchMode: "api-shaped",
   },
   {
     pattern: /ecdsa|ECDSA|P-256|P-384/i,
     algorithm: "ECDSA",
     roles: ["digital-signature"],
     note: "Static ECDSA / P-curve reference",
+    categoryIfCode: "API_REFERENCE_DETECTED",
+    matchMode: "name-only",
   },
   {
     pattern: /Ed25519|ed25519/i,
     algorithm: "Ed25519",
     roles: ["digital-signature", "ssh-authentication"],
     note: "Static Ed25519 reference",
+    categoryIfCode: "API_REFERENCE_DETECTED",
+    matchMode: "name-only",
   },
   {
     pattern: /ML-KEM|mlkem|Kyber/i,
     algorithm: "ML-KEM",
     roles: ["key-encapsulation"],
     note: "Static ML-KEM / Kyber reference",
+    categoryIfCode: "API_REFERENCE_DETECTED",
+    matchMode: "name-only",
   },
   {
     pattern: /ML-DSA|mldsa|Dilithium/i,
     algorithm: "ML-DSA",
     roles: ["digital-signature"],
     note: "Static ML-DSA / Dilithium reference",
+    categoryIfCode: "API_REFERENCE_DETECTED",
+    matchMode: "name-only",
   },
   {
     pattern: /createCipheriv\s*\(\s*['"]aes-|AES-256-GCM|aes-256-gcm/i,
     algorithm: "AES-256-GCM",
     roles: ["bulk-encryption"],
     note: "Static AES API reference",
+    categoryIfCode: "API_CALL_DETECTED",
+    matchMode: "api-shaped",
   },
   {
     pattern: /createHash\s*\(\s*['"]sha(256|384|512)/i,
     algorithm: "SHA-2",
     roles: ["hashing"],
     note: "Static SHA-2 hash API reference",
+    categoryIfCode: "API_CALL_DETECTED",
+    matchMode: "api-shaped",
   },
 ];
+
+/**
+ * Split source into code / comment / string channels without executing it.
+ * Used so comment and string matches cannot masquerade as API usage (ADV-DISC-003).
+ */
+export function partitionSourceText(
+  text: string,
+  ext: string,
+): { code: string; comments: string; strings: string } {
+  const codeChars: string[] = [];
+  const commentChars: string[] = [];
+  const stringChars: string[] = [];
+  const isPy = ext === ".py";
+  let i = 0;
+  let state: "code" | "line" | "block" | "sq" | "dq" | "tq" = "code";
+
+  const push = (ch: string, bucket: "code" | "comments" | "strings") => {
+    const nl = ch === "\n" ? "\n" : " ";
+    codeChars.push(bucket === "code" ? ch : nl);
+    commentChars.push(bucket === "comments" ? ch : nl);
+    stringChars.push(bucket === "strings" ? ch : nl);
+  };
+
+  while (i < text.length) {
+    const c = text[i]!;
+    const n = text[i + 1];
+
+    if (state === "code") {
+      if (!isPy && c === "/" && n === "/") {
+        state = "line";
+        push(c, "comments");
+        push(n!, "comments");
+        i += 2;
+        continue;
+      }
+      if (!isPy && c === "/" && n === "*") {
+        state = "block";
+        push(c, "comments");
+        push(n!, "comments");
+        i += 2;
+        continue;
+      }
+      if (isPy && c === "#") {
+        state = "line";
+        push(c, "comments");
+        i += 1;
+        continue;
+      }
+      if (c === "'" || c === '"') {
+        // Python triple quotes
+        if (isPy && text.slice(i, i + 3) === c + c + c) {
+          state = "tq";
+          push(c, "strings");
+          push(c, "strings");
+          push(c, "strings");
+          i += 3;
+          continue;
+        }
+        state = c === "'" ? "sq" : "dq";
+        push(c, "strings");
+        i += 1;
+        continue;
+      }
+      if (c === "`" && !isPy) {
+        state = "dq"; // treat template as string channel
+        push(c, "strings");
+        i += 1;
+        continue;
+      }
+      push(c, "code");
+      i += 1;
+      continue;
+    }
+
+    if (state === "line") {
+      push(c, "comments");
+      if (c === "\n") state = "code";
+      i += 1;
+      continue;
+    }
+
+    if (state === "block") {
+      push(c, "comments");
+      if (c === "*" && n === "/") {
+        push(n!, "comments");
+        i += 2;
+        state = "code";
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+
+    if (state === "sq" || state === "dq") {
+      push(c, "strings");
+      if (c === "\\" && n) {
+        push(n, "strings");
+        i += 2;
+        continue;
+      }
+      if ((state === "sq" && c === "'") || (state === "dq" && (c === '"' || c === "`"))) {
+        state = "code";
+      }
+      i += 1;
+      continue;
+    }
+
+    if (state === "tq") {
+      push(c, "strings");
+      if (text.slice(i, i + 3).match(/^('''|""")$/)) {
+        push(text[i + 1]!, "strings");
+        push(text[i + 2]!, "strings");
+        i += 3;
+        state = "code";
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+  }
+
+  return {
+    code: codeChars.join(""),
+    comments: commentChars.join(""),
+    strings: stringChars.join(""),
+  };
+}
+
+function kindForCategory(cat: SourceDetectionCategory): ObservationKind {
+  if (cat === "COMMENT_MATCH" || cat === "STRING_LITERAL_MATCH") return "UNKNOWN";
+  return "PARSED_FROM_SOURCE";
+}
 
 async function walkCode(
   root: string,
@@ -112,6 +273,70 @@ async function walkCode(
   return out;
 }
 
+function emitFinding(
+  ctx: CollectorContext,
+  file: string,
+  text: string,
+  rule: (typeof PATTERNS)[number],
+  category: SourceDetectionCategory,
+): DiscoveryObservation {
+  const observationKind = kindForCategory(category);
+  const confidence =
+    category === "COMMENT_MATCH"
+      ? 0.1
+      : category === "STRING_LITERAL_MATCH"
+        ? 0.2
+        : category === "API_CALL_DETECTED"
+          ? 0.6
+          : 0.45;
+  const draft = applyClassification({
+    assetType: "source-reference" as const,
+    algorithm: rule.algorithm,
+    algorithmFamily: familyOf(rule.algorithm),
+    roles: rule.roles,
+    sourceLocation: file,
+    discoverySources: ["source-code"],
+    observationKind,
+    detectionCategory: category,
+    quantumClassification: "UNKNOWN" as const,
+    migrationPriority: 0,
+    classificationReasons: [] as string[],
+    evidence: [
+      {
+        collectorId: "source-code",
+        collectorVersion: COLLECTOR_VERSION,
+        runId: ctx.runId,
+        observedAt: ctx.nowIso,
+        scopeId: ctx.scope.scopeId,
+        method: "static-partitioned-pattern",
+        observationKind,
+        sourceReference: file,
+        contentFingerprint: fingerprintBytes(text.slice(0, 64_000)),
+        confidence,
+        notes: [rule.note, `detectionCategory=${category}`],
+      },
+    ],
+    metadata: {
+      languageHint: path.extname(file),
+      detectionCategory: category,
+    },
+  });
+  const observationId = fingerprintBytes(
+    `${file}|${rule.algorithm}|${category}`,
+  ).slice(0, 32);
+  return {
+    observationId,
+    provisionalId: observationId.slice(0, 16),
+    asset: {
+      ...draft,
+      roles: [...draft.roles],
+      evidence: [...draft.evidence],
+      classificationReasons: [...draft.classificationReasons],
+      discoverySources: [...draft.discoverySources],
+    },
+  };
+}
+
 export const sourceCodeCollector: DiscoveryCollector = {
   id: "source-code",
   version: COLLECTOR_VERSION,
@@ -127,49 +352,49 @@ export const sourceCodeCollector: DiscoveryCollector = {
           const st = await fs.lstat(file);
           if (st.size > ctx.scope.maxFileBytes) continue;
           const text = await fs.readFile(file, "utf8");
+          const ext = path.extname(file).toLowerCase();
+          const parts = partitionSourceText(text, ext);
+
           for (const rule of PATTERNS) {
-            if (!rule.pattern.test(text)) continue;
-            const draft = applyClassification({
-              assetType: "source-reference" as const,
-              algorithm: rule.algorithm,
-              algorithmFamily: familyOf(rule.algorithm),
-              roles: rule.roles,
-              sourceLocation: file,
-              discoverySources: ["source-code"],
-              observationKind: "PARSED_FROM_SOURCE" as const,
-              quantumClassification: "UNKNOWN" as const,
-              migrationPriority: 0,
-              classificationReasons: [] as string[],
-              evidence: [
-                {
-                  collectorId: "source-code",
-                  collectorVersion: COLLECTOR_VERSION,
-                  runId: ctx.runId,
-                  observedAt: ctx.nowIso,
-                  scopeId: ctx.scope.scopeId,
-                  method: "static-pattern",
-                  observationKind: "PARSED_FROM_SOURCE",
-                  sourceReference: file,
-                  contentFingerprint: fingerprintBytes(text.slice(0, 64_000)),
-                  confidence: 0.55,
-                  notes: [rule.note],
-                },
-              ],
-              metadata: { languageHint: path.extname(file) },
-            });
-            observations.push({
-              provisionalId: fingerprintBytes(`${file}:${rule.algorithm}`).slice(
-                0,
-                16,
-              ),
-              asset: {
-                ...draft,
-                roles: [...draft.roles],
-                evidence: [...draft.evidence],
-                classificationReasons: [...draft.classificationReasons],
-                discoverySources: [...draft.discoverySources],
-              },
-            });
+            if (rule.matchMode === "api-shaped") {
+              if (!rule.pattern.test(text)) continue;
+              const apiTokenInCode =
+                /createSign|publicEncrypt|privateDecrypt|createECDH|createCipheriv|createHash|ECDH\.|diffieHellman|X25519/i.test(
+                  parts.code,
+                );
+              if (apiTokenInCode) {
+                observations.push(
+                  emitFinding(ctx, file, text, rule, rule.categoryIfCode),
+                );
+              } else if (rule.pattern.test(parts.comments)) {
+                observations.push(
+                  emitFinding(ctx, file, text, rule, "COMMENT_MATCH"),
+                );
+              } else if (rule.pattern.test(parts.strings)) {
+                observations.push(
+                  emitFinding(ctx, file, text, rule, "STRING_LITERAL_MATCH"),
+                );
+              }
+              continue;
+            }
+
+            const inCode = rule.pattern.test(parts.code);
+            const inComments = rule.pattern.test(parts.comments);
+            const inStrings = rule.pattern.test(parts.strings);
+
+            if (inCode) {
+              observations.push(
+                emitFinding(ctx, file, text, rule, rule.categoryIfCode),
+              );
+            } else if (inStrings) {
+              observations.push(
+                emitFinding(ctx, file, text, rule, "STRING_LITERAL_MATCH"),
+              );
+            } else if (inComments) {
+              observations.push(
+                emitFinding(ctx, file, text, rule, "COMMENT_MATCH"),
+              );
+            }
           }
         } catch (err) {
           failures.push({

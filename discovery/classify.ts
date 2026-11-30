@@ -3,6 +3,7 @@ import type {
   CryptographicAsset,
   CryptographicRole,
   QuantumClassification,
+  SourceDetectionCategory,
 } from "./types";
 
 const PK_VULNERABLE = new Set([
@@ -29,6 +30,11 @@ const PQ_RESISTANT = new Set([
   "SLH-DSA",
 ]);
 
+const WEAK_DETECTION = new Set<SourceDetectionCategory>([
+  "COMMENT_MATCH",
+  "STRING_LITERAL_MATCH",
+]);
+
 export function familyOf(algorithm?: string): AlgorithmFamily {
   if (!algorithm) return "UNKNOWN";
   const a = algorithm.toUpperCase();
@@ -43,7 +49,8 @@ export function familyOf(algorithm?: string): AlgorithmFamily {
     a.includes("X25519") ||
     a.includes("P-256") ||
     a.includes("P-384") ||
-    a.includes("EC")
+    /(^|[^A-Z])EC([^A-Z]|$)/.test(a) ||
+    a.startsWith("EC-")
   ) {
     return "ECC";
   }
@@ -61,6 +68,7 @@ export function classifyQuantum(options: {
   roles: CryptographicRole[];
   keySize?: number;
   observationKind: string;
+  detectionCategory?: SourceDetectionCategory;
 }): {
   classification: QuantumClassification;
   reasons: string[];
@@ -69,6 +77,22 @@ export function classifyQuantum(options: {
   const reasons: string[] = [];
   const family = options.family ?? familyOf(options.algorithm);
   const alg = (options.algorithm ?? "").toUpperCase();
+  const weak = options.detectionCategory
+    ? WEAK_DETECTION.has(options.detectionCategory)
+    : false;
+
+  if (weak) {
+    reasons.push(
+      `Detection category ${options.detectionCategory} is not evidence of cryptographic usage`,
+    );
+    reasons.push("Migration priority capped — investigate only if corroborated");
+    return {
+      classification: "UNKNOWN",
+      reasons,
+      migrationPriority: options.detectionCategory === "COMMENT_MATCH" ? 5 : 10,
+    };
+  }
+
   const isPkRole = options.roles.some((r) =>
     [
       "key-establishment",
@@ -136,7 +160,10 @@ export function classifyQuantum(options: {
       "Classical public-key cryptography is quantum-vulnerable for the observed role",
     );
     let priority = 70;
-    if (options.roles.includes("tls") || options.roles.includes("certificate-authentication")) {
+    if (
+      options.roles.includes("tls") ||
+      options.roles.includes("certificate-authentication")
+    ) {
       priority += 15;
       reasons.push("Externally relevant authentication / TLS context");
     }
@@ -146,11 +173,21 @@ export function classifyQuantum(options: {
     }
     if (options.observationKind === "INFERRED") {
       priority -= 20;
-      reasons.push("Observation is inferred — confirm runtime usage before cutover");
+      reasons.push(
+        "Observation is inferred — confirm runtime usage before cutover",
+      );
     }
     if (options.observationKind === "PARSED_FROM_SOURCE") {
       priority -= 5;
       reasons.push("Source reference is not proof of runtime negotiation");
+    }
+    if (options.detectionCategory === "POTENTIAL_CRYPTO_USAGE") {
+      priority = Math.min(priority, 40);
+      reasons.push("Potential usage only — not confirmed API call");
+    }
+    if (options.detectionCategory === "IMPORT_DETECTED") {
+      priority = Math.min(priority, 35);
+      reasons.push("Import detected — not proof of call or runtime use");
     }
     return {
       classification: "QUANTUM_VULNERABLE",
@@ -171,6 +208,7 @@ export function applyClassification<
     | "roles"
     | "keySize"
     | "observationKind"
+    | "detectionCategory"
     | "quantumClassification"
     | "migrationPriority"
     | "classificationReasons"
@@ -182,6 +220,7 @@ export function applyClassification<
     roles: asset.roles,
     keySize: asset.keySize,
     observationKind: asset.observationKind,
+    detectionCategory: asset.detectionCategory,
   });
   return {
     ...asset,
