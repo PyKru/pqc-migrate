@@ -12,18 +12,22 @@
 
 > Is the assessed asset the same subject that is migrated and verified?
 
-**Partial.** Intelligence recommendations carry `assetId` + `exposureAssessmentId`. Migration assurance binds operation evidence cryptographically within its own subsystem. There is **no single enforced runtime join** guaranteeing that a migration operation may only proceed when:
+**No enforced join.** Follow-up code inspection ([Map migration assurance binding](bc-8d5b94d6-ae93-5436-952f-b6c6fdfcaacf)) confirmed:
 
-1. passive evidence integrity is `INTACT`,  
-2. exposure state is current, and  
-3. asset identity equals the migration subject binding.
+- Migration assurance evidence schemas use `operationId` / `runId` (UUID-defaulted).
+- **Zero** `assessmentId` / `assetId` / `findingId` fields in `migration/assurance/types.ts`.
+- `migration/**` does not import intelligence exposure types; the orchestrator has **no** exposure gate.
+- Intelligence `reassessAgainstInventory` preserves assessment history but does **not** invalidate assurance stores.
 
-Operators can still connect these manually. That is a **High process/architecture gap** for fully automated closed-loop migration, but not demonstrated as an automatic silent wrong-migration path in this review’s executable probes.
+Intelligence recommendations *do* carry `assetId` + `exposureAssessmentId`, but migration assurance will run without them. Assessed-asset identity **can** diverge from migrated material. Operation-local authenticity (hashes, HMAC, policy, containment, durable commit) remains strong — that is a different property.
+
+Finding: **E2E-EXP-08** (High) in `findings-and-remediation.md`.
 
 ## Prior tracks remain separate
 
 - SEM semantics  
 - PASS-ADV-15 integrity  
 - Migration P0/P0.1 assurance  
+- Exposure↔migration subject binding (open)
 
 Do not merge their verdicts.

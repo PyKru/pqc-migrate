@@ -43,3 +43,12 @@ Documented in integrity review; product messaging must keep this boundary.
 ## E2E-EXP-07 — Low — Verify-then-consume TOCTOU
 
 Re-verify at decision time or bind inventory export to verified digest snapshot.
+
+## E2E-EXP-08 — High — Migration assurance unbound from exposure decisions
+
+- **Stages:** exposure → recommendation → migration assurance → verification  
+- **Repro / evidence:** `migration/assurance/types.ts` and run path accept operations with only `operationId`/`runId`; no `assessmentId`/`assetId`/`findingId`; no import of intelligence exposure APIs; reassessment does not touch assurance stores. Confirmed by independent module map ([Map migration assurance binding](bc-8d5b94d6-ae93-5436-952f-b6c6fdfcaacf)).  
+- **Impact:** A cryptographically well-bound migration can still target material unrelated to the assessed asset/finding. “Successfully migrated” ≠ “the exposure was remediated.”  
+- **False negative implication:** Operators may close findings based on an unrelated successful operation.  
+- **Remediation:** Require `exposureAssessmentId` + `assetId` (+ optional `findingId`) on assurance evidence; verify subject digests against the inventory asset referenced by that assessment; refuse durable-commit success without binding.  
+- **Regression:** New E2E case — migration without assessment IDs fails closed; migration with mismatched asset binding fails verify.

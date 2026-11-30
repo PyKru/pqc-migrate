@@ -23,7 +23,7 @@ This is **not** production certification, FIPS validation, laboratory certificat
 | 7. Exposure assessment | **Strong** confirmation gates for weak evidence |
 | 8. Confidence vs risk | **Mostly separated**; stale inventory gap |
 | 9. Migration recommendation | **Traceable** to exposure; fitness checking limited |
-| 10. Migration execution assurance | **Strong within migration subsystem** (P0/P0.1); weak auto-join to intelligence |
+| 10. Migration execution assurance | **Strong operation-local authenticity** (P0/P0.1); **no** enforced `assessmentId`/`assetId`/`findingId` join to intelligence (E2E-EXP-08 High) |
 | 11. Reassessment | **Present** (history/transitions/retractions) |
 | 12. Decision replay | **Deterministic functions**; incomplete sealed replay package |
 
@@ -40,11 +40,12 @@ This is **not** production certification, FIPS validation, laboratory certificat
 
 1. **E2E-EXP-01 High** — Integrity not on trust path  
 2. **E2E-EXP-02 High** — Service identity collapse under shared certificate fingerprint  
-3. **E2E-EXP-03 Medium** — Stale inventory  
-4. **E2E-EXP-04 Medium** — Sealed decision replay  
-5. **E2E-EXP-05 Medium** — Recommendation target fitness  
+3. **E2E-EXP-08 High** — Migration assurance unbound from exposure/asset/finding IDs  
+4. **E2E-EXP-03 Medium** — Stale inventory  
+5. **E2E-EXP-04 Medium** — Sealed decision replay  
+6. **E2E-EXP-05 Medium** — Recommendation target fitness  
 
-No Critical executable false-confirmed exposure path was demonstrated for the mandatory semantic challenges in this probe set.
+No Critical executable false-confirmed *exposure classification* path was demonstrated for the mandatory semantic challenges in this probe set. The High migration-binding gap is about **subject continuity after the decision**, not about inventing a CONFIRMED_AFFECTED state from weak evidence.
 
 ## Mandatory next engineering milestone
 
@@ -52,9 +53,10 @@ No Critical executable false-confirmed exposure path was demonstrated for the ma
 
 1. Gate confirmed exposures / trusted exports on intact evidence integrity.  
 2. Fix tls-endpoint identity to preserve service vs certificate distinction.  
-3. Add inventory freshness / stale uncertainty into exposure.  
-4. Introduce a sealed decision replay envelope.  
-5. Re-run this E2E matrix + independent review after remediation.
+3. Bind migration assurance evidence to `exposureAssessmentId` + `assetId` (fail closed without them).  
+4. Add inventory freshness / stale uncertainty into exposure.  
+5. Introduce a sealed decision replay envelope.  
+6. Re-run this E2E matrix + independent review after remediation.
 
 Optional later: broader organizational corpus validation (still synthetic today).
 
