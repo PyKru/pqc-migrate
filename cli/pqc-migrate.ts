@@ -154,6 +154,15 @@ Migration:
   migration rollback --authorize YES
   migration target --kind database-tde|backup-kek|cloud-kms|certificate|tls-terminator|application-envelope
 
+CVR research intelligence (Phase 2 — no exposure/risk/migration):
+  cvr case create [--label <s>] [--seed <s>] --store <dir>
+  cvr research ingest --case <id>|--create-case --artifact <path> [--source <id>] --store <dir>
+  cvr research list|show --case <id> [--disclosure <id>] --store <dir>
+  cvr research demo [--store <dir>]
+  cvr research sources
+  cvr claims list|show|extract|assess|verify-evidence --case <id> …
+  cvr scope show --case <id> [--scope <id>|--claim <id>] --store <dir>
+
 Global:
   --version
   --help
@@ -1048,6 +1057,14 @@ async function main() {
       return;
     }
     print(report, format);
+    return;
+  }
+
+  if (cmd === "cvr") {
+    const { dispatchCvrCommand } = await import("./cvr-research");
+    const result = await dispatchCvrCommand(args);
+    print(result, format);
+    if (result.ok === false) process.exitCode = 1;
     return;
   }
 
