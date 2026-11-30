@@ -104,4 +104,4 @@ None material. CLI uses suggested command shapes under `pqc cvr …`. Structured
 
 Organizational matching/exposure/risk/migration/execution · unrestricted crawling · new integrity/custody/trust-anchor engines · certification/FIPS claims · cryptanalytic attack engines · automated proof verification.
 
-**Frozen tip:** `11af20341ac7ef726928560783172e225402f5ad`
+**Frozen tip:** `8f100bc797fa8351de74f2fdb6bdbc138ebffae9`
