@@ -27,6 +27,49 @@ Every change that affects one of these areas must update the matching section be
 
 ---
 
+## Architectural stance — modular, provider-independent, local-first
+
+PQC Migrate is designed so regulated and high-trust operators can run it **inside their own perimeter**. This is mandatory for **government, banking, healthcare, and critical infrastructure** customers.
+
+| Principle | Meaning | Non-negotiable consequence |
+|-----------|---------|----------------------------|
+| **Modular** | Engines, providers, integrations, and enterprise surfaces are separable modules behind stable interfaces | Features ship as additive modules; do not hard-wire enterprise SaaS into the crypto core |
+| **Provider-independent** | Algorithms are reached only through `getProvider(id)` + the algorithm registry | OpenSSL, noble-PQ, HSM, KMS, or future OQS backends can be replaced without rewriting engines |
+| **Local-first** | Default deployment keeps discovery, inventory, keys, checkpoints, and audit **on customer infrastructure** | No requirement to phone home, upload estate inventory, or run migration in a vendor cloud |
+| **Org-controlled migration** | Simulate → authorize → execute → rollback remains under the operator’s authority | No automatic estate-wide mutation; no silent remote “managed migrate” |
+| **Enterprise later** | Community/core runs fully without Enterprise management plane | Dashboard, multi-tenant RBAC, IdP, and central orchestration are optional add-ons on the **same** core |
+
+### Local-first guarantees
+
+1. **In-infrastructure discovery** — CLI and containerized control plane scan estates the organization mounts or networks; they do not require a vendor-hosted discovery service.  
+2. **Inventory residency** — `DiscoveryReport`, assessment artifacts, checkpoints, and audit trails stay in the deployment the customer operates unless *they* export them.  
+3. **No mandatory telemetry** — the architecture must not depend on outbound analytics for correct operation.  
+4. **Air-gap capable** — Docker/K8s/on-prem packs must remain usable without Internet after image/deps are provisioned.  
+5. **Customer holds the keys** — private keys and HSM/KMS handles never leave the trust boundary the customer defines.
+
+### What “Enterprise can be added later” means
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  Optional Enterprise management (later / add-on)        │
+│  multi-env RBAC · IdP · central dashboards · packs UI   │
+└───────────────────────────┬─────────────────────────────┘
+                            │ same engine APIs
+┌───────────────────────────▼─────────────────────────────┐
+│  Local-first core (always sufficient to operate)        │
+│  Discovery · Risk · PQC · Compatibility · Migration ·   │
+│  Validation · Policy · CLI · optional single-node UI    │
+└───────────────────────────┬─────────────────────────────┘
+                            │ provider interface
+┌───────────────────────────▼─────────────────────────────┐
+│  Swappable providers: noble-PQ · OpenSSL · HSM · KMS    │
+└─────────────────────────────────────────────────────────┘
+```
+
+Agents must not introduce architecture that forces cloud tenancy, vendor-side inventory storage, or a single hard-coded PQC library.
+
+---
+
 ## 1. System architecture — overall platform design
 
 ### 1.1 Identity
@@ -37,6 +80,8 @@ Every change that affects one of these areas must update the matching section be
 | Category | Post-Quantum Cryptographic **Migration Platform** |
 | Not | A proprietary algorithm suite or “yet another crypto library” |
 | Objective | Make post-quantum readiness an **infrastructure upgrade**, not a rip-and-replace |
+| Deployment posture | **Local-first**, modular, provider-independent |
+| Priority sectors | Government · banking · healthcare · critical infrastructure (plus general enterprise) |
 
 ### 1.2 Platform layers
 
@@ -68,9 +113,19 @@ Every change that affects one of these areas must update the matching section be
 └─────────────────────┘         └─────────────────────────┘
 ```
 
-**Footer principle:** gradual migration · verified interoperability · controlled legacy retirement.
+**Footer principle:** gradual migration · verified interoperability · controlled legacy retirement · **local-first control**.
 
-### 1.3 Repository map (control plane + delivery)
+### 1.3 Modularity map (what can vary independently)
+
+| Module seam | May vary independently | Must remain stable |
+|-------------|------------------------|--------------------|
+| Engine facades (`engines/*`) | Implementation under `migration/`, `core/`, `infrastructure/` | Facade method contracts |
+| Cryptographic providers | Backend library / HSM / KMS | `KemProvider` / `SignatureProvider` / `CryptoProviderBundle` |
+| Delivery surface | CLI-only, API-only, single-node UI, later Enterprise plane | Engine + provider contracts |
+| Deployment topology | Laptop · on-prem VM · air-gapped K8s · customer cloud account | No required vendor SaaS |
+| Policy packs | Sector packs (e.g. healthcare HNDL) | Deny-by-default downgrade + audit |
+
+### 1.4 Repository map (control plane + delivery)
 
 | Layer | Path | Responsibility |
 |-------|------|----------------|
@@ -85,23 +140,25 @@ Every change that affects one of these areas must update the matching section be
 | Deployment | `deployment/{docker,kubernetes,terraform}` | Runtime packs |
 | Tests / docs | `tests/*`, `docs/*` | Quality + evidence |
 
-### 1.4 Product lines (single cryptographic core)
+### 1.5 Product lines (single cryptographic core)
 
-| Line | Includes |
-|------|----------|
-| **Community** | Engines, CLI, reports, examples, tests |
-| **Enterprise** | Dashboard, policy packs, orchestration, RBAC, compliance templates |
-| **Ecosystem** | SDKs, adapters, deployment packs |
+| Line | Includes | Dependency on others |
+|------|----------|----------------------|
+| **Community** | Engines, CLI, reports, examples, tests | **Standalone** — sufficient for local-first discovery and migration control |
+| **Enterprise** | Dashboard, policy packs, orchestration, RBAC, compliance templates | **Optional add-on** — never required for core crypto or discovery |
+| **Ecosystem** | SDKs, adapters, deployment packs | Consumes the same APIs; no parallel crypto |
 
 Do not fork the cryptographic core across product lines. See `docs/PRODUCTS.md`.
 
-### 1.5 Non-goals (system-level)
+### 1.6 Non-goals (system-level)
 
 - Custom TLS record formats outside stack support  
 - Automatic certificate invalidation or silent downgrades  
 - Claiming whole-product FIPS 140-3 validation  
 - Requiring private-key extraction for discovery  
 - Equating maturity level with guaranteed quantum security  
+- Requiring vendor-hosted inventory, telemetry, or cloud tenancy to operate  
+- Coupling engines to a single cryptographic library or HSM vendor  
 
 ---
 
@@ -144,9 +201,9 @@ Facades in `engines/*` are the **stable interfaces**. Implementations may live u
 
 ## 3. Cryptographic providers — OpenSSL, PQC libraries, HSMs
 
-### 3.1 Provider model
+### 3.1 Provider model (provider-independent)
 
-Applications and engines call **`getProvider(id)`** only. Providers are swappable; business logic never binds to a library-specific API.
+Applications and engines call **`getProvider(id)`** only. Providers are swappable; business logic never binds to a library-specific API. Replacing `@noble/post-quantum`, OpenSSL, or an HSM vendor **must not** require engine rewrites — only a new provider module that satisfies the contracts.
 
 | Provider id | Module | Role | Status |
 |-------------|--------|------|--------|
@@ -182,8 +239,10 @@ References: [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) · [FIPS 204](
 ### 3.4 Provider expansion rules
 
 - Optional OQS / OpenSSL PQC modules may be added **only** as new provider ids behind the same interfaces.  
+- Government / banking customers may mandate a specific validated module — support that via **provider swap**, not forks of Migration/Discovery.  
 - Never claim FIPS 140-3 module validation for the whole product.  
-- Self-tests / KATs (`pqc-migrate selftest`, `kats`) gate provider readiness.
+- Self-tests / KATs (`pqc-migrate selftest`, `kats`) gate provider readiness.  
+- Default provider choice is a deployment concern; engines remain provider-agnostic.
 
 ---
 
@@ -239,12 +298,14 @@ Maturity levels are **proposed operational labels**, not NIST certification.
 
 `core/reporting` emits inventory/assessment as JSON · YAML · HTML · CSV. Reports must never embed private keys or raw secret key bytes.
 
-### 4.6 Data retention principles
+### 4.6 Data retention & residency principles (local-first)
 
 1. Discovery stores **metadata**, not private keys.  
 2. Checkpoints retain legacy ciphertext blobs for rollback — protected by filesystem permissions / operator custody.  
-3. Audit is append-oriented; operators export for SIEM.  
-4. No silent deletion of checkpoints during authorized migrate.
+3. Audit is append-oriented; operators export for SIEM **on their terms**.  
+4. No silent deletion of checkpoints during authorized migrate.  
+5. **Default residency:** inventory, assessments, checkpoints, and audit remain in the customer-operated deployment; there is no architectural path that uploads them to a vendor SaaS.  
+6. Optional Enterprise aggregation (if added later) must be **explicit, customer-hosted**, and off by default.
 
 ---
 
@@ -299,10 +360,12 @@ Polyglot clients under `integrations/{typescript,python,go,java,dotnet,c,openssl
 
 ### 6.1 Principles
 
+- **Runs inside the organization’s infrastructure** (CLI process, on-prem container, or customer VPC) — not as a mandatory vendor-hosted scanner.  
 - **Read-only by default** (`DiscoveryReport.readOnly === true`).  
 - Inspect **public** material and configuration hints.  
 - Never require private-key extraction to inventory an estate.  
-- Prefer inference with `inferred: true` over invasive probing.
+- Prefer inference with `inferred: true` over invasive probing.  
+- Sensitive inventory **does not leave** the environment unless the operator exports a report.
 
 ### 6.2 Scan pipeline
 
@@ -373,7 +436,8 @@ plan (dependency map / sequencing)
 2. Checkpoints always retain a restore path while hybrid/legacy still required.  
 3. Orchestrator must not stick forever in `active` without terminal `completed`/`failed` in dry-run tests.  
 4. Certificate lifecycle tooling **never** auto-invalidates live certs.  
-5. Every execute/rollback emits an `AuditEvent` with `authorized` flag.
+5. Every execute/rollback emits an `AuditEvent` with `authorized` flag.  
+6. **Organization control:** migration jobs are initiated and authorized by the customer’s operators (or their automation); the architecture has no remote vendor “push migrate” control plane.
 
 ---
 
@@ -455,13 +519,16 @@ Destructive or policy-exception actions require appropriate role **and** audit.
 
 ## 10. Deployment architecture — Docker, Kubernetes, cloud, on-premises
 
-### 10.1 Principles
+### 10.1 Principles (local-first by default)
 
-- One containerized control plane image serves Community/Enterprise UI+API.  
-- Stateless by default; mount volumes for audit export, checkpoints, and config.  
+- **Preferred path:** run discovery and migration control **inside** the customer’s network (laptop/CI job, on-prem VM, air-gapped cluster, or customer-owned cloud account).  
+- One containerized control plane image serves Community and optional Enterprise UI+API.  
+- Stateless by default; mount volumes for audit export, checkpoints, and config — all customer-held.  
 - Prefer uncommon host ports in templates (`3457`) to avoid local collisions.  
 - Secrets via environment / mounted files — never baked into images.  
-- Discovery targets are **mounted or networked estates**, not assumed co-located keys.
+- Discovery targets are **mounted or networked estates**, not assumed co-located keys.  
+- **No required outbound dependency** for core discover → assess → plan → simulate flows after install.  
+- Enterprise management plane, if deployed, is an **optional** layer the customer hosts — never a prerequisite for Community operation.
 
 ### 10.2 Docker
 
@@ -485,14 +552,16 @@ Compose maps `3457:3457`, sets `NODE_ENV=production` and `PORT=3457`. Suitable f
 
 Operators attach PVC/secret volumes for audit trails, policy packs, and TLS termination via Ingress (environment-specific; not hardcoded).
 
-### 10.4 Cloud & on-premises
+### 10.4 Cloud & on-premises (customer-controlled topologies)
 
-| Mode | Guidance |
-|------|----------|
-| **On-premises** | Docker Compose or K8s on private clusters; mount estate read-only for discovery |
-| **Cloud VM** | Same images; restrict security groups to operator CIDRs |
-| **Cloud K8s** | Use provided Deployment; wire cloud KMS via `kms-adapter` when credentials exist |
-| **IaC** | `deployment/terraform/main.tf` for baseline cloud resources |
+| Mode | Guidance | Inventory leaves environment? |
+|------|----------|-------------------------------|
+| **CLI local-first** | `pqc-migrate discover/assess` on operator workstation or jump host | No (unless operator copies `--out`) |
+| **On-premises** | Docker Compose or K8s on private clusters; mount estate read-only for discovery | No by default |
+| **Air-gapped** | Pre-load image + npm deps; run without Internet | No |
+| **Customer cloud VM/K8s** | Same images in the **organization’s** account/VPC; wire KMS via `kms-adapter` when credentials exist | No by default |
+| **IaC** | `deployment/terraform/main.tf` for baseline resources the customer applies | N/A (infra only) |
+| **Optional Enterprise plane** | Added later; must be customer-hosted if inventory is aggregated | Only if customer configures export |
 
 ### 10.5 Runtime surfaces in deployment
 
@@ -513,11 +582,12 @@ Operators attach PVC/secret volumes for audit trails, policy packs, and TLS term
 ## Change protocol (mandatory for agents)
 
 1. Read **`SKILL.md`** (instructions) and **this file** (blueprint).  
-2. Read **`THREAT_MODEL.md`** for security-impacting changes.  
-3. Check **`ROADMAP.md`** for milestone acceptance criteria.  
-4. Implement behind engine facades / existing modules.  
-5. Add tests; keep destructive paths opt-in.  
-6. Update the matching **ten-area** section when interfaces or flows change.
+2. Preserve **modular / provider-independent / local-first** stance — reject designs that require vendor SaaS inventory, hard-coded crypto libraries, or remote migration control.  
+3. Read **`THREAT_MODEL.md`** for security-impacting changes.  
+4. Check **`ROADMAP.md`** for milestone acceptance criteria.  
+5. Implement behind engine facades / existing modules.  
+6. Add tests; keep destructive paths opt-in.  
+7. Update the matching **ten-area** section (and the architectural stance) when interfaces or flows change.
 
 ---
 

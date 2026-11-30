@@ -14,6 +14,8 @@
 3. Never enable destructive defaults.  
 4. Do **not** mark a release “production-ready” solely because MVP tests pass.  
 5. Keep Community / Enterprise / Ecosystem on **one cryptographic core**.  
+6. Preserve **local-first** operation: Community releases must work on-prem / air-gapped without a vendor management plane.  
+7. Keep providers **replaceable**; Enterprise features remain optional add-ons.  
 
 ---
 

@@ -38,7 +38,17 @@ This model informs design. It is **not** a certification, penetration-test repor
 | X.509 certificates & trust anchors | High | Read-only inventory; no auto-replace |
 | Migration audit trails | High | Authorization & downgrade evidence |
 | Policy packs & RBAC bindings | Medium–High | Govern cutover safety |
-| Discovery inventories | Medium | May reveal architecture |
+| Discovery inventories | Medium | May reveal architecture; **must remain customer-resident by default** |
+
+### Local-first residency (regulated sectors)
+
+Government, banking, healthcare, and critical-infrastructure operators treat cryptographic inventory as sensitive. Architecture assumes:
+
+- Discovery and migration run **inside** the customer trust boundary.  
+- Inventory, checkpoints, and audit do **not** require egress to a vendor cloud.  
+- Optional Enterprise aggregation is customer-hosted and explicit.
+
+See `ARCHITECTURE.md` → *Architectural stance — modular, provider-independent, local-first*.
 
 ---
 
@@ -65,9 +75,10 @@ This model informs design. It is **not** a certification, penetration-test repor
 
 1. **Discovery never requires private-key extraction.**  
 2. **Dashboard/API public views omit secret material** (`publicKeyringView`).  
-3. **Production mutation** requires explicit authorization (`--authorize YES` / gated UI).  
-4. **Providers** isolate algorithm implementations; apps do not call raw libs ad hoc.  
+3. **Production mutation** requires explicit authorization (`--authorize YES` / gated UI) under **organization control**.  
+4. **Providers** isolate algorithm implementations; apps do not call raw libs ad hoc (provider-independent swap).  
 5. **Estate files** are not rewritten by discovery; migration retains originals until validated.  
+6. **No mandatory inventory egress** — correct operation must not depend on uploading discovery results off-premises.  
 
 ---
 

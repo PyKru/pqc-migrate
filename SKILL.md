@@ -50,14 +50,19 @@ Support organizations regardless of size, geography, industry, or stack.
 - Maintain backward compatibility wherever technically possible.  
 - Never perform destructive migration automatically.  
 - Never silently downgrade cryptographic security.  
-- Make providers modular and replaceable.  
+- Make providers modular and replaceable (**provider-independent**).  
 - Separate crypto from business logic.  
 - Require authorization for production modifications.  
 - Make every migration operation auditable.  
 - Prioritize operational continuity.  
 - Design for international deployment.  
+- **Local-first:** organizations run discovery and migration inside their own infrastructure; sensitive inventory must not need to leave their environment.  
+- **Org control:** migration operations remain under the organization’s authority — no vendor-required remote mutate path.  
+- **Enterprise is optional:** core Community engines must work without an Enterprise management plane (important for government, banking, healthcare, and critical infrastructure).  
 
 **This project is a cryptographic migration platform, not a new cryptographic algorithm.**
+
+Blueprint detail: `ARCHITECTURE.md` → *Architectural stance — modular, provider-independent, local-first*.
 
 ## 3. Seven Engines
 

@@ -53,10 +53,14 @@ Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
 | [`THREAT_MODEL.md`](./THREAT_MODEL.md) | Security boundaries, adversaries, mitigations |
 | [`ROADMAP.md`](./ROADMAP.md) | Milestones, MVP acceptance criteria, releases |
 
+### Architectural stance
+
+**Modular · provider-independent · local-first.** Organizations run discovery inside their own infrastructure; cryptographic inventory does not need to leave their environment; providers are swappable; Enterprise management is optional; migration stays under organizational control — especially for government, banking, healthcare, and critical infrastructure.
+
 ## Product lines
 
-1. **Community** — CLI, engines, reports, examples  
-2. **Enterprise** — dashboard, orchestration, policy, compliance templates  
+1. **Community** — CLI, engines, reports, examples (standalone / local-first)  
+2. **Enterprise** — optional dashboard, orchestration, policy, compliance templates  
 3. **Ecosystem** — SDKs (`integrations/`), deployment packs  
 
 ## Repository layout
