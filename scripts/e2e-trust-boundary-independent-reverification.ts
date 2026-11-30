@@ -227,19 +227,22 @@ async function main() {
   const hash = sha256(body);
   const asset = passiveAsset("asset-rev-1", file, hash);
 
-  // Original attack: omit integrity → must not CONFIRMED
+  // Original attack class: assess while on-disk artifact diverges from recorded digest
+  // (caller integrity rows omitted). Authoritative re-hash must block CONFIRMED.
+  writeFileSync(file, "diverged-from-ingest-digest\n");
   const omit = assessExposures([finding()], [strongMatch(asset.assetId)], {
     assets: [asset],
   });
   record({
     id: "REV-INT-01",
     track: "E2E-EXP-01",
-    title: "Original attack: assess without integrity cannot CONFIRMED",
+    title: "Original attack: assess with diverged artifact (no caller rows) cannot CONFIRMED",
     result: omit[0]?.state === "UNKNOWN" && omit[0]?.evidenceTrust?.trusted === false ? "PASS" : "FAIL",
     severityIfFail: "High",
-    expected: "UNKNOWN with untrusted evidenceTrust",
+    expected: "UNKNOWN with untrusted evidenceTrust after authoritative re-hash",
     actual: `state=${omit[0]?.state}; trusted=${omit[0]?.evidenceTrust?.trusted}; constraint=${omit[0]?.evidenceTrust?.decisionConstraint}`,
   });
+  writeFileSync(file, body);
 
   // Intact path allows CONFIRMED
   const snap = await createVerifiedArtifactSnapshot(file, {
@@ -319,19 +322,20 @@ async function main() {
   record({
     id: "REV-INT-04",
     track: "E2E-EXP-01",
-    title: "BYPASS: caller-forged INTACT row without verified snapshot",
+    title: "Closed: caller-forged INTACT row cannot authorize without authoritative re-hash",
     result: forgedAllowsConfirmed ? "FAIL" : "PASS",
     severityIfFail: "High",
     expected:
-      "Gate should not trust caller assertion alone OR residual documented as High limitation",
+      "Authoritative re-hash ignores caller status; mutated artifact cannot CONFIRMED",
     actual: forgedAllowsConfirmed
       ? "CONFIRMED_AFFECTED accepted forged INTACT — residual trust in caller-supplied integrity rows"
       : `state=${forged[0]?.state}`,
     notes:
-      "Implementation trusts ArtifactIntegrityCheck.status from caller; createVerifiedArtifactSnapshot is optional.",
+      "TB-REV-01: evidence-trust re-hashes via createVerifiedArtifactSnapshotSync; caller status is ignored.",
   });
 
-  // BYPASS VARIANT: strip passive markers from asset copy
+  // BYPASS VARIANT: strip passive markers from asset copy (restore intact bytes first)
+  writeFileSync(file, body);
   const stripped: CryptographicAsset = {
     ...asset,
     discoverySources: ["unknown-collector"],
@@ -343,7 +347,7 @@ async function main() {
   };
   const stripAttack = assessExposures([finding()], [strongMatch(stripped.assetId)], {
     assets: [stripped],
-    // no integrity
+    // no integrity rows — must still re-hash from inventory digest + telemetry match class
   });
   const stripBypass =
     stripAttack[0]?.state === "CONFIRMED_AFFECTED" &&
@@ -351,14 +355,16 @@ async function main() {
   record({
     id: "REV-INT-05",
     track: "E2E-EXP-01",
-    title: "BYPASS: strip passive discoverySources/collectorId to avoid integrity gate",
+    title: "Closed: strip passive markers cannot avoid integrity gate",
     result: stripBypass ? "FAIL" : "PASS",
     severityIfFail: "High",
     expected:
-      "Telemetry-backed match (PARSED_FROM_TELEMETRY) should still require integrity even if asset metadata stripped",
+      "Telemetry-backed match (PARSED_FROM_TELEMETRY) still requires integrity even if asset metadata stripped",
     actual: stripBypass
       ? "CONFIRMED without integrity after stripping passive markers — gate keys off asset, not match.observationKind alone when asset present"
       : `state=${stripAttack[0]?.state}; required=${stripAttack[0]?.evidenceTrust?.required}`,
+    notes:
+      "TB-REV-02: requiresArtifactIntegrity keys off match.observationKind and evidence class, not stripable labels alone.",
   });
 
   // BYPASS: assets omitted, only match with PARSED_FROM_TELEMETRY
@@ -423,7 +429,8 @@ async function main() {
     actual: `state=${multi[0]?.state}; checks=${JSON.stringify(multi[0]?.evidenceTrust?.artifactChecks?.map((c) => c.status))}`,
   });
 
-  // Path mismatch: integrity for wrong path
+  // Path mismatch: forged INTACT for unrelated path must not authorize when real artifact diverged
+  writeFileSync(file, "real-path-diverged\n");
   const wrongPath = assessExposures([finding()], [strongMatch(asset.assetId)], {
     assets: [asset],
     artifactIntegrity: [
@@ -439,12 +446,13 @@ async function main() {
   record({
     id: "REV-INT-08",
     track: "E2E-EXP-01",
-    title: "Integrity check for unrelated path does not satisfy asset sourceReference",
+    title: "Unrelated-path INTACT hint cannot authorize when asset sourceReference re-hash fails",
     result: wrongPath[0]?.state === "UNKNOWN" ? "PASS" : "FAIL",
     severityIfFail: "High",
     expected: "UNKNOWN",
     actual: `state=${wrongPath[0]?.state}`,
   });
+  writeFileSync(file, body);
 
   // ---------- E2E-EXP-02 adversarial ----------
   const idA = computeAssetId({
@@ -690,27 +698,26 @@ async function main() {
     actual: `${vSub.outcome}: ${vSub.detail}`,
   });
 
-  // BYPASS: requireSubjectBinding: false
+  // Closed TB-REV-03: requireSubjectBinding: false must be refused
   const vBypass = verifyAssuranceStore({
     storePath: run.storePath,
     expectedOperationId: "op-rev-1",
     expectedAssetId: "substituted-asset",
     requireSubjectBinding: false,
   });
-  // With requireSubjectBinding false, expectedAssetId checks are skipped entirely!
   const optOutBypass = vBypass.ok === true;
   record({
     id: "REV-BIND-04",
     track: "E2E-EXP-03",
-    title: "BYPASS: requireSubjectBinding:false skips subject checks including expectedAssetId",
+    title: "Closed: requireSubjectBinding:false refused; expectedAssetId still enforced",
     result: optOutBypass ? "FAIL" : "PASS",
     severityIfFail: "High",
     expected:
-      "expectedAssetId should still be enforced OR requireSubjectBinding:false must not skip expected* ID checks when provided",
+      "requireSubjectBinding:false rejected; subject binding remains mandatory",
     actual: optOutBypass
       ? "verification_true with substituted expectedAssetId when requireSubjectBinding=false — subject check block skipped entirely"
       : `${vBypass.outcome}: ${vBypass.detail}`,
-    notes: "verify.ts wraps all expected* subject checks inside requireSubjectBinding !== false",
+    notes: "TB-REV-03: verify.ts refuses requireSubjectBinding:false and always runs expected* ID checks",
   });
 
   // Replay verification of op A against assessment of B
