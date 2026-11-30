@@ -24,7 +24,8 @@ export interface CustodyStatusReport {
   };
   prioritizedAdapterPath: {
     id: "cloud-kms-alias-interface";
-    status: "planned";
+    /** planned = not started; scaffolded-mock = account-less mock only (not live cloud). */
+    status: "planned" | "scaffolded-mock";
     rationale: string;
   };
   certTlsPolicy: {
