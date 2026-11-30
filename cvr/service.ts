@@ -885,6 +885,134 @@ export class CvrCaseService {
     }
   }
 
+  /**
+   * Phase 2 — mark a research assessment stale (correction/retraction/supersession).
+   * Does not delete history; prior assessment remains durable.
+   */
+  markResearchAssessmentStale(
+    caseId: CvrId,
+    assessmentId: CvrId,
+    reason: string,
+  ): CvrCaseAggregate {
+    return this.mutate(caseId, (agg) => {
+      const a = agg.researchAssessments[assessmentId];
+      if (!a) {
+        throw new CvrDomainError(
+          "ENTITY_NOT_FOUND",
+          `research assessment missing: ${assessmentId}`,
+        );
+      }
+      if (a.stale) return;
+      a.stale = true;
+      agg.case.updatedAt = new Date().toISOString();
+      this.pushHistory(agg, {
+        kind: "entity_superseded",
+        summary: `ResearchAssessment ${assessmentId} marked stale: ${reason}`,
+        payload: { assessmentId, reason, stale: true },
+      });
+    });
+  }
+
+  /**
+   * Phase 2 — update expert-review state on an assessment without replacing it.
+   */
+  updateResearchAssessmentExpertReview(
+    caseId: CvrId,
+    assessmentId: CvrId,
+    expertReviewState: ResearchAssessment["expertReviewState"],
+  ): CvrCaseAggregate {
+    return this.mutate(caseId, (agg) => {
+      const a = agg.researchAssessments[assessmentId];
+      if (!a) {
+        throw new CvrDomainError(
+          "ENTITY_NOT_FOUND",
+          `research assessment missing: ${assessmentId}`,
+        );
+      }
+      if (expertReviewState === "COMPLETED" && a.expertReviewState === "NOT_REQUIRED") {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          "cannot complete expert review that was NOT_REQUIRED without reassessment",
+        );
+      }
+      const prior = a.expertReviewState;
+      a.expertReviewState = expertReviewState;
+      agg.case.updatedAt = new Date().toISOString();
+      this.pushHistory(agg, {
+        kind: "entity_superseded",
+        summary: `Expert review ${assessmentId}: ${prior ?? "unset"} → ${expertReviewState}`,
+        payload: {
+          assessmentId,
+          priorExpertReviewState: prior ?? null,
+          expertReviewState,
+        },
+      });
+    });
+  }
+
+  /**
+   * Phase 2 — mark technical scopes stale when claims/disclosures are corrected.
+   */
+  markScopeStale(
+    caseId: CvrId,
+    scopeId: CvrId,
+    reason: string,
+  ): CvrCaseAggregate {
+    return this.mutate(caseId, (agg) => {
+      const s = agg.scopes[scopeId];
+      if (!s) {
+        throw new CvrDomainError("ENTITY_NOT_FOUND", `scope missing: ${scopeId}`);
+      }
+      if (s.stale) return;
+      s.stale = true;
+      agg.case.updatedAt = new Date().toISOString();
+      this.pushHistory(agg, {
+        kind: "entity_superseded",
+        summary: `Scope ${scopeId} marked stale: ${reason}`,
+        payload: { scopeId, reason, stale: true },
+      });
+    });
+  }
+
+  /**
+   * Phase 2 — enrich disclosure provenance fields after research ingest.
+   */
+  enrichDisclosure(
+    caseId: CvrId,
+    disclosureId: CvrId,
+    patch: Partial<
+      Pick<
+        VulnerabilityDisclosure,
+        | "sourceCategory"
+        | "contentType"
+        | "retrievalMethod"
+        | "sourceRevision"
+        | "contentLocation"
+        | "authenticityAssessment"
+        | "ingestionWarnings"
+        | "correctionStatus"
+        | "supersedesDisclosureId"
+      >
+    >,
+  ): CvrCaseAggregate {
+    return this.mutate(caseId, (agg) => {
+      const d = agg.disclosures[disclosureId];
+      if (!d) {
+        throw new CvrDomainError(
+          "ENTITY_NOT_FOUND",
+          `disclosure missing: ${disclosureId}`,
+        );
+      }
+      Object.assign(d, patch);
+      agg.case.updatedAt = new Date().toISOString();
+      this.pushHistory(agg, {
+        kind: "disclosure_added",
+        summary: `Disclosure ${disclosureId} provenance enriched`,
+        payload: { disclosureId, patchKeys: Object.keys(patch) },
+      });
+    });
+  }
+
   private assertSameCase(_caseId: CvrId, _entityId: CvrId, _label: string): void {
     // claimId is assigned by caller; collision checked via map membership
   }

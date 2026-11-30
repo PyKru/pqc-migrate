@@ -7,3 +7,4 @@ export * from "./approval-binding";
 export * from "./invariants";
 export * from "./store";
 export * from "./service";
+export * as research from "./research";

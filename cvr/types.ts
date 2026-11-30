@@ -37,7 +37,78 @@ export type AuthenticityAssessment =
   | "ALLOWLISTED_REMOTE"
   | "UNVERIFIED"
   | "REJECTED"
-  | "UNAVAILABLE_SOURCE";
+  | "UNAVAILABLE_SOURCE"
+  /** Phase 2 mapped authenticity (allowlisted + digest-bound). */
+  | "AUTHENTICATED"
+  | "AUTHENTICATION_FAILED"
+  | "UNAVAILABLE"
+  | "REQUIRES_REVIEW";
+
+/** Phase 2 claim extraction origin — never elevate MODEL_ASSISTED to verified fact. */
+export type ClaimExtractionOrigin =
+  | "DIRECTLY_STATED"
+  | "STRUCTURALLY_EXTRACTED"
+  | "MODEL_ASSISTED"
+  | "HUMAN_REVIEWED"
+  | "UNKNOWN";
+
+/** Nature of the cryptographic result — not a severity score. */
+export type ClaimOutcomeCategory =
+  | "THEORETICAL_CRYPTOANALYSIS"
+  | "ASYMPTOTIC_RESULT"
+  | "REDUCED_ROUND_RESULT"
+  | "EXPERIMENTAL_RESULT"
+  | "PRACTICAL_ATTACK_DEMONSTRATED"
+  | "IMPLEMENTATION_SIDE_CHANNEL"
+  | "PROTOCOL_LEVEL_WEAKNESS"
+  | "PARAMETER_SET_SPECIFIC_RESULT"
+  | "SECURITY_ASSUMPTION_CHALLENGE"
+  | "UNSUPPORTED_OR_UNCLEAR_CLAIM";
+
+export type TechnicalScopeConfidence =
+  | "EXACT"
+  | "BOUNDED"
+  | "BROAD_THEORETICAL"
+  | "UNKNOWN"
+  | "REQUIRES_EXPERT_REVIEW";
+
+/** Normalized primitive taxonomy — algorithm ≠ protocol operation. */
+export type NormalizedPrimitiveCategory =
+  | "RSA_KEY_TRANSPORT"
+  | "RSA_SIGNATURES"
+  | "ECDH"
+  | "ECDSA"
+  | "FINITE_FIELD_DH"
+  | "CLASSICAL_KEM"
+  | "POST_QUANTUM_KEM"
+  | "CLASSICAL_SIGNATURE"
+  | "POST_QUANTUM_SIGNATURE"
+  | "HASH_FUNCTION"
+  | "SYMMETRIC_ENCRYPTION"
+  | "KEY_DERIVATION"
+  | "HYBRID_CONSTRUCTION"
+  | "UNKNOWN";
+
+export type ExpertReviewState =
+  | "NOT_REQUIRED"
+  | "RECOMMENDED"
+  | "REQUIRED"
+  | "IN_PROGRESS"
+  | "COMPLETED";
+
+export type ResearchSourceCategory =
+  | "nist"
+  | "cisa"
+  | "nsa"
+  | "iacr"
+  | "eprint"
+  | "peer-reviewed"
+  | "cve-nvd"
+  | "vendor-advisory"
+  | "responsible-disclosure"
+  | "library-maintainer"
+  | "synthetic-lab"
+  | "other";
 
 export type ScientificValidityDimension =
   | "unassessed"
@@ -93,6 +164,7 @@ export interface VulnerabilityDisclosure {
   caseId: CvrId;
   sourceId: string;
   sourceType: string;
+  sourceCategory?: ResearchSourceCategory;
   sourceUrl?: string;
   title: string;
   publisher: string;
@@ -101,6 +173,10 @@ export interface VulnerabilityDisclosure {
   /** SHA-256 of exact ingested bytes (or empty when unavailable). */
   contentDigest: string;
   contentLocation?: string;
+  contentType?: string;
+  retrievalMethod?: string;
+  sourceRevision?: string;
+  ingestionWarnings?: string[];
   /** When source bytes are unavailable, authenticity must reflect that. */
   retrievalStatus: "retrieved" | "unavailable";
   provenance: string;
@@ -119,18 +195,32 @@ export interface CryptographicClaim {
   construction?: string;
   algorithmFamily?: string;
   parameterSet?: string;
+  /** Explicit unknown when paper does not identify a parameter set. */
+  parameterSetKnown?: boolean;
   securityAssumption?: string;
+  protocolContext?: string;
   implementationScope?: string;
+  implementationVersion?: string;
   attackModel?: string;
   attackComplexity?: string;
+  successProbability?: string;
+  experimentalConditions?: string;
   requiredResources?: string;
   attackerCapabilities?: string;
   claimedOutcome?: string;
+  outcomeCategory?: ClaimOutcomeCategory;
   evidenceReferences: string[];
+  /** Field → evidence reference bindings for traceability. */
+  fieldEvidence?: Record<string, string[]>;
   extractionMethod: string;
+  extractionOrigin?: ClaimExtractionOrigin;
+  extractionConfidence?: "high" | "medium" | "low" | "unknown";
   expertReviewStatus: "not_required" | "pending" | "completed" | "deferred";
+  expertReviewState?: ExpertReviewState;
   confidence: "high" | "medium" | "low" | "unknown";
   limitations: string[];
+  counterevidence?: string[];
+  claimVersion?: number;
   /** Optional link to intelligence finding id once Phase 2 integrates. */
   intelligenceFindingId?: string;
   createdAt: string;
@@ -141,19 +231,33 @@ export interface ResearchAssessment {
   assessmentId: CvrId;
   caseId: CvrId;
   claimId: CvrId;
+  claimVersion?: number;
   version: number;
   assessedAt: string;
+  assessmentMethod?: string;
+  technicalConclusion?: string;
+  assessmentConfidence?: "high" | "medium" | "low" | "unknown";
   sourceAuthenticity: AuthenticityAssessment;
   researchProvenance: string;
   technicalSubstantiation: ScientificValidityDimension;
   peerReviewOrPublicationStatus: string;
   independentReproduction: ScientificValidityDimension;
+  replicationStatus?:
+    | "unassessed"
+    | "not_attempted"
+    | "succeeded"
+    | "failed"
+    | "partial";
   attackModelClarity: string;
   complexityAssumptions: string;
   practicalFeasibility: ScientificValidityDimension;
   implementationSpecificity: string;
   knownLimitations: string[];
   correctionsOrDisputes: string[];
+  counterevidence?: string[];
+  expertReviewState?: ExpertReviewState;
+  sourceArtifactReferences?: string[];
+  stale?: boolean;
   supersedesAssessmentId?: CvrId;
   notes: string[];
 }
@@ -162,10 +266,12 @@ export interface CryptographicScope {
   scopeId: CvrId;
   caseId: CvrId;
   claimId: CvrId;
+  assessmentId?: CvrId;
   primitive?: string;
   construction?: string;
   algorithmVariant?: string;
   parameterSet?: string;
+  securityAssumption?: string;
   securityLevel?: string;
   roundCount?: string;
   protocol?: string;
@@ -173,8 +279,15 @@ export interface CryptographicScope {
   implementationVersion?: string;
   configuration?: string;
   operatingEnvironment?: string;
+  attackModel?: string;
+  resourceAssumptions?: string[];
   relationship: ScopeRelationship;
+  scopeConfidence?: TechnicalScopeConfidence;
+  explicitlyOutOfScope?: string[];
+  unknownAspects?: string[];
   evidenceNotes: string[];
+  evidenceReferences?: string[];
+  stale?: boolean;
   createdAt: string;
 }
 

@@ -10,7 +10,10 @@ export type CvrErrorCode =
   | "CORRUPT_STORE"
   | "CONCURRENT_UPDATE"
   | "IMMUTABLE_IDENTITY"
-  | "INVALID_ARGUMENT";
+  | "INVALID_ARGUMENT"
+  | "INGEST_REJECTED"
+  | "EVIDENCE_INTEGRITY"
+  | "STALE_ASSESSMENT";
 
 export class CvrDomainError extends Error {
   readonly code: CvrErrorCode;
