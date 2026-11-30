@@ -49,6 +49,7 @@
     "review:e2e-exposure": "tsx scripts/e2e-exposure-decision-review-probe.ts",
     "review:e2e-trust-boundary": "tsx scripts/e2e-trust-boundary-independent-reverification.ts",
     "review:e2e-trust-boundary-r2": "tsx scripts/e2e-trust-boundary-round2-reverification.ts",
+    "review:e2e-trust-boundary-r3": "tsx scripts/e2e-trust-boundary-round3-reverification.ts",
     "demo:intelligence": "tsx scripts/intelligence-demo.ts",
     "demo:intelligence:adversarial": "tsx scripts/intelligence-adversarial-misleading.ts",
     "demo:e2e-exposure-trust-boundary": "tsx scripts/e2e-exposure-trust-boundary-demo.ts",

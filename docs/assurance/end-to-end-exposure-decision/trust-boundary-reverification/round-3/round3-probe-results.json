@@ -1,0 +1,117 @@
+{
+  "tip": "c6242a7",
+  "remediationCommit": "73f8ad3",
+  "docsTipReviewed": "7b01578",
+  "generatedAt": "2026-11-30T20:02:15.131Z",
+  "summary": {
+    "PASS": 10,
+    "FAIL": 0,
+    "PARTIAL": 1,
+    "INFO": 0,
+    "NOT_TESTED": 0,
+    "total": 11
+  },
+  "rows": [
+    {
+      "id": "R3-BASE-01",
+      "track": "baseline",
+      "title": "Tip contains remediation commit 73f8ad3",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "73f8ad3 is ancestor of HEAD (or is HEAD)",
+      "actual": "tip=c6242a7; merge-base-exit=0"
+    },
+    {
+      "id": "R3-R2R2-01",
+      "track": "TB-REV-02-R2",
+      "title": "Match+asset observationKind rewrite cannot skip integrity",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "required=true; not CONFIRMED without re-hash",
+      "actual": "state=UNKNOWN; required=true; trusted=false"
+    },
+    {
+      "id": "R3-BIND-01",
+      "track": "TB-REV-02-R2",
+      "title": "Path+digest binding forces requiresArtifactIntegrity even if DIRECTLY_OBSERVED",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "binding=true and requires=true",
+      "actual": "bound=true; requires=true"
+    },
+    {
+      "id": "R3-PATH-01",
+      "track": "TB-REV-02-R2",
+      "title": "Repoint sourceReference with stale digest cannot CONFIRMED",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN",
+      "actual": "state=UNKNOWN"
+    },
+    {
+      "id": "R3-PATH-02",
+      "track": "TB-REV-02-R2",
+      "title": "Preserved digest reference with changed bytes cannot CONFIRMED",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "UNKNOWN",
+      "actual": "state=UNKNOWN; status=SUBSTITUTED"
+    },
+    {
+      "id": "R3-ORIGIN-01",
+      "track": "TB-REV-02-R2",
+      "title": "Forged passive-origin signals without artifact path fail closed (no CONFIRMED)",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "required=true; not CONFIRMED",
+      "actual": "state=UNKNOWN; required=true",
+      "notes": "Passive-origin signals are inventory fields (same custody as digest). Forging them increases requirements (fail closed), not trust."
+    },
+    {
+      "id": "R3-ORIGIN-02",
+      "track": "TB-REV-02-R2",
+      "title": "Serialized import with stripped origin markers still gated by path+digest",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "required=true; UNKNOWN when bytes diverged",
+      "actual": "state=UNKNOWN; required=true"
+    },
+    {
+      "id": "R3-TOCTOU-01",
+      "track": "TB-REV-01/02-R2",
+      "title": "Assess re-hashes after prior snapshot; stale INTACT label ignored",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "re-hash non-INTACT; assess UNKNOWN",
+      "actual": "rehash=MODIFIED; state=UNKNOWN; snapWas=INTACT",
+      "notes": "Decision consumes re-hash of current path bytes at assess time, not prior snapshot Buffer."
+    },
+    {
+      "id": "R3-CLASS-01",
+      "track": "TB-REV-02-R2",
+      "title": "observationKind variants cannot waive binding-based integrity requirement",
+      "result": "PASS",
+      "severityIfFail": "High",
+      "expected": "requires=true for all kinds when binding present",
+      "actual": "allRequire=true"
+    },
+    {
+      "id": "R3-PARTIAL-DIGFORGE",
+      "track": "limitation",
+      "title": "Inventory digest+bytes co-rewrite yields CONFIRMED (custody residual)",
+      "result": "PARTIAL",
+      "severityIfFail": "Medium",
+      "expected": "Documented same-privilege inventory custody limitation",
+      "actual": "state=CONFIRMED_AFFECTED",
+      "notes": "Not observationKind bypass. Trust root is inventory path+digest honesty at assess API."
+    },
+    {
+      "id": "R3-POS-01",
+      "track": "TB-REV-02-R2",
+      "title": "Valid binding + intact artifact remains CONFIRMED",
+      "result": "PASS",
+      "expected": "CONFIRMED_AFFECTED",
+      "actual": "state=CONFIRMED_AFFECTED; trusted=true"
+    }
+  ]
+}
