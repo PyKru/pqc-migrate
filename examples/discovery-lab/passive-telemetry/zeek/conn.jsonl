@@ -1,0 +1,2 @@
+{"ts":"1717200000.1","uid":"Czeektls12legacy","id.orig_h":"10.0.0.50","id.orig_p":51234,"id.resp_h":"10.0.0.10","id.resp_p":443,"proto":"tcp","service":"ssl"}
+{"ts":"1717200099.1","uid":"Czeekflowonly","id.orig_h":"10.0.0.70","id.orig_p":40000,"id.resp_h":"10.0.0.80","id.resp_p":443,"proto":"tcp"}

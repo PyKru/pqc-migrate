@@ -1,0 +1,2 @@
+{ not json
+{"event_type":"tls","tls":{"version":"TLS 1.2"}}

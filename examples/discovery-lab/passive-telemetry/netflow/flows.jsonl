@@ -1,0 +1,3 @@
+{"flow_id":"nf-443","timestamp":"2026-06-01T12:00:00Z","src_ip":"10.0.2.10","src_port":52000,"dst_ip":"10.0.2.20","dst_port":443,"proto":"tcp","bytes":12000,"packets":40}
+{"flow_id":"nf-udp","timestamp":"2026-06-01T12:00:01Z","src_ip":"10.0.2.11","src_port":52001,"dst_ip":"10.0.2.21","dst_port":443,"proto":"udp","bytes":8000,"packets":20}
+{"flow_id":"nf-enriched","timestamp":"2026-06-01T12:00:02Z","src_ip":"10.0.2.12","src_port":52002,"dst_ip":"10.0.2.22","dst_port":443,"proto":"tcp","tls_metadata_provenance":"broker-enriched-from-zeek-ssl","tls":{"provenance":"broker-enriched-from-zeek-ssl","version":"TLSv13","cipher":"TLS_AES_128_GCM_SHA256"}}

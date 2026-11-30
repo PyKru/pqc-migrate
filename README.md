@@ -171,13 +171,16 @@ Multi-collector engine under `discovery/` — TLS (allowlisted), certificates, s
 
 ```bash
 npm run demo:discovery
+npm run demo:passive-network
 npm run test:discovery
+npm run test:passive-network
 npm run pqc -- discovery run --path ./examples/discovery-lab
+npm run pqc -- discovery passive import --input ./examples/discovery-lab/passive-telemetry
 ```
 
-Docs: [`docs/discovery/architecture.md`](./docs/discovery/architecture.md) · [`discovery-demo.md`](./docs/discovery/discovery-demo.md) · [`known-limitations.md`](./docs/discovery/known-limitations.md)
+Docs: [`docs/discovery/architecture.md`](./docs/discovery/architecture.md) · [`passive-network-architecture.md`](./docs/discovery/passive-network-architecture.md) · [`discovery-demo.md`](./docs/discovery/discovery-demo.md)
 
-**Not claimed:** complete enterprise discovery, cloud collectors, or production detection accuracy.
+**Not claimed:** complete enterprise discovery, cloud collectors, full network visibility, or production detection accuracy.
 
 ### Cryptographic vulnerability intelligence
 

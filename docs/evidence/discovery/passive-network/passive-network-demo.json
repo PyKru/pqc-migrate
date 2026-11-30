@@ -1,0 +1,158 @@
+{
+  "kind": "pqc-migrate-passive-network-demo",
+  "synthetic": true,
+  "packageVersion": "0.1.0",
+  "summary": {
+    "filesRead": 4,
+    "recordsSeen": 14,
+    "tlsEvents": 8,
+    "flowOnlyNonCrypto": 6,
+    "correlatedTlsObservations": 7,
+    "inventoryAssets": 7,
+    "passiveOnlyAssetsNotOnActiveAllowlist": [
+      "pq-hybrid.acme-lab.example:443",
+      "vendor-appliance.acme-lab.example:8443",
+      "10.0.2.22:443",
+      "partial.acme-lab.example:443",
+      "suricata-seen.acme-lab.example:443"
+    ],
+    "netflowRecordsWithoutTlsClaim": 2
+  },
+  "coverageLimitations": [
+    "SYNTHETIC fixtures only — not organizational telemetry.",
+    "No outbound network connections were made.",
+    "Passive visibility ≠ complete estate inventory.",
+    "Ordinary NetFlow/IPFIX does not establish TLS negotiation.",
+    "TLS 1.3 cipher suites do not identify key-exchange groups.",
+    "QUIC/HTTP3 not covered by these TCP-oriented fixtures.",
+    "No observed traffic does not mean no cryptographic asset exists."
+  ],
+  "assets": [
+    {
+      "assetId": "04f5d2dcd68324b54c76dd13d8d14f96",
+      "endpoint": "pq-hybrid.acme-lab.example:443",
+      "observationKind": "PARSED_FROM_TELEMETRY",
+      "protocolVersion": "TLSv13",
+      "negotiatedCipher": "TLS_AES_256_GCM_SHA384",
+      "algorithm": "X25519+ML-KEM",
+      "parameterSet": "ML-KEM-768",
+      "discoverySources": [
+        "passive-network:zeek"
+      ],
+      "selectedKeyExchangeGroup": "X25519MLKEM768",
+      "limitations": [
+        "provider=zeek",
+        "record=Czeekhybrid",
+        "sensors=zeek-edge-1"
+      ]
+    },
+    {
+      "assetId": "724b7b5227d8bdb14e76c2f09f59ea2c",
+      "endpoint": "vendor-appliance.acme-lab.example:8443",
+      "observationKind": "PARSED_FROM_TELEMETRY",
+      "protocolVersion": "TLSv12",
+      "negotiatedCipher": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "algorithm": "secp256r1",
+      "discoverySources": [
+        "passive-network:zeek"
+      ],
+      "selectedKeyExchangeGroup": "secp256r1",
+      "limitations": [
+        "provider=zeek",
+        "record=Czeekvendoronly",
+        "sensors=zeek-edge-1,zeek-core-2",
+        "supporting-sensor:zeek-core-2",
+        "Distinct sensor evidence for same correlation corr:uid:Czeekvendoronly"
+      ]
+    },
+    {
+      "assetId": "8231b531868dcc0f001b82da9d87c76a",
+      "endpoint": "10.0.2.22:443",
+      "observationKind": "PARSED_FROM_TELEMETRY",
+      "protocolVersion": "TLSv13",
+      "negotiatedCipher": "TLS_AES_128_GCM_SHA256",
+      "algorithm": "TLS",
+      "discoverySources": [
+        "passive-network:netflow"
+      ],
+      "selectedKeyExchangeGroup": "",
+      "limitations": [
+        "provider=netflow",
+        "record=nf-enriched",
+        "sensors=unspecified",
+        "TLS metadata accepted only because enrichment provenance is explicit: broker-enriched-from-zeek-ssl.",
+        "Enriched NetFlow is not a substitute for native handshake telemetry quality."
+      ]
+    },
+    {
+      "assetId": "8367aa5ecd779b8ed583696be361f434",
+      "endpoint": "partial.acme-lab.example:443",
+      "observationKind": "PARSED_FROM_TELEMETRY",
+      "protocolVersion": "TLSv13",
+      "algorithm": "UNKNOWN",
+      "discoverySources": [
+        "passive-network:zeek"
+      ],
+      "selectedKeyExchangeGroup": "",
+      "limitations": [
+        "provider=zeek",
+        "record=Czeekincomplete",
+        "sensors=zeek-edge-1",
+        "Cipher suite missing from Zeek record."
+      ]
+    },
+    {
+      "assetId": "879a7f8aa1bcc9dc2783d7e86d0c7e1e",
+      "endpoint": "modern.acme-lab.example:443",
+      "observationKind": "PARSED_FROM_TELEMETRY",
+      "protocolVersion": "TLSv13",
+      "negotiatedCipher": "TLS_AES_128_GCM_SHA256",
+      "algorithm": "id-ecPublicKey",
+      "discoverySources": [
+        "passive-network:zeek"
+      ],
+      "selectedKeyExchangeGroup": "",
+      "limitations": [
+        "provider=zeek",
+        "record=Czeektls13modern",
+        "sensors=zeek-edge-1",
+        "TLS 1.3 cipher suite does not identify key-exchange group; group left unknown."
+      ]
+    },
+    {
+      "assetId": "c7791b942e1995919fba4c462999d8ba",
+      "endpoint": "suricata-seen.acme-lab.example:443",
+      "observationKind": "PARSED_FROM_TELEMETRY",
+      "protocolVersion": "TLS 1.3",
+      "negotiatedCipher": "TLS_AES_128_GCM_SHA256",
+      "algorithm": "TLS",
+      "discoverySources": [
+        "passive-network:suricata"
+      ],
+      "selectedKeyExchangeGroup": "",
+      "limitations": [
+        "provider=suricata",
+        "record=1001",
+        "sensors=suricata-sensor-a",
+        "TLS 1.3 cipher suite does not identify key-exchange group; group left unknown."
+      ]
+    },
+    {
+      "assetId": "dee7909be79f17ff57617bc4da11f345",
+      "endpoint": "legacy-internal.acme-lab.example:443",
+      "observationKind": "PARSED_FROM_TELEMETRY",
+      "protocolVersion": "TLSv12",
+      "negotiatedCipher": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+      "algorithm": "rsaEncryption",
+      "discoverySources": [
+        "passive-network:zeek"
+      ],
+      "selectedKeyExchangeGroup": "x25519",
+      "limitations": [
+        "provider=zeek",
+        "record=Czeektls12legacy",
+        "sensors=zeek-edge-1"
+      ]
+    }
+  ]
+}

@@ -154,6 +154,8 @@ export function deduplicateAssets(
     const rank: Record<string, number> = {
       DIRECTLY_OBSERVED: 4,
       PARSED_FROM_CONFIGURATION: 3,
+      /** Passive negotiated TLS is strong evidence but not a live probe. */
+      PARSED_FROM_TELEMETRY: 3,
       PARSED_FROM_SOURCE: 2,
       INFERRED: 1,
       UNKNOWN: 0,

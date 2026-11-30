@@ -10,6 +10,8 @@ export type ObservationKind =
   | "DIRECTLY_OBSERVED"
   | "PARSED_FROM_CONFIGURATION"
   | "PARSED_FROM_SOURCE"
+  /** Negotiated TLS properties parsed from passive network telemetry (not a live probe). */
+  | "PARSED_FROM_TELEMETRY"
   | "INFERRED"
   | "UNKNOWN";
 
@@ -188,6 +190,11 @@ export interface DiscoveryScope {
   scopeId: string;
   /** Explicit filesystem roots (resolved). */
   filesystemRoots: string[];
+  /**
+   * Explicit local directories of passive network telemetry (Zeek/Suricata/NetFlow/normalized).
+   * Ingestion is local-only — no outbound network connections.
+   */
+  passiveTelemetryRoots: string[];
   /** Explicit TLS targets host:port (allowlisted). */
   tlsEndpoints: Array<{ host: string; port: number; authorize: true }>;
   maxFileBytes: number;
@@ -197,4 +204,6 @@ export interface DiscoveryScope {
   timeoutMs: number;
   followSymlinks: false;
   includeCollectors: string[];
+  /** Max passive telemetry records per run (resource bound). */
+  maxPassiveRecords: number;
 }

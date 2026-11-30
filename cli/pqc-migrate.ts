@@ -96,7 +96,8 @@ function usage() {
 
 Discovery & assessment (first product):
   discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
-  discovery run --path <dir> [--tls host:port --authorize-tls YES] [--out <file.json>]
+  discovery run --path <dir> [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>]
+  discovery passive import --input <telemetry-dir> [--out <file.json>]
   inventory --path <dir>
   assess --path <dir> [--weights <json>] [--posture baseline|elevated|emergency]
   report --path <dir> [--weights <json>] [--posture baseline|elevated|emergency] [--format json|yaml|html|csv] [--out <file>]
@@ -839,11 +840,13 @@ async function main() {
         })
       : [];
     const authorizeTls = argValue(args, "--authorize-tls") === "YES";
+    const passive = argValue(args, "--passive");
     try {
       const inventory = await runDiscovery({
         filesystemRoots: [root],
         tlsEndpoints,
         authorizeTls: tlsEndpoints.length ? authorizeTls : undefined,
+        passiveTelemetryRoots: passive ? [passive] : undefined,
       });
       const out = argValue(args, "--out");
       if (out) {
@@ -856,6 +859,55 @@ async function main() {
         );
       }
       print(inventory, format);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 3;
+    }
+    return;
+  }
+
+  if (cmd === "discovery" && sub === "passive") {
+    const action = args[2];
+    if (action !== "import") {
+      console.error("Usage: discovery passive import --input <dir> [--out file.json]");
+      process.exitCode = 2;
+      return;
+    }
+    const input =
+      argValue(args, "--input") ||
+      argValue(args, "--source-dir") ||
+      "./examples/discovery-lab/passive-telemetry";
+    const { runDiscovery, discoveryInventoryToCbom } = await import(
+      "../discovery"
+    );
+    try {
+      const inventory = await runDiscovery({
+        filesystemRoots: [],
+        passiveTelemetryRoots: [input],
+        includeCollectors: ["passive-network"],
+      });
+      const out = argValue(args, "--out");
+      if (out) {
+        const { writeFileSync } = await import("node:fs");
+        writeFileSync(out, JSON.stringify(inventory, null, 2));
+        writeFileSync(
+          out.replace(/\.json$/i, "") + ".cbom.json",
+          JSON.stringify(discoveryInventoryToCbom(inventory), null, 2),
+        );
+      }
+      print(
+        {
+          kind: inventory.kind,
+          summary: inventory.summary,
+          assetCount: inventory.assets.length,
+          passiveAssets: inventory.assets.filter((a) =>
+            a.discoverySources.some((s) => s.startsWith("passive-network")),
+          ).length,
+          limitations: inventory.limitations,
+          note: "Passive import is local-only; no outbound connections; flow-only NetFlow is not TLS evidence.",
+        },
+        format,
+      );
     } catch (err) {
       console.error(err instanceof Error ? err.message : String(err));
       process.exitCode = 3;

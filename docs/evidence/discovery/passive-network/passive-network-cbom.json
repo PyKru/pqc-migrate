@@ -1,0 +1,489 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:bef29af9-4c9e-64ad-3519-063cd17edadc",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-30T17:07:45.114Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-migrate-discovery-engine",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "pqc-migrate-discovery-inventory",
+      "version": "1.0.0"
+    },
+    "properties": [
+      {
+        "name": "pqcmigrate:runId",
+        "value": "7fa3560d-642b-482a-869f-a3f6810d435d"
+      },
+      {
+        "name": "pqcmigrate:scopeId",
+        "value": "67e54f0c-1b06-4681-80d8-8a37ea868838"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:04f5d2dcd68324b54c76dd13d8d14f96",
+      "name": "X25519+ML-KEM",
+      "description": "NIST PQC algorithm family detected",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "algorithmProperties": {
+          "primitive": "ml-kem",
+          "parameterSetIdentifier": "ML-KEM-768",
+          "cryptoFunctions": [
+            "tls"
+          ]
+        },
+        "protocolProperties": {
+          "type": "TLS",
+          "version": "TLSv13"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_TELEMETRY"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "QUANTUM_RESISTANT"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "15"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "passive-network:zeek"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.85"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "e4b29b744b64829e8df8990ea276337d"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "X25519+ML-KEM"
+        },
+        {
+          "name": "pqcmigrate:negotiatedCipher",
+          "value": "TLS_AES_256_GCM_SHA384"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "other",
+          "url": "tls://pq-hybrid.acme-lab.example:443",
+          "comment": "discovered endpoint"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:724b7b5227d8bdb14e76c2f09f59ea2c",
+      "name": "secp256r1",
+      "description": "Algorithm family unknown or unsupported for classification",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "algorithmProperties": {
+          "primitive": "other",
+          "parameterSetIdentifier": "secp256r1",
+          "cryptoFunctions": [
+            "tls"
+          ]
+        },
+        "protocolProperties": {
+          "type": "TLS",
+          "version": "TLSv12"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_TELEMETRY"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "40"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "passive-network:zeek"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.85"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "907666ec88e878c91937d63136664e50"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "secp256r1"
+        },
+        {
+          "name": "pqcmigrate:negotiatedCipher",
+          "value": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "other",
+          "url": "tls://vendor-appliance.acme-lab.example:8443",
+          "comment": "discovered endpoint"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:8231b531868dcc0f001b82da9d87c76a",
+      "name": "TLS",
+      "description": "Algorithm family unknown or unsupported for classification",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "algorithmProperties": {
+          "primitive": "other",
+          "parameterSetIdentifier": "TLS",
+          "cryptoFunctions": [
+            "tls"
+          ]
+        },
+        "protocolProperties": {
+          "type": "TLS",
+          "version": "TLSv13"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_TELEMETRY"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "40"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "passive-network:netflow"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.55"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "5f4836c3f1ddc1d57b7915e73f432878"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "TLS"
+        },
+        {
+          "name": "pqcmigrate:negotiatedCipher",
+          "value": "TLS_AES_128_GCM_SHA256"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "other",
+          "url": "tls://10.0.2.22:443",
+          "comment": "discovered endpoint"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:8367aa5ecd779b8ed583696be361f434",
+      "name": "UNKNOWN",
+      "description": "Algorithm family unknown or unsupported for classification",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "algorithmProperties": {
+          "primitive": "other",
+          "parameterSetIdentifier": "UNKNOWN",
+          "cryptoFunctions": [
+            "tls"
+          ]
+        },
+        "protocolProperties": {
+          "type": "TLS",
+          "version": "TLSv13"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_TELEMETRY"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "40"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "passive-network:zeek"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.55"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "43b2a0073e468684895b5b8f7e170780"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "UNKNOWN"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "other",
+          "url": "tls://partial.acme-lab.example:443",
+          "comment": "discovered endpoint"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:879a7f8aa1bcc9dc2783d7e86d0c7e1e",
+      "name": "id-ecPublicKey",
+      "description": "Algorithm family unknown or unsupported for classification",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "algorithmProperties": {
+          "primitive": "other",
+          "parameterSetIdentifier": "id-ecPublicKey",
+          "cryptoFunctions": [
+            "tls"
+          ]
+        },
+        "protocolProperties": {
+          "type": "TLS",
+          "version": "TLSv13"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_TELEMETRY"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "40"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "passive-network:zeek"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.85"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "52eadb247b707c861c1330d93a2cc4ae"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "id-ecPublicKey"
+        },
+        {
+          "name": "pqcmigrate:certificateSignatureAlgorithm",
+          "value": "ecdsa-with-SHA256"
+        },
+        {
+          "name": "pqcmigrate:negotiatedCipher",
+          "value": "TLS_AES_128_GCM_SHA256"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "other",
+          "url": "tls://modern.acme-lab.example:443",
+          "comment": "discovered endpoint"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:c7791b942e1995919fba4c462999d8ba",
+      "name": "TLS",
+      "description": "Algorithm family unknown or unsupported for classification",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "algorithmProperties": {
+          "primitive": "other",
+          "parameterSetIdentifier": "TLS",
+          "cryptoFunctions": [
+            "tls"
+          ]
+        },
+        "protocolProperties": {
+          "type": "TLS",
+          "version": "TLS 1.3"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_TELEMETRY"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "40"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "passive-network:suricata"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.85"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "9d6c07e786b4ac91a9dad512bf02eebb"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "TLS"
+        },
+        {
+          "name": "pqcmigrate:negotiatedCipher",
+          "value": "TLS_AES_128_GCM_SHA256"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "other",
+          "url": "tls://suricata-seen.acme-lab.example:443",
+          "comment": "discovered endpoint"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:dee7909be79f17ff57617bc4da11f345",
+      "name": "rsaEncryption",
+      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Externally relevant authentication / TLS context",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "algorithmProperties": {
+          "primitive": "rsa",
+          "parameterSetIdentifier": "rsaEncryption",
+          "cryptoFunctions": [
+            "tls"
+          ]
+        },
+        "protocolProperties": {
+          "type": "TLS",
+          "version": "TLSv12"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_TELEMETRY"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "85"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "passive-network:zeek"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.85"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "f6a1175d4da4e53f0401e1de1d77f9cf"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "rsaEncryption"
+        },
+        {
+          "name": "pqcmigrate:certificateSignatureAlgorithm",
+          "value": "sha256WithRSAEncryption"
+        },
+        {
+          "name": "pqcmigrate:negotiatedCipher",
+          "value": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "other",
+          "url": "tls://legacy-internal.acme-lab.example:443",
+          "comment": "discovered endpoint"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pqcmigrate:discovery:04f5d2dcd68324b54c76dd13d8d14f96"
+    },
+    {
+      "ref": "pqcmigrate:discovery:724b7b5227d8bdb14e76c2f09f59ea2c"
+    },
+    {
+      "ref": "pqcmigrate:discovery:8231b531868dcc0f001b82da9d87c76a"
+    },
+    {
+      "ref": "pqcmigrate:discovery:8367aa5ecd779b8ed583696be361f434"
+    },
+    {
+      "ref": "pqcmigrate:discovery:879a7f8aa1bcc9dc2783d7e86d0c7e1e"
+    },
+    {
+      "ref": "pqcmigrate:discovery:c7791b942e1995919fba4c462999d8ba"
+    },
+    {
+      "ref": "pqcmigrate:discovery:dee7909be79f17ff57617bc4da11f345"
+    }
+  ]
+}

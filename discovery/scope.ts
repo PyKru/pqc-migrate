@@ -13,6 +13,11 @@ export class DiscoveryScopeError extends Error {
 
 export interface DiscoveryScopeInput {
   filesystemRoots?: string[];
+  /**
+   * Local directories containing passive network telemetry files.
+   * Resolved like filesystem roots; not walked by source/dependency collectors.
+   */
+  passiveTelemetryRoots?: string[];
   tlsEndpoints?: Array<{ host: string; port?: number }>;
   /** Must be true for any TLS endpoint probe. */
   authorizeTls?: boolean;
@@ -22,6 +27,7 @@ export interface DiscoveryScopeInput {
   concurrency?: number;
   timeoutMs?: number;
   includeCollectors?: string[];
+  maxPassiveRecords?: number;
 }
 
 function assertNoSymlink(p: string): void {
@@ -86,9 +92,33 @@ export function buildDiscoveryScope(input: DiscoveryScopeInput = {}): DiscoveryS
     return { host: t.host, port, authorize: true as const };
   });
 
+  const passiveTelemetryRoots = resolveFilesystemRoots(
+    input.passiveTelemetryRoots ?? [],
+  );
+
+  const defaultCollectors = [
+    "certificates",
+    "tls-endpoint",
+    "source-code",
+    "dependencies",
+    "ssh",
+  ];
+  let includeCollectors =
+    input.includeCollectors ?? [...defaultCollectors];
+  // Auto-enable passive-network when telemetry roots are provided and collectors
+  // were not explicitly listed (additive; does not force when user overrides).
+  if (
+    !input.includeCollectors &&
+    passiveTelemetryRoots.length > 0 &&
+    !includeCollectors.includes("passive-network")
+  ) {
+    includeCollectors = [...includeCollectors, "passive-network"];
+  }
+
   return {
     scopeId: randomUUID(),
     filesystemRoots,
+    passiveTelemetryRoots,
     tlsEndpoints,
     maxFileBytes: input.maxFileBytes ?? 2_000_000,
     maxFiles: input.maxFiles ?? 5_000,
@@ -96,9 +126,8 @@ export function buildDiscoveryScope(input: DiscoveryScopeInput = {}): DiscoveryS
     concurrency: Math.min(8, Math.max(1, input.concurrency ?? 4)),
     timeoutMs: input.timeoutMs ?? 8_000,
     followSymlinks: false,
-    includeCollectors:
-      input.includeCollectors ??
-      ["certificates", "tls-endpoint", "source-code", "dependencies", "ssh"],
+    includeCollectors,
+    maxPassiveRecords: input.maxPassiveRecords ?? 50_000,
   };
 }
 

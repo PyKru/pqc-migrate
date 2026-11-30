@@ -9,3 +9,9 @@ export { partitionSourceText } from "./collectors/source-code";
 export { extractSignatureAlgorithm } from "./collectors/certificates";
 export { explainMigrationPriority } from "./prioritize";
 export type { MigrationRecommendation } from "./prioritize";
+export {
+  passiveNetworkCollector,
+  ingestPassiveTelemetryRoots,
+  correlatePassiveEvents,
+  hasExplicitTlsEnrichment,
+} from "./collectors/passive-network";

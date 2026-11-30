@@ -246,7 +246,8 @@ export function assessExposures(
     const strongInventory = group.some(
       (m) =>
         (m.observationKind === "DIRECTLY_OBSERVED" ||
-          m.observationKind === "PARSED_FROM_CONFIGURATION") &&
+          m.observationKind === "PARSED_FROM_CONFIGURATION" ||
+          m.observationKind === "PARSED_FROM_TELEMETRY") &&
         m.confidence.level === "high" &&
         (m.relationshipStrength === "DIRECTLY_AFFECTS" ||
           m.relationshipStrength === "IMPLEMENTATION_SPECIFIC")

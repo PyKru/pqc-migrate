@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { certificatesCollector } from "./collectors/certificates";
 import type { DiscoveryCollector } from "./collectors/contract";
 import { dependenciesCollector } from "./collectors/dependencies";
+import { passiveNetworkCollector } from "./collectors/passive-network";
 import { sourceCodeCollector } from "./collectors/source-code";
 import { sshCollector } from "./collectors/ssh";
 import { tlsEndpointCollector } from "./collectors/tls-endpoint";
@@ -26,6 +27,7 @@ const REGISTRY: DiscoveryCollector[] = [
   sourceCodeCollector,
   dependenciesCollector,
   sshCollector,
+  passiveNetworkCollector,
 ];
 
 export function listCollectors(): Array<{ id: string; version: string }> {
@@ -105,6 +107,16 @@ export async function runDiscovery(
       "Private keys are never collected",
       "Cloud/infrastructure collectors are not implemented in this milestone",
       "Symlinks are not followed",
+      ...(scope.passiveTelemetryRoots.length
+        ? [
+            "Passive telemetry is local-file ingestion only — no outbound network during import",
+            "Passive observation ≠ complete network inventory; missing events ≠ missing assets",
+            "Ordinary NetFlow/IPFIX without explicit TLS enrichment is not cryptographic evidence",
+            "TLS 1.3 cipher suites do not identify key-exchange groups",
+            "Passive reachability is historical observation, not proof the endpoint is currently reachable",
+            "QUIC/HTTP3 coverage depends on telemetry source support (not assumed)",
+          ]
+        : []),
     ],
   };
 }
