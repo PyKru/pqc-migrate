@@ -30,9 +30,11 @@ Source types: `migration/discovery/types.ts`.
 
 | Export | Signature |
 |--------|-----------|
-| `assessDiscovery` | `(report: DiscoveryReport, weights?: RiskWeights, encrypted?: EncryptedDataReport) => AssessmentReport` |
+| `assessDiscovery` | `(report: DiscoveryReport, weights?: RiskWeights, encrypted?: EncryptedDataReport, options?: AssessOptions) => AssessmentReport` |
 | `loadRiskWeights` | `(filePath?: string) => Promise<RiskWeights>` |
 | `DEFAULT_WEIGHTS` | `RiskWeights` constant |
+| `parseRiskPosture` | `(raw?: string) => RiskPosture` — `baseline` \| `elevated` \| `emergency` |
+| `RISK_POSTURE_BANNERS` | `Record<RiskPosture, string>` — operator-selected posture copy |
 | `assessMaturity` | `(input: MaturityInput) => MaturityAssessment` |
 | `MATURITY_LABELS` | `Record<MaturityLevel, string>` |
 
@@ -59,7 +61,10 @@ Re-exports `core/crypto` (encrypt/sign/keyring/self-tests/KATs) plus:
 | Export | Notes |
 |--------|-------|
 | `migrateLegacyBlob` / `sealLegacyRsaDemo` / `simulateNewWrite` | Execution |
-| Planning + `buildSequencingReport` | Sequencing |
+| Planning + `buildSequencingReport` | Sequencing; plan includes pure-PQ destination + classicalDependencies + historicalPlaybook |
+| `PURE_PQ_DESTINATION` / cutover waves A–D | Destination profile ML-KEM-768 + ML-DSA-65 + AES-256-GCM; hybrid `transition-only` |
+| `classifyRsaUsage` / `buildHistoricalRsaPlaybook` | Historical ciphertext honesty (Wave 3) |
+| `custodyStatusReport` | SoftHSM fixture honesty; prioritized cloud-KMS adapter path (Wave 4) |
 | `createOrchestratorJob` / `advanceOrchestrator` / `rollbackOrchestrator` / `orchestratorStatusView` | Orchestrator |
 | `createMigrationCheckpoint` / `restoreFromCheckpoint` / `rollbackGuidance` | Rollback |
 
@@ -75,7 +80,7 @@ Re-exports `core/crypto` (encrypt/sign/keyring/self-tests/KATs) plus:
 | Export | Notes |
 |--------|-------|
 | `PHASE_META`, `MIGRATION_PHASES`, `requireAuthorization` | Phases + authz |
-| `createDefaultPolicy`, `enforceNegotiation`, `assertMeetsMinimum` | Downgrade control |
+| `createDefaultPolicy`, `createPolicyForPosture`, `enforceNegotiation`, `enforceNegotiationForPosture`, `assertMeetsMinimum` | Downgrade control; emergency requires `emergency-audit:` reason prefix |
 | `loadPolicyPack`, `listPolicyPacks` | Sector packs |
 
 ---
@@ -165,18 +170,54 @@ interface RiskWeights {
 type RiskCategory = "critical" | "high" | "medium" | "low" | "informational";
 // critical≥85 · high≥70 · medium≥45 · low≥25 · else informational
 
+/** Operator-selected urgency posture — not proof of a classical RSA break. */
+type RiskPosture = "baseline" | "elevated" | "emergency";
+
+interface AssessOptions {
+  riskPosture?: RiskPosture;      // default "baseline"
+}
+
 interface AssetRisk {
   dependencyId: string;
-  score: number;                 // 0..100 rounded
+  score: number;                 // 0..100 rounded (weighted sum + rsaUrgencyBoost, capped)
   category: RiskCategory;
-  factors: Record<string, number>;
+  factors: Record<string, number>; // includes rsaUrgencyBoost under elevated/emergency
   recommendedSequence: number;   // 1..N after sort by score desc
   rationale: string[];
 }
 
+interface RsaUrgencyBriefing {
+  title: "What changes if classical RSA pressure rises";
+  posture: RiskPosture;
+  postureOperatorSelected: true;
+  disclaimer: string;
+  inventory: {
+    rsaTotal: number;
+    rsa1024: number;
+    rsa2048: number;
+    keyTransport: number;
+    backupWrap: number;
+    databaseWrap: number;
+    longRetentionEnvelopes: number;
+    classicalTls: number;
+    signatureAuth: number;
+  };
+  topAssets: Array<{
+    dependencyId: string;
+    algorithm: string;
+    purpose: string;
+    path: string;
+    score: number;
+    recommendedSequence: number;
+  }>; // length ≤ 10
+  first72HourActions: string[];  // assess → rewrap pilots → dual-sign → cert plan
+}
+
 interface AssessmentReport {
   methodology: string;
-  disclaimer: string;
+  disclaimer: string;            // must not claim RSA-2048 classically broken today
+  riskPosture: RiskPosture;
+  postureBanner: string;         // explicit: posture is operator-selected
   weights: RiskWeights;          // normalized to sum ≈ 1
   assets: AssetRisk[];
   organizationScore: number;     // mean of asset scores
@@ -186,6 +227,7 @@ interface AssessmentReport {
     highHndlAssets: number;
     envelopeCandidates: number;
   };
+  rsaUrgency: RsaUrgencyBriefing;
 }
 ```
 
@@ -400,6 +442,46 @@ interface AuditEvent {
 
 `enforceNegotiation`: weaker negotiated algorithm allowed **only if** `allowExplicitDowngrade && allowlisted && reason`; always appends `DowngradeEvent`.
 
+`createPolicyForPosture(posture)`: same defaults; elevated/emergency keep `allowExplicitDowngrade=false` until operator enables audited overrides.
+
+`enforceNegotiationForPosture(..., "emergency", ...)`: weaker negotiated algorithms additionally require `reason` prefixed with `emergency-audit:`; silent downgrades remain impossible under every posture.
+
+### Migration plan / sequencing (Waves 2–4)
+
+Source: `migration/planning/*`, `core/providers/custody-status.ts`.
+
+```ts
+interface PurePqDestinationProfile {
+  id: "pure-pq-default-v0.1";
+  kem: "ML-KEM-768";
+  signature: "ML-DSA-65";
+  aead: "AES-256-GCM";
+  hybridRole: "transition-only";
+  slhDsa: { role: "evaluation"; defaultAppSignature: false; /* niches: firmware|code-signing */ };
+}
+
+interface MigrationPlan {
+  recommendedPhase: MigrationPhase;          // bridge; default hybrid-dual
+  destinationProfile: PurePqDestinationProfile;
+  purePqEndState: string;
+  hybridRole: "transition-only";
+  cutoverWaves: Array<{ id: "A"|"B"|"C"|"D"; title: string; phaseHint: MigrationPhase; autoReplaceCerts: false }>;
+  classicalDependencies: Array<{ dependencyId: string; algorithm: string; purpose: string; path: string; whyClassical: string }>;
+  historicalPlaybook?: HistoricalRsaPlaybook; // break-glass checklist + classifyRsaUsage findings
+  // …sequence, checkpoints, notes
+}
+
+interface SequencingReport {
+  purePqEndState: string;
+  hybridRole: "transition-only";
+  waves: Array<{ wave: number; id?: string; title: string; nodeIds: string[]; rationale: string; autoReplaceCerts?: false }>;
+  plan: MigrationPlan;
+  custody?: CustodyStatusReport; // hardwareBacked SoftHSM = false; prioritized cloud-kms path planned
+}
+```
+
+Foundation reports include `migrationPlan`, `historicalPlaybook`, and `custody` appendices. Cert/TLS: **assessment + sequencing only** — `autoReplaceProductionCerts` / `autoReplaceCerts` are always `false`.
+
 ### 2.7 Compatibility cell
 
 ```ts
@@ -434,14 +516,25 @@ For each dependency, factor scores ∈ [0,100]:
 | `hndlLifetime` | max overlay from encrypted-data report by `sourcePath`, else 35; overlay maps critical/high/medium/low → 100/80/50/20 |
 
 ```
-score = round( Σ factor_i * weight_i )
+weighted = round( Σ factor_i * weight_i )   // excludes rsaUrgencyBoost from the weighted sum
+score = min(100, weighted + rsaUrgencyBoost)
 ```
+
+`rsaUrgencyBoost` (additive, operator posture — **not** a classical-break claim):
+
+| Posture | Boost targets |
+|---------|---------------|
+| `baseline` | 0 (quantum / HNDL weights only) |
+| `elevated` | RSA-1024 (≤28); long-lived RSA wraps key-transport / backup / DB / retention (≤22); classical-only RSA TLS (≤14) |
+| `emergency` | RSA-1024 (≤40); RSA wraps (≤36); RSA signature/cert auth (≤34); classical-only RSA TLS (≤30) |
+
+Do **not** auto-delete or auto-rotate keys from scoring.
 
 Assets sorted by `score` descending; `recommendedSequence = index + 1`.  
 `organizationScore = round(mean(scores))` (0 if empty).  
 `quantumReadiness = max(0, 100 - organizationScore)`.
 
-Scores prioritize work; they are **not** cryptographic assurances.
+Scores prioritize work; they are **not** cryptographic assurances. CLI: `--posture baseline|elevated|emergency` on `assess`, `report`, `plan`, `maturity`, and `estate assess`.
 
 ---
 

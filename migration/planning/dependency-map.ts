@@ -4,6 +4,12 @@ import type { EncryptedDataReport } from "../discovery/encrypted-data";
 import type { CertificateInventoryReport } from "../../infrastructure/certificates/inventory";
 import type { TlsAssessmentReport } from "../../infrastructure/tls/assess";
 import { planFromAssessment, type MigrationPlan } from "./index";
+import {
+  PURE_PQ_CUTOVER_WAVES,
+  purePqEndStateSummary,
+} from "./destination-profile";
+import type { CustodyStatusReport } from "../../core/providers/custody-status";
+import { custodyStatusReport } from "../../core/providers/custody-status";
 
 export interface DependencyNode {
   id: string;
@@ -28,13 +34,19 @@ export interface SequencingReport {
   createdAt: string;
   map: DependencyMap;
   plan: MigrationPlan;
+  /** Pure-PQ destination end state (Wave 2). */
+  purePqEndState: string;
+  hybridRole: "transition-only";
   waves: Array<{
     wave: number;
+    id?: string;
     title: string;
     nodeIds: string[];
     rationale: string;
+    autoReplaceCerts?: false;
   }>;
   executiveSummary: string[];
+  custody?: CustodyStatusReport;
 }
 
 function systemOf(pathStr: string): string {
@@ -143,50 +155,77 @@ export function buildSequencingReport(input: {
   certificates?: CertificateInventoryReport;
   tls?: TlsAssessmentReport;
   encrypted?: EncryptedDataReport;
+  includeCustody?: boolean;
 }): SequencingReport {
   const map = buildDependencyMap(input);
-  const plan = planFromAssessment(input.discovery, input.assessment);
+  const plan = planFromAssessment(input.discovery, input.assessment, {
+    riskPosture: input.assessment.riskPosture,
+  });
   const ranked = [...map.nodes].sort((a, b) => b.priority - a.priority);
 
-  const waves = [
-    {
-      wave: 1,
-      title: "Discover & protect long-lived data",
-      nodeIds: ranked
-        .filter((n) => n.kind === "encrypted-data" || n.priority >= 80)
-        .slice(0, 12)
-        .map((n) => n.id),
-      rationale:
-        "Prioritize harvest-now-decrypt-later exposure and high-score RSA dependencies.",
-    },
-    {
-      wave: 2,
-      title: "Pilot hybrid-dual on terminating TLS / API paths",
-      nodeIds: ranked
-        .filter((n) => n.kind === "tls" || n.kind === "crypto")
-        .slice(0, 12)
-        .map((n) => n.id),
-      rationale:
-        "Enable hybrid envelopes and dual signatures where clients can be piloted safely.",
-    },
-    {
-      wave: 3,
-      title: "Certificate path assessment (non-forced)",
-      nodeIds: ranked.filter((n) => n.kind === "certificate").map((n) => n.id),
-      rationale:
-        "Assess CA/client PQ readiness; do not force unsupported certificates into production chains.",
-    },
-  ];
+  const wrapNodes = ranked
+    .filter(
+      (n) =>
+        n.kind === "encrypted-data" ||
+        /backup|wrap|key-transport|database|historical|archive/i.test(n.label) ||
+        n.priority >= 80,
+    )
+    .slice(0, 12)
+    .map((n) => n.id);
+
+  const signNodes = ranked
+    .filter((n) =>
+      /signature|code-signing|api-authentication|certificate-auth/i.test(n.label),
+    )
+    .slice(0, 12)
+    .map((n) => n.id);
+
+  const cryptoNodes = ranked
+    .filter((n) => n.kind === "crypto")
+    .slice(0, 12)
+    .map((n) => n.id);
+
+  const certTlsNodes = ranked
+    .filter((n) => n.kind === "certificate" || n.kind === "tls")
+    .map((n) => n.id);
+
+  const waves = PURE_PQ_CUTOVER_WAVES.map((w, index) => {
+    const nodeIds =
+      w.id === "A"
+        ? wrapNodes
+        : w.id === "B"
+          ? signNodes.length > 0
+            ? signNodes
+            : cryptoNodes
+          : w.id === "C"
+            ? cryptoNodes
+            : certTlsNodes;
+    return {
+      wave: index + 1,
+      id: w.id,
+      title: `Wave ${w.id}: ${w.title}`,
+      nodeIds,
+      rationale: w.summary,
+      autoReplaceCerts: false as const,
+    };
+  });
+
+  const endState = purePqEndStateSummary();
 
   return {
     createdAt: new Date().toISOString(),
     map,
     plan,
+    purePqEndState: endState,
+    hybridRole: "transition-only",
     waves,
     executiveSummary: [
       `${map.nodes.length} nodes / ${map.edges.length} edges in dependency map`,
       `Organization risk score ${input.assessment.organizationScore} (not a security guarantee)`,
-      `Recommended phase: ${plan.recommendedPhase}`,
+      `Risk posture: ${input.assessment.riskPosture} (operator-selected)`,
+      `Pure-PQ destination: ${endState}`,
+      `${plan.classicalDependencies.length} classical-dependent asset(s) remain`,
+      `Recommended bridge phase: ${plan.recommendedPhase} (hybrid is transition-only)`,
       ...(input.encrypted
         ? [
             `${input.encrypted.summary.highHndl} encrypted-data assets with high/critical HNDL risk`,
@@ -195,6 +234,10 @@ export function buildSequencingReport(input: {
       ...(input.tls
         ? [`${input.tls.summary.classicalOnly} classical-only TLS terminations detected`]
         : []),
+      "Cert/TLS: assessment + sequencing only — never auto-replace production certificates.",
+      "Urgency rewrap reduces future exposure; it does not un-leak past harvests.",
     ],
+    custody:
+      input.includeCustody === false ? undefined : custodyStatusReport(),
   };
 }

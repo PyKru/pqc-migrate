@@ -39,32 +39,49 @@ export function classifyRsaUsage(hint: {
   purpose?: string;
   hasNestedSymmetric?: boolean;
 }): RsaUsageAssessment {
-  if (hint.purpose === "digital-signature") {
+  const purpose = hint.purpose ?? "";
+
+  if (
+    purpose === "digital-signature" ||
+    purpose === "code-signing" ||
+    purpose === "api-authentication"
+  ) {
     return {
       classification: "digital-signature",
       canMigrateWithMlKemAlone: false,
       guidance: [
-        "Use dual-sign (RSA-PSS + ML-DSA); signatures do not re-protect historical ciphertext.",
+        "Use dual-sign (RSA-PSS + ML-DSA-65); signatures do not re-protect historical ciphertext.",
+        "SLH-DSA remains evaluation for firmware/code-signing niches — not the default app signature.",
       ],
       reversible: true,
     };
   }
-  if (hint.purpose === "certificate-auth") {
+  if (
+    purpose === "certificate-auth" ||
+    purpose === "tls" ||
+    purpose === "ca-infrastructure"
+  ) {
     return {
       classification: "certificate-authentication",
       canMigrateWithMlKemAlone: false,
       guidance: [
-        "Certificate migration is PKI/TLS — not envelope rewrap; never auto-replace certs.",
+        "Certificate/TLS migration is PKI sequencing — not envelope rewrap; never auto-replace production certs.",
       ],
       reversible: true,
     };
   }
-  if (hint.hasNestedSymmetric) {
+  if (
+    hint.hasNestedSymmetric ||
+    purpose === "key-transport" ||
+    purpose === "backup-encryption" ||
+    purpose === "database-encryption"
+  ) {
     return {
       classification: "key-transport-envelope",
       canMigrateWithMlKemAlone: false,
       guidance: [
-        "Preserve DEK; rewrap with hybrid RSA+ML-KEM; keep original blob until validated.",
+        "Preserve DEK; rewrap with hybrid RSA+ML-KEM (transition-only) toward ML-KEM-768; keep original blob until validated.",
+        "Urgency rewrap reduces future exposure; it does not un-leak past harvests.",
       ],
       reversible: true,
     };
@@ -74,7 +91,7 @@ export function classifyRsaUsage(hint: {
     canMigrateWithMlKemAlone: false,
     guidance: [
       "Confirm private key still decrypts.",
-      "Decrypt once under authorization, re-encrypt with AEAD+hybrid KEM, retain original ciphertext.",
+      "Decrypt once under authorization, re-encrypt with AES-256-GCM + hybrid/PQ KEM, retain original ciphertext.",
       "ML-KEM cannot open historical RSA-OAEP ciphertext by itself.",
     ],
     reversible: true,

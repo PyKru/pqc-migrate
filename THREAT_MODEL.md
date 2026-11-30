@@ -103,6 +103,19 @@ See `ARCHITECTURE.md` → *Architectural stance — modular, provider-independen
 4. When HSM/KMS adapters are used, the external module’s access control is correctly configured.  
 5. TLS hybrid KEX availability depends on the **operator’s** terminator build — the platform assesses, it does not invent handshakes.  
 
+### 5.1 Rumor vs evidence (classical RSA pressure)
+
+Public rumor cycles (e.g. claims that a lab “cracked RSA-2048”) are **not** product evidence. PQC Migrate:
+
+- Does **not** claim RSA-2048 is classically broken today without cited public cryptanalysis.  
+- Treats accelerated classical RSA failure as an **operator-selected planning posture** (`baseline` \| `elevated` \| `emergency`), surfaced explicitly as operator-selected — not as cryptographic proof.  
+- Still prioritizes quantum / harvest-now-decrypt-later (HNDL) migration under `baseline`; elevated/emergency only **compress ranking** for RSA-1024, long-lived wraps, and classical-only TLS / signature auth.  
+- Never auto-deletes or auto-rotates keys from urgency scoring.
+
+See [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) and [`docs/cryptographic-standards.md`](./docs/cryptographic-standards.md).
+
+Related product moves (still not break claims): pure-PQ destination planning ([`migration/planning/destination-profile.ts`](./migration/planning/destination-profile.ts)), historical break-glass playbook ([`docs/rsa-historical-playbook.md`](./docs/rsa-historical-playbook.md)), and custody honesty ([`LIMITATIONS.md`](./LIMITATIONS.md) Track 3 — SoftHSM is a fixture).  
+
 ---
 
 ## 6. Risks and mitigations

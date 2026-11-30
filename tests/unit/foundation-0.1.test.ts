@@ -55,6 +55,7 @@ describe("Foundation 0.1.0 — engines and maturity", () => {
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("Maturity");
     const csv = renderFoundationReport(bundle, "csv");
-    expect(csv.split("\n")[0]).toMatch(/priority/i);
+    expect(csv).toMatch(/# postureBanner:/);
+    expect(csv.split("\n").find((line) => /priority/i.test(line))).toBeTruthy();
   });
 });

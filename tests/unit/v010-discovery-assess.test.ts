@@ -80,7 +80,9 @@ describe("v0.1.0 discovery & assessment skill gaps", () => {
     expect(html).toContain("Executive summary");
     expect(html).toContain("Local report");
     const csv = renderFoundationReport(bundle, "csv");
-    expect(csv.split("\n")[0]).toContain("category");
+    const header = csv.split("\n").find((line) => line.includes("category"));
+    expect(header).toBeTruthy();
+    expect(header!).toContain("category");
   });
 
   it("assesses TLS and SSH configs read-only", async () => {

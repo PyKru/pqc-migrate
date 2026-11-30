@@ -56,7 +56,7 @@ describe("v0.1.0 realistic enterprise test estate", () => {
     expect(result.discoveryTotal).toBeGreaterThanOrEqual(10);
     expect(result.certificateCount).toBeGreaterThanOrEqual(6);
     expect(result.encryptedEnvelopeCandidates).toBeGreaterThanOrEqual(1);
-    expect(result.sequencingWaves).toBeGreaterThanOrEqual(1);
+    expect(result.sequencingWaves).toBeGreaterThanOrEqual(4);
     expect(result.executiveSummary.length).toBeGreaterThan(0);
     expect(result.coverage.rsa2048).toBe(true);
     expect(result.coverage.rsa3072).toBe(true);

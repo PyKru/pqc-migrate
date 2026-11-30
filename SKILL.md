@@ -17,10 +17,12 @@ description: Build PQC Migrate, an enterprise-grade, open-source post-quantum cr
 | **`LIMITATIONS.md`** | Visible, measurable limitations + progressive tracks/gates |
 | **`gates/*/GATE.md`** | Independent release gates (PQC, runtime, HSM/KMS, assurance) |
 | **`skills/enterprise-pilot-readiness/SKILL.md`** | Controlled enterprise pilot on stable **v0.1.0** — demo over feature sprawl |
+| **`skills/rsa-urgency-readiness/SKILL.md`** | Compressed classical-RSA timeline planning (`baseline` \| `elevated` \| `emergency`) without false break claims |
 
 **Rule:** Implement against `ARCHITECTURE.md` + `CONTRACTS.md`. Do not invent parallel architectures or alternate wire/scoring contracts. If behavior changes, update the blueprint/contracts and code SoT in the same change.  
 **Rule:** Do not claim “no limitations.” Update `LIMITATIONS.md` when gaps change. Runtime visibility and HSM/KMS are **independent products** — do not mark them complete via platform MVP alone.  
-**Rule:** The project is in **Enterprise Pilot Readiness** ([`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md)). For pilot/deploy/estate-demo work, follow [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) — keep v0.1.0, preserve the ≥123-test baseline, deprioritize feature expansion, prioritize a coherent E2E estate demonstration.
+**Rule:** The project is in **Enterprise Pilot Readiness** ([`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](./docs/PHASE-ENTERPRISE-PILOT-READINESS.md)). For pilot/deploy/estate-demo work, follow [`skills/enterprise-pilot-readiness/SKILL.md`](./skills/enterprise-pilot-readiness/SKILL.md) — keep v0.1.0, preserve the ≥123-test baseline, deprioritize feature expansion, prioritize a coherent E2E estate demonstration.  
+**Rule:** For RSA urgency / “what if classical RSA fails sooner” work, follow [`skills/rsa-urgency-readiness/SKILL.md`](./skills/rsa-urgency-readiness/SKILL.md) one wave at a time — never claim RSA-2048 is classically broken without public evidence; posture is always operator-selected.
 
 ---
 

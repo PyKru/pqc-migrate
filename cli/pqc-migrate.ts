@@ -3,7 +3,11 @@
  * pqc-migrate — enterprise CLI for post-quantum migration operations.
  * Destructive / mutating commands require --authorize YES.
  */
-import { assessDiscovery, loadRiskWeights } from "../migration/assessment";
+import {
+  assessDiscovery,
+  loadRiskWeights,
+  parseRiskPosture,
+} from "../migration/assessment";
 import {
   assessEncryptedData,
   discoverCryptoEstate,
@@ -28,7 +32,9 @@ import {
 } from "../core/crypto";
 import {
   createDefaultPolicy,
+  createPolicyForPosture,
   enforceNegotiation,
+  enforceNegotiationForPosture,
   MIGRATION_PHASES,
   type MigrationPhase,
 } from "../core/policy-engine";
@@ -91,15 +97,15 @@ function usage() {
 Discovery & assessment (first product):
   discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
   inventory --path <dir>
-  assess --path <dir> [--weights <json>]
-  report --path <dir> [--weights <json>] [--format json|yaml|html|csv] [--out <file>]
-  maturity --path <dir>
+  assess --path <dir> [--weights <json>] [--posture baseline|elevated|emergency]
+  report --path <dir> [--weights <json>] [--posture baseline|elevated|emergency] [--format json|yaml|html|csv] [--out <file>]
+  maturity --path <dir> [--posture baseline|elevated|emergency]
   certificates inspect --path <dir>
   tls assess --path <dir>
   tls endpoint --host <name> --authorize YES [--port 443] [--max-connections 12]
   data inspect --path <dir>
   ssh assess --path <dir>
-  plan --path <dir> [--weights <json>]
+  plan --path <dir> [--weights <json>] [--posture baseline|elevated|emergency]
   hsm probe|provision --label <name>
   kms create --alias <name>
 
@@ -123,7 +129,7 @@ Enterprise (phases 4–5):
   security evidence
   enterprise all --path <dir>
   pilot validate [--path <dir>]
-  estate assess [--path <dir>]
+  estate assess [--path <dir>] [--posture baseline|elevated|emergency]
   bench
   audit [--out <file>]
 
@@ -150,13 +156,20 @@ Local-first: discovery and reports stay on this machine unless you copy --out fi
 `;
 }
 
-async function fullReport(root: string, weightsPath?: string) {
+async function fullReport(
+  root: string,
+  weightsPath?: string,
+  postureRaw?: string,
+) {
   const weights = await loadRiskWeights(weightsPath);
+  const riskPosture = parseRiskPosture(postureRaw);
   const discovery = await discoverCryptoEstate(root);
   const encrypted = await assessEncryptedData(root);
   const certificates = await inventoryCertificates(root);
   const tls = await assessTlsConfigs(root);
-  const assessment = assessDiscovery(discovery, weights, encrypted);
+  const assessment = assessDiscovery(discovery, weights, encrypted, {
+    riskPosture,
+  });
   const sequencing = buildSequencingReport({
     discovery,
     assessment,
@@ -281,7 +294,15 @@ async function main() {
     );
     const estate =
       argValue(args, "--path") || "./examples/enterprise-estate";
-    const result = await assessEnterpriseEstate(estate);
+    let riskPosture;
+    try {
+      riskPosture = parseRiskPosture(argValue(args, "--posture"));
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 3;
+      return;
+    }
+    const result = await assessEnterpriseEstate(estate, { riskPosture });
     print(
       {
         productVersion: result.productVersion,
@@ -291,6 +312,13 @@ async function main() {
         discoveryTotal: result.discoveryTotal,
         organizationScore: result.organizationScore,
         maturityLevel: result.maturityLevel,
+        riskPosture: result.riskPosture,
+        postureBanner: result.postureBanner,
+        rsaUrgency: result.rsaUrgency,
+        purePqEndState: result.purePqEndState,
+        classicalDependencyCount: result.classicalDependencyCount,
+        historicalPlaybookTitle: result.historicalPlaybookTitle,
+        custodyHardwareBacked: result.custodyHardwareBacked,
         encryptedEnvelopeCandidates: result.encryptedEnvelopeCandidates,
         certificateCount: result.certificateCount,
         sequencingWaves: result.sequencingWaves,
@@ -363,6 +391,16 @@ async function main() {
       negotiated: "ML-KEM-512",
       reason: "interop pilot",
     });
+    const emergencyPolicy = createPolicyForPosture("emergency");
+    const emergencyDenied = enforceNegotiationForPosture(
+      emergencyPolicy,
+      "emergency",
+      {
+        requested: "ML-KEM-768",
+        negotiated: "RSA-OAEP-SHA256",
+        reason: "missing audit prefix",
+      },
+    );
 
     const hsm = hsmPublicMaterial(handle);
     print(
@@ -376,7 +414,14 @@ async function main() {
           kemPublicKeyB64: toBase64(hsm.kemPublicKey),
         },
         kmsAlias: alias,
-        policy: { denied, allowed, audit: policy.auditLog },
+        policy: {
+          denied,
+          allowed,
+          emergencyDenied,
+          audit: policy.auditLog,
+        },
+        destinationHint:
+          "ML-KEM-768 + ML-DSA-65 with AES-256-GCM; hybrid transition-only",
       },
       format,
     );
@@ -573,7 +618,16 @@ async function main() {
   if (cmd === "maturity") {
     const root = argValue(args, "--path") || "./examples/sample-estate";
     const weightsPath = argValue(args, "--weights");
-    const report = await fullReport(root, weightsPath);
+    let postureRaw: string | undefined;
+    try {
+      postureRaw = argValue(args, "--posture");
+      parseRiskPosture(postureRaw);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 3;
+      return;
+    }
+    const report = await fullReport(root, weightsPath, postureRaw);
     const { assessMaturity } = await import("../engines/risk/maturity");
     const { roundTripProof } = await import("../migration/validation");
     const { createHybridKeyring } = await import("../core/crypto");
@@ -600,6 +654,14 @@ async function main() {
   ) {
     const root = argValue(args, "--path") || "./examples/sample-estate";
     const weightsPath = argValue(args, "--weights");
+    const postureRaw = argValue(args, "--posture");
+    try {
+      parseRiskPosture(postureRaw);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 3;
+      return;
+    }
 
     if (cmd === "discover" || cmd === "inventory") {
       const deep = !hasFlag(args, "--no-deep");
@@ -632,7 +694,7 @@ async function main() {
       return;
     }
 
-    const report = await fullReport(root, weightsPath);
+    const report = await fullReport(root, weightsPath, postureRaw);
     if (cmd === "assess") {
       print(report.assessment, format);
       return;

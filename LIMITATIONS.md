@@ -73,13 +73,14 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 
 | ID | Limitation | Metric | Gate | Status | Next |
 |----|------------|--------|------|--------|------|
-| L-HSM-01 | Sealed software HSM remains; SoftHSM PKCS#11 covers classical RSA | capability matrix + integration test | `gates/hsm-kms` | **partial** | Vendor hardware PKCS#11 still open |
-| L-HSM-02 | Cloud KMS is local sealed API-shape, not AWS/GCP/Azure | Describe API returns `provider: local-sealed-kms` | `gates/hsm-kms` | **partial** | Vendor adapters behind same alias interface |
+| L-HSM-01 | Sealed software HSM remains; SoftHSM PKCS#11 is a **software fixture** for classical RSA — not hardware validated | capability matrix + `hardwareBacked:false` + integration test | `gates/hsm-kms` | **partial** | Vendor hardware PKCS#11 still open; SoftHSM stays fixture-only |
+| L-HSM-02 | Cloud KMS is local sealed API-shape, not AWS/GCP/Azure | Describe API returns `provider: local-sealed-kms` | `gates/hsm-kms` | **partial** | **Prioritized path:** one real cloud KMS adapter behind the existing alias/handle interface (`0.2.0-cloud`) |
 | L-HSM-03 | Secrets must never appear in describe/public APIs | Non-export asserts in gate | `gates/hsm-kms` | **mitigated** | Retain asserts across vendor adapters |
 | L-HSM-04 | SoftHSM/PKCS#11 may be absent in some CI images | integration test skips cleanly if unavailable | `gates/hsm-kms` | **partial** | Document SoftHSM in CI images where required |
 
 **Gate exit (Track 3 software):** `npm run test:gate:hsm-kms` passes.  
-**Release rule:** “Real HSM/KMS integration” marketing language requires product version ≥ `0.2.0-pkcs11` or `0.2.0-cloud` in `gates/hsm-kms/GATE.md`, **not** merely platform `0.1.0`.
+**Release rule:** “Real HSM/KMS integration” marketing language requires product version ≥ `0.2.0-pkcs11` or `0.2.0-cloud` in `gates/hsm-kms/GATE.md`, **not** merely platform `0.1.0`.  
+**Wave 4 posture:** Cert/TLS remains assessment + sequencing only (never auto-replace production certs). Prefer provider-swappable FIPS modules for regulated pilots; do **not** claim whole-product FIPS 140-3 (`L-PQC-04`). Statuses move with gate evidence — see `core/providers/custody-status.ts`.
 
 ---
 
