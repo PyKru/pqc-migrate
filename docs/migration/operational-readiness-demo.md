@@ -44,6 +44,11 @@ Evidence written to:
 - `docs/evidence/migration-readiness/migration-readiness-report.md`
 - `docs/evidence/migration-readiness/inventory-snapshot.json`
 
+## Independent verification
+
+Benchmarking reproduction (treat demo output as a claim until reproduced):  
+[`operational-readiness-verification.md`](./operational-readiness-verification.md)
+
 ## Assurance boundary
 
 > This package provides locally reproducible cryptographic interoperability and execution evidence. It is not third-party certification, independent organizational attestation, or proof of FIPS 140-3 validation.

@@ -49,9 +49,9 @@ PQC Migrate’s published positioning is an **infrastructure visibility and migr
 | Access | Public repo; runs locally (`npm ci`) |
 | Sources | This repository; [`docs/migration/provider-compatibility.md`](./migration/provider-compatibility.md); [`LIMITATIONS.md`](../LIMITATIONS.md) |
 
-**Verified strengths (RV):** filesystem/estate discovery (keys, certs, config, regex API hints across several languages); certificate inventory; TLS and SSH config assessment; explainable risk + maturity; hybrid migration planning; local ML-KEM/ML-DSA via `noble-post-quantum`; SoftHSM PKCS#11 classical fixture; AWS KMS adapter (not LIVE-SERVICE-VERIFIED without soak evidence); JSON/YAML/HTML/CSV reports; claim verifier / progressive gates.
+**Verified strengths (RV):** filesystem/estate discovery (keys, certs, config, regex API hints across several languages); certificate inventory; TLS and SSH config assessment; explainable risk + maturity; hybrid migration planning; local ML-KEM/ML-DSA via `noble-post-quantum`; SoftHSM PKCS#11 classical fixture; AWS KMS adapter (not LIVE-SERVICE-VERIFIED without soak evidence); JSON/YAML/HTML/CSV reports; claim verifier / progressive gates; **operational readiness demo** (`npm run demo:migration-readiness`) independently reproduced **22/22** steps covering inventory→hybrid phases→lifecycle→protocol demos→anti-downgrade/rollback on a **synthetic** estate ([verification](./migration/operational-readiness-verification.md)).
 
-**Verified gaps (RV):** no CycloneDX CBOM emit/ingest in repo (grep of tree on review date); runtime visibility product is `0.1.0-alpha` (maps-only); SoftHSM ≠ hardware HSM; no whole-product FIPS claim; OpenSSL OQS interop optional/soft-skip.
+**Verified gaps (RV):** no CycloneDX CBOM emit/ingest in repo (grep of tree on review date); runtime visibility product is `0.1.0-alpha` (maps-only); SoftHSM ≠ hardware HSM; no whole-product FIPS claim; OpenSSL OQS interop optional/soft-skip; readiness demo is **not** production orchestration (ephemeral keyrings/checkpoints; fixture estate; weak optional-provider outage step; partial evidence binding).
 
 ---
 

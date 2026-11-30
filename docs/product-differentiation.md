@@ -21,6 +21,7 @@ This review refuses unsupported superiority claims. Where commercial depth was n
 | **Local-first visibility + planning** | CLI discover/assess/plan/report; inventory stays on-prem unless operator exports (**RV**) | Regulated orgs often cannot ship crypto estate maps to a SaaS CBOM cloud on day one |
 | **Honest capability states** | Provider matrix + LIMITATIONS + claim verifier + four progressive gates (**RV**) | Auditors distrust “PQC ready 87%” dashboards without evidence grades |
 | **Hybrid transition model** | Classical ↔ PQ coexistence, sequencing, rollback-oriented migration model; ML-KEM/ML-DSA via providers (**RV**) | Matches NIST/hybrid guidance without forcing overnight RSA retirement |
+| **Executable readiness demo** | `demo:migration-readiness` — **22/22** independently reproduced; silent-downgrade refusal + in-memory checkpoint restore (**RV**) | Gives design partners a single command that exercises inventory→hybrid→rollback without claiming production orchestration |
 | **Vendor-neutral providers** | Modular providers; SoftHSM fixture and AWS adapter explicitly *not* over-claimed (**RV**) | Avoids lock-in to a single CA or sensor vendor for planning work |
 | **Reproducible pilot pack** | Reference estate demo, evidence register, design-partner checklist (**RV**) | Independent evaluation is the stated next milestone — process differentiation |
 
@@ -129,6 +130,22 @@ This is **not** a new engine. It is packaging the honesty system as the thing pa
 4. **Sell the pilot evidence pack** as the enterprise adoption wedge.  
 5. Treat DigiCert / IBM / SandboxAQ as **ecosystem neighbors** (export/import, design-partner coexistence), not scoreboard enemies.
 
-Final market statement suitable for partners:
+### Operational readiness milestone (verified 2026-11-30)
 
-> PQC Migrate is competitive as a **local, vendor-neutral migration-planning and evidence layer**. It is behind commercial multi-sensor and CA platforms on breadth of ingest/remediation, and behind CBOM-native open tools on interchange — until CBOM export/ingest ships. Its distinctive position is **honest, hybrid-aware planning that can interoperate** with CBOM producers and protocol scanners without requiring organizations to replace their CA or sensor stack.
+Independent reproduction confirmed the executable demo claim (**22/22**). Differentiation update:
+
+| Credit | Limit |
+|--------|-------|
+| Rare OSS combo: discover synthetic estate → real hybrid crypto phases → policy anti-downgrade → executable checkpoint restore | Estate is **demo fixtures**, not a customer production app |
+| Rollback is **code-executed**, not brochure-only | State is **in-memory** for the demo run |
+| Silent downgrade refusals are **policy-executed** | Optional-provider “outage” step does not inject failure |
+
+Do **not** market this milestone as production-ready migration orchestration versus DigiCert / IBM / SandboxAQ.
+
+Full step map: [`migration/operational-readiness-verification.md`](./migration/operational-readiness-verification.md).
+
+---
+
+## Final market statement suitable for partners
+
+> PQC Migrate is competitive as a **local, vendor-neutral migration-planning and evidence layer**, now with a **reproducible operational readiness demonstration** (classical/hybrid/PQ paths, anti-downgrade, executable demo rollback). It is behind commercial multi-sensor and CA platforms on breadth of ingest/remediation, and behind CBOM-native open tools on interchange — until CBOM export/ingest ships. Its distinctive position is **honest, hybrid-aware planning that can interoperate** with CBOM producers and protocol scanners without requiring organizations to replace their CA or sensor stack — and without over-claiming the readiness demo as production orchestration.

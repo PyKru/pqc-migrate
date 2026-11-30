@@ -1,7 +1,8 @@
 # Competitive capability matrix
 
-**Review date (UTC):** 2026-11-30  
+**Review date (UTC):** 2026-11-30 (updated same day after independent `demo:migration-readiness` reproduction)  
 **PQC Migrate version:** `0.1.0`  
+**Operational demo verification:** [`migration/operational-readiness-verification.md`](./migration/operational-readiness-verification.md) — claim **22/22 reproduced**; **not** classified as production orchestration.  
 **Legend:** See [`competitive-landscape.md`](./competitive-landscape.md) evidence grades (**RV / SV / DS / M / NO**).  
 **Cell values:**
 
@@ -62,13 +63,14 @@ Abbreviations: **PM** = PQC Migrate · **MAT** = PQC-MAT · **OQS** = Open Quant
 
 | Capability | PM | MAT | OQS | PS | DC | IBM | SAQ | CBOM |
 |------------|----|-----|-----|----|----|-----|-----|------|
-| Hybrid migration | **Y** hybrid coexistence + planning (**RV**) | **P** recommends hybrid in score (**SV**) | **Y** hybrid TLS constructions (**SV**) | **P** detects hybrid KEMs (**SV**) | **P** remediation journeys (**DS**) | **P** remediation verify by rescan (**DS**) | **Y** algorithm migration + impact (**DS**) | n/a |
+| Hybrid migration | **Y** planning + **executable** classical/hybrid/PQ envelope paths in `demo:migration-readiness` on synthetic estate (**RV**); not live-app orchestration | **P** recommends hybrid in score (**SV**) | **Y** hybrid TLS constructions (**SV**) | **P** detects hybrid KEMs (**SV**) | **P** remediation journeys (**DS**) | **P** remediation verify by rescan (**DS**) | **Y** algorithm migration + impact (**DS**) | n/a |
 | PQC algorithm recommendations | **Y** ML-KEM/ML-DSA paths (**RV**) | **Y** per-algorithm recommendations (**SV**) | **Y** NIST-aligned algs (**SV**) | — | **P** (**DS**) | **P** (**DS**) | **P** (**DS**) | n/a |
-| Application compatibility | **Y** compatibility reports/phases (**RV**) | — | **P** protocol demos (**SV**) | — | — | **P** crypto-agility opportunities (**DS**) | **Y** impact assessment (**DS**) | n/a |
+| Application compatibility | **P→Y scoped:** phase compatibility + dual-sign/KEM demos (**RV**); **no** live consuming-app middleware integration proven | — | **P** protocol demos (**SV**) | — | — | **P** crypto-agility opportunities (**DS**) | **Y** impact assessment (**DS**) | n/a |
 | Certificate transition | **P** plan/interop docs; no auto-replace prod certs (**RV**) | — | **P** PQ cert demos (**SV**) | — | **Y** CA-adjacent lifecycle (**DS**) | — | **P** cert rotation claims (**DS/M**) | n/a |
-| Key-management integration | **P** sealed/SoftHSM/AWS adapter honesty matrix (**RV**) | — | n/a | — | — | **P** vaults (**DS**) | **P** (**DS**) | n/a |
-| Migration validation | **Y** selftest/KATs/gates/round-trip (**RV**) | — | **Y** lib tests/benchmarks (**SV**) | — | **P** progress tracking (**DS**) | **P** rescan verify (**DS**) | **P** (**DS**) | **P** compliance checks (Themis) (**SV**) |
-| Rollback and recovery | **Y** migration rollback controls in product model (**RV**) | — | n/a | — | — | — | **P** orchestration claims (**DS/M**) | n/a |
+| Key-management integration | **P** sealed/SoftHSM/AWS adapter honesty matrix (**RV**); demo keyrings are ephemeral in-process | — | n/a | — | — | **P** vaults (**DS**) | **P** (**DS**) | n/a |
+| Migration validation | **Y** selftest/KATs/gates + **22/22** readiness demo reproduction (**RV**) | — | **Y** lib tests/benchmarks (**SV**) | — | **P** progress tracking (**DS**) | **P** rescan verify (**DS**) | **P** (**DS**) | **P** compliance checks (Themis) (**SV**) |
+| Rollback and recovery | **Y** executable in-memory checkpoint restore (**RV**); guidance strings also present; **not** durable fleet rollback | — | n/a | — | — | — | **P** orchestration claims (**DS/M**) | n/a |
+| Silent-downgrade refusal | **Y** policy refuses weaker negotiation in demo (**RV**) | — | n/a | — | **P** policy claims (**DS/M**) | **P** (**DS/M**) | **P** (**DS/M**) | n/a |
 
 ---
 
@@ -93,6 +95,7 @@ Abbreviations: **PM** = PQC Migrate · **MAT** = PQC-MAT · **OQS** = Open Quant
 3. **PQC-MAT leads open CBOM-native discovery+score** for code/network (**SV**) but disclaims production hardening (**SV**).
 4. **Commercial suites lead multi-source enterprise ingest and remediation workflow** in public docs (**DS**); depth behind paywalls remains **NO**.
 5. **PQC Migrate’s uncommon combination (RV):** local estate discovery + risk/maturity + hybrid planning + in-repo PQC providers + progressive honesty gates/LIMITATIONS — without claiming CA replacement or full runtime tracing.
+6. **Operational readiness demo (RV 2026-11-30):** `npm run demo:migration-readiness` independently reproduced **22/22** on synthetic `examples/migration-demo-app`. Treat as **executable demonstration**, not production migration orchestration (no persistent ops state; inventory is demo fixtures; optional-provider “outage” step is weak).
 
 ---
 
