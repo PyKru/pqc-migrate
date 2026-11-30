@@ -1,0 +1,8 @@
+{
+  "name": "discovery-lab-app",
+  "private": true,
+  "dependencies": {
+    "@noble/post-quantum": "^0.0.0",
+    "jsonwebtoken": "^9.0.0"
+  }
+}

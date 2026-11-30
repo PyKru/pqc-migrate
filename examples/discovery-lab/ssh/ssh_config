@@ -1,0 +1,2 @@
+HostKeyAlgorithms ssh-ed25519,rsa-sha2-256
+KexAlgorithms curve25519-sha256,diffie-hellman-group14-sha256

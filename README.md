@@ -165,9 +165,23 @@ Components map to `engines/`, `core/`, `migration/` (including `migration/assura
 | Process-crash rollback | Implemented | child exit 77 → resume/rollback |
 | Independent closure of P0.1 | **Pending separate reviewer** | [`next-assurance-milestone.md`](./docs/migration/next-assurance-milestone.md) |
 
+### Cryptographic discovery (normalized inventory)
+
+Multi-collector engine under `discovery/` — TLS (allowlisted), certificates, source, dependencies, SSH — with explicit observation kinds, quantum classification, dedupe, and CBOM export.
+
+```bash
+npm run demo:discovery
+npm run test:discovery
+npm run pqc -- discovery run --path ./examples/discovery-lab
+```
+
+Docs: [`docs/discovery/architecture.md`](./docs/discovery/architecture.md) · [`discovery-demo.md`](./docs/discovery/discovery-demo.md) · [`known-limitations.md`](./docs/discovery/known-limitations.md)
+
+**Not claimed:** complete enterprise discovery, cloud collectors, or production detection accuracy.
+
 ### CBOM
 
-CycloneDX **1.6** export / validate / import — [`docs/cbom-interoperability.md`](./docs/cbom-interoperability.md)
+CycloneDX **1.6** export / validate / import — [`docs/cbom-interoperability.md`](./docs/cbom-interoperability.md) · discovery bridge [`docs/discovery/cbom-integration.md`](./docs/discovery/cbom-integration.md)
 
 ```bash
 npm run pqc -- cbom export --path ./examples/sample-estate
@@ -204,11 +218,12 @@ Assurance boundary: [`docs/evidence/external/ASSURANCE-BOUNDARY.md`](./docs/evid
 
 ## Testing and verification
 
-Executed on refresh (HEAD with P0.1): **243** tests green (`npm test`).
+Executed with discovery engine: **254** tests green (`npm test`).
 
 | Area | Command | What it verifies |
 |------|---------|------------------|
-| Full suite | `npm test` | Unit + integration (243) |
+| Full suite | `npm test` | Unit + integration (254) |
+| Discovery engine | `npm run test:discovery` | Collectors, classify, TLS, adversarial (11) |
 | Assurance | `npm run test:assurance` | Operation-bound assurance (12) |
 | Adversarial assurance | `npm run test:assurance:adversarial` | Crash, authenticity, races (18) |
 | P0 remediations | `npm run test:assurance:p0` | Path / trust / policy / commit / skipLock (7) |
@@ -242,8 +257,12 @@ npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/p
 npm run demo:migration-readiness
 npm run demo:migration-assurance
 
+# Cryptographic discovery (synthetic lab)
+npm run demo:discovery
+
 # Tests
 npm test
+npm run test:discovery
 npm run test:assurance:p0-1
 
 # Optional docs / dashboard UI

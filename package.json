@@ -42,6 +42,8 @@
     "interop:assurance-summary": "tsx scripts/assurance-summary.ts",
     "demo:migration-readiness": "tsx scripts/migration-readiness-demo.ts",
     "demo:migration-assurance": "tsx scripts/migration-assurance-demo.ts",
+    "demo:discovery": "tsx scripts/discovery-demo.ts",
+    "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",
     "test:assurance": "vitest run tests/integration/migration-assurance.test.ts",
     "test:assurance:adversarial": "vitest run tests/integration/migration-assurance-adversarial.test.ts",
     "test:assurance:p0": "vitest run tests/integration/migration-assurance-p0-remediation.test.ts",

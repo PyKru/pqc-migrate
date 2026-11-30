@@ -1,0 +1,120 @@
+{
+  "ok": true,
+  "packageVersion": "0.1.0",
+  "kind": "discovery-demo",
+  "synthetic": true,
+  "summary": {
+    "totalAssets": 12,
+    "byType": {
+      "ssh-config": 1,
+      "ssh-host-key": 2,
+      "tls-endpoint": 1,
+      "dependency": 2,
+      "source-reference": 4,
+      "certificate": 2
+    },
+    "quantumVulnerable": 7,
+    "quantumResistant": 2,
+    "inferredOnly": 2,
+    "collectorFailures": 0
+  },
+  "topPriorities": [
+    {
+      "assetType": "tls-endpoint",
+      "algorithm": "RSA-2048",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 85,
+      "reasons": [
+        "Classical public-key cryptography is quantum-vulnerable for the observed role",
+        "Externally relevant authentication / TLS context"
+      ]
+    },
+    {
+      "assetType": "certificate",
+      "algorithm": "RSA",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 85,
+      "reasons": [
+        "Classical public-key cryptography is quantum-vulnerable for the observed role",
+        "Externally relevant authentication / TLS context"
+      ]
+    },
+    {
+      "assetType": "certificate",
+      "algorithm": "EC-prime256v1",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 85,
+      "reasons": [
+        "Classical public-key cryptography is quantum-vulnerable for the observed role",
+        "Externally relevant authentication / TLS context"
+      ]
+    },
+    {
+      "assetType": "ssh-config",
+      "algorithm": "ssh-ed25519",
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 70,
+      "reasons": [
+        "Classical public-key cryptography is quantum-vulnerable for the observed role"
+      ]
+    },
+    {
+      "assetType": "ssh-host-key",
+      "algorithm": "Ed25519",
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 70,
+      "reasons": [
+        "Classical public-key cryptography is quantum-vulnerable for the observed role"
+      ]
+    },
+    {
+      "assetType": "ssh-host-key",
+      "algorithm": "RSA",
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 70,
+      "reasons": [
+        "Classical public-key cryptography is quantum-vulnerable for the observed role"
+      ]
+    },
+    {
+      "assetType": "source-reference",
+      "algorithm": "RSA",
+      "observationKind": "PARSED_FROM_SOURCE",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 65,
+      "reasons": [
+        "Classical public-key cryptography is quantum-vulnerable for the observed role",
+        "Source reference is not proof of runtime negotiation"
+      ]
+    },
+    {
+      "assetType": "dependency",
+      "algorithm": "JWT-crypto:jsonwebtoken",
+      "observationKind": "INFERRED",
+      "quantumClassification": "UNKNOWN",
+      "migrationPriority": 40,
+      "reasons": [
+        "Algorithm family unknown or unsupported for classification"
+      ]
+    }
+  ],
+  "failures": [],
+  "limitations": [
+    "Local-first discovery; no silent upload",
+    "Source and dependency findings are not runtime proof",
+    "TLS probes require explicit allowlist + authorizeTls",
+    "Private keys are never collected",
+    "Cloud/infrastructure collectors are not implemented in this milestone",
+    "Symlinks are not followed"
+  ],
+  "outputs": {
+    "inventory": "docs/evidence/discovery/discovery-inventory.json",
+    "cbom": "docs/evidence/discovery/discovery-cbom.json"
+  }
+}

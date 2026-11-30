@@ -96,6 +96,7 @@ function usage() {
 
 Discovery & assessment (first product):
   discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
+  discovery run --path <dir> [--tls host:port --authorize-tls YES] [--out <file.json>]
   inventory --path <dir>
   assess --path <dir> [--weights <json>] [--posture baseline|elevated|emergency]
   report --path <dir> [--weights <json>] [--posture baseline|elevated|emergency] [--format json|yaml|html|csv] [--out <file>]
@@ -822,6 +823,43 @@ async function main() {
       }),
       format,
     );
+    return;
+  }
+
+  if (cmd === "discovery" && sub === "run") {
+    const root = argValue(args, "--path") || "./examples/discovery-lab";
+    const { runDiscovery, discoveryInventoryToCbom } = await import(
+      "../discovery"
+    );
+    const tlsRaw = argValue(args, "--tls");
+    const tlsEndpoints = tlsRaw
+      ? tlsRaw.split(",").map((part) => {
+          const [host, portStr] = part.split(":");
+          return { host: host!, port: Number(portStr || 443) };
+        })
+      : [];
+    const authorizeTls = argValue(args, "--authorize-tls") === "YES";
+    try {
+      const inventory = await runDiscovery({
+        filesystemRoots: [root],
+        tlsEndpoints,
+        authorizeTls: tlsEndpoints.length ? authorizeTls : undefined,
+      });
+      const out = argValue(args, "--out");
+      if (out) {
+        const { writeFileSync } = await import("node:fs");
+        writeFileSync(out, JSON.stringify(inventory, null, 2));
+        const cbomOut = out.replace(/\.json$/i, "") + ".cbom.json";
+        writeFileSync(
+          cbomOut,
+          JSON.stringify(discoveryInventoryToCbom(inventory), null, 2),
+        );
+      }
+      print(inventory, format);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 3;
+    }
     return;
   }
 

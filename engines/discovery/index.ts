@@ -18,3 +18,14 @@ export { assessTlsConfigs } from "../../infrastructure/tls/assess";
 export { assessSshConfigs } from "../../infrastructure/ssh/assess";
 export { assessDatabaseEncryption } from "../../infrastructure/databases/assess";
 export { assessCloudKms } from "../../infrastructure/cloud/assess";
+/** Normalized multi-collector discovery engine (v1 inventory model). */
+export {
+  runDiscovery,
+  listCollectors,
+  discoveryInventoryToCbom,
+} from "../../discovery";
+export type {
+  DiscoveryRunResult,
+  CryptographicAsset,
+  DiscoveryScope,
+} from "../../discovery";
