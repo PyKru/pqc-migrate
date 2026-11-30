@@ -181,7 +181,7 @@ async function main(): Promise<void> {
         result: selectedClassical && noPqNegotiated && hasOfferField ? "PASS" : "PARTIAL",
         severityIfFailed: "High",
         evidence:
-          "zeek.ts leaves advertisedKeyExchangeGroups always undefined (dead assignment); offers not modeled. Selected curve x25519 alone is OK if present, but offer visibility fails.",
+          "zeek.ts extractOfferedGroupsFromRecord → advertisedKeyExchangeGroups; selected curve remains independent of offers.",
       });
     },
   );
@@ -577,7 +577,7 @@ async function main(): Promise<void> {
             : "FAIL",
         severityIfFailed: "High",
         evidence:
-          "to-observations.ts prefers certificatePublicKeyAlgorithm over kex.algorithm for asset.algorithm",
+          "to-observations.ts: negotiatedKeyExchange / algorithm posture prefer selected KEX; certificatePublicKeyAlgorithm stored separately (SEM-02).",
       });
     },
   );

@@ -13,6 +13,19 @@ import {
 } from "../core/interop/cbom/types";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
+function familyOfSafe(
+  family: CryptographicAsset["algorithmFamily"],
+  fallbackAlg: string,
+): string | undefined {
+  if (family && family !== "UNKNOWN") return family.toLowerCase();
+  const a = fallbackAlg.toUpperCase();
+  if (a.includes("ML-KEM") || a.includes("KYBER")) return "ml-kem";
+  if (a.includes("ML-DSA")) return "ml-dsa";
+  if (a.includes("RSA")) return "rsa";
+  if (a.includes("X25519") || a.includes("ECDSA") || a.includes("ECDH")) return "ecc";
+  return undefined;
+}
+
 function assetToComponent(asset: CryptographicAsset): CbomComponent {
   const bomRef = `pqcmigrate:discovery:${asset.assetId}`;
   const props = [
@@ -46,10 +59,43 @@ function assetToComponent(asset: CryptographicAsset): CbomComponent {
       value: asset.detectionCategory,
     });
   }
-  if (asset.algorithm) {
+  // Certificate public-key algorithm (never confuse with negotiated KEX)
+  const certPk =
+    asset.certificatePublicKeyAlgorithm ??
+    (asset.assetType === "certificate"
+      ? asset.algorithm
+      : asset.metadata?.algorithmMeaning === "certificate-public-key"
+        ? asset.algorithm
+        : undefined);
+  if (asset.certificatePublicKeyAlgorithm) {
+    props.push({
+      name: "pqcmigrate:certificatePublicKeyAlgorithm",
+      value: asset.certificatePublicKeyAlgorithm,
+    });
+  }
+  // publicKeyAlgorithm property = certificate subject public key only
+  if (certPk) {
     props.push({
       name: "pqcmigrate:publicKeyAlgorithm",
-      value: asset.algorithm,
+      value: certPk,
+    });
+  }
+  if (asset.negotiatedKeyExchange) {
+    props.push({
+      name: "pqcmigrate:negotiatedKeyExchange",
+      value: asset.negotiatedKeyExchange,
+    });
+  }
+  if (asset.selectedKeyExchangeGroup) {
+    props.push({
+      name: "pqcmigrate:selectedKeyExchangeGroup",
+      value: asset.selectedKeyExchangeGroup,
+    });
+  }
+  if (asset.offeredKeyExchangeGroups?.length) {
+    props.push({
+      name: "pqcmigrate:offeredKeyExchangeGroups",
+      value: asset.offeredKeyExchangeGroups.join(","),
     });
   }
   if (asset.signatureAlgorithm) {
@@ -58,11 +104,35 @@ function assetToComponent(asset: CryptographicAsset): CbomComponent {
       value: asset.signatureAlgorithm,
     });
   }
+  if (asset.negotiatedSignatureScheme) {
+    props.push({
+      name: "pqcmigrate:negotiatedSignatureScheme",
+      value: asset.negotiatedSignatureScheme,
+    });
+  }
+  if (asset.handshakeCompleteness) {
+    props.push({
+      name: "pqcmigrate:handshakeCompleteness",
+      value: asset.handshakeCompleteness,
+    });
+  }
   if (asset.negotiatedCipher) {
     props.push({
       name: "pqcmigrate:negotiatedCipher",
       value: asset.negotiatedCipher,
     });
+  }
+  if (asset.algorithm) {
+    props.push({
+      name: "pqcmigrate:algorithm",
+      value: asset.algorithm,
+    });
+    if (asset.metadata?.algorithmMeaning) {
+      props.push({
+        name: "pqcmigrate:algorithmMeaning",
+        value: asset.metadata.algorithmMeaning,
+      });
+    }
   }
   if (asset.sourceLocation) {
     props.push({
@@ -86,10 +156,12 @@ function assetToComponent(asset: CryptographicAsset): CbomComponent {
           : "algorithm",
   };
 
-  if (asset.algorithm) {
+  // CycloneDX algorithmProperties reflect negotiated KEX when known; otherwise cert/primary.
+  const algoPropSource = asset.negotiatedKeyExchange ?? asset.algorithm;
+  if (algoPropSource) {
     cryptoProperties.algorithmProperties = {
-      primitive: asset.algorithmFamily?.toLowerCase(),
-      parameterSetIdentifier: asset.parameterSet ?? asset.algorithm,
+      primitive: familyOfSafe(asset.algorithmFamily, algoPropSource),
+      parameterSetIdentifier: asset.parameterSet ?? algoPropSource,
       cryptoFunctions: asset.roles,
     };
   }
@@ -115,7 +187,7 @@ function assetToComponent(asset: CryptographicAsset): CbomComponent {
   return {
     type: "cryptographic-asset",
     "bom-ref": bomRef,
-    name: asset.algorithm ?? asset.assetType,
+    name: asset.negotiatedKeyExchange ?? asset.algorithm ?? asset.assetType,
     description: asset.classificationReasons.join("; ") || undefined,
     cryptoProperties,
     properties: props,

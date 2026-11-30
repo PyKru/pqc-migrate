@@ -2,11 +2,11 @@
   "kind": "pqc-migrate-discovery-inventory",
   "schemaVersion": "1.0.0",
   "packageVersion": "0.1.0",
-  "runId": "7fa3560d-642b-482a-869f-a3f6810d435d",
-  "startedAt": "2026-11-30T17:07:45.111Z",
-  "finishedAt": "2026-11-30T17:07:45.114Z",
+  "runId": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16",
+  "startedAt": "2026-11-30T17:49:28.114Z",
+  "finishedAt": "2026-11-30T17:49:28.117Z",
   "scope": {
-    "scopeId": "67e54f0c-1b06-4681-80d8-8a37ea868838",
+    "scopeId": "603e2420-e6ef-4d30-8594-0f77a4691df0",
     "filesystemRoots": [],
     "passiveTelemetryRoots": [
       "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/passive-telemetry"
@@ -28,6 +28,9 @@
       "assetType": "tls-endpoint",
       "algorithm": "X25519+ML-KEM",
       "algorithmFamily": "ML-KEM",
+      "negotiatedKeyExchange": "X25519+ML-KEM",
+      "selectedKeyExchangeGroup": "X25519MLKEM768",
+      "handshakeCompleteness": "established",
       "parameterSet": "ML-KEM-768",
       "protocol": "TLS",
       "protocolVersion": "TLSv13",
@@ -46,7 +49,7 @@
         {
           "collectorId": "passive-network",
           "collectorVersion": "0.1.0",
-          "runId": "7fa3560d-642b-482a-869f-a3f6810d435d",
+          "runId": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16",
           "observedAt": "2024-06-01T00:00:02.100Z",
           "scopeId": "passive-telemetry",
           "method": "zeek:tls-handshake",
@@ -65,7 +68,10 @@
       "quantumClassification": "QUANTUM_RESISTANT",
       "migrationPriority": 15,
       "classificationReasons": [
-        "NIST PQC algorithm family detected"
+        "NIST PQC algorithm family detected",
+        "Passive zeek telemetry",
+        "Handshake marked established in telemetry",
+        "Hybrid key establishment selected in telemetry (classical + PQC component)."
       ],
       "relatedAssetIds": [],
       "metadata": {
@@ -74,16 +80,23 @@
         "connectionId": "Czeekhybrid",
         "observedRole": "server",
         "selectedKeyExchangeGroup": "X25519MLKEM768",
+        "offeredKeyExchangeGroups": "",
         "advertisedOnly": "false",
         "negotiated": "true",
+        "certificatePublicKeyAlgorithm": "",
+        "certificateSignatureAlgorithm": "",
+        "negotiatedSignatureScheme": "",
+        "negotiatedKeyExchange": "X25519+ML-KEM",
+        "algorithmMeaning": "negotiated-key-exchange",
+        "cryptographicEvidenceStatus": "{\"negotiatedKeyExchange\":\"observed\",\"selectedKeyExchangeGroup\":\"observed\",\"offeredKeyExchangeGroups\":\"unknown\",\"certificatePublicKeyAlgorithm\":\"unknown\",\"certificateSignatureAlgorithm\":\"unknown\",\"negotiatedSignatureScheme\":\"unknown\",\"negotiatedCipherSuite\":\"observed\"}",
         "correlationId": "corr:uid:Czeekhybrid",
         "unresolvedIdentity": "",
         "sourceArtifactHash": "efb552f8441bfbff20976a3857e790d5c59fdb7ef561046b735f24cb4a07c45f",
-        "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"negotiatedCipherSuite\":\"negotiated\",\"serverName\":\"client-hello\",\"selectedKeyExchangeGroup\":\"negotiated\"}"
+        "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"negotiatedCipherSuite\":\"negotiated\",\"serverName\":\"client-hello\",\"selectedKeyExchangeGroup\":\"server-hello\"}"
       },
       "assetId": "04f5d2dcd68324b54c76dd13d8d14f96",
-      "firstObservedAt": "2026-11-30T17:07:45.114Z",
-      "lastObservedAt": "2026-11-30T17:07:45.114Z",
+      "firstObservedAt": "2026-11-30T17:49:28.117Z",
+      "lastObservedAt": "2026-11-30T17:49:28.117Z",
       "observationIds": [
         "e4b29b744b64829e8df8990ea276337d"
       ],
@@ -93,6 +106,9 @@
       "assetType": "tls-endpoint",
       "algorithm": "secp256r1",
       "algorithmFamily": "OTHER",
+      "negotiatedKeyExchange": "secp256r1",
+      "selectedKeyExchangeGroup": "secp256r1",
+      "handshakeCompleteness": "established",
       "protocol": "TLS",
       "protocolVersion": "TLSv12",
       "negotiatedCipher": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
@@ -110,7 +126,7 @@
         {
           "collectorId": "passive-network",
           "collectorVersion": "0.1.0",
-          "runId": "7fa3560d-642b-482a-869f-a3f6810d435d",
+          "runId": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16",
           "observedAt": "2024-06-01T00:00:03.100Z",
           "scopeId": "passive-telemetry",
           "method": "zeek:tls-handshake",
@@ -128,7 +144,7 @@
         {
           "collectorId": "passive-network",
           "collectorVersion": "0.1.0",
-          "runId": "7fa3560d-642b-482a-869f-a3f6810d435d",
+          "runId": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16",
           "observedAt": "2024-06-01T00:00:05.100Z",
           "scopeId": "passive-telemetry",
           "method": "zeek:supporting-sensor",
@@ -145,7 +161,10 @@
       "quantumClassification": "UNKNOWN",
       "migrationPriority": 40,
       "classificationReasons": [
-        "Algorithm family unknown or unsupported for classification"
+        "Algorithm family unknown or unsupported for classification",
+        "Passive zeek telemetry",
+        "Handshake marked established in telemetry",
+        "Classical key-exchange group/mechanism."
       ],
       "relatedAssetIds": [],
       "metadata": {
@@ -154,16 +173,23 @@
         "connectionId": "Czeekvendoronly",
         "observedRole": "server",
         "selectedKeyExchangeGroup": "secp256r1",
+        "offeredKeyExchangeGroups": "",
         "advertisedOnly": "false",
         "negotiated": "true",
+        "certificatePublicKeyAlgorithm": "",
+        "certificateSignatureAlgorithm": "",
+        "negotiatedSignatureScheme": "",
+        "negotiatedKeyExchange": "secp256r1",
+        "algorithmMeaning": "negotiated-key-exchange",
+        "cryptographicEvidenceStatus": "{\"negotiatedKeyExchange\":\"observed\",\"selectedKeyExchangeGroup\":\"observed\",\"offeredKeyExchangeGroups\":\"unknown\",\"certificatePublicKeyAlgorithm\":\"unknown\",\"certificateSignatureAlgorithm\":\"unknown\",\"negotiatedSignatureScheme\":\"unknown\",\"negotiatedCipherSuite\":\"observed\"}",
         "correlationId": "corr:uid:Czeekvendoronly",
         "unresolvedIdentity": "",
         "sourceArtifactHash": "efb552f8441bfbff20976a3857e790d5c59fdb7ef561046b735f24cb4a07c45f",
-        "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"negotiatedCipherSuite\":\"negotiated\",\"serverName\":\"client-hello\",\"selectedKeyExchangeGroup\":\"negotiated\"}"
+        "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"negotiatedCipherSuite\":\"negotiated\",\"serverName\":\"client-hello\",\"selectedKeyExchangeGroup\":\"server-hello\"}"
       },
       "assetId": "724b7b5227d8bdb14e76c2f09f59ea2c",
-      "firstObservedAt": "2026-11-30T17:07:45.114Z",
-      "lastObservedAt": "2026-11-30T17:07:45.114Z",
+      "firstObservedAt": "2026-11-30T17:49:28.117Z",
+      "lastObservedAt": "2026-11-30T17:49:28.117Z",
       "observationIds": [
         "907666ec88e878c91937d63136664e50"
       ],
@@ -171,8 +197,9 @@
     },
     {
       "assetType": "tls-endpoint",
-      "algorithm": "TLS",
+      "algorithm": "UNKNOWN",
       "algorithmFamily": "OTHER",
+      "handshakeCompleteness": "unknown",
       "protocol": "TLS",
       "protocolVersion": "TLSv13",
       "negotiatedCipher": "TLS_AES_128_GCM_SHA256",
@@ -188,7 +215,7 @@
         {
           "collectorId": "passive-network",
           "collectorVersion": "0.1.0",
-          "runId": "7fa3560d-642b-482a-869f-a3f6810d435d",
+          "runId": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16",
           "observedAt": "2026-06-01T12:00:02Z",
           "scopeId": "passive-telemetry",
           "method": "netflow:tls-handshake",
@@ -209,7 +236,10 @@
       "quantumClassification": "UNKNOWN",
       "migrationPriority": 40,
       "classificationReasons": [
-        "Algorithm family unknown or unsupported for classification"
+        "Algorithm family unknown or unsupported for classification",
+        "Passive netflow telemetry",
+        "Handshake status: unknown",
+        "TLS cipher/version observed without key-exchange group or certificate public key."
       ],
       "relatedAssetIds": [],
       "metadata": {
@@ -218,16 +248,23 @@
         "connectionId": "nf-enriched",
         "observedRole": "server",
         "selectedKeyExchangeGroup": "",
+        "offeredKeyExchangeGroups": "",
         "advertisedOnly": "false",
         "negotiated": "unknown",
+        "certificatePublicKeyAlgorithm": "",
+        "certificateSignatureAlgorithm": "",
+        "negotiatedSignatureScheme": "",
+        "negotiatedKeyExchange": "",
+        "algorithmMeaning": "unknown",
+        "cryptographicEvidenceStatus": "{\"negotiatedKeyExchange\":\"unknown\",\"selectedKeyExchangeGroup\":\"unknown\",\"offeredKeyExchangeGroups\":\"unknown\",\"certificatePublicKeyAlgorithm\":\"unknown\",\"certificateSignatureAlgorithm\":\"unknown\",\"negotiatedSignatureScheme\":\"unknown\",\"negotiatedCipherSuite\":\"observed\"}",
         "correlationId": "corr:uid:nf-enriched",
         "unresolvedIdentity": "",
         "sourceArtifactHash": "59b2b1d9a0a614f6cd708a7f44bdc312bf41de04b695cd3525c1d46f7f47b6ff",
         "fieldProvenance": "{\"negotiatedVersion\":\"unknown\",\"negotiatedCipherSuite\":\"unknown\"}"
       },
       "assetId": "8231b531868dcc0f001b82da9d87c76a",
-      "firstObservedAt": "2026-11-30T17:07:45.114Z",
-      "lastObservedAt": "2026-11-30T17:07:45.114Z",
+      "firstObservedAt": "2026-11-30T17:49:28.117Z",
+      "lastObservedAt": "2026-11-30T17:49:28.117Z",
       "observationIds": [
         "5f4836c3f1ddc1d57b7915e73f432878"
       ],
@@ -237,6 +274,7 @@
       "assetType": "tls-endpoint",
       "algorithm": "UNKNOWN",
       "algorithmFamily": "OTHER",
+      "handshakeCompleteness": "incomplete",
       "protocol": "TLS",
       "protocolVersion": "TLSv13",
       "roles": [
@@ -252,7 +290,7 @@
         {
           "collectorId": "passive-network",
           "collectorVersion": "0.1.0",
-          "runId": "7fa3560d-642b-482a-869f-a3f6810d435d",
+          "runId": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16",
           "observedAt": "2024-06-01T00:00:04.100Z",
           "scopeId": "passive-telemetry",
           "method": "zeek:tls-handshake",
@@ -272,7 +310,9 @@
       "quantumClassification": "UNKNOWN",
       "migrationPriority": 40,
       "classificationReasons": [
-        "Algorithm family unknown or unsupported for classification"
+        "Algorithm family unknown or unsupported for classification",
+        "Passive zeek telemetry",
+        "Handshake status: incomplete"
       ],
       "relatedAssetIds": [],
       "metadata": {
@@ -281,16 +321,23 @@
         "connectionId": "Czeekincomplete",
         "observedRole": "server",
         "selectedKeyExchangeGroup": "",
+        "offeredKeyExchangeGroups": "",
         "advertisedOnly": "false",
         "negotiated": "unknown",
+        "certificatePublicKeyAlgorithm": "",
+        "certificateSignatureAlgorithm": "",
+        "negotiatedSignatureScheme": "",
+        "negotiatedKeyExchange": "",
+        "algorithmMeaning": "unknown",
+        "cryptographicEvidenceStatus": "{\"negotiatedKeyExchange\":\"unknown\",\"selectedKeyExchangeGroup\":\"unknown\",\"offeredKeyExchangeGroups\":\"unknown\",\"certificatePublicKeyAlgorithm\":\"unknown\",\"certificateSignatureAlgorithm\":\"unknown\",\"negotiatedSignatureScheme\":\"unknown\",\"negotiatedCipherSuite\":\"unknown\"}",
         "correlationId": "corr:uid:Czeekincomplete",
         "unresolvedIdentity": "",
         "sourceArtifactHash": "efb552f8441bfbff20976a3857e790d5c59fdb7ef561046b735f24cb4a07c45f",
         "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"serverName\":\"client-hello\"}"
       },
       "assetId": "8367aa5ecd779b8ed583696be361f434",
-      "firstObservedAt": "2026-11-30T17:07:45.114Z",
-      "lastObservedAt": "2026-11-30T17:07:45.114Z",
+      "firstObservedAt": "2026-11-30T17:49:28.117Z",
+      "lastObservedAt": "2026-11-30T17:49:28.117Z",
       "observationIds": [
         "43b2a0073e468684895b5b8f7e170780"
       ],
@@ -301,6 +348,8 @@
       "algorithm": "id-ecPublicKey",
       "algorithmFamily": "OTHER",
       "signatureAlgorithm": "ecdsa-with-SHA256",
+      "certificatePublicKeyAlgorithm": "id-ecPublicKey",
+      "handshakeCompleteness": "established",
       "protocol": "TLS",
       "protocolVersion": "TLSv13",
       "negotiatedCipher": "TLS_AES_128_GCM_SHA256",
@@ -318,7 +367,7 @@
         {
           "collectorId": "passive-network",
           "collectorVersion": "0.1.0",
-          "runId": "7fa3560d-642b-482a-869f-a3f6810d435d",
+          "runId": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16",
           "observedAt": "2024-06-01T00:00:01.100Z",
           "scopeId": "passive-telemetry",
           "method": "zeek:tls-handshake",
@@ -338,7 +387,10 @@
       "quantumClassification": "UNKNOWN",
       "migrationPriority": 40,
       "classificationReasons": [
-        "Algorithm family unknown or unsupported for classification"
+        "Algorithm family unknown or unsupported for classification",
+        "Passive zeek telemetry",
+        "Handshake marked established in telemetry",
+        "Negotiated key exchange unknown; algorithm field reflects certificate public-key metadata only."
       ],
       "relatedAssetIds": [],
       "metadata": {
@@ -347,16 +399,23 @@
         "connectionId": "Czeektls13modern",
         "observedRole": "server",
         "selectedKeyExchangeGroup": "",
+        "offeredKeyExchangeGroups": "",
         "advertisedOnly": "false",
         "negotiated": "true",
+        "certificatePublicKeyAlgorithm": "id-ecPublicKey",
+        "certificateSignatureAlgorithm": "ecdsa-with-SHA256",
+        "negotiatedSignatureScheme": "",
+        "negotiatedKeyExchange": "",
+        "algorithmMeaning": "certificate-public-key",
+        "cryptographicEvidenceStatus": "{\"negotiatedKeyExchange\":\"unknown\",\"selectedKeyExchangeGroup\":\"unknown\",\"offeredKeyExchangeGroups\":\"unknown\",\"certificatePublicKeyAlgorithm\":\"observed\",\"certificateSignatureAlgorithm\":\"observed\",\"negotiatedSignatureScheme\":\"unknown\",\"negotiatedCipherSuite\":\"observed\"}",
         "correlationId": "corr:uid:Czeektls13modern",
         "unresolvedIdentity": "",
         "sourceArtifactHash": "efb552f8441bfbff20976a3857e790d5c59fdb7ef561046b735f24cb4a07c45f",
-        "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"negotiatedCipherSuite\":\"negotiated\",\"serverName\":\"client-hello\"}"
+        "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"negotiatedCipherSuite\":\"negotiated\",\"serverName\":\"client-hello\",\"certificatePublicKeyAlgorithm\":\"certificate-metadata\",\"certificateSignatureAlgorithm\":\"certificate-metadata\"}"
       },
       "assetId": "879a7f8aa1bcc9dc2783d7e86d0c7e1e",
-      "firstObservedAt": "2026-11-30T17:07:45.114Z",
-      "lastObservedAt": "2026-11-30T17:07:45.114Z",
+      "firstObservedAt": "2026-11-30T17:49:28.117Z",
+      "lastObservedAt": "2026-11-30T17:49:28.117Z",
       "observationIds": [
         "52eadb247b707c861c1330d93a2cc4ae"
       ],
@@ -364,8 +423,9 @@
     },
     {
       "assetType": "tls-endpoint",
-      "algorithm": "TLS",
+      "algorithm": "UNKNOWN",
       "algorithmFamily": "OTHER",
+      "handshakeCompleteness": "established",
       "protocol": "TLS",
       "protocolVersion": "TLS 1.3",
       "negotiatedCipher": "TLS_AES_128_GCM_SHA256",
@@ -384,7 +444,7 @@
         {
           "collectorId": "passive-network",
           "collectorVersion": "0.1.0",
-          "runId": "7fa3560d-642b-482a-869f-a3f6810d435d",
+          "runId": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16",
           "observedAt": "2026-06-01T12:00:00.000000+0000",
           "scopeId": "passive-telemetry",
           "method": "suricata:tls-handshake",
@@ -404,7 +464,10 @@
       "quantumClassification": "UNKNOWN",
       "migrationPriority": 40,
       "classificationReasons": [
-        "Algorithm family unknown or unsupported for classification"
+        "Algorithm family unknown or unsupported for classification",
+        "Passive suricata telemetry",
+        "Handshake marked established in telemetry",
+        "TLS cipher/version observed without key-exchange group or certificate public key."
       ],
       "relatedAssetIds": [],
       "metadata": {
@@ -413,16 +476,23 @@
         "connectionId": "1001",
         "observedRole": "server",
         "selectedKeyExchangeGroup": "",
+        "offeredKeyExchangeGroups": "",
         "advertisedOnly": "false",
         "negotiated": "true",
+        "certificatePublicKeyAlgorithm": "",
+        "certificateSignatureAlgorithm": "",
+        "negotiatedSignatureScheme": "",
+        "negotiatedKeyExchange": "",
+        "algorithmMeaning": "unknown",
+        "cryptographicEvidenceStatus": "{\"negotiatedKeyExchange\":\"unknown\",\"selectedKeyExchangeGroup\":\"unknown\",\"offeredKeyExchangeGroups\":\"unknown\",\"certificatePublicKeyAlgorithm\":\"unknown\",\"certificateSignatureAlgorithm\":\"unknown\",\"negotiatedSignatureScheme\":\"unknown\",\"negotiatedCipherSuite\":\"observed\"}",
         "correlationId": "corr:uid:1001",
         "unresolvedIdentity": "",
         "sourceArtifactHash": "61c3959f44de9ca000ff5b7d915f281424f9d6bb4b3f54f177063e300427c0a0",
         "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"negotiatedCipherSuite\":\"negotiated\",\"serverName\":\"client-hello\"}"
       },
       "assetId": "c7791b942e1995919fba4c462999d8ba",
-      "firstObservedAt": "2026-11-30T17:07:45.114Z",
-      "lastObservedAt": "2026-11-30T17:07:45.114Z",
+      "firstObservedAt": "2026-11-30T17:49:28.117Z",
+      "lastObservedAt": "2026-11-30T17:49:28.117Z",
       "observationIds": [
         "9d6c07e786b4ac91a9dad512bf02eebb"
       ],
@@ -430,9 +500,13 @@
     },
     {
       "assetType": "tls-endpoint",
-      "algorithm": "rsaEncryption",
-      "algorithmFamily": "RSA",
+      "algorithm": "x25519",
+      "algorithmFamily": "ECC",
       "signatureAlgorithm": "sha256WithRSAEncryption",
+      "negotiatedKeyExchange": "x25519",
+      "selectedKeyExchangeGroup": "x25519",
+      "certificatePublicKeyAlgorithm": "rsaEncryption",
+      "handshakeCompleteness": "established",
       "protocol": "TLS",
       "protocolVersion": "TLSv12",
       "negotiatedCipher": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
@@ -450,7 +524,7 @@
         {
           "collectorId": "passive-network",
           "collectorVersion": "0.1.0",
-          "runId": "7fa3560d-642b-482a-869f-a3f6810d435d",
+          "runId": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16",
           "observedAt": "2024-06-01T00:00:00.100Z",
           "scopeId": "passive-telemetry",
           "method": "zeek:tls-handshake",
@@ -470,7 +544,11 @@
       "migrationPriority": 85,
       "classificationReasons": [
         "Classical public-key cryptography is quantum-vulnerable for the observed role",
-        "Externally relevant authentication / TLS context"
+        "Externally relevant authentication / TLS context",
+        "Passive zeek telemetry",
+        "Handshake marked established in telemetry",
+        "Classical key-exchange group/mechanism.",
+        "Certificate public-key algorithm (rsaEncryption) recorded separately from negotiated key exchange."
       ],
       "relatedAssetIds": [],
       "metadata": {
@@ -479,16 +557,23 @@
         "connectionId": "Czeektls12legacy",
         "observedRole": "server",
         "selectedKeyExchangeGroup": "x25519",
+        "offeredKeyExchangeGroups": "",
         "advertisedOnly": "false",
         "negotiated": "true",
+        "certificatePublicKeyAlgorithm": "rsaEncryption",
+        "certificateSignatureAlgorithm": "sha256WithRSAEncryption",
+        "negotiatedSignatureScheme": "",
+        "negotiatedKeyExchange": "x25519",
+        "algorithmMeaning": "negotiated-key-exchange",
+        "cryptographicEvidenceStatus": "{\"negotiatedKeyExchange\":\"observed\",\"selectedKeyExchangeGroup\":\"observed\",\"offeredKeyExchangeGroups\":\"unknown\",\"certificatePublicKeyAlgorithm\":\"observed\",\"certificateSignatureAlgorithm\":\"observed\",\"negotiatedSignatureScheme\":\"unknown\",\"negotiatedCipherSuite\":\"observed\"}",
         "correlationId": "corr:uid:Czeektls12legacy",
         "unresolvedIdentity": "",
         "sourceArtifactHash": "efb552f8441bfbff20976a3857e790d5c59fdb7ef561046b735f24cb4a07c45f",
-        "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"negotiatedCipherSuite\":\"negotiated\",\"serverName\":\"client-hello\",\"selectedKeyExchangeGroup\":\"negotiated\"}"
+        "fieldProvenance": "{\"negotiatedVersion\":\"negotiated\",\"negotiatedCipherSuite\":\"negotiated\",\"serverName\":\"client-hello\",\"selectedKeyExchangeGroup\":\"server-hello\",\"certificatePublicKeyAlgorithm\":\"certificate-metadata\",\"certificateSignatureAlgorithm\":\"certificate-metadata\"}"
       },
       "assetId": "dee7909be79f17ff57617bc4da11f345",
-      "firstObservedAt": "2026-11-30T17:07:45.114Z",
-      "lastObservedAt": "2026-11-30T17:07:45.114Z",
+      "firstObservedAt": "2026-11-30T17:49:28.117Z",
+      "lastObservedAt": "2026-11-30T17:49:28.117Z",
       "observationIds": [
         "f6a1175d4da4e53f0401e1de1d77f9cf"
       ],

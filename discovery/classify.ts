@@ -64,6 +64,8 @@ export function familyOf(algorithm?: string): AlgorithmFamily {
 
 export function classifyQuantum(options: {
   algorithm?: string;
+  /** Prefer negotiated key exchange for TLS transport posture when present. */
+  negotiatedKeyExchange?: string;
   family?: AlgorithmFamily;
   roles: CryptographicRole[];
   keySize?: number;
@@ -75,8 +77,10 @@ export function classifyQuantum(options: {
   migrationPriority: number;
 } {
   const reasons: string[] = [];
-  const family = options.family ?? familyOf(options.algorithm);
-  const alg = (options.algorithm ?? "").toUpperCase();
+  // Transport posture: negotiated KEX outranks legacy algorithm when both exist.
+  const postureAlg = options.negotiatedKeyExchange ?? options.algorithm;
+  const family = options.family ?? familyOf(postureAlg);
+  const alg = (postureAlg ?? "").toUpperCase();
   const weak = options.detectionCategory
     ? WEAK_DETECTION.has(options.detectionCategory)
     : false;
@@ -205,6 +209,7 @@ export function applyClassification<
     CryptographicAsset,
     | "algorithm"
     | "algorithmFamily"
+    | "negotiatedKeyExchange"
     | "roles"
     | "keySize"
     | "observationKind"
@@ -216,15 +221,17 @@ export function applyClassification<
 >(asset: T): T {
   const result = classifyQuantum({
     algorithm: asset.algorithm,
+    negotiatedKeyExchange: asset.negotiatedKeyExchange,
     family: asset.algorithmFamily,
     roles: asset.roles,
     keySize: asset.keySize,
     observationKind: asset.observationKind,
     detectionCategory: asset.detectionCategory,
   });
+  const posture = asset.negotiatedKeyExchange ?? asset.algorithm;
   return {
     ...asset,
-    algorithmFamily: asset.algorithmFamily ?? familyOf(asset.algorithm),
+    algorithmFamily: asset.algorithmFamily ?? familyOf(posture),
     quantumClassification: result.classification,
     migrationPriority: result.migrationPriority,
     classificationReasons: result.reasons,

@@ -6,6 +6,11 @@
 **Package version:** `0.1.0`  
 **Node:** `v22.23.4` · **npm:** `10.9.9` · **OS:** Linux 6.12.113+ x86_64
 
+> **Historical record.** This document preserves the independent review findings and verdict.  
+> Implementation remediation for SEM-01/SEM-02 is documented in  
+> [`passive-network-semantic-remediation.md`](./passive-network-semantic-remediation.md).  
+> The implementation team must **not** rewrite this verdict to imply independent re-verification.
+
 ## Executive summary
 
 Passive network discovery **does** close the allowlist blind spot for Zeek/Suricata TLS telemetry, correctly rejects ordinary NetFlow and JA3/JA4-only records as TLS crypto evidence, and correctly refuses to infer key exchange from TLS 1.3 cipher suites. The synthetic demo’s passive-only vendor appliance is reproducible.

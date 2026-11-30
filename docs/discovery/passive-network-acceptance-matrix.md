@@ -9,7 +9,7 @@
 | PASS-ADV-02 | JA3-only | **PASS** | |
 | PASS-ADV-03 | JA4-only | **PASS** | |
 | PASS-ADV-04 | TLS 1.3 cipher w/o KEX | **PASS** | Limitation recorded |
-| PASS-ADV-05 | Offer PQC / select classical | **PARTIAL** | Select OK; offers not modeled — **blocks full verify** |
+| PASS-ADV-05 | Offer PQC / select classical | **PASS** (post SEM-01 impl.) | Offers modeled; selected classical; no negotiated PQC — historical review was PARTIAL |
 | PASS-ADV-06 | ClientHello / incomplete | **PARTIAL** | Status failed/incomplete but TLS asset still created |
 | PASS-ADV-07 | Sig capabilities ≠ negotiated | **PARTIAL** | Preferences unused; opaque sigalg mapping |
 | PASS-ADV-08 | Multi-service one IP | **PASS** | SNI split |
@@ -30,5 +30,5 @@
 
 | ID | Result | Severity if failed |
 |----|--------|--------------------|
-| PASS-REV-ALG-01 (cert PK vs hybrid KEX algorithm field) | **FAIL** | **High** — blocks acceptance |
+| PASS-REV-ALG-01 (cert PK vs hybrid KEX algorithm field) | **PASS** (post SEM-02 impl.) | Historical independent review: **FAIL**; remediation separates KEX vs cert PK |
 | PASS-REV-NETFLOW-ENRICH | **PASS** | — |

@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:bef29af9-4c9e-64ad-3519-063cd17edadc",
+  "serialNumber": "urn:uuid:587f05c7-b107-6f5d-75a0-623beb0f0a47",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T17:07:45.114Z",
+    "timestamp": "2026-11-30T17:49:28.117Z",
     "tools": {
       "components": [
         {
@@ -22,11 +22,11 @@
     "properties": [
       {
         "name": "pqcmigrate:runId",
-        "value": "7fa3560d-642b-482a-869f-a3f6810d435d"
+        "value": "b4b6a2ca-98e6-4230-ab46-c3bdd39b1e16"
       },
       {
         "name": "pqcmigrate:scopeId",
-        "value": "67e54f0c-1b06-4681-80d8-8a37ea868838"
+        "value": "603e2420-e6ef-4d30-8594-0f77a4691df0"
       }
     ]
   },
@@ -35,7 +35,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "pqcmigrate:discovery:04f5d2dcd68324b54c76dd13d8d14f96",
       "name": "X25519+ML-KEM",
-      "description": "NIST PQC algorithm family detected",
+      "description": "NIST PQC algorithm family detected; Passive zeek telemetry; Handshake marked established in telemetry; Hybrid key establishment selected in telemetry (classical + PQC component).",
       "cryptoProperties": {
         "assetType": "protocol",
         "algorithmProperties": {
@@ -76,12 +76,28 @@
           "value": "e4b29b744b64829e8df8990ea276337d"
         },
         {
-          "name": "pqcmigrate:publicKeyAlgorithm",
+          "name": "pqcmigrate:negotiatedKeyExchange",
           "value": "X25519+ML-KEM"
+        },
+        {
+          "name": "pqcmigrate:selectedKeyExchangeGroup",
+          "value": "X25519MLKEM768"
+        },
+        {
+          "name": "pqcmigrate:handshakeCompleteness",
+          "value": "established"
         },
         {
           "name": "pqcmigrate:negotiatedCipher",
           "value": "TLS_AES_256_GCM_SHA384"
+        },
+        {
+          "name": "pqcmigrate:algorithm",
+          "value": "X25519+ML-KEM"
+        },
+        {
+          "name": "pqcmigrate:algorithmMeaning",
+          "value": "negotiated-key-exchange"
         }
       ],
       "externalReferences": [
@@ -96,7 +112,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "pqcmigrate:discovery:724b7b5227d8bdb14e76c2f09f59ea2c",
       "name": "secp256r1",
-      "description": "Algorithm family unknown or unsupported for classification",
+      "description": "Algorithm family unknown or unsupported for classification; Passive zeek telemetry; Handshake marked established in telemetry; Classical key-exchange group/mechanism.",
       "cryptoProperties": {
         "assetType": "protocol",
         "algorithmProperties": {
@@ -137,12 +153,28 @@
           "value": "907666ec88e878c91937d63136664e50"
         },
         {
-          "name": "pqcmigrate:publicKeyAlgorithm",
+          "name": "pqcmigrate:negotiatedKeyExchange",
           "value": "secp256r1"
+        },
+        {
+          "name": "pqcmigrate:selectedKeyExchangeGroup",
+          "value": "secp256r1"
+        },
+        {
+          "name": "pqcmigrate:handshakeCompleteness",
+          "value": "established"
         },
         {
           "name": "pqcmigrate:negotiatedCipher",
           "value": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+        },
+        {
+          "name": "pqcmigrate:algorithm",
+          "value": "secp256r1"
+        },
+        {
+          "name": "pqcmigrate:algorithmMeaning",
+          "value": "negotiated-key-exchange"
         }
       ],
       "externalReferences": [
@@ -156,13 +188,13 @@
     {
       "type": "cryptographic-asset",
       "bom-ref": "pqcmigrate:discovery:8231b531868dcc0f001b82da9d87c76a",
-      "name": "TLS",
-      "description": "Algorithm family unknown or unsupported for classification",
+      "name": "UNKNOWN",
+      "description": "Algorithm family unknown or unsupported for classification; Passive netflow telemetry; Handshake status: unknown; TLS cipher/version observed without key-exchange group or certificate public key.",
       "cryptoProperties": {
         "assetType": "protocol",
         "algorithmProperties": {
           "primitive": "other",
-          "parameterSetIdentifier": "TLS",
+          "parameterSetIdentifier": "UNKNOWN",
           "cryptoFunctions": [
             "tls"
           ]
@@ -198,12 +230,20 @@
           "value": "5f4836c3f1ddc1d57b7915e73f432878"
         },
         {
-          "name": "pqcmigrate:publicKeyAlgorithm",
-          "value": "TLS"
+          "name": "pqcmigrate:handshakeCompleteness",
+          "value": "unknown"
         },
         {
           "name": "pqcmigrate:negotiatedCipher",
           "value": "TLS_AES_128_GCM_SHA256"
+        },
+        {
+          "name": "pqcmigrate:algorithm",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:algorithmMeaning",
+          "value": "unknown"
         }
       ],
       "externalReferences": [
@@ -218,7 +258,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "pqcmigrate:discovery:8367aa5ecd779b8ed583696be361f434",
       "name": "UNKNOWN",
-      "description": "Algorithm family unknown or unsupported for classification",
+      "description": "Algorithm family unknown or unsupported for classification; Passive zeek telemetry; Handshake status: incomplete",
       "cryptoProperties": {
         "assetType": "protocol",
         "algorithmProperties": {
@@ -259,8 +299,16 @@
           "value": "43b2a0073e468684895b5b8f7e170780"
         },
         {
-          "name": "pqcmigrate:publicKeyAlgorithm",
+          "name": "pqcmigrate:handshakeCompleteness",
+          "value": "incomplete"
+        },
+        {
+          "name": "pqcmigrate:algorithm",
           "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:algorithmMeaning",
+          "value": "unknown"
         }
       ],
       "externalReferences": [
@@ -275,7 +323,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "pqcmigrate:discovery:879a7f8aa1bcc9dc2783d7e86d0c7e1e",
       "name": "id-ecPublicKey",
-      "description": "Algorithm family unknown or unsupported for classification",
+      "description": "Algorithm family unknown or unsupported for classification; Passive zeek telemetry; Handshake marked established in telemetry; Negotiated key exchange unknown; algorithm field reflects certificate public-key metadata only.",
       "cryptoProperties": {
         "assetType": "protocol",
         "algorithmProperties": {
@@ -316,6 +364,10 @@
           "value": "52eadb247b707c861c1330d93a2cc4ae"
         },
         {
+          "name": "pqcmigrate:certificatePublicKeyAlgorithm",
+          "value": "id-ecPublicKey"
+        },
+        {
           "name": "pqcmigrate:publicKeyAlgorithm",
           "value": "id-ecPublicKey"
         },
@@ -324,8 +376,20 @@
           "value": "ecdsa-with-SHA256"
         },
         {
+          "name": "pqcmigrate:handshakeCompleteness",
+          "value": "established"
+        },
+        {
           "name": "pqcmigrate:negotiatedCipher",
           "value": "TLS_AES_128_GCM_SHA256"
+        },
+        {
+          "name": "pqcmigrate:algorithm",
+          "value": "id-ecPublicKey"
+        },
+        {
+          "name": "pqcmigrate:algorithmMeaning",
+          "value": "certificate-public-key"
         }
       ],
       "externalReferences": [
@@ -339,13 +403,13 @@
     {
       "type": "cryptographic-asset",
       "bom-ref": "pqcmigrate:discovery:c7791b942e1995919fba4c462999d8ba",
-      "name": "TLS",
-      "description": "Algorithm family unknown or unsupported for classification",
+      "name": "UNKNOWN",
+      "description": "Algorithm family unknown or unsupported for classification; Passive suricata telemetry; Handshake marked established in telemetry; TLS cipher/version observed without key-exchange group or certificate public key.",
       "cryptoProperties": {
         "assetType": "protocol",
         "algorithmProperties": {
           "primitive": "other",
-          "parameterSetIdentifier": "TLS",
+          "parameterSetIdentifier": "UNKNOWN",
           "cryptoFunctions": [
             "tls"
           ]
@@ -381,12 +445,20 @@
           "value": "9d6c07e786b4ac91a9dad512bf02eebb"
         },
         {
-          "name": "pqcmigrate:publicKeyAlgorithm",
-          "value": "TLS"
+          "name": "pqcmigrate:handshakeCompleteness",
+          "value": "established"
         },
         {
           "name": "pqcmigrate:negotiatedCipher",
           "value": "TLS_AES_128_GCM_SHA256"
+        },
+        {
+          "name": "pqcmigrate:algorithm",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:algorithmMeaning",
+          "value": "unknown"
         }
       ],
       "externalReferences": [
@@ -400,13 +472,13 @@
     {
       "type": "cryptographic-asset",
       "bom-ref": "pqcmigrate:discovery:dee7909be79f17ff57617bc4da11f345",
-      "name": "rsaEncryption",
-      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Externally relevant authentication / TLS context",
+      "name": "x25519",
+      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Externally relevant authentication / TLS context; Passive zeek telemetry; Handshake marked established in telemetry; Classical key-exchange group/mechanism.; Certificate public-key algorithm (rsaEncryption) recorded separately from negotiated key exchange.",
       "cryptoProperties": {
         "assetType": "protocol",
         "algorithmProperties": {
-          "primitive": "rsa",
-          "parameterSetIdentifier": "rsaEncryption",
+          "primitive": "ecc",
+          "parameterSetIdentifier": "x25519",
           "cryptoFunctions": [
             "tls"
           ]
@@ -442,16 +514,40 @@
           "value": "f6a1175d4da4e53f0401e1de1d77f9cf"
         },
         {
+          "name": "pqcmigrate:certificatePublicKeyAlgorithm",
+          "value": "rsaEncryption"
+        },
+        {
           "name": "pqcmigrate:publicKeyAlgorithm",
           "value": "rsaEncryption"
+        },
+        {
+          "name": "pqcmigrate:negotiatedKeyExchange",
+          "value": "x25519"
+        },
+        {
+          "name": "pqcmigrate:selectedKeyExchangeGroup",
+          "value": "x25519"
         },
         {
           "name": "pqcmigrate:certificateSignatureAlgorithm",
           "value": "sha256WithRSAEncryption"
         },
         {
+          "name": "pqcmigrate:handshakeCompleteness",
+          "value": "established"
+        },
+        {
           "name": "pqcmigrate:negotiatedCipher",
           "value": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+        },
+        {
+          "name": "pqcmigrate:algorithm",
+          "value": "x25519"
+        },
+        {
+          "name": "pqcmigrate:algorithmMeaning",
+          "value": "negotiated-key-exchange"
         }
       ],
       "externalReferences": [

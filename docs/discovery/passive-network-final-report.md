@@ -3,16 +3,20 @@
 **Status:** `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
 **Package:** `0.1.0`  
 **Baseline commit (pre-change):** `46cdc7691adfc79f8a3c8a5004e9b3dc806b1eab`  
+**SEM-01/SEM-02 remediation baseline:** `58ef8d8ad587f7d830a3a55665f6b8f576e8daad`  
 **Environment:** Node.js v22.x
 
 ## 1–2. Baseline
 
-| Suite | Before | After |
+| Suite | Passive discovery ship | After SEM remediation (implementation team) |
 |-------|--------|-------|
-| Discovery | 20/20 | **28/28** (`npm run test:discovery`) |
+| Discovery | 28/28 | includes SEM-REG + prior (`npm run test:discovery`) |
 | Intelligence | 13/13 | **13/13** |
-| Passive-network | n/a | **8/8** (`npm run test:passive-network`) |
-| Full suite | 276/276 prior | **284/284** (`npm test`) |
+| Passive-network | 8/8 | **28/28** (8 prior + 20 SEM-REG) |
+| Full suite | 284/284 | re-run after SEM patch |
+
+SEM remediation details: [`passive-network-semantic-remediation.md`](./passive-network-semantic-remediation.md).  
+Independent review historical verdict remains `READY_AFTER_REMEDIATION` until a new independent pass.
 
 ## 3. Architecture
 

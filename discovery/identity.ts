@@ -68,6 +68,11 @@ const SCALAR_CONFLICT_KEYS = [
   "issuer",
   "algorithm",
   "signatureAlgorithm",
+  "negotiatedKeyExchange",
+  "selectedKeyExchangeGroup",
+  "certificatePublicKeyAlgorithm",
+  "negotiatedSignatureScheme",
+  "negotiatedCipher",
   "endpoint",
   "sourceLocation",
 ] as const;
@@ -171,6 +176,11 @@ export function deduplicateAssets(
       "algorithm",
       "algorithmFamily",
       "signatureAlgorithm",
+      "negotiatedKeyExchange",
+      "selectedKeyExchangeGroup",
+      "certificatePublicKeyAlgorithm",
+      "negotiatedSignatureScheme",
+      "handshakeCompleteness",
       "parameterSet",
       "keySize",
       "protocol",
@@ -194,11 +204,30 @@ export function deduplicateAssets(
         Object.assign(existing, { [k]: draft[k] });
       }
     }
+    if (
+      draft.offeredKeyExchangeGroups !== undefined &&
+      existing.offeredKeyExchangeGroups === undefined
+    ) {
+      existing.offeredKeyExchangeGroups = [...draft.offeredKeyExchangeGroups];
+    } else if (
+      draft.offeredKeyExchangeGroups?.length &&
+      existing.offeredKeyExchangeGroups?.length
+    ) {
+      existing.offeredKeyExchangeGroups = [
+        ...new Set([
+          ...existing.offeredKeyExchangeGroups,
+          ...draft.offeredKeyExchangeGroups,
+        ]),
+      ];
+    }
     if (draft.san !== undefined && existing.san === undefined) {
       existing.san = draft.san;
     }
     if (draft.metadata !== undefined && existing.metadata === undefined) {
       existing.metadata = draft.metadata;
+    } else if (draft.metadata && existing.metadata) {
+      // Merge metadata without erasing established provenance keys
+      existing.metadata = { ...draft.metadata, ...existing.metadata };
     }
     // Prefer non-weak detection categories when merging
     if (

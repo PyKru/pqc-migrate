@@ -98,11 +98,45 @@ export interface DiscoveryEvidence {
 export interface CryptographicAsset {
   assetId: string;
   assetType: AssetType;
-  /** Subject public-key / primary algorithm — never a substitute for certificate signature. */
+  /**
+   * Primary migration-posture algorithm.
+   * For passive TLS endpoints: negotiated key-exchange mechanism when handshake
+   * evidence establishes it; otherwise certificate public-key algorithm when that
+   * is all that is known; otherwise unknown.
+   * Never a substitute for certificate signature.
+   * Certificate public key (when both KEX and cert are known) lives in
+   * `certificatePublicKeyAlgorithm` — never overwrites negotiated KEX here.
+   * @deprecated Ambiguous for TLS when both KEX and cert PK exist — prefer
+   * `negotiatedKeyExchange` and `certificatePublicKeyAlgorithm`.
+   */
   algorithm?: string;
   algorithmFamily?: AlgorithmFamily;
   /** Certificate signature algorithm (independent of subject public key). */
   signatureAlgorithm?: string;
+  /**
+   * Negotiated TLS key-exchange mechanism when established by handshake evidence.
+   * Independent of certificate public-key algorithm.
+   */
+  negotiatedKeyExchange?: string;
+  /** Server-selected key-exchange group when telemetry establishes selection. */
+  selectedKeyExchangeGroup?: string;
+  /**
+   * ClientHello-advertised key-exchange groups (capabilities only).
+   * Never treated as selected or negotiated.
+   */
+  offeredKeyExchangeGroups?: string[];
+  /**
+   * Certificate subject public-key algorithm (authentication credential).
+   * Independent of negotiated key exchange.
+   */
+  certificatePublicKeyAlgorithm?: string;
+  /**
+   * Handshake signature scheme when established (TLS CertificateVerify / sigalg).
+   * Independent of certificate signature algorithm.
+   */
+  negotiatedSignatureScheme?: string;
+  /** Handshake completeness when known (established | incomplete | failed | unknown). */
+  handshakeCompleteness?: string;
   parameterSet?: string;
   keySize?: number;
   protocol?: string;

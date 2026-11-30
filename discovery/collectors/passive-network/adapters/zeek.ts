@@ -15,6 +15,7 @@ import {
 } from "../types";
 import {
   detectProviderFromPath,
+  extractOfferedGroupsFromRecord,
   inferKeyExchangeFromTls12Cipher,
   isTls13Version,
   listTelemetryFiles,
@@ -77,11 +78,13 @@ function handshakeStatus(row: Record<string, unknown>): PassiveTlsFields["handsh
   if (established === true || established === "T" || established === "true") {
     return "established";
   }
-  if (established === false || established === "F" || established === "false") {
-    return "failed";
-  }
   const history = str(row.history) ?? "";
   if (history.includes("i") || history.includes("I")) return "incomplete";
+  // established=false with no cipher → incomplete ClientHello / aborted before selection
+  if (established === false || established === "F" || established === "false") {
+    if (!str(row.cipher)) return "incomplete";
+    return "failed";
+  }
   return "unknown";
 }
 
@@ -104,14 +107,12 @@ function sslRowToEvent(
   if (str(row.server_name)) fieldProvenance.serverName = "client-hello";
 
   let selectedKeyExchangeGroup = str(row.curve) ?? str(row.named_group) ?? str(row.group);
-  const advertised = str(row.client_ciphers) // not groups — leave alone
-    ? undefined
-    : undefined;
-  const advertisedGroups = str(row.client_key_exchange_hosts)
-    ? undefined
-    : undefined;
+  const advertisedGroups = extractOfferedGroupsFromRecord(row);
+  if (advertisedGroups?.length) {
+    fieldProvenance.advertisedKeyExchangeGroups = "client-hello";
+  }
 
-  // Prefer explicit selected group; do not invent from TLS 1.3 cipher
+  // Prefer explicit selected group; do not invent from TLS 1.3 cipher or from offers
   if (!selectedKeyExchangeGroup && cipher) {
     if (isTls13Version(version)) {
       // TLS 1.3 cipher ≠ key exchange
@@ -124,7 +125,7 @@ function sslRowToEvent(
       }
     }
   } else if (selectedKeyExchangeGroup) {
-    fieldProvenance.selectedKeyExchangeGroup = "negotiated";
+    fieldProvenance.selectedKeyExchangeGroup = "server-hello";
   }
 
   const limitations: string[] = [];
@@ -135,6 +136,16 @@ function sslRowToEvent(
   }
   if (!version) limitations.push("TLS version missing from Zeek record.");
   if (!cipher) limitations.push("Cipher suite missing from Zeek record.");
+  if (advertisedGroups?.length && !selectedKeyExchangeGroup) {
+    limitations.push(
+      "Client offered key-exchange groups observed; server selection not established.",
+    );
+  }
+
+  const certPk = str(row.server_key_alg) ?? str(row.certificate_key_alg);
+  const certSig = str(row.server_sig_alg) ?? str(row.certificate_sig_alg);
+  if (certPk) fieldProvenance.certificatePublicKeyAlgorithm = "certificate-metadata";
+  if (certSig) fieldProvenance.certificateSignatureAlgorithm = "certificate-metadata";
 
   const fps = str(row.cert_chain_fps) ?? str(row.server_cert_sha256);
   const certificates = fps
@@ -177,13 +188,9 @@ function sslRowToEvent(
           serverName: str(row.server_name),
           alpn: str(row.next_protocol) ? [str(row.next_protocol)!] : undefined,
           selectedKeyExchangeGroup,
-          advertisedKeyExchangeGroups: advertisedGroups
-            ? undefined
-            : advertised
-              ? undefined
-              : undefined,
-          certificatePublicKeyAlgorithm: str(row.server_key_alg) ?? str(row.certificate_key_alg),
-          certificateSignatureAlgorithm: str(row.server_sig_alg) ?? str(row.certificate_sig_alg),
+          advertisedKeyExchangeGroups: advertisedGroups,
+          certificatePublicKeyAlgorithm: certPk,
+          certificateSignatureAlgorithm: certSig,
           selectedSignatureScheme: str(row.sigalg) ?? str(row.signature_algorithm),
           handshakeStatus: established,
           ja3: str(row.ja3),

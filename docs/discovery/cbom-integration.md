@@ -7,6 +7,7 @@
 `discoveryInventoryToCbom(inventory)` maps each `CryptographicAsset` to a `cryptographic-asset` component with:
 
 - Standard `cryptoProperties` (algorithm / certificate / protocol)
+- Passive TLS: `pqcmigrate:negotiatedKeyExchange`, `pqcmigrate:selectedKeyExchangeGroup`, `pqcmigrate:offeredKeyExchangeGroups`, `pqcmigrate:certificatePublicKeyAlgorithm`, `pqcmigrate:publicKeyAlgorithm` (cert PK only), `pqcmigrate:certificateSignatureAlgorithm`, `pqcmigrate:negotiatedSignatureScheme`, `pqcmigrate:algorithmMeaning` — see [`passive-network-cryptographic-semantics.md`](./passive-network-cryptographic-semantics.md)
 - `pqcmigrate:*` properties for observationKind, quantumClassification, migrationPriority, sources, confidence
 
 ## Import

@@ -3,10 +3,15 @@
  * JA3/JA4 are supporting fingerprints — not proof of negotiated algorithms.
  */
 
-import type { NormalizedPassiveEvent, PassiveIngestResult } from "../types";
+import type {
+  NormalizedPassiveEvent,
+  PassiveIngestResult,
+  PassiveTlsFields,
+} from "../types";
 import { PASSIVE_NORMALIZER_VERSION, PASSIVE_PARSER_VERSION } from "../types";
 import {
   detectProviderFromPath,
+  extractOfferedGroupsFromRecord,
   inferKeyExchangeFromTls12Cipher,
   isTls13Version,
   listTelemetryFiles,
@@ -101,18 +106,35 @@ function eveToEvent(
   }
 
   let selectedKeyExchangeGroup = str(tls.curve) ?? str(tls.named_group) ?? str(tls.group);
-  const fieldProvenance: Record<string, "negotiated" | "client-hello" | "unknown"> = {};
+  const advertisedGroups =
+    extractOfferedGroupsFromRecord(tls) ?? extractOfferedGroupsFromRecord(row);
+  const fieldProvenance: PassiveTlsFields["fieldProvenance"] = {};
   if (version) fieldProvenance.negotiatedVersion = "negotiated";
   if (cipher) fieldProvenance.negotiatedCipherSuite = "negotiated";
   if (sni) fieldProvenance.serverName = "client-hello";
+  if (advertisedGroups?.length) {
+    fieldProvenance.advertisedKeyExchangeGroups = "client-hello";
+  }
   if (!selectedKeyExchangeGroup && cipher && !isTls13Version(version)) {
     selectedKeyExchangeGroup = inferKeyExchangeFromTls12Cipher(cipher);
   }
-  if (selectedKeyExchangeGroup) fieldProvenance.selectedKeyExchangeGroup = "negotiated";
+  if (selectedKeyExchangeGroup) fieldProvenance.selectedKeyExchangeGroup = "server-hello";
+  const certPk = str(tls.certificate_key_alg);
+  const certSig = str(tls.certificate_sig_alg);
+  if (certPk) fieldProvenance.certificatePublicKeyAlgorithm = "certificate-metadata";
+  if (certSig) fieldProvenance.certificateSignatureAlgorithm = "certificate-metadata";
 
   const subject = str(tls.subject);
   const issuer = str(tls.issuer);
   const fingerprint = str(tls.fingerprint) ?? str(tls.sha256);
+
+  const handshakeStatus: PassiveTlsFields["handshakeStatus"] = str(tls.state)
+    ?.toLowerCase()
+    .includes("fail")
+    ? "failed"
+    : version || cipher
+      ? "established"
+      : "unknown";
 
   return {
     eventId: `suricata-tls:${str(row.flow_id) ?? index}:${index}`,
@@ -145,13 +167,11 @@ function eveToEvent(
       negotiatedCipherSuite: cipher,
       serverName: sni,
       selectedKeyExchangeGroup: cryptographicEvidence ? selectedKeyExchangeGroup : undefined,
-      certificatePublicKeyAlgorithm: str(tls.certificate_key_alg),
-      certificateSignatureAlgorithm: str(tls.certificate_sig_alg),
-      handshakeStatus: str(tls.state)?.toLowerCase().includes("fail")
-        ? "failed"
-        : version || cipher
-          ? "established"
-          : "unknown",
+      advertisedKeyExchangeGroups: advertisedGroups,
+      certificatePublicKeyAlgorithm: certPk,
+      certificateSignatureAlgorithm: certSig,
+      selectedSignatureScheme: str(tls.signature_algorithm) ?? str(tls.sigalg),
+      handshakeStatus,
       ja3: ja3Hash,
       ja4,
       fieldProvenance,

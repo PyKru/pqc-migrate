@@ -14,7 +14,7 @@ Probe `PASS-ADV-05`: with `curve=x25519` and hypothetical `client_supported_grou
 - Correctly keeps selected group classical when `curve` is classical.
 - Does **not** record offered PQC groups (`advertisedKeyExchangeGroups` always empty).
 
-**Finding PN-IND-SEM-01 (High):** Offered-versus-negotiated capability is not implemented. Risk is primarily **false assurance / missing offer visibility**, not a demonstrated false negotiated-PQC claim in the probe. Still blocks full semantic verification.
+**Finding PN-IND-SEM-01 (High) — historical independent review:** Offered-versus-negotiated capability was not implemented at review time. **Remediation:** offered groups are now modeled separately from selected/negotiated KEX (see `passive-network-semantic-remediation.md`). Independent re-verification still required.
 
 ## Incomplete handshake — PARTIAL
 
@@ -27,7 +27,7 @@ Model fields exist for preferences vs selected scheme vs cert PK vs cert signatu
 ## Hybrid / PQC interpretation
 
 - Selected group strings containing ML-KEM/Kyber drive hybrid/PQC notes in `to-observations.ts` — appropriate **only if** the field is truly selected.
-- **Finding PN-IND-SEM-02 (High):** `algorithm = certificatePublicKeyAlgorithm || kex.algorithm || …` causes hybrid KEX + RSA cert to surface as `rsaEncryption` / RSA family (`PASS-REV-ALG-01` FAIL). Lab `legacy-internal` similarly shows `algorithm=rsaEncryption` while `metadata.selectedKeyExchangeGroup=x25519`, and quantum classification follows RSA → `QUANTUM_VULNERABLE` without reflecting ECDHE KEX in the primary algorithm field.
+- **Finding PN-IND-SEM-02 (High) — historical:** `algorithm = certificatePublicKeyAlgorithm || kex.algorithm || …` caused hybrid KEX + RSA cert to surface as `rsaEncryption` (`PASS-REV-ALG-01` FAIL at review). **Remediation:** negotiated KEX and certificate PK are separate fields; posture/classification prefer KEX when established. Independent re-verification still required.
 
 ## Never-infer rules — VERIFIED for listed negatives
 

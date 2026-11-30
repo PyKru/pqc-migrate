@@ -71,7 +71,7 @@
       "observationKind": "PARSED_FROM_TELEMETRY",
       "protocolVersion": "TLSv13",
       "negotiatedCipher": "TLS_AES_128_GCM_SHA256",
-      "algorithm": "TLS",
+      "algorithm": "UNKNOWN",
       "discoverySources": [
         "passive-network:netflow"
       ],
@@ -125,7 +125,7 @@
       "observationKind": "PARSED_FROM_TELEMETRY",
       "protocolVersion": "TLS 1.3",
       "negotiatedCipher": "TLS_AES_128_GCM_SHA256",
-      "algorithm": "TLS",
+      "algorithm": "UNKNOWN",
       "discoverySources": [
         "passive-network:suricata"
       ],
@@ -143,7 +143,7 @@
       "observationKind": "PARSED_FROM_TELEMETRY",
       "protocolVersion": "TLSv12",
       "negotiatedCipher": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
-      "algorithm": "rsaEncryption",
+      "algorithm": "x25519",
       "discoverySources": [
         "passive-network:zeek"
       ],

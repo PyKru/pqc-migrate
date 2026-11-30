@@ -169,12 +169,32 @@ export interface ProtocolReference {
   versions?: string[];
 }
 
+/**
+ * Which inventory cryptographic dimension a finding relationship applies to.
+ * When set, matching uses only that property's evidence (SEM property discipline).
+ */
+export type InventoryCryptoProperty =
+  | "negotiatedKeyExchange"
+  | "certificatePublicKeyAlgorithm"
+  | "certificateSignatureAlgorithm"
+  | "negotiatedSignatureScheme"
+  | "selectedKeyExchangeGroup"
+  | "offeredKeyExchangeGroups"
+  | "algorithm"
+  | "parameterSet";
+
 export interface FindingRelationship {
   strength: RelationshipStrength;
   targetKind: "assumption" | "primitive" | "parameter-set" | "implementation" | "protocol";
   targetId: string;
   rationale: string;
   evidenceRefs: string[];
+  /**
+   * Optional: constrain match to a single cryptographic inventory property.
+   * Offered groups never satisfy negotiated/KEX findings even if unset —
+   * they are excluded from default token sets.
+   */
+  inventoryProperty?: InventoryCryptoProperty;
 }
 
 export interface CryptographicFinding {

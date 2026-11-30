@@ -279,13 +279,21 @@ export function normalizeAlgoToken(value: string): string {
 export function resolvePrimitiveByName(name: string): PrimitiveRecord | undefined {
   const token = normalizeAlgoToken(name);
   if (!token) return undefined;
-  return PRIMITIVES.find((p) => {
+  let best: { prim: PrimitiveRecord; score: number } | undefined;
+  for (const p of PRIMITIVES) {
     const candidates = [p.name, p.standardizedName, p.family, ...p.aliases];
-    return candidates.some((c) => {
+    for (const c of candidates) {
       const n = normalizeAlgoToken(c);
-      return n === token || token.includes(n) || n.includes(token);
-    });
-  });
+      if (!n) continue;
+      let score = 0;
+      if (n === token) score = 1000 + n.length;
+      else if (token.includes(n)) score = 100 + n.length; // prefer longer substring (hybrid over x25519)
+      else if (n.includes(token)) score = 50 + token.length;
+      else continue;
+      if (!best || score > best.score) best = { prim: p, score };
+    }
+  }
+  return best?.prim;
 }
 
 export function resolveParameterSet(

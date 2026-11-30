@@ -21,10 +21,55 @@ function matchId(findingId: string, assetId: string, rule: string): string {
     .slice(0, 24);
 }
 
+function tokensForProperty(
+  asset: CryptographicAsset,
+  property: string,
+): string[] {
+  switch (property) {
+    case "negotiatedKeyExchange":
+      return [asset.negotiatedKeyExchange, asset.parameterSet].filter(
+        (x): x is string => Boolean(x),
+      );
+    case "selectedKeyExchangeGroup":
+      return [asset.selectedKeyExchangeGroup].filter((x): x is string => Boolean(x));
+    case "certificatePublicKeyAlgorithm":
+      return [
+        asset.certificatePublicKeyAlgorithm,
+        // Legacy: algorithm only when it means certificate public key
+        asset.metadata?.algorithmMeaning === "certificate-public-key"
+          ? asset.algorithm
+          : undefined,
+      ].filter((x): x is string => Boolean(x));
+    case "certificateSignatureAlgorithm":
+      return [asset.signatureAlgorithm].filter((x): x is string => Boolean(x));
+    case "negotiatedSignatureScheme":
+      return [asset.negotiatedSignatureScheme].filter((x): x is string => Boolean(x));
+    case "offeredKeyExchangeGroups":
+      return asset.offeredKeyExchangeGroups ?? [];
+    case "parameterSet":
+      return [asset.parameterSet].filter((x): x is string => Boolean(x));
+    case "algorithm":
+      return [asset.algorithm, asset.algorithmFamily].filter((x): x is string => Boolean(x));
+    default:
+      return [];
+  }
+}
+
+/**
+ * Default token set for unconstrained relationships.
+ * Includes negotiated KEX, cert PK, cert signature, parameter set — not offered groups.
+ */
 function assetAlgoTokens(asset: CryptographicAsset): string[] {
-  return [asset.algorithm, asset.signatureAlgorithm, asset.parameterSet, asset.algorithmFamily]
-    .filter((x): x is string => Boolean(x))
-    .map((x) => x);
+  return [
+    asset.negotiatedKeyExchange,
+    asset.selectedKeyExchangeGroup,
+    asset.certificatePublicKeyAlgorithm,
+    asset.algorithm,
+    asset.signatureAlgorithm,
+    asset.negotiatedSignatureScheme,
+    asset.parameterSet,
+    asset.algorithmFamily,
+  ].filter((x): x is string => Boolean(x));
 }
 
 function isWeakEvidence(asset: CryptographicAsset): boolean {
@@ -75,7 +120,9 @@ function evaluateFindingAgainstAsset(
     if (rel.targetKind === "primitive") {
       const prim = getPrimitive(rel.targetId);
       if (!prim) continue;
-      const tokens = assetAlgoTokens(asset);
+      const tokens = rel.inventoryProperty
+        ? tokensForProperty(asset, rel.inventoryProperty)
+        : assetAlgoTokens(asset);
       const hit = tokens.some((t) => resolvePrimitiveByName(t)?.primitiveId === prim.primitiveId);
       if (!hit) continue;
 

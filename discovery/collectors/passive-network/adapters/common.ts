@@ -114,6 +114,68 @@ export function tls13CipherImpliesKeyExchange(_cipher: string): false {
   return false;
 }
 
+/**
+ * TLS GREASE group/cipher placeholders (RFC 8701): values of form 0x?a?a.
+ * Preserve as opaque identifiers; never map to cryptographic algorithms.
+ */
+export function isGreaseTlsIdentifier(id: string): boolean {
+  const s = id.trim();
+  if (!s) return false;
+  const hex = s.match(/^(?:0x)?([0-9a-f]{4})$/i);
+  if (hex) {
+    const v = parseInt(hex[1]!, 16);
+    return (v & 0x0f0f) === 0x0a0a;
+  }
+  const n = Number(s);
+  if (Number.isInteger(n) && n >= 0 && n <= 0xffff) {
+    return (n & 0x0f0f) === 0x0a0a;
+  }
+  return /^GREASE$/i.test(s);
+}
+
+/**
+ * Parse ClientHello supported_groups / offered group lists from telemetry.
+ * Preserves original tokens (including GREASE and unknown ids); does not invent names.
+ */
+export function parseOfferedKeyExchangeGroups(
+  raw: string | undefined,
+): string[] | undefined {
+  if (!raw?.trim()) return undefined;
+  const parts = raw
+    .split(/[,;|:\s]+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return undefined;
+  // Preserve order and duplicates as observed
+  return parts;
+}
+
+/** Zeek / Suricata field names that may carry ClientHello offered groups. */
+export function extractOfferedGroupsFromRecord(
+  row: Record<string, unknown>,
+): string[] | undefined {
+  const candidates = [
+    row.client_supported_groups,
+    row.supported_groups,
+    row.client_groups,
+    row.offered_groups,
+    row.offered_key_exchange_groups,
+    row.client_key_share_groups,
+  ];
+  for (const c of candidates) {
+    if (typeof c === "string" && c.trim()) {
+      return parseOfferedKeyExchangeGroups(c);
+    }
+    if (Array.isArray(c)) {
+      const parts = c
+        .map((x) => (typeof x === "string" || typeof x === "number" ? String(x).trim() : ""))
+        .filter(Boolean);
+      if (parts.length) return parts;
+    }
+  }
+  return undefined;
+}
+
 export function inferKeyExchangeFromTls12Cipher(
   cipher: string,
 ): string | undefined {

@@ -2,7 +2,7 @@
 
 Commit: `482f113964c51b7158dff995f6a69e8b05138c4d`
 
-PASS=14 PARTIAL=6 FAIL=2 NOT_COVERED=0
+PASS=16 PARTIAL=5 FAIL=1 NOT_COVERED=0
 
 | ID | Result | Title |
 |----|--------|-------|
@@ -10,7 +10,7 @@ PASS=14 PARTIAL=6 FAIL=2 NOT_COVERED=0
 | PASS-ADV-02 | **PASS** | JA3-only observation |
 | PASS-ADV-03 | **PASS** | JA4-only observation |
 | PASS-ADV-04 | **PASS** | TLS 1.3 cipher without key exchange |
-| PASS-ADV-05 | **PARTIAL** | ClientHello offers PQC, ServerHello selects classical |
+| PASS-ADV-05 | **PASS** | ClientHello offers PQC, ServerHello selects classical |
 | PASS-ADV-06 | **PARTIAL** | ClientHello without ServerHello / incomplete |
 | PASS-ADV-07 | **PARTIAL** | TLS signature capabilities without negotiated signature |
 | PASS-ADV-08 | **PASS** | Multiple services behind one IP (different SNI, no uid) |
@@ -26,7 +26,7 @@ PASS=14 PARTIAL=6 FAIL=2 NOT_COVERED=0
 | PASS-ADV-18 | **PASS** | Passive-only vendor appliance |
 | PASS-ADV-19 | **PASS** | PQC parameter-set mismatch in intelligence |
 | PASS-ADV-20 | **PASS** | Unknown TLS extension or group (GREASE-like) |
-| PASS-REV-ALG-01 | **FAIL** | Hybrid KEX with classical cert PK — algorithm field precedence |
+| PASS-REV-ALG-01 | **PASS** | Hybrid KEX with classical cert PK — algorithm field precedence |
 | PASS-REV-NETFLOW-ENRICH | **PASS** | hasExplicitTlsEnrichment gate |
 
 ## Details
@@ -50,14 +50,14 @@ PASS=14 PARTIAL=6 FAIL=2 NOT_COVERED=0
 - Actual: kex=undefined; lim=TLS 1.3 cipher suite does not identify key-exchange group; group left unknown.
 - Evidence: zeek.ts TLS1.3 branch + isTls13Version
 
-### PASS-ADV-05 — PARTIAL
+### PASS-ADV-05 — PASS
 - Expected: Record offer separately; selected classical; no negotiated PQC claim; offers visible
-- Actual: selected=x25519; advertised=undefined; hasOfferField=false
+- Actual: selected=x25519; advertised=["x25519","X25519MLKEM768"]; hasOfferField=true
 - Evidence: zeek.ts leaves advertisedKeyExchangeGroups always undefined (dead assignment); offers not modeled. Selected curve x25519 alone is OK if present, but offer visibility fails.
 
 ### PASS-ADV-06 — PARTIAL
 - Expected: Offer/incomplete only; not presented as completed negotiation
-- Actual: status=failed; crypto=true; asset=true; conf=0.55
+- Actual: status=incomplete; crypto=true; asset=true; conf=0.55
 - Evidence: Incomplete/failed still sets cryptographicEvidence when version present and creates inventory asset — confidence lowered but still a TLS asset
 
 ### PASS-ADV-07 — PARTIAL
@@ -127,12 +127,12 @@ PASS=14 PARTIAL=6 FAIL=2 NOT_COVERED=0
 
 ### PASS-ADV-20 — PASS
 - Expected: Preserve uncertainty; no invented PQC semantics
-- Actual: algorithm=0x0a0a; family=OTHER; notes=Algorithm family unknown or unsupported for classification
+- Actual: algorithm=0x0a0a; family=OTHER; notes=Algorithm family unknown or unsupported for classification|Passive zeek telemetry|Handshake marked established in telemetry|GREASE key-exchange identifier preserved as opaque: 0x0a0a
 - Evidence: hybridOrPqFromGroup treats opaque ids as algorithm string; GREASE not filtered but not classified as PQC
 
-### PASS-REV-ALG-01 — FAIL
+### PASS-REV-ALG-01 — PASS
 - Expected: Negotiated KEX/hybrid visible as primary crypto posture; cert PK separate
-- Actual: algorithm=rsaEncryption; parameterSet=ML-KEM-768; kexMeta=X25519MLKEM768; family=RSA
+- Actual: algorithm=X25519+ML-KEM; parameterSet=ML-KEM-768; kexMeta=X25519MLKEM768; family=ML-KEM
 - Evidence: to-observations.ts prefers certificatePublicKeyAlgorithm over kex.algorithm for asset.algorithm
 
 ### PASS-REV-NETFLOW-ENRICH — PASS

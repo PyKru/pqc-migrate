@@ -163,12 +163,29 @@ function parseRelationships(raw: unknown): FindingRelationship[] {
     if (targetKind === "assumption" && !getAssumption(targetId)) continue;
     if (targetKind === "parameter-set" && !getParameterSet(targetId)) continue;
 
+    const inventoryProperty =
+      typeof o.inventoryProperty === "string" ? o.inventoryProperty : undefined;
+    const allowedProps = new Set([
+      "negotiatedKeyExchange",
+      "certificatePublicKeyAlgorithm",
+      "certificateSignatureAlgorithm",
+      "negotiatedSignatureScheme",
+      "selectedKeyExchangeGroup",
+      "offeredKeyExchangeGroups",
+      "algorithm",
+      "parameterSet",
+    ]);
     out.push({
       strength: toStrength(o.strength),
       targetKind,
       targetId,
       rationale: typeof o.rationale === "string" ? o.rationale : "No rationale provided.",
       evidenceRefs: Array.isArray(o.evidenceRefs) ? o.evidenceRefs.map(String) : [],
+      ...(inventoryProperty && allowedProps.has(inventoryProperty)
+        ? {
+            inventoryProperty: inventoryProperty as FindingRelationship["inventoryProperty"],
+          }
+        : {}),
     });
   }
   return out;

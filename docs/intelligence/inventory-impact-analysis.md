@@ -6,6 +6,16 @@ Matches findings to discovery `CryptographicAsset` rows.
 
 Primitive, alias, parameter set, assumption, implementation/package, protocol, certificate public key vs signature algorithm, negotiated vs advertised TLS, environment.
 
+### Property-scoped matching (SEM)
+
+`FindingRelationship.inventoryProperty` optionally binds a relationship to one inventory dimension:
+
+- `negotiatedKeyExchange` / `selectedKeyExchangeGroup`
+- `certificatePublicKeyAlgorithm` / `certificateSignatureAlgorithm`
+- `negotiatedSignatureScheme` / `parameterSet` / `algorithm`
+
+Default (unset) tokens include negotiated KEX, cert PK, signatures, and parameter sets — **not** offered groups (capabilities ≠ active mechanisms). A finding targeting RSA certificate public-key handling therefore does not match solely via negotiated classical/hybrid KEX when `inventoryProperty` is set correctly.
+
 ## Evidence quality preserved
 
 | Observation / category | Match behavior |

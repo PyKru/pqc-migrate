@@ -1,10 +1,15 @@
 /**
  * Convert correlated passive TLS events into discovery CryptographicAsset observations.
+ *
+ * SEM-01 / SEM-02: negotiated key exchange, offered groups, certificate public key,
+ * and certificate signature remain independent dimensions. Certificate PK never
+ * overwrites negotiated KEX; offered groups never become selected/negotiated.
  */
 
 import { createHash } from "node:crypto";
 import { applyClassification, familyOf } from "../../classify";
 import type { DiscoveryEvidence, DiscoveryObservation } from "../../types";
+import { isGreaseTlsIdentifier } from "./adapters/common";
 import type { CorrelatedPassiveObservation } from "./correlate";
 import type { NormalizedPassiveEvent } from "./types";
 
@@ -16,8 +21,16 @@ function hybridOrPqFromGroup(group?: string): {
   parameterSet?: string;
   algorithm?: string;
   notes: string[];
+  opaque: boolean;
 } {
-  if (!group) return { notes: [] };
+  if (!group) return { notes: [], opaque: false };
+  if (isGreaseTlsIdentifier(group)) {
+    return {
+      algorithm: group,
+      notes: [`GREASE key-exchange identifier preserved as opaque: ${group}`],
+      opaque: true,
+    };
+  }
   const g = group.toUpperCase();
   const notes: string[] = [];
   if (g.includes("X25519") && (g.includes("MLKEM") || g.includes("ML-KEM") || g.includes("KYBER"))) {
@@ -25,6 +38,7 @@ function hybridOrPqFromGroup(group?: string): {
       algorithm: "X25519+ML-KEM",
       parameterSet: g.includes("768") ? "ML-KEM-768" : undefined,
       notes: ["Hybrid key establishment selected in telemetry (classical + PQC component)."],
+      opaque: false,
     };
   }
   if (g.includes("MLKEM") || g.includes("ML-KEM") || g.includes("KYBER")) {
@@ -38,13 +52,25 @@ function hybridOrPqFromGroup(group?: string): {
             ? "ML-KEM-512"
             : undefined,
       notes: ["Post-quantum key establishment group selected in telemetry."],
+      opaque: false,
     };
   }
-  if (g.includes("X25519") || g.includes("P-256") || g.includes("SECP256") || g === "ECDHE") {
-    return { algorithm: g === "ECDHE" ? "ECDHE" : group, notes: ["Classical key-exchange group/mechanism."] };
+  if (
+    g.includes("X25519") ||
+    g.includes("P-256") ||
+    g.includes("SECP256") ||
+    g === "ECDHE" ||
+    g === "DHE" ||
+    g === "RSA"
+  ) {
+    return {
+      algorithm: g === "ECDHE" || g === "DHE" || g === "RSA" ? g : group,
+      notes: ["Classical key-exchange group/mechanism."],
+      opaque: false,
+    };
   }
   notes.push(`Key-exchange group recorded as opaque identifier: ${group}`);
-  return { algorithm: group, notes };
+  return { algorithm: group, notes, opaque: true };
 }
 
 export function correlatedToObservations(
@@ -65,11 +91,22 @@ export function correlatedToObservations(
     const endpointPort = ev.connection.destinationPort ?? 443;
     const endpoint = `${endpointHost}:${endpointPort}`;
 
-    const kex = hybridOrPqFromGroup(tls.selectedKeyExchangeGroup);
-    const algorithm =
-      tls.certificatePublicKeyAlgorithm ||
-      kex.algorithm ||
-      (tls.negotiatedCipherSuite ? "TLS" : "UNKNOWN");
+    const selectedGroup = tls.selectedKeyExchangeGroup;
+    const offeredGroups = tls.advertisedKeyExchangeGroups ?? [];
+    const kex = hybridOrPqFromGroup(selectedGroup);
+
+    // Negotiated KEX only when selection evidence exists AND handshake is established.
+    const handshakeComplete = tls.handshakeStatus === "established";
+    const negotiatedKeyExchange =
+      selectedGroup && handshakeComplete ? kex.algorithm : undefined;
+
+    const certPk = tls.certificatePublicKeyAlgorithm;
+    const certSig = tls.certificateSignatureAlgorithm;
+    const negotiatedSig = tls.selectedSignatureScheme;
+
+    // SEM-02: negotiated KEX takes precedence for primary posture; cert PK never overwrites it.
+    const postureAlgorithm = negotiatedKeyExchange ?? certPk ?? "UNKNOWN";
+    const parameterSet = negotiatedKeyExchange ? kex.parameterSet : undefined;
 
     const evidence: DiscoveryEvidence[] = [
       {
@@ -82,7 +119,7 @@ export function correlatedToObservations(
         observationKind: "PARSED_FROM_TELEMETRY",
         sourceReference: ev.source.sourcePath,
         contentFingerprint: ev.source.sourceArtifactHash,
-        confidence: tls.handshakeStatus === "established" ? 0.85 : 0.55,
+        confidence: handshakeComplete ? 0.85 : 0.55,
         notes: [
           `provider=${ev.provider}`,
           `record=${ev.source.sourceRecordId ?? ev.eventId}`,
@@ -112,17 +149,63 @@ export function correlatedToObservations(
       });
     }
 
-    const roles = ["tls" as const];
-    const draft = applyClassification({
+    const extraReasons: string[] = [
+      `Passive ${ev.provider} telemetry`,
+      handshakeComplete
+        ? "Handshake marked established in telemetry"
+        : `Handshake status: ${tls.handshakeStatus}`,
+      ...kex.notes,
+    ];
+    if (offeredGroups.length) {
+      extraReasons.push(
+        `Client offered ${offeredGroups.length} key-exchange group(s); offers are capabilities only.`,
+      );
+    }
+    if (certPk && negotiatedKeyExchange) {
+      extraReasons.push(
+        `Certificate public-key algorithm (${certPk}) recorded separately from negotiated key exchange.`,
+      );
+    }
+    if (!negotiatedKeyExchange && certPk) {
+      extraReasons.push(
+        "Negotiated key exchange unknown; algorithm field reflects certificate public-key metadata only.",
+      );
+    }
+    if (!negotiatedKeyExchange && !certPk && tls.negotiatedCipherSuite) {
+      extraReasons.push(
+        "TLS cipher/version observed without key-exchange group or certificate public key.",
+      );
+    }
+
+    const cryptographicEvidenceStatus = {
+      negotiatedKeyExchange: negotiatedKeyExchange ? "observed" : "unknown",
+      selectedKeyExchangeGroup: selectedGroup ? "observed" : "unknown",
+      offeredKeyExchangeGroups: offeredGroups.length ? "observed" : "unknown",
+      certificatePublicKeyAlgorithm: certPk ? "observed" : "unknown",
+      certificateSignatureAlgorithm: certSig ? "observed" : "unknown",
+      negotiatedSignatureScheme: negotiatedSig ? "observed" : "unknown",
+      negotiatedCipherSuite: tls.negotiatedCipherSuite ? "observed" : "unknown",
+    };
+
+    // Quantum posture follows negotiated KEX when present; never cert PK alone for KEX role.
+    const classifyAlg = negotiatedKeyExchange ?? (certPk ? certPk : postureAlgorithm);
+
+    const classified = applyClassification({
       assetType: "tls-endpoint" as const,
-      algorithm,
-      algorithmFamily: familyOf(algorithm),
-      signatureAlgorithm: tls.certificateSignatureAlgorithm,
-      parameterSet: kex.parameterSet,
+      algorithm: postureAlgorithm,
+      algorithmFamily: familyOf(classifyAlg),
+      signatureAlgorithm: certSig,
+      negotiatedKeyExchange,
+      selectedKeyExchangeGroup: selectedGroup,
+      offeredKeyExchangeGroups: offeredGroups.length ? [...offeredGroups] : undefined,
+      certificatePublicKeyAlgorithm: certPk,
+      negotiatedSignatureScheme: negotiatedSig,
+      handshakeCompleteness: tls.handshakeStatus,
+      parameterSet,
       protocol: "TLS",
       protocolVersion: tls.negotiatedVersion,
       negotiatedCipher: tls.negotiatedCipherSuite,
-      roles,
+      roles: ["tls" as const],
       subject: ev.certificates?.[0]?.subject ?? tls.serverName,
       issuer: ev.certificates?.[0]?.issuer,
       fingerprintSha256: ev.certificates?.[0]?.fingerprintSha256,
@@ -133,22 +216,27 @@ export function correlatedToObservations(
       observationKind: "PARSED_FROM_TELEMETRY" as const,
       quantumClassification: "UNKNOWN" as const,
       migrationPriority: 0,
-      classificationReasons: [
-        `Passive ${ev.provider} telemetry`,
-        tls.handshakeStatus === "established"
-          ? "Handshake marked established in telemetry"
-          : `Handshake status: ${tls.handshakeStatus}`,
-        ...kex.notes,
-      ],
+      classificationReasons: [] as string[],
       relatedAssetIds: [] as string[],
       metadata: {
         passiveOnly: "true",
         passiveProvider: ev.provider,
         connectionId: ev.connection.connectionId ?? "",
         observedRole: ev.connection.observedRole ?? "server",
-        selectedKeyExchangeGroup: tls.selectedKeyExchangeGroup ?? "",
-        advertisedOnly: "false",
-        negotiated: tls.handshakeStatus === "established" ? "true" : "unknown",
+        selectedKeyExchangeGroup: selectedGroup ?? "",
+        offeredKeyExchangeGroups: offeredGroups.join(","),
+        advertisedOnly: offeredGroups.length && !negotiatedKeyExchange ? "true" : "false",
+        negotiated: handshakeComplete ? "true" : "unknown",
+        certificatePublicKeyAlgorithm: certPk ?? "",
+        certificateSignatureAlgorithm: certSig ?? "",
+        negotiatedSignatureScheme: negotiatedSig ?? "",
+        negotiatedKeyExchange: negotiatedKeyExchange ?? "",
+        algorithmMeaning: negotiatedKeyExchange
+          ? "negotiated-key-exchange"
+          : certPk
+            ? "certificate-public-key"
+            : "unknown",
+        cryptographicEvidenceStatus: JSON.stringify(cryptographicEvidenceStatus),
         correlationId: corr.correlationId,
         unresolvedIdentity: corr.unresolvedIdentity.join("; "),
         sourceArtifactHash: ev.source.sourceArtifactHash,
@@ -156,13 +244,22 @@ export function correlatedToObservations(
       },
     });
 
+    const draft = {
+      ...classified,
+      classificationReasons: [
+        ...new Set([...classified.classificationReasons, ...extraReasons]),
+      ],
+    };
+
     const pid = provisionalId([
       "passive",
       ev.provider,
       endpoint,
       tls.negotiatedVersion ?? "",
       tls.negotiatedCipherSuite ?? "",
-      tls.selectedKeyExchangeGroup ?? "",
+      selectedGroup ?? "",
+      negotiatedKeyExchange ?? "",
+      certPk ?? "",
       ev.certificates?.[0]?.fingerprintSha256 ?? "",
     ]);
 

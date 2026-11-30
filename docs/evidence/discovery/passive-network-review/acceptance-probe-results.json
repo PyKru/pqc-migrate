@@ -1,11 +1,11 @@
 {
   "commit": "482f113964c51b7158dff995f6a69e8b05138c4d",
   "packageVersion": "0.1.0",
-  "generatedAt": "2026-11-30T17:27:39.988Z",
+  "generatedAt": "2026-11-30T17:48:04.759Z",
   "counts": {
-    "PASS": 14,
-    "PARTIAL": 6,
-    "FAIL": 2,
+    "PASS": 16,
+    "PARTIAL": 5,
+    "FAIL": 1,
     "NOT_COVERED": 0,
     "total": 22
   },
@@ -50,8 +50,8 @@
       "id": "PASS-ADV-05",
       "title": "ClientHello offers PQC, ServerHello selects classical",
       "expected": "Record offer separately; selected classical; no negotiated PQC claim; offers visible",
-      "actual": "selected=x25519; advertised=undefined; hasOfferField=false",
-      "result": "PARTIAL",
+      "actual": "selected=x25519; advertised=[\"x25519\",\"X25519MLKEM768\"]; hasOfferField=true",
+      "result": "PASS",
       "severityIfFailed": "High",
       "evidence": "zeek.ts leaves advertisedKeyExchangeGroups always undefined (dead assignment); offers not modeled. Selected curve x25519 alone is OK if present, but offer visibility fails."
     },
@@ -59,7 +59,7 @@
       "id": "PASS-ADV-06",
       "title": "ClientHello without ServerHello / incomplete",
       "expected": "Offer/incomplete only; not presented as completed negotiation",
-      "actual": "status=failed; crypto=true; asset=true; conf=0.55",
+      "actual": "status=incomplete; crypto=true; asset=true; conf=0.55",
       "result": "PARTIAL",
       "severityIfFailed": "High",
       "evidence": "Incomplete/failed still sets cryptographicEvidence when version present and creates inventory asset — confidence lowered but still a TLS asset"
@@ -184,7 +184,7 @@
       "id": "PASS-ADV-20",
       "title": "Unknown TLS extension or group (GREASE-like)",
       "expected": "Preserve uncertainty; no invented PQC semantics",
-      "actual": "algorithm=0x0a0a; family=OTHER; notes=Algorithm family unknown or unsupported for classification",
+      "actual": "algorithm=0x0a0a; family=OTHER; notes=Algorithm family unknown or unsupported for classification|Passive zeek telemetry|Handshake marked established in telemetry|GREASE key-exchange identifier preserved as opaque: 0x0a0a",
       "result": "PASS",
       "severityIfFailed": "High",
       "evidence": "hybridOrPqFromGroup treats opaque ids as algorithm string; GREASE not filtered but not classified as PQC"
@@ -193,8 +193,8 @@
       "id": "PASS-REV-ALG-01",
       "title": "Hybrid KEX with classical cert PK — algorithm field precedence",
       "expected": "Negotiated KEX/hybrid visible as primary crypto posture; cert PK separate",
-      "actual": "algorithm=rsaEncryption; parameterSet=ML-KEM-768; kexMeta=X25519MLKEM768; family=RSA",
-      "result": "FAIL",
+      "actual": "algorithm=X25519+ML-KEM; parameterSet=ML-KEM-768; kexMeta=X25519MLKEM768; family=ML-KEM",
+      "result": "PASS",
       "severityIfFailed": "High",
       "evidence": "to-observations.ts prefers certificatePublicKeyAlgorithm over kex.algorithm for asset.algorithm"
     },
