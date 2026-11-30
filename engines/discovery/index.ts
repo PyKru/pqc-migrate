@@ -9,3 +9,6 @@ export type {
 } from "../../migration/discovery";
 export { inventoryCertificates } from "../../infrastructure/certificates/inventory";
 export { assessTlsConfigs } from "../../infrastructure/tls/assess";
+export { assessSshConfigs } from "../../infrastructure/ssh/assess";
+export { assessDatabaseEncryption } from "../../infrastructure/databases/assess";
+export { assessCloudKms } from "../../infrastructure/cloud/assess";

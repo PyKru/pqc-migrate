@@ -50,6 +50,14 @@
       "optionalBody": [],
       "successKeys": ["phase", "keyring"],
       "errorStatuses": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/maturity",
+      "requiredBody": [],
+      "optionalBody": ["path"],
+      "successKeys": ["maturity"],
+      "errorStatuses": [400]
     }
   ]
 }

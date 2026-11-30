@@ -47,9 +47,26 @@ See [`docs/MILESTONE-0.1.0.md`](./docs/MILESTONE-0.1.0.md).
 | Enterprise | Dashboards, policy, orchestration, compliance evidence |
 | Ecosystem | SDKs, APIs, adapters, deploy templates |
 
-## Next increments (post-0.1.0)
+## Skill coverage completion (post-Foundation)
 
-- [ ] Deeper RBAC / multi-environment enterprise controls  
-- [ ] Optional native OQS OpenSSL module dispatch for PQC  
-- [ ] Broader official KATs / fuzzing harnesses  
-- [ ] Signed release provenance automation  
+- [x] Expanded discovery (code-signing, API auth, CA, DB, backup, libraries)
+- [x] PQC self-tests + official-style KATs
+- [x] Compatibility matrix + integration adapters
+- [x] Target migration workflows (DB/backup/cloud/cert/TLS)
+- [x] Validation suite
+- [x] Policy packs
+- [x] Direct-RSA protection workflow
+- [x] Cert chain + TLS 1.2/1.3 helpers
+- [x] CLI audit / status / rollback / target / selftest / kats / validate
+- [x] Dashboard maturity + role selector
+- [x] C/Windows/IdP/OpenSSL integration packs
+- [x] Provider standards registry
+- [x] RBAC + release provenance script
+- [x] Fuzz-light security tests
+- [x] PRODUCTS.md + VISION-CHECKLIST.md + api-reference.md
+
+## Optional later
+
+- [ ] Native OQS OpenSSL module dispatch for PQC (when module present)
+- [ ] Vendor SSO connector certifications
+- [ ] Commercial FIPS lab attestation attachment  

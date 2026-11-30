@@ -79,6 +79,7 @@ Discovery & assessment (first product):
   certificates inspect --path <dir>
   tls assess --path <dir>
   data inspect --path <dir>
+  ssh assess --path <dir>
   plan --path <dir> [--weights <json>]
 
 Crypto / providers:
@@ -86,22 +87,30 @@ Crypto / providers:
   algorithms
   providers
   openssl probe
+  selftest
+  kats
   phase3 evaluate
+  policy packs|show --pack <id>
 
 Enterprise (phases 4–5):
   certificates plan --path <dir>
   certificates interop
   tls hybrid
+  validate
   orchestrate [--authorize YES]
   security assess
   security evidence
   enterprise all --path <dir>
   bench
+  audit [--out <file>]
 
 Migration:
   migration simulate [--message <text>] [--phase <phase>]
   migration execute --message <text> --authorize YES [--phase <phase>]
   migration proof [--phase <phase>]
+  migration status
+  migration rollback --authorize YES
+  migration target --kind database-tde|backup-kek|cloud-kms|certificate|tls-terminator|application-envelope
 
 Global:
   --format json|yaml|html|csv|text
@@ -159,6 +168,70 @@ async function main() {
     ensureOpenSslProviderRegistered();
     print(
       { probe: probeOpenSsl(), cliRsa: opensslCliRsaRoundTrip() },
+      format,
+    );
+    return;
+  }
+
+  if (cmd === "selftest") {
+    const { runPqcSelfTests } = await import("../core/crypto/self-tests");
+    print(runPqcSelfTests(), format);
+    return;
+  }
+
+  if (cmd === "kats") {
+    const { runOfficialStyleKats } = await import("../core/crypto/kats");
+    print(runOfficialStyleKats(), format);
+    return;
+  }
+
+  if (cmd === "validate") {
+    const { runValidationSuite } = await import("../migration/validation/suite");
+    print(await runValidationSuite(), format);
+    return;
+  }
+
+  if (cmd === "policy" && sub === "packs") {
+    const { listPolicyPacks } = await import("../core/policy-engine/packs");
+    print(listPolicyPacks(), format);
+    return;
+  }
+
+  if (cmd === "policy" && sub === "show") {
+    const { loadPolicyPack } = await import("../core/policy-engine/packs");
+    const pack = (argValue(args, "--pack") || "default") as
+      | "default"
+      | "finance-strict"
+      | "healthcare-hndl"
+      | "hybrid-pilot"
+      | "pq-cutover";
+    print(loadPolicyPack(pack), format);
+    return;
+  }
+
+  if (cmd === "audit") {
+    const { getAuditTrail, persistAuditTrail, auditEvent } = await import(
+      "../core/audit/log"
+    );
+    auditEvent({
+      action: "cli.audit",
+      dryRun: true,
+      authorized: false,
+      detail: "audit trail snapshot",
+      actor: "cli",
+    });
+    if (outPath) {
+      print({ path: persistAuditTrail(outPath), events: getAuditTrail() }, format);
+    } else {
+      print(getAuditTrail(), format);
+    }
+    return;
+  }
+
+  if (cmd === "ssh" && sub === "assess") {
+    const { assessSshConfigs } = await import("../infrastructure/ssh/assess");
+    print(
+      await assessSshConfigs(argValue(args, "--path") || "./examples/sample-estate"),
       format,
     );
     return;
@@ -480,8 +553,62 @@ async function main() {
         dryRun: false,
         actor: "cli",
       });
+      const { auditEvent } = await import("../core/audit/log");
+      auditEvent({
+        action: "migration.execute",
+        dryRun: false,
+        authorized: true,
+        actor: "cli",
+        detail: result.job.detail,
+      });
       print(
         { job: result.job, recovered: result.plaintext, keyringId: keyring.id },
+        format,
+      );
+      return;
+    }
+
+    if (sub === "status") {
+      const {
+        createOrchestratorJob,
+        advanceOrchestrator,
+      } = await import("../migration/orchestration/orchestrator");
+      const { migrationStatusFromOrchestrator } = await import(
+        "../migration/workflows/targets"
+      );
+      let job = createOrchestratorJob({ dryRun: true });
+      for (let i = 0; i < 4 && job.status === "active"; i++) {
+        job = advanceOrchestrator(job);
+      }
+      print(migrationStatusFromOrchestrator(job), format);
+      return;
+    }
+
+    if (sub === "rollback") {
+      if (!authorize) {
+        console.error("Refusing rollback without --authorize YES");
+        process.exitCode = 2;
+        return;
+      }
+      const { createOrchestratorJob, rollbackOrchestrator, orchestratorStatusView } =
+        await import("../migration/orchestration/orchestrator");
+      const job = createOrchestratorJob({ dryRun: false, authorize: true, actor: "cli" });
+      print(orchestratorStatusView(rollbackOrchestrator(job)), format);
+      return;
+    }
+
+    if (sub === "target") {
+      const { planTargetMigration } = await import("../migration/workflows/targets");
+      const kind = (argValue(args, "--kind") ||
+        "application-envelope") as
+        | "application-envelope"
+        | "database-tde"
+        | "backup-kek"
+        | "cloud-kms"
+        | "certificate"
+        | "tls-terminator";
+      print(
+        planTargetMigration(kind, { dryRun: !authorize, authorize }),
         format,
       );
       return;

@@ -56,7 +56,7 @@ No engine may invent cryptographic primitives.
 
 | # | Engine | Purpose | Primary modules |
 |---|--------|---------|-----------------|
-| 1 | **Discovery** | Read-only inventory of crypto deps | `migration/discovery`, `infrastructure/certificates`, `infrastructure/tls`, `engines/discovery` |
+| 1 | **Discovery** | Read-only inventory of crypto deps | `migration/discovery`, `infrastructure/{certificates,tls,ssh,databases,cloud}`, `engines/discovery` |
 | 2 | **Risk** | Explainable exposure & priority | `migration/assessment`, `engines/risk` |
 | 3 | **PQC** | ML-KEM / ML-DSA / SLH-DSA ops | `core/crypto`, `core/providers`, `core/algorithm-registry`, `engines/pqc` |
 | 4 | **Compatibility** | Classical ↔ PQC coexistence | `core/compatibility`, `engines/compatibility` |

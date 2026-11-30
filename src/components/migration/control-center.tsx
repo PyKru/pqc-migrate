@@ -98,6 +98,18 @@ export function ControlCenter() {
     "Customer PII vault record — keep readable during cutover",
   );
   const [lastEnvelope, setLastEnvelope] = useState<unknown>(null);
+  const [role, setRole] = useState<"viewer" | "operator" | "approver" | "admin">(
+    "approver",
+  );
+  const [maturity, setMaturity] = useState<{
+    level: number;
+    label: string;
+    why: string[];
+    gaps: string[];
+    nextActions: string[];
+    blockingSystems: string[];
+    disclaimer: string;
+  } | null>(null);
   const [decryptPrefer, setDecryptPrefer] = useState<"auto" | "rsa" | "pq">(
     "auto",
   );
@@ -242,6 +254,30 @@ export function ControlCenter() {
         refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : "Enterprise report failed");
+      }
+    });
+  };
+
+  const runMaturity = () => {
+    startTransition(async () => {
+      try {
+        const result = await api<{
+          maturity: {
+            level: number;
+            label: string;
+            why: string[];
+            gaps: string[];
+            nextActions: string[];
+            blockingSystems: string[];
+            disclaimer: string;
+          };
+        }>("/api/maturity", {
+          method: "POST",
+          body: JSON.stringify({ path: "examples/sample-estate" }),
+        });
+        setMaturity(result.maturity);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Maturity failed");
       }
     });
   };
@@ -506,6 +542,33 @@ export function ControlCenter() {
               </p>
             </div>
           </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-xs text-slate-400">Role</span>
+            <Select
+              value={role}
+              onValueChange={(v) =>
+                setRole(v as "viewer" | "operator" | "approver" | "admin")
+              }
+            >
+              <SelectTrigger className="h-8 w-[130px] border-white/10 bg-white/5 text-white">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="viewer">viewer</SelectItem>
+                <SelectItem value="operator">operator</SelectItem>
+                <SelectItem value="approver">approver</SelectItem>
+                <SelectItem value="admin">admin</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={pending || role === "viewer"}
+              onClick={runMaturity}
+            >
+              Assess maturity
+            </Button>
+          </div>
           {status?.lastAssessment ? (
             <div className="mt-4 rounded-lg bg-white/5 p-3 text-sm">
               <p className="text-xs text-slate-400">Readiness (sample scan)</p>
@@ -516,6 +579,19 @@ export function ControlCenter() {
               <p className="mt-1 text-xs text-slate-400">
                 {status.lastAssessment.disclaimer}
               </p>
+            </div>
+          ) : null}
+          {maturity ? (
+            <div className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm">
+              <p className="font-medium">
+                Maturity Level {maturity.level} — {maturity.label}
+              </p>
+              <p className="mt-1 text-xs text-slate-300">{maturity.disclaimer}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-200">
+                {maturity.why.slice(0, 3).map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
             </div>
           ) : null}
         </div>

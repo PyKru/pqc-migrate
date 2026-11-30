@@ -5,6 +5,16 @@ import {
 } from "../crypto";
 import { PHASE_META, type MigrationPhase } from "../policy-engine";
 
+export {
+  buildCompatibilityMatrix,
+  INTEGRATION_ADAPTERS,
+} from "./matrix";
+export type {
+  CompatibilityCell,
+  ClientProfile,
+  IntegrationAdapter,
+} from "./matrix";
+
 export interface CompatibilityReport {
   phase: MigrationPhase;
   canDecryptWithRsa: boolean;

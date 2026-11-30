@@ -9,3 +9,5 @@ export * from "./hybrid-kem-ecdh";
 export * from "./hybrid-vectors";
 export * from "./keyring-seal";
 export * from "./slh-dsa-eval";
+export * from "./self-tests";
+export * from "./kats";

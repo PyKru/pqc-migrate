@@ -71,8 +71,25 @@ function priorityFor(algorithm: string, bits: number | undefined, sensitivity: s
 
 function pushDep(
   deps: DiscoveredDependency[],
-  partial: Omit<DiscoveredDependency, "id" | "readOnly" | "migrationPriority"> & {
+  partial: Omit<
+    DiscoveredDependency,
+    | "id"
+    | "readOnly"
+    | "migrationPriority"
+    | "assetType"
+    | "location"
+    | "dependencies"
+    | "assessedAt"
+    | "inferred"
+  > & {
     migrationPriority?: number;
+    assetType?: DiscoveredDependency["assetType"];
+    location?: string;
+    dependencies?: string[];
+    assessedAt?: string;
+    inferred?: boolean;
+    provider?: string;
+    parameterSet?: string;
   },
 ) {
   const migrationPriority =
@@ -80,6 +97,11 @@ function pushDep(
     priorityFor(partial.algorithm, partial.keySize, partial.dataSensitivity);
   deps.push({
     ...partial,
+    assetType: partial.assetType ?? "config",
+    location: partial.location ?? partial.sourcePath,
+    dependencies: partial.dependencies ?? [],
+    assessedAt: partial.assessedAt ?? new Date().toISOString(),
+    inferred: partial.inferred ?? true,
     migrationPriority,
     id: createHash("sha256")
       .update(`${partial.sourcePath}:${partial.algorithm}:${partial.purpose}`)
@@ -260,6 +282,7 @@ function scanTextContent(
   if (/PKCS#?11|CKM_RSA|HSM_|nCipher|CloudHSM/i.test(content)) {
     pushDep(deps, {
       sourcePath: filePath,
+      assetType: "hsm",
       algorithm: "HSM/PKCS#11 reference",
       purpose: "key-transport",
       system,
@@ -268,6 +291,115 @@ function scanTextContent(
         "HSM reference detected — prefer provider adapters; never extract raw private keys into logs.",
       integrationRisks: ["Firmware PQ support", "Slot/partition ACLs"],
       keyOwnership: "hsm",
+      provider: "hsm",
+    });
+  }
+
+  if (
+    /codesign|signtool|jarsigner|Authenticode|apksigner|cosign|code[_-]?sign/i.test(
+      content,
+    )
+  ) {
+    pushDep(deps, {
+      sourcePath: filePath,
+      assetType: "code-signing",
+      algorithm: /RSA/i.test(content) ? "RSA-code-signing" : "code-signing",
+      purpose: "code-signing",
+      system,
+      dataSensitivity: sensitivity === "low" ? "high" : sensitivity,
+      compatibilityNotes:
+        "Code-signing dependency — migrate signatures separately from encryption; dual-sign during transition.",
+      integrationRisks: ["Trust store updates", "Build pipeline breakage"],
+    });
+  }
+
+  if (
+    /Authorization:\s*Bearer|JWT|oauth2|client_secret|mtls|mutual.?tls|api[_-]?key/i.test(
+      content,
+    )
+  ) {
+    pushDep(deps, {
+      sourcePath: filePath,
+      assetType: "api-gateway",
+      algorithm: /RSA|RS256|PS256/i.test(content) ? "RSA-JWT/API" : "API-auth",
+      purpose: "api-authentication",
+      system,
+      dataSensitivity: sensitivity === "low" ? "high" : sensitivity,
+      compatibilityNotes:
+        "API authentication crypto — negotiate algorithm agility; avoid silent RS256→none downgrades.",
+      integrationRisks: ["Client token validation", "Gateway cipher policy"],
+    });
+  }
+
+  if (
+    /TDE|transparent.?data.?encryption|COLUMN.?ENCRYPTION|pgcrypto|aws_kms|encryption.?at.?rest/i.test(
+      content,
+    )
+  ) {
+    pushDep(deps, {
+      sourcePath: filePath,
+      assetType: "database",
+      algorithm: /RSA/i.test(content) ? "RSA-DB-wrap" : "DB-encryption",
+      purpose: "database-encryption",
+      system,
+      dataSensitivity: sensitivity === "low" ? "high" : sensitivity,
+      compatibilityNotes:
+        "Database encryption often uses envelope keys — rewrap DEKs; do not assume ML-KEM decrypts historical rows.",
+      integrationRisks: ["Vendor TDE PQ roadmap", "Backup restore keys"],
+    });
+  }
+
+  if (/backup|vault|restic|gpg.?symmetric|envelope.?encrypt/i.test(filePath) ||
+    /backup.?encryption|GPG|age-encryption/i.test(content)) {
+    if (/encrypt|cipher|RSA|AES|GPG/i.test(content)) {
+      pushDep(deps, {
+        sourcePath: filePath,
+        assetType: "backup",
+        algorithm: /RSA/i.test(content) ? "RSA-backup-wrap" : "backup-encryption",
+        purpose: "backup-encryption",
+        system,
+        dataSensitivity: sensitivity === "low" ? "high" : sensitivity,
+        compatibilityNotes:
+          "Long-lived backups are HNDL-sensitive — prioritize hybrid rewrap of backup KEKs.",
+        integrationRisks: ["Retention windows", "Offline key custody"],
+      });
+    }
+  }
+
+  if (
+    /root.?CA|intermediate.?CA|certificate.?authority|cfssl|step-ca|cert-manager/i.test(
+      content,
+    )
+  ) {
+    pushDep(deps, {
+      sourcePath: filePath,
+      assetType: "ca",
+      algorithm: /RSA/i.test(content) ? "RSA-CA" : "CA-infrastructure",
+      purpose: "ca-infrastructure",
+      system,
+      dataSensitivity: "critical",
+      compatibilityNotes:
+        "CA infrastructure — assess PQ issuance capability; never auto-replace production trust anchors.",
+      integrationRisks: ["Client trust stores", "Cross-certification"],
+    });
+  }
+
+  if (
+    /BouncyCastle|OpenSSL|libsodium|crypto\.subtle|java\.security|System\.Security\.Cryptography|cryptography\.hazmat/i.test(
+      content,
+    )
+  ) {
+    pushDep(deps, {
+      sourcePath: filePath,
+      assetType: "library",
+      algorithm: "crypto-library",
+      purpose: "unknown",
+      system,
+      dataSensitivity: sensitivity,
+      compatibilityNotes:
+        "Cryptographic library reference — confirm PQC provider availability for this stack.",
+      integrationRisks: ["Version skew", "FIPS module mode"],
+      provider: "library",
     });
   }
 
@@ -360,6 +492,12 @@ export async function discoverCryptoEstate(
       eccCount: dependencies.filter((d) => d.algorithm.includes("ECC")).length,
       tlsHints: dependencies.filter((d) => d.purpose === "tls").length,
       highPriority: dependencies.filter((d) => d.migrationPriority >= 70).length,
+      codeSigning: dependencies.filter((d) => d.purpose === "code-signing").length,
+      apiAuth: dependencies.filter((d) => d.purpose === "api-authentication").length,
+      database: dependencies.filter((d) => d.purpose === "database-encryption")
+        .length,
+      caInfrastructure: dependencies.filter((d) => d.purpose === "ca-infrastructure")
+        .length,
     },
   };
 }
