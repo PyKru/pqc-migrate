@@ -1,15 +1,7 @@
-# Architecture (summary)
+# Architecture
 
-The authoritative engineering contract is the repository root:
+The authoritative technical blueprint lives at the repository root:
 
 **[`ARCHITECTURE.md`](../ARCHITECTURE.md)**
 
-That document defines:
-
-- Product identity (migration platform, not a crypto library)
-- Seven engines and module mapping
-- Cryptographic boundaries and hybrid rules
-- Discovery-first MVP and maturity model
-- Stack ADRs, API/CLI contracts, and change protocol
-
-This file remains as a short pointer for older links.
+Agent instructions: [`SKILL.md`](../SKILL.md) · Threat model: [`THREAT_MODEL.md`](../THREAT_MODEL.md) · Roadmap: [`ROADMAP.md`](../ROADMAP.md)

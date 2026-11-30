@@ -1,72 +1,180 @@
-# Roadmap — PQC Migrate
+# ROADMAP.md — PQC Migrate
 
-Engineering contract: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
+**Role:** development milestones, MVP acceptance criteria, and release planning.  
+**Blueprint:** [`ARCHITECTURE.md`](./ARCHITECTURE.md)  
+**Threat model:** [`THREAT_MODEL.md`](./THREAT_MODEL.md)  
+**Agent instructions:** [`SKILL.md`](./SKILL.md)
 
-## Milestone 0.1.0 — Foundation Release (current)
+---
 
-See [`docs/MILESTONE-0.1.0.md`](./docs/MILESTONE-0.1.0.md).
+## Release philosophy
 
-- [x] Project identity: migration platform (not a crypto library)
-- [x] `ARCHITECTURE.md` + seven engine facades
-- [x] Discovery & assessment first product (JSON/YAML/HTML/CSV)
-- [x] PQC readiness maturity model (Levels 0–5)
-- [x] Provider abstraction (noble, OpenSSL, HSM/KMS)
-- [x] ML-KEM / ML-DSA / SLH-DSA eval
-- [x] Risk scoring + migration recommendations
-- [x] Non-destructive defaults + authz gates
-- [x] Automated tests + CI + security evidence pack
+1. Ship **working slices** with tests — not stubs that claim completion.  
+2. **Discovery & assessment** remain the on-ramp product.  
+3. Never enable destructive defaults.  
+4. Do **not** mark a release “production-ready” solely because MVP tests pass.  
+5. Keep Community / Enterprise / Ecosystem on **one cryptographic core**.  
 
-## Skill phases (aligned)
+---
 
-### Phase 1 — Foundation
-- [x] Repository architecture, threat model, providers, registry, CI, security docs
+## Milestone map
 
-### Phase 2 — Discovery MVP
-- [x] RSA / certs / TLS / SSH / inventory / JSON+HTML reporting
+| Version | Name | Objective |
+|---------|------|-----------|
+| **0.1.0** | Foundation Release | Discover estate → assess risk → plan safe migration |
+| **0.2.0** | Assurance Hardening | Deeper KATs/fuzz, provenance signing ops, SSO hooks |
+| **0.3.0** | Provider Expansion | Optional OQS/OpenSSL PQC dispatch when modules exist |
+| **1.0.0** | Enterprise Readiness | Multi-env RBAC/IdP, hardened audit export, operator runbooks |
 
-### Phase 3 — Risk Assessment
-- [x] Scoring, dependency maps, sensitivity/HNDL, recommendations, maturity model
+Current public milestone: **0.1.0 Foundation** (implemented in this repository).
 
-### Phase 4 — PQC Integration
-- [x] ML-KEM, ML-DSA, SLH-DSA eval, hybrid support, interop tests
+---
 
-### Phase 5 — Compatibility and Migration
-- [x] Compatibility reports, cert/TLS assessment, simulate/execute, rollback, validation
+## Milestone 0.1.0 — Foundation Release
 
-### Phase 6 — Enterprise Platform
-- [x] Dashboard, policy, orchestration, compliance templates (deepen RBAC/multi-tenant next)
+### Objective
 
-### Phase 7 — Global Ecosystem
-- [x] SDKs, K8s/Docker/Terraform, deployment docs (expand plugins/i18n next)
+Demonstrate that an organization can **discover** quantum-vulnerable cryptographic dependencies and **prepare** a safe post-quantum migration plan without disrupting legacy systems.
 
-## Product strategy
+### MVP acceptance criteria
 
-| Line | Focus |
-|------|--------|
-| Community | Discovery, assessment, PQC, planning, reporting |
-| Enterprise | Dashboards, policy, orchestration, compliance evidence |
-| Ecosystem | SDKs, APIs, adapters, deploy templates |
+| # | Criterion | Status |
+|---|-----------|--------|
+| 1 | Repository architecture documented (`ARCHITECTURE.md`) | ✅ |
+| 2 | Threat model published (`THREAT_MODEL.md`) | ✅ |
+| 3 | Cryptographic provider abstraction | ✅ |
+| 4 | RSA discovery operational | ✅ |
+| 5 | X.509 certificate inspection operational | ✅ |
+| 6 | TLS assessment operational | ✅ |
+| 7 | SSH assessment operational | ✅ |
+| 8 | Cryptographic inventory generated | ✅ |
+| 9 | ML-KEM integration tested | ✅ |
+| 10 | ML-DSA integration tested | ✅ |
+| 11 | Risk assessment + recommendations | ✅ |
+| 12 | Maturity model Levels 0–5 | ✅ |
+| 13 | JSON / YAML / HTML / CSV reporting | ✅ |
+| 14 | Migration simulate / proof / authorized execute | ✅ |
+| 15 | Rollback / checkpoint restore | ✅ |
+| 16 | Automated tests passing | ✅ |
+| 17 | CI configured | ✅ |
+| 18 | Security docs + evidence pack | ✅ |
+| 19 | No destructive operations by default | ✅ |
 
-## Skill coverage completion (post-Foundation)
+Detail checklist: [`docs/MILESTONE-0.1.0.md`](./docs/MILESTONE-0.1.0.md).
 
-- [x] Expanded discovery (code-signing, API auth, CA, DB, backup, libraries)
-- [x] PQC self-tests + official-style KATs
-- [x] Compatibility matrix + integration adapters
-- [x] Target migration workflows (DB/backup/cloud/cert/TLS)
-- [x] Validation suite
-- [x] Policy packs
-- [x] Direct-RSA protection workflow
-- [x] Cert chain + TLS 1.2/1.3 helpers
-- [x] CLI audit / status / rollback / target / selftest / kats / validate
-- [x] Dashboard maturity + role selector
-- [x] C/Windows/IdP/OpenSSL integration packs
-- [x] Provider standards registry
-- [x] RBAC + release provenance script
-- [x] Fuzz-light security tests
-- [x] PRODUCTS.md + VISION-CHECKLIST.md + api-reference.md
+### Verify 0.1.0 locally
 
-## Optional later
+```bash
+npm test
+npm run pqc -- report --path ./examples/sample-estate --format html --out /tmp/pqc.html
+npm run pqc -- maturity --path ./examples/sample-estate
+npm run pqc -- validate
+npm run evidence
+```
 
-- [ ] Native OQS OpenSSL module dispatch for PQC (when module present)
-- [ ] Vendor SSO connector certifications
-- [ ] Commercial FIPS lab attestation attachment  
+---
+
+## Phase plan (skill-aligned)
+
+### Phase 1 — Foundation ✅
+
+Architecture, threat model, providers, registry, CI, security documentation.
+
+### Phase 2 — Discovery MVP ✅
+
+RSA/certs/TLS/SSH/inventory; multi-format reporting.
+
+### Phase 3 — Risk Assessment ✅
+
+Scoring, dependency maps, HNDL, recommendations, maturity.
+
+### Phase 4 — PQC Integration ✅
+
+ML-KEM, ML-DSA, SLH-DSA eval, hybrid envelopes/KEM, self-tests/KATs.
+
+### Phase 5 — Compatibility & Migration ✅
+
+Compatibility matrix, cert/TLS workflows, simulate/execute/rollback/validation.
+
+### Phase 6 — Enterprise Platform ✅ (slice) / deepen in 0.2+
+
+Dashboard, policy packs, orchestration, RBAC, compliance templates.  
+**Next:** multi-environment tenancy, IdP SSO certification paths.
+
+### Phase 7 — Global Ecosystem ✅ (slice) / deepen in 0.3+
+
+SDKs, deploy packs, integration adapters.  
+**Next:** plugin marketplace patterns, i18n, native OQS dispatch.
+
+---
+
+## Planned releases
+
+### 0.2.0 — Assurance Hardening
+
+**Goals**
+
+- Expand fuzzing and vector packs  
+- Detached signed release provenance in CI  
+- IdP group → RBAC mapping examples  
+- Stronger SIEM-friendly audit export  
+
+**Exit criteria**
+
+- Security test folder gates in CI  
+- Provenance artifact attached to tags  
+- Documented IdP mapping runbook  
+
+### 0.3.0 — Provider Expansion
+
+**Goals**
+
+- Optional OpenSSL OQS (or equivalent) PQC module dispatch  
+- Clear probe labels when native module is active  
+- Interop notes per tested module version  
+
+**Exit criteria**
+
+- Provider status flips only when dispatch is real  
+- KATs run against native path when present  
+
+### 1.0.0 — Enterprise Readiness
+
+**Goals**
+
+- Multi-environment policy & orchestration  
+- Operator runbooks for cutover/rollback  
+- External review artifacts expected under `docs/evidence/external/`  
+
+**Exit criteria**
+
+- Enterprise deployment guide completed for reference architectures  
+- No silent downgrade paths; authz mandatory for mutate  
+- Explicit statement of what is *not* certified (FIPS module, CA PQ leaves)  
+
+---
+
+## Product strategy timeline
+
+| Line | 0.1.0 | 0.2.0 | 1.0.0 |
+|------|-------|-------|-------|
+| Community | Engines + CLI + reports | Hardened tests | Stable APIs |
+| Enterprise | Dashboard + policy + orch | IdP/RBAC depth | Multi-env ops |
+| Ecosystem | SDKs + deploy packs | More adapters | Plugin patterns |
+
+See [`docs/PRODUCTS.md`](./docs/PRODUCTS.md).
+
+---
+
+## Optional / external (not release blockers for 0.1.x)
+
+- [ ] Native OQS OpenSSL PQC module dispatch (when available on target hosts)  
+- [ ] Vendor SSO connector certifications  
+- [ ] Commercial FIPS 140-3 lab attestation attachment  
+- [ ] Public-CA PQ leaf interoperability pilots (operator-specific)  
+
+---
+
+## Agent reminder
+
+Before implementing roadmap items: read **`SKILL.md`** (instructions) → follow **`ARCHITECTURE.md`** (blueprint) → respect **`THREAT_MODEL.md`** (boundaries) → update **this file** when milestone status changes.

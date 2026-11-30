@@ -44,7 +44,14 @@ Reports export as **JSON**, **YAML**, **HTML**, and **CSV**.
 | Validation | Round-trip and path proofs |
 | Policy | Phases, authz, downgrade controls |
 
-Blueprint: [`ARCHITECTURE.md`](./ARCHITECTURE.md) · Skill: [`SKILL.md`](./SKILL.md)
+### Foundation documents
+
+| File | Role |
+|------|------|
+| [`SKILL.md`](./SKILL.md) | Development instructions for AI coding agents |
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Technical blueprint (components, interfaces, flows) |
+| [`THREAT_MODEL.md`](./THREAT_MODEL.md) | Security boundaries, adversaries, mitigations |
+| [`ROADMAP.md`](./ROADMAP.md) | Milestones, MVP acceptance criteria, releases |
 
 ## Product lines
 

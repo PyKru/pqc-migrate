@@ -1,203 +1,263 @@
-# ARCHITECTURE.md — PQC Migrate engineering contract
+# ARCHITECTURE.md — PQC Migrate technical blueprint
 
-This document is the **technical blueprint** for every contributor and coding agent.
-If implementation conflicts with this file, update the code *or* amend this document
-in the same change — never leave them divergent.
-
-## 1. Technical identity
-
-| Field | Value |
-|-------|-------|
-| Name | **PQC Migrate** |
-| Category | Post-Quantum Cryptographic **Migration Platform** |
-| Not | A proprietary crypto library or new algorithm suite |
-| Objective | Make post-quantum readiness an **infrastructure upgrade**, not a rip-and-replace |
-
-Organizations use PQC Migrate to:
-
-1. Discover cryptographic dependencies  
-2. Identify quantum-vulnerable infrastructure  
-3. Prioritize migration risks  
-4. Introduce standardized PQC (NIST FIPS 203/204/205)  
-5. Maintain interoperability with legacy systems  
-6. Migrate without disrupting operations  
-7. Measure readiness via the maturity model  
-
-## 2. Illustrative migration architecture
-
-```
-┌─────────────────────────────────────────────────────────┐
-│           Existing enterprise infrastructure            │
-│     RSA · ECC · TLS · APIs · Certificates · Databases   │
-└───────────────────────────┬─────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────┐
-│        PQC Migration & Compatibility Layer              │
-│   Discovery · Risk · Policy · Negotiation · Migration   │
-│              · Validation · PQC Engine                  │
-└───────────────┬─────────────────────┬───────────────────┘
-                │                     │
-                ▼                     ▼
-┌───────────────────────┐   ┌─────────────────────────────┐
-│ Legacy systems        │   │ PQC systems                 │
-│ Continue operating    │   │ Adopt standardized          │
-│ with classical crypto │   │ quantum-resistant crypto    │
-│ where necessary       │   │                             │
-└───────────────────────┘   └─────────────────────────────┘
-
-Gradual migration · verified interoperability · controlled retirement
-```
-
-## 3. Seven engines (interfaces)
-
-All engines expose pure TypeScript modules with auditable inputs/outputs.
-No engine may invent cryptographic primitives.
-
-| # | Engine | Purpose | Primary modules |
-|---|--------|---------|-----------------|
-| 1 | **Discovery** | Read-only inventory of crypto deps | `migration/discovery`, `infrastructure/{certificates,tls,ssh,databases,cloud}`, `engines/discovery` |
-| 2 | **Risk** | Explainable exposure & priority | `migration/assessment`, `engines/risk` |
-| 3 | **PQC** | ML-KEM / ML-DSA / SLH-DSA ops | `core/crypto`, `core/providers`, `core/algorithm-registry`, `engines/pqc` |
-| 4 | **Compatibility** | Classical ↔ PQC coexistence | `core/compatibility`, `engines/compatibility` |
-| 5 | **Migration** | Staged authorized transitions | `migration/execution`, `migration/planning`, `migration/orchestration`, `migration/rollback`, `engines/migration` |
-| 6 | **Validation** | Continuity & crypto proofs | `migration/validation`, `engines/validation` |
-| 7 | **Policy** | Algorithm/phase governance | `core/policy-engine`, `engines/policy` |
-
-Facade entrypoints under `engines/*` re-export stable APIs for agents and SDKs.
-Canonical implementations may live in `core/` / `migration/` / `infrastructure/`.
-
-### Engine data flow (Foundation Release)
-
-```
-discover(path) → DiscoveryReport
-      │
-      ├→ inventoryCertificates / assessTls / assessEncryptedData
-      │
-      ▼
-assess(report, weights) → AssessmentReport + MaturityAssessment
-      │
-      ▼
-plan(...) → SequencingReport / recommendations
-      │
-      ├→ compatibility(phase) → CompatibilityReport
-      ├→ pqc demos (ML-KEM/ML-DSA) via providers
-      └→ report JSON | YAML | HTML | CSV
-```
-
-Production mutation path (authorization required):
-
-```
-migration.simulate → validation.roundTrip
-migration.execute(authorize=YES) → checkpoint → validation → optional rollback
-```
-
-## 4. Cryptographic boundaries
-
-| Boundary | Rule |
-|----------|------|
-| Algorithms | NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA eval); classical via OpenSSL |
-| Providers | `noble-post-quantum`, `openssl-provider`, HSM/KMS adapters — swappable |
-| Hybrid envelopes | Distinct RSA-OAEP + ML-KEM paths; AEAD payload; **not** naive secret concat |
-| Hybrid KEM | X25519 + ML-KEM via HKDF (`HYBRID_KEM_DOMAIN`) with fixed vectors |
-| Secrets | Never log/render private keys; dashboard uses `publicKeyringView`; seal-at-rest available |
-| Destructive ops | Off by default; require explicit authorization |
-
-Official references:
-
-- [FIPS 203 — ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)
-- [FIPS 204 — ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
-- [FIPS 205 — SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
-
-## 5. First product: PQC Discovery & Assessment
-
-**Question answered:** *How exposed is my organization to future quantum computing threats?*
-
-MVP capabilities (v0.1.0):
-
-| Feature | Requirement |
-|---------|-------------|
-| RSA discovery | Identify RSA deps & key sizes |
-| Certificate scanner | X.509 inventory (read-only) |
-| TLS scanner | Classical / hybrid guidance |
-| SSH / ECC / KMS / HSM hints | Inventory signals |
-| Risk assessment | Configurable weighted scores |
-| PQC integration | ML-KEM & ML-DSA demos |
-| Migration planning | Recommendations + sequencing |
-| Reporting | JSON, YAML, HTML, CSV |
-| Maturity | Levels 0–5 with explanations |
-
-## 6. PQC Readiness Maturity Model
-
-Implemented in `engines/risk/maturity.ts` (proposed framework — **not** NIST certification).
-
-| Level | Name | Gate (simplified) |
-|------:|------|-------------------|
-| 0 | Unknown | No inventory / empty scan |
-| 1 | Discovered | ≥1 cryptographic asset inventoried |
-| 2 | Assessed | Risk report with priorities produced |
-| 3 | Prepared | Migration plan + PQC round-trip proof available |
-| 4 | Hybrid | Active hybrid-dual / pq-primary evidence |
-| 5 | Migrated | Approved systems pq-oriented; legacy retirement recorded |
-
-Always explain: current level, gaps, next actions, blocking systems.
-
-## 7. Technology stack (ADR summary)
-
-| Layer | Choice | Rationale |
-|-------|--------|-----------|
-| Language | TypeScript (Node 22+) | One codebase for CLI, API, dashboard, tests |
-| PQC | `@noble/post-quantum` | Auditable JS implementing FIPS 203/204 |
-| Classical | Node `crypto` / OpenSSL | Platform RSA, AES-GCM, X25519, scrypt |
-| CLI | `tsx` + `cli/pqc-migrate.ts` | Zero-friction local runs |
-| API / UI | Next.js App Router + React | Enterprise dashboard surface |
-| Deploy | Docker / K8s / Terraform packs | Enterprise packaging |
-| Tests | Vitest | Unit + negative + DoD evidence |
-
-Full ADRs: `docs/adr/`.
-
-## 8. API & CLI contracts
-
-- HTTP: `integrations/api-contract.json` (additive within 0.x)  
-- CLI: `pqc-migrate` — `discover`, `inventory`, `assess`, `report`, `plan`, `compatibility`, `certificates`, `tls`, `data`, `migration`, `security`, `bench`, `openssl`  
-- Formats: `--format json|yaml|html|csv|text`  
-- Authz: `--authorize YES` for production-changing paths  
-
-## 9. Product lines (single core)
-
-| Product | Scope in this repo |
-|---------|-------------------|
-| **Community** | CLI, engines, reports, examples, tests |
-| **Enterprise** | Dashboard (`src/`), orchestration, policy UI, compliance templates |
-| **Ecosystem** | `integrations/*`, `deployment/*`, provider adapters |
-
-Do not fork the cryptographic core across products.
-
-## 10. Security & quality gates
-
-- Threat model: `docs/threat-model.md`  
-- Evidence pack: `docs/security-evidence.md`, `npm run evidence`  
-- Independent review record: `docs/evidence/external/REVIEW.md`  
-- Negative/edge suites must stay green  
-- CI: `.github/workflows/ci.yml`  
-
-## 11. Non-goals (v0.1.x)
-
-- Custom TLS handshakes outside stack support  
-- Automatic certificate invalidation  
-- Claiming whole-product FIPS 140-3 validation  
-- Silent algorithm downgrades  
-- Requiring private-key extraction for discovery  
-
-## 12. Change protocol
-
-1. Read `SKILL.md` + this file  
-2. Identify engine + acceptance criteria  
-3. Implement behind existing interfaces  
-4. Add/adjust tests  
-5. Update docs if behavior changes  
-6. Keep destructive paths opt-in  
+**Role of this document:** the **engineering contract** for every contributor and AI coding agent.  
+**Role of `SKILL.md`:** development *instructions* and product requirements for agents.  
+Agents must follow **this blueprint** when implementing; if code and this file diverge, update both in the same change.
 
 ---
 
-*PQC Migrate: Making the global transition to post-quantum cryptography practical.*
+## 1. System identity
+
+| Field | Value |
+|-------|-------|
+| Product | **PQC Migrate** |
+| Category | Post-Quantum Cryptographic **Migration Platform** |
+| Not | A proprietary algorithm suite or “yet another crypto library” |
+| Objective | Make post-quantum readiness an **infrastructure upgrade**, not a rip-and-replace |
+
+### What the platform does
+
+1. Discover cryptographic dependencies across estates  
+2. Identify quantum-vulnerable infrastructure (RSA/ECC and related)  
+3. Prioritize migration risk (explainable scores + maturity)  
+4. Introduce standardized PQC (NIST FIPS 203/204/205) via providers  
+5. Preserve interoperability with legacy systems  
+6. Migrate under authorization without disrupting operations  
+7. Validate continuity and measure readiness  
+
+---
+
+## 2. High-level architecture
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│                 Existing enterprise infrastructure               │
+│        RSA · ECC · TLS · APIs · Certificates · Databases         │
+└───────────────────────────────┬──────────────────────────────────┘
+                                │ read-only discovery / assess
+                                ▼
+┌──────────────────────────────────────────────────────────────────┐
+│              PQC Migrate — central orchestration layer           │
+│  CLI · HTTP API · Dashboard · Audit · RBAC · Policy packs        │
+├──────────┬──────────┬──────────┬──────────┬──────────┬───────────┤
+│Discovery │  Risk    │   PQC    │Compatib. │Migration │Validation │
+│ Engine   │  Engine  │  Engine  │  Engine  │  Engine  │  Engine   │
+├──────────┴──────────┴────┬─────┴──────────┴──────────┴───────────┤
+│                     Policy Engine (governance)                   │
+└──────────────────────────┬───────────────────────────────────────┘
+                           │
+           ┌───────────────┴───────────────┐
+           ▼                               ▼
+┌─────────────────────┐         ┌─────────────────────────┐
+│ Legacy systems      │         │ PQC-enabled systems     │
+│ Continue classical  │         │ ML-KEM / ML-DSA / hybrid│
+│ crypto where needed │         │ standardized paths      │
+└─────────────────────┘         └─────────────────────────┘
+```
+
+**Footer principle:** gradual migration · verified interoperability · controlled legacy retirement.
+
+---
+
+## 3. Components and repository map
+
+### 3.1 Control plane
+
+| Component | Path | Responsibility |
+|-----------|------|----------------|
+| CLI | `cli/pqc-migrate.ts` | Operator entrypoint; formats; `--authorize` |
+| HTTP API | `src/app/api/*` | Machine integration; additive contracts |
+| Dashboard | `src/components/migration/*` | Enterprise visibility (no private keys) |
+| Audit | `core/audit` | Tamper-evident event trail |
+| RBAC | `core/rbac` | Role → action permission matrix |
+
+### 3.2 Seven engines (facades → implementations)
+
+Facades in `engines/*` are the **stable interfaces**. Implementations may live under `core/`, `migration/`, or `infrastructure/`.
+
+| Engine | Facade | Canonical implementation | Primary inputs → outputs |
+|--------|--------|--------------------------|---------------------------|
+| Discovery | `engines/discovery` | `migration/discovery`, `infrastructure/{certificates,tls,ssh,databases,cloud}` | `path` → `DiscoveryReport` |
+| Risk | `engines/risk` | `migration/assessment`, `engines/risk/maturity.ts` | `DiscoveryReport` (+ weights) → `AssessmentReport`, `MaturityAssessment` |
+| PQC | `engines/pqc` | `core/crypto`, `core/providers`, `core/algorithm-registry` | keys/plaintext → envelopes, signatures, KEMs |
+| Compatibility | `engines/compatibility` | `core/compatibility` | phase / client → matrix & reports |
+| Migration | `engines/migration` | `migration/{execution,planning,orchestration,rollback,workflows}` | jobs / targets → checkpoints, status |
+| Validation | `engines/validation` | `migration/validation` | keyring/phase → proofs / suite report |
+| Policy | `engines/policy` | `core/policy-engine`, `packs.ts` | pack id / negotiation → allow/deny + audit |
+
+### 3.3 Shared core
+
+| Module | Path | Notes |
+|--------|------|-------|
+| Algorithm registry | `core/algorithm-registry` | FIPS 203/204/205 + classical entries |
+| Providers | `core/providers` | `noble-post-quantum`, `openssl-provider`, HSM/KMS adapters |
+| Crypto | `core/crypto` | Hybrid encrypt/sign, KEM combiner, seal, self-tests, KATs |
+| Reporting | `core/reporting` | JSON/YAML/HTML/CSV foundation reports |
+| Security assessment | `core/security-assessment` | Self-scorecard + claim verifier |
+
+### 3.4 Delivery surfaces
+
+| Surface | Path |
+|---------|------|
+| Integrations / SDKs | `integrations/{typescript,python,go,java,dotnet,c,openssl,windows,idp}` |
+| Deployment | `deployment/{docker,kubernetes,terraform}` |
+| Examples | `examples/sample-estate` |
+| Tests | `tests/{unit,security}` |
+| Docs | `docs/*`, root `THREAT_MODEL.md`, `ROADMAP.md` |
+
+---
+
+## 4. Interfaces
+
+### 4.1 Engine interface rules
+
+1. **No invented primitives** — only registry + providers.  
+2. **Auditable I/O** — structured objects; no silent mutation of estate files in discovery.  
+3. **Authorization boundary** — anything that changes production crypto state requires explicit authz.  
+4. **Secret boundary** — private keys never appear in dashboard JSON or logs.  
+5. **Versioning** — HTTP required fields are additive-only within `0.x` (`integrations/api-contract.json`).
+
+### 4.2 Key TypeScript contracts (conceptual)
+
+```
+DiscoveryReport { scannedAt, rootPath, readOnly, dependencies[], summary }
+DiscoveredDependency { id, assetType, algorithm, purpose, location, sensitivity, … }
+AssessmentReport { weights, assets[], organizationScore, quantumReadiness, disclaimer }
+MaturityAssessment { level 0..5, why[], gaps[], nextActions[], blockingSystems[] }
+HybridEnvelope { mode, rsaWrappedDek?, pqCiphertext?, ciphertext, nonce, … }
+MigrationCheckpoint { legacyBlob, hybridEnvelope?, plaintextHash, phaseBefore/After }
+CryptographicPolicy { minKem, minSignature, allowExplicitDowngrade, auditLog[] }
+```
+
+### 4.3 CLI surface (selected)
+
+`discover` · `assess` · `report` · `maturity` · `plan` · `compatibility` · `certificates` · `tls` · `ssh` · `data` · `migration {simulate,execute,proof,status,rollback,target}` · `validate` · `selftest` · `kats` · `policy` · `audit` · `openssl` · `enterprise` · `security`
+
+Formats: `--format json|yaml|html|csv|text` · writes: `--out <file>` · mutations: `--authorize YES`
+
+### 4.4 HTTP API
+
+Documented in `docs/api-reference.md` and `integrations/api-contract.json`.  
+Includes `/api/status`, `/api/discover`, `/api/report`, `/api/encrypt|decrypt|sign|verify`, `/api/migrate`, `/api/enterprise`, `/api/maturity`.
+
+---
+
+## 5. Data flows
+
+### 5.1 Discovery → assessment → plan (default safe path)
+
+```
+filesystem estate
+    → Discovery Engine (read-only)
+    → Risk Engine (weights JSON)
+    → Maturity assessment
+    → Reporting (JSON|YAML|HTML|CSV)
+    → Migration recommendations / sequencing
+```
+
+No private-key extraction. No certificate replacement.
+
+### 5.2 Hybrid write path (compatibility)
+
+```
+plaintext + keyring + phase
+    → PQC Engine encryptHybrid
+         ├─ RSA-OAEP wrap(DEK)     [legacy readers]
+         ├─ ML-KEM establish + wrap [PQ readers]
+         └─ AES-256-GCM(payload)
+    → Compatibility Engine describes who can still decrypt
+```
+
+`prefer: rsa|pq` is exclusive; `auto` tries available paths.
+
+### 5.3 Authorized migration + rollback
+
+```
+simulate → Validation round-trip
+execute(--authorize YES)
+    → retain legacy blob
+    → emit hybrid envelope
+    → MigrationCheckpoint
+rollback/restore → legacy plaintext + phaseBefore
+```
+
+### 5.4 Policy / downgrade
+
+```
+requested vs negotiated algorithm
+    → Policy Engine.enforceNegotiation
+         deny by default if weaker
+         allow only explicit allowlist + reason → auditLog
+```
+
+---
+
+## 6. Cryptographic boundaries
+
+| Topic | Rule |
+|-------|------|
+| Algorithms | FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA (eval); classical via OpenSSL/Node |
+| Providers | Swappable; apps call `getProvider(id)` only |
+| Hybrid envelopes | Distinct RSA + PQ paths — **not** naive secret concatenation |
+| Hybrid KEM | X25519 + ML-KEM via HKDF domain `pqmf/hybrid-kem/x25519-mlkem/v1` |
+| Certificates | Inventory/lifecycle/hybrid binding; **never** auto-invalidate |
+| TLS | Assess only; no custom handshake injection |
+| Secrets | `publicKeyringView`, keyring seal, HSM handles |
+
+Standards references:
+
+- https://csrc.nist.gov/pubs/fips/203/final  
+- https://csrc.nist.gov/pubs/fips/204/final  
+- https://csrc.nist.gov/pubs/fips/205/final  
+
+Threat detail: root **`THREAT_MODEL.md`**. Milestone planning: **`ROADMAP.md`**.
+
+---
+
+## 7. Security & quality gates (architecture-level)
+
+| Gate | Mechanism |
+|------|-----------|
+| Unit / negative / interop | `npm test` |
+| Self-tests / KATs | `pqc-migrate selftest` / `kats` |
+| Validation suite | `pqc-migrate validate` |
+| Evidence pack | `npm run evidence` |
+| Provenance | `npm run provenance` |
+| CI | `.github/workflows/ci.yml` |
+
+---
+
+## 8. Product lines (single core)
+
+| Line | Includes |
+|------|----------|
+| **Community** | Engines, CLI, reports, examples, tests |
+| **Enterprise** | Dashboard, policy packs, orchestration, RBAC, compliance templates |
+| **Ecosystem** | SDKs, adapters, deployment packs |
+
+Do not fork the cryptographic core across product lines. See `docs/PRODUCTS.md`.
+
+---
+
+## 9. Non-goals
+
+- Custom TLS record formats outside stack support  
+- Automatic certificate invalidation or silent downgrades  
+- Claiming whole-product FIPS 140-3 validation  
+- Requiring private-key extraction for discovery  
+- Equating maturity level with guaranteed quantum security  
+
+---
+
+## 10. Change protocol (mandatory for agents)
+
+1. Read **`SKILL.md`** (instructions) and **this file** (blueprint).  
+2. Read **`THREAT_MODEL.md`** for security-impacting changes.  
+3. Check **`ROADMAP.md`** for milestone acceptance criteria.  
+4. Implement behind engine facades / existing modules.  
+5. Add tests; keep destructive paths opt-in.  
+6. Update this blueprint when interfaces or flows change.  
+
+---
+
+*PQC Migrate — architecture for practical post-quantum migration.*

@@ -5,6 +5,19 @@ description: Build PQC Migrate, an enterprise-grade, open-source post-quantum cr
 
 # PQC Migrate — SKILL.md
 
+## Document roles (read this first)
+
+| File | Role |
+|------|------|
+| **`SKILL.md`** (this file) | **Development instructions** for AI coding agents and contributors — mission, principles, what to build |
+| **`ARCHITECTURE.md`** | **Technical blueprint** agents **must follow** — components, interfaces, data flows |
+| **`THREAT_MODEL.md`** | Security boundaries, adversaries, risks, mitigations |
+| **`ROADMAP.md`** | Milestones, MVP acceptance criteria, release planning |
+
+**Rule:** Implement against `ARCHITECTURE.md`. Do not invent parallel architectures. If behavior changes, update the blueprint in the same change.
+
+---
+
 ## 1. Project Identity
 
 **Project:** PQC Migrate  
@@ -15,82 +28,76 @@ description: Build PQC Migrate, an enterprise-grade, open-source post-quantum cr
 
 **Core objective:** Make post-quantum readiness an achievable infrastructure upgrade rather than a disruptive infrastructure replacement.
 
-The platform must support organizations regardless of their size, geography, industry, or existing technology stack.
-
 ### Project philosophy
 
-PQC Migrate must enable organizations to:
+1. Understand existing cryptographic infrastructure.  
+2. Identify vulnerabilities associated with future quantum computing capabilities.  
+3. Protect existing encrypted data and cryptographic assets.  
+4. Introduce standardized post-quantum cryptographic mechanisms.  
+5. Maintain compatibility with existing infrastructure.  
+6. Gradually migrate without disrupting business operations.  
+7. Verify and measure post-quantum readiness.  
 
-1. Understand their existing cryptographic infrastructure.
-2. Identify vulnerabilities associated with future quantum computing capabilities.
-3. Protect existing encrypted data and cryptographic assets.
-4. Introduce standardized post-quantum cryptographic mechanisms.
-5. Maintain compatibility with existing infrastructure.
-6. Gradually migrate systems without disrupting business operations.
-7. Verify and measure their post-quantum readiness.
+Support organizations regardless of size, geography, industry, or stack.
 
 ## 2. Fundamental Engineering Principles
 
-- Never invent proprietary cryptographic algorithms.
-- Use standardized and independently vetted cryptographic implementations.
-- Do not assume RSA-2048 has already been broken by classical computers.
-- Recognize the threat from sufficiently capable quantum computers and harvest-now-decrypt-later attacks.
-- Preserve existing RSA infrastructure during migration.
-- Maintain backward compatibility wherever technically possible.
-- Never perform destructive migration operations automatically.
-- Never silently downgrade cryptographic security.
-- Make cryptographic providers modular and replaceable.
-- Separate cryptographic operations from application business logic.
-- Require authorization for production modifications.
-- Make every migration operation auditable.
-- Prioritize operational continuity.
-- Design for international deployment.
+- Never invent proprietary cryptographic algorithms.  
+- Use standardized and independently vetted implementations.  
+- Do not assume RSA-2048 has already been broken by classical computers.  
+- Recognize CRQC and harvest-now-decrypt-later risk.  
+- Preserve existing RSA infrastructure during migration.  
+- Maintain backward compatibility wherever technically possible.  
+- Never perform destructive migration automatically.  
+- Never silently downgrade cryptographic security.  
+- Make providers modular and replaceable.  
+- Separate crypto from business logic.  
+- Require authorization for production modifications.  
+- Make every migration operation auditable.  
+- Prioritize operational continuity.  
+- Design for international deployment.  
 
 **This project is a cryptographic migration platform, not a new cryptographic algorithm.**
 
-## 3. Product Architecture — Seven Engines
+## 3. Seven Engines
 
-1. **Discovery Engine** — find cryptographic dependencies (read-only by default)
-2. **Risk Assessment Engine** — explainable, configurable exposure scoring
-3. **PQC Cryptographic Engine** — ML-KEM / ML-DSA / SLH-DSA via providers (FIPS 203/204/205)
-4. **Compatibility Engine** — classical ↔ PQC coexistence without silent downgrade
-5. **Migration Engine** — staged, authorized, reversible transitions
-6. **Validation Engine** — prove continuity, integrity, and crypto correctness
-7. **Policy Engine** — govern algorithms, phases, and approvals
+1. Discovery · 2. Risk · 3. PQC · 4. Compatibility · 5. Migration · 6. Validation · 7. Policy  
 
-Module mapping and interfaces: see root `ARCHITECTURE.md` (engineering contract).
+Module mapping, interfaces, and data flows: **`ARCHITECTURE.md`** (authoritative).
 
-## 4–20. Full product specification
+## 4. Mandatory agent workflow
 
-Detailed requirements for engines, discovery MVP, maturity model, certificates/TLS, CLI, dashboard, integrations, standards, security, testing, roadmap Phases 1–7, v0.1.0 Definition of Done, Community/Enterprise/Ecosystem products, and AI coding-agent instructions are binding for this repository.
+Before coding:
 
-Authoritative engineering blueprint: **`ARCHITECTURE.md`**.  
-Roadmap and milestone tracking: **`ROADMAP.md`**.  
-Threat model and evidence: **`docs/threat-model.md`**, **`docs/security-evidence.md`**.
+1. Read this `SKILL.md`.  
+2. Read **`ARCHITECTURE.md`** and implement only within its components/interfaces.  
+3. For security-impacting work, read **`THREAT_MODEL.md`**.  
+4. Check **`ROADMAP.md`** for the active milestone’s acceptance criteria.  
+5. Inspect existing modules; do not rewrite working behavior without cause.  
+6. Write tests; never expose private keys; keep destructive paths opt-in.  
+7. Update docs when behavior changes.  
+8. Do not claim certification or unimplemented features.  
 
-### PQC Readiness Maturity Model (proposed — not NIST certification)
+## 5. Maturity model (proposed — not NIST certification)
 
-| Level | Name | Meaning |
-|------:|------|---------|
-| 0 | Unknown | No sufficient inventory |
-| 1 | Discovered | Assets inventoried |
-| 2 | Assessed | Risks and priorities established |
-| 3 | Prepared | Plans and PQC paths tested |
-| 4 | Hybrid | Classical + PQC coexist in supported configs |
-| 5 | Migrated | Approved systems transitioned; legacy retired where appropriate |
+Levels 0–5: Unknown → Discovered → Assessed → Prepared → Hybrid → Migrated.  
+Never equate maturity with guaranteed quantum security. Implementation: `engines/risk/maturity.ts`.
 
-Never equate maturity level with guaranteed quantum security.
+## 6. Product strategy
 
-### Initial release: v0.1.0 — Foundation Release
+1. **Community** — discovery, assessment, PQC, planning, reporting  
+2. **Enterprise** — dashboard, policy, orchestration, compliance evidence  
+3. **Ecosystem** — SDKs, APIs, plugins, deployment templates  
 
-Prove discovery + assessment + safe migration preparation. No destructive defaults. Do not mark production-ready solely because MVP tests pass.
+## 7. Initial release
 
-### Product strategy
+**v0.1.0 Foundation Release** — discover + assess + prepare migration safely.  
+Acceptance criteria: `ROADMAP.md` and `docs/MILESTONE-0.1.0.md`.  
+Do not mark production-ready solely because MVP tests pass.
 
-1. **PQC Migrate Community** — open-source discovery, assessment, PQC, planning, reporting  
-2. **PQC Migrate Enterprise** — dashboard, policy, orchestration, compliance evidence  
-3. **PQC Migrate Ecosystem** — SDKs, APIs, plugins, deployment templates  
+## 8. Evidence & security pointers
 
-### AI coding agent instructions (mandatory)
-
-Inspect the repo; read `SKILL.md` and `ARCHITECTURE.md` before implementing; preserve working behavior; never invent crypto; never expose private keys; write tests; document limitations; prefer small verifiable steps.
+- Threat model: `THREAT_MODEL.md`  
+- Evidence pack: `docs/security-evidence.md`  
+- Standards: `docs/cryptographic-standards.md`  
+- Independent review record: `docs/evidence/external/REVIEW.md`  
