@@ -476,7 +476,36 @@ interface SequencingReport {
   hybridRole: "transition-only";
   waves: Array<{ wave: number; id?: string; title: string; nodeIds: string[]; rationale: string; autoReplaceCerts?: false }>;
   plan: MigrationPlan;
-  custody?: CustodyStatusReport; // hardwareBacked SoftHSM = false; prioritized cloud-kms path planned
+  custody?: CustodyStatusReport; // SoftHSM hardwareBacked=false; prioritizedAdapterPath.status scaffolded-mock|planned
+}
+
+/** Wave 4 custody honesty — see `core/providers/custody-status.ts`. */
+interface CustodyStatusReport {
+  productId: "enterprise-key-custody";
+  productVersion: string;
+  hardwareCloudRelease: "not-released";
+  softHsm: {
+    available: boolean;
+    hardwareBacked: false;
+    role: "fixture";
+    notes: string[];
+  };
+  prioritizedAdapterPath: {
+    id: "cloud-kms-alias-interface";
+    status: "planned" | "scaffolded-mock"; // default report emits scaffolded-mock
+    rationale: string;
+  };
+  certTlsPolicy: {
+    autoReplaceProductionCerts: false;
+    mode: "assessment-and-sequencing-only";
+  };
+  fipsPosture: {
+    wholeProductFips1403Claimed: false;
+    preferProviderSwappableModules: true;
+    note: string;
+  };
+  limitations: Array<"L-HSM-01" | "L-HSM-02" | "L-HSM-03" | "L-HSM-04" | "L-PQC-04">;
+  disclaimer: string;
 }
 ```
 

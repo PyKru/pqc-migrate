@@ -13,7 +13,7 @@ Phase declaration: [`docs/PHASE-ENTERPRISE-PILOT-READINESS.md`](../../docs/PHASE
 | Checkpoint | Expectation |
 |------------|-------------|
 | Version | Remains **0.1.0** |
-| Tests | **123-test baseline** preserved (≥123 green) |
+| Tests | **157-test baseline** preserved (≥157 green) |
 | Gates | Four progressive validation gates passing |
 | Skill | This skill created and linked from root `SKILL.md` / roadmap / README |
 | Features | Expansion **intentionally deprioritized** |
@@ -55,7 +55,7 @@ When the **reference estate** passes (`examples/enterprise-estate` + acceptance 
 | Rule | Meaning |
 |------|---------|
 | **Stay on v0.1.0** | Do not bump `package.json` version for this workstream |
-| **Preserve the 123-test baseline** | The suite must not regress below the established **123** green tests from Foundation + validation; new tests are allowed only when they lock pilot-demo behavior |
+| **Preserve the 157-test baseline** | The suite must not regress below the established **157** green tests from Foundation + validation; new tests are allowed only when they lock pilot-demo behavior |
 | **Demo over sprawl** | Prefer one coherent estate assessment story over many thin modules |
 | **Honesty** | SoftHSM ≠ hardware HSM; pilot readiness ≠ production-certified |
 | **Local-first** | Estate inventory and audit exports stay customer-held |
@@ -77,7 +77,7 @@ npm run estate:generate    # optional regenerate
 npm run estate:assess -- --posture elevated
 npm run pilot:acceptance-snapshot -- --posture elevated
 npm run cloud-kms:mock-evidence   # optional custody scaffold — not live cloud
-npm test                   # ≥ 123 tests green; four progressive gates still pass
+npm test                   # ≥ 157 tests green; four progressive gates still pass
 ```
 
 And observe:
@@ -131,14 +131,14 @@ When invoked:
 - Live cloud KMS or vendor hardware HSM integration (separate product / later gate)  
 - Rewriting the seven engines or inventing parallel contracts  
 - Public-CA PQ leaf issuance (operator pilot; document only)  
-- Expanding test count for its own sake once the 123 baseline and pilot demo are green  
+- Expanding test count for its own sake once the 157 baseline and pilot demo are green  
 
 ---
 
 ## Success checklist
 
 - [x] `package.json` version is **0.1.0**  
-- [x] `npm test` reports **≥ 123** passed (no regression of the baseline)  
+- [x] `npm test` reports **≥ 157** passed (no regression of the baseline)  
 - [x] `npm run test:gates` passes (four progressive gates)  
 - [x] `npm run install:smoke` and `npm run deploy:validate` pass  
 - [x] `npm run estate:assess` reports `coherent: true` with full coverage flags  

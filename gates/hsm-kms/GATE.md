@@ -26,9 +26,9 @@ Enable enterprise adoption via handle/alias key custody. Software-sealed adapter
 
 | Version | Requires |
 |---------|----------|
-| `0.1.0-software-sealed` | Exit criteria above |
-| `0.2.0-pkcs11` | Live PKCS#11 module integration tests (SoftHSM or vendor) in CI optional job **pass** |
-| `0.2.0-cloud` | At least one cloud KMS adapter with recorded account-less mock + one live soak evidence pack |
+| `0.1.0-software-sealed` / `+pkcs11-softhsm` | Exit criteria above; SoftHSM software fixture required in `gate-hsm-kms` CI |
+| `0.2.0-pkcs11` | **Vendor hardware** PKCS#11 module integration tests in CI optional job **pass** (SoftHSM alone does not promote — it remains the 0.1.x fixture) |
+| `0.2.0-cloud` | Account-less mock (scaffolded) **plus** one live cloud KMS soak evidence pack |
 | `1.0.0` | Customer-reference deployment + security assurance sign-off |
 
 ## Limitations owned

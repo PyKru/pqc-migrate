@@ -2,7 +2,7 @@
 
 Product version remains **0.1.0**. This pack prepares a controlled enterprise pilot — it does **not** claim production certification.
 
-**Agent skill:** [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) — mission is a successful E2E demo in a realistic estate, not test-count growth. Preserve the **≥123** test baseline.
+**Agent skill:** [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) — mission is a successful E2E demo in a realistic estate, not test-count growth. Preserve the **≥157** test baseline.
 
 | # | Deliverable | Objective | How to verify |
 |---|-------------|-----------|---------------|
@@ -35,7 +35,7 @@ RSA urgency companion: [`skills/rsa-urgency-readiness/SKILL.md`](../skills/rsa-u
 - Kubernetes baseline: `deployment/kubernetes/deployment.yaml` (image `pqc-migrate:0.1.0`, probes on `/api/status`).
 - Pilot overlay: `deployment/kubernetes/pilot-overlay.yaml` (PVCs + read-only estate mount).
 - SoftHSM / hardware HSM claims remain gated separately — SoftHSM is a **software fixture**.
-- Cloud KMS: `cloud-kms-mock` is scaffolding only (`live: false`); GATE stays software-sealed until `0.2.0-cloud` evidence.
+- Cloud KMS: `cloud-kms-mock` is scaffolding only (`live: false`); GATE stays `0.1.0-software-sealed+pkcs11-softhsm` until `0.2.0-cloud` evidence.
 
 ## Honesty
 

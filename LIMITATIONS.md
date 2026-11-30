@@ -68,7 +68,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 ## Track 3 — Real HSM/KMS integration *(independent product)*
 
 **Product id:** `enterprise-key-custody`  
-**Current product version:** `0.1.0-software-sealed` (local sealed adapters)  
+**Current product version:** `0.1.0-software-sealed+pkcs11-softhsm` (local sealed adapters + SoftHSM fixture)  
 **Hardware/cloud custody:** `not-released`
 
 | ID | Limitation | Metric | Gate | Status | Next |
@@ -103,7 +103,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 |-------|----------------|--------------------------------------|---------|
 | 1 PQC correctness | `gates/pqc-correctness` | **Yes** | partial → run gate |
 | 2 Runtime visibility | `gates/runtime-visibility` | No (independent) | alpha |
-| 3 HSM/KMS custody | `gates/hsm-kms` | No (independent) | software-sealed |
+| 3 HSM/KMS custody | `gates/hsm-kms` | No (independent) | software-sealed+pkcs11-softhsm |
 | 4 Security assurance | `gates/security-assurance` | **Yes** (honesty checks) | partial |
 
 Machine-readable snapshot: `npm run limitations:status` → `docs/evidence/limitations-status.json`

@@ -43,7 +43,7 @@ Stay on package version **0.1.0** unless a human explicitly opens a new mileston
 | **Historical honesty** | ML-KEM cannot decrypt historical RSA-OAEP ciphertext; playbooks must say so |
 | **Authorize-gated mutate** | Rewrap / cutover stays `--authorize YES` / org-controlled |
 | **Local-first** | Urgency reports stay customer-resident |
-| **Preserve pilot baseline** | Do not regress the ≥123-test / gates / estate demo bar |
+| **Preserve pilot baseline** | Do not regress the ≥157-test / gates / estate demo bar |
 
 ---
 
@@ -130,12 +130,12 @@ Do **not** invent parallel contracts. Extend `CONTRACTS.md` in the same change w
 When invoked:
 
 1. Re-read threat posture: **rumor ≠ break**; plan for compressed timelines anyway.  
-2. Prefer **Wave 1** unless the user explicitly names a later wave.  
-3. Keep version **0.1.0**; do not open 0.2.0 casually.  
+2. Waves 1–4 are **landed** on main — prefer custody followthrough (live cloud KMS soak) or pilot ops unless the user names an earlier wave.  
+3. Keep version **0.1.0**; do not open platform 0.2.0 casually (independent GATE product versions may advance).  
 4. Implement against `ARCHITECTURE.md` + `CONTRACTS.md`; update both when behavior changes.  
 5. Add tests that lock posture ranking and claim honesty (no “broken today” strings in default report output).  
 6. Update `LIMITATIONS.md` when custody/pure-PQ gaps change.  
-7. Run `npm test` and relevant gates; preserve pilot estate coherence.  
+7. Run `npm test` and relevant gates; preserve pilot estate coherence (≥157 baseline).  
 8. Commit messages name the urgency outcome (e.g. “assess: elevated RSA posture ranking”), not news headlines.
 
 ---
@@ -163,22 +163,30 @@ Use in README / report banners:
 
 ## Success checklist
 
-- [ ] Operator can select `baseline` / `elevated` / `emergency` posture in assess/report  
-- [ ] Enterprise estate demo ranks RSA wraps/certs higher under elevated/emergency  
-- [ ] Plan output names pure-PQ destination and remaining classical dependencies  
-- [ ] Historical RSA playbook is visible in docs + report appendix  
-- [ ] No default copy claims RSA-2048 is classically broken today  
-- [ ] `npm test` + gates still green; version remains `0.1.0`  
-- [ ] `LIMITATIONS.md` still honest about HSM/KMS and FIPS  
+- [x] Operator can select `baseline` / `elevated` / `emergency` posture in assess/report  
+- [x] Enterprise estate demo ranks RSA wraps/certs higher under elevated/emergency  
+- [x] Plan output names pure-PQ destination and remaining classical dependencies  
+- [x] Historical RSA playbook is visible in docs + report appendix  
+- [x] No default copy claims RSA-2048 is classically broken today  
+- [x] `npm test` + gates still green; version remains `0.1.0`  
+- [x] `LIMITATIONS.md` still honest about HSM/KMS and FIPS  
+- [ ] Live cloud KMS soak evidence for GATE `0.2.0-cloud` (mock is scaffolding only)  
+- [ ] Human: invite one design partner (`docs/design-partner-invite.md`)  
 
 ---
 
-## Suggested first PR (Wave 1 only)
+## Historical Wave 1 PR (landed)
 
-1. Add `riskPosture` to assessment options + report schema (`CONTRACTS.md`).  
-2. Implement ranking boosts for RSA-1024 and long-lived RSA wraps.  
+1. Added `riskPosture` to assessment options + report schema (`CONTRACTS.md`).  
+2. Ranking boosts for RSA-1024 and long-lived RSA wraps.  
 3. Banner + executive “72-hour actions” section.  
 4. Tests on `examples/enterprise-estate` under `elevated`.  
-5. Docs: link this skill from root `SKILL.md` / README “Skills” list.
+5. Docs: skill linked from root `SKILL.md` / README.
+
+## Suggested next engineering PR
+
+1. One real cloud KMS adapter behind the alias interface + soak evidence pack.  
+2. Keep `cloud-kms-mock` `live: false`; do not promote GATE on mock alone.  
+3. Update `LIMITATIONS.md` L-HSM-02 + `gates/hsm-kms/GATE.md` only with gate evidence.
 
 *PQC Migrate — ready for compressed RSA timelines without false break claims.*

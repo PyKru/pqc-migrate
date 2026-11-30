@@ -13,7 +13,7 @@ The Foundation Release (v0.1.0) is implemented. The next milestone is **not** sh
 | Item | Status |
 |------|--------|
 | Version remains **0.1.0** | ✅ |
-| **123-test baseline** preserved (≥123 green) | ✅ |
+| **157-test baseline** preserved (≥157 green) | ✅ |
 | Four progressive validation gates passing | ✅ `npm run test:gates` |
 | Enterprise pilot skill created and linked | ✅ [`skills/enterprise-pilot-readiness/SKILL.md`](../skills/enterprise-pilot-readiness/SKILL.md) |
 | Feature expansion intentionally deprioritized | ✅ |
@@ -30,7 +30,7 @@ The Foundation Release (v0.1.0) is implemented. The next milestone is **not** sh
 
 **Success metric:** a stranger can run an end-to-end estate assessment demo and trust the outputs — not a higher test count or a version bump.
 
-**After RSA urgency Waves 1–4:** refresh evidence with `estate:assess --posture elevated` + `pilot:acceptance-snapshot`, keep design-partner invite to **one** org, and treat `cloud-kms-mock` as optional custody-track scaffolding only (not `0.2.0-cloud` promotion).
+**After RSA urgency Waves 1–4:** refresh evidence with `estate:assess --posture elevated` + `pilot:acceptance-snapshot`, keep design-partner invite to **one** org, and treat `cloud-kms-mock` as optional custody-track scaffolding only (not `0.2.0-cloud` promotion). SoftHSM is required in `gate-hsm-kms` CI; fuzz corpus + TLS ALPN/SNI matrices landed under v0.1.0 without a version bump.
 
 ## What this phase is not
 

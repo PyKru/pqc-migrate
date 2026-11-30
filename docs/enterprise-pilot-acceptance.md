@@ -47,7 +47,7 @@ npm run pilot:acceptance-snapshot -- --posture elevated
 npm run cloud-kms:mock-evidence   # optional custody track scaffold (not live cloud)
 npm run pilot:validate
 npm run test:gates
-npm test                          # ≥123 baseline
+npm test                          # ≥157 baseline
 ```
 
 Optional regenerate (public material only):
@@ -207,7 +207,7 @@ Cutover waves (pure-PQ path):
 | EV-PILOT | `npm run pilot:validate` (recovery + audit) |
 | EV-PKCS11 | `npm run test:pkcs11` (SoftHSM classical RSA) |
 | EV-GATES | `npm run test:gates` |
-| EV-BASE | `npm test` — preserve ≥123; refreshed suite includes urgency + cloud-mock gate coverage |
+| EV-BASE | `npm test` — preserve ≥157; refreshed suite includes urgency + cloud-mock gate coverage |
 | Register | [`evidence/REGISTER.md`](./evidence/REGISTER.md) |
 | Historical playbook | [`rsa-historical-playbook.md`](./rsa-historical-playbook.md) |
 | Limitations | [`../LIMITATIONS.md`](../LIMITATIONS.md) |
@@ -294,7 +294,7 @@ PQC Migrate **v0.1.0** is accepted for **controlled, local-first, non-production
 | Criterion | Met? |
 |-----------|------|
 | Version remains 0.1.0 | ✅ |
-| ≥123-test baseline preserved | ✅ |
+| ≥157-test baseline preserved | ✅ |
 | Four progressive gates passing | ✅ |
 | Enterprise pilot skill linked | ✅ |
 | RSA urgency Waves 1–4 reflected in evidence | ✅ |

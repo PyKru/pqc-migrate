@@ -124,7 +124,7 @@ Acceptance: discover estate → assess risk → emit migration plan/report — *
 
 ### Active phase: Enterprise Pilot Readiness
 
-The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **≥123** test baseline and four progressive gates.
+The next milestone is proving the existing product can be **deployed, operated, and trusted** in a realistic enterprise environment — not feature expansion. Version stays **0.1.0**; preserve the **≥157** test baseline and four progressive gates.
 
 | Pointer | |
 |---------|---|
@@ -142,11 +142,12 @@ The next milestone is proving the existing product can be **deployed, operated, 
 
 [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md) · [`SECURITY.md`](./SECURITY.md) · [`docs/security-scanning.md`](./docs/security-scanning.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 
-Scanner matrix (coverage, SCA, SAST, secrets, IaC, vuln, DAST; IAST documented N/A): `.github/workflows/security.yml` + `npm run test:coverage`.
+Scanner matrix (coverage, SCA, SAST, secrets, IaC, vuln, DAST; IAST documented N/A): `.github/workflows/security.yml` + `npm run test:coverage`. SoftHSM PKCS#11 fixture runs in `gate-hsm-kms`; parser fuzz via `npm run test:fuzz`.
 
 ```bash
 npm run bench
 npm run evidence
+npm run test:fuzz
 ```
 
 ## License

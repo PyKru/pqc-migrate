@@ -2,7 +2,7 @@
 
 | Category | What we have | What we do not claim |
 |----------|--------------|----------------------|
-| Internal testing | `npm test`, gates, fuzz-light, negative suites | Production certification |
+| Internal testing | `npm test`, gates, `npm run test:fuzz` (hybrid + PEM/DER/TLS corpus), negative suites | Production certification |
 | Independent review record | `docs/evidence/external/REVIEW.md` | Lab accreditation |
 | Cryptographic module validation | Provider self-tests/KATs | FIPS 140-3 product validation |
 | Supply chain | lockfile, `npm audit`, CI secret scan | Full SLSA provenance for all deps |
