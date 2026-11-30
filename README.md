@@ -218,12 +218,12 @@ Assurance boundary: [`docs/evidence/external/ASSURANCE-BOUNDARY.md`](./docs/evid
 
 ## Testing and verification
 
-Executed with discovery engine: **254** tests green (`npm test`).
+Executed after accuracy hardening: **263** tests green (`npm test`).
 
 | Area | Command | What it verifies |
 |------|---------|------------------|
-| Full suite | `npm test` | Unit + integration (254) |
-| Discovery engine | `npm run test:discovery` | Collectors, classify, TLS, adversarial (11) |
+| Full suite | `npm test` | Unit + integration (263) |
+| Discovery engine | `npm run test:discovery` | Collectors, P0/P1 regressions, corpus v1 (20) |
 | Assurance | `npm run test:assurance` | Operation-bound assurance (12) |
 | Adversarial assurance | `npm run test:assurance:adversarial` | Crash, authenticity, races (18) |
 | P0 remediations | `npm run test:assurance:p0` | Path / trust / policy / commit / skipLock (7) |

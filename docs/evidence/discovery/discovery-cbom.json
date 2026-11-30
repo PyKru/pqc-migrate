@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:47fec3ef-6628-4509-90fc-c3f56cb16a7e",
+  "serialNumber": "urn:uuid:2c6709ad-126d-9a3a-7912-1ed8ac31b1b6",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T10:02:55.298Z",
+    "timestamp": "2026-11-30T10:28:48.235Z",
     "tools": {
       "components": [
         {
@@ -22,102 +22,119 @@
     "properties": [
       {
         "name": "pqcmigrate:runId",
-        "value": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef"
+        "value": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507"
       },
       {
         "name": "pqcmigrate:scopeId",
-        "value": "f2b77da6-e7b2-4388-a72b-3881c1689cd4"
+        "value": "59e813ac-1912-431a-b710-18193be8f79d"
       }
     ]
   },
   "components": [
     {
       "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:127d142939ef4a0303f3f2aeb6d60400",
-      "name": "ssh-ed25519",
-      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role",
+      "bom-ref": "pqcmigrate:discovery:014815cf4445e8f11e98f6da766cbf80",
+      "name": "PQC-library:@noble/post-quantum",
+      "description": "NIST PQC algorithm family detected",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "rsa",
-          "parameterSetIdentifier": "ssh-ed25519",
+          "primitive": "other",
+          "parameterSetIdentifier": "PQC-library:@noble/post-quantum",
           "cryptoFunctions": [
-            "ssh-authentication"
+            "key-encapsulation",
+            "digital-signature"
           ]
         }
       },
       "properties": [
         {
           "name": "pqcmigrate:observationKind",
-          "value": "PARSED_FROM_CONFIGURATION"
+          "value": "INFERRED"
         },
         {
           "name": "pqcmigrate:quantumClassification",
-          "value": "QUANTUM_VULNERABLE"
+          "value": "QUANTUM_RESISTANT"
         },
         {
           "name": "pqcmigrate:migrationPriority",
-          "value": "70"
+          "value": "20"
         },
         {
           "name": "pqcmigrate:discoverySources",
-          "value": "ssh"
+          "value": "dependencies"
         },
         {
           "name": "pqcmigrate:confidence",
-          "value": "0.7"
+          "value": "0.4"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "5f6863a59cac170a9a7c5afe26d9d714"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "PQC-library:@noble/post-quantum"
         },
         {
           "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/ssh_config"
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:16049a23c65941c84627c9d843afda0b",
-      "name": "Ed25519",
-      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role",
+      "bom-ref": "pqcmigrate:discovery:287984e8792f1f92f307728429289388",
+      "name": "JWT-crypto:jsonwebtoken",
+      "description": "Algorithm family unknown or unsupported for classification",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "ecc",
-          "parameterSetIdentifier": "Ed25519",
+          "primitive": "other",
+          "parameterSetIdentifier": "JWT-crypto:jsonwebtoken",
           "cryptoFunctions": [
-            "ssh-authentication"
+            "digital-signature"
           ]
         }
       },
       "properties": [
         {
           "name": "pqcmigrate:observationKind",
-          "value": "PARSED_FROM_CONFIGURATION"
+          "value": "INFERRED"
         },
         {
           "name": "pqcmigrate:quantumClassification",
-          "value": "QUANTUM_VULNERABLE"
+          "value": "UNKNOWN"
         },
         {
           "name": "pqcmigrate:migrationPriority",
-          "value": "70"
+          "value": "40"
         },
         {
           "name": "pqcmigrate:discoverySources",
-          "value": "ssh"
+          "value": "dependencies"
         },
         {
           "name": "pqcmigrate:confidence",
-          "value": "0.85"
+          "value": "0.4"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "b781978381b0c3d6f9fd411366f8568b"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "JWT-crypto:jsonwebtoken"
         },
         {
           "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/host_ed25519.pub"
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:283057b854e3a149a71b887db61442ea",
+      "bom-ref": "pqcmigrate:discovery:34107fe880bd2ffb6e23fb252aa78c02",
       "name": "RSA",
       "description": "Classical public-key cryptography is quantum-vulnerable for the observed role",
       "cryptoProperties": {
@@ -152,6 +169,14 @@
           "value": "0.85"
         },
         {
+          "name": "pqcmigrate:observationIds",
+          "value": "5550cfad3386ca36931286c6b9dc45b8"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "RSA"
+        },
+        {
           "name": "pqcmigrate:source-path",
           "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/host_rsa.pub"
         }
@@ -159,7 +184,396 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:2d46816866bc01676d16589ee4e609b2",
+      "bom-ref": "pqcmigrate:discovery:38b4d5ba490d87636912d43c0c5f4818",
+      "name": "AES-256-GCM",
+      "description": "Symmetric cipher — Grover reduces effective strength; not a public-key migration target",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "aes",
+          "parameterSetIdentifier": "AES-256-GCM",
+          "cryptoFunctions": [
+            "bulk-encryption"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_SOURCE"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "QUANTUM_IMPACT_REDUCED_STRENGTH"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "25"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "source-code"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.6"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "78d463b568ad6a2942e5812fa0b04648"
+        },
+        {
+          "name": "pqcmigrate:detectionCategory",
+          "value": "API_CALL_DETECTED"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "AES-256-GCM"
+        },
+        {
+          "name": "pqcmigrate:source-path",
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:397da1189f462f26e42f7c8aeec9a088",
+      "name": "RSA",
+      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Externally relevant authentication / TLS context",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "algorithmProperties": {
+          "primitive": "rsa",
+          "parameterSetIdentifier": "RSA",
+          "cryptoFunctions": [
+            "certificate-authentication"
+          ]
+        },
+        "certificateProperties": {
+          "subjectName": "CN=disc-rsa.lab\nO=PQC-Migrate\nC=US",
+          "issuerName": "CN=disc-rsa.lab\nO=PQC-Migrate\nC=US",
+          "notValidBefore": "2026-11-30T10:04:28.000Z",
+          "notValidAfter": "2027-11-30T10:04:28.000Z",
+          "signatureAlgorithmRef": "sha256WithRSAEncryption"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "DIRECTLY_OBSERVED"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "85"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "certificates"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.95"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "863d49e4f980af1d1e049142a1fe9600"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "pqcmigrate:certificateSignatureAlgorithm",
+          "value": "sha256WithRSAEncryption"
+        },
+        {
+          "name": "pqcmigrate:source-path",
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/rsa2048.crt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:60a4cc4d9040bc71d915496a08441a6b",
+      "name": "Ed25519",
+      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ecc",
+          "parameterSetIdentifier": "Ed25519",
+          "cryptoFunctions": [
+            "ssh-authentication"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_CONFIGURATION"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "70"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.85"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "a174a4795547733df299dd350b174035"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "pqcmigrate:source-path",
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/host_ed25519.pub"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:6727b4030795d6b36a89146088025d72",
+      "name": "ML-KEM",
+      "description": "Detection category STRING_LITERAL_MATCH is not evidence of cryptographic usage; Migration priority capped — investigate only if corroborated",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ml-kem",
+          "parameterSetIdentifier": "ML-KEM",
+          "cryptoFunctions": [
+            "key-encapsulation"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "10"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "source-code"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.2"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "0c06055ca07121c09d92ac8f710da6e2"
+        },
+        {
+          "name": "pqcmigrate:detectionCategory",
+          "value": "STRING_LITERAL_MATCH"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "ML-KEM"
+        },
+        {
+          "name": "pqcmigrate:source-path",
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:9160bc34fa21895bf5b86d1c5b568a31",
+      "name": "SHA-2",
+      "description": "Hash/MAC — not primary public-key PQC migration target",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "sha2",
+          "parameterSetIdentifier": "SHA-2",
+          "cryptoFunctions": [
+            "hashing"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_SOURCE"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "NOT_APPLICABLE"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "10"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "source-code"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.6"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "0af9c44ab9b0121f752e8636c73dae52"
+        },
+        {
+          "name": "pqcmigrate:detectionCategory",
+          "value": "API_CALL_DETECTED"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "SHA-2"
+        },
+        {
+          "name": "pqcmigrate:source-path",
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:9529060dd416a78d5680a2abc12c6f99",
+      "name": "EC-prime256v1",
+      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Externally relevant authentication / TLS context",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "algorithmProperties": {
+          "primitive": "ecc",
+          "parameterSetIdentifier": "prime256v1",
+          "cryptoFunctions": [
+            "certificate-authentication"
+          ]
+        },
+        "certificateProperties": {
+          "subjectName": "CN=disc-ec.lab\nO=PQC-Migrate\nC=US",
+          "issuerName": "CN=disc-ec.lab\nO=PQC-Migrate\nC=US",
+          "notValidBefore": "2026-11-30T10:04:28.000Z",
+          "notValidAfter": "2027-11-30T10:04:28.000Z",
+          "signatureAlgorithmRef": "ecdsa-with-SHA256"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "DIRECTLY_OBSERVED"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "85"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "certificates"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.95"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "f96500b5576ff2a3fbdf883383e62fb2"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "EC-prime256v1"
+        },
+        {
+          "name": "pqcmigrate:certificateSignatureAlgorithm",
+          "value": "ecdsa-with-SHA256"
+        },
+        {
+          "name": "pqcmigrate:source-path",
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/ecdsa-p256.crt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:9cf96fcd516ff1cc48ba1eaa4cc38ac8",
+      "name": "RSA",
+      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Source reference is not proof of runtime negotiation",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "rsa",
+          "parameterSetIdentifier": "RSA",
+          "cryptoFunctions": [
+            "digital-signature",
+            "key-encapsulation"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:observationKind",
+          "value": "PARSED_FROM_SOURCE"
+        },
+        {
+          "name": "pqcmigrate:quantumClassification",
+          "value": "QUANTUM_VULNERABLE"
+        },
+        {
+          "name": "pqcmigrate:migrationPriority",
+          "value": "65"
+        },
+        {
+          "name": "pqcmigrate:discoverySources",
+          "value": "source-code"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "0.6"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "eb0e14a5fd295d3bbe8f87f8b10a7dd3"
+        },
+        {
+          "name": "pqcmigrate:detectionCategory",
+          "value": "API_CALL_DETECTED"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "pqcmigrate:source-path",
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "pqcmigrate:discovery:ae15f62897c42b0d6ae35a7325c59e20",
       "name": "RSA-2048",
       "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Externally relevant authentication / TLS context",
       "cryptoProperties": {
@@ -197,120 +611,47 @@
         {
           "name": "pqcmigrate:confidence",
           "value": "0.9"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "894084feb9eef469e9b692960d9ce873"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "RSA-2048"
+        },
+        {
+          "name": "pqcmigrate:negotiatedCipher",
+          "value": "TLS_AES_256_GCM_SHA384"
         }
       ],
       "externalReferences": [
         {
           "type": "other",
-          "url": "tls://127.0.0.1:33189",
+          "url": "tls://127.0.0.1:40039",
           "comment": "discovered endpoint"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:54a5066e095a55c4a7f4b8cec7bbe9b1",
-      "name": "JWT-crypto:jsonwebtoken",
-      "description": "Algorithm family unknown or unsupported for classification",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "other",
-          "parameterSetIdentifier": "JWT-crypto:jsonwebtoken",
-          "cryptoFunctions": [
-            "digital-signature"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "pqcmigrate:observationKind",
-          "value": "INFERRED"
-        },
-        {
-          "name": "pqcmigrate:quantumClassification",
-          "value": "UNKNOWN"
-        },
-        {
-          "name": "pqcmigrate:migrationPriority",
-          "value": "40"
-        },
-        {
-          "name": "pqcmigrate:discoverySources",
-          "value": "dependencies"
-        },
-        {
-          "name": "pqcmigrate:confidence",
-          "value": "0.4"
-        },
-        {
-          "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:55485ed06ac242f53f5ae93679c602cd",
-      "name": "ML-KEM",
-      "description": "NIST PQC algorithm family detected",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "ml-kem",
-          "parameterSetIdentifier": "ML-KEM",
-          "cryptoFunctions": [
-            "key-encapsulation"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "pqcmigrate:observationKind",
-          "value": "PARSED_FROM_SOURCE"
-        },
-        {
-          "name": "pqcmigrate:quantumClassification",
-          "value": "QUANTUM_RESISTANT"
-        },
-        {
-          "name": "pqcmigrate:migrationPriority",
-          "value": "15"
-        },
-        {
-          "name": "pqcmigrate:discoverySources",
-          "value": "source-code"
-        },
-        {
-          "name": "pqcmigrate:confidence",
-          "value": "0.55"
-        },
-        {
-          "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:5907aebc7a164554557a2ba49ca0ca3b",
-      "name": "RSA",
-      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Source reference is not proof of runtime negotiation",
+      "bom-ref": "pqcmigrate:discovery:f5d2abdd5ac33b32330e0bea4ed6dfba",
+      "name": "ssh-ed25519",
+      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "rsa",
-          "parameterSetIdentifier": "RSA",
+          "parameterSetIdentifier": "ssh-ed25519",
           "cryptoFunctions": [
-            "digital-signature",
-            "key-encapsulation"
+            "ssh-authentication"
           ]
         }
       },
       "properties": [
         {
           "name": "pqcmigrate:observationKind",
-          "value": "PARSED_FROM_SOURCE"
+          "value": "PARSED_FROM_CONFIGURATION"
         },
         {
           "name": "pqcmigrate:quantumClassification",
@@ -318,286 +659,67 @@
         },
         {
           "name": "pqcmigrate:migrationPriority",
-          "value": "65"
+          "value": "70"
         },
         {
           "name": "pqcmigrate:discoverySources",
-          "value": "source-code"
+          "value": "ssh"
         },
         {
           "name": "pqcmigrate:confidence",
-          "value": "0.55"
+          "value": "0.7"
+        },
+        {
+          "name": "pqcmigrate:observationIds",
+          "value": "dae5321965279b9fd4948dbba3f21e01"
+        },
+        {
+          "name": "pqcmigrate:publicKeyAlgorithm",
+          "value": "ssh-ed25519"
         },
         {
           "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:5f0e7f6ffd7ddfa56aa473fefef47255",
-      "name": "RSA",
-      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Externally relevant authentication / TLS context",
-      "cryptoProperties": {
-        "assetType": "certificate",
-        "algorithmProperties": {
-          "primitive": "rsa",
-          "parameterSetIdentifier": "RSA",
-          "cryptoFunctions": [
-            "certificate-authentication",
-            "digital-signature"
-          ]
-        },
-        "certificateProperties": {
-          "subjectName": "CN=disc-rsa.lab\nO=PQC-Migrate\nC=US",
-          "issuerName": "CN=disc-rsa.lab\nO=PQC-Migrate\nC=US",
-          "notValidBefore": "2026-11-30T09:59:39.000Z",
-          "notValidAfter": "2027-11-30T09:59:39.000Z",
-          "signatureAlgorithmRef": "RSA"
-        }
-      },
-      "properties": [
-        {
-          "name": "pqcmigrate:observationKind",
-          "value": "DIRECTLY_OBSERVED"
-        },
-        {
-          "name": "pqcmigrate:quantumClassification",
-          "value": "QUANTUM_VULNERABLE"
-        },
-        {
-          "name": "pqcmigrate:migrationPriority",
-          "value": "85"
-        },
-        {
-          "name": "pqcmigrate:discoverySources",
-          "value": "certificates"
-        },
-        {
-          "name": "pqcmigrate:confidence",
-          "value": "0.95"
-        },
-        {
-          "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/rsa2048.pem"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:66d1ebb48fda927485b233c5085089c8",
-      "name": "SHA-2",
-      "description": "Hash/MAC — not primary public-key PQC migration target",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "sha2",
-          "parameterSetIdentifier": "SHA-2",
-          "cryptoFunctions": [
-            "hashing"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "pqcmigrate:observationKind",
-          "value": "PARSED_FROM_SOURCE"
-        },
-        {
-          "name": "pqcmigrate:quantumClassification",
-          "value": "NOT_APPLICABLE"
-        },
-        {
-          "name": "pqcmigrate:migrationPriority",
-          "value": "10"
-        },
-        {
-          "name": "pqcmigrate:discoverySources",
-          "value": "source-code"
-        },
-        {
-          "name": "pqcmigrate:confidence",
-          "value": "0.55"
-        },
-        {
-          "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:890af5bdcb2f607ce1a66943fcd36fa5",
-      "name": "PQC-library:@noble/post-quantum",
-      "description": "NIST PQC algorithm family detected",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "other",
-          "parameterSetIdentifier": "PQC-library:@noble/post-quantum",
-          "cryptoFunctions": [
-            "key-encapsulation",
-            "digital-signature"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "pqcmigrate:observationKind",
-          "value": "INFERRED"
-        },
-        {
-          "name": "pqcmigrate:quantumClassification",
-          "value": "QUANTUM_RESISTANT"
-        },
-        {
-          "name": "pqcmigrate:migrationPriority",
-          "value": "20"
-        },
-        {
-          "name": "pqcmigrate:discoverySources",
-          "value": "dependencies"
-        },
-        {
-          "name": "pqcmigrate:confidence",
-          "value": "0.4"
-        },
-        {
-          "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:8ead10a7ce8a8c07f866b7da45f924b4",
-      "name": "EC-prime256v1",
-      "description": "Classical public-key cryptography is quantum-vulnerable for the observed role; Externally relevant authentication / TLS context",
-      "cryptoProperties": {
-        "assetType": "certificate",
-        "algorithmProperties": {
-          "primitive": "ecc",
-          "parameterSetIdentifier": "prime256v1",
-          "cryptoFunctions": [
-            "certificate-authentication",
-            "digital-signature"
-          ]
-        },
-        "certificateProperties": {
-          "subjectName": "CN=disc-ec.lab\nO=PQC-Migrate\nC=US",
-          "issuerName": "CN=disc-ec.lab\nO=PQC-Migrate\nC=US",
-          "notValidBefore": "2026-11-30T09:59:39.000Z",
-          "notValidAfter": "2027-11-30T09:59:39.000Z",
-          "signatureAlgorithmRef": "EC-prime256v1"
-        }
-      },
-      "properties": [
-        {
-          "name": "pqcmigrate:observationKind",
-          "value": "DIRECTLY_OBSERVED"
-        },
-        {
-          "name": "pqcmigrate:quantumClassification",
-          "value": "QUANTUM_VULNERABLE"
-        },
-        {
-          "name": "pqcmigrate:migrationPriority",
-          "value": "85"
-        },
-        {
-          "name": "pqcmigrate:discoverySources",
-          "value": "certificates"
-        },
-        {
-          "name": "pqcmigrate:confidence",
-          "value": "0.95"
-        },
-        {
-          "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/ecdsa-p256.pem"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "pqcmigrate:discovery:99ededa5137d04fa3babc2863bbab5a8",
-      "name": "AES-256-GCM",
-      "description": "Symmetric cipher — Grover reduces effective strength; not a public-key migration target",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "aes",
-          "parameterSetIdentifier": "AES-256-GCM",
-          "cryptoFunctions": [
-            "bulk-encryption"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "pqcmigrate:observationKind",
-          "value": "PARSED_FROM_SOURCE"
-        },
-        {
-          "name": "pqcmigrate:quantumClassification",
-          "value": "QUANTUM_IMPACT_REDUCED_STRENGTH"
-        },
-        {
-          "name": "pqcmigrate:migrationPriority",
-          "value": "25"
-        },
-        {
-          "name": "pqcmigrate:discoverySources",
-          "value": "source-code"
-        },
-        {
-          "name": "pqcmigrate:confidence",
-          "value": "0.55"
-        },
-        {
-          "name": "pqcmigrate:source-path",
-          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts"
+          "value": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/ssh_config"
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "ref": "pqcmigrate:discovery:127d142939ef4a0303f3f2aeb6d60400"
+      "ref": "pqcmigrate:discovery:014815cf4445e8f11e98f6da766cbf80"
     },
     {
-      "ref": "pqcmigrate:discovery:16049a23c65941c84627c9d843afda0b"
+      "ref": "pqcmigrate:discovery:287984e8792f1f92f307728429289388"
     },
     {
-      "ref": "pqcmigrate:discovery:283057b854e3a149a71b887db61442ea"
+      "ref": "pqcmigrate:discovery:34107fe880bd2ffb6e23fb252aa78c02"
     },
     {
-      "ref": "pqcmigrate:discovery:2d46816866bc01676d16589ee4e609b2"
+      "ref": "pqcmigrate:discovery:38b4d5ba490d87636912d43c0c5f4818"
     },
     {
-      "ref": "pqcmigrate:discovery:54a5066e095a55c4a7f4b8cec7bbe9b1"
+      "ref": "pqcmigrate:discovery:397da1189f462f26e42f7c8aeec9a088"
     },
     {
-      "ref": "pqcmigrate:discovery:55485ed06ac242f53f5ae93679c602cd"
+      "ref": "pqcmigrate:discovery:60a4cc4d9040bc71d915496a08441a6b"
     },
     {
-      "ref": "pqcmigrate:discovery:5907aebc7a164554557a2ba49ca0ca3b"
+      "ref": "pqcmigrate:discovery:6727b4030795d6b36a89146088025d72"
     },
     {
-      "ref": "pqcmigrate:discovery:5f0e7f6ffd7ddfa56aa473fefef47255"
+      "ref": "pqcmigrate:discovery:9160bc34fa21895bf5b86d1c5b568a31"
     },
     {
-      "ref": "pqcmigrate:discovery:66d1ebb48fda927485b233c5085089c8"
+      "ref": "pqcmigrate:discovery:9529060dd416a78d5680a2abc12c6f99"
     },
     {
-      "ref": "pqcmigrate:discovery:890af5bdcb2f607ce1a66943fcd36fa5"
+      "ref": "pqcmigrate:discovery:9cf96fcd516ff1cc48ba1eaa4cc38ac8"
     },
     {
-      "ref": "pqcmigrate:discovery:8ead10a7ce8a8c07f866b7da45f924b4"
+      "ref": "pqcmigrate:discovery:ae15f62897c42b0d6ae35a7325c59e20"
     },
     {
-      "ref": "pqcmigrate:discovery:99ededa5137d04fa3babc2863bbab5a8"
+      "ref": "pqcmigrate:discovery:f5d2abdd5ac33b32330e0bea4ed6dfba"
     }
   ]
 }

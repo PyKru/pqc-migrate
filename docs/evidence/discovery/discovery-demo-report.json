@@ -6,30 +6,19 @@
   "summary": {
     "totalAssets": 12,
     "byType": {
-      "ssh-config": 1,
-      "ssh-host-key": 2,
-      "tls-endpoint": 1,
       "dependency": 2,
+      "ssh-host-key": 2,
       "source-reference": 4,
-      "certificate": 2
+      "certificate": 2,
+      "tls-endpoint": 1,
+      "ssh-config": 1
     },
     "quantumVulnerable": 7,
-    "quantumResistant": 2,
+    "quantumResistant": 1,
     "inferredOnly": 2,
     "collectorFailures": 0
   },
   "topPriorities": [
-    {
-      "assetType": "tls-endpoint",
-      "algorithm": "RSA-2048",
-      "observationKind": "DIRECTLY_OBSERVED",
-      "quantumClassification": "QUANTUM_VULNERABLE",
-      "migrationPriority": 85,
-      "reasons": [
-        "Classical public-key cryptography is quantum-vulnerable for the observed role",
-        "Externally relevant authentication / TLS context"
-      ]
-    },
     {
       "assetType": "certificate",
       "algorithm": "RSA",
@@ -53,8 +42,19 @@
       ]
     },
     {
-      "assetType": "ssh-config",
-      "algorithm": "ssh-ed25519",
+      "assetType": "tls-endpoint",
+      "algorithm": "RSA-2048",
+      "observationKind": "DIRECTLY_OBSERVED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 85,
+      "reasons": [
+        "Classical public-key cryptography is quantum-vulnerable for the observed role",
+        "Externally relevant authentication / TLS context"
+      ]
+    },
+    {
+      "assetType": "ssh-host-key",
+      "algorithm": "RSA",
       "observationKind": "PARSED_FROM_CONFIGURATION",
       "quantumClassification": "QUANTUM_VULNERABLE",
       "migrationPriority": 70,
@@ -73,8 +73,8 @@
       ]
     },
     {
-      "assetType": "ssh-host-key",
-      "algorithm": "RSA",
+      "assetType": "ssh-config",
+      "algorithm": "ssh-ed25519",
       "observationKind": "PARSED_FROM_CONFIGURATION",
       "quantumClassification": "QUANTUM_VULNERABLE",
       "migrationPriority": 70,

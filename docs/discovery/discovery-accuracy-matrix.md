@@ -1,14 +1,14 @@
-# Discovery accuracy matrix
+# Discovery accuracy matrix (post-hardening)
 
-Baseline HEAD `1014174` · Review-only · Synthetic corpus unless noted
+HEAD after hardening · Package `0.1.0` · Corpus **v1** (synthetic)
 
 | Collector | Capability | Evidence type | Accuracy | Known false positives | Known false negatives | Limitations |
 |-----------|------------|---------------|----------|----------------------|----------------------|-------------|
-| TLS | Live allowlisted handshake probes | DIRECTLY_OBSERVED (+ inferred notes) | Medium | Reading probe-accepted suites as “server advertising” | Full cipher/group enumeration; TLS1.3 KEX detail | Asset.algorithm = cert PK; negotiated cipher not first-class |
-| Certificates | PEM/DER leaf parse | DIRECTLY_OBSERVED | Medium for PK; **Low** overall | Always assigning digital-signature role | Signature alg, keyUsage, chains, multi-PEM | Signature missing; CBOM maps PK→signatureAlgorithmRef |
-| Source code | Regex on code extensions | PARSED_FROM_SOURCE | **Low–Medium** | Comment `ECDSA`/`P-256` → migration priority 65 | Nested/complex call patterns; line-level | No AST; no test/prod split |
-| Dependencies | Top-level manifests only | INFERRED | Medium when found | Treating PQC lib install as resistant capability | Nested package.json / lockfile graph | Not runtime use |
-| SSH | Public keys + ssh_config | PARSED_FROM_CONFIGURATION | Medium | HostKeyAlgorithms name → family heuristics | Live SSH negotiation | Private keys refused (good) |
-| Cloud | — | — | N/A | — | All cloud crypto | Not implemented (correct) |
+| TLS | Allowlisted probes | DIRECTLY_OBSERVED | Medium↑ | Misreading probe suites as ads | Full KEX/group | `algorithm` still cert PK; `negotiatedCipher` added |
+| Certificates | PEM/DER + openssl sig | DIRECTLY_OBSERVED | Medium↑ | Role guess when keyUsage empty | Chains, multi-PEM | Signature now recorded |
+| Source code | Partitioned patterns | category-specific | Medium↑ on v1 | Residual name hits in code | Reachability, aliases | Not AST |
+| Dependencies | Nested manifests | INFERRED | Medium↑ | Installed ≠ used | Lockfile graphs | Still inference |
+| SSH | Pubs + config | PARSED_FROM_CONFIGURATION | Medium | Config ≠ session | Live SSH | Private keys refused |
+| Cloud | — | — | N/A | — | All | Not in scope |
 
-**Aggregate demo:** 12 assets ≠ coverage or precision.
+ADV-DISC-001..003: **closed with regressions**. ADV-DISC-004..008: partially addressed or residual.

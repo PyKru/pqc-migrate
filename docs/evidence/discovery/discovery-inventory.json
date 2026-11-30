@@ -2,18 +2,18 @@
   "kind": "pqc-migrate-discovery-inventory",
   "schemaVersion": "1.0.0",
   "packageVersion": "0.1.0",
-  "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-  "startedAt": "2026-11-30T10:02:54.819Z",
-  "finishedAt": "2026-11-30T10:02:55.298Z",
+  "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+  "startedAt": "2026-11-30T10:28:47.724Z",
+  "finishedAt": "2026-11-30T10:28:48.235Z",
   "scope": {
-    "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
+    "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
     "filesystemRoots": [
       "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab"
     ],
     "tlsEndpoints": [
       {
         "host": "127.0.0.1",
-        "port": 33189,
+        "port": 40039,
         "authorize": true
       }
     ],
@@ -33,88 +33,97 @@
   },
   "assets": [
     {
-      "assetType": "ssh-config",
-      "algorithm": "ssh-ed25519",
-      "algorithmFamily": "RSA",
+      "assetType": "dependency",
+      "algorithm": "PQC-library:@noble/post-quantum",
+      "algorithmFamily": "OTHER",
       "roles": [
-        "ssh-authentication"
+        "key-encapsulation",
+        "digital-signature"
       ],
-      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/ssh_config",
+      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json",
       "discoverySources": [
-        "ssh"
+        "dependencies"
       ],
-      "observationKind": "PARSED_FROM_CONFIGURATION",
-      "quantumClassification": "QUANTUM_VULNERABLE",
-      "migrationPriority": 70,
+      "observationKind": "INFERRED",
+      "quantumClassification": "QUANTUM_RESISTANT",
+      "migrationPriority": 20,
       "classificationReasons": [
-        "Classical public-key cryptography is quantum-vulnerable for the observed role"
+        "NIST PQC algorithm family detected"
       ],
       "evidence": [
         {
-          "collectorId": "ssh",
+          "collectorId": "dependencies",
           "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:55.295Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "ssh-config-parse",
-          "observationKind": "PARSED_FROM_CONFIGURATION",
-          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/ssh_config",
-          "contentFingerprint": "bb974949ec77903e9f587c0b66d82e5627aff1f967871706e6d847c1257b85a5",
-          "confidence": 0.7,
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:48.230Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "manifest-parse",
+          "observationKind": "INFERRED",
+          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json#@noble/post-quantum",
+          "contentFingerprint": "8c67935ef6f90269d87f41941fd532b5b2f436dd0d0e16534eaff86e452a690d",
+          "confidence": 0.4,
           "notes": [
-            "SSH config declares algorithms; not a negotiated session",
-            "KexAlgorithms=curve25519-sha256,diffie-hellman-group14-sha256"
-          ]
-        }
-      ],
-      "metadata": {},
-      "assetId": "127d142939ef4a0303f3f2aeb6d60400",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
-    },
-    {
-      "assetType": "ssh-host-key",
-      "algorithm": "Ed25519",
-      "algorithmFamily": "ECC",
-      "roles": [
-        "ssh-authentication"
-      ],
-      "publicKeyFingerprint": "32de97f3ab087df222e76bfc0b89ac34d472f37247496a086964ca76e4a7f356",
-      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/host_ed25519.pub",
-      "discoverySources": [
-        "ssh"
-      ],
-      "observationKind": "PARSED_FROM_CONFIGURATION",
-      "quantumClassification": "QUANTUM_VULNERABLE",
-      "migrationPriority": 70,
-      "classificationReasons": [
-        "Classical public-key cryptography is quantum-vulnerable for the observed role"
-      ],
-      "evidence": [
-        {
-          "collectorId": "ssh",
-          "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:55.295Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "ssh-public-key-parse",
-          "observationKind": "PARSED_FROM_CONFIGURATION",
-          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/host_ed25519.pub",
-          "contentFingerprint": "f7b7eae870dd0cd1120d37db7b659928187534f5d2c7c2f24c9235af03de3f97",
-          "confidence": 0.85,
-          "notes": [
-            "Public key material only — private keys never collected"
+            "PQC library dependency — installed capability, not proof of runtime use"
           ]
         }
       ],
       "metadata": {
-        "sshKeyType": "ssh-ed25519"
+        "packageName": "@noble/post-quantum"
       },
-      "assetId": "16049a23c65941c84627c9d843afda0b",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
+      "assetId": "014815cf4445e8f11e98f6da766cbf80",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "5f6863a59cac170a9a7c5afe26d9d714"
+      ],
+      "conflicts": []
+    },
+    {
+      "assetType": "dependency",
+      "algorithm": "JWT-crypto:jsonwebtoken",
+      "algorithmFamily": "OTHER",
+      "roles": [
+        "digital-signature"
+      ],
+      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json",
+      "discoverySources": [
+        "dependencies"
+      ],
+      "observationKind": "INFERRED",
+      "quantumClassification": "UNKNOWN",
+      "migrationPriority": 40,
+      "classificationReasons": [
+        "Algorithm family unknown or unsupported for classification"
+      ],
+      "evidence": [
+        {
+          "collectorId": "dependencies",
+          "collectorVersion": "0.1.0",
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:48.230Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "manifest-parse",
+          "observationKind": "INFERRED",
+          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json#jsonwebtoken",
+          "contentFingerprint": "d74b81ee0bbf7f415d735d339a3f9be81f72364a657ee40903997f18e94ae83f",
+          "confidence": 0.4,
+          "notes": [
+            "JWT crypto library dependency"
+          ]
+        }
+      ],
+      "metadata": {
+        "packageName": "jsonwebtoken"
+      },
+      "assetId": "287984e8792f1f92f307728429289388",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "b781978381b0c3d6f9fd411366f8568b"
+      ],
+      "conflicts": []
     },
     {
       "assetType": "ssh-host-key",
@@ -138,9 +147,9 @@
         {
           "collectorId": "ssh",
           "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:55.295Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:48.233Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
           "method": "ssh-public-key-parse",
           "observationKind": "PARSED_FROM_CONFIGURATION",
           "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/host_rsa.pub",
@@ -154,27 +163,84 @@
       "metadata": {
         "sshKeyType": "ssh-rsa"
       },
-      "assetId": "283057b854e3a149a71b887db61442ea",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
+      "assetId": "34107fe880bd2ffb6e23fb252aa78c02",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "5550cfad3386ca36931286c6b9dc45b8"
+      ],
+      "conflicts": []
     },
     {
-      "assetType": "tls-endpoint",
-      "algorithm": "RSA-2048",
-      "algorithmFamily": "RSA",
-      "protocol": "TLS",
-      "protocolVersion": "TLSv1.3",
+      "assetType": "source-reference",
+      "algorithm": "AES-256-GCM",
+      "algorithmFamily": "AES",
       "roles": [
-        "tls",
+        "bulk-encryption"
+      ],
+      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
+      "discoverySources": [
+        "source-code"
+      ],
+      "observationKind": "PARSED_FROM_SOURCE",
+      "detectionCategory": "API_CALL_DETECTED",
+      "quantumClassification": "QUANTUM_IMPACT_REDUCED_STRENGTH",
+      "migrationPriority": 25,
+      "classificationReasons": [
+        "Symmetric cipher — Grover reduces effective strength; not a public-key migration target"
+      ],
+      "evidence": [
+        {
+          "collectorId": "source-code",
+          "collectorVersion": "0.1.0",
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:48.225Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "static-partitioned-pattern",
+          "observationKind": "PARSED_FROM_SOURCE",
+          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
+          "contentFingerprint": "01e883aba7b92fa30bfd57356bc3f831802b376080a73a0dee0ac6fcc523f1ab",
+          "confidence": 0.6,
+          "notes": [
+            "Static AES API reference",
+            "detectionCategory=API_CALL_DETECTED"
+          ]
+        }
+      ],
+      "metadata": {
+        "languageHint": ".ts",
+        "detectionCategory": "API_CALL_DETECTED"
+      },
+      "assetId": "38b4d5ba490d87636912d43c0c5f4818",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "78d463b568ad6a2942e5812fa0b04648"
+      ],
+      "conflicts": []
+    },
+    {
+      "assetType": "certificate",
+      "algorithm": "RSA",
+      "signatureAlgorithm": "sha256WithRSAEncryption",
+      "algorithmFamily": "RSA",
+      "keySize": 2048,
+      "roles": [
         "certificate-authentication"
       ],
-      "subject": "CN=127.0.0.1",
-      "issuer": "CN=127.0.0.1",
-      "validTo": "2026-12-01T10:02:54.000Z",
-      "endpoint": "127.0.0.1:33189",
+      "subject": "CN=disc-rsa.lab\nO=PQC-Migrate\nC=US",
+      "issuer": "CN=disc-rsa.lab\nO=PQC-Migrate\nC=US",
+      "serialNumber": "19F2EDE7AB4500CAC005D6178CDDB820E0EFDD77",
+      "validFrom": "2026-11-30T10:04:28.000Z",
+      "validTo": "2027-11-30T10:04:28.000Z",
+      "fingerprintSha256": "df8c45d66d37cc00c3add81d8529cdb56b72815fdbadb03903d573e95d1bda6f",
+      "publicKeyFingerprint": "70555636e2419a5006d5421f6433fb884c1f6dc373e239b126716bd527f4c461",
+      "san": [],
+      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/rsa2048.crt",
       "discoverySources": [
-        "tls-endpoint"
+        "certificates"
       ],
       "observationKind": "DIRECTLY_OBSERVED",
       "quantumClassification": "QUANTUM_VULNERABLE",
@@ -185,76 +251,82 @@
       ],
       "evidence": [
         {
-          "collectorId": "tls-endpoint",
+          "collectorId": "certificates",
           "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:54.828Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "authorized-tls-probe",
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:47.724Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "x509-parse",
           "observationKind": "DIRECTLY_OBSERVED",
-          "sourceReference": "127.0.0.1:33189",
-          "confidence": 0.9,
+          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/rsa2048.crt",
+          "contentFingerprint": "12a3df5609e8d305c940672fcd79bc7e2b65469a6cfa89652c1ae22370ac3a66",
+          "confidence": 0.95,
           "notes": [
-            "protocols=TLSv1.3,TLSv1.2",
-            "ciphersAccepted=2",
-            "peerAuthorized=false",
-            "inferred:Accepted suites are those successfully negotiated under the connection budget — not an exhaustive IANA list.",
-            "inferred:TLS 1.3 does not automatically provide post-quantum security.",
-            "inferred:No hybrid/PQ KEX name observed in negotiated ciphers.",
-            "inferred:SNI matrix probes: 0/0 accepted.",
-            "inferred:ALPN matrix probes: 0/0 negotiated."
+            "Parsed X.509 certificate bytes; private keys never read",
+            "subjectPublicKeyAlgorithm=RSA",
+            "certificateSignatureAlgorithm=sha256WithRSAEncryption",
+            "keyUsage=unspecified"
           ]
         }
       ],
       "metadata": {
-        "ciphersAccepted": "TLS_AES_256_GCM_SHA384,ECDHE-RSA-AES128-GCM-SHA256"
+        "keyUsage": "unspecified"
       },
-      "assetId": "2d46816866bc01676d16589ee4e609b2",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
+      "assetId": "397da1189f462f26e42f7c8aeec9a088",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "863d49e4f980af1d1e049142a1fe9600"
+      ],
+      "conflicts": []
     },
     {
-      "assetType": "dependency",
-      "algorithm": "JWT-crypto:jsonwebtoken",
-      "algorithmFamily": "OTHER",
+      "assetType": "ssh-host-key",
+      "algorithm": "Ed25519",
+      "algorithmFamily": "ECC",
       "roles": [
-        "digital-signature"
+        "ssh-authentication"
       ],
-      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json",
+      "publicKeyFingerprint": "32de97f3ab087df222e76bfc0b89ac34d472f37247496a086964ca76e4a7f356",
+      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/host_ed25519.pub",
       "discoverySources": [
-        "dependencies"
+        "ssh"
       ],
-      "observationKind": "INFERRED",
-      "quantumClassification": "UNKNOWN",
-      "migrationPriority": 40,
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 70,
       "classificationReasons": [
-        "Algorithm family unknown or unsupported for classification"
+        "Classical public-key cryptography is quantum-vulnerable for the observed role"
       ],
       "evidence": [
         {
-          "collectorId": "dependencies",
+          "collectorId": "ssh",
           "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:55.294Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "manifest-parse",
-          "observationKind": "INFERRED",
-          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json#jsonwebtoken",
-          "contentFingerprint": "d74b81ee0bbf7f415d735d339a3f9be81f72364a657ee40903997f18e94ae83f",
-          "confidence": 0.4,
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:48.233Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "ssh-public-key-parse",
+          "observationKind": "PARSED_FROM_CONFIGURATION",
+          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/host_ed25519.pub",
+          "contentFingerprint": "f7b7eae870dd0cd1120d37db7b659928187534f5d2c7c2f24c9235af03de3f97",
+          "confidence": 0.85,
           "notes": [
-            "JWT crypto library dependency"
+            "Public key material only — private keys never collected"
           ]
         }
       ],
       "metadata": {
-        "packageName": "jsonwebtoken"
+        "sshKeyType": "ssh-ed25519"
       },
-      "assetId": "54a5066e095a55c4a7f4b8cec7bbe9b1",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
+      "assetId": "60a4cc4d9040bc71d915496a08441a6b",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "a174a4795547733df299dd350b174035"
+      ],
+      "conflicts": []
     },
     {
       "assetType": "source-reference",
@@ -267,36 +339,153 @@
       "discoverySources": [
         "source-code"
       ],
-      "observationKind": "PARSED_FROM_SOURCE",
-      "quantumClassification": "QUANTUM_RESISTANT",
-      "migrationPriority": 15,
+      "observationKind": "UNKNOWN",
+      "detectionCategory": "STRING_LITERAL_MATCH",
+      "quantumClassification": "UNKNOWN",
+      "migrationPriority": 10,
       "classificationReasons": [
-        "NIST PQC algorithm family detected"
+        "Detection category STRING_LITERAL_MATCH is not evidence of cryptographic usage",
+        "Migration priority capped — investigate only if corroborated"
       ],
       "evidence": [
         {
           "collectorId": "source-code",
           "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:55.290Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "static-pattern",
-          "observationKind": "PARSED_FROM_SOURCE",
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:48.225Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "static-partitioned-pattern",
+          "observationKind": "UNKNOWN",
           "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
           "contentFingerprint": "01e883aba7b92fa30bfd57356bc3f831802b376080a73a0dee0ac6fcc523f1ab",
-          "confidence": 0.55,
+          "confidence": 0.2,
           "notes": [
-            "Static ML-KEM / Kyber reference"
+            "Static ML-KEM / Kyber reference",
+            "detectionCategory=STRING_LITERAL_MATCH"
           ]
         }
       ],
       "metadata": {
-        "languageHint": ".ts"
+        "languageHint": ".ts",
+        "detectionCategory": "STRING_LITERAL_MATCH"
       },
-      "assetId": "55485ed06ac242f53f5ae93679c602cd",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
+      "assetId": "6727b4030795d6b36a89146088025d72",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "0c06055ca07121c09d92ac8f710da6e2"
+      ],
+      "conflicts": []
+    },
+    {
+      "assetType": "source-reference",
+      "algorithm": "SHA-2",
+      "algorithmFamily": "SHA2",
+      "roles": [
+        "hashing"
+      ],
+      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
+      "discoverySources": [
+        "source-code"
+      ],
+      "observationKind": "PARSED_FROM_SOURCE",
+      "detectionCategory": "API_CALL_DETECTED",
+      "quantumClassification": "NOT_APPLICABLE",
+      "migrationPriority": 10,
+      "classificationReasons": [
+        "Hash/MAC — not primary public-key PQC migration target"
+      ],
+      "evidence": [
+        {
+          "collectorId": "source-code",
+          "collectorVersion": "0.1.0",
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:48.225Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "static-partitioned-pattern",
+          "observationKind": "PARSED_FROM_SOURCE",
+          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
+          "contentFingerprint": "01e883aba7b92fa30bfd57356bc3f831802b376080a73a0dee0ac6fcc523f1ab",
+          "confidence": 0.6,
+          "notes": [
+            "Static SHA-2 hash API reference",
+            "detectionCategory=API_CALL_DETECTED"
+          ]
+        }
+      ],
+      "metadata": {
+        "languageHint": ".ts",
+        "detectionCategory": "API_CALL_DETECTED"
+      },
+      "assetId": "9160bc34fa21895bf5b86d1c5b568a31",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "0af9c44ab9b0121f752e8636c73dae52"
+      ],
+      "conflicts": []
+    },
+    {
+      "assetType": "certificate",
+      "algorithm": "EC-prime256v1",
+      "signatureAlgorithm": "ecdsa-with-SHA256",
+      "algorithmFamily": "ECC",
+      "parameterSet": "prime256v1",
+      "roles": [
+        "certificate-authentication"
+      ],
+      "subject": "CN=disc-ec.lab\nO=PQC-Migrate\nC=US",
+      "issuer": "CN=disc-ec.lab\nO=PQC-Migrate\nC=US",
+      "serialNumber": "187AD5710F36567CD0C745365D250B7DCA696C99",
+      "validFrom": "2026-11-30T10:04:28.000Z",
+      "validTo": "2027-11-30T10:04:28.000Z",
+      "fingerprintSha256": "110516b13aa20cedc3be0c5c392024bb9476866dd3e11add99adb2fc71744e38",
+      "publicKeyFingerprint": "a13f4504e66dd4c37f55e3564129da2d589475c1a6de1a0dc7e7e94e2b8f9111",
+      "san": [],
+      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/ecdsa-p256.crt",
+      "discoverySources": [
+        "certificates"
+      ],
+      "observationKind": "DIRECTLY_OBSERVED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 85,
+      "classificationReasons": [
+        "Classical public-key cryptography is quantum-vulnerable for the observed role",
+        "Externally relevant authentication / TLS context"
+      ],
+      "evidence": [
+        {
+          "collectorId": "certificates",
+          "collectorVersion": "0.1.0",
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:47.724Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "x509-parse",
+          "observationKind": "DIRECTLY_OBSERVED",
+          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/ecdsa-p256.crt",
+          "contentFingerprint": "f6d0831975e39443e1d4094dd4f41ef0aee19e7d804f0a9bc6fde78d4b1007f4",
+          "confidence": 0.95,
+          "notes": [
+            "Parsed X.509 certificate bytes; private keys never read",
+            "subjectPublicKeyAlgorithm=EC-prime256v1",
+            "certificateSignatureAlgorithm=ecdsa-with-SHA256",
+            "keyUsage=unspecified"
+          ]
+        }
+      ],
+      "metadata": {
+        "keyUsage": "unspecified"
+      },
+      "assetId": "9529060dd416a78d5680a2abc12c6f99",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "f96500b5576ff2a3fbdf883383e62fb2"
+      ],
+      "conflicts": []
     },
     {
       "assetType": "source-reference",
@@ -311,6 +500,7 @@
         "source-code"
       ],
       "observationKind": "PARSED_FROM_SOURCE",
+      "detectionCategory": "API_CALL_DETECTED",
       "quantumClassification": "QUANTUM_VULNERABLE",
       "migrationPriority": 65,
       "classificationReasons": [
@@ -321,47 +511,50 @@
         {
           "collectorId": "source-code",
           "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:55.290Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "static-pattern",
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:48.225Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "static-partitioned-pattern",
           "observationKind": "PARSED_FROM_SOURCE",
           "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
           "contentFingerprint": "01e883aba7b92fa30bfd57356bc3f831802b376080a73a0dee0ac6fcc523f1ab",
-          "confidence": 0.55,
+          "confidence": 0.6,
           "notes": [
-            "Static RSA API reference in source — not runtime proof"
+            "Static RSA API reference in source — not runtime proof",
+            "detectionCategory=API_CALL_DETECTED"
           ]
         }
       ],
       "metadata": {
-        "languageHint": ".ts"
+        "languageHint": ".ts",
+        "detectionCategory": "API_CALL_DETECTED"
       },
-      "assetId": "5907aebc7a164554557a2ba49ca0ca3b",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
+      "assetId": "9cf96fcd516ff1cc48ba1eaa4cc38ac8",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "eb0e14a5fd295d3bbe8f87f8b10a7dd3"
+      ],
+      "conflicts": []
     },
     {
-      "assetType": "certificate",
-      "algorithm": "RSA",
+      "assetType": "tls-endpoint",
+      "algorithm": "RSA-2048",
       "algorithmFamily": "RSA",
-      "keySize": 2048,
+      "protocol": "TLS",
+      "protocolVersion": "TLSv1.3",
+      "negotiatedCipher": "TLS_AES_256_GCM_SHA384",
       "roles": [
-        "certificate-authentication",
-        "digital-signature"
+        "tls",
+        "certificate-authentication"
       ],
-      "subject": "CN=disc-rsa.lab\nO=PQC-Migrate\nC=US",
-      "issuer": "CN=disc-rsa.lab\nO=PQC-Migrate\nC=US",
-      "serialNumber": "1D9739A78A940AE1C985057DFDD00561FCD4EEC9",
-      "validFrom": "2026-11-30T09:59:39.000Z",
-      "validTo": "2027-11-30T09:59:39.000Z",
-      "fingerprintSha256": "c02d5cc310bf350cb531ca990d02dfe8a85737e5296c00750ef1139fc1e4297b",
-      "publicKeyFingerprint": "e2009627bf08673a398c3fec46b3331d0031b56f4a63f448f596adbe18444eb0",
-      "san": [],
-      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/rsa2048.pem",
+      "subject": "CN=127.0.0.1",
+      "issuer": "CN=127.0.0.1",
+      "validTo": "2026-12-01T10:28:47.000Z",
+      "endpoint": "127.0.0.1:40039",
       "discoverySources": [
-        "certificates"
+        "tls-endpoint"
       ],
       "observationKind": "DIRECTLY_OBSERVED",
       "quantumClassification": "QUANTUM_VULNERABLE",
@@ -372,219 +565,101 @@
       ],
       "evidence": [
         {
-          "collectorId": "certificates",
+          "collectorId": "tls-endpoint",
           "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:54.820Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "x509-parse",
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:47.764Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "authorized-tls-probe",
           "observationKind": "DIRECTLY_OBSERVED",
-          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/rsa2048.pem",
-          "contentFingerprint": "0f5419eea6bc47433ff4234d7fc48d6631e5b747286b71efee689d5920530796",
-          "confidence": 0.95,
+          "sourceReference": "127.0.0.1:40039",
+          "confidence": 0.9,
           "notes": [
-            "Parsed X.509 certificate bytes; private keys never read"
-          ]
-        }
-      ],
-      "metadata": {},
-      "assetId": "5f0e7f6ffd7ddfa56aa473fefef47255",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
-    },
-    {
-      "assetType": "source-reference",
-      "algorithm": "SHA-2",
-      "algorithmFamily": "SHA2",
-      "roles": [
-        "hashing"
-      ],
-      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
-      "discoverySources": [
-        "source-code"
-      ],
-      "observationKind": "PARSED_FROM_SOURCE",
-      "quantumClassification": "NOT_APPLICABLE",
-      "migrationPriority": 10,
-      "classificationReasons": [
-        "Hash/MAC — not primary public-key PQC migration target"
-      ],
-      "evidence": [
-        {
-          "collectorId": "source-code",
-          "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:55.290Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "static-pattern",
-          "observationKind": "PARSED_FROM_SOURCE",
-          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
-          "contentFingerprint": "01e883aba7b92fa30bfd57356bc3f831802b376080a73a0dee0ac6fcc523f1ab",
-          "confidence": 0.55,
-          "notes": [
-            "Static SHA-2 hash API reference"
+            "subjectPublicKeyAlgorithm=RSA-2048 (certificate property, not key exchange)",
+            "negotiatedProtocol=TLSv1.3",
+            "negotiatedCipher=TLS_AES_256_GCM_SHA384",
+            "probeAcceptedCiphers=2 (budgeted negotiations, not advertisement)",
+            "peerAuthorized=false",
+            "inferred:Accepted suites are those successfully negotiated under the connection budget — not an exhaustive IANA list.",
+            "inferred:TLS 1.3 does not automatically provide post-quantum security.",
+            "inferred:No hybrid/PQ KEX name observed in negotiated ciphers.",
+            "inferred:SNI matrix probes: 0/0 accepted.",
+            "inferred:ALPN matrix probes: 0/0 negotiated."
           ]
         }
       ],
       "metadata": {
-        "languageHint": ".ts"
+        "ciphersAccepted": "TLS_AES_256_GCM_SHA384,ECDHE-RSA-AES128-GCM-SHA256",
+        "algorithmMeaning": "peer-certificate-public-key"
       },
-      "assetId": "66d1ebb48fda927485b233c5085089c8",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
+      "assetId": "ae15f62897c42b0d6ae35a7325c59e20",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "894084feb9eef469e9b692960d9ce873"
+      ],
+      "conflicts": []
     },
     {
-      "assetType": "dependency",
-      "algorithm": "PQC-library:@noble/post-quantum",
-      "algorithmFamily": "OTHER",
+      "assetType": "ssh-config",
+      "algorithm": "ssh-ed25519",
+      "algorithmFamily": "RSA",
       "roles": [
-        "key-encapsulation",
-        "digital-signature"
+        "ssh-authentication"
       ],
-      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json",
+      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/ssh_config",
       "discoverySources": [
-        "dependencies"
+        "ssh"
       ],
-      "observationKind": "INFERRED",
-      "quantumClassification": "QUANTUM_RESISTANT",
-      "migrationPriority": 20,
-      "classificationReasons": [
-        "NIST PQC algorithm family detected"
-      ],
-      "evidence": [
-        {
-          "collectorId": "dependencies",
-          "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:55.294Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "manifest-parse",
-          "observationKind": "INFERRED",
-          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/package.json#@noble/post-quantum",
-          "contentFingerprint": "8c67935ef6f90269d87f41941fd532b5b2f436dd0d0e16534eaff86e452a690d",
-          "confidence": 0.4,
-          "notes": [
-            "PQC library dependency — installed capability, not proof of runtime use"
-          ]
-        }
-      ],
-      "metadata": {
-        "packageName": "@noble/post-quantum"
-      },
-      "assetId": "890af5bdcb2f607ce1a66943fcd36fa5",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
-    },
-    {
-      "assetType": "certificate",
-      "algorithm": "EC-prime256v1",
-      "algorithmFamily": "ECC",
-      "parameterSet": "prime256v1",
-      "roles": [
-        "certificate-authentication",
-        "digital-signature"
-      ],
-      "subject": "CN=disc-ec.lab\nO=PQC-Migrate\nC=US",
-      "issuer": "CN=disc-ec.lab\nO=PQC-Migrate\nC=US",
-      "serialNumber": "36664884FAEC553B933EC2CCC2DCF7775B3AD8C9",
-      "validFrom": "2026-11-30T09:59:39.000Z",
-      "validTo": "2027-11-30T09:59:39.000Z",
-      "fingerprintSha256": "4be64ab56b9f62d7fa627a203a2f1ecf959682db8650116f2ea56bd116ef43b1",
-      "publicKeyFingerprint": "c026e2cdfd280313af1feb5f8bfe5956c6fbef939cfbd1df6d61c7eee97e5d12",
-      "san": [],
-      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/ecdsa-p256.pem",
-      "discoverySources": [
-        "certificates"
-      ],
-      "observationKind": "DIRECTLY_OBSERVED",
+      "observationKind": "PARSED_FROM_CONFIGURATION",
       "quantumClassification": "QUANTUM_VULNERABLE",
-      "migrationPriority": 85,
+      "migrationPriority": 70,
       "classificationReasons": [
-        "Classical public-key cryptography is quantum-vulnerable for the observed role",
-        "Externally relevant authentication / TLS context"
+        "Classical public-key cryptography is quantum-vulnerable for the observed role"
       ],
       "evidence": [
         {
-          "collectorId": "certificates",
+          "collectorId": "ssh",
           "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:54.820Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "x509-parse",
-          "observationKind": "DIRECTLY_OBSERVED",
-          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/certs/ecdsa-p256.pem",
-          "contentFingerprint": "307bbc0e1aa821cd974059108c0fb03392f9a24b656e465220cf70e513d357e5",
-          "confidence": 0.95,
+          "runId": "d77f4aaf-de33-40a8-a4ad-f556ab4a8507",
+          "observedAt": "2026-11-30T10:28:48.233Z",
+          "scopeId": "59e813ac-1912-431a-b710-18193be8f79d",
+          "method": "ssh-config-parse",
+          "observationKind": "PARSED_FROM_CONFIGURATION",
+          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/ssh/ssh_config",
+          "contentFingerprint": "bb974949ec77903e9f587c0b66d82e5627aff1f967871706e6d847c1257b85a5",
+          "confidence": 0.7,
           "notes": [
-            "Parsed X.509 certificate bytes; private keys never read"
+            "SSH config declares algorithms; not a negotiated session",
+            "KexAlgorithms=curve25519-sha256,diffie-hellman-group14-sha256"
           ]
         }
       ],
       "metadata": {},
-      "assetId": "8ead10a7ce8a8c07f866b7da45f924b4",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
-    },
-    {
-      "assetType": "source-reference",
-      "algorithm": "AES-256-GCM",
-      "algorithmFamily": "AES",
-      "roles": [
-        "bulk-encryption"
+      "assetId": "f5d2abdd5ac33b32330e0bea4ed6dfba",
+      "firstObservedAt": "2026-11-30T10:28:48.235Z",
+      "lastObservedAt": "2026-11-30T10:28:48.235Z",
+      "relatedAssetIds": [],
+      "observationIds": [
+        "dae5321965279b9fd4948dbba3f21e01"
       ],
-      "sourceLocation": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
-      "discoverySources": [
-        "source-code"
-      ],
-      "observationKind": "PARSED_FROM_SOURCE",
-      "quantumClassification": "QUANTUM_IMPACT_REDUCED_STRENGTH",
-      "migrationPriority": 25,
-      "classificationReasons": [
-        "Symmetric cipher — Grover reduces effective strength; not a public-key migration target"
-      ],
-      "evidence": [
-        {
-          "collectorId": "source-code",
-          "collectorVersion": "0.1.0",
-          "runId": "0e853b6f-b3f2-4573-9bae-e40ad1f1bcef",
-          "observedAt": "2026-11-30T10:02:55.290Z",
-          "scopeId": "f2b77da6-e7b2-4388-a72b-3881c1689cd4",
-          "method": "static-pattern",
-          "observationKind": "PARSED_FROM_SOURCE",
-          "sourceReference": "/agent/repos/tmp-5c1981dfdb3b4697/examples/discovery-lab/src/crypto-app.ts",
-          "contentFingerprint": "01e883aba7b92fa30bfd57356bc3f831802b376080a73a0dee0ac6fcc523f1ab",
-          "confidence": 0.55,
-          "notes": [
-            "Static AES API reference"
-          ]
-        }
-      ],
-      "metadata": {
-        "languageHint": ".ts"
-      },
-      "assetId": "99ededa5137d04fa3babc2863bbab5a8",
-      "firstObservedAt": "2026-11-30T10:02:55.298Z",
-      "lastObservedAt": "2026-11-30T10:02:55.298Z",
-      "relatedAssetIds": []
+      "conflicts": []
     }
   ],
   "failures": [],
   "summary": {
     "totalAssets": 12,
     "byType": {
-      "ssh-config": 1,
-      "ssh-host-key": 2,
-      "tls-endpoint": 1,
       "dependency": 2,
+      "ssh-host-key": 2,
       "source-reference": 4,
-      "certificate": 2
+      "certificate": 2,
+      "tls-endpoint": 1,
+      "ssh-config": 1
     },
     "quantumVulnerable": 7,
-    "quantumResistant": 2,
+    "quantumResistant": 1,
     "inferredOnly": 2,
     "collectorFailures": 0
   },
