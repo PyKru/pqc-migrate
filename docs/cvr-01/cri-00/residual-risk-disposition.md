@@ -2,16 +2,20 @@
 
 | Field | Value |
 |---|---|
-| Assignment | `CRI-00-FORMAL-DISPOSITION-01` + `CRI-00-AUTHORITY-RESOLUTION-01` |
+| Assignment | `CRI-00-FORMAL-DISPOSITION-01` + `CRI-00-AUTHORITY-RESOLUTION-01` + `CRI-00-DECISION-EXECUTION-01` |
 | Disposition status | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
 | Authority mapping status | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** |
+| Decision execution | Paths documented; owners still `OWNER_UNKNOWN`; no decisions received |
 | Independent review event | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
 | Disposition dossiers baseline | `68597c2` |
+| Authority mapping commits | `a204ef5`, `7c6b589` |
 | Decision dossiers | [`decision-dossiers.md`](./decision-dossiers.md) |
 | Decision authority matrix | [`decision-authority-matrix.md`](./decision-authority-matrix.md) |
 | Approval readiness | [`approval-readiness.md`](./approval-readiness.md) |
+| Decision execution register | [`decision-execution-register.md`](./decision-execution-register.md) |
+| Interim restriction assurance | [`interim-restriction-assurance.md`](./interim-restriction-assurance.md) |
 | Roadmap | `docs/roadmap/cryptographic-resilience-intelligence-roadmap.md` |
-| Actual decision owners verified | **None** — all UNKNOWN |
+| Actual decision owners verified | **None** — all `OWNER_UNKNOWN` |
 | Risk acceptances (`ACCEPTED_RISK`) | **0** |
 | Implementation / CRI-01 authorization / Phase 3 | **None authorized** |
 
@@ -21,11 +25,12 @@
 |---|---|
 | Review findings | Independent review residuals F-TB-IR-01…08 at `ff9682c` |
 | Engineering recommendations | REMEDIATE / RESTRICT / ACCEPT / DEFER_PENDING_EVIDENCE in dossiers |
-| Owner decisions | **Not received** — all `PENDING_AUTHORITY`; actual owners **UNKNOWN** |
+| Owner decisions | **Not received** — all `PENDING_AUTHORITY`; owners **`OWNER_UNKNOWN`** |
+| Escalation route | RPQM-77 (For Review) → tracker owner appointment of A1–A5; then RPQM-65 — **not** verified A3 |
 | Verified remediation | **None** |
 | Accepted residual risks (CRI-00) | **None** — unapproved recommendations ≠ `ACCEPTED_RISK` |
-| Interim restrictions | IR-INT-01…03 documented in [`approval-readiness.md`](./approval-readiness.md) (enforceable bounds, not acceptances) |
-| Outstanding evidence | Named A1–A5 appointments; production config audits; WebAuthn e2e; expanded X-matrix probes; approval artifacts |
+| Interim restrictions | IR-INT-01…03 documented; assurance: **docs / partial technical / not production-verified** — [`interim-restriction-assurance.md`](./interim-restriction-assurance.md) |
+| Outstanding evidence | Named A1–A5 appointments; durable approval artifacts; production config audits; WebAuthn e2e; expanded X-matrix probes |
 
 **Note:** IR pack phrases like “Accepted residual” describe review residual visibility under verified-with-limitations. They are **not** CRI-00 `ACCEPTED_RISK` decisions.
 
@@ -40,37 +45,38 @@ Completion requires all of:
 
 - [x] All eight findings individually assessed (dossiers)
 - [x] Authority **requirements** mapped (A1–A5) — [`decision-authority-matrix.md`](./decision-authority-matrix.md)
-- [ ] Every decision assigned to an **identifiable authorized owner** (persons still **UNKNOWN**)
+- [x] Decision-execution paths + escalation documented — [`decision-execution-register.md`](./decision-execution-register.md)
+- [ ] Every decision assigned to an **identifiable authorized owner** (still `OWNER_UNKNOWN`)
 - [ ] Every required owner decision recorded
 - [ ] Every closure supported by evidence and verification
 - [ ] Every accepted risk explicitly approved
 - [x] CRI-01 trust dependencies evaluated
-- [x] Interim restrictions visible (IR-INT-01…03)
+- [x] Interim restrictions visible + enforcement **assessed** (IR-INT-01…03)
 
-Therefore: **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** (authority mapping complete does **not** complete disposition).
+Therefore: **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** (execution register ≠ disposition complete).
 
 ## Interim restrictions (operator-visible)
 
-| ID | Finding | Restriction |
-|---|---|---|
-| IR-INT-01 | F-TB-IR-04 | No integrity-trusted workflows on non-broker local artifacts |
-| IR-INT-02 | F-TB-IR-01 | “Broker required” ⇒ SOCK ∧ `CVR_BROKER_REQUIRE=1` (or broker custody API) |
-| IR-INT-03 | F-TB-IR-05 | No `CVR_IDENTITY_TEST_MODE` in production reviewer authn |
+| ID | Finding | Restriction | Enforcement class (assurance) |
+|---|---|---|---|
+| IR-INT-01 | F-TB-IR-04 | No integrity-trusted workflows on non-broker local artifacts | **DOCUMENTATION_ONLY** |
+| IR-INT-02 | F-TB-IR-01 | “Broker required” ⇒ SOCK ∧ `CVR_BROKER_REQUIRE=1` (or broker custody API) | **CONDITIONALLY_ENFORCEABLE** / not prod-verified |
+| IR-INT-03 | F-TB-IR-05 | No `CVR_IDENTITY_TEST_MODE` in production reviewer authn | **HELPER_GATED** + policy / not prod-verified |
 
-Full YAML + approval packets: [`approval-readiness.md`](./approval-readiness.md).
+YAML source: [`approval-readiness.md`](./approval-readiness.md). Assessment: [`interim-restriction-assurance.md`](./interim-restriction-assurance.md).
 
 ## Per-finding disposition table
 
-| ID | Sev | Tech recommendation | Decision status | Required authority types | Actual owner | Approval evidence | CRI-01 dependency class |
-|---|---|---|---|---|---|---|---|
-| F-TB-IR-01 | Medium | RESTRICT | `PENDING_AUTHORITY` | A1–A5 (ops + evidence custody) | **UNKNOWN** | None | IR-INT-02; integrity-trusted ingest restriction |
-| F-TB-IR-02 | Medium | RESTRICT / cond. ACCEPT | `PENDING_AUTHORITY` | A1–A5 (architecture + custody) | **UNKNOWN** | None | Token custody; no peer-cred claims |
-| F-TB-IR-03 | Medium | ACCEPT visible TCB | `PENDING_AUTHORITY` | A1–A5 (architecture risk) | **UNKNOWN** | None | TCB visibility required |
-| F-TB-IR-04 | Medium | RESTRICT | `PENDING_AUTHORITY` | A1–A5 (evidence integrity) | **UNKNOWN** | None | **IR-INT-01; blocks integrity-trusted CRI-01** w/o broker |
-| F-TB-IR-05 | Medium | RESTRICT | `PENDING_AUTHORITY` | A1–A5 (IAM + production) | **UNKNOWN** | None | IR-INT-03; blocks prod authn-review if unrestricted |
-| F-TB-IR-06 | Low | ACCEPT ops limitation | `PENDING_AUTHORITY` | A1–A5 (key custody) | **UNKNOWN** | None | Visible software-key residual |
-| F-TB-IR-07 | Low | ACCEPT / RESTRICT platform | `PENDING_AUTHORITY` | A1–A5 (platform) | **UNKNOWN** | None | No Linux CRI-01 block |
-| F-TB-IR-08 | Low | DEFER_PENDING_EVIDENCE | `PENDING_AUTHORITY` | A1–A5 (assurance coverage) | **UNKNOWN** | None | Gaps visible; completeness needs evidence |
+| ID | Sev | Tech recommendation | Decision status | Owner ID state | Approval evidence | CRI-01 dependency class |
+|---|---|---|---|---|---|---|
+| F-TB-IR-01 | Medium | RESTRICT | `PENDING_AUTHORITY` | `OWNER_UNKNOWN` | None | IR-INT-02; integrity-trusted ingest restriction |
+| F-TB-IR-02 | Medium | RESTRICT / cond. ACCEPT | `PENDING_AUTHORITY` | `OWNER_UNKNOWN` | None | Token custody; no peer-cred claims |
+| F-TB-IR-03 | Medium | ACCEPT visible TCB | `PENDING_AUTHORITY` | `OWNER_UNKNOWN` | None | TCB visibility required |
+| F-TB-IR-04 | Medium | RESTRICT | `PENDING_AUTHORITY` | `OWNER_UNKNOWN` | None | **IR-INT-01; blocks integrity-trusted CRI-01** w/o broker |
+| F-TB-IR-05 | Medium | RESTRICT | `PENDING_AUTHORITY` | `OWNER_UNKNOWN` | None | IR-INT-03; blocks prod authn-review if unrestricted |
+| F-TB-IR-06 | Low | ACCEPT ops limitation | `PENDING_AUTHORITY` | `OWNER_UNKNOWN` | None | Visible software-key residual |
+| F-TB-IR-07 | Low | ACCEPT / RESTRICT platform | `PENDING_AUTHORITY` | `OWNER_UNKNOWN` | None | No Linux CRI-01 block |
+| F-TB-IR-08 | Low | DEFER_PENDING_EVIDENCE | `PENDING_AUTHORITY` | `OWNER_UNKNOWN` | None | Gaps visible; completeness needs evidence |
 
 ## CRI-01 dependency summary (not an authorization)
 
@@ -85,9 +91,9 @@ Full YAML + approval packets: [`approval-readiness.md`](./approval-readiness.md)
 
 ## Remaining gates
 
-1. Identify accountable human decision owners for each role.
-2. Record approvals (or remediation orders) with dates and rationale.
-3. Obtain outstanding evidence (ops config, WebAuthn e2e, probe expansion) where status requires it.
+1. Via RPQM-77 escalation: appoint accountable humans/committees for A1–A5 (mandate evidence).
+2. Record approvals meeting minimum evidence in [`decision-execution-register.md`](./decision-execution-register.md).
+3. Obtain outstanding evidence (ops config for IR-INT-02/03, WebAuthn e2e, probe expansion) where status requires it.
 4. Only then consider `CRI_00_RESIDUAL_DISPOSITION_COMPLETE`.
 5. Separately authorize CRI-01 only after the dependency gate is satisfied.
 

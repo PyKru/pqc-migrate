@@ -10,6 +10,8 @@
 | Independent review | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
 | Dossiers | [`decision-dossiers.md`](./decision-dossiers.md) |
 | Approval readiness | [`approval-readiness.md`](./approval-readiness.md) |
+| Decision execution register | [`decision-execution-register.md`](./decision-execution-register.md) |
+| Interim restriction assurance | [`interim-restriction-assurance.md`](./interim-restriction-assurance.md) |
 | Disposition register | [`residual-risk-disposition.md`](./residual-risk-disposition.md) |
 
 ## Organizational verification (what is known vs unknown)
@@ -154,8 +156,10 @@ One person must **not** be assumed to hold A1–A5 simultaneously without explic
 
 ### Outstanding organizational dependency
 
-Until the organization names humans (or named committees) for A1–A5 per finding, every disposition remains **`PENDING_AUTHORITY`**. Tracker task ownership (RPQM-65 / Krutik Shah) is **not** treated as verified A3 risk-acceptance authority without an explicit mandate record.
+Until the organization names humans (or named committees) for A1–A5 per finding, every disposition remains **`PENDING_AUTHORITY`**. Tracker task ownership (RPQM-65 / RPQM-77 / Krutik Shah) is **not** treated as verified A3 risk-acceptance authority without an explicit mandate record.
+
+**Escalation (decision execution):** RPQM-77 For Review → tracker owner to appoint A1–A5 → parent RPQM-65 if blocked. Contact of A1–A5 decision owners: **not performed** (owners unknown). See [`decision-execution-register.md`](./decision-execution-register.md).
 
 ## Interim restrictions (authority to enforce)
 
-Until A2/A3 decisions exist, engineering documents **default enforceable interim restrictions** (see disposition register). These are **not** risk acceptances; they are conservative operational bounds aligned with independently reviewed evidence (F-TB-IR-01, F-TB-IR-04, F-TB-IR-05).
+Until A2/A3 decisions exist, engineering documents **interim operational bounds** IR-INT-01…03. These are **not** risk acceptances. Enforcement assessment ([`interim-restriction-assurance.md`](./interim-restriction-assurance.md)): IR-INT-01 documentation-only; IR-INT-02 conditionally technical; IR-INT-03 helper-gated + policy; **none** production-verified. Do not remove without authorized A2/A3 decisions.

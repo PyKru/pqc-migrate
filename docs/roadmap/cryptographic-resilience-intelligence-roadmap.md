@@ -9,8 +9,9 @@
 | Phase 3 authorization | **EXPLICITLY NOT GRANTED** |
 | Roadmap status | `CRI_ROADMAP_UPDATED_WITH_PHASE_2_INDEPENDENT_VERDICT_AND_RESIDUAL_DISPOSITION_GATE` |
 | CRI-00 residual disposition complete? | **No** — **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
-| Authoritative CRI-00 artifacts | [`decision-dossiers.md`](../cvr-01/cri-00/decision-dossiers.md) · [`residual-risk-disposition.md`](../cvr-01/cri-00/residual-risk-disposition.md) · [`decision-authority-matrix.md`](../cvr-01/cri-00/decision-authority-matrix.md) · [`approval-readiness.md`](../cvr-01/cri-00/approval-readiness.md) |
-| CRI-00 authority mapping | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** (owners still UNKNOWN; disposition incomplete) |
+| Authoritative CRI-00 artifacts | [`decision-dossiers.md`](../cvr-01/cri-00/decision-dossiers.md) · [`residual-risk-disposition.md`](../cvr-01/cri-00/residual-risk-disposition.md) · [`decision-authority-matrix.md`](../cvr-01/cri-00/decision-authority-matrix.md) · [`approval-readiness.md`](../cvr-01/cri-00/approval-readiness.md) · [`decision-execution-register.md`](../cvr-01/cri-00/decision-execution-register.md) · [`interim-restriction-assurance.md`](../cvr-01/cri-00/interim-restriction-assurance.md) |
+| CRI-00 authority mapping | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** (owners still `OWNER_UNKNOWN`; disposition incomplete) |
+| CRI-00 decision execution | Paths + escalation documented; **no** owner decisions received; IR-INT enforcement partial/docs-only |
 
 **Path decision:** No prior Cryptographic Resilience Intelligence roadmap existed in-repo. This file is created under `docs/roadmap/` as specified by CRI-ROADMAP-UPDATE-02. Related but distinct roadmaps (`docs/design/roadmap.md`, discovery/migration roadmaps) are not replaced.
 
