@@ -7,7 +7,7 @@
 | Baseline (medium hardening) | `6f10bcd` |
 | Prior independent review | `d1dd00b` |
 | Implementation feature commit | `6d236ce` |
-| Review tip (HEAD) | `6d43307` |
+| Review tip | Use `git rev-parse main` after pull; series starts at `6d236ce` |
 | Package | `0.1.0` |
 | Implementation status | `PHASE_2_TRUST_BOUNDARY_IMPLEMENTATION_COMPLETE_WITH_LIMITATIONS_READY_FOR_REVIEW` |
 

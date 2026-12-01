@@ -7,7 +7,7 @@
 | Baseline implementation | `6f10bcd` (medium residual hardening) |
 | Latest prior independent review | `d1dd00b` (`PHASE_2_MEDIUM_HARDENING_VERIFIED_WITH_LIMITATIONS`) |
 | Implementation feature commit | `6d236ce` |
-| Review tip | `6d43307` |
+| Review tip | `main` tip after TBEAR series (feature at `6d236ce`) |
 | Implementation status | `PHASE_2_TRUST_BOUNDARY_IMPLEMENTATION_COMPLETE_WITH_LIMITATIONS_READY_FOR_REVIEW` |
 | Phase 3 | **Unauthorized** |
 
