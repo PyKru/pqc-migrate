@@ -484,7 +484,8 @@ CIRG recommends continuing PQC transition, preferring higher security levels whe
 | Field | Value |
 |---|---|
 | Capability | `MATH-FOUNDATION-INTEL` |
-| Status | **Proposal only — not authorized** |
+| Status | **`CRI_01_ARCHITECTURE_PROPOSAL_COMPLETE_PENDING_AUTHORIZATION`** — documentation proposal only; **implementation not authorized** |
+| Architecture pack | [`docs/cri-01/architecture-proposal.md`](../cri-01/architecture-proposal.md) · [taxonomy](../cri-01/mathematical-foundation-taxonomy.md) · [domain model](../cri-01/parameter-aware-domain-model.md) · [claim semantics](../cri-01/scientific-claim-semantics.md) · [evidence model](../cri-01/research-evidence-model.md) · [trust dependencies](../cri-01/trust-dependency-analysis.md) |
 
 ### Objective
 

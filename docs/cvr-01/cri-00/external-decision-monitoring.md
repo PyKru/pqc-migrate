@@ -8,7 +8,7 @@
 | Handoff / intake baseline | **`202c2e6`** |
 | RPQM-77 | `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED` |
 | Phase 2 verdict (preserved) | `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` @ `ff9682c` |
-| CRI-01 / Phase 3 | **Unauthorized** |
+| CRI-01 / Phase 3 | **Unauthorized** (CRI-01 architecture **proposal** may exist; implementation still unauthorized) |
 
 Tracking state is **not** a disposition outcome and does **not** replace `CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`.
 
