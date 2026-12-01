@@ -18,6 +18,11 @@ describe("CRI shared research model", () => {
     const store = createCriStore(dir);
     const s = store.get();
     expect(s.foundations[CATALOG_SEEDS.foundationLattice].name).toMatch(/Lattice/i);
+    expect(s.foundations[CATALOG_SEEDS.foundationLattice].classCode).toBe("LATTICE");
+    expect(s.parameterSets[CATALOG_SEEDS.ps512].algebraicStructureId).toBe(
+      CATALOG_SEEDS.asMlKem512,
+    );
+    expect(s.algebraicStructures[CATALOG_SEEDS.asMlKem512].moduleRank).toBe(2);
     expect(s.problemFamilies[CATALOG_SEEDS.pfModuleLwe].name).toBe("Module-LWE");
     expect(s.algorithmFamilies[CATALOG_SEEDS.afMlKem].name).toBe("ML-KEM");
     expect(s.parameterSets[CATALOG_SEEDS.ps512].publishedName).toBe("ML-KEM-512");

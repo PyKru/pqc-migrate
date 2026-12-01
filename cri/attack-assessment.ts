@@ -144,6 +144,8 @@ export function assessAttack(
       claimId: input.claimId,
       attackModelId: input.attackModelId,
       asymptoticClass: input.asymptotic.asymptoticClass,
+      asymptotic: true,
+      concrete: false,
       epistemicState: input.asymptotic.epistemicState,
       notes: [
         ...(input.asymptotic.notes ?? []),

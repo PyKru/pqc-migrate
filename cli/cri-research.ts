@@ -6,6 +6,8 @@ import path from "node:path";
 import {
   CriDomainError,
   CriResearchStore,
+  analyzeAttackComplexity,
+  analyzeMathematicalFoundation,
   createCriStore,
   evaluateApplicability,
   extractClaims,
@@ -56,6 +58,8 @@ export async function dispatchCriCommand(
         commands: [
           "cri cirg [--store <dir>] [--repo <dir>]   # CIRG Nov 30 Anthropic assessment e2e",
           "cri demo [--store <dir>] [--repo <dir>]   # Module-LWE subset demo",
+          "cri foundation --store <dir> (--parameter-set <id>|--family <id>|--claim <id>) [--claimed-family <hint>]",
+          "cri complexity --store <dir> --claim <id>",
           "cri catalog --store <dir>",
           "cri ingest --store <dir> --artifact <path> --title <t> [--published-at <iso>] [--publisher <p>]",
           "cri verify --store <dir> --source <id>",
@@ -66,6 +70,7 @@ export async function dispatchCriCommand(
           "Does not perform production network scanning",
           "Does not declare vulnerabilities from unverified research",
           "CIRG fixture = what CIRG reports, not independent math verification",
+          "Foundation/complexity analysis is taxonomy + evidence structuring — not math validation",
           "CRI-00 disposition hold unchanged; Phase 3 not authorized",
         ],
       };
@@ -80,12 +85,28 @@ export async function dispatchCriCommand(
       return {
         ok: true,
         command: "cri cirg",
-        status: "CRI_SHARED_RESEARCH_MODEL_VERTICAL_SLICE_IMPLEMENTED_PENDING_REVIEW",
+        status: "CRI_FOUNDATION_AND_COMPLEXITY_ANALYSIS_IMPLEMENTED_PENDING_REVIEW",
         engineeringSlice: result.engineeringSlice,
         parentAuthorization: result.parentAuthorization,
         sourceUri: result.sourceUri,
         fixturePath: result.fixturePath,
         pipeline: result.stages,
+        foundationAnalyses: result.foundationAnalyses.map((a) => ({
+          id: a.id,
+          subjectKind: a.subjectKind,
+          foundationClassCode: a.foundationClassCode,
+          structureClass: a.structureClass,
+          discriminations: a.discriminations,
+          gaps: a.gaps,
+        })),
+        complexityAnalyses: result.complexityAnalyses.map((a) => ({
+          id: a.id,
+          overallEpistemicState: a.overallEpistemicState,
+          comparability: a.comparability,
+          favorableAssumptions: a.favorableAssumptions,
+          conflicts: a.conflicts,
+          summary: a.summary,
+        })),
         source: {
           id: result.source.id,
           title: result.source.title,
@@ -191,6 +212,60 @@ export async function dispatchCriCommand(
       };
     }
 
+    if (action === "foundation") {
+      const storeRoot = argValue(args, "--store");
+      if (!storeRoot) {
+        throw new CriDomainError("INVALID_ARGUMENT", "missing --store");
+      }
+      const store = createCriStore(storeRoot, { seedCatalog: true });
+      const ps = argValue(args, "--parameter-set");
+      const family = argValue(args, "--family");
+      const claim = argValue(args, "--claim");
+      const hint = argValue(args, "--claimed-family");
+      if (!ps && !family && !claim) {
+        throw new CriDomainError(
+          "INVALID_ARGUMENT",
+          "require --parameter-set, --family, or --claim",
+        );
+      }
+      const subjectKind = ps
+        ? "parameterSet"
+        : family
+          ? "algorithmFamily"
+          : "claim";
+      const subjectId = (ps || family || claim)!;
+      const analysis = analyzeMathematicalFoundation(store, {
+        subjectKind,
+        subjectId,
+        claimedProblemFamilyHint: hint,
+      });
+      return {
+        ok: true,
+        command: "cri foundation",
+        analysis,
+        note: "Taxonomy/mapping only — not independent mathematical validation",
+      };
+    }
+
+    if (action === "complexity") {
+      const storeRoot = argValue(args, "--store");
+      const claimId = argValue(args, "--claim");
+      if (!storeRoot || !claimId) {
+        throw new CriDomainError(
+          "INVALID_ARGUMENT",
+          "require --store --claim",
+        );
+      }
+      const store = new CriResearchStore(storeRoot);
+      const analysis = analyzeAttackComplexity(store, { claimId });
+      return {
+        ok: true,
+        command: "cri complexity",
+        analysis,
+        note: "Does not declare practical exploitability or organizational exposure",
+      };
+    }
+
     if (action === "catalog") {
       const storeRoot = argValue(args, "--store");
       if (!storeRoot) {
@@ -200,13 +275,19 @@ export async function dispatchCriCommand(
       const s = store.get();
       return {
         ok: true,
-        foundations: Object.keys(s.foundations).length,
+        foundations: Object.values(s.foundations).map((f) => ({
+          id: f.id,
+          name: f.name,
+          classCode: f.classCode,
+        })),
+        algebraicStructures: Object.keys(s.algebraicStructures).length,
         problemFamilies: Object.keys(s.problemFamilies).length,
         algorithmFamilies: Object.keys(s.algorithmFamilies).length,
         parameterSets: Object.values(s.parameterSets).map((p) => ({
           id: p.id,
           publishedName: p.publishedName,
           paramTupleHash: p.paramTupleHash,
+          algebraicStructureId: p.algebraicStructureId,
         })),
         attackModels: Object.keys(s.attackModels).length,
       };

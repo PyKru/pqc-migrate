@@ -1,5 +1,5 @@
 /**
- * CRI-ENGINEERING-02 — CIRG Nov 30 Anthropic assessment integration.
+ * CRI CIRG Nov 30 Anthropic assessment integration (ENG-02 + ENG-06 stages).
  */
 import { describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
@@ -13,12 +13,12 @@ import {
 
 const REPO = path.resolve(__dirname, "../../..");
 
-describe("CRI-ENGINEERING-02 CIRG Anthropic e2e", () => {
+describe("CRI CIRG Anthropic e2e", () => {
   it("runs full pipeline with structured vs unstructured distinctions", () => {
     const storeRoot = mkdtempSync(path.join(tmpdir(), "cri-cirg-"));
     const result = runCirgAnthropicEndToEnd({ storeRoot, repoRoot: REPO });
 
-    expect(result.engineeringSlice).toBe("CRI-ENGINEERING-02");
+    expect(result.engineeringSlice).toBe("CRI-ENGINEERING-06");
     expect(result.parentAuthorization).toBe("CRI-ENGINEERING-01");
     expect(result.sourceUri).toBe("https://cirg.org/statements/1/");
     expect(result.source.publishedAt).toBe("2026-11-30");
@@ -32,6 +32,8 @@ describe("CRI-ENGINEERING-02 CIRG Anthropic e2e", () => {
       "ClaimExtraction",
       "ParameterIdentification",
       "AttackClassification",
+      "MathematicalFoundationAnalysis",
+      "AttackComplexityAssessment",
       "AssetMatching",
       "ApplicabilityConclusion",
     ]);
@@ -54,6 +56,19 @@ describe("CRI-ENGINEERING-02 CIRG Anthropic e2e", () => {
       0,
     );
     expect(attack.asymptoticComplexity?.value).toMatch(/log/);
+
+    expect(result.foundationAnalyses.length).toBeGreaterThanOrEqual(2);
+    const faPs = result.foundationAnalyses.find(
+      (a) => a.subjectKind === "parameterSet",
+    );
+    expect(faPs?.foundationClassCode).toBe("LATTICE");
+    expect(faPs?.structureClass).toBe("STRUCTURED_LATTICE");
+    expect(faPs?.discriminations.some((d) => /MODULE_LWE/.test(d))).toBe(true);
+
+    const ca = result.complexityAnalyses[0];
+    expect(ca.favorableAssumptions.length).toBeGreaterThan(0);
+    expect(ca.comparability).toContain("INCOMPARABLE_ASYMPTOTIC_VS_CONCRETE");
+    expect(ca.overallEpistemicState).not.toBe("INDEPENDENTLY_SUPPORTED");
 
     const byAsset = Object.fromEntries(
       result.applicability
@@ -78,5 +93,7 @@ describe("CRI-ENGINEERING-02 CIRG Anthropic e2e", () => {
 
     const store = new CriResearchStore(storeRoot);
     expect(Object.keys(store.get().attackAssessments).length).toBeGreaterThan(0);
+    expect(Object.keys(store.get().foundationAnalyses).length).toBeGreaterThan(0);
+    expect(Object.keys(store.get().complexityAnalyses).length).toBeGreaterThan(0);
   });
 });

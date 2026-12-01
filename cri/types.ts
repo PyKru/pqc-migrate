@@ -3,10 +3,23 @@
  * OrganizationalApplicability / Phase 3 fields are intentionally absent.
  */
 
-export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.1.0" as const;
-export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-02" as const;
+export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.2.0" as const;
+export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-06" as const;
 /** Parent authorization for this slice. */
 export const CRI_PARENT_AUTHORIZATION = "CRI-ENGINEERING-01" as const;
+
+/** Top-level mathematical foundation class codes (CRI-01 taxonomy). */
+export type FoundationClassCode =
+  | "IF"
+  | "FF_DL"
+  | "EC_DL"
+  | "LATTICE"
+  | "CODE"
+  | "MQ"
+  | "HASH"
+  | "ISOGENY"
+  | "SYM"
+  | "OTHER";
 
 export type TrustClass =
   | "UNTRUSTED"
@@ -97,7 +110,23 @@ export interface MathematicalFoundation {
   id: string;
   version: number;
   name: string;
+  /** Taxonomy class code — required for ENG-06+ foundation analysis. */
+  classCode: FoundationClassCode;
   description?: string;
+}
+
+/** Algebraic / structural parameters bound to a foundation (CRI-01). */
+export interface AlgebraicStructure {
+  id: string;
+  version: number;
+  name: string;
+  foundationId: string;
+  structureClass: StructureClass;
+  ringDegree?: number;
+  moduleRank?: number;
+  modulusQ?: string;
+  fieldDescriptor?: string;
+  notes?: string[];
 }
 
 export interface MathematicalProblem {
@@ -155,6 +184,7 @@ export interface ParameterSet {
   paramTupleHash: string;
   structureClass: StructureClass;
   problemFamilyId: string;
+  algebraicStructureId?: string;
   ringDegree?: number;
   moduleRank?: number;
   modulusQ?: string;
@@ -255,8 +285,61 @@ export interface ComplexityResult {
   claimId: string;
   attackModelId: string;
   asymptoticClass?: string;
+  /** Classical security-bit / cost class when stated (never inferred). */
+  classicalCostClass?: string;
+  /** Quantum cost class when stated (never inferred). */
+  quantumCostClass?: string;
+  reductionKind?: string;
+  concrete: boolean;
+  asymptotic: boolean;
   epistemicState: EpistemicState;
   notes?: string[];
+}
+
+/** Persisted CRI-01 mathematical-foundation analysis dossier. */
+export interface FoundationAnalysis {
+  id: string;
+  subjectKind: "parameterSet" | "algorithmFamily" | "claim";
+  subjectId: string;
+  foundationId?: string;
+  foundationClassCode?: FoundationClassCode;
+  problemFamilyId?: string;
+  algebraicStructureId?: string;
+  securityAssumptionIds: string[];
+  structureClass?: StructureClass;
+  /** Explicit discrimination checks performed (e.g. structured vs unstructured). */
+  discriminations: string[];
+  /** Construction → assumption → family → foundation chain (readable). */
+  mappingChain: string[];
+  gaps: string[];
+  warnings: string[];
+  createdAt: string;
+}
+
+export type ComplexityComparability =
+  | "SAME_ATTACK_MODEL"
+  | "INCOMPARABLE_CLASSICAL_VS_QUANTUM"
+  | "INCOMPARABLE_ASYMPTOTIC_VS_CONCRETE"
+  | "CONFLICTING_ESTIMATES"
+  | "INSUFFICIENT_DATA";
+
+/** Persisted CRI-02 attack-complexity analysis dossier. */
+export interface AttackComplexityAnalysis {
+  id: string;
+  claimId: string;
+  attackModelIds: string[];
+  asymptoticSummary?: string;
+  classicalSummary?: string;
+  quantumSummary?: string;
+  favorableAssumptions: string[];
+  conflicts: string[];
+  refusedComparisons: string[];
+  comparability: ComplexityComparability[];
+  overallEpistemicState: EpistemicState;
+  summary: string;
+  complexityResultIds: string[];
+  resourceEstimateIds: string[];
+  createdAt: string;
 }
 
 export interface ResourceEstimate {
@@ -397,6 +480,7 @@ export interface CriStoreSnapshot {
   parentAuthorization?: typeof CRI_PARENT_AUTHORIZATION;
   updatedAt: string;
   foundations: Record<string, MathematicalFoundation>;
+  algebraicStructures: Record<string, AlgebraicStructure>;
   problemFamilies: Record<string, ProblemFamily>;
   problems: Record<string, MathematicalProblem>;
   assumptions: Record<string, SecurityAssumption>;
@@ -413,6 +497,8 @@ export interface CriStoreSnapshot {
   experiments: Record<string, ExperimentalDemonstration>;
   practicality: Record<string, PracticalityAssessment>;
   attackAssessments: Record<string, AttackAssessment>;
+  foundationAnalyses: Record<string, FoundationAnalysis>;
+  complexityAnalyses: Record<string, AttackComplexityAnalysis>;
   applicability: Record<string, ApplicabilityDetermination>;
   bindings: Record<string, InventoryBinding>;
   corrections: Record<string, CorrectionEvent>;

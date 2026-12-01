@@ -13,11 +13,15 @@ import {
   assertNoSilentFamilyApplicable,
   evaluateApplicability,
 } from "../applicability";
+import { analyzeAttackComplexity } from "../complexity-analysis";
+import { analyzeMathematicalFoundation } from "../foundation-analysis";
 import { extractClaims, ingestResearchSource, verifySourceIntegrity } from "../ingest";
 import { createCriStore } from "../pipeline";
 import type {
   ApplicabilityConclusion,
   AttackAssessment,
+  AttackComplexityAnalysis,
+  FoundationAnalysis,
   ResearchClaim,
   ResearchSource,
 } from "../types";
@@ -35,7 +39,7 @@ export interface CirgPipelineStage {
 }
 
 export interface CirgEndToEndResult {
-  engineeringSlice: "CRI-ENGINEERING-02";
+  engineeringSlice: "CRI-ENGINEERING-06";
   parentAuthorization: "CRI-ENGINEERING-01";
   sourceUri: string;
   fixturePath: string;
@@ -44,6 +48,8 @@ export interface CirgEndToEndResult {
   integrity: { ok: boolean; expected: string; actual?: string };
   claims: ResearchClaim[];
   attackAssessments: AttackAssessment[];
+  foundationAnalyses: FoundationAnalysis[];
+  complexityAnalyses: AttackComplexityAnalysis[];
   applicability: ApplicabilityConclusion[];
   limitations: string[];
   storeRoot: string;
@@ -333,6 +339,61 @@ export function runCirgAnthropicEndToEnd(opts?: {
     },
   });
 
+  // 5b. Mathematical foundation analysis (CRI-01 / ENG-06)
+  const faPrimary = analyzeMathematicalFoundation(store, {
+    subjectKind: "parameterSet",
+    subjectId: CATALOG_SEEDS.ps512,
+    claimedProblemFamilyHint: "Ring-LWE / Module-LWE",
+  });
+  const faClaim = analyzeMathematicalFoundation(store, {
+    subjectKind: "claim",
+    subjectId: primary.id,
+    claimedProblemFamilyHint: "Ring-LWE",
+  });
+  const faUnstructured = analyzeMathematicalFoundation(store, {
+    subjectKind: "algorithmFamily",
+    subjectId: CATALOG_SEEDS.afUnstructuredLwe,
+  });
+  stages.push({
+    stage: "MathematicalFoundationAnalysis",
+    status: "ok",
+    summary:
+      "Foundation chain mapped with structured/unstructured and Module/Ring/LWE discriminations",
+    details: {
+      analyses: [faPrimary, faClaim, faUnstructured].map((a) => ({
+        id: a.id,
+        subjectKind: a.subjectKind,
+        subjectId: a.subjectId,
+        foundationClassCode: a.foundationClassCode,
+        problemFamilyId: a.problemFamilyId,
+        structureClass: a.structureClass,
+        discriminations: a.discriminations,
+        gaps: a.gaps,
+        mappingChain: a.mappingChain,
+      })),
+    },
+  });
+
+  // 5c. Attack complexity analysis (CRI-02 / ENG-06)
+  const caPrimary = analyzeAttackComplexity(store, {
+    claimId: primary.id,
+  });
+  stages.push({
+    stage: "AttackComplexityAssessment",
+    status: "ok",
+    summary:
+      "Asymptotic vs concrete and classical vs quantum kept incomparable; favorable assumptions retained",
+    details: {
+      id: caPrimary.id,
+      overallEpistemicState: caPrimary.overallEpistemicState,
+      comparability: caPrimary.comparability,
+      favorableAssumptions: caPrimary.favorableAssumptions,
+      refusedComparisons: caPrimary.refusedComparisons,
+      conflicts: caPrimary.conflicts,
+      summary: caPrimary.summary,
+    },
+  });
+
   // 6–7. Asset matching → Applicability conclusion
   const assets = [
     {
@@ -426,7 +487,7 @@ export function runCirgAnthropicEndToEnd(opts?: {
   });
 
   return {
-    engineeringSlice: "CRI-ENGINEERING-02",
+    engineeringSlice: "CRI-ENGINEERING-06",
     parentAuthorization: "CRI-ENGINEERING-01",
     sourceUri: CIRG_SOURCE_URI,
     fixturePath: CIRG_FIXTURE,
@@ -444,6 +505,8 @@ export function runCirgAnthropicEndToEnd(opts?: {
       attack.assessment,
       unstructuredAttack.assessment,
     ],
+    foundationAnalyses: [faPrimary, faClaim, faUnstructured],
+    complexityAnalyses: [caPrimary],
     applicability: allApp,
     limitations,
     storeRoot: path.resolve(storeRoot),

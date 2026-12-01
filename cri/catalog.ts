@@ -8,7 +8,9 @@ import type { CriResearchStore } from "./store";
 import type {
   Algorithm,
   AlgorithmFamily,
+  AlgebraicStructure,
   AttackModel,
+  FoundationClassCode,
   MathematicalFoundation,
   MathematicalProblem,
   ParameterSet,
@@ -20,6 +22,14 @@ const NOW = "2026-12-01T00:00:00.000Z";
 
 export const CATALOG_SEEDS = {
   foundationLattice: "srm-mf-lattice",
+  foundationIf: "srm-mf-if",
+  foundationFfDl: "srm-mf-ff-dl",
+  foundationEcDl: "srm-mf-ec-dl",
+  foundationCode: "srm-mf-code",
+  foundationMq: "srm-mf-mq",
+  foundationHash: "srm-mf-hash",
+  foundationIsogeny: "srm-mf-isogeny",
+  foundationSym: "srm-mf-sym",
   pfModuleLwe: "srm-pf-module-lwe",
   pfRingLwe: "srm-pf-ring-lwe",
   pfLwe: "srm-pf-lwe",
@@ -32,6 +42,10 @@ export const CATALOG_SEEDS = {
   ps768: "srm-ps-mlkem-768-v1",
   ps1024: "srm-ps-mlkem-1024-v1",
   psMlDsa44: "srm-ps-mldsa-44-v1",
+  asMlKem512: "srm-as-mlkem-512",
+  asMlKem768: "srm-as-mlkem-768",
+  asMlKem1024: "srm-as-mlkem-1024",
+  asUnstructuredLwe: "srm-as-unstructured-lwe",
   amClassicalAsymp: "srm-am-classical-asymp",
   amClassicalConcrete: "srm-am-classical-concrete",
   amQuantumFavorable: "srm-am-quantum-favorable",
@@ -41,6 +55,159 @@ export const CATALOG_SEEDS = {
   piModuleLwe: "srm-pi-module-lwe",
 } as const;
 
+const TAXONOMY_FOUNDATIONS: Array<{
+  id: string;
+  name: string;
+  classCode: FoundationClassCode;
+  description: string;
+}> = [
+  {
+    id: CATALOG_SEEDS.foundationIf,
+    name: "Integer factorization",
+    classCode: "IF",
+    description: "RSA-class moduli and related number-field sieves.",
+  },
+  {
+    id: CATALOG_SEEDS.foundationFfDl,
+    name: "Finite-field discrete logarithms",
+    classCode: "FF_DL",
+    description: "Multiplicative-group DL; pairing-friendly fields as separate assumptions.",
+  },
+  {
+    id: CATALOG_SEEDS.foundationEcDl,
+    name: "Elliptic-curve discrete logarithms",
+    classCode: "EC_DL",
+    description: "ECDLP over prime/binary curves; twist/security caveats as parameters.",
+  },
+  {
+    id: CATALOG_SEEDS.foundationCode,
+    name: "Code-based cryptography",
+    classCode: "CODE",
+    description: "Syndrome decoding and related code families.",
+  },
+  {
+    id: CATALOG_SEEDS.foundationMq,
+    name: "Multivariate polynomial problems",
+    classCode: "MQ",
+    description: "MQ / HFE-class and related constructions.",
+  },
+  {
+    id: CATALOG_SEEDS.foundationHash,
+    name: "Hash-based constructions",
+    classCode: "HASH",
+    description: "Stateless/stateful signatures; hash assumption binding.",
+  },
+  {
+    id: CATALOG_SEEDS.foundationIsogeny,
+    name: "Isogeny-based problems",
+    classCode: "ISOGENY",
+    description: "Isogeny graphs and related (maturity labeled).",
+  },
+  {
+    id: CATALOG_SEEDS.foundationSym,
+    name: "Symmetric cryptography",
+    classCode: "SYM",
+    description: "Block/stream/hash PRFs — not a PQC public-key foundation.",
+  },
+];
+
+/** Idempotent enrichment: taxonomy foundations + algebraic structures (ENG-06). */
+export function ensureFoundationTaxonomy(store: CriResearchStore): void {
+  store.mutate((s) => {
+    if (!s.algebraicStructures) s.algebraicStructures = {};
+
+    const lattice: MathematicalFoundation = {
+      id: CATALOG_SEEDS.foundationLattice,
+      version: 1,
+      name: "Lattice-based cryptography",
+      classCode: "LATTICE",
+      description:
+        "Hardness rooted in lattice problems (LWE / Ring-LWE / Module-LWE and relatives).",
+    };
+    const existingLattice = s.foundations[lattice.id];
+    if (!existingLattice) {
+      s.foundations[lattice.id] = lattice;
+    } else if (!existingLattice.classCode) {
+      existingLattice.classCode = "LATTICE";
+    }
+
+    for (const f of TAXONOMY_FOUNDATIONS) {
+      if (!s.foundations[f.id]) {
+        s.foundations[f.id] = {
+          id: f.id,
+          version: 1,
+          name: f.name,
+          classCode: f.classCode,
+          description: f.description,
+        };
+      }
+    }
+
+    const mkAs = (
+      id: string,
+      name: string,
+      moduleRank: number | undefined,
+      structureClass: AlgebraicStructure["structureClass"],
+      notes: string[],
+    ): AlgebraicStructure => ({
+      id,
+      version: 1,
+      name,
+      foundationId: CATALOG_SEEDS.foundationLattice,
+      structureClass,
+      ringDegree: structureClass === "STRUCTURED_LATTICE" ? 256 : undefined,
+      moduleRank,
+      modulusQ: structureClass === "STRUCTURED_LATTICE" ? "3329" : undefined,
+      notes,
+    });
+
+    const structures: AlgebraicStructure[] = [
+      mkAs(
+        CATALOG_SEEDS.asMlKem512,
+        "ML-KEM-512 Module-LWE structure",
+        2,
+        "STRUCTURED_LATTICE",
+        ["Fixed ring degree n=256; module rank k=2 — distinct from rank scaling alone"],
+      ),
+      mkAs(
+        CATALOG_SEEDS.asMlKem768,
+        "ML-KEM-768 Module-LWE structure",
+        3,
+        "STRUCTURED_LATTICE",
+        ["Fixed ring degree n=256; module rank k=3"],
+      ),
+      mkAs(
+        CATALOG_SEEDS.asMlKem1024,
+        "ML-KEM-1024 Module-LWE structure",
+        4,
+        "STRUCTURED_LATTICE",
+        ["Fixed ring degree n=256; module rank k=4"],
+      ),
+      mkAs(
+        CATALOG_SEEDS.asUnstructuredLwe,
+        "Unstructured LWE (generic)",
+        undefined,
+        "UNSTRUCTURED_LATTICE",
+        ["No ring/module algebraic structure beyond generic lattices"],
+      ),
+    ];
+    for (const as of structures) {
+      if (!s.algebraicStructures[as.id]) s.algebraicStructures[as.id] = as;
+    }
+
+    // Bind parameter sets to algebraic structures when present
+    const binds: Array<[string, string]> = [
+      [CATALOG_SEEDS.ps512, CATALOG_SEEDS.asMlKem512],
+      [CATALOG_SEEDS.ps768, CATALOG_SEEDS.asMlKem768],
+      [CATALOG_SEEDS.ps1024, CATALOG_SEEDS.asMlKem1024],
+    ];
+    for (const [psId, asId] of binds) {
+      const ps = s.parameterSets[psId];
+      if (ps && !ps.algebraicStructureId) ps.algebraicStructureId = asId;
+    }
+  });
+}
+
 export function seedStandardCatalog(store: CriResearchStore): void {
   store.mutate((s) => {
     if (Object.keys(s.foundations).length > 0) return;
@@ -49,6 +216,7 @@ export function seedStandardCatalog(store: CriResearchStore): void {
       id: CATALOG_SEEDS.foundationLattice,
       version: 1,
       name: "Lattice-based cryptography",
+      classCode: "LATTICE",
       description:
         "Hardness rooted in lattice problems (LWE / Ring-LWE / Module-LWE and relatives).",
     };
@@ -252,24 +420,15 @@ export function seedStandardCatalog(store: CriResearchStore): void {
     };
 
     // Public FIPS 203 parameter names; ranks are identity metadata only.
-    s.parameterSets[CATALOG_SEEDS.ps512] = mkPs(
-      CATALOG_SEEDS.ps512,
-      "ML-KEM-512",
-      2,
-      "3329",
-    );
-    s.parameterSets[CATALOG_SEEDS.ps768] = mkPs(
-      CATALOG_SEEDS.ps768,
-      "ML-KEM-768",
-      3,
-      "3329",
-    );
-    s.parameterSets[CATALOG_SEEDS.ps1024] = mkPs(
-      CATALOG_SEEDS.ps1024,
-      "ML-KEM-1024",
-      4,
-      "3329",
-    );
+    const ps512 = mkPs(CATALOG_SEEDS.ps512, "ML-KEM-512", 2, "3329");
+    ps512.algebraicStructureId = CATALOG_SEEDS.asMlKem512;
+    s.parameterSets[CATALOG_SEEDS.ps512] = ps512;
+    const ps768 = mkPs(CATALOG_SEEDS.ps768, "ML-KEM-768", 3, "3329");
+    ps768.algebraicStructureId = CATALOG_SEEDS.asMlKem768;
+    s.parameterSets[CATALOG_SEEDS.ps768] = ps768;
+    const ps1024 = mkPs(CATALOG_SEEDS.ps1024, "ML-KEM-1024", 4, "3329");
+    ps1024.algebraicStructureId = CATALOG_SEEDS.asMlKem1024;
+    s.parameterSets[CATALOG_SEEDS.ps1024] = ps1024;
 
     // ML-DSA-44 named in CIRG footnote — identity metadata only (not a cryptanalytic oracle)
     const mldsaTuple = {
@@ -300,9 +459,11 @@ export function seedStandardCatalog(store: CriResearchStore): void {
     store.appendHistory(s, {
       at: NOW,
       kind: "CATALOG_SEEDED",
-      summary: "Seeded lattice/ML-KEM/ML-DSA catalog for CRI-ENGINEERING-02",
+      summary: "Seeded lattice/ML-KEM/ML-DSA catalog for CRI shared research model",
     });
   });
+  // Always ensure ENG-06 taxonomy + algebraic structures (idempotent)
+  ensureFoundationTaxonomy(store);
 }
 
 /** Create a new ParameterSet version when numeric params change (new id). */

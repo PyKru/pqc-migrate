@@ -22,7 +22,11 @@ import {
   type LifecycleEvent,
 } from "./types";
 
-const SUPPORTED_SCHEMAS = new Set(["cri-srm-1.0.0", "cri-srm-1.1.0"]);
+const SUPPORTED_SCHEMAS = new Set([
+  "cri-srm-1.0.0",
+  "cri-srm-1.1.0",
+  "cri-srm-1.2.0",
+]);
 
 export function emptySnapshot(): CriStoreSnapshot {
   return {
@@ -31,6 +35,7 @@ export function emptySnapshot(): CriStoreSnapshot {
     parentAuthorization: CRI_PARENT_AUTHORIZATION,
     updatedAt: new Date(0).toISOString(),
     foundations: {},
+    algebraicStructures: {},
     problemFamilies: {},
     problems: {},
     assumptions: {},
@@ -47,6 +52,8 @@ export function emptySnapshot(): CriStoreSnapshot {
     experiments: {},
     practicality: {},
     attackAssessments: {},
+    foundationAnalyses: {},
+    complexityAnalyses: {},
     applicability: {},
     bindings: {},
     corrections: {},
@@ -83,6 +90,9 @@ export class CriResearchStore {
     try {
       const raw = JSON.parse(readFileSync(p, "utf8")) as CriStoreSnapshot & {
         attackAssessments?: CriStoreSnapshot["attackAssessments"];
+        algebraicStructures?: CriStoreSnapshot["algebraicStructures"];
+        foundationAnalyses?: CriStoreSnapshot["foundationAnalyses"];
+        complexityAnalyses?: CriStoreSnapshot["complexityAnalyses"];
       };
       if (!SUPPORTED_SCHEMAS.has(String(raw.schemaVersion))) {
         throw new CriDomainError(
@@ -90,8 +100,18 @@ export class CriResearchStore {
           `unsupported schema ${String(raw.schemaVersion)}`,
         );
       }
-      // Migrate 1.0.0 → 1.1.0 fields in-memory
+      // Migrate prior schemas → 1.2.0 fields in-memory
       if (!raw.attackAssessments) raw.attackAssessments = {};
+      if (!raw.algebraicStructures) raw.algebraicStructures = {};
+      if (!raw.foundationAnalyses) raw.foundationAnalyses = {};
+      if (!raw.complexityAnalyses) raw.complexityAnalyses = {};
+      for (const f of Object.values(raw.foundations ?? {})) {
+        if (!(f as { classCode?: string }).classCode) {
+          (f as { classCode: string }).classCode = /lattice/i.test(f.name)
+            ? "LATTICE"
+            : "OTHER";
+        }
+      }
       raw.schemaVersion = CRI_SRM_SCHEMA_VERSION;
       raw.engineeringSlice = CRI_ENGINEERING_SLICE;
       raw.parentAuthorization = CRI_PARENT_AUTHORIZATION;
