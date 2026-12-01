@@ -3,8 +3,8 @@
  * OrganizationalApplicability / Phase 3 fields are intentionally absent.
  */
 
-export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.5.0" as const;
-export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-12" as const;
+export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.6.0" as const;
+export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-15" as const;
 /** Parent authorization for this slice. */
 export const CRI_PARENT_AUTHORIZATION = "CRI-ENGINEERING-01" as const;
 
@@ -605,6 +605,14 @@ export interface CriStoreSnapshot {
   bindings: Record<string, InventoryBinding>;
   impactRuns: Record<string, ImpactAssessmentRun>;
   impactRecords: Record<string, AssetImpactRecord>;
+  /** ENG-15 operational reconciliation runs (append-friendly). */
+  reconciliationRuns?: Record<string, ReconciliationRun>;
+  /** Per-scope freshness watermarks — advance only on successful complete runs. */
+  freshnessWatermarks?: Record<string, FreshnessWatermark>;
+  /** Exclusive in-progress reconciliation lock. */
+  reconciliationLock?: ReconciliationLock | null;
+  /** Monotonic sequence allocator for reconciliation concurrency. */
+  reconciliationSequence?: number;
   corrections: Record<string, CorrectionEvent>;
   history: LifecycleEvent[];
 }
@@ -733,4 +741,115 @@ export interface ImpactAssessmentRun {
   createdAt: string;
   durationMs: number;
   lifecycle: RecordLifecycle;
+}
+
+/**
+ * Operational freshness overlay (ENG-15).
+ * Does not replace impact RecordLifecycle — impacts stay ACTIVE/INVALIDATED/etc.
+ * Never treat absence of mutation events as proof of currency.
+ */
+export type OperationalFreshnessState =
+  | "RECONCILED"
+  | "KNOWN_STALE"
+  | "RECONCILIATION_REQUIRED"
+  | "RECONCILIATION_PENDING"
+  | "RECONCILIATION_IN_PROGRESS"
+  | "RECONCILIATION_FAILED"
+  | "RECONCILIATION_INCOMPLETE"
+  | "AWAITING_REASSESSMENT"
+  | "UNKNOWN";
+
+export type ReconciliationRunStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "COMPLETED"
+  | "FAILED"
+  | "INCOMPLETE";
+
+export interface ReconciliationScope {
+  /** Empty / omitted = all claims present at observation time. */
+  claimIds?: string[];
+  /** Empty / omitted = all assets with in-scope impacts. */
+  assetIds?: string[];
+  /** Optional inventory boundary digest observed for this run. */
+  inventoryDigest?: string;
+}
+
+export interface ReconciliationChangeRecord {
+  kind:
+    | "CLAIM_DIGEST_DRIFT"
+    | "MISSING_CLAIM"
+    | "MISSING_BINDING"
+    | "INACCESSIBLE_SOURCE"
+    | "SCOPE_SKIP"
+    | "NO_CHANGE";
+  claimId?: string;
+  impactId?: string;
+  assetId?: string;
+  detail: string;
+}
+
+export interface ReconciliationRun {
+  id: string;
+  version: number;
+  status: ReconciliationRunStatus;
+  startedAt: string;
+  completedAt?: string;
+  /** Operator/system identity when available. */
+  initiatingActor: string;
+  scope: ReconciliationScope;
+  /** Canonical scope key this run covers. */
+  scopeKey: string;
+  observedClaimDigests: Record<string, string>;
+  observedClaimVersions: Record<string, number>;
+  observedInventoryDigest?: string;
+  changesDetected: ReconciliationChangeRecord[];
+  invalidatedImpactIds: string[];
+  reassessmentRequiredImpactIds: string[];
+  skippedItems: Array<{ id: string; reason: string }>;
+  errors: Array<{ code: string; message: string }>;
+  /** True when scope coverage was incomplete — must not advance watermark. */
+  incomplete: boolean;
+  outcomeDigest?: string;
+  priorSuccessfulRunId?: string;
+  /** Monotonic store-local sequence for concurrency arbitration. */
+  sequence: number;
+  /** ACTIVE = latest successful watermark-establishing run for its scopeKey. */
+  lifecycle: RecordLifecycle;
+  /** History rows are append-only; silent rewrite refused. */
+  historyProtected: true;
+}
+
+export interface FreshnessWatermark {
+  scopeKey: string;
+  lastSuccessfulRunId: string;
+  lastSuccessfulAt: string;
+  sequence: number;
+  claimDigests: Record<string, string>;
+  claimVersions: Record<string, number>;
+  inventoryDigest?: string;
+}
+
+export interface ReconciliationLock {
+  runId: string;
+  sequence: number;
+  startedAt: string;
+  actor: string;
+}
+
+export interface ImpactFreshnessView {
+  impactId: string;
+  assetId: string;
+  claimId: string;
+  impactLifecycle: RecordLifecycle;
+  outcome: ImpactOutcome;
+  freshness: OperationalFreshnessState;
+  lastSuccessfulReconcileAt?: string;
+  lastSuccessfulReconcileRunId?: string;
+  evaluatedClaimDigest?: string;
+  evaluatedClaimVersion?: number;
+  observedClaimDigest?: string;
+  staleReason?: string;
+  reassessmentRequired: boolean;
+  establishingRunId?: string;
 }

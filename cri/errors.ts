@@ -5,7 +5,8 @@ export type CriErrorCode =
   | "INTEGRITY_FAILED"
   | "LIFECYCLE_VIOLATION"
   | "PROMOTION_REFUSED"
-  | "CORRUPT_STORE";
+  | "CORRUPT_STORE"
+  | "AUTHORIZATION_DENIED";
 
 export class CriDomainError extends Error {
   readonly code: CriErrorCode;

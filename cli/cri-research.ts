@@ -27,8 +27,29 @@ import {
   CATALOG_SEEDS,
   CIRG_SOURCE_URI,
   verifySourceIntegrity,
+  AUTHORIZE_RESEARCH_MUTATION,
+  attemptRewriteReconciliationHistory,
+  exportReconciliationReport,
+  getReconciliationRun,
+  inspectReconciliationStatus,
+  listAwaitingReassessment,
+  listStaleOrUnknownImpacts,
+  refuseReplayReconciliationRun,
+  runOperationalReconciliation,
+  CRI_OPS_STATUS,
   type AssetMatchInput,
+  type CriAuthContext,
+  type CriOperatorRole,
 } from "../cri";
+
+function parseAuth(args: string[]): CriAuthContext {
+  const role = (argValue(args, "--role") || "unauthenticated") as CriOperatorRole;
+  return {
+    role,
+    actorId: argValue(args, "--actor") || process.env.USER || "cli",
+    authorize: argValue(args, "--authorize"),
+  };
+}
 
 function argValue(args: string[], name: string): string | undefined {
   const idx = args.indexOf(name);
@@ -68,9 +89,14 @@ export async function dispatchCriCommand(
           "cri cirg [--store <dir>] [--repo <dir>]   # CIRG Nov 30 Anthropic assessment e2e",
           "cri demo [--store <dir>] [--repo <dir>]   # Module-LWE subset demo",
           "cri impact [--store <dir>] [--repo <dir>] [--inventory <path>] [--seed <s>] [--no-elevate]  # research→asset impact (ENG-10)",
-          "cri correct-claim --store <dir> --claim <id> --rationale <text> (--presentation-title <t>|--parameter-set <id>[,id...]|--dimensions-json <path>)",
+          "cri correct-claim --store <dir> --claim <id> --rationale <text> --role research_reviewer --authorize YES_RESEARCH_MUTATION (--presentation-title <t>|--parameter-set <id>[,id...]|--dimensions-json <path>)",
           "cri reassess-impact --store <dir> --inventory <path> [--claim <id>] [--seed <s>]",
-          "cri reconcile-impact --store <dir>",
+          "cri reconcile-impact --store <dir> --role reconcile_operator|research_reviewer [--actor <id>] [--claim <id>] [--asset <id>] [--seed <s>]",
+          "cri reconcile-status --store <dir>",
+          "cri reconcile-stale --store <dir>",
+          "cri reconcile-show --store <dir> --run <id>",
+          "cri reconcile-awaiting --store <dir>",
+          "cri reconcile-report --store <dir> --run <id>",
           "cri foundation --store <dir> (--parameter-set <id>|--family <id>|--claim <id>) [--claimed-family <hint>]",
           "cri complexity --store <dir> --claim <id>",
           "cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>",
@@ -86,6 +112,7 @@ export async function dispatchCriCommand(
           "CIRG fixture = what CIRG reports, not independent math verification",
           "Foundation/complexity analysis is taxonomy + evidence structuring — not math validation",
           "Impact POTENTIAL_APPLICABILITY ≠ confirmed vulnerability",
+          "Unreconciled impacts are never presented as authoritative-current (ENG-15)",
           "CRI-00 disposition hold unchanged; Phase 3 not authorized",
         ],
       };
@@ -372,9 +399,11 @@ export async function dispatchCriCommand(
         const abs = path.resolve(argValue(args, "--repo") || process.cwd(), dimsPath);
         decision.dimensions = JSON.parse(readFileSync(abs, "utf8"));
       }
+      const auth = parseAuth(args);
       const result = correctClaimContent(store, {
         claimId,
         rationale,
+        auth,
         presentation:
           presentationTitle !== undefined || presentationSummary !== undefined
             ? {
@@ -388,9 +417,10 @@ export async function dispatchCriCommand(
       return {
         ok: true,
         command: "cri correct-claim",
-        status: "CRI_IMPACT_MUTATION_INVALIDATION_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+        status: CRI_OPS_STATUS,
+        authorizeRequired: AUTHORIZE_RESEARCH_MUTATION,
         ...result,
-        note: "Decision-relevant edits invalidate dependent ACTIVE impacts; presentation-only edits do not",
+        note: "Decision-relevant edits invalidate dependent ACTIVE impacts; presentation-only edits do not. Requires research_reviewer.",
       };
     }
 
@@ -449,13 +479,134 @@ export async function dispatchCriCommand(
         throw new CriDomainError("INVALID_ARGUMENT", "missing --store");
       }
       const store = new CriResearchStore(storeRoot);
-      const invalidated = reconcileStaleImpactAgainstClaims(store);
+      const auth = parseAuth(args);
+      // Prefer operational reconciliation when a role is supplied; legacy heal remains available via --legacy-heal
+      if (args.includes("--legacy-heal")) {
+        const invalidated = reconcileStaleImpactAgainstClaims(store);
+        return {
+          ok: true,
+          command: "cri reconcile-impact",
+          mode: "legacy-heal",
+          invalidatedImpactIds: invalidated,
+          count: invalidated.length,
+          note: "Legacy heal does not advance freshness watermark; prefer role-authenticated reconcile without --legacy-heal",
+        };
+      }
+      const claim = argValue(args, "--claim");
+      const asset = argValue(args, "--asset");
+      const result = runOperationalReconciliation(store, {
+        auth,
+        seed: argValue(args, "--seed"),
+        scope: {
+          claimIds: claim ? claim.split(",").map((s) => s.trim()) : undefined,
+          assetIds: asset ? asset.split(",").map((s) => s.trim()) : undefined,
+          inventoryDigest: argValue(args, "--inventory-digest"),
+        },
+      });
       return {
         ok: true,
         command: "cri reconcile-impact",
-        invalidatedImpactIds: invalidated,
-        count: invalidated.length,
+        status: result.status,
+        run: result.run,
+        report: result.report,
+        humanSummary: result.report.humanSummary,
+        note: "Incomplete/failed runs do not advance freshness; unreconciled ≠ current",
       };
+    }
+
+    if (action === "reconcile-status") {
+      const storeRoot = argValue(args, "--store");
+      if (!storeRoot) {
+        throw new CriDomainError("INVALID_ARGUMENT", "missing --store");
+      }
+      const store = new CriResearchStore(storeRoot);
+      const report = inspectReconciliationStatus(store);
+      return {
+        ok: true,
+        command: "cri reconcile-status",
+        ...report,
+        machineAuthoritativeCurrent: report.authoritativeCurrent,
+        humanAuthoritativeCurrent: report.authoritativeCurrent,
+      };
+    }
+
+    if (action === "reconcile-stale") {
+      const storeRoot = argValue(args, "--store");
+      if (!storeRoot) {
+        throw new CriDomainError("INVALID_ARGUMENT", "missing --store");
+      }
+      const store = new CriResearchStore(storeRoot);
+      const impacts = listStaleOrUnknownImpacts(store);
+      return {
+        ok: true,
+        command: "cri reconcile-stale",
+        status: CRI_OPS_STATUS,
+        count: impacts.length,
+        impacts,
+        note: "Includes KNOWN_STALE, RECONCILIATION_REQUIRED, UNKNOWN, AWAITING_REASSESSMENT — never labeled current",
+      };
+    }
+
+    if (action === "reconcile-show") {
+      const storeRoot = argValue(args, "--store");
+      const runId = argValue(args, "--run");
+      if (!storeRoot || !runId) {
+        throw new CriDomainError("INVALID_ARGUMENT", "require --store --run");
+      }
+      const store = new CriResearchStore(storeRoot);
+      const run = getReconciliationRun(store, runId);
+      return { ok: true, command: "cri reconcile-show", run };
+    }
+
+    if (action === "reconcile-awaiting") {
+      const storeRoot = argValue(args, "--store");
+      if (!storeRoot) {
+        throw new CriDomainError("INVALID_ARGUMENT", "missing --store");
+      }
+      const store = new CriResearchStore(storeRoot);
+      const impacts = listAwaitingReassessment(store);
+      return {
+        ok: true,
+        command: "cri reconcile-awaiting",
+        count: impacts.length,
+        impacts,
+        note: "Reassessment required before confirmed applicability can return",
+      };
+    }
+
+    if (action === "reconcile-report") {
+      const storeRoot = argValue(args, "--store");
+      const runId = argValue(args, "--run");
+      if (!storeRoot || !runId) {
+        throw new CriDomainError("INVALID_ARGUMENT", "require --store --run");
+      }
+      const store = new CriResearchStore(storeRoot);
+      return {
+        ok: true,
+        command: "cri reconcile-report",
+        ...exportReconciliationReport(store, runId),
+      };
+    }
+
+    if (action === "reconcile-replay") {
+      const storeRoot = argValue(args, "--store");
+      const runId = argValue(args, "--run");
+      if (!storeRoot || !runId) {
+        throw new CriDomainError("INVALID_ARGUMENT", "require --store --run");
+      }
+      const store = new CriResearchStore(storeRoot);
+      refuseReplayReconciliationRun(store, runId, parseAuth(args));
+      return { ok: false, command: "cri reconcile-replay" };
+    }
+
+    if (action === "reconcile-rewrite-history") {
+      const storeRoot = argValue(args, "--store");
+      const runId = argValue(args, "--run");
+      if (!storeRoot || !runId) {
+        throw new CriDomainError("INVALID_ARGUMENT", "require --store --run");
+      }
+      const store = new CriResearchStore(storeRoot);
+      attemptRewriteReconciliationHistory(store, runId, parseAuth(args));
     }
 
     if (action === "foundation") {
@@ -622,11 +773,13 @@ export async function dispatchCriCommand(
       }
       const store = new CriResearchStore(storeRoot);
       const s = store.get();
+      const freshness = inspectReconciliationStatus(store);
       return {
         ok: true,
         schemaVersion: s.schemaVersion,
         engineeringSlice: s.engineeringSlice,
         updatedAt: s.updatedAt,
+        status: CRI_OPS_STATUS,
         counts: {
           sources: Object.keys(s.sources).length,
           claims: Object.keys(s.claims).length,
@@ -634,8 +787,17 @@ export async function dispatchCriCommand(
           applicability: Object.keys(s.applicability).length,
           impactRuns: Object.keys(s.impactRuns ?? {}).length,
           impactRecords: Object.keys(s.impactRecords ?? {}).length,
+          reconciliationRuns: Object.keys(s.reconciliationRuns ?? {}).length,
           corrections: Object.keys(s.corrections).length,
           history: s.history.length,
+        },
+        freshness: {
+          authoritativeCurrent: freshness.authoritativeCurrent,
+          humanSummary: freshness.humanSummary,
+          counts: freshness.counts,
+          lastSuccessfulReconcileAt: freshness.lastSuccessfulReconcileAt,
+          lastSuccessfulRunId: freshness.lastSuccessfulRunId,
+          lock: freshness.lock,
         },
         activeApplicability: Object.values(s.applicability)
           .filter((d) => d.lifecycle === "ACTIVE")
@@ -653,12 +815,20 @@ export async function dispatchCriCommand(
           })),
         activeImpact: Object.values(s.impactRecords ?? {})
           .filter((r) => r.lifecycle === "ACTIVE")
-          .map((r) => ({
-            id: r.id,
-            assetId: r.assetId,
-            outcome: r.outcome,
-            claimId: r.claimId,
-          })),
+          .map((r) => {
+            const f = freshness.impacts.find((i) => i.impactId === r.id);
+            return {
+              id: r.id,
+              assetId: r.assetId,
+              outcome: r.outcome,
+              claimId: r.claimId,
+              freshness: f?.freshness ?? "RECONCILIATION_REQUIRED",
+              current: f?.freshness === "RECONCILED",
+            };
+          }),
+        note: freshness.authoritativeCurrent
+          ? undefined
+          : "activeImpact.current is false unless freshness===RECONCILED; unreconciled results are not demonstrably current",
       };
     }
 

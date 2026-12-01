@@ -32,6 +32,7 @@ const PREFIX = {
   resourceAssumptions: "srm-ras",
   impactRun: "srm-iar",
   impactRecord: "srm-air",
+  reconciliationRun: "srm-ror",
 } as const;
 
 export type SrmIdKind = keyof typeof PREFIX;

@@ -29,6 +29,7 @@ const SUPPORTED_SCHEMAS = new Set([
   "cri-srm-1.3.0",
   "cri-srm-1.4.0",
   "cri-srm-1.5.0",
+  "cri-srm-1.6.0",
 ]);
 
 export function emptySnapshot(): CriStoreSnapshot {
@@ -62,6 +63,10 @@ export function emptySnapshot(): CriStoreSnapshot {
     bindings: {},
     impactRuns: {},
     impactRecords: {},
+    reconciliationRuns: {},
+    freshnessWatermarks: {},
+    reconciliationLock: null,
+    reconciliationSequence: 0,
     corrections: {},
     history: [],
   };
@@ -109,7 +114,7 @@ export class CriResearchStore {
           `unsupported schema ${String(raw.schemaVersion)}`,
         );
       }
-      // Migrate prior schemas → 1.5.0 fields in-memory
+      // Migrate prior schemas → 1.6.0 fields in-memory
       if (!raw.attackAssessments) raw.attackAssessments = {};
       if (!raw.algebraicStructures) raw.algebraicStructures = {};
       if (!raw.foundationAnalyses) raw.foundationAnalyses = {};
@@ -117,6 +122,10 @@ export class CriResearchStore {
       if (!raw.resourceAssumptions) raw.resourceAssumptions = {};
       if (!raw.impactRuns) raw.impactRuns = {};
       if (!raw.impactRecords) raw.impactRecords = {};
+      if (!raw.reconciliationRuns) raw.reconciliationRuns = {};
+      if (!raw.freshnessWatermarks) raw.freshnessWatermarks = {};
+      if (raw.reconciliationLock === undefined) raw.reconciliationLock = null;
+      if (raw.reconciliationSequence == null) raw.reconciliationSequence = 0;
       for (const f of Object.values(raw.foundations ?? {})) {
         if (!(f as { classCode?: string }).classCode) {
           (f as { classCode: string }).classCode = /lattice/i.test(f.name)

@@ -11,6 +11,11 @@ import type {
   CorrectionEvent,
   ResearchClaim,
 } from "./types";
+import {
+  actorLabel,
+  requireResearchReviewer,
+  type CriAuthContext,
+} from "./operator-auth";
 
 /** Fields that influence applicability / impact conclusions. */
 export interface ClaimDecisionContent {
@@ -166,8 +171,13 @@ export function correctClaimContent(
     decision?: ClaimDecisionPatch;
     presentation?: ClaimPresentationPatch;
     seed?: string;
+    /** ENG-15: research_reviewer + authorize required for claim mutation. */
+    auth?: CriAuthContext;
   },
 ): CorrectClaimResult {
+  requireResearchReviewer(
+    input.auth ?? { role: "unauthenticated" },
+  );
   const snap = store.get();
   const claim = snap.claims[input.claimId];
   if (!claim) throw new CriDomainError("NOT_FOUND", `claim ${input.claimId}`);
@@ -284,6 +294,7 @@ export function correctClaimContent(
             priorContentVersion: String(priorVersion),
             newContentVersion: String(c.contentVersion),
             invalidatedImpacts: String(invalidatedImpactIds.length),
+            actor: actorLabel(input.auth),
           },
         });
       } else {
@@ -297,7 +308,11 @@ export function correctClaimContent(
         at: now,
         kind: "CLAIM_PRESENTATION_UPDATED",
         summary: input.rationale,
-        refs: { claimId: input.claimId, contentDigest: c.contentDigest! },
+        refs: {
+          claimId: input.claimId,
+          contentDigest: c.contentDigest!,
+          actor: actorLabel(input.auth),
+        },
       });
     }
   });

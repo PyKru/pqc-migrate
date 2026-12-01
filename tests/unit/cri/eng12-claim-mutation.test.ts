@@ -27,10 +27,16 @@ import {
   retractSource,
   CriDomainError,
   CriResearchStore,
+  AUTHORIZE_RESEARCH_MUTATION,
 } from "../../../cri";
 
 const REPO = path.resolve(__dirname, "../../..");
 const ARTIFACT_DIR = path.join(REPO, ".cri-store", "eng12-artifacts");
+const REVIEWER_AUTH = {
+  role: "research_reviewer" as const,
+  actorId: "eng12-test",
+  authorize: AUTHORIZE_RESEARCH_MUTATION,
+};
 
 afterAll(() => {
   if (existsSync(ARTIFACT_DIR)) {
@@ -135,6 +141,7 @@ describe("M-IMPACT-01 reproduction and remediation", () => {
     expect(first.records[0].outcome).toBe("CONFIRMED_APPLICABILITY");
 
     const corr = correctClaimContent(store, {
+      auth: REVIEWER_AUTH,
       claimId: claim.id,
       rationale: "Narrow parameter scope to ML-KEM-768 only",
       decision: { parameterSetIds: [CATALOG_SEEDS.ps768] },
@@ -161,6 +168,7 @@ describe("presentation vs decision content", () => {
       seed: "meta-run",
     });
     const corr = correctClaimContent(store, {
+      auth: REVIEWER_AUTH,
       claimId: claim.id,
       rationale: "Cosmetic title change",
       presentation: { title: "Renamed claim title", summary: "new summary" },
@@ -187,6 +195,7 @@ describe("presentation vs decision content", () => {
     });
     expect(first.records.every((r) => r.lifecycle === "ACTIVE")).toBe(true);
     const corr = correctClaimContent(store, {
+      auth: REVIEWER_AUTH,
       claimId: claim.id,
       rationale: "Downgrade practical to SOURCE_ASSERTION",
       decision: {
@@ -230,6 +239,7 @@ describe("multi-claim isolation", () => {
     expect(runB.records[0].outcome).toBe("CONFIRMED_APPLICABILITY");
 
     correctClaimContent(store, {
+      auth: REVIEWER_AUTH,
       claimId: a.claim.id,
       rationale: "Change A params",
       decision: { parameterSetIds: [CATALOG_SEEDS.ps1024] },
@@ -270,6 +280,7 @@ describe("concurrency, replay, determinism", () => {
 
     store.mutate = originalMutate;
     correctClaimContent(store, {
+      auth: REVIEWER_AUTH,
       claimId: claim.id,
       rationale: "sync after race",
       decision: { parameterSetIds: [CATALOG_SEEDS.ps768] },
@@ -292,6 +303,7 @@ describe("concurrency, replay, determinism", () => {
     });
     const histId = first.records[0].id;
     correctClaimContent(store, {
+      auth: REVIEWER_AUTH,
       claimId: claim.id,
       rationale: "change params",
       decision: { parameterSetIds: [CATALOG_SEEDS.ps512, CATALOG_SEEDS.ps768] },
@@ -326,6 +338,7 @@ describe("concurrency, replay, determinism", () => {
       seed: "newer-1",
     });
     correctClaimContent(store, {
+      auth: REVIEWER_AUTH,
       claimId: claim.id,
       rationale: "v2",
       decision: {
@@ -398,6 +411,7 @@ describe("reassessment and fail-closed gates", () => {
     });
     expect(first.records[0].outcome).toBe("CONFIRMED_APPLICABILITY");
     correctClaimContent(store, {
+      auth: REVIEWER_AUTH,
       claimId: claim.id,
       rationale: "theory only now",
       decision: {
@@ -474,10 +488,10 @@ describe("reassessment and fail-closed gates", () => {
     expect(s2.get().impactRecords[r.records[0].id].lifecycle).toBe("INVALIDATED");
   });
 
-  it("schema is cri-srm-1.5.0 after ENG-12", () => {
+  it("schema migrates to cri-srm-1.6.0 after ENG-15", () => {
     const { store } = tmpStore();
-    expect(store.get().schemaVersion).toBe("cri-srm-1.5.0");
-    expect(store.get().engineeringSlice).toBe("CRI-ENGINEERING-12");
+    expect(store.get().schemaVersion).toBe("cri-srm-1.6.0");
+    expect(store.get().engineeringSlice).toBe("CRI-ENGINEERING-15");
   });
 });
 
@@ -495,6 +509,7 @@ describe("false-positive / false-negative analysis fixtures", () => {
     const { claim } = seedPracticalClaim(store, { seed: "empty-patch" });
     expect(() =>
       correctClaimContent(store, {
+      auth: REVIEWER_AUTH,
         claimId: claim.id,
         rationale: "noop",
       }),
