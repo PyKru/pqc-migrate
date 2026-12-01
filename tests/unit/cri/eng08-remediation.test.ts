@@ -463,7 +463,7 @@ describe("schema migration 1.2 → 1.3", () => {
     writeFileSync(path.join(dir, "cri-srm-store.json"), JSON.stringify(legacy));
     const store = new CriResearchStore(dir);
     const s = store.get();
-    expect(s.schemaVersion).toBe("cri-srm-1.4.0");
+    expect(s.schemaVersion).toBe("cri-srm-1.5.0");
     expect(s.resourceAssumptions).toEqual({});
     expect(s.impactRuns).toEqual({});
     expect(s.impactRecords).toEqual({});

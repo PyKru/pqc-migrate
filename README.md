@@ -241,7 +241,7 @@ Executed after accuracy hardening: **263** tests green (`npm test`).
 | Full suite | `npm test` | Unit + integration (263) |
 | Discovery engine | `npm run test:discovery` | Collectors, P0/P1 regressions, corpus v1 (20) |
 | Cryptographic intelligence | `npm run test:intelligence` | Ingest, mapping, exposure, reassessment (12) |
-| CRI research intelligence slice | `npm run test:cri` / `npm run demo:cri:cirg` / `npm run demo:cri:impact` | Shared research model + foundation/complexity + research→asset impact ([`docs/cri/engineering-10/`](./docs/cri/engineering-10/)) |
+| CRI research intelligence slice | `npm run test:cri` / `npm run demo:cri:cirg` / `npm run demo:cri:impact` | Shared research model + impact analysis + claim-mutation invalidation ([`docs/cri/engineering-12/`](./docs/cri/engineering-12/)) |
 | Assurance | `npm run test:assurance` | Operation-bound assurance (12) |
 | Adversarial assurance | `npm run test:assurance:adversarial` | Crash, authenticity, races (18) |
 | P0 remediations | `npm run test:assurance:p0` | Path / trust / policy / commit / skipLock (7) |

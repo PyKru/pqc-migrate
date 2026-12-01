@@ -28,6 +28,7 @@ const SUPPORTED_SCHEMAS = new Set([
   "cri-srm-1.2.0",
   "cri-srm-1.3.0",
   "cri-srm-1.4.0",
+  "cri-srm-1.5.0",
 ]);
 
 export function emptySnapshot(): CriStoreSnapshot {
@@ -108,7 +109,7 @@ export class CriResearchStore {
           `unsupported schema ${String(raw.schemaVersion)}`,
         );
       }
-      // Migrate prior schemas → 1.4.0 fields in-memory
+      // Migrate prior schemas → 1.5.0 fields in-memory
       if (!raw.attackAssessments) raw.attackAssessments = {};
       if (!raw.algebraicStructures) raw.algebraicStructures = {};
       if (!raw.foundationAnalyses) raw.foundationAnalyses = {};
@@ -147,6 +148,13 @@ export class CriResearchStore {
         }
         if (!(ca as { lifecycle?: string }).lifecycle) {
           (ca as { lifecycle: string }).lifecycle = "ACTIVE";
+        }
+      }
+      // ENG-12: claim content digests — computed lazily by ensureClaimContentDigest on use;
+      // pre-1.5.0 ACTIVE impacts without claimContentDigest are fail-closed on reconcile.
+      for (const claim of Object.values(raw.claims ?? {})) {
+        if ((claim as { contentVersion?: number }).contentVersion == null) {
+          (claim as { contentVersion: number }).contentVersion = 1;
         }
       }
       raw.schemaVersion = CRI_SRM_SCHEMA_VERSION;

@@ -3,8 +3,8 @@
  * OrganizationalApplicability / Phase 3 fields are intentionally absent.
  */
 
-export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.4.0" as const;
-export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-10" as const;
+export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.5.0" as const;
+export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-12" as const;
 /** Parent authorization for this slice. */
 export const CRI_PARENT_AUTHORIZATION = "CRI-ENGINEERING-01" as const;
 
@@ -254,6 +254,14 @@ export interface ResearchClaim {
   dimensions: ClaimDimensionRecord[];
   lifecycle: RecordLifecycle;
   createdAt: string;
+  /**
+   * Deterministic digest of decision-relevant claim content (ENG-12).
+   * Presentation fields (title/summary) are excluded.
+   */
+  contentDigest?: string;
+  /** Monotonic decision-content version; bumps only on decision-relevant edits. */
+  contentVersion?: number;
+  updatedAt?: string;
 }
 
 export interface EvidenceItem {
@@ -548,7 +556,8 @@ export interface CorrectionEvent {
     | "integrity_failure"
     | "parameter_change"
     | "classification_correction"
-    | "resource_estimate_change";
+    | "resource_estimate_change"
+    | "claim_content_correction";
   sourceId?: string;
   evidenceId?: string;
   claimId?: string;
@@ -692,6 +701,10 @@ export interface AssetImpactRecord {
   assetLabel?: string;
   inventoryProvenance?: string;
   claimId: string;
+  /** Claim decision-content digest at assessment time (ENG-12). */
+  claimContentDigest?: string;
+  /** Claim contentVersion at assessment time (ENG-12). */
+  claimContentVersion?: number;
   applicabilityDeterminationId?: string;
   outcome: ImpactOutcome;
   explanation: AssetImpactExplanation;
@@ -706,6 +719,9 @@ export interface ImpactAssessmentRun {
   version: number;
   sourceIds: string[];
   claimIds: string[];
+  /** claimId → decision-content digest assessed (ENG-12). */
+  claimContentDigests?: Record<string, string>;
+  claimContentVersions?: Record<string, number>;
   inventoryAssetIds: string[];
   inventoryDigest: string;
   inventorySize: number;

@@ -1,5 +1,5 @@
 /**
- * CRI shared research intelligence — CRI-ENGINEERING-01…10 vertical slice.
+ * CRI shared research intelligence — CRI-ENGINEERING-01…12 vertical slice.
  */
 export * from "./types";
 export * from "./ids";
@@ -15,6 +15,7 @@ export * from "./classification-consistency";
 export * from "./foundation-analysis";
 export * from "./complexity-analysis";
 export * from "./impact-analysis";
+export * from "./claim-content";
 export { runModuleLweEndToEnd, MODULE_LWE_FIXTURE } from "./cases/module-lwe-e2e";
 export {
   runCirgAnthropicEndToEnd,

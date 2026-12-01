@@ -11,6 +11,7 @@ import {
 import path from "node:path";
 import { contentSha256, newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
+import { claimDecisionContentDigest } from "./claim-content";
 import { handleIntegrityFailure } from "./lifecycle";
 import type { CriResearchStore } from "./store";
 import type {
@@ -360,7 +361,9 @@ export function extractClaims(
         dimensions,
         lifecycle: "ACTIVE",
         createdAt: now,
+        contentVersion: 1,
       };
+      claim.contentDigest = claimDecisionContentDigest(claim);
       s.claims[claimId] = claim;
       claims.push(claim);
       createdCount += 1;

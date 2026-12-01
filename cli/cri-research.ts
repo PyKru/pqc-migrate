@@ -10,12 +10,15 @@ import {
   analyzeAttackComplexity,
   analyzeMathematicalFoundation,
   analyzeResearchToAssetImpact,
+  correctClaimContent,
   correctParameterStructureBinding,
   createCriStore,
   evaluateApplicability,
   extractClaims,
   ingestResearchSource,
   loadImpactInventoryFixture,
+  reassessResearchToAssetImpact,
+  reconcileStaleImpactAgainstClaims,
   runCirgAnthropicEndToEnd,
   runModuleLweEndToEnd,
   runResearchIntelligencePipeline,
@@ -65,6 +68,9 @@ export async function dispatchCriCommand(
           "cri cirg [--store <dir>] [--repo <dir>]   # CIRG Nov 30 Anthropic assessment e2e",
           "cri demo [--store <dir>] [--repo <dir>]   # Module-LWE subset demo",
           "cri impact [--store <dir>] [--repo <dir>] [--inventory <path>] [--seed <s>] [--no-elevate]  # research→asset impact (ENG-10)",
+          "cri correct-claim --store <dir> --claim <id> --rationale <text> (--presentation-title <t>|--parameter-set <id>[,id...]|--dimensions-json <path>)",
+          "cri reassess-impact --store <dir> --inventory <path> [--claim <id>] [--seed <s>]",
+          "cri reconcile-impact --store <dir>",
           "cri foundation --store <dir> (--parameter-set <id>|--family <id>|--claim <id>) [--claimed-family <hint>]",
           "cri complexity --store <dir> --claim <id>",
           "cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>",
@@ -334,6 +340,121 @@ export async function dispatchCriCommand(
         limitations: result.limitations,
         storeRoot: result.storeRoot,
         catalogSeeds: CATALOG_SEEDS,
+      };
+    }
+
+    if (action === "correct-claim") {
+      const storeRoot = argValue(args, "--store");
+      const claimId = argValue(args, "--claim");
+      const rationale = argValue(args, "--rationale");
+      if (!storeRoot || !claimId || !rationale) {
+        throw new CriDomainError(
+          "INVALID_ARGUMENT",
+          "require --store --claim --rationale",
+        );
+      }
+      const store = new CriResearchStore(storeRoot);
+      const presentationTitle = argValue(args, "--presentation-title");
+      const presentationSummary = argValue(args, "--presentation-summary");
+      const paramSets = argValue(args, "--parameter-set");
+      const dimsPath = argValue(args, "--dimensions-json");
+      const decision: {
+        parameterSetIds?: string[];
+        dimensions?: Array<{
+          code: "DIM_MATHEMATICAL_RESULT" | "DIM_ASYMPTOTIC" | "DIM_PRACTICAL" | "DIM_CLASSICAL_RESOURCES" | "DIM_QUANTUM_RESOURCES" | "DIM_EXPERIMENTAL";
+          epistemicState: "ASSERTED_UNVERIFIED" | "INDEPENDENTLY_SUPPORTED" | "NOT_APPLICABLE" | "UNKNOWN";
+          assertionKind?: "SOURCE_ASSERTION" | "INDEPENDENTLY_VERIFIED_FACT";
+          value?: string | null;
+        }>;
+      } = {};
+      if (paramSets) decision.parameterSetIds = paramSets.split(",").map((s) => s.trim());
+      if (dimsPath) {
+        const abs = path.resolve(argValue(args, "--repo") || process.cwd(), dimsPath);
+        decision.dimensions = JSON.parse(readFileSync(abs, "utf8"));
+      }
+      const result = correctClaimContent(store, {
+        claimId,
+        rationale,
+        presentation:
+          presentationTitle !== undefined || presentationSummary !== undefined
+            ? {
+                title: presentationTitle,
+                summary: presentationSummary,
+              }
+            : undefined,
+        decision:
+          decision.parameterSetIds || decision.dimensions ? decision : undefined,
+      });
+      return {
+        ok: true,
+        command: "cri correct-claim",
+        status: "CRI_IMPACT_MUTATION_INVALIDATION_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+        ...result,
+        note: "Decision-relevant edits invalidate dependent ACTIVE impacts; presentation-only edits do not",
+      };
+    }
+
+    if (action === "reassess-impact") {
+      const storeRoot = argValue(args, "--store");
+      const inventoryPath = argValue(args, "--inventory");
+      if (!storeRoot || !inventoryPath) {
+        throw new CriDomainError(
+          "INVALID_ARGUMENT",
+          "require --store --inventory",
+        );
+      }
+      const repoRoot = path.resolve(argValue(args, "--repo") || process.cwd());
+      const store = new CriResearchStore(storeRoot);
+      let inventory: AssetMatchInput[];
+      if (inventoryPath === "fixture") {
+        inventory = loadImpactInventoryFixture(repoRoot);
+      } else {
+        const abs = path.resolve(repoRoot, inventoryPath);
+        const raw = JSON.parse(readFileSync(abs, "utf8")) as {
+          assets?: AssetMatchInput[];
+        };
+        inventory = raw.assets ?? [];
+      }
+      const claim = argValue(args, "--claim");
+      const impact = reassessResearchToAssetImpact(store, {
+        claimIds: claim ? [claim] : undefined,
+        inventory,
+        seed: argValue(args, "--seed"),
+      });
+      return {
+        ok: true,
+        command: "cri reassess-impact",
+        status: "CRI_IMPACT_MUTATION_INVALIDATION_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+        run: {
+          id: impact.run.id,
+          claimContentDigests: impact.run.claimContentDigests,
+          outcomesSummary: impact.run.outcomesSummary,
+          deterministicFingerprint: impact.run.deterministicFingerprint,
+        },
+        records: impact.records.map((r) => ({
+          id: r.id,
+          assetId: r.assetId,
+          claimId: r.claimId,
+          outcome: r.outcome,
+          claimContentDigest: r.claimContentDigest,
+          lifecycle: r.lifecycle,
+        })),
+        limitations: impact.limitations,
+      };
+    }
+
+    if (action === "reconcile-impact") {
+      const storeRoot = argValue(args, "--store");
+      if (!storeRoot) {
+        throw new CriDomainError("INVALID_ARGUMENT", "missing --store");
+      }
+      const store = new CriResearchStore(storeRoot);
+      const invalidated = reconcileStaleImpactAgainstClaims(store);
+      return {
+        ok: true,
+        command: "cri reconcile-impact",
+        invalidatedImpactIds: invalidated,
+        count: invalidated.length,
       };
     }
 
