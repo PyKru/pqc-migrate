@@ -1214,21 +1214,25 @@ function comparatorRules(c: CaseRow, kind: string): string {
 }
 
 async function evaluatePlatform(cri: CriHarnessApi, c: CaseRow, gold: Gold): Promise<EvalRow> {
-  const dir = mkdtempSync(path.join(tmpdir(), "b02r2-"));
-  const artDir = path.join(BASELINE, ".cri-store", "bench02r2-artifacts");
-  mkdirSync(artDir, { recursive: true });
-  const artRel = path.join(".cri-store", "bench02r2-artifacts", `${c.id}.json`);
+  // Private temp workdir (CodeQL js/insecure-temporary-file) — do not write
+  // predictable paths under the shared /tmp baseline worktree.
+  const work = mkdtempSync(path.join(tmpdir(), "b02r2-"));
+  const store = cri.createCriStore(path.join(work, "store"), {
+    seedCatalog: true,
+  });
+  const artRel = path.join("artifacts", `${c.id}.json`);
+  mkdirSync(path.join(work, "artifacts"), { recursive: true, mode: 0o700 });
   writeFileSync(
-    path.join(BASELINE, artRel),
+    path.join(work, artRel),
     JSON.stringify({
       caseId: c.id,
       sourceId: c.sourceId,
       passage: c.supportingPassage,
       primary: true,
     }),
+    { flag: "wx", mode: 0o600 },
   );
-  const store = cri.createCriStore(dir, { seedCatalog: true });
-  const { source } = cri.ingestResearchSource(store, BASELINE, {
+  const { source } = cri.ingestResearchSource(store, work, {
     artifactPath: artRel,
     title: c.title,
     publishedAt: c.sourceId.includes("FIPS") ? "2024-08-13" : "2022-01-01",
