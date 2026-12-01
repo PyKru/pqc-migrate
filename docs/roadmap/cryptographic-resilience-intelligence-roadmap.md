@@ -40,15 +40,15 @@ This roadmap:
 
 ## 2. Verified repository baseline
 
-Reconciled against the live repository at documentation time:
+Reconciled against the live repository (reverified for CRI-ROADMAP-UPDATE-02):
 
 | Item | Verified state |
 |---|---|
 | Branch | `main` |
-| HEAD | `ff9682c` (`ff9682c677efbeb821ba0deb75ec42050a74f453`) |
+| HEAD (roadmap tip) | `308c315` — docs-only CRI roadmap update |
 | Feature / TBEAR implementation | `6d236ce` (ancestor of HEAD) |
 | Docs freeze tip (pre-review) | `f1ce540` (ancestor of HEAD) |
-| Independent review commit | `ff9682c` (**is current HEAD**) |
+| Independent review commit | `ff9682c` (ancestor of HEAD; **not** current HEAD after this roadmap commit) |
 | Package version | `0.1.0` |
 | Independent verdict | `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
 | Adversarial probes | 43/43 (`scripts/cvr-phase2-tbear-independent-review-probes.ts`) |
@@ -57,7 +57,7 @@ Reconciled against the live repository at documentation time:
 | Residual findings | F-TB-IR-01…08 (authoritative descriptions in review pack) |
 | Phase 3 | Unauthorized |
 
-**Discrepancies vs user-reported baseline:** None material. Reported review commit `ff9682c` matches current HEAD. Feature commit `6d236ce` is present and ancestral.
+**Discrepancies vs user-reported baseline:** Review commit `ff9682c` remains the independent-review assurance event and is present in history, but **current HEAD is `308c315`** (this roadmap documentation commit). Feature commit `6d236ce` is present and ancestral. Do not treat `ff9682c` as HEAD after the roadmap landed.
 
 **COI note (preserved):** The independent review at `ff9682c` discloses same-lineage conflict of interest and is **not** third-party assurance or enterprise certification.
 
@@ -761,7 +761,8 @@ Future work packages named here require **separate authorization**.
 |---|---|---|
 | 2026-12-01 | TBEAR feature landed | `6d236ce` |
 | 2026-12-01 | Independent TBEAR review recorded | `ff9682c`; verdict `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
-| 2026-12-01 | CRI roadmap updated with residual disposition **gate** (Outcome B incomplete) | This document; status `CRI_ROADMAP_UPDATED_WITH_PHASE_2_INDEPENDENT_VERDICT_AND_RESIDUAL_DISPOSITION_GATE` |
+| 2026-12-01 | CRI roadmap updated with residual disposition **gate** (Outcome B incomplete) | `308c315`; status `CRI_ROADMAP_UPDATED_WITH_PHASE_2_INDEPENDENT_VERDICT_AND_RESIDUAL_DISPOSITION_GATE` |
+| 2026-12-01 | Baseline section re-verified: HEAD ≠ `ff9682c` after roadmap commit | Docs-only clarification; no CRI/Phase-3 implementation |
 
 ### Primary sources
 
