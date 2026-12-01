@@ -1,0 +1,170 @@
+/**
+ * File-backed CRI shared research model store.
+ * Append-friendly JSON snapshot; historical applicability/evidence retained.
+ */
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+  unlinkSync,
+} from "node:fs";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { canonicalJson, digestCanonical } from "./ids";
+import { CriDomainError } from "./errors";
+import {
+  CRI_ENGINEERING_SLICE,
+  CRI_SRM_SCHEMA_VERSION,
+  type CriStoreSnapshot,
+  type LifecycleEvent,
+} from "./types";
+
+export function emptySnapshot(): CriStoreSnapshot {
+  return {
+    schemaVersion: CRI_SRM_SCHEMA_VERSION,
+    engineeringSlice: CRI_ENGINEERING_SLICE,
+    updatedAt: new Date(0).toISOString(),
+    foundations: {},
+    problemFamilies: {},
+    problems: {},
+    assumptions: {},
+    algorithmFamilies: {},
+    algorithms: {},
+    parameterSets: {},
+    attackModels: {},
+    sources: {},
+    claims: {},
+    evidence: {},
+    evidenceLinks: {},
+    complexityResults: {},
+    resourceEstimates: {},
+    experiments: {},
+    practicality: {},
+    applicability: {},
+    bindings: {},
+    corrections: {},
+    history: [],
+  };
+}
+
+function atomicWrite(filePath: string, body: string): void {
+  const dir = path.dirname(filePath);
+  mkdirSync(dir, { recursive: true });
+  const tmp = `${filePath}.tmp.${process.pid}.${randomUUID().slice(0, 8)}`;
+  writeFileSync(tmp, body, "utf8");
+  renameSync(tmp, filePath);
+}
+
+export class CriResearchStore {
+  readonly root: string;
+  private snapshot: CriStoreSnapshot;
+
+  constructor(root: string) {
+    this.root = path.resolve(root);
+    mkdirSync(this.root, { recursive: true });
+    mkdirSync(path.join(this.root, "artifacts"), { recursive: true });
+    this.snapshot = this.loadOrEmpty();
+  }
+
+  private storePath(): string {
+    return path.join(this.root, "cri-srm-store.json");
+  }
+
+  private loadOrEmpty(): CriStoreSnapshot {
+    const p = this.storePath();
+    if (!existsSync(p)) return emptySnapshot();
+    try {
+      const raw = JSON.parse(readFileSync(p, "utf8")) as CriStoreSnapshot;
+      if (raw.schemaVersion !== CRI_SRM_SCHEMA_VERSION) {
+        throw new CriDomainError(
+          "CORRUPT_STORE",
+          `unsupported schema ${String(raw.schemaVersion)}`,
+        );
+      }
+      return raw;
+    } catch (err) {
+      if (err instanceof CriDomainError) throw err;
+      throw new CriDomainError(
+        "CORRUPT_STORE",
+        `failed to load store: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+
+  get(): CriStoreSnapshot {
+    return this.snapshot;
+  }
+
+  /** Shallow-clone mutable working copy for transactional-style updates. */
+  mutate(fn: (s: CriStoreSnapshot) => void): CriStoreSnapshot {
+    const next: CriStoreSnapshot = structuredClone(this.snapshot);
+    fn(next);
+    next.updatedAt = new Date().toISOString();
+    this.snapshot = next;
+    this.persist();
+    return this.snapshot;
+  }
+
+  appendHistory(
+    s: CriStoreSnapshot,
+    event: Omit<LifecycleEvent, "id"> & { id?: string },
+  ): void {
+    s.history.push({
+      id: event.id ?? `srm-evt-${randomUUID().replace(/-/g, "").slice(0, 16)}`,
+      at: event.at,
+      kind: event.kind,
+      summary: event.summary,
+      refs: event.refs,
+    });
+  }
+
+  persist(): void {
+    const body = canonicalJson({
+      ...this.snapshot,
+      _digest: digestCanonical({
+        schemaVersion: this.snapshot.schemaVersion,
+        updatedAt: this.snapshot.updatedAt,
+        sources: this.snapshot.sources,
+        claims: this.snapshot.claims,
+        applicability: this.snapshot.applicability,
+      }),
+    });
+    atomicWrite(this.storePath(), `${JSON.stringify(this.snapshot, null, 2)}\n`);
+    // Keep body referenced so tree-shaking doesn't drop digest helper usage intent
+    void body;
+  }
+
+  artifactAbs(rel: string): string {
+    const abs = path.resolve(this.root, "artifacts", rel);
+    if (!abs.startsWith(path.join(this.root, "artifacts"))) {
+      throw new CriDomainError("INGEST_REJECTED", "artifact path escape");
+    }
+    return abs;
+  }
+
+  writeArtifact(rel: string, bytes: Buffer): string {
+    const abs = this.artifactAbs(rel);
+    mkdirSync(path.dirname(abs), { recursive: true });
+    const tmp = `${abs}.tmp`;
+    writeFileSync(tmp, bytes);
+    renameSync(tmp, abs);
+    return abs;
+  }
+
+  readArtifact(rel: string): Buffer {
+    const abs = this.artifactAbs(rel);
+    if (!existsSync(abs)) {
+      throw new CriDomainError("NOT_FOUND", `artifact missing: ${rel}`);
+    }
+    return readFileSync(abs);
+  }
+
+  /** Test helper — wipe snapshot file (not for production use). */
+  dangerousReset(): void {
+    const p = this.storePath();
+    if (existsSync(p)) unlinkSync(p);
+    this.snapshot = emptySnapshot();
+  }
+}

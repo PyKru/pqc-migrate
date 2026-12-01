@@ -163,6 +163,15 @@ CVR research intelligence (Phase 2 — no exposure/risk/migration):
   cvr claims list|show|extract|assess|verify-evidence --case <id> …
   cvr scope show --case <id> [--scope <id>|--claim <id>] --store <dir>
 
+CRI shared research intelligence (CRI-ENGINEERING-01 — no Phase 3):
+  cri demo [--store <dir>] [--repo <dir>]
+  cri catalog --store <dir>
+  cri ingest --store <dir> --artifact <path> --title <t> [--published-at <iso>]
+  cri verify --store <dir> --source <id>
+  cri status --store <dir>
+  cri pipeline --store <dir>
+  cri help
+
 Global:
   --version
   --help
@@ -1063,6 +1072,14 @@ async function main() {
   if (cmd === "cvr") {
     const { dispatchCvrCommand } = await import("./cvr-research");
     const result = await dispatchCvrCommand(args);
+    print(result, format);
+    if (result.ok === false) process.exitCode = 1;
+    return;
+  }
+
+  if (cmd === "cri") {
+    const { dispatchCriCommand } = await import("./cri-research");
+    const result = await dispatchCriCommand(args);
     print(result, format);
     if (result.ok === false) process.exitCode = 1;
     return;

@@ -3,13 +3,14 @@
 | Field | Value |
 |---|---|
 | Assignment | `CRI-RESEARCH-MODEL-DESIGN-01` |
-| Status | **`CRI_RESEARCH_MODEL_DESIGN_COMPLETE_PENDING_AUTHORIZATION`** |
-| Implementation authorized? | **No** |
+| Design status | **`CRI_RESEARCH_MODEL_DESIGN_COMPLETE`** |
+| First implementation | **`CRI-ENGINEERING-01`** — see [`../engineering-01/`](../engineering-01/) (`cri/` module, `npm run test:cri` / `npm run demo:cri`) |
+| Implementation authorized? | **Scoped yes** — CRI-ENGINEERING-01 vertical slice only (not full CRI-01…05, not Phase 3) |
 | Governing plan | [`docs/roadmap/cryptographic-resilience-intelligence-roadmap.md`](../../roadmap/cryptographic-resilience-intelligence-roadmap.md) |
 | Design seed | [`docs/cri-01/`](../../cri-01/) @ `a4b8e38` |
 | CRI-00 / Phase 3 | Unchanged / unauthorized — this pack does not alter disposition or interim restrictions |
 
-**This status means architecture + adversarial design review are complete. It is not implementation approval.**
+**Design pack remains the normative model. CRI-ENGINEERING-01 delivers the first executable slice against it; further CRI capability work still needs per-slice authorization.**
 
 ## Why one shared model
 

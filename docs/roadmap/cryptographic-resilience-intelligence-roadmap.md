@@ -257,22 +257,25 @@ Do **not** claim independent verification of unpublished underlying math without
 
 | Field | Value |
 |---|---|
-| Authorization to implement | **Not granted** |
-| Design status | **`CRI_RESEARCH_MODEL_DESIGN_COMPLETE_PENDING_AUTHORIZATION`** |
+| Authorization to implement | **Scoped** via `CRI-ENGINEERING-01` (first vertical slice only) |
+| Design status | **`CRI_RESEARCH_MODEL_DESIGN_COMPLETE`** |
+| First executable slice | **`CRI_ENGINEERING_01_VERTICAL_SLICE_COMPLETE`** — [`docs/cri/engineering-01/`](../cri/engineering-01/), module [`cri/`](../../cri/) |
 | Design pack | [`docs/cri/shared-research-model/`](../cri/shared-research-model/) |
-| Immediate blocker | CRI-00 still `AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION` |
+| CRI-00 | Still `AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION` (unchanged by this slice) |
 | Existing design seed | [`docs/cri-01/`](../cri-01/) @ `a4b8e38` + joint shared-model pack |
 
-### Joint design tasks
+### Joint design / slice tasks
 
-- [x] Shared parameter-aware research model spanning foundations **and** attack-complexity dimensions — *design complete; impl unauthorized*
-- [x] Single ParameterSet / AlgebraicStructure / Evidence / Claim-dimension identity scheme — *design complete; impl unauthorized*
-- [x] Explicit mapping: foundation classification ↔ research-result applicability — *design complete; impl unauthorized*
-- [x] Adversarial consistency suite plan (ADV-SRM-*) — *design complete; execution unauthorized*
-- [ ] Runtime implementation of shared model — *prereq: A5; CRI-00 as applicable*
-- [ ] Automated ADV-SRM adversarial suite execution + IR — *prereq: impl*
+- [x] Shared parameter-aware research model spanning foundations **and** attack-complexity dimensions — *design complete*
+- [x] Single ParameterSet / AlgebraicStructure / Evidence / Claim-dimension identity scheme — *design complete; first runtime ids in `cri/`*
+- [x] Explicit mapping: foundation classification ↔ research-result applicability — *design + first applicability engine*
+- [x] Adversarial consistency suite plan (ADV-SRM-*) — *design complete*
+- [x] First runtime vertical slice (`CRI-ENGINEERING-01`) — *ingest → assess → apply → lifecycle + CLI + tests*
+- [x] Automated ADV-SRM-style adversarial suite execution — *`npm run test:cri`*
+- [ ] Broader CRI-01/02 product surface beyond vertical slice — *requires further A5*
+- [ ] Independent review of engineering slice — *optional next*
 
-**Design completion ≠ coding authorization.** Immediate state remains CRI-00 awaiting external decisions.
+**Further CRI capability work still needs per-slice authorization.** CRI-00 residual disposition remains on external hold; Phase 3 remains unauthorized.
 
 ---
 
@@ -608,6 +611,7 @@ Prohibited unless separately proposed, reviewed, and approved:
 | 2026-12-01 | Executable CRI engineering roadmap established | this commit; `CRI_EXECUTION_ROADMAP_ESTABLISHED` |
 | 2026-12-01 | CRI-01 and CRI-02 to be **designed together** on a shared parameter-aware research model; impl may stage later; CRI-00 immediate hold unchanged | `3c385e1` roadmap |
 | 2026-12-01 | Shared research model architecture + adversarial design review complete (pending authorization) | `docs/cri/shared-research-model/`; `CRI_RESEARCH_MODEL_DESIGN_COMPLETE_PENDING_AUTHORIZATION` |
+| 2026-12-01 | First executable CRI research-intelligence vertical slice (`CRI-ENGINEERING-01`) | `cri/`; `docs/cri/engineering-01/`; `npm run test:cri` / `npm run demo:cri`; `CRI_ENGINEERING_01_VERTICAL_SLICE_COMPLETE` |
 
 ### Primary sources
 

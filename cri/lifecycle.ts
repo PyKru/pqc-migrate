@@ -1,0 +1,363 @@
+/**
+ * Evidence lifecycle — dependency tracking and invalidation.
+ * Historical records are preserved (lifecycle flags; no silent deletion).
+ */
+import { newSrmId } from "./ids";
+import { CriDomainError } from "./errors";
+import type { CriResearchStore } from "./store";
+import type {
+  CorrectionEvent,
+  EvidenceLink,
+  EvidenceLinkKind,
+} from "./types";
+
+function invalidateApplicabilityForEvidence(
+  store: CriResearchStore,
+  evidenceIds: string[],
+  reason: string,
+): string[] {
+  const invalidated: string[] = [];
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    for (const det of Object.values(s.applicability)) {
+      if (det.lifecycle !== "ACTIVE") continue;
+      const depends = det.dependentEvidenceIds.some((id) =>
+        evidenceIds.includes(id),
+      );
+      if (!depends) continue;
+      det.lifecycle = "INVALIDATED";
+      det.invalidatedAt = now;
+      det.invalidationReason = reason;
+      invalidated.push(det.id);
+    }
+    for (const b of Object.values(s.bindings)) {
+      // Invalidate bindings tied to invalidated determinations' parameter sets when reason is param change handled separately
+      void b;
+    }
+  });
+  return invalidated;
+}
+
+export function linkEvidence(
+  store: CriResearchStore,
+  input: {
+    evidenceId: string;
+    claimId: string;
+    kind: EvidenceLinkKind;
+    seed?: string;
+  },
+): EvidenceLink {
+  const snap = store.get();
+  if (!snap.evidence[input.evidenceId]) {
+    throw new CriDomainError("NOT_FOUND", `evidence ${input.evidenceId}`);
+  }
+  if (!snap.claims[input.claimId]) {
+    throw new CriDomainError("NOT_FOUND", `claim ${input.claimId}`);
+  }
+  let link!: EvidenceLink;
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    link = {
+      id: newSrmId("evidenceLink", {
+        seed: input.seed ?? `${input.evidenceId}:${input.claimId}:${input.kind}`,
+      }),
+      fromEvidenceId: input.evidenceId,
+      toClaimId: input.claimId,
+      kind: input.kind,
+      createdAt: now,
+      active: true,
+    };
+    s.evidenceLinks[link.id] = link;
+    store.appendHistory(s, {
+      at: now,
+      kind: "EVIDENCE_LINKED",
+      summary: `${input.kind} ${input.evidenceId} → ${input.claimId}`,
+      refs: { evidenceId: input.evidenceId, claimId: input.claimId },
+    });
+  });
+  return link;
+}
+
+/**
+ * Retraction: mark source/evidence, invalidate dependent applicability, keep history.
+ */
+export function retractSource(
+  store: CriResearchStore,
+  sourceId: string,
+  summary: string,
+): CorrectionEvent {
+  const snap = store.get();
+  const source = snap.sources[sourceId];
+  if (!source) throw new CriDomainError("NOT_FOUND", `source ${sourceId}`);
+
+  const evidenceIds = Object.values(snap.evidence)
+    .filter((e) => e.sourceId === sourceId)
+    .map((e) => e.id);
+
+  let event!: CorrectionEvent;
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    s.sources[sourceId].retracted = true;
+    s.sources[sourceId].lifecycle = "INVALIDATED";
+    for (const eid of evidenceIds) {
+      s.evidence[eid].lifecycle = "INVALIDATED";
+    }
+    for (const claim of Object.values(s.claims)) {
+      if (claim.sourceId !== sourceId || claim.lifecycle !== "ACTIVE") continue;
+      claim.lifecycle = "RETRACTED_DEPENDENT";
+      for (const dim of claim.dimensions) {
+        if (
+          dim.epistemicState !== "NOT_APPLICABLE" &&
+          dim.epistemicState !== "OUT_OF_SCOPE"
+        ) {
+          dim.epistemicState = "RETRACTED";
+        }
+      }
+      // Add retracting links from primary evidence
+      for (const eid of evidenceIds) {
+        const lid = newSrmId("evidenceLink", {
+          seed: `retract:${eid}:${claim.id}`,
+        });
+        s.evidenceLinks[lid] = {
+          id: lid,
+          fromEvidenceId: eid,
+          toClaimId: claim.id,
+          kind: "RETRACTS",
+          createdAt: now,
+          active: true,
+        };
+      }
+    }
+
+    const invalidated: string[] = [];
+    for (const det of Object.values(s.applicability)) {
+      if (det.lifecycle !== "ACTIVE") continue;
+      const claim = s.claims[det.claimId];
+      if (claim?.sourceId === sourceId || det.dependentEvidenceIds.some((id) => evidenceIds.includes(id))) {
+        det.lifecycle = "INVALIDATED";
+        det.invalidatedAt = now;
+        det.invalidationReason = `Retraction: ${summary}`;
+        invalidated.push(det.id);
+      }
+    }
+
+    event = {
+      id: newSrmId("correction", { seed: `retract:${sourceId}:${now}` }),
+      kind: "retract",
+      sourceId,
+      summary,
+      createdAt: now,
+      invalidatedApplicabilityIds: invalidated,
+    };
+    s.corrections[event.id] = event;
+    store.appendHistory(s, {
+      at: now,
+      kind: "SOURCE_RETRACTED",
+      summary,
+      refs: { sourceId, correctionId: event.id },
+    });
+  });
+
+  return event;
+}
+
+/**
+ * Integrity failure invalidates dependent trusted conclusions.
+ */
+export function handleIntegrityFailure(
+  store: CriResearchStore,
+  sourceId: string,
+  summary: string,
+): CorrectionEvent {
+  const snap = store.get();
+  const source = snap.sources[sourceId];
+  if (!source) throw new CriDomainError("NOT_FOUND", `source ${sourceId}`);
+
+  const evidenceIds = Object.values(snap.evidence)
+    .filter((e) => e.sourceId === sourceId)
+    .map((e) => e.id);
+
+  let event!: CorrectionEvent;
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    s.sources[sourceId].integrityFailed = true;
+    s.sources[sourceId].trustClass = "INTEGRITY_FAILED";
+    for (const eid of evidenceIds) {
+      s.evidence[eid].trustClass = "INTEGRITY_FAILED";
+    }
+    const invalidated: string[] = [];
+    for (const det of Object.values(s.applicability)) {
+      if (det.lifecycle !== "ACTIVE") continue;
+      if (det.dependentEvidenceIds.some((id) => evidenceIds.includes(id))) {
+        det.lifecycle = "INVALIDATED";
+        det.invalidatedAt = now;
+        det.invalidationReason = summary;
+        invalidated.push(det.id);
+      }
+    }
+    event = {
+      id: newSrmId("correction", { seed: `integrity:${sourceId}:${now}` }),
+      kind: "integrity_failure",
+      sourceId,
+      summary,
+      createdAt: now,
+      invalidatedApplicabilityIds: invalidated,
+    };
+    s.corrections[event.id] = event;
+    store.appendHistory(s, {
+      at: now,
+      kind: "INTEGRITY_FAILURE_HANDLED",
+      summary,
+      refs: { sourceId },
+    });
+  });
+
+  return event;
+}
+
+/**
+ * Parameter change: supersede old ParameterSet, invalidate stale applicability & bindings.
+ */
+export function supersedeParameterSet(
+  store: CriResearchStore,
+  oldParameterSetId: string,
+  newParameterSetId: string,
+  summary: string,
+): CorrectionEvent {
+  const snap = store.get();
+  if (!snap.parameterSets[oldParameterSetId]) {
+    throw new CriDomainError("NOT_FOUND", `parameter set ${oldParameterSetId}`);
+  }
+  if (!snap.parameterSets[newParameterSetId]) {
+    throw new CriDomainError("NOT_FOUND", `parameter set ${newParameterSetId}`);
+  }
+
+  let event!: CorrectionEvent;
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    s.parameterSets[oldParameterSetId].lifecycle = "SUPERSEDED";
+    s.parameterSets[oldParameterSetId].supersededById = newParameterSetId;
+
+    const invalidated: string[] = [];
+    for (const det of Object.values(s.applicability)) {
+      if (det.lifecycle !== "ACTIVE") continue;
+      if (det.parameterSetId === oldParameterSetId) {
+        det.lifecycle = "INVALIDATED";
+        det.invalidatedAt = now;
+        det.invalidationReason = summary;
+        invalidated.push(det.id);
+      }
+    }
+    for (const b of Object.values(s.bindings)) {
+      if (b.lifecycle !== "ACTIVE") continue;
+      if (b.parameterSetId === oldParameterSetId) {
+        b.lifecycle = "INVALIDATED";
+      }
+    }
+
+    event = {
+      id: newSrmId("correction", {
+        seed: `param:${oldParameterSetId}:${newParameterSetId}`,
+      }),
+      kind: "parameter_change",
+      parameterSetId: oldParameterSetId,
+      summary,
+      createdAt: now,
+      invalidatedApplicabilityIds: invalidated,
+    };
+    s.corrections[event.id] = event;
+    store.appendHistory(s, {
+      at: now,
+      kind: "PARAMETER_SET_SUPERSEDED",
+      summary,
+      refs: {
+        oldParameterSetId,
+        newParameterSetId,
+      },
+    });
+  });
+
+  return event;
+}
+
+export function addContradictionEvidence(
+  store: CriResearchStore,
+  input: {
+    sourceId: string;
+    claimId: string;
+    summary: string;
+    seed?: string;
+  },
+): { evidenceId: string; linkId: string } {
+  const snap = store.get();
+  if (!snap.sources[input.sourceId]) {
+    throw new CriDomainError("NOT_FOUND", `source ${input.sourceId}`);
+  }
+  if (!snap.claims[input.claimId]) {
+    throw new CriDomainError("NOT_FOUND", `claim ${input.claimId}`);
+  }
+  let evidenceId = "";
+  let linkId = "";
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    evidenceId = newSrmId("evidence", {
+      seed: input.seed ?? `contra:${input.claimId}:${input.sourceId}`,
+    });
+    s.evidence[evidenceId] = {
+      id: evidenceId,
+      version: 1,
+      sourceId: input.sourceId,
+      evidenceClass: "EV_CONTRADICTION",
+      trustClass: "QUARANTINED",
+      summary: input.summary,
+      claimId: input.claimId,
+      lifecycle: "ACTIVE",
+      createdAt: now,
+    };
+    linkId = newSrmId("evidenceLink", {
+      seed: `contra-link:${evidenceId}:${input.claimId}`,
+    });
+    s.evidenceLinks[linkId] = {
+      id: linkId,
+      fromEvidenceId: evidenceId,
+      toClaimId: input.claimId,
+      kind: "CONTRADICTS",
+      createdAt: now,
+      active: true,
+    };
+    // Mark disputed dimensions — keep contradictory evidence visible
+    const claim = s.claims[input.claimId];
+    let marked = false;
+    for (const dim of claim.dimensions) {
+      if (dim.epistemicState === "RETRACTED" || dim.epistemicState === "OUT_OF_SCOPE") {
+        continue;
+      }
+      if (dim.epistemicState === "NOT_APPLICABLE" && dim.code === "DIM_PRACTICAL") {
+        continue;
+      }
+      dim.epistemicState = "DISPUTED";
+      marked = true;
+    }
+    if (!marked) {
+      claim.dimensions.push({
+        id: newSrmId("dimension", { seed: `dispute:${input.claimId}` }),
+        code: "DIM_MATHEMATICAL_RESULT",
+        epistemicState: "DISPUTED",
+        assertionKind: "SOURCE_ASSERTION",
+        value: "contradiction recorded against claim",
+        limitations: ["Conflicting independent evidence linked"],
+        evidenceIds: [evidenceId],
+      });
+    }
+    store.appendHistory(s, {
+      at: now,
+      kind: "CONTRADICTION_RECORDED",
+      summary: input.summary,
+      refs: { claimId: input.claimId, evidenceId },
+    });
+  });
+  return { evidenceId, linkId };
+}
+
+/** Re-export for tests that want direct invalidation by evidence ids. */
+export { invalidateApplicabilityForEvidence };

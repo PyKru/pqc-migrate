@@ -1,0 +1,41 @@
+{
+  "documentId": "cri-eng-01-module-lwe-subset-2024-style",
+  "title": "Structured research note: asymptotic distinguisher under restricted Module-LWE parameters (exercise artifact)",
+  "publicationType": "research-note",
+  "organizationOrAuthor": "Public-style cryptanalysis summary (lab fixture for CRI-ENGINEERING-01)",
+  "publicationDate": "2024-06-15",
+  "documentVersion": "1.0",
+  "sourceUri": "fixture:tests/fixtures/cri/module-lwe-subset-claim.json",
+  "integrityNote": "Local fixture with fixed bytes for reproducible digest; not a live network fetch.",
+  "disclaimer": [
+    "This artifact is for pipeline validation only.",
+    "It does not assert that any NIST PQC algorithm is practically broken.",
+    "Claims are SOURCE_ASSERTION / ASSERTED_UNVERIFIED unless independently linked."
+  ],
+  "claims": [
+    {
+      "id": "mlwe-asymp-mlkem512-only",
+      "title": "Asymptotic Module-LWE distinguishing advantage for ML-KEM-512-class parameters under restricted model",
+      "summary": "Under a classical asymptotic model with non-standard oracle assumptions, a distinguishing advantage is described against Module-LWE instances matching ML-KEM-512 parameter shape (n=256, k=2, q=3329). No concrete classical cost is given. No quantum resource estimate is given. No experimental demonstration is claimed. Results are explicitly stated not to transfer automatically to ML-KEM-768 or ML-KEM-1024, nor to unstructured LWE, nor to all lattice cryptography.",
+      "algorithmFamily": "ML-KEM",
+      "problemFamily": "Module-LWE",
+      "parameterSets": ["ML-KEM-512"],
+      "attackModel": "classical asymptotic",
+      "dimensions": {
+        "mathematicalResult": "asymptotic distinguishing advantage under restricted model",
+        "asymptoticComplexity": "asymptotic (no concrete polynomial bound claimed for practical costs)",
+        "classicalResources": null,
+        "quantumResources": null,
+        "experimentalDemonstration": false,
+        "practicalExploitability": null
+      },
+      "limitations": [
+        "Restricted non-standard attack model",
+        "No concrete resource estimate",
+        "No experimental demonstration",
+        "Does not apply to ML-KEM-768 / ML-KEM-1024 by the source text",
+        "Must not be generalized to all lattice cryptography"
+      ]
+    }
+  ]
+}

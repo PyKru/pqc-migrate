@@ -60,6 +60,8 @@
     "test:cvr:all": "vitest run tests/unit/cvr/",
     "cvr:evidence-broker": "tsx scripts/cvr-evidence-broker.ts",
     "demo:cvr:phase2": "tsx cli/pqc-migrate.ts cvr research demo",
+    "demo:cri": "tsx cli/pqc-migrate.ts cri demo",
+    "test:cri": "vitest run tests/unit/cri/",
     "demo:e2e-exposure-trust-boundary": "tsx scripts/e2e-exposure-trust-boundary-demo.ts",
     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",
     "test:passive-network": "vitest run tests/unit/discovery-engine/passive-network",

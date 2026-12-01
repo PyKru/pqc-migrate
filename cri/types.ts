@@ -1,0 +1,401 @@
+/**
+ * CRI shared research model — versioned entities for CRI-01/CRI-02 vertical slice.
+ * OrganizationalApplicability / Phase 3 fields are intentionally absent.
+ */
+
+export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.0.0" as const;
+export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-01" as const;
+
+export type TrustClass =
+  | "UNTRUSTED"
+  | "QUARANTINED"
+  | "INTEGRITY_VERIFIED"
+  | "INTEGRITY_FAILED"
+  | "REVIEW_ATTESTED";
+
+export type EvidenceClass =
+  | "EV_PRIMARY_PAPER"
+  | "EV_AUTHOR_DISCLOSURE"
+  | "EV_INDEP_ANALYSIS"
+  | "EV_REPRODUCTION"
+  | "EV_BENCHMARK"
+  | "EV_RESOURCE_ESTIMATE"
+  | "EV_PARAM_EVAL"
+  | "EV_CONTRADICTION"
+  | "EV_RETRACTION"
+  | "EV_COMMENTARY";
+
+export type EvidenceLinkKind =
+  | "SUPPORTS"
+  | "CONTRADICTS"
+  | "REPRODUCES"
+  | "RETRACTS"
+  | "COMMENTS_ON";
+
+/** Orthogonal claim / assessment dimensions — never auto-promoted across categories. */
+export type ClaimDimensionCode =
+  | "DIM_MATHEMATICAL_RESULT"
+  | "DIM_ASYMPTOTIC"
+  | "DIM_CLASSICAL_RESOURCES"
+  | "DIM_QUANTUM_RESOURCES"
+  | "DIM_EXPERIMENTAL"
+  | "DIM_PRACTICAL";
+
+export type EpistemicState =
+  | "UNKNOWN"
+  | "ASSERTED_UNVERIFIED"
+  | "CONDITIONALLY_ASSERTED"
+  | "DISPUTED"
+  | "INDEPENDENTLY_SUPPORTED"
+  | "REFUTED"
+  | "RETRACTED"
+  | "NOT_APPLICABLE"
+  | "INSUFFICIENT"
+  | "OUT_OF_SCOPE";
+
+/**
+ * Claim→parameter→asset match outcomes required by CRI-ENGINEERING-01.
+ * Lifecycle INVALIDATED is tracked separately on records.
+ */
+export type ApplicabilityVerdict =
+  | "APPLICABLE"
+  | "PARTIALLY_APPLICABLE"
+  | "NOT_APPLICABLE"
+  | "INSUFFICIENT_EVIDENCE"
+  | "CONFLICTING_EVIDENCE";
+
+export type MatchQuality =
+  | "EXACT"
+  | "PARTIAL_PARAMS"
+  | "FAMILY_ONLY"
+  | "NONE"
+  | "UNKNOWN";
+
+export type StructureClass =
+  | "STRUCTURED_LATTICE"
+  | "UNSTRUCTURED_LATTICE"
+  | "CODE_BASED"
+  | "HASH_BASED"
+  | "MULTIVARIATE"
+  | "ISogeny"
+  | "OTHER"
+  | "UNKNOWN";
+
+export type AssertionKind =
+  | "SOURCE_ASSERTION"
+  | "INDEPENDENTLY_VERIFIED_FACT";
+
+export type RecordLifecycle =
+  | "ACTIVE"
+  | "SUPERSEDED"
+  | "INVALIDATED"
+  | "RETRACTED_DEPENDENT";
+
+export interface MathematicalFoundation {
+  id: string;
+  version: number;
+  name: string;
+  description?: string;
+}
+
+export interface MathematicalProblem {
+  id: string;
+  version: number;
+  foundationId: string;
+  problemFamilyId: string;
+  name: string;
+  description?: string;
+}
+
+export interface ProblemFamily {
+  id: string;
+  version: number;
+  foundationId: string;
+  name: string;
+  aliases?: string[];
+}
+
+export interface SecurityAssumption {
+  id: string;
+  version: number;
+  name: string;
+  problemFamilyId: string;
+  attackModelId?: string;
+  notes?: string[];
+}
+
+export interface AlgorithmFamily {
+  id: string;
+  version: number;
+  name: string;
+  foundationId: string;
+  problemFamilyId: string;
+  constructionKind?: string;
+}
+
+export interface Algorithm {
+  id: string;
+  version: number;
+  algorithmFamilyId: string;
+  name: string;
+  notes?: string[];
+}
+
+export interface ParameterSet {
+  id: string;
+  version: number;
+  algorithmFamilyId: string;
+  algorithmId?: string;
+  publishedName: string;
+  paramTupleHash: string;
+  structureClass: StructureClass;
+  problemFamilyId: string;
+  ringDegree?: number;
+  moduleRank?: number;
+  modulusQ?: string;
+  errorDistribution?: Record<string, unknown>;
+  supersededById?: string;
+  lifecycle: RecordLifecycle;
+  createdAt: string;
+}
+
+export interface AttackModel {
+  id: string;
+  version: number;
+  name: string;
+  classical: boolean;
+  quantum: boolean;
+  asymptotic: boolean;
+  concrete: boolean;
+  online: boolean;
+  offline: boolean;
+  assumptions: string[];
+}
+
+export interface ResearchSource {
+  id: string;
+  version: number;
+  title: string;
+  publisher?: string;
+  publishedAt?: string;
+  sourceUri?: string;
+  contentDigest: string;
+  contentType: string;
+  artifactRelPath?: string;
+  trustClass: TrustClass;
+  evidenceClass: EvidenceClass;
+  provenance: {
+    retrievalMethod: "local-file" | "fixture" | "unavailable";
+    ingestedAt: string;
+    notes?: string[];
+  };
+  retracted: boolean;
+  integrityFailed: boolean;
+  lifecycle: RecordLifecycle;
+}
+
+export interface ClaimDimensionRecord {
+  id: string;
+  code: ClaimDimensionCode;
+  epistemicState: EpistemicState;
+  assertionKind: AssertionKind;
+  value?: string | null;
+  assumptions?: string[];
+  limitations?: string[];
+  evidenceIds: string[];
+}
+
+export interface ResearchClaim {
+  id: string;
+  version: number;
+  sourceId: string;
+  title: string;
+  summary: string;
+  algorithmFamilyId?: string;
+  problemFamilyId?: string;
+  /** Exact parameter sets named by the claim (empty ⇒ family/unknown scope). */
+  parameterSetIds: string[];
+  attackModelId?: string;
+  dimensions: ClaimDimensionRecord[];
+  lifecycle: RecordLifecycle;
+  createdAt: string;
+}
+
+export interface EvidenceItem {
+  id: string;
+  version: number;
+  sourceId: string;
+  evidenceClass: EvidenceClass;
+  trustClass: TrustClass;
+  summary: string;
+  claimId?: string;
+  lifecycle: RecordLifecycle;
+  createdAt: string;
+}
+
+export interface EvidenceLink {
+  id: string;
+  fromEvidenceId: string;
+  toClaimId: string;
+  kind: EvidenceLinkKind;
+  createdAt: string;
+  active: boolean;
+}
+
+export interface ComplexityResult {
+  id: string;
+  claimId: string;
+  attackModelId: string;
+  asymptoticClass?: string;
+  epistemicState: EpistemicState;
+  notes?: string[];
+}
+
+export interface ResourceEstimate {
+  id: string;
+  claimId: string;
+  attackModelId: string;
+  classical?: {
+    time?: string;
+    memory?: string;
+    uncertaintyClass: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+  };
+  quantum?: {
+    qubits?: string;
+    gates?: string;
+    depth?: string;
+    uncertaintyClass: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+    favorableAssumptions?: string[];
+  };
+  epistemicState: EpistemicState;
+  notes?: string[];
+}
+
+export interface ExperimentalDemonstration {
+  id: string;
+  claimId: string;
+  parameterSetIds: string[];
+  demonstrated: boolean;
+  epistemicState: EpistemicState;
+  summary: string;
+}
+
+export interface PracticalityAssessment {
+  id: string;
+  claimId: string;
+  epistemicState: EpistemicState;
+  /** Never auto-set from asymptotic/theoretical dimensions alone. */
+  practicalExploitability: boolean | null;
+  rationale: string;
+  derivedFromDimensionCodes: ClaimDimensionCode[];
+}
+
+export interface ApplicabilityDetermination {
+  id: string;
+  version: number;
+  claimId: string;
+  parameterSetId: string;
+  attackModelId?: string;
+  assetId?: string;
+  matchQuality: MatchQuality;
+  verdict: ApplicabilityVerdict;
+  lifecycle: RecordLifecycle;
+  rationale: string[];
+  dependentEvidenceIds: string[];
+  createdAt: string;
+  invalidatedAt?: string;
+  invalidationReason?: string;
+}
+
+export interface InventoryBinding {
+  id: string;
+  parameterSetId: string;
+  assetId: string;
+  assetLabel?: string;
+  matchQuality: MatchQuality;
+  lifecycle: RecordLifecycle;
+  createdAt: string;
+}
+
+export interface CorrectionEvent {
+  id: string;
+  kind: "retract" | "correct" | "integrity_failure" | "parameter_change";
+  sourceId?: string;
+  evidenceId?: string;
+  claimId?: string;
+  parameterSetId?: string;
+  summary: string;
+  createdAt: string;
+  invalidatedApplicabilityIds: string[];
+}
+
+export interface LifecycleEvent {
+  id: string;
+  at: string;
+  kind: string;
+  summary: string;
+  refs?: Record<string, string>;
+}
+
+export interface CriStoreSnapshot {
+  schemaVersion: typeof CRI_SRM_SCHEMA_VERSION;
+  engineeringSlice: typeof CRI_ENGINEERING_SLICE;
+  updatedAt: string;
+  foundations: Record<string, MathematicalFoundation>;
+  problemFamilies: Record<string, ProblemFamily>;
+  problems: Record<string, MathematicalProblem>;
+  assumptions: Record<string, SecurityAssumption>;
+  algorithmFamilies: Record<string, AlgorithmFamily>;
+  algorithms: Record<string, Algorithm>;
+  parameterSets: Record<string, ParameterSet>;
+  attackModels: Record<string, AttackModel>;
+  sources: Record<string, ResearchSource>;
+  claims: Record<string, ResearchClaim>;
+  evidence: Record<string, EvidenceItem>;
+  evidenceLinks: Record<string, EvidenceLink>;
+  complexityResults: Record<string, ComplexityResult>;
+  resourceEstimates: Record<string, ResourceEstimate>;
+  experiments: Record<string, ExperimentalDemonstration>;
+  practicality: Record<string, PracticalityAssessment>;
+  applicability: Record<string, ApplicabilityDetermination>;
+  bindings: Record<string, InventoryBinding>;
+  corrections: Record<string, CorrectionEvent>;
+  history: LifecycleEvent[];
+}
+
+export interface IngestSourceInput {
+  artifactPath: string;
+  title: string;
+  publisher?: string;
+  publishedAt?: string;
+  sourceUri?: string;
+  evidenceClass?: EvidenceClass;
+  contentType?: string;
+  seed?: string;
+}
+
+export interface ExtractedClaimInput {
+  title: string;
+  summary: string;
+  algorithmFamilyId?: string;
+  problemFamilyId?: string;
+  parameterSetIds?: string[];
+  attackModelId?: string;
+  dimensions?: Array<{
+    code: ClaimDimensionCode;
+    epistemicState: EpistemicState;
+    assertionKind?: AssertionKind;
+    value?: string | null;
+    assumptions?: string[];
+    limitations?: string[];
+  }>;
+  seed?: string;
+}
+
+export interface AssetMatchInput {
+  assetId: string;
+  assetLabel?: string;
+  algorithmFamilyId?: string;
+  parameterSetId?: string;
+  publishedParameterName?: string;
+}

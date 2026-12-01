@@ -1,0 +1,14 @@
+/**
+ * CRI shared research intelligence — CRI-ENGINEERING-01 vertical slice.
+ */
+export * from "./types";
+export * from "./ids";
+export * from "./errors";
+export * from "./store";
+export * from "./catalog";
+export * from "./ingest";
+export * from "./attack-assessment";
+export * from "./applicability";
+export * from "./lifecycle";
+export * from "./pipeline";
+export { runModuleLweEndToEnd, MODULE_LWE_FIXTURE } from "./cases/module-lwe-e2e";

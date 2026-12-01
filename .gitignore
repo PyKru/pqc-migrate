@@ -57,4 +57,5 @@ docs/media/.assurance-demo-capture/
 
 # CVR local stores
 .cvr-store/
+.cri-store/
 .cvr-demo-store/

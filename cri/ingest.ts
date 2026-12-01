@@ -1,0 +1,306 @@
+/**
+ * Research source ingestion with provenance and integrity metadata.
+ * Distinguishes source assertions from independently verified facts at claim time.
+ */
+import {
+  existsSync,
+  lstatSync,
+  readFileSync,
+} from "node:fs";
+import path from "node:path";
+import { contentSha256, newSrmId } from "./ids";
+import { CriDomainError } from "./errors";
+import type { CriResearchStore } from "./store";
+import type {
+  EvidenceItem,
+  ExtractedClaimInput,
+  IngestSourceInput,
+  ResearchClaim,
+  ResearchSource,
+} from "./types";
+
+const MAX_BYTES = 2_000_000;
+
+function resolveUnderRepo(repoRoot: string, candidate: string): string {
+  const abs = path.resolve(repoRoot, candidate);
+  const rel = path.relative(repoRoot, abs);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) {
+    throw new CriDomainError(
+      "INGEST_REJECTED",
+      `artifact path escapes repo root: ${candidate}`,
+    );
+  }
+  return abs;
+}
+
+export interface IngestResult {
+  source: ResearchSource;
+  evidence: EvidenceItem;
+  created: boolean;
+  warnings: string[];
+}
+
+export function ingestResearchSource(
+  store: CriResearchStore,
+  repoRoot: string,
+  input: IngestSourceInput,
+): IngestResult {
+  const warnings: string[] = [];
+  const abs = resolveUnderRepo(repoRoot, input.artifactPath);
+  if (!existsSync(abs)) {
+    throw new CriDomainError("INGEST_REJECTED", `artifact not found: ${abs}`);
+  }
+  const st = lstatSync(abs);
+  if (st.isSymbolicLink()) {
+    throw new CriDomainError("INGEST_REJECTED", "symlink artifact refused");
+  }
+  if (!st.isFile()) {
+    throw new CriDomainError("INGEST_REJECTED", "artifact is not a regular file");
+  }
+  if (st.size > MAX_BYTES) {
+    throw new CriDomainError("INGEST_REJECTED", `artifact exceeds ${MAX_BYTES} bytes`);
+  }
+
+  const bytes = readFileSync(abs);
+  const digest = contentSha256(bytes);
+  const existing = Object.values(store.get().sources).find(
+    (s) => s.contentDigest === digest && s.lifecycle === "ACTIVE",
+  );
+  if (existing) {
+    const ev = Object.values(store.get().evidence).find(
+      (e) => e.sourceId === existing.id,
+    );
+    return {
+      source: existing,
+      evidence: ev!,
+      created: false,
+      warnings: ["source already present for content digest"],
+    };
+  }
+
+  const rel = `${digest.slice(0, 16)}.bin`;
+  store.writeArtifact(rel, bytes);
+
+  let source!: ResearchSource;
+  let evidence!: EvidenceItem;
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    source = {
+      id: newSrmId("source", { seed: input.seed ?? digest }),
+      version: 1,
+      title: input.title,
+      publisher: input.publisher,
+      publishedAt: input.publishedAt,
+      sourceUri: input.sourceUri,
+      contentDigest: digest,
+      contentType: input.contentType ?? "application/json",
+      artifactRelPath: rel,
+      trustClass: "QUARANTINED",
+      evidenceClass: input.evidenceClass ?? "EV_PRIMARY_PAPER",
+      provenance: {
+        retrievalMethod: "local-file",
+        ingestedAt: now,
+        notes: [
+          "Ingested as quarantined research input",
+          "SOURCE_ASSERTION until independent verification linked",
+        ],
+      },
+      retracted: false,
+      integrityFailed: false,
+      lifecycle: "ACTIVE",
+    };
+    s.sources[source.id] = source;
+
+    evidence = {
+      id: newSrmId("evidence", { seed: `${source.id}:primary` }),
+      version: 1,
+      sourceId: source.id,
+      evidenceClass: source.evidenceClass,
+      trustClass: "QUARANTINED",
+      summary: `Primary evidence from ${source.title}`,
+      lifecycle: "ACTIVE",
+      createdAt: now,
+    };
+    s.evidence[evidence.id] = evidence;
+
+    store.appendHistory(s, {
+      at: now,
+      kind: "SOURCE_INGESTED",
+      summary: `Ingested ${source.title} digest=${digest.slice(0, 12)}…`,
+      refs: { sourceId: source.id, evidenceId: evidence.id },
+    });
+  });
+
+  if (!input.publishedAt) {
+    warnings.push("publication date missing — provenance incomplete");
+  }
+
+  return { source, evidence, created: true, warnings };
+}
+
+/**
+ * Re-hash stored artifact; on mismatch mark integrity failure (does not delete history).
+ */
+export function verifySourceIntegrity(
+  store: CriResearchStore,
+  sourceId: string,
+): { ok: boolean; source: ResearchSource; expected: string; actual?: string } {
+  const source = store.get().sources[sourceId];
+  if (!source) throw new CriDomainError("NOT_FOUND", `source ${sourceId}`);
+  if (!source.artifactRelPath) {
+    throw new CriDomainError("INTEGRITY_FAILED", "no artifact bytes to verify");
+  }
+  const bytes = store.readArtifact(source.artifactRelPath);
+  const actual = contentSha256(bytes);
+  if (actual !== source.contentDigest) {
+    store.mutate((s) => {
+      const cur = s.sources[sourceId];
+      cur.integrityFailed = true;
+      cur.trustClass = "INTEGRITY_FAILED";
+      const now = new Date().toISOString();
+      store.appendHistory(s, {
+        at: now,
+        kind: "INTEGRITY_FAILED",
+        summary: `Digest mismatch for ${sourceId}`,
+        refs: { sourceId },
+      });
+    });
+    return {
+      ok: false,
+      source: store.get().sources[sourceId],
+      expected: source.contentDigest,
+      actual,
+    };
+  }
+  return { ok: true, source, expected: source.contentDigest, actual };
+}
+
+/**
+ * Forge/tamper helper for adversarial tests — mutates artifact bytes on disk.
+ */
+export function tamperStoredArtifact(
+  store: CriResearchStore,
+  sourceId: string,
+  suffix = "\nTAMPERED\n",
+): void {
+  const source = store.get().sources[sourceId];
+  if (!source?.artifactRelPath) {
+    throw new CriDomainError("NOT_FOUND", "no artifact");
+  }
+  const bytes = store.readArtifact(source.artifactRelPath);
+  store.writeArtifact(source.artifactRelPath, Buffer.concat([bytes, Buffer.from(suffix)]));
+}
+
+export interface ExtractClaimsResult {
+  claims: ResearchClaim[];
+  evidenceLinksCreated: number;
+}
+
+export function extractClaims(
+  store: CriResearchStore,
+  sourceId: string,
+  inputs: ExtractedClaimInput[],
+): ExtractClaimsResult {
+  const snap = store.get();
+  const source = snap.sources[sourceId];
+  if (!source) throw new CriDomainError("NOT_FOUND", `source ${sourceId}`);
+  if (source.integrityFailed || source.trustClass === "INTEGRITY_FAILED") {
+    throw new CriDomainError(
+      "INTEGRITY_FAILED",
+      "refusing claim extraction from integrity-failed source",
+    );
+  }
+  if (source.retracted) {
+    throw new CriDomainError(
+      "LIFECYCLE_VIOLATION",
+      "refusing claim extraction from retracted source",
+    );
+  }
+
+  const primaryEv = Object.values(snap.evidence).find(
+    (e) => e.sourceId === sourceId && e.lifecycle === "ACTIVE",
+  );
+  if (!primaryEv) {
+    throw new CriDomainError("NOT_FOUND", "primary evidence missing for source");
+  }
+
+  const claims: ResearchClaim[] = [];
+  let links = 0;
+
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    for (const input of inputs) {
+      const claimId = newSrmId("claim", {
+        seed: input.seed ?? `${sourceId}:${input.title}`,
+      });
+      const dimensions = (input.dimensions ?? []).map((d, i) => ({
+        id: newSrmId("dimension", { seed: `${claimId}:${d.code}:${i}` }),
+        code: d.code,
+        epistemicState: d.epistemicState,
+        assertionKind: d.assertionKind ?? "SOURCE_ASSERTION",
+        value: d.value ?? null,
+        assumptions: d.assumptions,
+        limitations: d.limitations,
+        evidenceIds: [primaryEv.id],
+      }));
+
+      // Default: never invent practical exploitability from missing dimensions
+      const hasPractical = dimensions.some((d) => d.code === "DIM_PRACTICAL");
+      if (!hasPractical) {
+        dimensions.push({
+          id: newSrmId("dimension", { seed: `${claimId}:DIM_PRACTICAL` }),
+          code: "DIM_PRACTICAL",
+          epistemicState: "NOT_APPLICABLE",
+          assertionKind: "SOURCE_ASSERTION",
+          value: null,
+          assumptions: [],
+          limitations: [
+            "Practical exploitability not asserted; not inferred from other dimensions",
+          ],
+          evidenceIds: [],
+        });
+      }
+
+      const claim: ResearchClaim = {
+        id: claimId,
+        version: 1,
+        sourceId,
+        title: input.title,
+        summary: input.summary,
+        algorithmFamilyId: input.algorithmFamilyId,
+        problemFamilyId: input.problemFamilyId,
+        parameterSetIds: input.parameterSetIds ?? [],
+        attackModelId: input.attackModelId,
+        dimensions,
+        lifecycle: "ACTIVE",
+        createdAt: now,
+      };
+      s.claims[claimId] = claim;
+      claims.push(claim);
+
+      const linkId = newSrmId("evidenceLink", { seed: `${primaryEv.id}:${claimId}` });
+      s.evidenceLinks[linkId] = {
+        id: linkId,
+        fromEvidenceId: primaryEv.id,
+        toClaimId: claimId,
+        kind: "SUPPORTS",
+        createdAt: now,
+        active: true,
+      };
+      links += 1;
+
+      // Attach claim id on evidence when single-claim convenience
+      if (!s.evidence[primaryEv.id].claimId) {
+        s.evidence[primaryEv.id].claimId = claimId;
+      }
+    }
+    store.appendHistory(s, {
+      at: now,
+      kind: "CLAIMS_EXTRACTED",
+      summary: `Extracted ${inputs.length} claim(s) from ${sourceId}`,
+      refs: { sourceId },
+    });
+  });
+
+  return { claims, evidenceLinksCreated: links };
+}
