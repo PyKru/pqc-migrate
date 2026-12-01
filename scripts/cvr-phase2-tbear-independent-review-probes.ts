@@ -9,13 +9,15 @@
  * OIDC → WebAuthn → authorization → signed-attestation chain.
  */
 import {
-  chmodSync,
+  closeSync,
   existsSync,
+  ftruncateSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readFileSync,
   writeFileSync,
-  unlinkSync,
+  writeSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -1045,8 +1047,20 @@ async function main(): Promise<void> {
     );
     const localPath = ing.artifactStoredPath!;
     const canWrite = !localPath.startsWith("broker:");
-    if (canWrite && existsSync(localPath)) {
-      writeFileSync(localPath, '{"tampered":true}');
+    if (canWrite) {
+      // Same-fd open/truncate/write — avoids existsSync→writeFile TOCTOU.
+      try {
+        const fd = openSync(localPath, "r+");
+        try {
+          const payload = Buffer.from('{"tampered":true}');
+          ftruncateSync(fd, 0);
+          writeSync(fd, payload, 0, payload.length, 0);
+        } finally {
+          closeSync(fd);
+        }
+      } catch {
+        /* not mutable / missing */
+      }
     }
     probe({
       id: "BYPASS-01",

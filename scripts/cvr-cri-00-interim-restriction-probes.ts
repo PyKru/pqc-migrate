@@ -5,11 +5,14 @@
  * Does NOT claim PRODUCTION_VERIFIED. Results are local-lab evidence only.
  */
 import {
-  existsSync,
+  closeSync,
+  ftruncateSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   writeFileSync,
-  readFileSync,
+  writeSync,
+  readSync,
   rmSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -105,10 +108,28 @@ async function main() {
       const localPath = ing.artifactStoredPath!;
       const isLocal = !localPath.startsWith("broker:");
       let mutated = false;
-      if (isLocal && existsSync(localPath)) {
-        writeFileSync(localPath, '{"tampered":true,"probe":"IR-INT-01"}');
-        mutated =
-          readFileSync(localPath, "utf8").includes('"tampered":true');
+      if (isLocal) {
+        // Same-fd open/truncate/write/read — avoids existsSync→write/read TOCTOU.
+        try {
+          const fd = openSync(localPath, "r+");
+          try {
+            const payload = Buffer.from(
+              '{"tampered":true,"probe":"IR-INT-01"}',
+            );
+            ftruncateSync(fd, 0);
+            writeSync(fd, payload, 0, payload.length, 0);
+            const buf = Buffer.alloc(payload.length);
+            const n = readSync(fd, buf, 0, payload.length, 0);
+            mutated = buf
+              .subarray(0, n)
+              .toString("utf8")
+              .includes('"tampered":true');
+          } finally {
+            closeSync(fd);
+          }
+        } catch {
+          mutated = false;
+        }
       }
       // There is no runtime gate that marks this path "untrusted" or blocks
       // treating it as integrity-trusted — documentation-only restriction.

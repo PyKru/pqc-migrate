@@ -2,13 +2,12 @@
  * Research source ingestion with provenance and integrity metadata.
  * Distinguishes source assertions from independently verified facts at claim time.
  */
-import {
-  existsSync,
-  lstatSync,
-  readFileSync,
-  unlinkSync,
-} from "node:fs";
+import { existsSync, unlinkSync } from "node:fs";
 import path from "node:path";
+import {
+  DiscoveryFsError,
+  readFileNoFollowSync,
+} from "../discovery/safe-fs";
 import { contentSha256, newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
 import { claimDecisionContentDigest } from "./claim-content";
@@ -51,21 +50,35 @@ export function ingestResearchSource(
 ): IngestResult {
   const warnings: string[] = [];
   const abs = resolveUnderRepo(repoRoot, input.artifactPath);
-  if (!existsSync(abs)) {
-    throw new CriDomainError("INGEST_REJECTED", `artifact not found: ${abs}`);
+  // TOCTOU-safe: O_NOFOLLOW open → fstat → read on the same fd (never lstat-then-readFile).
+  let bytes: Buffer;
+  try {
+    const raw = readFileNoFollowSync(abs, { maxBytes: MAX_BYTES });
+    bytes = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+  } catch (err) {
+    if (err instanceof DiscoveryFsError) {
+      if (err.code === "SYMLINK_REFUSED") {
+        throw new CriDomainError("INGEST_REJECTED", "symlink artifact refused");
+      }
+      if (err.code === "NOT_A_FILE") {
+        throw new CriDomainError(
+          "INGEST_REJECTED",
+          "artifact is not a regular file",
+        );
+      }
+      if (err.code === "FILE_TOO_LARGE") {
+        throw new CriDomainError(
+          "INGEST_REJECTED",
+          `artifact exceeds ${MAX_BYTES} bytes`,
+        );
+      }
+    }
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "ENOENT") {
+      throw new CriDomainError("INGEST_REJECTED", `artifact not found: ${abs}`);
+    }
+    throw err;
   }
-  const st = lstatSync(abs);
-  if (st.isSymbolicLink()) {
-    throw new CriDomainError("INGEST_REJECTED", "symlink artifact refused");
-  }
-  if (!st.isFile()) {
-    throw new CriDomainError("INGEST_REJECTED", "artifact is not a regular file");
-  }
-  if (st.size > MAX_BYTES) {
-    throw new CriDomainError("INGEST_REJECTED", `artifact exceeds ${MAX_BYTES} bytes`);
-  }
-
-  const bytes = readFileSync(abs);
   const digest = contentSha256(bytes);
   const existing = Object.values(store.get().sources).find(
     (s) => s.contentDigest === digest && s.lifecycle === "ACTIVE",

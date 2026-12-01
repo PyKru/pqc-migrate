@@ -136,14 +136,9 @@ export class ReviewAttestationService {
         detail: "unsupported algorithm",
       };
     }
-    let pubOk = false;
     try {
       this.keyStore.getPublicKey(attestation.signature.keyId);
-      pubOk = true;
     } catch {
-      return { result: "UNKNOWN_KEY", detail: "signing key unknown" };
-    }
-    if (!pubOk) {
       return { result: "UNKNOWN_KEY", detail: "signing key unknown" };
     }
 

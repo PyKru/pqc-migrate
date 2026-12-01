@@ -7,10 +7,7 @@
  */
 import { deterministicToken, newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
-import {
-  consistencyBlocksTrusted,
-  evaluateStructureConsistency,
-} from "./classification-consistency";
+import { evaluateStructureConsistency } from "./classification-consistency";
 import type { CriResearchStore } from "./store";
 import type {
   ClassificationConsistencyOutcome,
@@ -294,10 +291,9 @@ export function analyzeMathematicalFoundation(
   );
 
   // ENG-08 L-FA1 consistency
-  let consistencyOutcome: ClassificationConsistencyOutcome =
-    "INSUFFICIENT_INFORMATION";
-  let consistencyRationale: string[] = [];
-  let blocksTrustedConclusions = true;
+  let consistencyOutcome: ClassificationConsistencyOutcome;
+  let consistencyRationale: string[];
+  let blocksTrustedConclusions: boolean;
 
   if (parameterSetId) {
     const ps = snap.parameterSets[parameterSetId]!;
