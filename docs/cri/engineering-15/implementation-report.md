@@ -87,4 +87,4 @@ Adversarial coverage: OOB edit discovery; dependent invalidate; unrelated preser
 
 ## 8. Commit
 
-Recorded at publish time in git history on `main` (this ENG-15 implementation commit).
+Will be filled immediately after publish on `main`.
