@@ -15,6 +15,7 @@
 | CRI-00 IR-INT enforcement | IR-INT-01 docs-only; 02/03 lab partial; **not** production-verified |
 | CRI-00 org decision readiness | **`CRI_00_ORGANIZATIONAL_DECISION_READINESS_COMPLETE`** @ freeze `d6a9e96` — disposition still incomplete |
 | CRI-00 external handoff | `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED`; intake ready; **0** human acks / decisions — [`external-handoff-record.md`](../cvr-01/cri-00/external-handoff-record.md) · [`decision-intake-register.md`](../cvr-01/cri-00/decision-intake-register.md) |
+| CRI-00 monitoring | Tracking **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`** — [`external-decision-monitoring.md`](../cvr-01/cri-00/external-decision-monitoring.md) (disposition still incomplete) |
 | Org readiness artifacts | [`organizational-decision-readiness.md`](../cvr-01/cri-00/organizational-decision-readiness.md) · [`canonical-evidence-index.md`](../cvr-01/cri-00/canonical-evidence-index.md) · [`executive-decision-sheet.md`](../cvr-01/cri-00/executive-decision-sheet.md) |
 
 **Path decision:** No prior Cryptographic Resilience Intelligence roadmap existed in-repo. This file is created under `docs/roadmap/` as specified by CRI-ROADMAP-UPDATE-02. Related but distinct roadmaps (`docs/design/roadmap.md`, discovery/migration roadmaps) are not replaced.

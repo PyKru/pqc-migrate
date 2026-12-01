@@ -13,6 +13,7 @@
 | Org readiness pack | [`organizational-decision-readiness.md`](./organizational-decision-readiness.md) · [`canonical-evidence-index.md`](./canonical-evidence-index.md) · [`executive-decision-sheet.md`](./executive-decision-sheet.md) |
 | External handoff | [`external-handoff-record.md`](./external-handoff-record.md) — still `SUBMISSION_UNVERIFIED`; no human ack |
 | Decision intake | [`decision-intake-register.md`](./decision-intake-register.md) — **0** decisions received |
+| Tracking (not disposition) | **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`** — [`external-decision-monitoring.md`](./external-decision-monitoring.md) |
 | Independent review event | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
 | Disposition dossiers baseline | `68597c2` |
 | Authority mapping commits | `a204ef5`, `7c6b589` |
