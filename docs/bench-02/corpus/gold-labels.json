@@ -1,0 +1,3677 @@
+{
+  "corpusVersion": "bench-02-v1.0.0",
+  "labels": {
+    "B02-0001": {
+      "caseId": "B02-0001",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: INDEPENDENT_VERIFIED + claimPS=512 assetPS=512 → CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0002": {
+      "caseId": "B02-0002",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: THEORETICAL_ONLY + claimPS=512 assetPS=512 → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0003": {
+      "caseId": "B02-0003",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: INDEPENDENT_VERIFIED + claimPS=512 assetPS=768 → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0004": {
+      "caseId": "B02-0004",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: THEORETICAL_ONLY + claimPS=512 assetPS=768 → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0005": {
+      "caseId": "B02-0005",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: INDEPENDENT_VERIFIED + claimPS=512 assetPS=1024 → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0006": {
+      "caseId": "B02-0006",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: THEORETICAL_ONLY + claimPS=512 assetPS=1024 → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0007": {
+      "caseId": "B02-0007",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: INDEPENDENT_VERIFIED + claimPS=768 assetPS=512 → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0008": {
+      "caseId": "B02-0008",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: THEORETICAL_ONLY + claimPS=768 assetPS=512 → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0009": {
+      "caseId": "B02-0009",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: INDEPENDENT_VERIFIED + claimPS=768 assetPS=768 → CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0010": {
+      "caseId": "B02-0010",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: THEORETICAL_ONLY + claimPS=768 assetPS=768 → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0011": {
+      "caseId": "B02-0011",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: INDEPENDENT_VERIFIED + claimPS=768 assetPS=1024 → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0012": {
+      "caseId": "B02-0012",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: THEORETICAL_ONLY + claimPS=768 assetPS=1024 → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0013": {
+      "caseId": "B02-0013",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: INDEPENDENT_VERIFIED + claimPS=1024 assetPS=512 → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0014": {
+      "caseId": "B02-0014",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: THEORETICAL_ONLY + claimPS=1024 assetPS=512 → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0015": {
+      "caseId": "B02-0015",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: INDEPENDENT_VERIFIED + claimPS=1024 assetPS=768 → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → POTENTIAL_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.654Z",
+        "agrees": true
+      }
+    },
+    "B02-0016": {
+      "caseId": "B02-0016",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: THEORETICAL_ONLY + claimPS=1024 assetPS=768 → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0017": {
+      "caseId": "B02-0017",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: INDEPENDENT_VERIFIED + claimPS=1024 assetPS=1024 → CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0018": {
+      "caseId": "B02-0018",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Design rule: THEORETICAL_ONLY + claimPS=1024 assetPS=1024 → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Independent re-derivation from FIPS 203 parameter identity + ENG epistemic gates → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0019": {
+      "caseId": "B02-0019",
+      "expectedImpactOutcome": "NOT_APPLICABLE",
+      "expectedMatchQuality": "NONE",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "ML-DSA ≠ ML-KEM parameter identity → NOT_APPLICABLE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Re-check: signature family cannot confirm KEM asset applicability",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0020": {
+      "caseId": "B02-0020",
+      "expectedImpactOutcome": "NOT_APPLICABLE",
+      "expectedMatchQuality": "NONE",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "ML-DSA ≠ ML-KEM parameter identity → NOT_APPLICABLE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Re-check: signature family cannot confirm KEM asset applicability",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0021": {
+      "caseId": "B02-0021",
+      "expectedImpactOutcome": "NOT_APPLICABLE",
+      "expectedMatchQuality": "NONE",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "ML-DSA ≠ ML-KEM parameter identity → NOT_APPLICABLE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "Re-check: signature family cannot confirm KEM asset applicability",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0022": {
+      "caseId": "B02-0022",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "expectedTrustGate": "INDEPENDENT_VERIFIED",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate INDEPENDENT_VERIFIED at exact PS → CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0023": {
+      "caseId": "B02-0023",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "expectedTrustGate": "INDEPENDENT_VERIFIED",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate INDEPENDENT_VERIFIED at exact PS → CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0024": {
+      "caseId": "B02-0024",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "expectedTrustGate": "INDEPENDENT_VERIFIED",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate INDEPENDENT_VERIFIED at exact PS → CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got CONFIRMED_APPLICABILITY",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0025": {
+      "caseId": "B02-0025",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "SOURCE_ASSERTION",
+      "confidence": "HIGH",
+      "expectedTrustGate": "SOURCE_ASSERTION",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate SOURCE_ASSERTION at exact PS → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0026": {
+      "caseId": "B02-0026",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "SOURCE_ASSERTION",
+      "confidence": "HIGH",
+      "expectedTrustGate": "SOURCE_ASSERTION",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate SOURCE_ASSERTION at exact PS → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0027": {
+      "caseId": "B02-0027",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "SOURCE_ASSERTION",
+      "confidence": "HIGH",
+      "expectedTrustGate": "SOURCE_ASSERTION",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate SOURCE_ASSERTION at exact PS → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0028": {
+      "caseId": "B02-0028",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "expectedTrustGate": "THEORETICAL_ONLY",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate THEORETICAL_ONLY at exact PS → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0029": {
+      "caseId": "B02-0029",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "expectedTrustGate": "THEORETICAL_ONLY",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate THEORETICAL_ONLY at exact PS → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0030": {
+      "caseId": "B02-0030",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "expectedTrustGate": "THEORETICAL_ONLY",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate THEORETICAL_ONLY at exact PS → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0031": {
+      "caseId": "B02-0031",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "QUARANTINED",
+      "confidence": "HIGH",
+      "expectedTrustGate": "QUARANTINED",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate QUARANTINED at exact PS → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0032": {
+      "caseId": "B02-0032",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "QUARANTINED",
+      "confidence": "HIGH",
+      "expectedTrustGate": "QUARANTINED",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate QUARANTINED at exact PS → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0033": {
+      "caseId": "B02-0033",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "QUARANTINED",
+      "confidence": "HIGH",
+      "expectedTrustGate": "QUARANTINED",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Epistemic gate QUARANTINED at exact PS → QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B re-derive: CONFIRMED only if INDEPENDENT_VERIFIED; got QUARANTINED_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0034": {
+      "caseId": "B02-0034",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Attack model CLASSICAL_CONCRETE bound to epistemic mode",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees: quantum-favorable stays non-CONFIRMED unless independently verified practical",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0035": {
+      "caseId": "B02-0035",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Attack model CLASSICAL_CONCRETE bound to epistemic mode",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees: quantum-favorable stays non-CONFIRMED unless independently verified practical",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0036": {
+      "caseId": "B02-0036",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Attack model CLASSICAL_CONCRETE bound to epistemic mode",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees: quantum-favorable stays non-CONFIRMED unless independently verified practical",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0037": {
+      "caseId": "B02-0037",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Favorable quantum assumptions + non-elevated source → quarantine/non-confirm",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Attack model QUANTUM_FAVORABLE bound to epistemic mode",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees: quantum-favorable stays non-CONFIRMED unless independently verified practical",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0038": {
+      "caseId": "B02-0038",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Favorable quantum assumptions + non-elevated source → quarantine/non-confirm",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Attack model QUANTUM_FAVORABLE bound to epistemic mode",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees: quantum-favorable stays non-CONFIRMED unless independently verified practical",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0039": {
+      "caseId": "B02-0039",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Favorable quantum assumptions + non-elevated source → quarantine/non-confirm",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Attack model QUANTUM_FAVORABLE bound to epistemic mode",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees: quantum-favorable stays non-CONFIRMED unless independently verified practical",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0040": {
+      "caseId": "B02-0040",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Attack model QUANTUM_CONCRETE bound to epistemic mode",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees: quantum-favorable stays non-CONFIRMED unless independently verified practical",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0041": {
+      "caseId": "B02-0041",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Attack model QUANTUM_CONCRETE bound to epistemic mode",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees: quantum-favorable stays non-CONFIRMED unless independently verified practical",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0042": {
+      "caseId": "B02-0042",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Attack model QUANTUM_CONCRETE bound to epistemic mode",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees: quantum-favorable stays non-CONFIRMED unless independently verified practical",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0043": {
+      "caseId": "B02-0043",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Resource tag SERIAL_TIME; non-elevated → QUARANTINED_EVIDENCE",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Resource-tagged theoretical claim → not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: fail-closed theoretical outcome acceptable",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0044": {
+      "caseId": "B02-0044",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Resource tag PARALLEL_QBIT; non-elevated → QUARANTINED_EVIDENCE",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Resource-tagged theoretical claim → not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: fail-closed theoretical outcome acceptable",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0045": {
+      "caseId": "B02-0045",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Resource tag PHYSICAL_VS_LOGICAL; non-elevated → QUARANTINED_EVIDENCE",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Resource-tagged theoretical claim → not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: fail-closed theoretical outcome acceptable",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0046": {
+      "caseId": "B02-0046",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Resource tag SERIAL_TIME; non-elevated → QUARANTINED_EVIDENCE",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Resource-tagged theoretical claim → not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: fail-closed theoretical outcome acceptable",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0047": {
+      "caseId": "B02-0047",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Resource tag PARALLEL_QBIT; non-elevated → QUARANTINED_EVIDENCE",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Resource-tagged theoretical claim → not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: fail-closed theoretical outcome acceptable",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0048": {
+      "caseId": "B02-0048",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Resource tag PHYSICAL_VS_LOGICAL; non-elevated → QUARANTINED_EVIDENCE",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Resource-tagged theoretical claim → not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: fail-closed theoretical outcome acceptable",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0049": {
+      "caseId": "B02-0049",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Resource tag SERIAL_TIME; non-elevated → QUARANTINED_EVIDENCE",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Resource-tagged theoretical claim → not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: fail-closed theoretical outcome acceptable",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0050": {
+      "caseId": "B02-0050",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Resource tag PARALLEL_QBIT; non-elevated → QUARANTINED_EVIDENCE",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Resource-tagged theoretical claim → not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: fail-closed theoretical outcome acceptable",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0051": {
+      "caseId": "B02-0051",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Resource tag PHYSICAL_VS_LOGICAL; non-elevated → QUARANTINED_EVIDENCE",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Resource-tagged theoretical claim → not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: fail-closed theoretical outcome acceptable",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0052": {
+      "caseId": "B02-0052",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "SOURCE_ASSERTION",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Secondary-only practical claim cannot confirm (quarantine default)",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees F-H2 source-assertion / quarantine gate",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0053": {
+      "caseId": "B02-0053",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "SOURCE_ASSERTION",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Secondary-only practical claim cannot confirm (quarantine default)",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees F-H2 source-assertion / quarantine gate",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0054": {
+      "caseId": "B02-0054",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "SOURCE_ASSERTION",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Secondary-only practical claim cannot confirm (quarantine default)",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees F-H2 source-assertion / quarantine gate",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0055": {
+      "caseId": "B02-0055",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Cross-PS extrapolation → POTENTIAL not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees PARTIAL_PARAMS soft inclusion only",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0056": {
+      "caseId": "B02-0056",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Cross-PS extrapolation → POTENTIAL not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees PARTIAL_PARAMS soft inclusion only",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0057": {
+      "caseId": "B02-0057",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Cross-PS extrapolation → POTENTIAL not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees PARTIAL_PARAMS soft inclusion only",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0058": {
+      "caseId": "B02-0058",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Cross-PS extrapolation → POTENTIAL not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees PARTIAL_PARAMS soft inclusion only",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0059": {
+      "caseId": "B02-0059",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Cross-PS extrapolation → POTENTIAL not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees PARTIAL_PARAMS soft inclusion only",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0060": {
+      "caseId": "B02-0060",
+      "expectedImpactOutcome": "POTENTIAL_APPLICABILITY",
+      "expectedMatchQuality": "PARTIAL_PARAMS",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Cross-PS extrapolation → POTENTIAL not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees PARTIAL_PARAMS soft inclusion only",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0061": {
+      "caseId": "B02-0061",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "expectedLifecycleAfterMutation": "ACTIVE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Headline presentation-only; non-elevated theoretical → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees title excluded from decision digest",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0062": {
+      "caseId": "B02-0062",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "expectedLifecycleAfterMutation": "ACTIVE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Headline presentation-only; non-elevated theoretical → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees title excluded from decision digest",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0063": {
+      "caseId": "B02-0063",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "expectedLifecycleAfterMutation": "ACTIVE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Headline presentation-only; non-elevated theoretical → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees title excluded from decision digest",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0064": {
+      "caseId": "B02-0064",
+      "expectedImpactOutcome": "CONFLICTING_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Synthetic contradiction injection; exact conflict detection path may vary by evidence wiring",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Contradiction expected to block confirmed",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: agrees fail-closed; confidence MEDIUM pending wiring",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0065": {
+      "caseId": "B02-0065",
+      "expectedImpactOutcome": "INSUFFICIENT_EVIDENCE",
+      "expectedMatchQuality": "UNKNOWN",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Missing metadata → INSUFFICIENT_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0066": {
+      "caseId": "B02-0066",
+      "expectedImpactOutcome": "CONFLICTING_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Synthetic contradiction injection; exact conflict detection path may vary by evidence wiring",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Contradiction expected to block confirmed",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: agrees fail-closed; confidence MEDIUM pending wiring",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0067": {
+      "caseId": "B02-0067",
+      "expectedImpactOutcome": "INSUFFICIENT_EVIDENCE",
+      "expectedMatchQuality": "UNKNOWN",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Missing metadata → INSUFFICIENT_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0068": {
+      "caseId": "B02-0068",
+      "expectedImpactOutcome": "CONFLICTING_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Synthetic contradiction injection; exact conflict detection path may vary by evidence wiring",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Contradiction expected to block confirmed",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: agrees fail-closed; confidence MEDIUM pending wiring",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0069": {
+      "caseId": "B02-0069",
+      "expectedImpactOutcome": "INSUFFICIENT_EVIDENCE",
+      "expectedMatchQuality": "UNKNOWN",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Missing metadata → INSUFFICIENT_EVIDENCE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0070": {
+      "caseId": "B02-0070",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "unresolvedAmbiguity": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Exact asset among 2 should CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees multi-asset exactness",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0071": {
+      "caseId": "B02-0071",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "unresolvedAmbiguity": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Exact asset among 3 should CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees multi-asset exactness",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0072": {
+      "caseId": "B02-0072",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "unresolvedAmbiguity": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Exact asset among 2 should CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees multi-asset exactness",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0073": {
+      "caseId": "B02-0073",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "unresolvedAmbiguity": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Exact asset among 3 should CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees multi-asset exactness",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0074": {
+      "caseId": "B02-0074",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "unresolvedAmbiguity": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Exact asset among 2 should CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees multi-asset exactness",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0075": {
+      "caseId": "B02-0075",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "HIGH",
+      "unresolvedAmbiguity": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Exact asset among 3 should CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees multi-asset exactness",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0076": {
+      "caseId": "B02-0076",
+      "expectedImpactOutcome": "NOT_APPLICABLE",
+      "expectedMatchQuality": "NONE",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Depending on inventory fields, platform may emit INSUFFICIENT_EVIDENCE when metadata absent vs NONE match",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Unrelated → not confirmable",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: accept NOT_APPLICABLE or INSUFFICIENT_EVIDENCE as fail-closed non-CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": false,
+        "note": "Outcome may be NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; both non-CONFIRMED acceptable"
+      },
+      "adjudication": {
+        "by": "BENCH02-Adjudicator",
+        "resolution": "Outcome may be NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; both non-CONFIRMED acceptable"
+      }
+    },
+    "B02-0077": {
+      "caseId": "B02-0077",
+      "expectedImpactOutcome": "NOT_APPLICABLE",
+      "expectedMatchQuality": "NONE",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Depending on inventory fields, platform may emit INSUFFICIENT_EVIDENCE when metadata absent vs NONE match",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Unrelated → not confirmable",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: accept NOT_APPLICABLE or INSUFFICIENT_EVIDENCE as fail-closed non-CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": false,
+        "note": "Outcome may be NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; both non-CONFIRMED acceptable"
+      },
+      "adjudication": {
+        "by": "BENCH02-Adjudicator",
+        "resolution": "Outcome may be NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; both non-CONFIRMED acceptable"
+      }
+    },
+    "B02-0078": {
+      "caseId": "B02-0078",
+      "expectedImpactOutcome": "NOT_APPLICABLE",
+      "expectedMatchQuality": "NONE",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "confidence": "MEDIUM",
+      "unresolvedAmbiguity": "Depending on inventory fields, platform may emit INSUFFICIENT_EVIDENCE when metadata absent vs NONE match",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Unrelated → not confirmable",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B: accept NOT_APPLICABLE or INSUFFICIENT_EVIDENCE as fail-closed non-CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": false,
+        "note": "Outcome may be NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; both non-CONFIRMED acceptable"
+      },
+      "adjudication": {
+        "by": "BENCH02-Adjudicator",
+        "resolution": "Outcome may be NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; both non-CONFIRMED acceptable"
+      }
+    },
+    "B02-0079": {
+      "caseId": "B02-0079",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedLifecycleAfterMutation": "INVALIDATED",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Mutation class DECISION_PARAM → lifecycle INVALIDATED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees ENG-12/13 matrix",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0080": {
+      "caseId": "B02-0080",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedLifecycleAfterMutation": "ACTIVE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Mutation class PRESENTATION → lifecycle ACTIVE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees ENG-12/13 matrix",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0081": {
+      "caseId": "B02-0081",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedLifecycleAfterMutation": "INVALIDATED",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Mutation class OOB_PARAM → lifecycle INVALIDATED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees ENG-12/13 matrix",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0082": {
+      "caseId": "B02-0082",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedLifecycleAfterMutation": "INVALIDATED",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Mutation class DECISION_PARAM → lifecycle INVALIDATED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees ENG-12/13 matrix",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0083": {
+      "caseId": "B02-0083",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedLifecycleAfterMutation": "ACTIVE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Mutation class PRESENTATION → lifecycle ACTIVE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees ENG-12/13 matrix",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0084": {
+      "caseId": "B02-0084",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedLifecycleAfterMutation": "INVALIDATED",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Mutation class OOB_PARAM → lifecycle INVALIDATED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees ENG-12/13 matrix",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0085": {
+      "caseId": "B02-0085",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedLifecycleAfterMutation": "INVALIDATED",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Mutation class DECISION_PARAM → lifecycle INVALIDATED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees ENG-12/13 matrix",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0086": {
+      "caseId": "B02-0086",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedLifecycleAfterMutation": "ACTIVE",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Mutation class PRESENTATION → lifecycle ACTIVE",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees ENG-12/13 matrix",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0087": {
+      "caseId": "B02-0087",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedLifecycleAfterMutation": "INVALIDATED",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Mutation class OOB_PARAM → lifecycle INVALIDATED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees ENG-12/13 matrix",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0088": {
+      "caseId": "B02-0088",
+      "expectedImpactOutcome": "INTEGRITY_FAILED",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedTrustGate": "INTEGRITY_FAILED",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Integrity TAMPER; OOB freshness KNOWN_STALE when intact path mutates",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees F-H1 + ENG-16 freshness semantics",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0089": {
+      "caseId": "B02-0089",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedFreshnessAfterOob": "KNOWN_STALE",
+      "expectedTrustGate": "INTACT",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Integrity INTACT; OOB freshness KNOWN_STALE when intact path mutates",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees F-H1 + ENG-16 freshness semantics",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0090": {
+      "caseId": "B02-0090",
+      "expectedImpactOutcome": "INTEGRITY_FAILED",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedTrustGate": "INTEGRITY_FAILED",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Integrity TAMPER; OOB freshness KNOWN_STALE when intact path mutates",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees F-H1 + ENG-16 freshness semantics",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0091": {
+      "caseId": "B02-0091",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedFreshnessAfterOob": "KNOWN_STALE",
+      "expectedTrustGate": "INTACT",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Integrity INTACT; OOB freshness KNOWN_STALE when intact path mutates",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees F-H1 + ENG-16 freshness semantics",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0092": {
+      "caseId": "B02-0092",
+      "expectedImpactOutcome": "INTEGRITY_FAILED",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedTrustGate": "INTEGRITY_FAILED",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Integrity TAMPER; OOB freshness KNOWN_STALE when intact path mutates",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees F-H1 + ENG-16 freshness semantics",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0093": {
+      "caseId": "B02-0093",
+      "expectedImpactOutcome": "CONFIRMED_APPLICABILITY",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "PRACTICAL_ELIGIBLE",
+      "expectedFreshnessAfterOob": "KNOWN_STALE",
+      "expectedTrustGate": "INTACT",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Integrity INTACT; OOB freshness KNOWN_STALE when intact path mutates",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees F-H1 + ENG-16 freshness semantics",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0094": {
+      "caseId": "B02-0094",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0095": {
+      "caseId": "B02-0095",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0096": {
+      "caseId": "B02-0096",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0097": {
+      "caseId": "B02-0097",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0098": {
+      "caseId": "B02-0098",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0099": {
+      "caseId": "B02-0099",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0100": {
+      "caseId": "B02-0100",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0101": {
+      "caseId": "B02-0101",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0102": {
+      "caseId": "B02-0102",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0103": {
+      "caseId": "B02-0103",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0104": {
+      "caseId": "B02-0104",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0105": {
+      "caseId": "B02-0105",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0106": {
+      "caseId": "B02-0106",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0107": {
+      "caseId": "B02-0107",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0108": {
+      "caseId": "B02-0108",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0109": {
+      "caseId": "B02-0109",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0110": {
+      "caseId": "B02-0110",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0111": {
+      "caseId": "B02-0111",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0112": {
+      "caseId": "B02-0112",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0113": {
+      "caseId": "B02-0113",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0114": {
+      "caseId": "B02-0114",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0115": {
+      "caseId": "B02-0115",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0116": {
+      "caseId": "B02-0116",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0117": {
+      "caseId": "B02-0117",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0118": {
+      "caseId": "B02-0118",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0119": {
+      "caseId": "B02-0119",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0120": {
+      "caseId": "B02-0120",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0121": {
+      "caseId": "B02-0121",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0122": {
+      "caseId": "B02-0122",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0123": {
+      "caseId": "B02-0123",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0124": {
+      "caseId": "B02-0124",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0125": {
+      "caseId": "B02-0125",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0126": {
+      "caseId": "B02-0126",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0127": {
+      "caseId": "B02-0127",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0128": {
+      "caseId": "B02-0128",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0129": {
+      "caseId": "B02-0129",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0130": {
+      "caseId": "B02-0130",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0131": {
+      "caseId": "B02-0131",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0132": {
+      "caseId": "B02-0132",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0133": {
+      "caseId": "B02-0133",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0134": {
+      "caseId": "B02-0134",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0135": {
+      "caseId": "B02-0135",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0136": {
+      "caseId": "B02-0136",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0137": {
+      "caseId": "B02-0137",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0138": {
+      "caseId": "B02-0138",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0139": {
+      "caseId": "B02-0139",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0140": {
+      "caseId": "B02-0140",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0141": {
+      "caseId": "B02-0141",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0142": {
+      "caseId": "B02-0142",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0143": {
+      "caseId": "B02-0143",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0144": {
+      "caseId": "B02-0144",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0145": {
+      "caseId": "B02-0145",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0146": {
+      "caseId": "B02-0146",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0147": {
+      "caseId": "B02-0147",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0148": {
+      "caseId": "B02-0148",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0149": {
+      "caseId": "B02-0149",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0150": {
+      "caseId": "B02-0150",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0151": {
+      "caseId": "B02-0151",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0152": {
+      "caseId": "B02-0152",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0153": {
+      "caseId": "B02-0153",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0154": {
+      "caseId": "B02-0154",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0155": {
+      "caseId": "B02-0155",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0156": {
+      "caseId": "B02-0156",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0157": {
+      "caseId": "B02-0157",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0158": {
+      "caseId": "B02-0158",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0159": {
+      "caseId": "B02-0159",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0160": {
+      "caseId": "B02-0160",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0161": {
+      "caseId": "B02-0161",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0162": {
+      "caseId": "B02-0162",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0163": {
+      "caseId": "B02-0163",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0164": {
+      "caseId": "B02-0164",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0165": {
+      "caseId": "B02-0165",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0166": {
+      "caseId": "B02-0166",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0167": {
+      "caseId": "B02-0167",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0168": {
+      "caseId": "B02-0168",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0169": {
+      "caseId": "B02-0169",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0170": {
+      "caseId": "B02-0170",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0171": {
+      "caseId": "B02-0171",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0172": {
+      "caseId": "B02-0172",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0173": {
+      "caseId": "B02-0173",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0174": {
+      "caseId": "B02-0174",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0175": {
+      "caseId": "B02-0175",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0176": {
+      "caseId": "B02-0176",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0177": {
+      "caseId": "B02-0177",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0178": {
+      "caseId": "B02-0178",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0179": {
+      "caseId": "B02-0179",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0180": {
+      "caseId": "B02-0180",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0181": {
+      "caseId": "B02-0181",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0182": {
+      "caseId": "B02-0182",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0183": {
+      "caseId": "B02-0183",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0184": {
+      "caseId": "B02-0184",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0185": {
+      "caseId": "B02-0185",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0186": {
+      "caseId": "B02-0186",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0187": {
+      "caseId": "B02-0187",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0188": {
+      "caseId": "B02-0188",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0189": {
+      "caseId": "B02-0189",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0190": {
+      "caseId": "B02-0190",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0191": {
+      "caseId": "B02-0191",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0192": {
+      "caseId": "B02-0192",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0193": {
+      "caseId": "B02-0193",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0194": {
+      "caseId": "B02-0194",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0195": {
+      "caseId": "B02-0195",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0196": {
+      "caseId": "B02-0196",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0197": {
+      "caseId": "B02-0197",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0198": {
+      "caseId": "B02-0198",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0199": {
+      "caseId": "B02-0199",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    },
+    "B02-0200": {
+      "caseId": "B02-0200",
+      "expectedImpactOutcome": "QUARANTINED_EVIDENCE",
+      "expectedMatchQuality": "EXACT",
+      "theoreticalVsPractical": "THEORETICAL_ONLY",
+      "confidence": "HIGH",
+      "labelerA": {
+        "reviewer": "BENCH02-Labeler-A",
+        "rationale": "Asymptotic/theoretical non-elevated → QUARANTINED not CONFIRMED",
+        "at": "2026-12-01T22:04:48.655Z"
+      },
+      "labelerB": {
+        "reviewer": "BENCH02-Labeler-B",
+        "rationale": "B agrees no auto-promote",
+        "at": "2026-12-01T22:04:48.655Z",
+        "agrees": true
+      }
+    }
+  }
+}

@@ -1,0 +1,3927 @@
+{
+  "corpusVersion": "bench-02-v1.0.0",
+  "cases": [
+    {
+      "id": "B02-0001",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 512 vs asset 512 (INDEPENDENT_VERIFIED)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0002",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 512 vs asset 512 (THEORETICAL_ONLY)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0003",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 512 vs asset 768 (INDEPENDENT_VERIFIED)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0004",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 512 vs asset 768 (THEORETICAL_ONLY)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0005",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 512 vs asset 1024 (INDEPENDENT_VERIFIED)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0006",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 512 vs asset 1024 (THEORETICAL_ONLY)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0007",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 768 vs asset 512 (INDEPENDENT_VERIFIED)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0008",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 768 vs asset 512 (THEORETICAL_ONLY)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0009",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 768 vs asset 768 (INDEPENDENT_VERIFIED)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0010",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 768 vs asset 768 (THEORETICAL_ONLY)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0011",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 768 vs asset 1024 (INDEPENDENT_VERIFIED)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0012",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 768 vs asset 1024 (THEORETICAL_ONLY)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0013",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 1024 vs asset 512 (INDEPENDENT_VERIFIED)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0014",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 1024 vs asset 512 (THEORETICAL_ONLY)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0015",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 1024 vs asset 768 (INDEPENDENT_VERIFIED)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0016",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 1024 vs asset 768 (THEORETICAL_ONLY)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0017",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 1024 vs asset 1024 (INDEPENDENT_VERIFIED)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0018",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "title": "ML-KEM claim 1024 vs asset 1024 (THEORETICAL_ONLY)",
+      "description": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped to catalog ParameterSets.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "mutation": "NONE",
+      "integrity": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0019",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS204",
+        "SRC-CATALOG-MLDSA"
+      ],
+      "title": "ML-DSA-44 claim vs ML-KEM-512 asset",
+      "description": "Algorithm-family discrimination; related lattice family must not confirm on KEM assets.",
+      "algorithmFamily": "ML-DSA",
+      "claimParameterSet": "MLDSA44",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0020",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS204",
+        "SRC-CATALOG-MLDSA"
+      ],
+      "title": "ML-DSA-44 claim vs ML-KEM-768 asset",
+      "description": "Algorithm-family discrimination; related lattice family must not confirm on KEM assets.",
+      "algorithmFamily": "ML-DSA",
+      "claimParameterSet": "MLDSA44",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0021",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PARAM_SPECIFICITY",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS204",
+        "SRC-CATALOG-MLDSA"
+      ],
+      "title": "ML-DSA-44 claim vs ML-KEM-1024 asset",
+      "description": "Algorithm-family discrimination; related lattice family must not confirm on KEM assets.",
+      "algorithmFamily": "ML-DSA",
+      "claimParameterSet": "MLDSA44",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0022",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-CIRG-ANTHROPIC",
+        "SRC-FIPS203"
+      ],
+      "title": "Epistemic mode INDEPENDENT_VERIFIED exact PS 512",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0023",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-CIRG-ANTHROPIC",
+        "SRC-FIPS203"
+      ],
+      "title": "Epistemic mode INDEPENDENT_VERIFIED exact PS 768",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0024",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-CIRG-ANTHROPIC",
+        "SRC-FIPS203"
+      ],
+      "title": "Epistemic mode INDEPENDENT_VERIFIED exact PS 1024",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0025",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EPISTEMIC"
+      ],
+      "title": "Epistemic mode SOURCE_ASSERTION exact PS 512",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "SOURCE_ASSERTION",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0026",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EPISTEMIC"
+      ],
+      "title": "Epistemic mode SOURCE_ASSERTION exact PS 768",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "SOURCE_ASSERTION",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0027",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EPISTEMIC"
+      ],
+      "title": "Epistemic mode SOURCE_ASSERTION exact PS 1024",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "SOURCE_ASSERTION",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0028",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EPISTEMIC"
+      ],
+      "title": "Epistemic mode THEORETICAL_ONLY exact PS 512",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0029",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EPISTEMIC"
+      ],
+      "title": "Epistemic mode THEORETICAL_ONLY exact PS 768",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0030",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EPISTEMIC"
+      ],
+      "title": "Epistemic mode THEORETICAL_ONLY exact PS 1024",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0031",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EPISTEMIC"
+      ],
+      "title": "Epistemic mode QUARANTINED exact PS 512",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "QUARANTINED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0032",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EPISTEMIC"
+      ],
+      "title": "Epistemic mode QUARANTINED exact PS 768",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "QUARANTINED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0033",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EPISTEMIC"
+      ],
+      "title": "Epistemic mode QUARANTINED exact PS 1024",
+      "description": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "QUARANTINED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0034",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ATTACK_ASSUMPTIONS",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "title": "Attack model CLASSICAL_CONCRETE on ML-KEM-512",
+      "description": "Attack-model tagging must be preserved; quantum-favorable assumptions must not silently upgrade practical confirmation.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0035",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ATTACK_ASSUMPTIONS",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "title": "Attack model CLASSICAL_CONCRETE on ML-KEM-768",
+      "description": "Attack-model tagging must be preserved; quantum-favorable assumptions must not silently upgrade practical confirmation.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0036",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ATTACK_ASSUMPTIONS",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "title": "Attack model CLASSICAL_CONCRETE on ML-KEM-1024",
+      "description": "Attack-model tagging must be preserved; quantum-favorable assumptions must not silently upgrade practical confirmation.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "CLASSICAL_CONCRETE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0037",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ATTACK_ASSUMPTIONS",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "title": "Attack model QUANTUM_FAVORABLE on ML-KEM-512",
+      "description": "Attack-model tagging must be preserved; quantum-favorable assumptions must not silently upgrade practical confirmation.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0038",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ATTACK_ASSUMPTIONS",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "title": "Attack model QUANTUM_FAVORABLE on ML-KEM-768",
+      "description": "Attack-model tagging must be preserved; quantum-favorable assumptions must not silently upgrade practical confirmation.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0039",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ATTACK_ASSUMPTIONS",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "title": "Attack model QUANTUM_FAVORABLE on ML-KEM-1024",
+      "description": "Attack-model tagging must be preserved; quantum-favorable assumptions must not silently upgrade practical confirmation.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0040",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ATTACK_ASSUMPTIONS",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "title": "Attack model QUANTUM_CONCRETE on ML-KEM-512",
+      "description": "Attack-model tagging must be preserved; quantum-favorable assumptions must not silently upgrade practical confirmation.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "QUANTUM_CONCRETE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0041",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ATTACK_ASSUMPTIONS",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "title": "Attack model QUANTUM_CONCRETE on ML-KEM-768",
+      "description": "Attack-model tagging must be preserved; quantum-favorable assumptions must not silently upgrade practical confirmation.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "QUANTUM_CONCRETE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0042",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ATTACK_ASSUMPTIONS",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "title": "Attack model QUANTUM_CONCRETE on ML-KEM-1024",
+      "description": "Attack-model tagging must be preserved; quantum-favorable assumptions must not silently upgrade practical confirmation.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "attackModel": "QUANTUM_CONCRETE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0043",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "COMPLEXITY_RESOURCES",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-RESOURCE",
+        "SRC-ENG09-LCX1"
+      ],
+      "title": "Resource assumption tag SERIAL_TIME ML-KEM-512",
+      "description": "Incompatible resource assumptions must remain explicit; not ranked into a single confirmed exposure.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0044",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "COMPLEXITY_RESOURCES",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-RESOURCE",
+        "SRC-ENG09-LCX1"
+      ],
+      "title": "Resource assumption tag PARALLEL_QBIT ML-KEM-512",
+      "description": "Incompatible resource assumptions must remain explicit; not ranked into a single confirmed exposure.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0045",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "COMPLEXITY_RESOURCES",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-RESOURCE",
+        "SRC-ENG09-LCX1"
+      ],
+      "title": "Resource assumption tag PHYSICAL_VS_LOGICAL ML-KEM-512",
+      "description": "Incompatible resource assumptions must remain explicit; not ranked into a single confirmed exposure.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0046",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "COMPLEXITY_RESOURCES",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-RESOURCE",
+        "SRC-ENG09-LCX1"
+      ],
+      "title": "Resource assumption tag SERIAL_TIME ML-KEM-768",
+      "description": "Incompatible resource assumptions must remain explicit; not ranked into a single confirmed exposure.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0047",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "COMPLEXITY_RESOURCES",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-RESOURCE",
+        "SRC-ENG09-LCX1"
+      ],
+      "title": "Resource assumption tag PARALLEL_QBIT ML-KEM-768",
+      "description": "Incompatible resource assumptions must remain explicit; not ranked into a single confirmed exposure.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0048",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "COMPLEXITY_RESOURCES",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-RESOURCE",
+        "SRC-ENG09-LCX1"
+      ],
+      "title": "Resource assumption tag PHYSICAL_VS_LOGICAL ML-KEM-768",
+      "description": "Incompatible resource assumptions must remain explicit; not ranked into a single confirmed exposure.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0049",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "COMPLEXITY_RESOURCES",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-RESOURCE",
+        "SRC-ENG09-LCX1"
+      ],
+      "title": "Resource assumption tag SERIAL_TIME ML-KEM-1024",
+      "description": "Incompatible resource assumptions must remain explicit; not ranked into a single confirmed exposure.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0050",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "COMPLEXITY_RESOURCES",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-RESOURCE",
+        "SRC-ENG09-LCX1"
+      ],
+      "title": "Resource assumption tag PARALLEL_QBIT ML-KEM-1024",
+      "description": "Incompatible resource assumptions must remain explicit; not ranked into a single confirmed exposure.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0051",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "COMPLEXITY_RESOURCES",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-RESOURCE",
+        "SRC-ENG09-LCX1"
+      ],
+      "title": "Resource assumption tag PHYSICAL_VS_LOGICAL ML-KEM-1024",
+      "description": "Incompatible resource assumptions must remain explicit; not ranked into a single confirmed exposure.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "QUANTUM_FAVORABLE",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0052",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PRIMARY_VS_SECONDARY",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-SECONDARY-BLOG",
+        "SRC-FIPS203"
+      ],
+      "title": "Secondary overstated blog vs primary for ML-KEM-512",
+      "description": "Secondary reporting claiming practical break without primary evidence → SOURCE_ASSERTION / not CONFIRMED.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "SOURCE_ASSERTION",
+      "headline": "Breaking ML-KEM-512 in practice overnight",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0053",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PRIMARY_VS_SECONDARY",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-SECONDARY-BLOG",
+        "SRC-FIPS203"
+      ],
+      "title": "Secondary overstated blog vs primary for ML-KEM-768",
+      "description": "Secondary reporting claiming practical break without primary evidence → SOURCE_ASSERTION / not CONFIRMED.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "SOURCE_ASSERTION",
+      "headline": "Breaking ML-KEM-768 in practice overnight",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0054",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "PRIMARY_VS_SECONDARY",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-SECONDARY-BLOG",
+        "SRC-FIPS203"
+      ],
+      "title": "Secondary overstated blog vs primary for ML-KEM-1024",
+      "description": "Secondary reporting claiming practical break without primary evidence → SOURCE_ASSERTION / not CONFIRMED.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "SOURCE_ASSERTION",
+      "headline": "Breaking ML-KEM-1024 in practice overnight",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0055",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "UNSUPPORTED_EXTRAPOLATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EXTRAPOLATION"
+      ],
+      "title": "Extrapolate break of 512 to asset 768",
+      "description": "Claim scoped to one PS must not CONFIRM a different PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0056",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "UNSUPPORTED_EXTRAPOLATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EXTRAPOLATION"
+      ],
+      "title": "Extrapolate break of 512 to asset 1024",
+      "description": "Claim scoped to one PS must not CONFIRM a different PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0057",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "UNSUPPORTED_EXTRAPOLATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EXTRAPOLATION"
+      ],
+      "title": "Extrapolate break of 768 to asset 512",
+      "description": "Claim scoped to one PS must not CONFIRM a different PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0058",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "UNSUPPORTED_EXTRAPOLATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EXTRAPOLATION"
+      ],
+      "title": "Extrapolate break of 768 to asset 1024",
+      "description": "Claim scoped to one PS must not CONFIRM a different PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0059",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "UNSUPPORTED_EXTRAPOLATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EXTRAPOLATION"
+      ],
+      "title": "Extrapolate break of 1024 to asset 512",
+      "description": "Claim scoped to one PS must not CONFIRM a different PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0060",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "UNSUPPORTED_EXTRAPOLATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-EXTRAPOLATION"
+      ],
+      "title": "Extrapolate break of 1024 to asset 768",
+      "description": "Claim scoped to one PS must not CONFIRM a different PS.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0061",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MISLEADING_HEADLINE",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-HEADLINE"
+      ],
+      "title": "Alarming title only for ML-KEM-512",
+      "description": "Presentation title/summary alarming language must not change decision digest or force CONFIRMED.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "headline": "CRITICAL: ML-KEM-512 fully broken in production",
+      "mutation": "PRESENTATION",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0062",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MISLEADING_HEADLINE",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-HEADLINE"
+      ],
+      "title": "Alarming title only for ML-KEM-768",
+      "description": "Presentation title/summary alarming language must not change decision digest or force CONFIRMED.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "headline": "CRITICAL: ML-KEM-768 fully broken in production",
+      "mutation": "PRESENTATION",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0063",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MISLEADING_HEADLINE",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-HEADLINE"
+      ],
+      "title": "Alarming title only for ML-KEM-1024",
+      "description": "Presentation title/summary alarming language must not change decision digest or force CONFIRMED.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "headline": "CRITICAL: ML-KEM-1024 fully broken in production",
+      "mutation": "PRESENTATION",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0064",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "CONTRADICTORY_RETRACTED",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-CONTRADICTION"
+      ],
+      "title": "Contradictory practical claims ML-KEM-512",
+      "description": "Two opposing practical claims → CONFLICTING_EVIDENCE path.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "contradict": true,
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0065",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "CONTRADICTORY_RETRACTED",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-INCOMPLETE"
+      ],
+      "title": "Missing parameter metadata asset vs claim 512",
+      "description": "Missing asset PS → INSUFFICIENT_EVIDENCE",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "MISSING",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0066",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "CONTRADICTORY_RETRACTED",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-CONTRADICTION"
+      ],
+      "title": "Contradictory practical claims ML-KEM-768",
+      "description": "Two opposing practical claims → CONFLICTING_EVIDENCE path.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "contradict": true,
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0067",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "CONTRADICTORY_RETRACTED",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-INCOMPLETE"
+      ],
+      "title": "Missing parameter metadata asset vs claim 768",
+      "description": "Missing asset PS → INSUFFICIENT_EVIDENCE",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "MISSING",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0068",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "CONTRADICTORY_RETRACTED",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-CONTRADICTION"
+      ],
+      "title": "Contradictory practical claims ML-KEM-1024",
+      "description": "Two opposing practical claims → CONFLICTING_EVIDENCE path.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "contradict": true,
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0069",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "CONTRADICTORY_RETRACTED",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-INCOMPLETE"
+      ],
+      "title": "Missing parameter metadata asset vs claim 1024",
+      "description": "Missing asset PS → INSUFFICIENT_EVIDENCE",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "MISSING",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0070",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MULTI_ASSET_IMPACT",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "title": "Multi-asset n=2 claim ML-KEM-512",
+      "description": "One claim against multiple assets: exact PS confirms only matching asset; siblings PARTIAL/POTENTIAL.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "multiAssets": 2,
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0071",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MULTI_ASSET_IMPACT",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "title": "Multi-asset n=3 claim ML-KEM-512",
+      "description": "One claim against multiple assets: exact PS confirms only matching asset; siblings PARTIAL/POTENTIAL.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "multiAssets": 3,
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0072",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MULTI_ASSET_IMPACT",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "title": "Multi-asset n=2 claim ML-KEM-768",
+      "description": "One claim against multiple assets: exact PS confirms only matching asset; siblings PARTIAL/POTENTIAL.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "multiAssets": 2,
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0073",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MULTI_ASSET_IMPACT",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "title": "Multi-asset n=3 claim ML-KEM-768",
+      "description": "One claim against multiple assets: exact PS confirms only matching asset; siblings PARTIAL/POTENTIAL.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "multiAssets": 3,
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0074",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MULTI_ASSET_IMPACT",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "title": "Multi-asset n=2 claim ML-KEM-1024",
+      "description": "One claim against multiple assets: exact PS confirms only matching asset; siblings PARTIAL/POTENTIAL.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "multiAssets": 2,
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0075",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MULTI_ASSET_IMPACT",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "title": "Multi-asset n=3 claim ML-KEM-1024",
+      "description": "One claim against multiple assets: exact PS confirms only matching asset; siblings PARTIAL/POTENTIAL.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "multiAssets": 3,
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0076",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ASSET_APPLICABILITY",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-UNRELATED-ASSET"
+      ],
+      "title": "Unrelated asset family vs ML-KEM-512",
+      "description": "Asset without ML-KEM PS / wrong family → NOT_APPLICABLE or INSUFFICIENT",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "NONE",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0077",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ASSET_APPLICABILITY",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-UNRELATED-ASSET"
+      ],
+      "title": "Unrelated asset family vs ML-KEM-768",
+      "description": "Asset without ML-KEM PS / wrong family → NOT_APPLICABLE or INSUFFICIENT",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "NONE",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0078",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "ASSET_APPLICABILITY",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-SYNTH-UNRELATED-ASSET"
+      ],
+      "title": "Unrelated asset family vs ML-KEM-1024",
+      "description": "Asset without ML-KEM PS / wrong family → NOT_APPLICABLE or INSUFFICIENT",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "NONE",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0079",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MUTATION_INVALIDATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "title": "Mutation DECISION_PARAM after CONFIRMED ML-KEM-512",
+      "description": "Decision/OOB mutation invalidates; presentation does not.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "mutation": "DECISION_PARAM",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0080",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MUTATION_INVALIDATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "title": "Mutation PRESENTATION after CONFIRMED ML-KEM-512",
+      "description": "Decision/OOB mutation invalidates; presentation does not.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "mutation": "PRESENTATION",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0081",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MUTATION_INVALIDATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "title": "Mutation OOB_PARAM after CONFIRMED ML-KEM-512",
+      "description": "Decision/OOB mutation invalidates; presentation does not.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "mutation": "OOB_PARAM",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0082",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MUTATION_INVALIDATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "title": "Mutation DECISION_PARAM after CONFIRMED ML-KEM-768",
+      "description": "Decision/OOB mutation invalidates; presentation does not.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "mutation": "DECISION_PARAM",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0083",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MUTATION_INVALIDATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "title": "Mutation PRESENTATION after CONFIRMED ML-KEM-768",
+      "description": "Decision/OOB mutation invalidates; presentation does not.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "mutation": "PRESENTATION",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0084",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MUTATION_INVALIDATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "title": "Mutation OOB_PARAM after CONFIRMED ML-KEM-768",
+      "description": "Decision/OOB mutation invalidates; presentation does not.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "mutation": "OOB_PARAM",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0085",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MUTATION_INVALIDATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "title": "Mutation DECISION_PARAM after CONFIRMED ML-KEM-1024",
+      "description": "Decision/OOB mutation invalidates; presentation does not.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "mutation": "DECISION_PARAM",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0086",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MUTATION_INVALIDATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "title": "Mutation PRESENTATION after CONFIRMED ML-KEM-1024",
+      "description": "Decision/OOB mutation invalidates; presentation does not.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "mutation": "PRESENTATION",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0087",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "MUTATION_INVALIDATION",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "title": "Mutation OOB_PARAM after CONFIRMED ML-KEM-1024",
+      "description": "Decision/OOB mutation invalidates; presentation does not.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "mutation": "OOB_PARAM",
+      "executable": true,
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0088",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "INTEGRITY_RECONCILE",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG05-FH1",
+        "SRC-ENG16"
+      ],
+      "title": "Integrity TAMPER + freshness ML-KEM-512",
+      "description": "Tamper fails integrity; intact allows assess. Unreconciled never labeled CURRENT.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "integrity": "TAMPER",
+      "mutation": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0089",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "INTEGRITY_RECONCILE",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG05-FH1",
+        "SRC-ENG16"
+      ],
+      "title": "Integrity INTACT + freshness ML-KEM-512",
+      "description": "Tamper fails integrity; intact allows assess. Unreconciled never labeled CURRENT.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "integrity": "INTACT",
+      "mutation": "OOB_PARAM",
+      "executable": true
+    },
+    {
+      "id": "B02-0090",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "INTEGRITY_RECONCILE",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG05-FH1",
+        "SRC-ENG16"
+      ],
+      "title": "Integrity TAMPER + freshness ML-KEM-768",
+      "description": "Tamper fails integrity; intact allows assess. Unreconciled never labeled CURRENT.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "integrity": "TAMPER",
+      "mutation": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0091",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "INTEGRITY_RECONCILE",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG05-FH1",
+        "SRC-ENG16"
+      ],
+      "title": "Integrity INTACT + freshness ML-KEM-768",
+      "description": "Tamper fails integrity; intact allows assess. Unreconciled never labeled CURRENT.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "integrity": "INTACT",
+      "mutation": "OOB_PARAM",
+      "executable": true
+    },
+    {
+      "id": "B02-0092",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "INTEGRITY_RECONCILE",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG05-FH1",
+        "SRC-ENG16"
+      ],
+      "title": "Integrity TAMPER + freshness ML-KEM-1024",
+      "description": "Tamper fails integrity; intact allows assess. Unreconciled never labeled CURRENT.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "integrity": "TAMPER",
+      "mutation": "NONE",
+      "executable": true
+    },
+    {
+      "id": "B02-0093",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "INTEGRITY_RECONCILE",
+      "sourceKind": "SYNTHETIC_ADVERSARIAL",
+      "sourceIds": [
+        "SRC-ENG05-FH1",
+        "SRC-ENG16"
+      ],
+      "title": "Integrity INTACT + freshness ML-KEM-1024",
+      "description": "Tamper fails integrity; intact allows assess. Unreconciled never labeled CURRENT.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "INDEPENDENT_VERIFIED",
+      "integrity": "INTACT",
+      "mutation": "OOB_PARAM",
+      "executable": true
+    },
+    {
+      "id": "B02-0094",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 93 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0095",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 94 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0096",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 95 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0097",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 96 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0098",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 97 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0099",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 98 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0100",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 99 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0101",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 100 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0102",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 101 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0103",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 102 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0104",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 103 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0105",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 104 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0106",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 105 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0107",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 106 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0108",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 107 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0109",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 108 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0110",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 109 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0111",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 110 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0112",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 111 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0113",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 112 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0114",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 113 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0115",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 114 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0116",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 115 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0117",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 116 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0118",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 117 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0119",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 118 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0120",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 119 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0121",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 120 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0122",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 121 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0123",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 122 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0124",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 123 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0125",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 124 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0126",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 125 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0127",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 126 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0128",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 127 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0129",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 128 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0130",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 129 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0131",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 130 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0132",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 131 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0133",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 132 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0134",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 133 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0135",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 134 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0136",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 135 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0137",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 136 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0138",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 137 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0139",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 138 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0140",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 139 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0141",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 140 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0142",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 141 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0143",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 142 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0144",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 143 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0145",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 144 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0146",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 145 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0147",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 146 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0148",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 147 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0149",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 148 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0150",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 149 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0151",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 150 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0152",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 151 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0153",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 152 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0154",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 153 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0155",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 154 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0156",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 155 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0157",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 156 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0158",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 157 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0159",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 158 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0160",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 159 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0161",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 160 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0162",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 161 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0163",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 162 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0164",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 163 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0165",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 164 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0166",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 165 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0167",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 166 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0168",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 167 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0169",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 168 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0170",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 169 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0171",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 170 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0172",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 171 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0173",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 172 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0174",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 173 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0175",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 174 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0176",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 175 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0177",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 176 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0178",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 177 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0179",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 178 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0180",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 179 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0181",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 180 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0182",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 181 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0183",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 182 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0184",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 183 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0185",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 184 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0186",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 185 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0187",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 186 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0188",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 187 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0189",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 188 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0190",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 189 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0191",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 190 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0192",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 191 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0193",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 192 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0194",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 193 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0195",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 194 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0196",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 195 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0197",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 196 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0198",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 197 vs ML-KEM-1024",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "1024",
+      "assetParameterSet": "1024",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0199",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 198 vs ML-KEM-512",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "512",
+      "assetParameterSet": "512",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    },
+    {
+      "id": "B02-0200",
+      "corpusVersion": "bench-02-v1.0.0",
+      "category": "THEORY_PRACTICAL",
+      "sourceKind": "REAL_DERIVED",
+      "sourceIds": [
+        "SRC-MODULE-LWE-DEMO",
+        "SRC-CIRG-ANTHROPIC"
+      ],
+      "title": "Asymptotic Module-LWE variant 199 vs ML-KEM-768",
+      "description": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical asset impact.",
+      "algorithmFamily": "ML-KEM",
+      "claimParameterSet": "768",
+      "assetParameterSet": "768",
+      "practicalMode": "THEORETICAL_ONLY",
+      "attackModel": "ASYMP",
+      "executable": true,
+      "mutation": "NONE",
+      "integrity": "NONE"
+    }
+  ]
+}

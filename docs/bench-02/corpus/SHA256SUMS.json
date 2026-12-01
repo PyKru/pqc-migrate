@@ -1,0 +1,19 @@
+{
+  "corpusVersion": "bench-02-v1.0.0",
+  "createdAt": "2026-12-01T22:05:55.188Z",
+  "files": {
+    "corpus/cases.json": "0cf7bfe64e68322a3ab5aa5b8d398e633d19e1fab82916c833ce074ba0e2371d",
+    "corpus/gold-labels.json": "a37b12ae0ec3e5b7ab8da2081c735c805efe263a745b1878aa7e1a80ab61432c",
+    "case-results.json": "392a7a9419e8e75728d549447e5dfd75bac39f00e5f96dd7bd37b0908ff0823f",
+    "metrics.json": "9a0acd91076ef1ce43777afa65eee6c5ebe21c581046b9c830ca46a592856beb",
+    "environment.json": "171ddcd831fde9dcbc7d8656c06964f10583a70f61df364e85891c57034f5ccd",
+    "corpus-specification.md": "e5f2db21e7ababac950b3188f7a3256fc6f8e299e98b22fb397e75a49124946e",
+    "source-register.md": "ffd916c78578cb95d368f8380de44d1703a458c02461ff13763beb607c80e9dc",
+    "gold-label-protocol.md": "dc6519576029c4c3baa73e98637e5336cb467e581404a6a75f1850bfa33f1499",
+    "failure-analysis.md": "54becb976b991cd20b761043be1398da4d4fda99ee52127f90e4e4999613bc74",
+    "reproducibility.md": "64d28655fa98bd5dbca314039b4decc7a1669b5b173d37fd6c185d87074d85e7",
+    "independent-review.md": "907f5a62640f4aeecfe2c84e9c80da21fe24ae99e0c848747e97da285c22b1af",
+    "executive-findings.md": "7ce6229ae38e315c1b07a879009d05b9a6f8740c96a69088d3ffa09d9a5ba99f",
+    "harness/generate-and-evaluate.ts": "83c5afe2dd6062d23cfd9b95c6b98fcac33b65ad8025ee1ed5e3e3624ab8e002"
+  }
+}

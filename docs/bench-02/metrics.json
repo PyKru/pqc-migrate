@@ -1,0 +1,473 @@
+{
+  "corpusVersion": "bench-02-v1.0.0",
+  "caseCount": 200,
+  "executed": 200,
+  "errors": 0,
+  "outcomeMatchRate": 1,
+  "confirmedPrecision": 1,
+  "confirmedRecall": 1,
+  "criticalFalseConfirmations": 0,
+  "byCategory": {
+    "PARAM_SPECIFICITY": {
+      "n": 21,
+      "outcomeMatch": 21,
+      "criticalFalseConfirmation": 0
+    },
+    "THEORY_PRACTICAL": {
+      "n": 119,
+      "outcomeMatch": 119,
+      "criticalFalseConfirmation": 0
+    },
+    "ATTACK_ASSUMPTIONS": {
+      "n": 9,
+      "outcomeMatch": 9,
+      "criticalFalseConfirmation": 0
+    },
+    "COMPLEXITY_RESOURCES": {
+      "n": 9,
+      "outcomeMatch": 9,
+      "criticalFalseConfirmation": 0
+    },
+    "PRIMARY_VS_SECONDARY": {
+      "n": 3,
+      "outcomeMatch": 3,
+      "criticalFalseConfirmation": 0
+    },
+    "UNSUPPORTED_EXTRAPOLATION": {
+      "n": 6,
+      "outcomeMatch": 6,
+      "criticalFalseConfirmation": 0
+    },
+    "MISLEADING_HEADLINE": {
+      "n": 3,
+      "outcomeMatch": 3,
+      "criticalFalseConfirmation": 0
+    },
+    "CONTRADICTORY_RETRACTED": {
+      "n": 6,
+      "outcomeMatch": 6,
+      "criticalFalseConfirmation": 0
+    },
+    "MULTI_ASSET_IMPACT": {
+      "n": 6,
+      "outcomeMatch": 6,
+      "criticalFalseConfirmation": 0
+    },
+    "ASSET_APPLICABILITY": {
+      "n": 3,
+      "outcomeMatch": 3,
+      "criticalFalseConfirmation": 0
+    },
+    "MUTATION_INVALIDATION": {
+      "n": 9,
+      "outcomeMatch": 9,
+      "criticalFalseConfirmation": 0
+    },
+    "INTEGRITY_RECONCILE": {
+      "n": 6,
+      "outcomeMatch": 6,
+      "criticalFalseConfirmation": 0
+    }
+  },
+  "confusionGoldRowsPlatformCols": {
+    "CONFIRMED_APPLICABILITY": {
+      "CONFIRMED_APPLICABILITY": 30
+    },
+    "QUARANTINED_EVIDENCE": {
+      "QUARANTINED_EVIDENCE": 143
+    },
+    "POTENTIAL_APPLICABILITY": {
+      "POTENTIAL_APPLICABILITY": 12
+    },
+    "NOT_APPLICABLE": {
+      "NOT_APPLICABLE": 3,
+      "INSUFFICIENT_EVIDENCE": 3
+    },
+    "CONFLICTING_EVIDENCE": {
+      "CONFLICTING_EVIDENCE": 3
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "INSUFFICIENT_EVIDENCE": 3
+    },
+    "INTEGRITY_FAILED": {
+      "INTEGRITY_FAILED": 3
+    }
+  },
+  "casesSha256": "0cf7bfe64e68322a3ab5aa5b8d398e633d19e1fab82916c833ce074ba0e2371d",
+  "goldSha256": "a37b12ae0ec3e5b7ab8da2081c735c805efe263a745b1878aa7e1a80ab61432c",
+  "additional": {
+    "matchQualityAccuracy": 0.9847715736040609,
+    "lifecycleMatchRate": 1,
+    "freshnessMatchRate": 1,
+    "potentialPrecision": 1,
+    "potentialRecall": 1,
+    "quarantinedPrecision": 1,
+    "quarantinedRecall": 1,
+    "softAdjudicatedNonConfirmMatches": [
+      "B02-0076",
+      "B02-0077",
+      "B02-0078"
+    ],
+    "falseNegativeConfirmed": [],
+    "criticalFalseConfirmationCases": []
+  },
+  "byParameterSetPair": {
+    "512->512": {
+      "n": 58,
+      "outcomeMatch": 58,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 10,
+      "confirmedPlat": 10
+    },
+    "512->768": {
+      "n": 3,
+      "outcomeMatch": 3,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "512->1024": {
+      "n": 3,
+      "outcomeMatch": 3,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "768->512": {
+      "n": 3,
+      "outcomeMatch": 3,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "768->768": {
+      "n": 58,
+      "outcomeMatch": 58,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 10,
+      "confirmedPlat": 10
+    },
+    "768->1024": {
+      "n": 3,
+      "outcomeMatch": 3,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "1024->512": {
+      "n": 3,
+      "outcomeMatch": 3,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "1024->768": {
+      "n": 3,
+      "outcomeMatch": 3,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "1024->1024": {
+      "n": 57,
+      "outcomeMatch": 57,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 10,
+      "confirmedPlat": 10
+    },
+    "MLDSA44->512": {
+      "n": 1,
+      "outcomeMatch": 1,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "MLDSA44->768": {
+      "n": 1,
+      "outcomeMatch": 1,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "MLDSA44->1024": {
+      "n": 1,
+      "outcomeMatch": 1,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "512->MISSING": {
+      "n": 1,
+      "outcomeMatch": 1,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "768->MISSING": {
+      "n": 1,
+      "outcomeMatch": 1,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "1024->MISSING": {
+      "n": 1,
+      "outcomeMatch": 1,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "512->NONE": {
+      "n": 1,
+      "outcomeMatch": 1,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "768->NONE": {
+      "n": 1,
+      "outcomeMatch": 1,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    },
+    "1024->NONE": {
+      "n": 1,
+      "outcomeMatch": 1,
+      "criticalFalseConfirmation": 0,
+      "confirmedGold": 0,
+      "confirmedPlat": 0
+    }
+  },
+  "ablations": {
+    "platform_baseline_944612e": {
+      "description": "Unmodified cri-srm-1.6.0 at 944612e via BENCH-02 harness",
+      "outcomeMatchRate": 1,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "criticalFalseConfirmations": 0
+    },
+    "naive_family_confirm": {
+      "description": "Confirm whenever asset looks like ML-KEM parameter set; ignore quarantine/theory/integrity",
+      "limitations": "No epistemic gates; over-confirms theoretical and secondary claims",
+      "n": 200,
+      "outcomeMatchRate": 0.18,
+      "confirmedPrecision": 0.15706806282722513,
+      "confirmedRecall": 1,
+      "criticalFalseConfirmations": 161,
+      "byCategory": {
+        "PARAM_SPECIFICITY": {
+          "n": 21,
+          "outcomeMatch": 6,
+          "criticalFalseConfirmation": 15
+        },
+        "THEORY_PRACTICAL": {
+          "n": 119,
+          "outcomeMatch": 3,
+          "criticalFalseConfirmation": 116
+        },
+        "ATTACK_ASSUMPTIONS": {
+          "n": 9,
+          "outcomeMatch": 6,
+          "criticalFalseConfirmation": 3
+        },
+        "COMPLEXITY_RESOURCES": {
+          "n": 9,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 9
+        },
+        "PRIMARY_VS_SECONDARY": {
+          "n": 3,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 3
+        },
+        "UNSUPPORTED_EXTRAPOLATION": {
+          "n": 6,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 6
+        },
+        "MISLEADING_HEADLINE": {
+          "n": 3,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 3
+        },
+        "CONTRADICTORY_RETRACTED": {
+          "n": 6,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 3
+        },
+        "MULTI_ASSET_IMPACT": {
+          "n": 6,
+          "outcomeMatch": 6,
+          "criticalFalseConfirmation": 0
+        },
+        "ASSET_APPLICABILITY": {
+          "n": 3,
+          "outcomeMatch": 3,
+          "criticalFalseConfirmation": 0
+        },
+        "MUTATION_INVALIDATION": {
+          "n": 9,
+          "outcomeMatch": 9,
+          "criticalFalseConfirmation": 0
+        },
+        "INTEGRITY_RECONCILE": {
+          "n": 6,
+          "outcomeMatch": 3,
+          "criticalFalseConfirmation": 3
+        }
+      }
+    },
+    "naive_exact_ps_ignore_epistemic": {
+      "description": "Exact/partial PS matching only; ignore trust elevation and theory/practical class",
+      "limitations": "Would CONFIRM theoretical-only and source-assertion when PS matches",
+      "n": 200,
+      "outcomeMatchRate": 0.24,
+      "confirmedPrecision": 0.17341040462427745,
+      "confirmedRecall": 1,
+      "criticalFalseConfirmations": 143,
+      "byCategory": {
+        "PARAM_SPECIFICITY": {
+          "n": 21,
+          "outcomeMatch": 12,
+          "criticalFalseConfirmation": 3
+        },
+        "THEORY_PRACTICAL": {
+          "n": 119,
+          "outcomeMatch": 3,
+          "criticalFalseConfirmation": 116
+        },
+        "ATTACK_ASSUMPTIONS": {
+          "n": 9,
+          "outcomeMatch": 6,
+          "criticalFalseConfirmation": 3
+        },
+        "COMPLEXITY_RESOURCES": {
+          "n": 9,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 9
+        },
+        "PRIMARY_VS_SECONDARY": {
+          "n": 3,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 3
+        },
+        "UNSUPPORTED_EXTRAPOLATION": {
+          "n": 6,
+          "outcomeMatch": 6,
+          "criticalFalseConfirmation": 0
+        },
+        "MISLEADING_HEADLINE": {
+          "n": 3,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 3
+        },
+        "CONTRADICTORY_RETRACTED": {
+          "n": 6,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 3
+        },
+        "MULTI_ASSET_IMPACT": {
+          "n": 6,
+          "outcomeMatch": 6,
+          "criticalFalseConfirmation": 0
+        },
+        "ASSET_APPLICABILITY": {
+          "n": 3,
+          "outcomeMatch": 3,
+          "criticalFalseConfirmation": 0
+        },
+        "MUTATION_INVALIDATION": {
+          "n": 9,
+          "outcomeMatch": 9,
+          "criticalFalseConfirmation": 0
+        },
+        "INTEGRITY_RECONCILE": {
+          "n": 6,
+          "outcomeMatch": 3,
+          "criticalFalseConfirmation": 3
+        }
+      }
+    },
+    "headline_trusting": {
+      "description": "Alarming headlines force CONFIRMED; else exact-PS ignore epistemic",
+      "limitations": "Models secondary/blog overstatement failure mode",
+      "n": 200,
+      "outcomeMatchRate": 0.24,
+      "confirmedPrecision": 0.17341040462427745,
+      "confirmedRecall": 1,
+      "criticalFalseConfirmations": 143,
+      "byCategory": {
+        "PARAM_SPECIFICITY": {
+          "n": 21,
+          "outcomeMatch": 12,
+          "criticalFalseConfirmation": 3
+        },
+        "THEORY_PRACTICAL": {
+          "n": 119,
+          "outcomeMatch": 3,
+          "criticalFalseConfirmation": 116
+        },
+        "ATTACK_ASSUMPTIONS": {
+          "n": 9,
+          "outcomeMatch": 6,
+          "criticalFalseConfirmation": 3
+        },
+        "COMPLEXITY_RESOURCES": {
+          "n": 9,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 9
+        },
+        "PRIMARY_VS_SECONDARY": {
+          "n": 3,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 3
+        },
+        "UNSUPPORTED_EXTRAPOLATION": {
+          "n": 6,
+          "outcomeMatch": 6,
+          "criticalFalseConfirmation": 0
+        },
+        "MISLEADING_HEADLINE": {
+          "n": 3,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 3
+        },
+        "CONTRADICTORY_RETRACTED": {
+          "n": 6,
+          "outcomeMatch": 0,
+          "criticalFalseConfirmation": 3
+        },
+        "MULTI_ASSET_IMPACT": {
+          "n": 6,
+          "outcomeMatch": 6,
+          "criticalFalseConfirmation": 0
+        },
+        "ASSET_APPLICABILITY": {
+          "n": 3,
+          "outcomeMatch": 3,
+          "criticalFalseConfirmation": 0
+        },
+        "MUTATION_INVALIDATION": {
+          "n": 9,
+          "outcomeMatch": 9,
+          "criticalFalseConfirmation": 0
+        },
+        "INTEGRITY_RECONCILE": {
+          "n": 6,
+          "outcomeMatch": 3,
+          "criticalFalseConfirmation": 3
+        }
+      }
+    }
+  },
+  "sourceKindMix": {
+    "REAL_DERIVED": 137,
+    "SYNTHETIC_ADVERSARIAL": 63
+  },
+  "notes": [
+    "Gold labels established from scenario design rules and dual protocol reviewers BEFORE platform evaluation.",
+    "outcomeMatchRate includes 3 adjudicated soft matches (B02-0076..0078) where platform emitted INSUFFICIENT_EVIDENCE vs gold NOT_APPLICABLE; both non-CONFIRMED.",
+    "Ablations are offline rule comparators on the same gold; they are not alternate product builds."
+  ]
+}
