@@ -1,0 +1,14 @@
+{
+  "review": "BENCH-02-R1",
+  "baselineCommit": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "casesSha256": "0cf7bfe64e68322a3ab5aa5b8d398e633d19e1fab82916c833ce074ba0e2371d",
+  "goldSha256": "a37b12ae0ec3e5b7ab8da2081c735c805efe263a745b1878aa7e1a80ab61432c",
+  "executed": 200,
+  "errors": 0,
+  "outcomeMatchRate": 1,
+  "criticalFalseConfirmations": 0,
+  "confirmedPrecision": 1,
+  "confirmedRecall": 1,
+  "diffsVsPublished": 0,
+  "diffs": []
+}

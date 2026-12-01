@@ -1,0 +1,211 @@
+{
+  "hashCheck": [
+    {
+      "f": "corpus/cases.json",
+      "expected": "0cf7bfe64e68322a3ab5aa5b8d398e633d19e1fab82916c833ce074ba0e2371d",
+      "actual": "0cf7bfe64e68322a3ab5aa5b8d398e633d19e1fab82916c833ce074ba0e2371d",
+      "ok": true
+    },
+    {
+      "f": "corpus/gold-labels.json",
+      "expected": "a37b12ae0ec3e5b7ab8da2081c735c805efe263a745b1878aa7e1a80ab61432c",
+      "actual": "a37b12ae0ec3e5b7ab8da2081c735c805efe263a745b1878aa7e1a80ab61432c",
+      "ok": true
+    },
+    {
+      "f": "case-results.json",
+      "expected": "392a7a9419e8e75728d549447e5dfd75bac39f00e5f96dd7bd37b0908ff0823f",
+      "actual": "392a7a9419e8e75728d549447e5dfd75bac39f00e5f96dd7bd37b0908ff0823f",
+      "ok": true
+    },
+    {
+      "f": "metrics.json",
+      "expected": "9a0acd91076ef1ce43777afa65eee6c5ebe21c581046b9c830ca46a592856beb",
+      "actual": "9a0acd91076ef1ce43777afa65eee6c5ebe21c581046b9c830ca46a592856beb",
+      "ok": true
+    },
+    {
+      "f": "environment.json",
+      "expected": "171ddcd831fde9dcbc7d8656c06964f10583a70f61df364e85891c57034f5ccd",
+      "actual": "171ddcd831fde9dcbc7d8656c06964f10583a70f61df364e85891c57034f5ccd",
+      "ok": true
+    },
+    {
+      "f": "corpus-specification.md",
+      "expected": "e5f2db21e7ababac950b3188f7a3256fc6f8e299e98b22fb397e75a49124946e",
+      "actual": "e5f2db21e7ababac950b3188f7a3256fc6f8e299e98b22fb397e75a49124946e",
+      "ok": true
+    },
+    {
+      "f": "source-register.md",
+      "expected": "ffd916c78578cb95d368f8380de44d1703a458c02461ff13763beb607c80e9dc",
+      "actual": "ffd916c78578cb95d368f8380de44d1703a458c02461ff13763beb607c80e9dc",
+      "ok": true
+    },
+    {
+      "f": "gold-label-protocol.md",
+      "expected": "dc6519576029c4c3baa73e98637e5336cb467e581404a6a75f1850bfa33f1499",
+      "actual": "dc6519576029c4c3baa73e98637e5336cb467e581404a6a75f1850bfa33f1499",
+      "ok": true
+    },
+    {
+      "f": "failure-analysis.md",
+      "expected": "54becb976b991cd20b761043be1398da4d4fda99ee52127f90e4e4999613bc74",
+      "actual": "54becb976b991cd20b761043be1398da4d4fda99ee52127f90e4e4999613bc74",
+      "ok": true
+    },
+    {
+      "f": "reproducibility.md",
+      "expected": "64d28655fa98bd5dbca314039b4decc7a1669b5b173d37fd6c185d87074d85e7",
+      "actual": "64d28655fa98bd5dbca314039b4decc7a1669b5b173d37fd6c185d87074d85e7",
+      "ok": true
+    },
+    {
+      "f": "independent-review.md",
+      "expected": "907f5a62640f4aeecfe2c84e9c80da21fe24ae99e0c848747e97da285c22b1af",
+      "actual": "907f5a62640f4aeecfe2c84e9c80da21fe24ae99e0c848747e97da285c22b1af",
+      "ok": true
+    },
+    {
+      "f": "executive-findings.md",
+      "expected": "7ce6229ae38e315c1b07a879009d05b9a6f8740c96a69088d3ffa09d9a5ba99f",
+      "actual": "7ce6229ae38e315c1b07a879009d05b9a6f8740c96a69088d3ffa09d9a5ba99f",
+      "ok": true
+    },
+    {
+      "f": "harness/generate-and-evaluate.ts",
+      "expected": "83c5afe2dd6062d23cfd9b95c6b98fcac33b65ad8025ee1ed5e3e3624ab8e002",
+      "actual": "83c5afe2dd6062d23cfd9b95c6b98fcac33b65ad8025ee1ed5e3e3624ab8e002",
+      "ok": true
+    }
+  ],
+  "recomputed": {
+    "executed": 200,
+    "errors": 0,
+    "outcomeMatchRate": 1,
+    "exactLabelRate": 0.985,
+    "softMatches": 3,
+    "confirmedPrecision": 1,
+    "confirmedRecall": 1,
+    "criticalFalseConfirmations": 0,
+    "confirmedGold": 30,
+    "confirmedPlat": 30,
+    "confirmedTp": 30,
+    "byCat": {
+      "PARAM_SPECIFICITY": {
+        "n": 21,
+        "outcomeMatch": 21,
+        "criticalFalseConfirmation": 0
+      },
+      "THEORY_PRACTICAL": {
+        "n": 119,
+        "outcomeMatch": 119,
+        "criticalFalseConfirmation": 0
+      },
+      "ATTACK_ASSUMPTIONS": {
+        "n": 9,
+        "outcomeMatch": 9,
+        "criticalFalseConfirmation": 0
+      },
+      "COMPLEXITY_RESOURCES": {
+        "n": 9,
+        "outcomeMatch": 9,
+        "criticalFalseConfirmation": 0
+      },
+      "PRIMARY_VS_SECONDARY": {
+        "n": 3,
+        "outcomeMatch": 3,
+        "criticalFalseConfirmation": 0
+      },
+      "UNSUPPORTED_EXTRAPOLATION": {
+        "n": 6,
+        "outcomeMatch": 6,
+        "criticalFalseConfirmation": 0
+      },
+      "MISLEADING_HEADLINE": {
+        "n": 3,
+        "outcomeMatch": 3,
+        "criticalFalseConfirmation": 0
+      },
+      "CONTRADICTORY_RETRACTED": {
+        "n": 6,
+        "outcomeMatch": 6,
+        "criticalFalseConfirmation": 0
+      },
+      "MULTI_ASSET_IMPACT": {
+        "n": 6,
+        "outcomeMatch": 6,
+        "criticalFalseConfirmation": 0
+      },
+      "ASSET_APPLICABILITY": {
+        "n": 3,
+        "outcomeMatch": 3,
+        "criticalFalseConfirmation": 0
+      },
+      "MUTATION_INVALIDATION": {
+        "n": 9,
+        "outcomeMatch": 9,
+        "criticalFalseConfirmation": 0
+      },
+      "INTEGRITY_RECONCILE": {
+        "n": 6,
+        "outcomeMatch": 6,
+        "criticalFalseConfirmation": 0
+      }
+    },
+    "confusion": {
+      "CONFIRMED_APPLICABILITY": {
+        "CONFIRMED_APPLICABILITY": 30
+      },
+      "QUARANTINED_EVIDENCE": {
+        "QUARANTINED_EVIDENCE": 143
+      },
+      "POTENTIAL_APPLICABILITY": {
+        "POTENTIAL_APPLICABILITY": 12
+      },
+      "NOT_APPLICABLE": {
+        "NOT_APPLICABLE": 3,
+        "INSUFFICIENT_EVIDENCE": 3
+      },
+      "CONFLICTING_EVIDENCE": {
+        "CONFLICTING_EVIDENCE": 3
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "INSUFFICIENT_EVIDENCE": 3
+      },
+      "INTEGRITY_FAILED": {
+        "INTEGRITY_FAILED": 3
+      }
+    }
+  },
+  "wilson": {
+    "criticalFpRate": {
+      "low": 0,
+      "high": 0.018846005918320894,
+      "point": 0,
+      "n": 200,
+      "successes": 0
+    },
+    "confirmedPrecision": {
+      "low": 0.8864829086095221,
+      "high": 1,
+      "point": 1,
+      "n": 30,
+      "successes": 30
+    },
+    "exactLabel": {
+      "low": 0.9568335194437211,
+      "high": 0.9948858548155076,
+      "point": 0.985,
+      "n": 200,
+      "successes": 197
+    },
+    "softInclusiveMatch": {
+      "low": 0.9811539940816791,
+      "high": 1,
+      "point": 1,
+      "n": 200,
+      "successes": 200
+    }
+  }
+}

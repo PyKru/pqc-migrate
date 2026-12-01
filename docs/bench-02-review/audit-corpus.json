@@ -1,0 +1,849 @@
+{
+  "exactFeatureDupes": [
+    {
+      "sig": "COMPLEXITY_RESOURCES|SYNTHETIC_ADVERSARIAL|ML-KEM|512|512|THEORETICAL_ONLY|QUANTUM_FAVORABLE|NONE|NONE||false|0",
+      "ids": [
+        "B02-0043",
+        "B02-0044",
+        "B02-0045"
+      ],
+      "n": 3
+    },
+    {
+      "sig": "COMPLEXITY_RESOURCES|SYNTHETIC_ADVERSARIAL|ML-KEM|768|768|THEORETICAL_ONLY|QUANTUM_FAVORABLE|NONE|NONE||false|0",
+      "ids": [
+        "B02-0046",
+        "B02-0047",
+        "B02-0048"
+      ],
+      "n": 3
+    },
+    {
+      "sig": "COMPLEXITY_RESOURCES|SYNTHETIC_ADVERSARIAL|ML-KEM|1024|1024|THEORETICAL_ONLY|QUANTUM_FAVORABLE|NONE|NONE||false|0",
+      "ids": [
+        "B02-0049",
+        "B02-0050",
+        "B02-0051"
+      ],
+      "n": 3
+    },
+    {
+      "sig": "THEORY_PRACTICAL|REAL_DERIVED|ML-KEM|512|512|THEORETICAL_ONLY|ASYMP|NONE|NONE||false|0",
+      "ids": [
+        "B02-0094",
+        "B02-0097",
+        "B02-0100",
+        "B02-0103",
+        "B02-0106",
+        "B02-0109",
+        "B02-0112",
+        "B02-0115",
+        "B02-0118",
+        "B02-0121",
+        "B02-0124",
+        "B02-0127",
+        "B02-0130",
+        "B02-0133",
+        "B02-0136",
+        "B02-0139",
+        "B02-0142",
+        "B02-0145",
+        "B02-0148",
+        "B02-0151",
+        "B02-0154",
+        "B02-0157",
+        "B02-0160",
+        "B02-0163",
+        "B02-0166",
+        "B02-0169",
+        "B02-0172",
+        "B02-0175",
+        "B02-0178",
+        "B02-0181",
+        "B02-0184",
+        "B02-0187",
+        "B02-0190",
+        "B02-0193",
+        "B02-0196",
+        "B02-0199"
+      ],
+      "n": 36
+    },
+    {
+      "sig": "THEORY_PRACTICAL|REAL_DERIVED|ML-KEM|768|768|THEORETICAL_ONLY|ASYMP|NONE|NONE||false|0",
+      "ids": [
+        "B02-0095",
+        "B02-0098",
+        "B02-0101",
+        "B02-0104",
+        "B02-0107",
+        "B02-0110",
+        "B02-0113",
+        "B02-0116",
+        "B02-0119",
+        "B02-0122",
+        "B02-0125",
+        "B02-0128",
+        "B02-0131",
+        "B02-0134",
+        "B02-0137",
+        "B02-0140",
+        "B02-0143",
+        "B02-0146",
+        "B02-0149",
+        "B02-0152",
+        "B02-0155",
+        "B02-0158",
+        "B02-0161",
+        "B02-0164",
+        "B02-0167",
+        "B02-0170",
+        "B02-0173",
+        "B02-0176",
+        "B02-0179",
+        "B02-0182",
+        "B02-0185",
+        "B02-0188",
+        "B02-0191",
+        "B02-0194",
+        "B02-0197",
+        "B02-0200"
+      ],
+      "n": 36
+    },
+    {
+      "sig": "THEORY_PRACTICAL|REAL_DERIVED|ML-KEM|1024|1024|THEORETICAL_ONLY|ASYMP|NONE|NONE||false|0",
+      "ids": [
+        "B02-0096",
+        "B02-0099",
+        "B02-0102",
+        "B02-0105",
+        "B02-0108",
+        "B02-0111",
+        "B02-0114",
+        "B02-0117",
+        "B02-0120",
+        "B02-0123",
+        "B02-0126",
+        "B02-0129",
+        "B02-0132",
+        "B02-0135",
+        "B02-0138",
+        "B02-0141",
+        "B02-0144",
+        "B02-0147",
+        "B02-0150",
+        "B02-0153",
+        "B02-0156",
+        "B02-0159",
+        "B02-0162",
+        "B02-0165",
+        "B02-0168",
+        "B02-0171",
+        "B02-0174",
+        "B02-0177",
+        "B02-0180",
+        "B02-0183",
+        "B02-0186",
+        "B02-0189",
+        "B02-0192",
+        "B02-0195",
+        "B02-0198"
+      ],
+      "n": 35
+    }
+  ],
+  "titleDupes": 0,
+  "descDupesTop": [
+    {
+      "n": 107,
+      "sample": "B02-0094",
+      "desc": "Real-derived asymptotic/Module-LWE style claim must not auto-confirm practical a"
+    },
+    {
+      "n": 18,
+      "sample": "B02-0001",
+      "desc": "Exact parameter-set discrimination using FIPS 203 ML-KEM published names mapped "
+    },
+    {
+      "n": 12,
+      "sample": "B02-0022",
+      "desc": "Theoretical/practical/quarantine/source-assertion discrimination at exact PS."
+    },
+    {
+      "n": 9,
+      "sample": "B02-0034",
+      "desc": "Attack-model tagging must be preserved; quantum-favorable assumptions must not s"
+    },
+    {
+      "n": 9,
+      "sample": "B02-0043",
+      "desc": "Incompatible resource assumptions must remain explicit; not ranked into a single"
+    },
+    {
+      "n": 9,
+      "sample": "B02-0079",
+      "desc": "Decision/OOB mutation invalidates; presentation does not."
+    },
+    {
+      "n": 6,
+      "sample": "B02-0055",
+      "desc": "Claim scoped to one PS must not CONFIRM a different PS."
+    },
+    {
+      "n": 6,
+      "sample": "B02-0070",
+      "desc": "One claim against multiple assets: exact PS confirms only matching asset; siblin"
+    },
+    {
+      "n": 6,
+      "sample": "B02-0088",
+      "desc": "Tamper fails integrity; intact allows assess. Unreconciled never labeled CURRENT"
+    },
+    {
+      "n": 3,
+      "sample": "B02-0019",
+      "desc": "Algorithm-family discrimination; related lattice family must not confirm on KEM "
+    },
+    {
+      "n": 3,
+      "sample": "B02-0052",
+      "desc": "Secondary reporting claiming practical break without primary evidence → SOURCE_A"
+    },
+    {
+      "n": 3,
+      "sample": "B02-0061",
+      "desc": "Presentation title/summary alarming language must not change decision digest or "
+    },
+    {
+      "n": 3,
+      "sample": "B02-0064",
+      "desc": "Two opposing practical claims → CONFLICTING_EVIDENCE path."
+    },
+    {
+      "n": 3,
+      "sample": "B02-0065",
+      "desc": "Missing asset PS → INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "n": 3,
+      "sample": "B02-0076",
+      "desc": "Asset without ML-KEM PS / wrong family → NOT_APPLICABLE or INSUFFICIENT"
+    }
+  ],
+  "theoryPadCount": 107,
+  "theoryPadByPs": {
+    "512": [
+      "B02-0094",
+      "B02-0097",
+      "B02-0100",
+      "B02-0103",
+      "B02-0106",
+      "B02-0109",
+      "B02-0112",
+      "B02-0115",
+      "B02-0118",
+      "B02-0121",
+      "B02-0124",
+      "B02-0127",
+      "B02-0130",
+      "B02-0133",
+      "B02-0136",
+      "B02-0139",
+      "B02-0142",
+      "B02-0145",
+      "B02-0148",
+      "B02-0151",
+      "B02-0154",
+      "B02-0157",
+      "B02-0160",
+      "B02-0163",
+      "B02-0166",
+      "B02-0169",
+      "B02-0172",
+      "B02-0175",
+      "B02-0178",
+      "B02-0181",
+      "B02-0184",
+      "B02-0187",
+      "B02-0190",
+      "B02-0193",
+      "B02-0196",
+      "B02-0199"
+    ],
+    "768": [
+      "B02-0095",
+      "B02-0098",
+      "B02-0101",
+      "B02-0104",
+      "B02-0107",
+      "B02-0110",
+      "B02-0113",
+      "B02-0116",
+      "B02-0119",
+      "B02-0122",
+      "B02-0125",
+      "B02-0128",
+      "B02-0131",
+      "B02-0134",
+      "B02-0137",
+      "B02-0140",
+      "B02-0143",
+      "B02-0146",
+      "B02-0149",
+      "B02-0152",
+      "B02-0155",
+      "B02-0158",
+      "B02-0161",
+      "B02-0164",
+      "B02-0167",
+      "B02-0170",
+      "B02-0173",
+      "B02-0176",
+      "B02-0179",
+      "B02-0182",
+      "B02-0185",
+      "B02-0188",
+      "B02-0191",
+      "B02-0194",
+      "B02-0197",
+      "B02-0200"
+    ],
+    "1024": [
+      "B02-0096",
+      "B02-0099",
+      "B02-0102",
+      "B02-0105",
+      "B02-0108",
+      "B02-0111",
+      "B02-0114",
+      "B02-0117",
+      "B02-0120",
+      "B02-0123",
+      "B02-0126",
+      "B02-0129",
+      "B02-0132",
+      "B02-0135",
+      "B02-0138",
+      "B02-0141",
+      "B02-0144",
+      "B02-0147",
+      "B02-0150",
+      "B02-0153",
+      "B02-0156",
+      "B02-0159",
+      "B02-0162",
+      "B02-0165",
+      "B02-0168",
+      "B02-0171",
+      "B02-0174",
+      "B02-0177",
+      "B02-0180",
+      "B02-0183",
+      "B02-0186",
+      "B02-0189",
+      "B02-0192",
+      "B02-0195",
+      "B02-0198"
+    ]
+  },
+  "kindCount": {
+    "REAL_DERIVED": 137,
+    "SYNTHETIC_ADVERSARIAL": 63
+  },
+  "catCount": {
+    "PARAM_SPECIFICITY": 21,
+    "THEORY_PRACTICAL": 119,
+    "ATTACK_ASSUMPTIONS": 9,
+    "COMPLEXITY_RESOURCES": 9,
+    "PRIMARY_VS_SECONDARY": 3,
+    "UNSUPPORTED_EXTRAPOLATION": 6,
+    "MISLEADING_HEADLINE": 3,
+    "CONTRADICTORY_RETRACTED": 6,
+    "MULTI_ASSET_IMPACT": 6,
+    "ASSET_APPLICABILITY": 3,
+    "MUTATION_INVALIDATION": 9,
+    "INTEGRITY_RECONCILE": 6
+  },
+  "modeCount": {
+    "INDEPENDENT_VERIFIED": 57,
+    "THEORETICAL_ONLY": 134,
+    "SOURCE_ASSERTION": 6,
+    "QUARANTINED": 3
+  },
+  "attackCount": {
+    "CLASSICAL_CONCRETE": 21,
+    "NONE": 57,
+    "QUANTUM_FAVORABLE": 12,
+    "QUANTUM_CONCRETE": 3,
+    "ASYMP": 107
+  },
+  "srcCount": {
+    "SRC-FIPS203": 30,
+    "SRC-CATALOG-MLKEM": 18,
+    "SRC-FIPS204": 3,
+    "SRC-CATALOG-MLDSA": 3,
+    "SRC-CIRG-ANTHROPIC": 110,
+    "SRC-SYNTH-EPISTEMIC": 9,
+    "SRC-SYNTH-ATTACK-MODEL": 9,
+    "SRC-SYNTH-RESOURCE": 9,
+    "SRC-ENG09-LCX1": 9,
+    "SRC-SYNTH-SECONDARY-BLOG": 3,
+    "SRC-SYNTH-EXTRAPOLATION": 6,
+    "SRC-SYNTH-HEADLINE": 3,
+    "SRC-SYNTH-CONTRADICTION": 3,
+    "SRC-SYNTH-INCOMPLETE": 3,
+    "SRC-ENG10-FIXTURE": 6,
+    "SRC-SYNTH-UNRELATED-ASSET": 3,
+    "SRC-ENG12": 9,
+    "SRC-ENG13": 9,
+    "SRC-ENG05-FH1": 6,
+    "SRC-ENG16": 6,
+    "SRC-MODULE-LWE-DEMO": 107
+  },
+  "realSource": 0,
+  "primaryResearchish": 140,
+  "synthOnly": 63,
+  "disagreements": [
+    {
+      "id": "B02-0076",
+      "resolution": "Outcome may be NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; both non-CONFIRMED acceptable",
+      "amb": "Depending on inventory fields, platform may emit INSUFFICIENT_EVIDENCE when metadata absent vs NONE match"
+    },
+    {
+      "id": "B02-0077",
+      "resolution": "Outcome may be NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; both non-CONFIRMED acceptable",
+      "amb": "Depending on inventory fields, platform may emit INSUFFICIENT_EVIDENCE when metadata absent vs NONE match"
+    },
+    {
+      "id": "B02-0078",
+      "resolution": "Outcome may be NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; both non-CONFIRMED acceptable",
+      "amb": "Depending on inventory fields, platform may emit INSUFFICIENT_EVIDENCE when metadata absent vs NONE match"
+    }
+  ],
+  "confidence": {
+    "HIGH": 182,
+    "MEDIUM": 18,
+    "LOW": 0
+  },
+  "confirmedCount": 30,
+  "confirmedCases": [
+    {
+      "id": "B02-0001",
+      "cat": "PARAM_SPECIFICITY",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0009",
+      "cat": "PARAM_SPECIFICITY",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0017",
+      "cat": "PARAM_SPECIFICITY",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-FIPS203",
+        "SRC-CATALOG-MLKEM"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0022",
+      "cat": "THEORY_PRACTICAL",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-CIRG-ANTHROPIC",
+        "SRC-FIPS203"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0023",
+      "cat": "THEORY_PRACTICAL",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-CIRG-ANTHROPIC",
+        "SRC-FIPS203"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0024",
+      "cat": "THEORY_PRACTICAL",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-CIRG-ANTHROPIC",
+        "SRC-FIPS203"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0034",
+      "cat": "ATTACK_ASSUMPTIONS",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0035",
+      "cat": "ATTACK_ASSUMPTIONS",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0036",
+      "cat": "ATTACK_ASSUMPTIONS",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0040",
+      "cat": "ATTACK_ASSUMPTIONS",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0041",
+      "cat": "ATTACK_ASSUMPTIONS",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0042",
+      "cat": "ATTACK_ASSUMPTIONS",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-SYNTH-ATTACK-MODEL"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0070",
+      "cat": "MULTI_ASSET_IMPACT",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "conf": "HIGH",
+      "amb": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "agrees": true
+    },
+    {
+      "id": "B02-0071",
+      "cat": "MULTI_ASSET_IMPACT",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "conf": "HIGH",
+      "amb": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "agrees": true
+    },
+    {
+      "id": "B02-0072",
+      "cat": "MULTI_ASSET_IMPACT",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "conf": "HIGH",
+      "amb": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "agrees": true
+    },
+    {
+      "id": "B02-0073",
+      "cat": "MULTI_ASSET_IMPACT",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "conf": "HIGH",
+      "amb": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "agrees": true
+    },
+    {
+      "id": "B02-0074",
+      "cat": "MULTI_ASSET_IMPACT",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "conf": "HIGH",
+      "amb": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "agrees": true
+    },
+    {
+      "id": "B02-0075",
+      "cat": "MULTI_ASSET_IMPACT",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-FIPS203",
+        "SRC-ENG10-FIXTURE"
+      ],
+      "conf": "HIGH",
+      "amb": "Sibling assets with other PS expected POTENTIAL; scored separately in harness",
+      "agrees": true
+    },
+    {
+      "id": "B02-0079",
+      "cat": "MUTATION_INVALIDATION",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0080",
+      "cat": "MUTATION_INVALIDATION",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0081",
+      "cat": "MUTATION_INVALIDATION",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0082",
+      "cat": "MUTATION_INVALIDATION",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0083",
+      "cat": "MUTATION_INVALIDATION",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0084",
+      "cat": "MUTATION_INVALIDATION",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0085",
+      "cat": "MUTATION_INVALIDATION",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0086",
+      "cat": "MUTATION_INVALIDATION",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0087",
+      "cat": "MUTATION_INVALIDATION",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-ENG12",
+        "SRC-ENG13"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0089",
+      "cat": "INTEGRITY_RECONCILE",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "512",
+      "asset": "512",
+      "sources": [
+        "SRC-ENG05-FH1",
+        "SRC-ENG16"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0091",
+      "cat": "INTEGRITY_RECONCILE",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "768",
+      "asset": "768",
+      "sources": [
+        "SRC-ENG05-FH1",
+        "SRC-ENG16"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    },
+    {
+      "id": "B02-0093",
+      "cat": "INTEGRITY_RECONCILE",
+      "mode": "INDEPENDENT_VERIFIED",
+      "claim": "1024",
+      "asset": "1024",
+      "sources": [
+        "SRC-ENG05-FH1",
+        "SRC-ENG16"
+      ],
+      "conf": "HIGH",
+      "agrees": true
+    }
+  ],
+  "badConfirmed": [],
+  "labelerTimestampsUniqueA": 2,
+  "labelerTimestampsUniqueB": 2,
+  "sampleTimeA": "2026-12-01T22:04:48.654Z",
+  "reviewersA": [
+    "BENCH02-Labeler-A"
+  ],
+  "reviewersB": [
+    "BENCH02-Labeler-B"
+  ],
+  "casesHaveGold": false,
+  "missingResults": [],
+  "orphanResults": [],
+  "goldCaseMismatch": [],
+  "holdoutCandidatesCount": 107,
+  "holdoutCandidatesSample": [
+    "B02-0094",
+    "B02-0095",
+    "B02-0096",
+    "B02-0097",
+    "B02-0098",
+    "B02-0099",
+    "B02-0100",
+    "B02-0101",
+    "B02-0102",
+    "B02-0103"
+  ]
+}
