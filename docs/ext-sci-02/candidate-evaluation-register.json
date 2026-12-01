@@ -1,0 +1,27 @@
+{
+  "registerVersion": "ext-sci-02-candidates-v1.0.0",
+  "identificationMethod": "public_authorship_on_bench02_r2_primary_sources",
+  "fabricatedContacts": false,
+  "outreachPerformedInThisAssignment": false,
+  "candidates": [
+    {"id": "CAND-001", "name": "Ward Beullens", "evidenceSourceId": "SRC-EPRINT-2022-214", "evidenceUrl": "https://eprint.iacr.org/2022/214", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-002", "name": "Wouter Castryck", "evidenceSourceId": "SRC-EPRINT-2022-975", "evidenceUrl": "https://eprint.iacr.org/2022/975", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-003", "name": "Thomas Decru", "evidenceSourceId": "SRC-EPRINT-2022-975", "evidenceUrl": "https://eprint.iacr.org/2022/975", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-004", "name": "Martin R. Albrecht", "evidenceSourceId": "SRC-EPRINT-2015-046", "evidenceUrl": "https://eprint.iacr.org/2015/046", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-005", "name": "Rachel Player", "evidenceSourceId": "SRC-EPRINT-2015-046", "evidenceUrl": "https://eprint.iacr.org/2015/046", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-006", "name": "Katharina Boudgoust", "evidenceSourceId": "SRC-EPRINT-2020-1020", "evidenceUrl": "https://eprint.iacr.org/2020/1020", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-007", "name": "Adeline Roux-Langlois", "evidenceSourceId": "SRC-EPRINT-2020-1020", "evidenceUrl": "https://eprint.iacr.org/2020/1020", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-008", "name": "Tabitha Ogilvie", "evidenceSourceId": "SRC-EPRINT-2026-279", "evidenceUrl": "https://eprint.iacr.org/2026/279", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-009", "name": "Paola de Perthuis", "evidenceSourceId": "SRC-EPRINT-2025-2195", "evidenceUrl": "https://eprint.iacr.org/2025/2195", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-010", "name": "Filip Trenkić", "evidenceSourceId": "SRC-EPRINT-2025-2195", "evidenceUrl": "https://eprint.iacr.org/2025/2195", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-011", "name": "Prasanna Ravi", "evidenceSourceId": "SRC-ACM-3603170", "evidenceUrl": "https://doi.org/10.1145/3603170", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-012", "name": "Jan Pieter D'Anvers", "evidenceSourceId": "SRC-ACM-3603170", "evidenceUrl": "https://doi.org/10.1145/3603170", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-013", "name": "Stjepan Picek", "evidenceSourceId": "SRC-ARXIV-2510-02162", "evidenceUrl": "https://arxiv.org/abs/2510.02162", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-014", "name": "Léo Ducas", "evidenceSourceId": "SRC-KYBER-R3-SPEC", "evidenceUrl": "https://pq-crystals.org/kyber/data/kyber-specification-round3.pdf", "contactStatus": "NOT_CONTACTED"},
+    {"id": "CAND-015", "name": "Peter Schwabe", "evidenceSourceId": "SRC-DILITHIUM-R3-SPEC", "evidenceUrl": "https://pq-crystals.org/dilithium/data/dilithium-specification-round3.pdf", "contactStatus": "NOT_CONTACTED"}
+  ],
+  "organizations": [
+    {"id": "ORG-001", "description": "Academic groups affiliated with the individuals above as shown on public paper pages", "contactStatus": "NOT_CONTACTED"},
+    {"id": "ORG-002", "description": "NIST PQC public community (role-sensitive; not auto-qualified as independent product reviewers)", "contactStatus": "NOT_CONTACTED"}
+  ]
+}
