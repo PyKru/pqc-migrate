@@ -21,7 +21,8 @@ Normative ack states (CRI-00-ORG-DECISION-READINESS-01): see [`organizational-de
 |---|---|---|
 | Lifecycle (highest evidenced) | **`PACKAGE_AUTHORED`** | This file @ `4be4893`+ |
 | Submission | **`SUBMISSION_UNVERIFIED`** | In-repo + tracker For Review notes; no durable human delivery receipt |
-| `SUBMITTED` / `DELIVERED` | **Not evidenced** | Do not advance without proof |
+| `SUBMITTED` / `DELIVERED` | **Not evidenced** | Evidence criteria: [`external-handoff-record.md`](./external-handoff-record.md) |
+| Decision intake | Ready; **0** decisions | [`decision-intake-register.md`](./decision-intake-register.md) |
 | Tracker task open For Review | Yes | RPQM-77 `for-review`; owner Krutik Shah (appointment route only) |
 | Recipient (A1–A5 decision authority) | **Unverified** | — |
 | `HUMAN_ACKNOWLEDGED` | **No** | No acknowledgment artifact |

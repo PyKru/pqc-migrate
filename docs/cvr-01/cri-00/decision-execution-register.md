@@ -51,6 +51,8 @@ Tracker ownership ≠ verified A3 risk-acceptance authority (unchanged from auth
 | Tracker RPQM-77 | For Review; owner Krutik Shah (appointment route) |
 | `HUMAN_ACKNOWLEDGED` / `OWNER_ASSIGNED` / `DECISION_RECEIVED` | **No** |
 | Org readiness freeze | [`organizational-decision-readiness.md`](./organizational-decision-readiness.md) |
+| External handoff | [`external-handoff-record.md`](./external-handoff-record.md) — `SUBMISSION_UNVERIFIED` |
+| Decision intake | [`decision-intake-register.md`](./decision-intake-register.md) — 0 received |
 | Invented deadline | **None** (no org SLA found) |
 
 Documentation of a path ≠ human receipt. Silence ≠ approval.
