@@ -21,6 +21,8 @@ Performance and interoperability benchmarks, if later authorized, **do not** cur
 | File | Purpose |
 |---|---|
 | `authorization-request.md` | Formal dual-track authorization ask (separate approvals) |
+| `authorization-gate-status.md` | Latest per-track gate audit (NOT_AUTHORIZED until APPROVED) |
+| `authorization-gate-status.json` | Machine-readable gate state |
 | `bench-03-scale-reliability-proposal.md` | Track A scope, metrics, fixtures, limits |
 | `bench-04-cbom-interoperability-proposal.md` | Track B scope, metrics, fixtures, limits |
 | `shared-constraints.md` | Cross-cutting restrictions and non-claims |
@@ -28,3 +30,5 @@ Performance and interoperability benchmarks, if later authorized, **do not** cur
 ## Stop condition
 
 **Stop at the authorization boundary.** Do not begin BENCH-03 or BENCH-04 workload generation, execution, or product changes until each track receives **explicit separate approval**.
+
+**Current gate (see `authorization-gate-status.md`):** BENCH-03 **NOT_AUTHORIZED**; BENCH-04 **NOT_AUTHORIZED**.

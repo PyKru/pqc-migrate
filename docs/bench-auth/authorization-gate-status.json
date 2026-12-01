@@ -1,0 +1,36 @@
+{
+  "auditId": "bench-auth-gate-2026-12-01",
+  "proposalCommit": "912304297657cc8c279f0d10291aae989bbf76bb",
+  "controlsFile": "docs/bench-auth/authorization-request.md",
+  "externalScientificEngagementPackage": "c55b6bc2c248c278c2fdc107dc23278480d17a7d",
+  "scientificValidation": "BENCHMARK_REMEDIATION_REQUIRED",
+  "holdout": "NOT_SEALED",
+  "tracks": {
+    "BENCH-03": {
+      "name": "Scale and Operational Reliability",
+      "state": "NOT_AUTHORIZED",
+      "approvalEvidence": null,
+      "implementationArtifactsCreated": false,
+      "rejectedInferences": [
+        "proposal-commit-alone",
+        "combined-authorization",
+        "ext-sci-01-package",
+        "scientific-remediation-status"
+      ]
+    },
+    "BENCH-04": {
+      "name": "CBOM and Ecosystem Interoperability",
+      "state": "NOT_AUTHORIZED",
+      "approvalEvidence": null,
+      "implementationArtifactsCreated": false,
+      "rejectedInferences": [
+        "proposal-commit-alone",
+        "combined-authorization",
+        "ext-sci-01-package",
+        "scientific-remediation-status"
+      ]
+    }
+  },
+  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b"
+}
