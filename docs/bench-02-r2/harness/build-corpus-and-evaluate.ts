@@ -112,6 +112,92 @@ type Gold = {
   reviewerBlindToPlatform: true;
 };
 
+type ClaimDimension = {
+  code: string;
+  epistemicState: string;
+  assertionKind: string;
+  value: string;
+};
+
+type ImpactRecord = {
+  id: string;
+  assetId: string;
+  outcome?: string;
+  lifecycle?: string;
+  explanation?: { parameterSetId?: string; matchQuality?: string };
+};
+
+type CriStoreSnapshot = {
+  claims: Record<string, { parameterSetIds?: string[] }>;
+  impactRecords: Record<string, { lifecycle?: string }>;
+};
+
+type CriStoreLike = {
+  get: () => CriStoreSnapshot;
+  mutate: (fn: (s: CriStoreSnapshot) => void) => void;
+};
+
+type CriHarnessApi = {
+  createCriStore: (dir: string, opts?: { seedCatalog?: boolean }) => CriStoreLike;
+  ingestResearchSource: (
+    store: CriStoreLike,
+    repoRoot: string,
+    input: Record<string, unknown>,
+  ) => { source: { id: string } };
+  extractClaims: (
+    store: CriStoreLike,
+    sourceId: string,
+    inputs: Record<string, unknown>[],
+  ) => { claims: Array<{ id: string }> };
+  elevateSourceTrust: (store: CriStoreLike, input: Record<string, unknown>) => void;
+  addContradictionEvidence: (
+    store: CriStoreLike,
+    input: Record<string, unknown>,
+  ) => void;
+  analyzeResearchToAssetImpact: (
+    store: CriStoreLike,
+    input: Record<string, unknown>,
+  ) => { records: ImpactRecord[] };
+  correctClaimContent: (store: CriStoreLike, input: Record<string, unknown>) => void;
+  computeImpactFreshness?: (
+    store: CriStoreLike,
+    id: string,
+  ) => { freshness: string };
+  reconcileStaleImpactAgainstClaims: (store: CriStoreLike) => unknown;
+  AUTHORIZE_RESEARCH_MUTATION: unknown;
+};
+
+type EvalRow = {
+  caseId: string;
+  split?: string;
+  clusterId?: string;
+  sourceId?: string;
+  sourceType?: string;
+  algorithmFamily?: string;
+  claimParameterSet?: string;
+  assetParameterSet?: string;
+  scientificClass?: string;
+  attackModel?: string;
+  status: string;
+  platformOutcome?: string;
+  goldOutcome?: string;
+  outcomeMatch?: boolean;
+  matchQuality?: string;
+  expectedMatchQuality?: string;
+  criticalFalseConfirmation: boolean;
+  labelClass?: string;
+  independentHumanReview?: boolean;
+  error?: string;
+  comparators?: Record<string, string>;
+};
+
+type BucketStats = { n: number; match: number; critical: number };
+
+type ComparatorScore = {
+  outcomeMatchRate: number | null;
+  criticalFalseConfirmations: number;
+};
+
 const SOURCES: Source[] = [
   {
     sourceId: "SRC-FIPS203",
@@ -1126,7 +1212,7 @@ function comparatorRules(c: CaseRow, kind: string): string {
   return "INSUFFICIENT_EVIDENCE";
 }
 
-async function evaluatePlatform(cri: any, c: CaseRow, gold: Gold) {
+async function evaluatePlatform(cri: CriHarnessApi, c: CaseRow, gold: Gold): Promise<EvalRow> {
   const dir = mkdtempSync(path.join(tmpdir(), "b02r2-"));
   const artDir = path.join(BASELINE, ".cri-store", "bench02r2-artifacts");
   mkdirSync(artDir, { recursive: true });
@@ -1148,7 +1234,7 @@ async function evaluatePlatform(cri: any, c: CaseRow, gold: Gold) {
     seed: `${c.id}-src`,
   });
 
-  const dims: any[] = [];
+  const dims: ClaimDimension[] = [];
   if (c.practicalMode === "THEORETICAL_ONLY" || c.scientificClass === "THEORETICAL" || c.scientificClass === "RESOURCE_ESTIMATE") {
     dims.push({
       code: "DIM_ASYMPTOTIC",
@@ -1353,7 +1439,13 @@ async function main() {
     readFileSync(path.join(OUT, "evaluation-protocol.freeze.json")),
   );
 
-  const freezeManifest = {
+  const freezeManifest: {
+    corpusVersion: string;
+    labelVersion: string;
+    frozenAt: string;
+    files: Record<string, string>;
+    productBaseline: unknown;
+  } = {
     corpusVersion: CORPUS_VERSION,
     labelVersion: LABEL_VERSION,
     frozenAt: now(),
@@ -1372,11 +1464,11 @@ async function main() {
   if (!existsSync(path.join(BASELINE, "cri/index.ts"))) {
     throw new Error(`baseline missing: ${BASELINE}`);
   }
-  const cri = await import(
+  const cri = (await import(
     pathToFileURL(path.join(BASELINE, "cri/index.ts")).href
-  );
+  )) as CriHarnessApi;
 
-  const results: any[] = [];
+  const results: EvalRow[] = [];
   for (const c of primaryCases) {
     const g = goldEntries[c.id];
     try {
@@ -1412,9 +1504,9 @@ async function main() {
     let platC = 0;
     let tp = 0;
     const confusion: Record<string, Record<string, number>> = {};
-    const byFamily: Record<string, any> = {};
-    const byCluster: Record<string, any> = {};
-    const criticalCases: any[] = [];
+    const byFamily: Record<string, BucketStats> = {};
+    const byCluster: Record<string, BucketStats> = {};
+    const criticalCases: EvalRow[] = [];
     for (const r of rows) {
       if (r.outcomeMatch) match++;
       if (r.criticalFalseConfirmation) {
@@ -1438,7 +1530,7 @@ async function main() {
       if (r.criticalFalseConfirmation) byCluster[r.clusterId].critical++;
     }
 
-    const comparatorScores: Record<string, any> = {};
+    const comparatorScores: Record<string, ComparatorScore> = {};
     for (const k of [
       "parameter_unaware",
       "transparent_rules",

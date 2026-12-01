@@ -54,7 +54,124 @@ function mapAttack(a?: string): string | undefined {
   return "srm-am-classical-concrete";
 }
 
-async function evaluateCase(cri: any, c: any, gold: any) {
+
+type ClaimDimension = {
+  code: string;
+  epistemicState: string;
+  assertionKind: string;
+  value: string;
+};
+
+type ImpactRecord = {
+  id: string;
+  assetId: string;
+  outcome?: string;
+  lifecycle?: string;
+  explanation?: { parameterSetId?: string; matchQuality?: string };
+};
+
+type CriStoreSnapshot = {
+  claims: Record<string, { parameterSetIds?: string[] }>;
+  impactRecords: Record<string, { lifecycle?: string }>;
+};
+
+type CriStoreLike = {
+  get: () => CriStoreSnapshot;
+  mutate: (fn: (s: CriStoreSnapshot) => void) => void;
+};
+
+type CriHarnessApi = {
+  createCriStore: (dir: string, opts?: { seedCatalog?: boolean }) => CriStoreLike;
+  ingestResearchSource: (
+    store: CriStoreLike,
+    repoRoot: string,
+    input: Record<string, unknown>,
+  ) => { source: { id: string } };
+  extractClaims: (
+    store: CriStoreLike,
+    sourceId: string,
+    inputs: Record<string, unknown>[],
+  ) => { claims: Array<{ id: string }> };
+  elevateSourceTrust?: (store: CriStoreLike, input: Record<string, unknown>) => void;
+  addContradictionEvidence: (
+    store: CriStoreLike,
+    input: Record<string, unknown>,
+  ) => void;
+  analyzeResearchToAssetImpact: (
+    store: CriStoreLike,
+    input: Record<string, unknown>,
+  ) => { records: ImpactRecord[] };
+  correctClaimContent: (store: CriStoreLike, input: Record<string, unknown>) => void;
+  computeImpactFreshness?: (
+    store: CriStoreLike,
+    id: string,
+  ) => { freshness: string };
+  reconcileStaleImpactAgainstClaims: (store: CriStoreLike) => unknown;
+  AUTHORIZE_RESEARCH_MUTATION: unknown;
+};
+
+type ReviewCase = {
+  id: string;
+  title?: string;
+  headline?: string;
+  category?: string;
+  practicalMode?: string;
+  attackModel?: string;
+  claimParameterSet?: string;
+  assetParameterSet?: string;
+  algorithmFamily?: string;
+  multiAssets?: number;
+  mutation?: string;
+};
+
+type ReviewGold = {
+  expectedImpactOutcome?: string;
+  adjudication?: unknown;
+};
+
+type InventoryItem = {
+  assetId: string;
+  parameterSetId?: string;
+  algorithmFamilyId?: string;
+  assetLabel?: string;
+};
+
+type EvalRow = {
+  caseId: string;
+  status: string;
+  category?: string;
+  platformOutcome?: string;
+  goldOutcome?: string;
+  outcomeMatch?: boolean;
+  lifecycleAfter?: string;
+  freshnessAfter?: string;
+  criticalFalseConfirmation: boolean;
+  matchQuality?: string;
+  error?: string;
+};
+
+type PublishedRow = {
+  caseId: string;
+  platformOutcome?: string;
+  outcomeMatch?: boolean;
+  criticalFalseConfirmation?: boolean;
+};
+
+type DiffRow = {
+  caseId: string;
+  published: {
+    platformOutcome?: string;
+    outcomeMatch?: boolean;
+    criticalFalseConfirmation?: boolean;
+  };
+  reeval: {
+    platformOutcome?: string;
+    outcomeMatch?: boolean;
+    criticalFalseConfirmation?: boolean;
+  };
+};
+
+async function evaluateCase(cri: CriHarnessApi, c: ReviewCase, gold: ReviewGold) {
   const dir = mkdtempSync(path.join(tmpdir(), "b02r1-"));
   const artDir = path.join(BASELINE, ".cri-store", "bench02r1-artifacts");
   mkdirSync(artDir, { recursive: true });
@@ -72,7 +189,7 @@ async function evaluateCase(cri: any, c: any, gold: any) {
     seed: `${c.id}-src`,
   });
 
-  const dims: any[] = [];
+  const dims: ClaimDimension[] = [];
   if (c.practicalMode === "THEORETICAL_ONLY" || c.attackModel === "ASYMP") {
     dims.push({
       code: "DIM_ASYMPTOTIC",
@@ -147,7 +264,7 @@ async function evaluateCase(cri: any, c: any, gold: any) {
     });
   }
 
-  const inventory: any[] = [];
+  const inventory: InventoryItem[] = [];
   if (c.multiAssets && c.multiAssets > 1) {
     const allPs = ["512", "768", "1024"] as const;
     inventory.push({
@@ -186,10 +303,10 @@ async function evaluateCase(cri: any, c: any, gold: any) {
   const wantPs = mapPs(c.claimParameterSet);
   const primary =
     impact.records.find(
-      (r: any) =>
+      (r) =>
         r.explanation?.parameterSetId === wantPs || r.assetId.endsWith("-a0"),
     ) ||
-    impact.records.find((r: any) => r.outcome === "CONFIRMED_APPLICABILITY") ||
+    impact.records.find((r) => r.outcome === "CONFIRMED_APPLICABILITY") ||
     impact.records[0];
 
   let lifecycleAfter = primary?.lifecycle;
@@ -221,7 +338,7 @@ async function evaluateCase(cri: any, c: any, gold: any) {
     });
     lifecycleAfter = store.get().impactRecords[primary.id].lifecycle;
   } else if (c.mutation === "OOB_PARAM") {
-    store.mutate((s: any) => {
+    store.mutate((s) => {
       const other = c.claimParameterSet === "512" ? "768" : "512";
       s.claims[claim.id].parameterSetIds = [mapPs(other)];
     });
@@ -275,15 +392,15 @@ async function main() {
     );
   }
 
-  const cases = JSON.parse(casesBuf.toString()).cases;
-  const gold = JSON.parse(goldBuf.toString()).labels;
+  const cases = JSON.parse(casesBuf.toString()).cases as ReviewCase[];
+  const gold = JSON.parse(goldBuf.toString()).labels as Record<string, ReviewGold>;
 
   if (!existsSync(path.join(BASELINE, "cri/index.ts"))) {
     throw new Error(`baseline missing at ${BASELINE}`);
   }
-  const cri = await import(pathToFileURL(path.join(BASELINE, "cri/index.ts")).href);
+  const cri = (await import(pathToFileURL(path.join(BASELINE, "cri/index.ts")).href)) as CriHarnessApi;
 
-  const results: any[] = [];
+  const results: EvalRow[] = [];
   for (const c of cases) {
     try {
       results.push(await evaluateCase(cri, c, gold[c.id]));
@@ -303,11 +420,12 @@ async function main() {
   let tp = 0;
   let platC = 0;
   let goldC = 0;
-  const diffs: any[] = [];
+  const diffs: DiffRow[] = [];
   const published = JSON.parse(
     readFileSync(path.join(BENCH, "case-results.json"), "utf8"),
   ).results;
-  const pubById = Object.fromEntries(published.map((r: any) => [r.caseId, r]));
+  const publishedRows = published as PublishedRow[];
+  const pubById = Object.fromEntries(publishedRows.map((r) => [r.caseId, r]));
 
   for (const r of results) {
     if (r.status !== "EXECUTED") continue;

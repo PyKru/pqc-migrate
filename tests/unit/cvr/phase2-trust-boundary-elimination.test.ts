@@ -29,7 +29,6 @@ import {
   startEvidenceBroker,
   EvidenceBrokerClient,
   EvidenceObjectStore,
-  signBrokerRequest,
 } from "../../../cvr/evidence-broker";
 import {
   OidcRelyingParty,
@@ -40,7 +39,6 @@ import {
   completeAuthenticatedExpertReview,
   randomCredentialId,
   buildReviewSubject,
-  subjectDigest,
   identityKey,
 } from "../../../cvr/identity";
 import { createTestIdp } from "../../../cvr/identity/test-idp";

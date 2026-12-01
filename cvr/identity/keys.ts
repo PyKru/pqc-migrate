@@ -119,7 +119,11 @@ export class ReviewSigningKeyStore {
   }
 
   listPublicKeys(): Omit<SigningKeyRecord, "privateKeyBase64">[] {
-    return [...this.keys.values()].map(({ privateKeyBase64: _, ...pub }) => pub);
+    return [...this.keys.values()].map((rec) => {
+      const { privateKeyBase64, ...pub } = rec;
+      void privateKeyBase64;
+      return pub;
+    });
   }
 
   private persist(): void {

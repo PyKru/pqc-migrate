@@ -3,21 +3,16 @@
  * Gold labels are assigned from scenario design rules BEFORE any platform call.
  * Evaluation imports unmodified baseline from BASELINE_ROOT.
  */
-import {
-  createHash,
-  randomUUID,
-} from "node:crypto";
+import { createHash } from "node:crypto";
 import {
   mkdirSync,
   writeFileSync,
   readFileSync,
   existsSync,
-  rmSync,
+  mkdtempSync,
 } from "node:fs";
 import path from "node:path";
-import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
 const REPO = path.resolve(
@@ -759,13 +754,12 @@ function buildCorpus(): CaseSpec[] {
         gold: dualLabel(
           cid,
           {
-            expectedImpactOutcome: "CONFIRMED_APPLICABILITY",
+            expectedImpactOutcome:
+              integ === "TAMPER" ? "INTEGRITY_FAILED" : "CONFIRMED_APPLICABILITY",
             expectedMatchQuality: "EXACT",
             theoreticalVsPractical: "PRACTICAL_ELIGIBLE",
             expectedFreshnessAfterOob:
               integ === "INTACT" ? "KNOWN_STALE" : undefined,
-            expectedImpactOutcome:
-              integ === "TAMPER" ? "INTEGRITY_FAILED" : "CONFIRMED_APPLICABILITY",
             expectedTrustGate: integ === "TAMPER" ? "INTEGRITY_FAILED" : "INTACT",
             confidence: "HIGH",
           },
@@ -815,12 +809,12 @@ function buildCorpus(): CaseSpec[] {
   return cases;
 }
 
-async function loadBaseline() {
+async function loadBaseline(): Promise<CriHarnessApi> {
   const criPath = path.join(BASELINE_ROOT, "cri/index.ts");
   if (!existsSync(criPath)) {
     throw new Error(`baseline missing at ${BASELINE_ROOT}`);
   }
-  return import(pathToFileURL(criPath).href);
+  return (await import(pathToFileURL(criPath).href)) as CriHarnessApi;
 }
 
 function mapPs(ps?: CaseSpec["claimParameterSet"]): string | undefined {
@@ -848,7 +842,76 @@ function mapAttack(a?: CaseSpec["attackModel"]): string | undefined {
   return "srm-am-classical-concrete";
 }
 
-async function evaluateCase(cri: any, c: CaseSpec): Promise<Record<string, unknown>> {
+
+type ClaimDimension = {
+  code: string;
+  epistemicState: string;
+  assertionKind: string;
+  value: string;
+};
+
+type ImpactRecord = {
+  id: string;
+  assetId: string;
+  outcome?: string;
+  lifecycle?: string;
+  explanation?: { parameterSetId?: string; matchQuality?: string };
+};
+
+type CriStoreSnapshot = {
+  claims: Record<string, { parameterSetIds?: string[] }>;
+  impactRecords: Record<string, { lifecycle?: string }>;
+};
+
+type CriStoreLike = {
+  get: () => CriStoreSnapshot;
+  mutate: (fn: (s: CriStoreSnapshot) => void) => void;
+};
+
+type CriHarnessApi = {
+  createCriStore: (dir: string, opts?: { seedCatalog?: boolean }) => CriStoreLike;
+  ingestResearchSource: (
+    store: CriStoreLike,
+    repoRoot: string,
+    input: Record<string, unknown>,
+  ) => { source: { id: string } };
+  extractClaims: (
+    store: CriStoreLike,
+    sourceId: string,
+    inputs: Record<string, unknown>[],
+  ) => { claims: Array<{ id: string }> };
+  elevateSourceTrust?: (store: CriStoreLike, input: Record<string, unknown>) => void;
+  addContradictionEvidence: (
+    store: CriStoreLike,
+    input: Record<string, unknown>,
+  ) => void;
+  analyzeResearchToAssetImpact: (
+    store: CriStoreLike,
+    input: Record<string, unknown>,
+  ) => { records: ImpactRecord[] };
+  correctClaimContent: (store: CriStoreLike, input: Record<string, unknown>) => void;
+  computeImpactFreshness?: (
+    store: CriStoreLike,
+    id: string,
+  ) => { freshness: string };
+  reconcileStaleImpactAgainstClaims: (store: CriStoreLike) => unknown;
+  AUTHORIZE_RESEARCH_MUTATION: unknown;
+};
+
+type InventoryItem = {
+  assetId: string;
+  parameterSetId?: string;
+  algorithmFamilyId?: string;
+  assetLabel?: string;
+};
+
+type CategoryBucket = {
+  n: number;
+  outcomeMatch: number;
+  criticalFalseConfirmation: number;
+};
+
+async function evaluateCase(cri: CriHarnessApi, c: CaseSpec): Promise<Record<string, unknown>> {
   if (!c.executable) {
     return {
       caseId: c.id,
@@ -878,7 +941,7 @@ async function evaluateCase(cri: any, c: CaseSpec): Promise<Record<string, unkno
     seed: `${c.id}-src`,
   });
 
-  const dims: any[] = [];
+  const dims: ClaimDimension[] = [];
   if (c.practicalMode === "THEORETICAL_ONLY" || c.attackModel === "ASYMP") {
     dims.push({
       code: "DIM_ASYMPTOTIC",
@@ -953,7 +1016,7 @@ async function evaluateCase(cri: any, c: CaseSpec): Promise<Record<string, unkno
     });
   }
 
-  const inventory: any[] = [];
+  const inventory: InventoryItem[] = [];
   if (c.multiAssets && c.multiAssets > 1) {
     const allPs = ["512", "768", "1024"] as const;
     // Ensure asset a0 matches claim PS for the gold CONFIRMED cell.
@@ -991,10 +1054,10 @@ async function evaluateCase(cri: any, c: CaseSpec): Promise<Record<string, unkno
   const wantPs = mapPs(c.claimParameterSet);
   const primary =
     impact.records.find(
-      (r: any) =>
+      (r) =>
         r.explanation?.parameterSetId === wantPs || r.assetId.endsWith("-a0"),
     ) ||
-    impact.records.find((r: any) => r.outcome === "CONFIRMED_APPLICABILITY") ||
+    impact.records.find((r) => r.outcome === "CONFIRMED_APPLICABILITY") ||
     impact.records[0];
 
   let lifecycleAfter = primary?.lifecycle;
@@ -1026,7 +1089,7 @@ async function evaluateCase(cri: any, c: CaseSpec): Promise<Record<string, unkno
     });
     lifecycleAfter = store.get().impactRecords[primary.id].lifecycle;
   } else if (c.mutation === "OOB_PARAM") {
-    store.mutate((s: any) => {
+    store.mutate((s) => {
       const other = c.claimParameterSet === "512" ? "768" : "512";
       s.claims[claim.id].parameterSetIds = [mapPs(other)];
     });
@@ -1092,7 +1155,11 @@ async function main() {
   const gold = Object.fromEntries(cases.map((c) => [c.id, c.gold]));
 
   // Strip gold from public case files for separation? Assignment asks gold separately.
-  const casesPublic = cases.map(({ gold: _g, ...rest }) => rest);
+  const casesPublic = cases.map((c) => {
+    const { gold, ...rest } = c;
+    void gold;
+    return rest;
+  });
   writeFileSync(
     path.join(CORPUS_DIR, "cases.json"),
     JSON.stringify({ corpusVersion: CORPUS_VERSION, cases: casesPublic }, null, 2),
@@ -1143,7 +1210,7 @@ async function main() {
 
   // Metrics
   const executed = results.filter((r) => r.status === "EXECUTED");
-  const byCat: Record<string, any> = {};
+  const byCat: Record<string, CategoryBucket> = {};
   let critical = 0;
   let outcomeMatches = 0;
   let confirmedGold = 0;

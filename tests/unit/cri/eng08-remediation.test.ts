@@ -6,7 +6,6 @@ import {
   mkdtempSync,
   writeFileSync,
   mkdirSync,
-  readFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

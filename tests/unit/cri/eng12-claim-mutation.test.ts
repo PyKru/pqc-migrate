@@ -459,7 +459,7 @@ describe("reassessment and fail-closed gates", () => {
   it("evidence contradiction / retraction still fail closed", () => {
     const { store } = tmpStore();
     const { source, claim } = seedPracticalClaim(store, { seed: "failclose" });
-    const first = analyzeResearchToAssetImpact(store, {
+    analyzeResearchToAssetImpact(store, {
       claimIds: [claim.id],
       inventory: [{ assetId: "a", parameterSetId: CATALOG_SEEDS.ps512 }],
       seed: "fc-1",
