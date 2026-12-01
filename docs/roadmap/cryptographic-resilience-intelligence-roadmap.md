@@ -1,766 +1,594 @@
-# Cryptographic Resilience Intelligence Roadmap
+# Cryptographic Resilience Intelligence — Executable Engineering Roadmap
 
 | Field | Value |
 |---|---|
 | Document | `docs/roadmap/cryptographic-resilience-intelligence-roadmap.md` |
-| Assignment | `CRI-ROADMAP-UPDATE-02` |
-| Document type | Documentation-only planning reference |
+| Assignment | `CRI-EXECUTION-ROADMAP-02` |
+| Roadmap status | **`CRI_EXECUTION_ROADMAP_ESTABLISHED`** |
+| Document type | Authoritative execution strategy (single file) |
 | Implementation authorization | **NONE** |
-| Phase 3 authorization | **EXPLICITLY NOT GRANTED** |
-| Roadmap status | `CRI_ROADMAP_UPDATED_WITH_PHASE_2_INDEPENDENT_VERDICT_AND_RESIDUAL_DISPOSITION_GATE` |
-| CRI-00 residual disposition complete? | **No** — **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
-| Authoritative CRI-00 artifacts | [`decision-dossiers.md`](../cvr-01/cri-00/decision-dossiers.md) · [`residual-risk-disposition.md`](../cvr-01/cri-00/residual-risk-disposition.md) · [`decision-authority-matrix.md`](../cvr-01/cri-00/decision-authority-matrix.md) · [`approval-readiness.md`](../cvr-01/cri-00/approval-readiness.md) · [`decision-execution-register.md`](../cvr-01/cri-00/decision-execution-register.md) · [`interim-restriction-assurance.md`](../cvr-01/cri-00/interim-restriction-assurance.md) · [`interim-restriction-enforcement-assessment.md`](../cvr-01/cri-00/interim-restriction-enforcement-assessment.md) · [`adversarial-restriction-probes.md`](../cvr-01/cri-00/adversarial-restriction-probes.md) · [`rpqm-77-escalation-package.md`](../cvr-01/cri-00/rpqm-77-escalation-package.md) |
-| CRI-00 authority mapping | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** (owners still `OWNER_UNKNOWN`; disposition incomplete) |
-| CRI-00 decision execution | Paths + escalation documented; **no** owner decisions received |
-| CRI-00 IR-INT enforcement | IR-INT-01 docs-only; 02/03 lab partial; **not** production-verified |
-| CRI-00 org decision readiness | **`CRI_00_ORGANIZATIONAL_DECISION_READINESS_COMPLETE`** @ freeze `d6a9e96` — disposition still incomplete |
-| CRI-00 external handoff | `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED`; intake ready; **0** human acks / decisions — [`external-handoff-record.md`](../cvr-01/cri-00/external-handoff-record.md) · [`decision-intake-register.md`](../cvr-01/cri-00/decision-intake-register.md) |
-| CRI-00 monitoring | Tracking **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`** — [`external-decision-monitoring.md`](../cvr-01/cri-00/external-decision-monitoring.md) (disposition still incomplete) |
-| Org readiness artifacts | [`organizational-decision-readiness.md`](../cvr-01/cri-00/organizational-decision-readiness.md) · [`canonical-evidence-index.md`](../cvr-01/cri-00/canonical-evidence-index.md) · [`executive-decision-sheet.md`](../cvr-01/cri-00/executive-decision-sheet.md) |
+| CRI-01…05 implementation | **NONE** |
+| CVR-01 Phase 3 | **EXPLICITLY NOT GRANTED** |
+| Package version | `0.1.0` |
+| Branch / HEAD at establishment | `main` / `a4b8e38` (ancestor; tip updates after this commit) |
 
-**Path decision:** No prior Cryptographic Resilience Intelligence roadmap existed in-repo. This file is created under `docs/roadmap/` as specified by CRI-ROADMAP-UPDATE-02. Related but distinct roadmaps (`docs/design/roadmap.md`, discovery/migration roadmaps) are not replaced.
+**This status means the execution roadmap exists and is validated. It does not mean any proposed CRI capability is implemented or authorized.**
+
+Competing roadmaps (`docs/design/roadmap.md`, discovery/migration docs) are **not** replaced; this file remains the sole CRI execution authority.
 
 ---
 
-## 1. Executive summary
+## Checkbox and completion governance
 
-CVR-01 Phase 2 Trust Boundary Elimination and Authenticated Review has reached an independently recorded assurance result:
+| Mark | Meaning |
+|---|---|
+| `[x]` | Evidence-backed completion (implementation, test, and/or independent verdict as claimed) |
+| `[ ]` | Incomplete, not started, blocked, or **unauthorized** |
 
-**`PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS`** at review commit **`ff9682c`** (43/43 adversarial probes).
+Rules:
 
-That verdict is a **historical assurance event**. It does not:
+1. Every `[ ]` must name a **blocker or prerequisite**.
+2. Every completed **engineering** item must cite implementation evidence, tests, and a commit where applicable.
+3. Independent verification has its **own** evidence and verdict.
+4. Production verification is **never** inferred from lab tests.
+5. Documentation ≠ implementation ≠ independent assurance ≠ third-party certification.
 
-- Eliminate residuals F-TB-IR-01…08.
-- Complete CRI-00 residual disposition governance.
-- Authorize CRI-01…CRI-05 implementation.
-- Authorize CVR-01 Phase 3.
+Progress is tracked **separately** across: Architecture · Implementation · Automated tests · Adversarial tests · Independent verification · Production validation · Authorization/governance. **No single percentage** across these dimensions.
 
-This roadmap:
+---
 
-1. Records what Phase 2 independently established.
-2. Creates a formal residual-risk disposition **register and gate** (CRI-00).
-3. Proposes CRI-01…CRI-05 as **capability proposals only**.
-4. Defines a **dependency-based** authorization gate before CRI-01 may be separately authorized.
+## 1. Executive summary and status dashboard
 
-**Goal:** every future engineering decision must be traceable to an explicit, technically defensible trust decision—not to an unqualified PASS.
+### What is true now
+
+| Dimension | State |
+|---|---|
+| CVR-01 Phase 1 | Implemented + independently reviewed with limitations |
+| CVR-01 Phase 2 TBEAR | Implemented (`6d236ce`) + independently verified with limitations (`ff9682c`, 43/43) |
+| Residuals F-TB-IR-01…08 | Open for CRI-00 disposition; not silently accepted |
+| CRI-00 | Tracking **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`**; disposition **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
+| RPQM-77 | `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED` |
+| Decision owners | All **UNKNOWN** |
+| CRI-01 architecture proposal | Docs complete (`a4b8e38`); **implementation unauthorized** |
+| CRI-02…05 | Proposal placeholders only |
+| Phase 3 | Unauthorized |
+| Enterprise readiness | **Not claimed** |
+
+### Dashboard (by track — not a rolled-up %)
+
+| Track | Summary |
+|---|---|
+| Architecture / design | CRI-01 proposal pack present; CRI-02…05 design incomplete |
+| Implementation (CRI) | **0** authorized CRI feature implementations |
+| Automated testing (Phase 2) | Unit + independent probe suites recorded for TBEAR |
+| Adversarial testing | Phase 2 IR probes 43/43; CRI restriction ARP lab-only |
+| Independent verification | Phase 2 TBEAR `VERIFIED_WITH_LIMITATIONS` @ `ff9682c` |
+| Production validation | **Unavailable** for IR-INT and CRI |
+| Authorization / governance | CRI-00 awaiting external org decision |
+
+### Immediate state (unchanged)
+
+**CRI-00 remains awaiting external organizational decisions.** This roadmap may describe future engineering, but **future work is not current authorization.** No CRI-01…05 implementation, Phase 3, exposure scoring, or migration execution is authorized by this document.
+
+### Next authorized action
+
+**Organizational (immediate):** advance RPQM-77 to evidenced human ack → owner assignment → decisions (engineering cannot invent these).
+
+**Engineering (authorized now):** maintain CRI-00 hold; docs-only roadmap/governance; **no** CRI feature implementation.
+
+**Not next:** CRI-01…05 coding, Phase 3, exposure scoring, migration execution.
 
 ---
 
 ## 2. Verified repository baseline
 
-Reconciled against the live repository (reverified for CRI-ROADMAP-UPDATE-02):
+Verified on `main` for `CRI-EXECUTION-ROADMAP-02` (all listed commits are **ancestors** of HEAD `a4b8e38` unless noted after this commit lands):
 
-| Item | Verified state |
+| Milestone | Commit | Role |
+|---|---|---|
+| Phase 2 TBEAR implementation | `6d236ce` | Feature |
+| Phase 2 docs tip pre-IR | `f1ce540` | Docs freeze tip |
+| Independent Phase 2 review | `ff9682c` | Verdict event (**not** current HEAD) |
+| CRI roadmap baseline clarify | `96394a4` | Docs |
+| CRI-00 formal disposition | `68597c2` | Docs |
+| Authority mapping | `a204ef5` / `7c6b589` | Docs |
+| Decision execution | `52623ba` | Docs |
+| Enforcement / escalation | `4be4893` | Docs |
+| Org decision-readiness freeze | `d6a9e96` | Docs |
+| External handoff / intake | `202c2e6` | Docs |
+| Monitoring hold | `e37de8f` | Docs |
+| CRI-01 architecture proposal | `a4b8e38` | Docs proposal |
+
+| Item | Verified |
 |---|---|
 | Branch | `main` |
-| HEAD (roadmap tip) | `308c315` — docs-only CRI roadmap update |
-| Feature / TBEAR implementation | `6d236ce` (ancestor of HEAD) |
-| Docs freeze tip (pre-review) | `f1ce540` (ancestor of HEAD) |
-| Independent review commit | `ff9682c` (ancestor of HEAD; **not** current HEAD after this roadmap commit) |
-| Package version | `0.1.0` |
 | Independent verdict | `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
-| Adversarial probes | 43/43 (`scripts/cvr-phase2-tbear-independent-review-probes.ts`) |
+| Probes | 43/43 — `scripts/cvr-phase2-tbear-independent-review-probes.ts` |
 | Review pack | `docs/cvr-01/phase-2-trust-boundary-independent-review/` |
-| Internal summary | Store path `internal/cvr-01-phase-2-trust-boundary-independent-review.md` (Project Agent Store) |
-| Residual findings | F-TB-IR-01…08 (authoritative descriptions in review pack) |
-| Phase 3 | Unauthorized |
+| Package | `0.1.0` |
 
-**Discrepancies vs user-reported baseline:** Review commit `ff9682c` remains the independent-review assurance event and is present in history, but **current HEAD is `308c315`** (this roadmap documentation commit). Feature commit `6d236ce` is present and ancestral. Do not treat `ff9682c` as HEAD after the roadmap landed.
+**Discrepancy note:** User-reported milestones are historical. **Current HEAD moves** with docs commits; never treat `ff9682c` or `6d236ce` as HEAD after later tips. All listed milestones remain in ancestry (verified).
 
-**COI note (preserved):** The independent review at `ff9682c` discloses same-lineage conflict of interest and is **not** third-party assurance or enterprise certification.
+**COI:** `ff9682c` same-lineage review — not third-party certification.
 
 ---
 
-## 3. Phase 2 trust-boundary milestone
+## 3. Completed engineering foundation
 
-### Implementation
+### CVR-01 Phase 1
 
-| Field | Value |
+- [x] Durable entities and state machine — `cvr/` + `docs/cvr-01/domain-model.md`
+- [x] Hash-chained decision history — CVR history entries
+- [x] Filesystem persistence and recovery — `CvrCaseStore`
+- [x] Independent verification with limitations — Phase 1 IR packs under `docs/cvr-01/phase-1-*`
+
+### CVR-01 Phase 2 (TBEAR)
+
+- [x] Evidence integrity / trust-boundary remediation — `6d236ce` + prior Phase 2 tracks
+- [x] Privileged evidence-storage broker — `cvr/evidence-broker/`
+- [x] OS identity and permission separation — Linux `cvr-evidence` / `cvr-worker`
+- [x] Immutable evidence snapshots — broker store
+- [x] OIDC integration — `cvr/identity/oidc.ts` (`jose`)
+- [x] WebAuthn authentication — `cvr/identity/webauthn.ts`
+- [x] Reviewer authorization — `cvr/identity/authorization.ts`
+- [x] Ed25519 review attestations — `cvr/identity/attestation.ts`
+- [x] Independent adversarial review — `ff9682c`, 43/43
+- [x] Eight residual findings retained — F-TB-IR-01…08
+
+Exact verdict (preserved):
+
+```text
+PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS
+```
+
+### Existing platform capabilities (reuse — verified present)
+
+| Capability | Evidence |
 |---|---|
-| Mission | `CVR-01-P2-TBEAR-01` |
-| Feature commit | `6d236ce` |
-| Implementer status | `PHASE_2_TRUST_BOUNDARY_IMPLEMENTATION_COMPLETE_WITH_LIMITATIONS_READY_FOR_REVIEW` |
-| Pack | `docs/cvr-01/phase-2-trust-boundary-elimination/` |
+| Research ingestion | `cvr/research/ingest.ts` |
+| Source provenance | Disclosures + digests |
+| Claim extract / normalize | `cvr/research/extract.ts`, `normalize.ts` |
+| Technical scope assessment | `cvr/research/scope.ts`, `assess.ts` |
+| Evidence integrity | integrity-gate + broker |
+| Authenticated review | `cvr/identity/*` |
+| Append-only decision history | CVR history |
+| Cryptographic inventory | discovery / estate tooling |
+| CycloneDX CBOM | `docs/cbom-interoperability.md` + related modules |
+| Retraction / stale assessment | CVR disclosure correction fields |
+| Passive telemetry | discovery passive-network docs/tests |
+| Migration assurance | migration assurance docs/tests |
 
-Delivered capabilities (implementation, then independently probed):
+**Do not** build duplicate trust engines or competing evidence stores without a separate architecture decision.
 
-- Evidence storage broker (`cvr/evidence-broker/`) with content-addressed immutable objects.
-- Linux OS identities (`cvr-evidence`, `cvr-worker`) and write-denial boundaries.
-- Provider-neutral OIDC (`jose`), WebAuthn (`@simplewebauthn/server`), reviewer authorization.
-- Ed25519 signed review attestations bound to canonical review subjects.
-- Legacy `CLAIMED_UNAUTHENTICATED` path preserved (not auto-upgraded).
+---
 
-### Independent review
+## 4. Phase 2 independent review and limitations
 
 | Field | Value |
 |---|---|
 | Verdict | **`PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS`** |
 | Commit | **`ff9682c`** |
 | Probes | **43/43** |
-| Pack | `docs/cvr-01/phase-2-trust-boundary-independent-review/` |
+| Findings | F-TB-IR-01…08 — `docs/cvr-01/phase-2-trust-boundary-independent-review/findings-and-limitations.md` |
 
-Verified security properties (summary; see review pack for probe IDs):
+Do **not** represent as unrestricted PASS. Residuals are part of the verified-with-limitations result.
 
-- Unauthenticated / forged broker IPC rejected.
-- Verified snapshots stable after staging mutation.
-- App and worker UIDs cannot write protected objects (Linux).
-- OIDC issuer/JWKS/email-identity controls; OIDC ≠ WebAuthn labeling.
-- Authorization SoD and anti-escalation.
-- Authenticated attestation forge/replay/stale/retraction/key-revocation behavior.
-- Historical Phase 2 unit regression green.
-
-Do **not** upgrade this to an unrestricted PASS. Do **not** downgrade merely because residuals remain—residuals were part of the verified-with-limitations result.
-
----
-
-## 4. Independent review result at `ff9682c`
-
-Exact historical verdict string (preserved):
-
-```text
-PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS
-```
-
-Source: `docs/cvr-01/phase-2-trust-boundary-independent-review/independent-verdict.md`
-
-Explicitly not claimed by that review:
-
-- Third-party assurance / enterprise certification
-- FIPS validation
-- Protection against broker / root / kernel compromise
-- Complete TOCTOU elimination outside the documented OS boundary
-- Phase 3 authorization
+| ID | Sev | One-line (IR pack) |
+|---|---|---|
+| F-TB-IR-01 | Medium | REQUIRE alone ≠ broker gate; need SOCK∧REQUIRE |
+| F-TB-IR-02 | Medium | No SO_PEERCRED; HMAC token IPC |
+| F-TB-IR-03 | Medium | Broker UID/process is TCB |
+| F-TB-IR-04 | Medium | Default sync ingest → app-mutable local artifacts |
+| F-TB-IR-05 | Medium | WebAuthn test-mode injection path |
+| F-TB-IR-06 | Low | Software Ed25519 keys; no HSM |
+| F-TB-IR-07 | Low | Windows isolation unsupported |
+| F-TB-IR-08 | Low | Partial X3/X8/X11/X12 coverage |
 
 ---
 
-## 5. CRI-00 — CVR-01 Phase 2 Trust Boundary Assurance and Residual Disposition
-
-### 5.1 Implementation baseline
-
-- Commit: `6d236ce`
-- Status: implementation complete with limitations, ready for (and subsequently subjected to) independent review
-
-### 5.2 Independent review baseline
-
-- Commit: `ff9682c`
-- Verdict: `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS`
-- Outcome A (assurance review recorded): **Satisfied**
-
-### 5.3 Verified security properties
-
-See §3 and review documents:
-
-- `broker-tcb-review.md`
-- `oidc-attestation-chain-review.md`
-- `probes/probe-results.md`
-
-### 5.4 Explicit residual findings (authoritative source)
-
-Authoritative descriptions and severities are taken **verbatim in substance** from:
-
-`docs/cvr-01/phase-2-trust-boundary-independent-review/findings-and-limitations.md`
-
-| ID | Severity (IR) | IR pack status label | Faithful summary |
-|---|---|---|---|
-| F-TB-IR-01 | Medium | Accepted limitation | `CVR_BROKER_REQUIRE=1` alone does not block sync local ingest; enforcement is `CVR_EVIDENCE_BROKER_SOCK && CVR_BROKER_REQUIRE=1`. Docs that imply REQUIRE alone can overstate the gate. Operators must set both. |
-| F-TB-IR-02 | Medium | Accepted residual | No SO_PEERCRED; IPC trusts HMAC deployment token. Token-readable same-UID peer can call broker API; object mutation still denied by FS ownership when store is `0700` `cvr-evidence`. |
-| F-TB-IR-03 | Medium | Accepted residual (TCB) | Compromised broker UID/process can mutate evidence. Not a defect vs claims — must remain visible. |
-| F-TB-IR-04 | Medium | Accepted residual | Default sync ingest without broker leaves app-mutable case-local artifacts (same-UID residual for non-broker deployments). |
-| F-TB-IR-05 | Medium | Accepted residual | WebAuthn CI/test-mode injection path; production must use SimpleWebAuthn verify with real authenticator responses. |
-| F-TB-IR-06 | Low | Accepted | Software Ed25519 keys only; no HSM/hardware claim. |
-| F-TB-IR-07 | Low | Accepted | Windows OS isolation / named pipes not implemented. |
-| F-TB-IR-08 | Low | Accepted | Partial coverage of X3/X8/X11/X12 choreography relative to the full assignment matrix. |
-
-**Important distinction:** IR pack labels of “Accepted residual/limitation” mean the **review accepted them as residual limitations of the verified claims**—not that CRI-00 formal risk acceptance by an authorized product owner is complete. CRI-00 Outcome B remains open until each finding is dispositioned under §5.5–§5.9.
-
-### 5.5 Residual-risk disposition register
-
-#### Register completeness
-
-All eight findings F-TB-IR-01…08 are present below. **None are silently closed.**
-
-**CRI-00 disposition status for every finding:** see authoritative register — currently **`PENDING_AUTHORITY`** for all eight ([`residual-risk-disposition.md`](../cvr-01/cri-00/residual-risk-disposition.md)).  
-Dossiers: [`decision-dossiers.md`](../cvr-01/cri-00/decision-dossiers.md). Engineering recommendations are **not** owner approvals.
-
----
-
-##### F-TB-IR-01
-
-| Field | Content |
-|---|---|
-| Finding ID | F-TB-IR-01 |
-| Original finding | `CVR_BROKER_REQUIRE=1` alone does not block sync local ingest; enforcement is `CVR_EVIDENCE_BROKER_SOCK && CVR_BROKER_REQUIRE=1`. Docs that imply REQUIRE alone can overstate the gate. Operators must set both. |
-| Severity | Medium |
-| Affected component | Research ingest (`cvr/research/ingest.ts`); broker deployment config |
-| Security boundary | Evidence custody / optional broker enforcement |
-| Exploitability | Misconfiguration: operator sets REQUIRE without SOCK → local mutable artifacts remain |
-| Impact | Evidence integrity assumptions may be weaker than operators believe |
-| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
-| Classification (proposed) | **Conditional risk** |
-| Compensating controls | Require `SOCK && REQUIRE` in ops runbooks; prefer `ingestResearchArtifactWithBrokerCustody`; document gate clearly |
-| Residual exposure | Non-broker ingest path remains if misconfigured |
-| Future dependency | CRI-01+ evidence lineage; any capability requiring broker custody |
-| Closure criteria | Docs/config aligned; enforced gate matches documented policy; independent re-probe |
-| Reverification | Independent config/enforcement probe |
-| Decision owner | Security Assurance Lead + CVR product owner |
-
----
-
-##### F-TB-IR-02
-
-| Field | Content |
-|---|---|
-| Finding ID | F-TB-IR-02 |
-| Original finding | No SO_PEERCRED; IPC trusts HMAC deployment token. Token-readable same-UID peer can call broker API; object mutation still denied by FS ownership when store is `0700` `cvr-evidence`. |
-| Severity | Medium |
-| Affected component | Evidence broker IPC (`cvr/evidence-broker/`) |
-| Security boundary | App ↔ broker authentication |
-| Exploitability | Process that can read broker token can invoke broker ops |
-| Impact | Broker API abuse; object mutation still OS-denied without broker UID |
-| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
-| Classification (proposed) | **Conditional risk** |
-| Compensating controls | Token secrecy (mode/secret store); `0700` store ownership; future native peer-cred helper |
-| Residual exposure | Token theft ⇒ broker API access |
-| Future dependency | All broker-custodied evidence paths |
-| Closure criteria | Peer-cred or equivalent OS caller auth **or** formal acceptance with token custody controls |
-| Reverification | IPC auth adversarial suite + token custody review |
-| Decision owner | Security Assurance Lead |
-
----
-
-##### F-TB-IR-03
-
-| Field | Content |
-|---|---|
-| Finding ID | F-TB-IR-03 |
-| Original finding | Compromised broker UID/process can mutate evidence. Not a defect vs claims — must remain visible. |
-| Severity | Medium |
-| Affected component | Evidence broker TCB (`cvr-evidence`) |
-| Security boundary | Evidence authenticity/integrity under broker compromise |
-| Exploitability | Requires broker process or UID compromise |
-| Impact | Full evidence mutation authority |
-| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
-| Classification (proposed) | **Conditional risk** (inherent TCB class) — may be **foundational blocker** for claims that deny broker-compromise impact |
-| Compensating controls | Least privilege; host hardening; audit JSONL; no false “broker self-protection” claims |
-| Residual exposure | Broker compromise ⇒ evidence compromise |
-| Future dependency | Every evidence-dependent CRI capability |
-| Closure criteria | Architecture claims never assert broker-compromise immunity; optional future hardware/root-of-trust work separately authorized |
-| Reverification | Threat-model consistency review |
-| Decision owner | Principal Cryptographic Systems Architect + Security Assurance Lead |
-
----
-
-##### F-TB-IR-04
-
-| Field | Content |
-|---|---|
-| Finding ID | F-TB-IR-04 |
-| Original finding | Default sync ingest without broker leaves app-mutable case-local artifacts (same-UID residual for non-broker deployments). |
-| Severity | Medium |
-| Affected component | Sync `ingestResearchArtifact` local artifacts path |
-| Security boundary | Same-UID evidence mutation (non-broker mode) |
-| Exploitability | App UID can mutate local artifact files when broker not used |
-| Impact | Re-opens prior M3-class risk for non-broker deployments |
-| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
-| Classification (proposed) | **Foundational blocker for CRI-01** if CRI-01 is authorized without mandatory broker custody; otherwise **conditional risk** under broker-required deployments |
-| Compensating controls | Mandate broker custody for research-intel workloads; `CVR_BROKER_REQUIRE`+SOCK; prohibit relying on local path for trusted conclusions |
-| Residual exposure | Same-UID TOCTOU on local artifacts |
-| Future dependency | **CRI-01 trust gate** (evidence lineage) |
-| Closure criteria | CRI-01 scope either requires broker custody or documents non-broker mode as untrusted for integrity conclusions |
-| Reverification | Independent OS + ingest-path probes under proposed CRI-01 config |
-| Decision owner | Security Assurance Lead + CRI program owner |
-
----
-
-##### F-TB-IR-05
-
-| Field | Content |
-|---|---|
-| Finding ID | F-TB-IR-05 |
-| Original finding | WebAuthn CI/test-mode injection path; production must use SimpleWebAuthn verify with real authenticator responses. |
-| Severity | Medium |
-| Affected component | WebAuthn service (`cvr/identity/webauthn.ts`); test mode |
-| Security boundary | Reviewer authentication assurance |
-| Exploitability | If test mode enabled in production, assurance can be forged |
-| Impact | Authenticated review claims become invalid |
-| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
-| Classification (proposed) | **Conditional risk** — **foundational blocker** for production authenticated-review claims if test mode is reachable |
-| Compensating controls | Refuse `CVR_IDENTITY_TEST_MODE` outside test; production WebAuthn finish path only |
-| Residual exposure | Test-mode misuse |
-| Future dependency | CRI milestones requiring authenticated human review |
-| Closure criteria | Production config audit; test-mode hard-fail outside tests; optional independent WebAuthn e2e with real authenticator |
-| Reverification | Production config probe + WebAuthn e2e |
-| Decision owner | Security Assurance Lead |
-
----
-
-##### F-TB-IR-06
-
-| Field | Content |
-|---|---|
-| Finding ID | F-TB-IR-06 |
-| Original finding | Software Ed25519 keys only; no HSM/hardware claim. |
-| Severity | Low |
-| Affected component | Review signing key store (`cvr/identity/keys.ts`) |
-| Security boundary | Attestation key custody |
-| Exploitability | Host compromise may expose software private keys |
-| Impact | Attestation forging if signing keys stolen |
-| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
-| Classification (proposed) | **Operational limitation** |
-| Compensating controls | File mode `0600`; host hardening; honest `hardwareBacked: false`; future HSM only if separately authorized |
-| Residual exposure | Software key theft |
-| Future dependency | Attestation trust for all CRI human-review conclusions |
-| Closure criteria | Formal acceptance of software keys **or** authorized HSM integration + reverification |
-| Reverification | Key-custody review |
-| Decision owner | Security Assurance Lead |
-
----
-
-##### F-TB-IR-07
-
-| Field | Content |
-|---|---|
-| Finding ID | F-TB-IR-07 |
-| Original finding | Windows OS isolation / named pipes not implemented. |
-| Severity | Low |
-| Affected component | Platform support for evidence isolation |
-| Security boundary | OS identity isolation (Windows) |
-| Exploitability | N/A on unsupported platform — claims must not assert Windows isolation |
-| Impact | Cannot deploy TB-1 OS isolation claims on Windows |
-| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
-| Classification (proposed) | **Operational limitation** |
-| Compensating controls | Document Linux-only isolation support; refuse Windows production claims |
-| Residual exposure | Unsupported platform |
-| Future dependency | Any Windows deployment of broker isolation |
-| Closure criteria | Platform limitation accepted **or** Windows model implemented + independently reviewed |
-| Reverification | Platform matrix review |
-| Decision owner | CVR product owner |
-
----
-
-##### F-TB-IR-08
-
-| Field | Content |
-|---|---|
-| Finding ID | F-TB-IR-08 |
-| Original finding | Partial coverage of X3/X8/X11/X12 choreography (streaming races, full IdP rotation matrix, multi-process restart, end-to-end demo script) relative to the full assignment matrix. |
-| Severity | Low |
-| Affected component | Adversarial test coverage |
-| Security boundary | Assurance completeness |
-| Exploitability | Untested edge races/rotation/restart scenarios may hide defects |
-| Impact | Residual uncertainty in coverage, not a demonstrated break of verified probes |
-| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
-| Classification (proposed) | **Operational limitation** |
-| Compensating controls | Expand probe matrix under separate authorization; keep coverage gaps visible |
-| Residual exposure | Unknown unknowns in untested choreography |
-| Future dependency | Assurance strength for CRI-01+ |
-| Closure criteria | Targeted probe expansion + independent re-run **or** formal acceptance of coverage gap |
-| Reverification | Expanded independent probe set |
-| Decision owner | Adversarial Engineering Strategist + Security Assurance Lead |
-
----
-
-### 5.6 Accepted limitations
-
-Until Outcome B completes, **no finding is recorded here as CRI-00 “Accepted risk.”**  
-IR pack residual visibility remains the historical record of verified-with-limitations.
-
-### 5.7 Compensating controls
-
-Summarized per finding in §5.5. Controls are **proposed/existing technical facts**, not automatic risk acceptance.
-
-### 5.8 Future-work dependencies
-
-| Finding | Blocks / constrains |
-|---|---|
-| F-TB-IR-01 | CRI-01 unless broker gate configured correctly |
-| F-TB-IR-02 | Broker-trust assumptions for all CRI evidence paths |
-| F-TB-IR-03 | Any claim denying broker-compromise impact |
-| F-TB-IR-04 | **CRI-01** without mandatory broker custody (foundational for that scope) |
-| F-TB-IR-05 | Production authenticated-review claims |
-| F-TB-IR-06 | Attestation custody strength claims |
-| F-TB-IR-07 | Windows deployments |
-| F-TB-IR-08 | Assurance completeness narratives |
-
-### 5.9 Authorization decision requirements (CRI-00)
-
-A residual may be formally accepted only if:
-
-1. Security impact is understood.
-2. Affected boundaries are documented.
-3. Threat assumptions are explicit.
-4. Compensating controls are identified and validated.
-5. Residual exposure remains visible.
-6. An authorized owner approves.
-7. Reassessment triggers are defined.
-
-**Acceptance ≠ remediation.**
-
----
-
-## 6. CRI-00 exit criteria and authorization gate
-
-### Outcome A — Assurance review recorded
-
-| Requirement | Status |
-|---|---|
-| Independent verdict `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` | **Met** (`ff9682c`) |
-| Review pack + probes preserved | **Met** |
-| Historical verdicts not rewritten | **Met** |
-
-### Outcome B — Residual disposition completed
-
-Proposed status when done: `CRI_00_RESIDUAL_DISPOSITION_COMPLETE`
-
-| Requirement | Status |
-|---|---|
-| Each of F-TB-IR-01…08 has remediated / accepted / deferred / blocker designation | **Not met** — dossiers recommend actions; all decisions **`PENDING_AUTHORITY`** ([cri-00](../cvr-01/cri-00/residual-risk-disposition.md)) |
-| Compensating controls documented for accepted items | N/A until owner accepts; controls proposed in dossiers |
-| Blockers for dependent work explicit | Evaluated in dossiers; F-TB-IR-04/01/05 highlighted for CRI-01 |
-
-**CRI-00 residual disposition is NOT complete.** Status: **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`**.
-
-### CRI-01 authorization gate (dependency-based)
-
-Before **separate** authorization of CRI-01, require a documented dependency assessment showing:
-
-1. Research ingestion can preserve trustworthy source provenance.
-2. Research-derived conclusions can retain evidence lineage.
-3. Human review remains attributable.
-4. Evidence-integrity protections remain effective.
-5. Residual risks do not invalidate CRI-01’s specific trust requirements.
-6. Any relevant accepted residual has documented compensating controls.
-
-**Working constraint (planning, not authorization):**
-
-- If CRI-01 will treat evidence as integrity-trusted, **F-TB-IR-04** (and misconfigured **F-TB-IR-01**) must be dispositioned such that broker custody is mandatory for that scope, **or** CRI-01 must be restricted to a documented untrusted/local-dev scope.
-- Production authenticated review for CRI conclusions requires **F-TB-IR-05** disposition (test mode unreachable).
-
-Residuals that do not affect CRI-01’s required trust properties need not automatically block CRI-01 (e.g., F-TB-IR-07 Windows if CRI-01 targets Linux-only).
-
----
-
-## 7. Product vision
-
-Cryptographic Resilience Intelligence (CRI) extends CVR-01 research assurance into a platform that can:
-
-- Map algorithms to mathematical foundations and assumptions.
-- Assess attack complexity without collapsing theory into “broken.”
-- Detect mathematical-foundation concentration risk.
-- Evaluate hybrid constructions honestly.
-- Produce evidence-backed replacement readiness.
-
-Every conclusion must remain bound to provenance, integrity, and (where required) authenticated human review—reusing the Phase 2 trust architecture rather than inventing a parallel trust engine.
-
----
-
-## 8. CIRG case study (30 November 2026)
-
-External source: [CIRG Initial Assessment of Anthropic’s Findings on Lattice Cryptography](https://cirg.org/statements/1/) (30 November 2026).
-
-### Why it motivates CRI-01 / CRI-02
-
-CIRG discusses structured vs unstructured lattices, a quantum quasi-polynomial asymptotic result affecting certain module-lattice problems, and explicitly separates:
-
-| Distinction | CIRG posture (summary) |
-|---|---|
-| Asymptotic improvement | Significant for scaling behavior; does not by itself equal practical break |
-| Concrete resource estimates | Attack cost described as galactic vs prior attacks for NIST params |
-| Practical attack feasibility | Far short of compromising current NIST standards at present |
-| Actual compromise of deployed parameter sets | **Not claimed** |
-
-CIRG recommends continuing PQC transition, preferring higher security levels where feasible, hybrids across mathematical foundations, and agility.
-
-### Roadmap constraints
-
-- Do **not** claim CIRG proves ML-KEM or ML-DSA practically broken.
-- Do **not** claim independent validation of Anthropic’s underlying research unless separately evidenced.
-- Use the case study to justify **MATH-FOUNDATION-INTEL** and **ATTACK-COMPLEXITY-ASSESSMENT** as structured, evidence-state-aware capabilities.
-
----
-
-## 9. CRI-01 — Mathematical Foundation Intelligence
+## 5. CRI-00 — Residual disposition and organizational decision gate
 
 | Field | Value |
 |---|---|
-| Capability | `MATH-FOUNDATION-INTEL` |
-| Status | **`CRI_01_ARCHITECTURE_PROPOSAL_COMPLETE_PENDING_AUTHORIZATION`** — documentation proposal only; **implementation not authorized** |
-| Architecture pack | [`docs/cri-01/architecture-proposal.md`](../cri-01/architecture-proposal.md) · [taxonomy](../cri-01/mathematical-foundation-taxonomy.md) · [domain model](../cri-01/parameter-aware-domain-model.md) · [claim semantics](../cri-01/scientific-claim-semantics.md) · [evidence model](../cri-01/research-evidence-model.md) · [trust dependencies](../cri-01/trust-dependency-analysis.md) |
+| Tracking | **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`** |
+| Disposition | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
+| RPQM-77 | `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED` |
+| Owners | All **UNKNOWN** |
+| IR-INT-01 | Documentation-only |
+| IR-INT-02 / 03 | Partial **lab** technical evidence; production **unavailable** |
 
-### Objective
+### Checklist
 
-Build a mathematically precise representation of cryptographic algorithms and their underlying security assumptions.
+- [x] Eight residual findings assessed — dossiers @ `68597c2`+
+- [x] Decision dossiers prepared
+- [x] Authority mapping completed — `CRI_00_AUTHORITY_MAPPING_COMPLETE` (`a204ef5`)
+- [x] Decision-execution preparation completed — `52623ba`
+- [x] Interim restrictions assessed — `4be4893`
+- [x] RPQM-77 escalation package authored
+- [x] Organizational decision-readiness evidence frozen — `d6a9e96`
+- [x] External handoff and intake prepared — `202c2e6`
+- [x] Monitoring hold established — `e37de8f`
+- [ ] RPQM-77 submission verified — **blocker:** no durable human delivery receipt
+- [ ] Human acknowledgment received — **blocker:** none recorded
+- [ ] Authorized decision owners identified — **blocker:** all `OWNER_UNKNOWN`
+- [ ] Required risk decisions received — **blocker:** intake empty
+- [ ] Required remediation independently verified — **blocker:** no owner decisions / A4
+- [ ] Eight findings formally dispositioned — **blocker:** disposition incomplete
+- [ ] CRI-01 **implementation** trust-dependency gate satisfied for chosen scope — **blocker:** CRI-00 + separate A5; architecture proposal exists but does not authorize impl
 
-### Required capabilities
+Authoritative pack: `docs/cvr-01/cri-00/` (dossiers, disposition, matrix, handoff, intake, monitoring).
 
-- Algorithm-to-foundation mapping
-- Mathematical problem taxonomy
-- Structured versus unstructured lattice representation
-- Parameter-set-aware modeling
-- Security-assumption provenance
-- Research relationship mapping
-- Standardization maturity
-
-### Initial case studies (proposed)
-
-- ML-KEM
-- ML-DSA
-- SLH-DSA
-- Relevant code-based schemes/candidates (maturity labeled)
-
-### Acceptance criteria
-
-An evaluator can identify the mathematical assumptions underlying an organizational cryptographic portfolio and trace every classification to supporting evidence.
-
-### Trust prerequisites
-
-Reuse CVR Phase 2 ingestion, provenance, integrity, review, and attestation. Satisfy CRI-00 CRI-01 gate (§6).
+**Capability-by-capability:** unresolved findings do not automatically block all research; evaluate trust dependencies per capability ([`docs/cri-01/trust-dependency-analysis.md`](../cri-01/trust-dependency-analysis.md)). **This roadmap does not authorize CRI-01 implementation.**
 
 ---
 
-## 10. CRI-02 — Attack Complexity Assessment
+## 6. Product vision
+
+### Existing migration lifecycle (preserve)
+
+`Discover → Inventory → Classify → Assess → Plan → Migrate → Verify → Recover`
+
+### Future intelligence lifecycle (target)
+
+`Research Discovery → Source Provenance → Mathematical Foundation Analysis → Claim Assessment → Attack Complexity Assessment → Parameter-Specific Applicability → Cryptographic Diversity Analysis → Exposure Assessment → Response Planning → Hybrid/Replacement Evaluation → Migration Assurance → Independent Validation → Continuous Reassessment`
+
+**Differentiator:** defensible research-to-organizational-decision lineage — what research shows, which assumptions, which parameter sets, what resources, whether it applies to the actual deployment — **without** confusing theoretical significance with immediate operational compromise.
+
+---
+
+## 7. CIRG lattice case study (30 Nov 2026)
+
+Source: [CIRG Initial Assessment of Anthropic’s Findings on Lattice Cryptography](https://cirg.org/statements/1/).
+
+| Distinction | Platform must represent |
+|---|---|
+| Asymptotic quantum improvement (structured module lattices) | Separate from concrete cost |
+| Concrete resource estimates | Galactic vs practical |
+| Parameter-specific applicability | ML-KEM / ML-DSA sets individually |
+| Practical compromise of deployed crypto | **Not claimed** by CIRG summary; must not be auto-asserted |
+
+Do **not** claim independent verification of unpublished underlying math without primary evidence. Design validation: [`docs/cri-01/`](../cri-01/).
+
+---
+
+## 8. Shared parameter-aware research model (CRI-01 ∥ CRI-02 design)
+
+**Strategic rule:** CRI-01 (what problem/structure a construction relies on) and CRI-02 (what research changes about that problem) **must be designed together** against one shared parameter-aware research model — even if **implementation is staged**. Disconnected models create expensive integration and inconsistent scientific claims.
 
 | Field | Value |
 |---|---|
-| Capability | `ATTACK-COMPLEXITY-ASSESSMENT` |
-| Status | **Proposal only — not authorized** |
+| Authorization to implement | **Not granted** |
+| Immediate blocker | CRI-00 still `AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION` |
+| Existing design seed | [`docs/cri-01/`](../cri-01/) proposal pack @ `a4b8e38` (foundation-oriented; must be extended jointly for attack-complexity dimensions before impl) |
 
-### Objective
+### Joint design tasks (future docs/architecture — still not implementation auth)
 
-Connect mathematical findings to concrete attack estimates and practical parameter-set applicability.
+- [ ] Shared parameter-aware research model spanning foundations **and** attack-complexity dimensions — *prereq: separate design authorization if beyond current proposal; A5 before code*
+- [ ] Single ParameterSet / AlgebraicStructure / Evidence / Claim-dimension identity scheme used by both capabilities — *prereq: joint design*
+- [ ] Explicit mapping: foundation classification ↔ research-result applicability — *prereq: joint design*
+- [ ] Adversarial consistency suite plan (no contradictory auto-claims between CRI-01 and CRI-02) — *prereq: joint design*
 
-### Required dimensions
-
-Mathematical result; asymptotic/concrete complexity; classical/quantum models; time/memory; quantum resources; hardware/circuit assumptions; parallelization; parameter-specific applicability; experimental demonstration; practical exploitability.
-
-### Proposed evidence states (multidimensional — not a severity ladder)
-
-- `THEORETICAL`
-- `ASYMPTOTIC`
-- `CONCRETE_ESTIMATE`
-- `EXPERIMENTALLY_DEMONSTRATED`
-- `PRACTICALLY_EXPLOITABLE`
-
-### Acceptance criteria
-
-A reviewer can trace every practical-impact conclusion to the original mathematical result, exact parameter scope, resource assumptions, and supporting evidence.
-
-### Dependency
-
-Normally follows CRI-01 foundations; shared CVR evidence/review stack throughout.
+**Does not authorize coding.** Describing this sequence is roadmap planning only.
 
 ---
 
-## 11. CRI-03 — Cryptographic Diversity Intelligence
+## 9. CRI-01 — Mathematical Foundation Intelligence (`MATH-FOUNDATION-INTEL`)
 
 | Field | Value |
 |---|---|
-| Capability | `CRYPTO-DIVERSITY-INTEL` |
-| Status | **Proposal only — not authorized** |
+| Authorization | **Not granted** |
+| Architecture proposal | **`CRI_01_ARCHITECTURE_PROPOSAL_COMPLETE_PENDING_AUTHORIZATION`** @ `a4b8e38` |
+| Pack | [`docs/cri-01/architecture-proposal.md`](../cri-01/architecture-proposal.md) |
+| Design coupling | **Joint with CRI-02** via shared parameter-aware research model (§8) |
 
-### Objective
+### Engineering tasks (future — unauthorized)
 
-Identify mathematical-foundation concentration in organizational cryptographic portfolios.
+- [ ] Mathematical foundation taxonomy **runtime** — *prereq: shared model + A5; design seed in docs*
+- [ ] Algorithm-to-foundation relationships — *prereq: shared model + A5*
+- [ ] Mathematical problem / security-assumption entities — *prereq: shared model + A5*
+- [ ] Parameter-aware domain model **implementation** — *prereq: shared model freeze + A5*
+- [ ] Parameter-set identity and versioning — *prereq: shared model + A5*
+- [ ] Structured vs unstructured lattice representation — *prereq: A5*
+- [ ] Ring-LWE / Module-LWE / LWE distinctions — *prereq: A5*
+- [ ] Mathematical structure relationship graph — *prereq: A5*
+- [ ] Research provenance integration — *prereq: A5; reuse CVR ingest*
+- [ ] Parameter-specific applicability engine — *prereq: shared model + A5*
+- [ ] Contradictory claim / retraction handling — *prereq: A5; reuse CVR corrections*
+- [ ] API and CLI integration — *prereq: A5*
+- [ ] Adversarial parameter-substitution testing — *prereq: impl*
+- [ ] Independent verification — *prereq: impl + IR authorization*
 
-### Required capabilities
+Design-only (docs) seed delivered under proposal pack — **not** marked `[x]` as engineering completion. Joint CRI-02 design extension still required before implementation staging.
 
-Algorithm-family and foundation concentration; shared assumptions/attack dependencies; standardization maturity; deployment criticality; alternative-family assessment; evidence-backed diversity recommendations.
+**Acceptance:** Evaluator can identify mathematical assumptions underlying a portfolio and trace every classification to evidence.
 
-### Acceptance criteria
-
-An organization can identify meaningful mathematical concentration risk and understand limitations of proposed alternatives.
+**Trust:** Integrity-trusted scope blocked on F-TB-IR-04/01 until CRI-00; prod authn-review blocked on F-TB-IR-05. Narrow untrusted-input scope still needs **separate A5**.
 
 ---
 
-## 12. CRI-04 — Hybrid Security Assurance
+## 10. CRI-02 — Attack Complexity Assessment (`ATTACK-COMPLEXITY-ASSESSMENT`)
 
 | Field | Value |
 |---|---|
-| Capability | `HYBRID-ASSURANCE` |
-| Status | **Proposal only — not authorized** |
+| Authorization | **Not granted** |
+| Design coupling | **Joint with CRI-01** via shared parameter-aware research model (§8); impl may stage after shared model exists |
 
-### Objective
+- [ ] Mathematical result representation — *prereq: shared model + A5*
+- [ ] Asymptotic complexity representation — *prereq: shared model + A5*
+- [ ] Concrete resource estimation — *prereq: A5*
+- [ ] Classical vs quantum attack models — *prereq: A5*
+- [ ] Time / memory requirements — *prereq: A5*
+- [ ] Quantum resource assumptions — *prereq: A5*
+- [ ] Hardware / circuit assumptions — *prereq: A5*
+- [ ] Parallelization assumptions — *prereq: A5*
+- [ ] Parameter-specific impact — *prereq: shared ParameterSet identity + A5*
+- [ ] Experimental demonstration tracking — *prereq: A5*
+- [ ] Practical exploitability assessment — *prereq: A5*
+- [ ] Organizational applicability — *prereq: Phase 3 / separate auth — not CRI-02 alone*
+- [ ] Cross-paper attack comparison — *prereq: A5*
+- [ ] Adversarial scientific-claim validation — *prereq: impl*
+- [ ] Independent verification — *prereq: impl + IR*
 
-Determine whether hybrid constructions provide meaningful resilience when one component or foundation is weakened.
+Evidence categories (not a severity ladder): `THEORETICAL` · `ASYMPTOTIC` · `CONCRETE_ESTIMATE` · `EXPERIMENTALLY_DEMONSTRATED` · `PRACTICALLY_EXPLOITABLE`.
 
-### Required capabilities
+**Acceptance:** Practical-impact conclusion traces to math result, exact parameter scope, resource assumptions, and evidence.
 
-Mathematical diversity; combiner rationale; downgrade resistance; component/transcript binding; failure behavior; provider compatibility; independent interoperability evidence; performance/ops validation.
-
-### Acceptance criteria
-
-A reviewer can identify actual hybrid security properties and distinguish local tests from independent interoperability evidence.
-
----
-
-## 13. CRI-05 — Cryptographic Agility and Replacement Readiness
-
-| Field | Value |
-|---|---|
-| Capability | `CRYPTO-AGILITY` |
-| Status | **Proposal only — not authorized** |
-
-### Objective
-
-Translate validated cryptographic findings into evidence-backed replacement readiness.
-
-### Required capabilities
-
-Dependency and algorithm/parameter usage mapping; alternative evaluation; mathematical diversity; compatibility/performance; replacement prerequisites; verification; rollback; continuous reassessment.
-
-### Acceptance criteria
-
-An organization can create a technically justified replacement-readiness assessment while preserving the complete research-to-decision evidence chain.
-
-**Note:** This is **not** migration execution or Phase 3 organizational response orchestration.
+**Do not** implement CRI-02 against a disconnected model from CRI-01. **Do not** start impl without shared-model design freeze + A5.
 
 ---
 
-## 14. Dependency graph
+## 11. CRI-03 — Cryptographic Diversity Intelligence (`CRYPTO-DIVERSITY-INTEL`)
+
+| Authorization | **Not granted** |
+
+- [ ] Foundation concentration analysis — *prereq: CRI-01 + A5*
+- [ ] Algorithm / parameter-set dependency graph — *prereq: A5*
+- [ ] Shared-assumption detection — *prereq: A5*
+- [ ] Shared attack dependency analysis — *prereq: CRI-02 helpful + A5*
+- [ ] Standardization maturity representation — *prereq: A5*
+- [ ] Deployment footprint integration — *prereq: inventory/CBOM + A5*
+- [ ] Criticality mapping — *prereq: separate org context auth*
+- [ ] Alternative-family assessment — *prereq: A5*
+- [ ] Diversity evidence and explanations — *prereq: A5*
+- [ ] Adversarial diversity validation — *prereq: impl*
+- [ ] Independent verification — *prereq: impl + IR*
+
+**Acceptance:** Meaningful concentration risk identified with evidence. Different algorithm names ≠ mathematical independence.
+
+---
+
+## 12. CRI-04 — Hybrid Security Assurance (`HYBRID-ASSURANCE`)
+
+| Authorization | **Not granted** |
+
+- [ ] Hybrid construction inventory — *prereq: A5*
+- [ ] Component security assumptions — *prereq: CRI-01 + A5*
+- [ ] Mathematical diversity evaluation — *prereq: CRI-03 + A5*
+- [ ] Combiner security properties — *prereq: A5*
+- [ ] Downgrade resistance — *prereq: A5*
+- [ ] Authentication / binding analysis — *prereq: A5*
+- [ ] Transcript / context binding — *prereq: A5*
+- [ ] Failure behavior — *prereq: A5*
+- [ ] Key lifecycle / rotation — *prereq: A5*
+- [ ] Provider compatibility — *prereq: A5*
+- [ ] Independent implementation interoperability — *prereq: A5*
+- [ ] Performance / operational testing — *prereq: A5*
+- [ ] Independent hybrid-security verification — *prereq: impl + IR*
+
+Assurance levels (distinct): unit → protocol → provider interop → independent impl interop → production validation → third-party certification.
+
+---
+
+## 13. CRI-05 — Cryptographic Agility (`CRYPTO-AGILITY`)
+
+| Authorization | **Not granted** |
+
+- [ ] Cryptographic dependency mapping — *prereq: inventory + A5*
+- [ ] Algorithm / parameter usage mapping — *prereq: A5*
+- [ ] Provider / platform compatibility — *prereq: A5*
+- [ ] Alternative discovery — *prereq: CRI-01/03 + A5*
+- [ ] Mathematical diversity evaluation — *prereq: CRI-03*
+- [ ] Hybrid options — *prereq: CRI-04*
+- [ ] Migration constraints — *prereq: A5*
+- [ ] Performance / capacity analysis — *prereq: A5*
+- [ ] Protocol compatibility — *prereq: A5*
+- [ ] Rollback / recovery — *prereq: A5*
+- [ ] Migration validation evidence — *prereq: migration assurance reuse + A5*
+- [ ] Continuous reassessment — *prereq: A5*
+- [ ] Independent migration assurance — *prereq: impl + IR*
+
+**Acceptance:** Validated research → evidence-backed, reviewable replacement plan with lineage. Do not auto-pick highest security level ignoring ops constraints. **Migration execution remains separately unauthorized.**
+
+---
+
+## 14. Dependency graph and sequencing
+
+**Immediate:** CRI-00 hold (external org decisions). Nothing below is authorized by appearing on this graph.
+
+**Future design sequence (unauthorized):** shared parameter-aware research model → staged CRI-01 and/or CRI-02 implementation against that model → CRI-03 → CRI-04 → CRI-05.
+
+CRI-01 tells what mathematical problem/structure a construction relies on; CRI-02 tells what research changes about that problem. They are **designed together**; implementation may be staged **only after** the shared model is fixed.
+
+Arrows are **dependencies**, not authorization.
 
 ```mermaid
 flowchart TD
-    A["Phase 2 implementation complete\n6d236ce"] --> B["Independent review\nff9682c\nPHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS"]
-    B --> C["CRI-00: Residual disposition\nOutcome B pending"]
-    C --> D{"CRI-01 trust requirements\nsatisfied?"}
-    D -->|Yes| E["CRI-01: Mathematical foundations\nproposal — not authorized"]
-    D -->|No| F["Remediation or restricted scope"]
-    F --> C
-    E --> G["CRI-02: Attack complexity\nproposal"]
-    G --> H["CRI-03: Cryptographic diversity\nproposal"]
-    H --> I["CRI-04: Hybrid assurance\nproposal"]
-    I --> J["CRI-05: Cryptographic agility\nproposal"]
+  P2I["Phase 2 TBEAR impl 6d236ce"]
+  P2V["Independent IR ff9682c\nVERIFIED_WITH_LIMITATIONS"]
+  C00["CRI-00 IMMEDIATE HOLD\nAWAITING_EXTERNAL_DECISION"]
+  R77["RPQM-77\nPACKAGE_AUTHORED / SUBMISSION_UNVERIFIED"]
+  A5["Separate A5 authorization gate"]
+  C01P["CRI-01 architecture proposal seed\na4b8e38 docs only"]
+  SHARED["Shared parameter-aware research model\nCRI-01 ∥ CRI-02 DESIGN — UNAUTHORIZED"]
+  C01["CRI-01 MATH-FOUNDATION-INTEL\nimpl UNAUTHORIZED"]
+  C02["CRI-02 ATTACK-COMPLEXITY\nimpl UNAUTHORIZED"]
+  C03["CRI-03 CRYPTO-DIVERSITY\nUNAUTHORIZED"]
+  C04["CRI-04 HYBRID-ASSURANCE\nUNAUTHORIZED"]
+  C05["CRI-05 CRYPTO-AGILITY\nUNAUTHORIZED"]
+  P3["CVR-01 Phase 3\nUNAUTHORIZED"]
+  REM["Remediation loop\nowner decisions / A4"]
+
+  P2I --> P2V
+  P2V --> C00
+  C00 --> R77
+  R77 -.->|human ack / owners / decisions| REM
+  REM --> C00
+  C00 --> A5
+  C01P --> SHARED
+  A5 --> SHARED
+  SHARED --> C01
+  SHARED --> C02
+  C01 --> C03
+  C02 --> C03
+  C03 --> C04
+  C01 --> C04
+  C04 --> C05
+  C03 --> C05
+  C00 -.->|exposure/org risk| P3
 ```
 
-### Parallelization notes
-
-- CRI-02 depends on CRI-01 foundation objects for coherent attack binding, but taxonomy design spikes may proceed in parallel **only** under separate authorization and without production trust claims.
-- CRI-03 may consume inventory/CBOM in parallel with early CRI-01 once foundation tags exist.
-- CRI-04/CRI-05 depend on prior analytical maturity; do not skip evidence lineage.
-
-Shared dependencies: CVR Phase 2 evidence integrity, provenance, authenticated review/attestation, retraction/staleness handling.
+Legend: completed foundation → **immediate** CRI-00 hold → dashed human path; shared model then staged impls — all unauthorized until A5.
 
 ---
 
-## 15. Milestone sequencing
+## 15. Cross-cutting architecture and reuse
 
-| Order | Milestone | Nature | Gate |
-|---|---|---|---|
-| 0a | Phase 2 TBEAR implementation | Done | `6d236ce` |
-| 0b | Independent review | Done | `ff9682c` / Outcome A |
-| 0c | CRI-00 residual disposition | **In progress** — dossiers at `docs/cvr-01/cri-00/`; **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** | Outcome B incomplete (pending authority) |
-| 1 | CRI-01 | Proposal | CRI-00 gate + separate authorization |
-| 2 | CRI-02 | Proposal | Separate authorization |
-| 3 | CRI-03 | Proposal | Separate authorization |
-| 4 | CRI-04 | Proposal | Separate authorization |
-| 5 | CRI-05 | Proposal | Separate authorization |
-
----
-
-## 16. Cross-cutting architecture
-
-Future CRI capabilities **must reuse** existing assurance architecture where appropriate:
-
-- Research ingestion and source provenance
-- Claim extraction / normalization / technical scope assessment
-- Evidence integrity and broker custody (when required)
-- Authenticated human review and Ed25519 attestation
-- Append-only decision history
-- Inventory and CBOM
-- Retraction and stale-assessment handling
-
-Do **not** create competing trust systems or duplicate evidence stores without documented justification.
-
-Every capability must distinguish:
-
-- Directly observed facts
-- Research claims
-- Mathematical interpretations
-- Derived estimates
-- Platform inferences
-- Human judgments
-- Unknowns
-
-Preserve traceability from conclusions to source evidence.
-
----
-
-## 17. Security and scientific integrity principles
-
-1. Never let one truth stand in for another (evidence / research / identity / approval).
-2. Valid signature ≠ current review; authenticated identity ≠ authorization; authorization ≠ scientific validity.
-3. Asymptotic results ≠ practical breaks.
-4. Residuals must remain visible; acceptance requires owners and controls.
-5. Same-lineage review ≠ third-party certification.
-6. No silent upgrades of historical verdicts.
-
----
-
-## 18. Enterprise value
-
-When authorized and built, CRI aims to help organizations:
-
-- Understand **what math** their crypto rests on.
-- Interpret research without panic or complacency.
-- Detect foundation concentration.
-- Evaluate hybrids and agility options with evidence trails.
-
-Value is contingent on trust-preserving reuse of CVR Phase 2 boundaries.
-
----
-
-## 19. Risks and unresolved decisions
-
-| Item | Status |
+| Concern | Reuse |
 |---|---|
-| Formal CRI-00 disposition of F-TB-IR-01…08 | **Unresolved** |
-| Whether CRI-01 mandates broker custody | **Unresolved** (recommended for integrity-trusted scope) |
-| Unconflicted third-party re-review of TBEAR | Optional strengthening; not required to keep `ff9682c` historical verdict |
-| HSM-backed attestation keys | Not authorized |
-| Windows isolation | Not authorized |
-| Phase 3 | **Unauthorized** |
-| CRI-01…05 implementation | **Unauthorized** |
+| Cases / claims / assessments | `cvr/` |
+| Research pipeline | `cvr/research/` |
+| Evidence custody | `cvr/evidence-broker/` |
+| Authn / authz / attest | `cvr/identity/` |
+| Inventory / CBOM | existing discovery + CBOM docs |
+| Migration assurance | existing assurance tests/docs |
+| CRI foundation design | `docs/cri-01/` |
+
+No parallel evidence store without separate architecture authorization.
+
+---
+
+## 16. Checkbox-driven implementation plan (meta)
+
+### Now (authorized: docs/governance only)
+
+- [x] Establish this execution roadmap
+- [x] Freeze CRI-00 evidence + monitoring hold
+- [x] Publish CRI-01 architecture proposal seed (pending authorization)
+- [ ] Obtain RPQM-77 human path outcomes — *external blocker; IMMEDIATE state*
+
+### After CRI-00 + joint design auth + A5 (still requires separate proposals)
+
+- [ ] Shared parameter-aware research model design freeze (CRI-01 ∥ CRI-02) — *unauthorized*
+- [ ] Staged CRI-01 and/or CRI-02 implementation against shared model — *unauthorized*
+- [ ] Authorized CRI-03…05 epics — *unauthorized*
+- [ ] Phase 3 — *unauthorized*
+
+Do **not** create implementation tickets for unauthorized work from this document alone.
+
+---
+
+## 17. Adversarial testing and independent verification gates
+
+| Gate | Status |
+|---|---|
+| Phase 2 TBEAR adversarial suite | [x] 43/43 @ `ff9682c` |
+| CRI IR-INT lab probes | [x] ARP-01…10 lab @ `4be4893` — **not** production |
+| CRI scientific-claim suite | [ ] *prereq: CRI-01/02 impl* |
+| Parameter-substitution adversarial | [ ] *prereq: CRI-01 impl* |
+| Attack-complexity validation | [ ] *prereq: CRI-02 impl* |
+| Independent CRI verification | [ ] *prereq: impl + IR auth* |
+| Production validation | [ ] *prereq: prod access + auth* |
+
+---
+
+## 18. Enterprise release criteria
+
+Track separately (all incomplete for CRI platform claim):
+
+- [ ] Security architecture review — *prereq: authorized CRI scope*
+- [ ] Threat model independent review — *prereq: authorized scope*
+- [ ] Evidence integrity adversarial suite — *partial: Phase 2 only*
+- [ ] Research provenance adversarial suite — *prereq: CRI impl*
+- [ ] Scientific claim correctness suite — *prereq: CRI-01/02*
+- [ ] Parameter-specific applicability suite — *prereq: CRI-01*
+- [ ] Attack-complexity validation — *prereq: CRI-02*
+- [ ] Performance and scale testing — *prereq: impl*
+- [ ] Crash and recovery testing — *partial: CVR store; CRI TBD*
+- [ ] Production deployment verification — *unavailable / unauthorized*
+- [ ] Identity and authorization lifecycle validation — *Phase 2 lab; prod TBD*
+- [ ] Key management and recovery validation — *F-TB-IR-06 residual*
+- [ ] Reproducible build and release provenance — *existing provenance scripts; CRI TBD*
+- [ ] Independent end-to-end verification — *prereq: full stack auth*
+- [ ] Operational monitoring and auditability — *prereq: prod*
+- [ ] Documented deployment boundaries and limitations — *partial: Phase 2 + CRI-00 docs*
+
+**Enterprise readiness is not claimed.**
+
+---
+
+## 19. Risk and unresolved architecture register
+
+| Item | Impact | Investigation | Expertise | Blocks impl? | Blocks assurance claims? |
+|---|---|---|---|---|---|
+| Broker TCB / compromise | Evidence trust collapse | Host hardening; optional future RoT | Sec arch | Scope-dependent | Yes if denying TCB |
+| IdP compromise / availability | Authn failure / forgery risk | IdP controls; session design | IAM | Prod authn scope | Yes for prod authn claims |
+| Reviewer authorization lifecycle | Unauthorized approvals | Role/case grant audits | IAM / product sec | Review features | Yes |
+| Signing-key compromise / recovery | Forged attestations | HSM program; rotation | Crypto eng | HSM claims | Yes without visibility |
+| Evidence retention / long-term verify | Stale verify failure | Retention policy; re-hash | Custody owner | Archive features | Yes if claiming durable verify |
+| Math taxonomy complexity | Misclassification | Joint CRI-01/02 shared model + expert review | Cryptographer | CRI-01/02 quality | Yes if overconfident maps |
+| Disconnected CRI-01/02 models | Inconsistent claims; costly integration | Shared parameter-aware research model first | Crypto arch | Yes if built separately | Yes |
+| Classical/quantum resource normalization | False comparability | CRI-02 model | Crypto + HW | CRI-02 | Yes |
+| Quantum hardware assumptions | Inflated/deflated risk | Explicit AttackModel fields | Quantum-aware crypto | CRI-02 | Yes |
+| Correlated security assumptions | Hidden concentration | CRI-03 graphs | Crypto arch | CRI-03 | Yes |
+| Hybrid combiner security | False hybrid safety | CRI-04 analysis | Protocol crypto | CRI-04 | Yes |
+| Independent interop evidence | False compat claims | Multi-impl tests | Interop eng | CRI-04/05 | Yes |
+| Experimental candidate maturity | Premature adoption | Maturity labels | Standards watch | Recommendations | Yes |
+| Replacement compatibility | Failed migrations | CRI-05 + assurance | Migration eng | CRI-05 | Yes |
+| Expert cryptographer review | Blind spots | Retain external review | Cryptographer | Claim strength | Yes for strong claims |
+| CRI-00 owner vacuum | No disposition | RPQM-77 human path | Org governance | Integrity-trusted CRI | Yes for those claims |
+| IR-INT prod unverified | Policy/lab only | Prod config audit | Ops + sec | Prod claims | Yes |
+
+No fabricated resolutions.
 
 ---
 
 ## 20. Historical assurance preservation
 
-Each track remains independent; verdicts are not merged or retroactively upgraded:
+Separate tracks — never merge into one PASS or retroactively upgrade:
 
-| Track | Preservation |
+| Track | Evidence |
 |---|---|
-| P0 / P0.1 | Preserve as recorded |
+| P0 / P0.1 | Historical packs under docs/internal as recorded |
 | PASS-ADV-15 | Preserve |
 | INV-CUST | Preserve |
 | SEM | Preserve |
 | E2E trust boundary | Preserve |
-| CVR-01 Phase 1 | Preserve |
-| CVR-01 Phase 2 original review | Preserve (`10017a9` lineage) |
-| Phase 2 High remediation | Preserve (`ea06838` / `8013b86`) |
-| Phase 2 Medium hardening | Preserve (`6f10bcd` / `d1dd00b` → `PHASE_2_MEDIUM_HARDENING_VERIFIED_WITH_LIMITATIONS`) |
-| Phase 2 Trust Boundary Elimination | Implementation `6d236ce` |
-| Phase 2 Trust Boundary independent review | **`ff9682c` → `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS`** (this event) |
+| CVR-01 Phase 1 | Phase 1 IR packs; impl remediation lineage |
+| CVR-01 Phase 2 original review | `10017a9` pack @ prior tip |
+| Phase 2 High remediation + review | `ea06838` / `8013b86` |
+| Phase 2 Medium hardening + review | `6f10bcd` / `d1dd00b` → `PHASE_2_MEDIUM_HARDENING_VERIFIED_WITH_LIMITATIONS` |
+| Phase 2 TBEAR implementation | `6d236ce` |
+| Phase 2 TBEAR independent review | **`ff9682c` → `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS`** |
 
 ---
 
 ## 21. Explicit authorization boundaries
 
-This roadmap update authorizes **documentation only**.
+This roadmap **does not** grant implementation authorization. Describing future CRI-01∥CRI-02 shared-model design or staged implementation **does not** authorize that work. **Immediate state remains CRI-00 awaiting external organizational decisions.**
 
-It does **not** authorize:
+Prohibited unless separately proposed, reviewed, and approved:
 
-- CRI-01…CRI-05 implementation
-- CVR-01 Phase 3
-- Exposure / organizational risk scoring
-- Migration execution
-- Production integrations
-- Automated cryptographic replacement
-- Changes to the reviewed Phase 2 implementation
-- Creation of implementation tickets as a side effect
+- CVR-01 Phase 3  
+- CRI-01…05 implementation  
+- New exposure / organizational risk scoring  
+- Production integrations  
+- Automated cryptographic replacement  
+- Migration execution  
+- Trust-boundary changes outside separately authorized work  
+- Certification claims without evidence  
+- Creating implementation tickets for unauthorized work as a side effect  
 
-Future work packages named here require **separate authorization**.
-
-**Phase 3 remains unauthorized. `PHASE_3_AUTHORIZED` must not be used.**
+**Phase 3 remains unauthorized. Do not emit `PHASE_3_AUTHORIZED`.**
 
 ---
 
@@ -768,33 +596,45 @@ Future work packages named here require **separate authorization**.
 
 | Date (UTC) | Decision | Reference |
 |---|---|---|
-| 2026-12-01 | TBEAR feature landed | `6d236ce` |
-| 2026-12-01 | Independent TBEAR review recorded | `ff9682c`; verdict `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
-| 2026-12-01 | CRI roadmap updated with residual disposition **gate** (Outcome B incomplete) | `308c315`; status `CRI_ROADMAP_UPDATED_WITH_PHASE_2_INDEPENDENT_VERDICT_AND_RESIDUAL_DISPOSITION_GATE` |
-| 2026-12-01 | Baseline section re-verified: HEAD ≠ `ff9682c` after roadmap commit | Docs-only clarification; no CRI/Phase-3 implementation |
-| 2026-12-01 | CRI-00 formal disposition dossiers prepared; all findings `PENDING_AUTHORITY` | `docs/cvr-01/cri-00/`; status `CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE` |
+| 2026-12-01 | TBEAR feature | `6d236ce` |
+| 2026-12-01 | TBEAR independent review | `ff9682c` |
+| 2026-12-01 | CRI roadmap + CRI-00 gate introduced | `308c315` / `96394a4` |
+| 2026-12-01 | CRI-00 disposition → monitoring hold | `68597c2` … `e37de8f` |
+| 2026-12-01 | CRI-01 architecture proposal (pending auth) | `a4b8e38` |
+| 2026-12-01 | Executable CRI engineering roadmap established | this commit; `CRI_EXECUTION_ROADMAP_ESTABLISHED` |
+| 2026-12-01 | CRI-01 and CRI-02 to be **designed together** on a shared parameter-aware research model; impl may stage later; CRI-00 immediate hold unchanged | this roadmap revision |
 
 ### Primary sources
 
 - `docs/cvr-01/phase-2-trust-boundary-elimination/`
-- `docs/cvr-01/phase-2-trust-boundary-independent-review/` (incl. `findings-and-limitations.md`, `independent-verdict.md`, `probes/`)
+- `docs/cvr-01/phase-2-trust-boundary-independent-review/`
+- `docs/cvr-01/cri-00/`
+- `docs/cri-01/`
 - `scripts/cvr-phase2-tbear-independent-review-probes.ts`
-- Prior packs under `docs/cvr-01/phase-2-*`
-- CIRG: https://cirg.org/statements/1/
+- `scripts/cvr-cri-00-interim-restriction-probes.ts`
+- https://cirg.org/statements/1/
 
 ---
 
-## Documentation validation checklist
+## 23. Documentation validation checklist (`CRI-EXECUTION-ROADMAP-02`)
 
 | Check | Result |
 |---|---|
-| `ff9682c` exists | Yes |
-| Independent verdict string present in artifacts | Yes |
-| All eight residual descriptions present | Yes (§5.5) |
-| Severities match IR pack | Yes |
-| No finding silently closed as CRI Accepted risk | Yes (all Open pending owner) |
-| CRI-01 dependency gate defined | Yes (§6) |
-| CRI-01…05 remain proposals | Yes |
+| Single authoritative roadmap path | Yes — this file |
+| Milestone commits ancestral / present | Yes (verified) |
+| Eight residuals referenced | Yes |
+| CRI-00 hold preserved | Yes |
+| Phase 2 verdict preserved exactly | Yes |
+| Five workstreams present | Yes |
+| Dependency graph distinguishes auth gates | Yes |
+| Checkbox semantics defined | Yes |
+| No proposed capability marked authorized | Yes |
 | Phase 3 unauthorized | Yes |
-| No implementation files changed by this assignment | Required at commit time |
-| `CRI_00_RESIDUAL_DISPOSITION_COMPLETE` claimed? | **No** |
+| CRI-01 proposal ≠ implementation | Yes |
+| No implementation code in this assignment | Required at commit |
+
+---
+
+## Definition of success
+
+A principal engineer, cryptographer, security architect, and independent reviewer can use **this single file** to see what is built, what is verified, what is limited, what is next, what is blocked, what evidence closes a box, and what remains separately unauthorized — measuring **engineering outcomes**, not document accumulation.
