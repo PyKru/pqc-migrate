@@ -25,14 +25,18 @@ export const CATALOG_SEEDS = {
   pfLwe: "srm-pf-lwe",
   afMlKem: "srm-af-ml-kem",
   afMlDsa: "srm-af-ml-dsa",
+  afUnstructuredLwe: "srm-af-unstructured-lwe",
   algMlKem: "srm-av-ml-kem",
+  algMlDsa: "srm-av-ml-dsa",
   ps512: "srm-ps-mlkem-512-v1",
   ps768: "srm-ps-mlkem-768-v1",
   ps1024: "srm-ps-mlkem-1024-v1",
+  psMlDsa44: "srm-ps-mldsa-44-v1",
   amClassicalAsymp: "srm-am-classical-asymp",
   amClassicalConcrete: "srm-am-classical-concrete",
   amQuantumFavorable: "srm-am-quantum-favorable",
   amQuantumConcrete: "srm-am-quantum-concrete",
+  amQuantumAsymp: "srm-am-quantum-asymp",
   saModuleLwe: "srm-sa-module-lwe",
   piModuleLwe: "srm-pi-module-lwe",
 } as const;
@@ -136,11 +140,27 @@ export function seedStandardCatalog(store: CriResearchStore): void {
       offline: true,
       assumptions: ["stated quantum cost model"],
     };
+    const amQuantumAsymp: AttackModel = {
+      id: CATALOG_SEEDS.amQuantumAsymp,
+      version: 1,
+      name: "Quantum asymptotic cryptanalysis",
+      classical: false,
+      quantum: true,
+      asymptotic: true,
+      concrete: false,
+      online: false,
+      offline: true,
+      assumptions: [
+        "asymptotic quantum model",
+        "concrete cost may be galactic / unstated",
+      ],
+    };
     for (const am of [
       amClassicalAsymp,
       amClassicalConcrete,
       amQuantumFavorable,
       amQuantumConcrete,
+      amQuantumAsymp,
     ]) {
       s.attackModels[am.id] = am;
     }
@@ -171,8 +191,17 @@ export function seedStandardCatalog(store: CriResearchStore): void {
       problemFamilyId: CATALOG_SEEDS.pfModuleLwe,
       constructionKind: "SIG",
     };
+    const afUnstructured: AlgorithmFamily = {
+      id: CATALOG_SEEDS.afUnstructuredLwe,
+      version: 1,
+      name: "Unstructured-LWE family (generic)",
+      foundationId: foundation.id,
+      problemFamilyId: CATALOG_SEEDS.pfLwe,
+      constructionKind: "GENERIC",
+    };
     s.algorithmFamilies[afMlKem.id] = afMlKem;
     s.algorithmFamilies[afMlDsa.id] = afMlDsa;
+    s.algorithmFamilies[afUnstructured.id] = afUnstructured;
 
     const alg: Algorithm = {
       id: CATALOG_SEEDS.algMlKem,
@@ -180,7 +209,14 @@ export function seedStandardCatalog(store: CriResearchStore): void {
       algorithmFamilyId: afMlKem.id,
       name: "ML-KEM (FIPS 203)",
     };
+    const algDsa: Algorithm = {
+      id: CATALOG_SEEDS.algMlDsa,
+      version: 1,
+      algorithmFamilyId: afMlDsa.id,
+      name: "ML-DSA (FIPS 204)",
+    };
     s.algorithms[alg.id] = alg;
+    s.algorithms[algDsa.id] = algDsa;
 
     const mkPs = (
       id: string,
@@ -235,10 +271,36 @@ export function seedStandardCatalog(store: CriResearchStore): void {
       "3329",
     );
 
+    // ML-DSA-44 named in CIRG footnote — identity metadata only (not a cryptanalytic oracle)
+    const mldsaTuple = {
+      algorithmFamilyId: afMlDsa.id,
+      publishedName: "ML-DSA-44",
+      ringDegree: 256,
+      moduleRank: null as number | null,
+      modulusQ: "FIPS-204-ML-DSA-44",
+      errorDistribution: { family: "per-FIPS-204", note: "identity-only" },
+      structureClass: "STRUCTURED_LATTICE" as const,
+    };
+    s.parameterSets[CATALOG_SEEDS.psMlDsa44] = {
+      id: CATALOG_SEEDS.psMlDsa44,
+      version: 1,
+      algorithmFamilyId: afMlDsa.id,
+      algorithmId: algDsa.id,
+      publishedName: "ML-DSA-44",
+      paramTupleHash: parameterTupleHash(mldsaTuple),
+      structureClass: "STRUCTURED_LATTICE",
+      problemFamilyId: CATALOG_SEEDS.pfModuleLwe,
+      ringDegree: 256,
+      modulusQ: "FIPS-204-ML-DSA-44",
+      errorDistribution: mldsaTuple.errorDistribution,
+      lifecycle: "ACTIVE",
+      createdAt: NOW,
+    };
+
     store.appendHistory(s, {
       at: NOW,
       kind: "CATALOG_SEEDED",
-      summary: "Seeded lattice/ML-KEM catalog for CRI-ENGINEERING-01",
+      summary: "Seeded lattice/ML-KEM/ML-DSA catalog for CRI-ENGINEERING-02",
     });
   });
 }

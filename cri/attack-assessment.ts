@@ -2,10 +2,11 @@
  * Attack assessment — orthogonal evidence categories.
  * Never automatically promotes asymptotic/theoretical results into practical exploitability.
  */
-import { newSrmId } from "./ids";
+import { deterministicToken, newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
 import type { CriResearchStore } from "./store";
 import type {
+  AttackAssessment,
   ClaimDimensionCode,
   ComplexityResult,
   EpistemicState,
@@ -52,6 +53,7 @@ export interface AttackAssessmentInput {
 }
 
 export interface AttackAssessmentResult {
+  assessment: AttackAssessment;
   complexity?: ComplexityResult;
   resources?: ResourceEstimate;
   experiment?: ExperimentalDemonstration;
@@ -324,17 +326,83 @@ export function assessAttack(
     );
   }
 
+  const now = new Date().toISOString();
+  const assessment: AttackAssessment = {
+    id: `srm-atk-${deterministicToken(`${input.claimId}:${input.attackModelId}`)}`,
+    version: 1,
+    claimId: input.claimId,
+    attackModelId: input.attackModelId,
+    mathematicalResult: input.mathematicalResult
+      ? {
+          epistemicState: input.mathematicalResult.epistemicState,
+          value: input.mathematicalResult.value,
+        }
+      : undefined,
+    asymptoticComplexity: input.asymptotic
+      ? {
+          epistemicState: input.asymptotic.epistemicState,
+          value: input.asymptotic.asymptoticClass,
+        }
+      : undefined,
+    classicalResources: input.classicalResources
+      ? {
+          epistemicState: input.classicalResources.epistemicState,
+          time: input.classicalResources.time,
+          memory: input.classicalResources.memory,
+          uncertaintyClass: input.classicalResources.uncertaintyClass,
+        }
+      : undefined,
+    quantumResources: input.quantumResources
+      ? {
+          epistemicState:
+            resources?.epistemicState ?? input.quantumResources.epistemicState,
+          qubits: input.quantumResources.qubits,
+          gates: input.quantumResources.gates,
+          depth: input.quantumResources.depth,
+          uncertaintyClass: input.quantumResources.uncertaintyClass,
+          favorableAssumptions:
+            input.quantumResources.favorableAssumptions ??
+            am.assumptions.filter((a) => /favorable/i.test(a)),
+        }
+      : undefined,
+    experimentalDemonstration: input.experimental
+      ? {
+          epistemicState: input.experimental.epistemicState,
+          demonstrated: input.experimental.demonstrated,
+          summary: input.experimental.summary,
+        }
+      : undefined,
+    practicalExploitability: {
+      epistemicState: practicality.epistemicState,
+      practical: practicality.practicalExploitability,
+      rationale: practicality.rationale,
+    },
+    refusedPromotions,
+    complexityResultId: complexity?.id,
+    resourceEstimateId: resources?.id,
+    experimentId: experiment?.id,
+    practicalityId: practicality.id,
+    createdAt: now,
+  };
+
   store.mutate((s) => {
     s.practicality[practicality.id] = practicality;
+    // Deterministic upsert by assessment id
+    s.attackAssessments[assessment.id] = assessment;
     store.appendHistory(s, {
-      at: new Date().toISOString(),
+      at: now,
       kind: "ATTACK_ASSESSED",
       summary: `Attack assessment for ${input.claimId}`,
-      refs: { claimId: input.claimId, attackModelId: input.attackModelId },
+      refs: {
+        claimId: input.claimId,
+        attackModelId: input.attackModelId,
+        attackAssessmentId: assessment.id,
+      },
     });
   });
 
   return {
+    assessment,
     complexity,
     resources,
     experiment,
@@ -342,3 +410,4 @@ export function assessAttack(
     refusedPromotions,
   };
 }
+

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Assignment | `CRI-ENGINEERING-01` |
-| Status | **`CRI_ENGINEERING_01_VERTICAL_SLICE_COMPLETE`** |
+| Status | **`CRI_ENGINEERING_01_VERTICAL_SLICE_COMPLETE`** (superseded in-tree by [`../engineering-02/`](../engineering-02/) under same `cri/` module) |
 | Authorization | This assignment (scoped A5 for CRI-01/02 research-intelligence slice only) |
 | Schema | `cri-srm-1.0.0` |
 | Module | [`cri/`](../../../cri/) |

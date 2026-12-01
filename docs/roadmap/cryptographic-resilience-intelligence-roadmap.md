@@ -612,6 +612,7 @@ Prohibited unless separately proposed, reviewed, and approved:
 | 2026-12-01 | CRI-01 and CRI-02 to be **designed together** on a shared parameter-aware research model; impl may stage later; CRI-00 immediate hold unchanged | `3c385e1` roadmap |
 | 2026-12-01 | Shared research model architecture + adversarial design review complete (pending authorization) | `docs/cri/shared-research-model/`; `CRI_RESEARCH_MODEL_DESIGN_COMPLETE_PENDING_AUTHORIZATION` |
 | 2026-12-01 | First executable CRI research-intelligence vertical slice (`CRI-ENGINEERING-01`) | `cri/`; `docs/cri/engineering-01/`; `npm run test:cri` / `npm run demo:cri`; `CRI_ENGINEERING_01_VERTICAL_SLICE_COMPLETE` |
+| 2026-12-01 | Shared research model vertical slice + CIRG fixture (`CRI-ENGINEERING-02`) | `cri/` schema 1.1.0; `docs/cri/engineering-02/`; `npm run demo:cri:cirg`; `CRI_SHARED_RESEARCH_MODEL_VERTICAL_SLICE_IMPLEMENTED_PENDING_REVIEW` |
 
 ### Primary sources
 

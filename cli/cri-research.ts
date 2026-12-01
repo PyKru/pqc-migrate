@@ -1,6 +1,6 @@
 /**
  * CRI research-intelligence CLI handlers.
- * Reproducible interface for CRI-ENGINEERING-01 vertical slice.
+ * Reproducible interface for CRI-ENGINEERING-01/02 vertical slice.
  */
 import path from "node:path";
 import {
@@ -10,10 +10,12 @@ import {
   evaluateApplicability,
   extractClaims,
   ingestResearchSource,
+  runCirgAnthropicEndToEnd,
   runModuleLweEndToEnd,
   runResearchIntelligencePipeline,
   seedStandardCatalog,
   CATALOG_SEEDS,
+  CIRG_SOURCE_URI,
   verifySourceIntegrity,
 } from "../cri";
 
@@ -52,18 +54,90 @@ export async function dispatchCriCommand(
       return {
         ok: true,
         commands: [
-          "cri demo [--store <dir>] [--repo <dir>]",
+          "cri cirg [--store <dir>] [--repo <dir>]   # CIRG Nov 30 Anthropic assessment e2e",
+          "cri demo [--store <dir>] [--repo <dir>]   # Module-LWE subset demo",
           "cri catalog --store <dir>",
           "cri ingest --store <dir> --artifact <path> --title <t> [--published-at <iso>] [--publisher <p>]",
           "cri verify --store <dir> --source <id>",
           "cri status --store <dir>",
-          "cri pipeline --store <dir> --artifact <path> … (see demo)",
+          "cri pipeline --store <dir>",
         ],
         notes: [
           "Does not perform production network scanning",
           "Does not declare vulnerabilities from unverified research",
+          "CIRG fixture = what CIRG reports, not independent math verification",
           "CRI-00 disposition hold unchanged; Phase 3 not authorized",
         ],
+      };
+    }
+
+    if (action === "cirg") {
+      const repoRoot = path.resolve(argValue(args, "--repo") || process.cwd());
+      const storeRoot =
+        argValue(args, "--store") ||
+        path.join(repoRoot, ".cri-store", "cirg");
+      const result = runCirgAnthropicEndToEnd({ storeRoot, repoRoot });
+      return {
+        ok: true,
+        command: "cri cirg",
+        status: "CRI_SHARED_RESEARCH_MODEL_VERTICAL_SLICE_IMPLEMENTED_PENDING_REVIEW",
+        engineeringSlice: result.engineeringSlice,
+        parentAuthorization: result.parentAuthorization,
+        sourceUri: result.sourceUri,
+        fixturePath: result.fixturePath,
+        pipeline: result.stages,
+        source: {
+          id: result.source.id,
+          title: result.source.title,
+          publisher: result.source.publisher,
+          publishedAt: result.source.publishedAt,
+          sourceUri: result.source.sourceUri ?? CIRG_SOURCE_URI,
+          contentDigest: result.source.contentDigest,
+          trustClass: result.source.trustClass,
+          evidenceClass: result.source.evidenceClass,
+        },
+        provenanceVerification: result.integrity,
+        claims: result.claims.map((c) => ({
+          id: c.id,
+          title: c.title,
+          summary: c.summary,
+          algorithmFamilyId: c.algorithmFamilyId,
+          problemFamilyId: c.problemFamilyId,
+          parameterSetIds: c.parameterSetIds,
+          attackModelId: c.attackModelId,
+          dimensions: c.dimensions.map((d) => ({
+            code: d.code,
+            epistemicState: d.epistemicState,
+            assertionKind: d.assertionKind,
+            value: d.value,
+            assumptions: d.assumptions,
+            limitations: d.limitations,
+          })),
+        })),
+        attackAssessments: result.attackAssessments.map((a) => ({
+          id: a.id,
+          claimId: a.claimId,
+          attackModelId: a.attackModelId,
+          mathematicalResult: a.mathematicalResult ?? null,
+          asymptoticComplexity: a.asymptoticComplexity ?? null,
+          classicalResources: a.classicalResources ?? null,
+          quantumResources: a.quantumResources ?? null,
+          experimentalDemonstration: a.experimentalDemonstration ?? null,
+          practicalExploitability: a.practicalExploitability ?? null,
+          refusedPromotions: a.refusedPromotions,
+        })),
+        applicabilityConclusions: result.applicability.map((d) => ({
+          id: d.id,
+          assetId: d.assetId,
+          claimId: d.claimId,
+          parameterSetId: d.parameterSetId,
+          matchQuality: d.matchQuality,
+          verdict: d.verdict,
+          why: d.rationale,
+          lifecycle: d.lifecycle,
+        })),
+        limitations: result.limitations,
+        storeRoot: result.storeRoot,
       };
     }
 

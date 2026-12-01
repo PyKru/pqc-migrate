@@ -12,3 +12,12 @@ export * from "./applicability";
 export * from "./lifecycle";
 export * from "./pipeline";
 export { runModuleLweEndToEnd, MODULE_LWE_FIXTURE } from "./cases/module-lwe-e2e";
+export {
+  runCirgAnthropicEndToEnd,
+  CIRG_FIXTURE,
+  CIRG_SOURCE_URI,
+} from "./cases/cirg-anthropic-e2e";
+export type {
+  CirgEndToEndResult,
+  CirgPipelineStage,
+} from "./cases/cirg-anthropic-e2e";

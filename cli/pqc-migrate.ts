@@ -163,7 +163,8 @@ CVR research intelligence (Phase 2 — no exposure/risk/migration):
   cvr claims list|show|extract|assess|verify-evidence --case <id> …
   cvr scope show --case <id> [--scope <id>|--claim <id>] --store <dir>
 
-CRI shared research intelligence (CRI-ENGINEERING-01 — no Phase 3):
+CRI shared research intelligence (CRI-ENGINEERING-02 — no Phase 3):
+  cri cirg [--store <dir>] [--repo <dir>]
   cri demo [--store <dir>] [--repo <dir>]
   cri catalog --store <dir>
   cri ingest --store <dir> --artifact <path> --title <t> [--published-at <iso>]

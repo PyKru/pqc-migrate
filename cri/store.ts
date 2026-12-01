@@ -16,15 +16,19 @@ import { canonicalJson, digestCanonical } from "./ids";
 import { CriDomainError } from "./errors";
 import {
   CRI_ENGINEERING_SLICE,
+  CRI_PARENT_AUTHORIZATION,
   CRI_SRM_SCHEMA_VERSION,
   type CriStoreSnapshot,
   type LifecycleEvent,
 } from "./types";
 
+const SUPPORTED_SCHEMAS = new Set(["cri-srm-1.0.0", "cri-srm-1.1.0"]);
+
 export function emptySnapshot(): CriStoreSnapshot {
   return {
     schemaVersion: CRI_SRM_SCHEMA_VERSION,
     engineeringSlice: CRI_ENGINEERING_SLICE,
+    parentAuthorization: CRI_PARENT_AUTHORIZATION,
     updatedAt: new Date(0).toISOString(),
     foundations: {},
     problemFamilies: {},
@@ -42,6 +46,7 @@ export function emptySnapshot(): CriStoreSnapshot {
     resourceEstimates: {},
     experiments: {},
     practicality: {},
+    attackAssessments: {},
     applicability: {},
     bindings: {},
     corrections: {},
@@ -76,13 +81,20 @@ export class CriResearchStore {
     const p = this.storePath();
     if (!existsSync(p)) return emptySnapshot();
     try {
-      const raw = JSON.parse(readFileSync(p, "utf8")) as CriStoreSnapshot;
-      if (raw.schemaVersion !== CRI_SRM_SCHEMA_VERSION) {
+      const raw = JSON.parse(readFileSync(p, "utf8")) as CriStoreSnapshot & {
+        attackAssessments?: CriStoreSnapshot["attackAssessments"];
+      };
+      if (!SUPPORTED_SCHEMAS.has(String(raw.schemaVersion))) {
         throw new CriDomainError(
           "CORRUPT_STORE",
           `unsupported schema ${String(raw.schemaVersion)}`,
         );
       }
+      // Migrate 1.0.0 → 1.1.0 fields in-memory
+      if (!raw.attackAssessments) raw.attackAssessments = {};
+      raw.schemaVersion = CRI_SRM_SCHEMA_VERSION;
+      raw.engineeringSlice = CRI_ENGINEERING_SLICE;
+      raw.parentAuthorization = CRI_PARENT_AUTHORIZATION;
       return raw;
     } catch (err) {
       if (err instanceof CriDomainError) throw err;

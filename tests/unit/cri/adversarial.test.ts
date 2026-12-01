@@ -452,6 +452,54 @@ describe("CRI adversarial — missing parameter metadata", () => {
   });
 });
 
+describe("CRI adversarial — deterministic reprocessing", () => {
+  it("reprocessing identical evidence does not create duplicate logical claims", () => {
+    const { store, dir } = tmpStore();
+    const artifact = writeClaimFixture(dir, "determinism", {
+      t: "same-bytes",
+      v: 1,
+    });
+    const first = ingestResearchSource(store, REPO, {
+      artifactPath: artifact,
+      title: "determinism",
+      publishedAt: "2024-01-01",
+      seed: "adv-det-src",
+    });
+    const input = {
+      title: "same claim",
+      summary: "same",
+      parameterSetIds: [CATALOG_SEEDS.ps512],
+      algorithmFamilyId: CATALOG_SEEDS.afMlKem,
+      seed: "adv-det-claim",
+      dimensions: [
+        {
+          code: "DIM_ASYMPTOTIC" as const,
+          epistemicState: "ASSERTED_UNVERIFIED" as const,
+          value: "stated",
+        },
+      ],
+    };
+    const a = extractClaims(store, first.source.id, [input]);
+    const b = extractClaims(store, first.source.id, [input]);
+    const againIngest = ingestResearchSource(store, REPO, {
+      artifactPath: artifact,
+      title: "determinism",
+      publishedAt: "2024-01-01",
+      seed: "adv-det-src",
+    });
+    expect(againIngest.created).toBe(false);
+    expect(againIngest.source.id).toBe(first.source.id);
+    expect(a.claims[0].id).toBe(b.claims[0].id);
+    expect(
+      Object.values(store.get().claims).filter(
+        (c) => c.sourceId === first.source.id,
+      ),
+    ).toHaveLength(1);
+    expect(a.evidenceLinksCreated).toBeGreaterThanOrEqual(1);
+    expect(b.evidenceLinksCreated).toBe(0);
+  });
+});
+
 describe("CRI adversarial — stale applicability after parameter change", () => {
   it("superseding ParameterSet invalidates prior determinations", () => {
     const { store, dir } = tmpStore();

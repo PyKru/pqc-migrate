@@ -226,6 +226,8 @@ export function extractClaims(
 
   const claims: ResearchClaim[] = [];
   let links = 0;
+  let createdCount = 0;
+  let reusedCount = 0;
 
   store.mutate((s) => {
     const now = new Date().toISOString();
@@ -233,6 +235,14 @@ export function extractClaims(
       const claimId = newSrmId("claim", {
         seed: input.seed ?? `${sourceId}:${input.title}`,
       });
+      const existing = s.claims[claimId];
+      if (existing && existing.sourceId === sourceId) {
+        // Deterministic reprocessing: identical logical claim id → reuse, no duplicate
+        claims.push(existing);
+        reusedCount += 1;
+        continue;
+      }
+
       const dimensions = (input.dimensions ?? []).map((d, i) => ({
         id: newSrmId("dimension", { seed: `${claimId}:${d.code}:${i}` }),
         code: d.code,
@@ -277,29 +287,34 @@ export function extractClaims(
       };
       s.claims[claimId] = claim;
       claims.push(claim);
+      createdCount += 1;
 
       const linkId = newSrmId("evidenceLink", { seed: `${primaryEv.id}:${claimId}` });
-      s.evidenceLinks[linkId] = {
-        id: linkId,
-        fromEvidenceId: primaryEv.id,
-        toClaimId: claimId,
-        kind: "SUPPORTS",
-        createdAt: now,
-        active: true,
-      };
-      links += 1;
+      if (!s.evidenceLinks[linkId]) {
+        s.evidenceLinks[linkId] = {
+          id: linkId,
+          fromEvidenceId: primaryEv.id,
+          toClaimId: claimId,
+          kind: "SUPPORTS",
+          createdAt: now,
+          active: true,
+        };
+        links += 1;
+      }
 
       // Attach claim id on evidence when single-claim convenience
       if (!s.evidence[primaryEv.id].claimId) {
         s.evidence[primaryEv.id].claimId = claimId;
       }
     }
-    store.appendHistory(s, {
-      at: now,
-      kind: "CLAIMS_EXTRACTED",
-      summary: `Extracted ${inputs.length} claim(s) from ${sourceId}`,
-      refs: { sourceId },
-    });
+    if (createdCount > 0) {
+      store.appendHistory(s, {
+        at: now,
+        kind: "CLAIMS_EXTRACTED",
+        summary: `Extracted ${createdCount} claim(s) from ${sourceId} (reused ${reusedCount})`,
+        refs: { sourceId },
+      });
+    }
   });
 
   return { claims, evidenceLinksCreated: links };

@@ -1,0 +1,120 @@
+{
+  "documentId": "cirg-statements-1-2026-11-30",
+  "title": "Initial Assessment of Anthropic’s Findings on Lattice Cryptography",
+  "publicationType": "independent-assessment-statement",
+  "organizationOrAuthor": "Cryptography Incident Review Group (CIRG)",
+  "publicationDate": "2026-11-30",
+  "sourceUri": "https://cirg.org/statements/1/",
+  "documentVersion": "1.0",
+  "retrievalMethod": "public-web-statement-captured-as-local-fixture",
+  "integrityNote": "Local fixture bytes are hashed on ingest. This fixture records what CIRG published; it is not independent verification of Anthropic’s underlying mathematics.",
+  "epistemicBoundary": [
+    "SOURCE_ASSERTION: claims below are CIRG’s reported assessments of Anthropic findings.",
+    "NOT independently verified mathematical proofs in this repository.",
+    "NOT a production vulnerability declaration.",
+    "NOT third-party certification."
+  ],
+  "structuredSummary": {
+    "structuredVsUnstructured": "Anthropic findings relate to structured and unstructured lattices. Module lattices (structured) underpin several NIST PQC standards. Unstructured lattices underpin other less-efficient systems.",
+    "ringAndModuleLwe": "Most prominent Anthropic claim (per CIRG): quantum quasi-polynomial-time algorithm for certain module-lattice problems, including some versions of Ring-LWE and Module-LWE.",
+    "classicalAttacks": "CIRG reports Anthropic found no improvement in classical attacks on mainstream lattice cryptosystems of either flavor.",
+    "unstructuredQuantum": "CIRG reports no improvement in quantum attacks on unstructured lattices; other findings strengthen the theoretical foundation for unstructured-lattice cryptography.",
+    "nistStandardsConcrete": "Applied to NIST ML-KEM and ML-DSA, CIRG states the attack requires vastly more computation than prior best attacks; scale described as galactic; requires large-scale quantum computation.",
+    "asymptoticSignificance": "Significance is asymptotic: if standards were scaled by growing ring degree n, quantum security would increase more slowly than previously believed. ML-KEM/ML-DSA raise security mainly by increasing rank k with n=256 fixed.",
+    "favorableAssumptionBound": "CIRG footnote (AI-assisted cost sense): even ~2^1000 quantum operations would be far below the attack’s cost for smallest parameter sets (ML-KEM-512, ML-DSA-44) under assumptions favorable to the attacker.",
+    "recommendation": "Continue PQC transition; prefer higher security levels; hybrids; agility; diversify foundations. Attack falls far short of compromising current NIST standards at present."
+  },
+  "claims": [
+    {
+      "id": "cirg-q-qp-module-lattice",
+      "title": "CIRG report: quantum quasi-polynomial algorithm for certain module-lattice / Ring- and Module-LWE problems",
+      "summary": "CIRG states Anthropic’s most prominent claim is a quantum, quasi-polynomial-time algorithm for attacking certain module-lattice problems, including some versions of Ring- and Module-LWE. Asymptotic form (ignoring polynomial factors): n^{poly(k) log(n)} for module lattices of rank k over power-of-two cyclotomic rings of degree n; n^{O(log n)} for fixed rank k. This is a SOURCE_ASSERTION of CIRG’s reporting — not independent verification of the math.",
+      "scope": {
+        "structureClass": "STRUCTURED_LATTICE",
+        "problemFamilies": ["Module-LWE", "Ring-LWE"],
+        "algorithmFamiliesNamedByCirg": ["ML-KEM", "ML-DSA"],
+        "parameterSetsExplicitlyNamed": ["ML-KEM-512", "ML-DSA-44"],
+        "parameterSpecificity": "CIRG discusses NIST structured-lattice standards generally and names smallest sets in a cost footnote; exact transferable ParameterSet vulnerability is NOT established.",
+        "missingParameters": "Full numeric attack-cost tables for each NIST parameter set are not published in the CIRG statement — treat as unknown, not inferred."
+      },
+      "dimensions": {
+        "mathematicalResult": {
+          "state": "ASSERTED_UNVERIFIED",
+          "value": "quantum quasi-polynomial module-lattice attack (per CIRG reporting of Anthropic)",
+          "assertionKind": "SOURCE_ASSERTION"
+        },
+        "asymptoticComplexity": {
+          "state": "ASSERTED_UNVERIFIED",
+          "value": "n^{poly(k) log n} (module rank k, cyclotomic degree n); n^{O(log n)} for fixed k",
+          "assertionKind": "SOURCE_ASSERTION"
+        },
+        "classicalResources": {
+          "state": "NOT_APPLICABLE",
+          "value": null,
+          "note": "CIRG: no classical improvement reported for mainstream lattices"
+        },
+        "quantumResources": {
+          "state": "ASSERTED_UNVERIFIED",
+          "value": "galactic; CIRG: even ~2^1000 quantum ops far below cost for ML-KEM-512 / ML-DSA-44 under favorable attacker assumptions",
+          "uncertainty": "HIGH",
+          "favorableAssumptions": [
+            "assumptions favorable to the attacker (per CIRG footnote)",
+            "AI-assisted optimization/estimate of current attack (per CIRG)"
+          ],
+          "assertionKind": "SOURCE_ASSERTION"
+        },
+        "experimentalDemonstration": {
+          "state": "NOT_APPLICABLE",
+          "demonstrated": false,
+          "note": "CIRG statement does not claim an experimental break of deployed NIST parameters"
+        },
+        "practicalExploitability": {
+          "state": "NOT_APPLICABLE",
+          "value": false,
+          "note": "CIRG: attack falls far short of compromising current NIST standards; continue PQC transition"
+        }
+      }
+    },
+    {
+      "id": "cirg-no-classical-mainstream",
+      "title": "CIRG report: no classical attack improvement on mainstream lattices",
+      "summary": "CIRG reports Anthropic found no improvement in classical (non-quantum) attacks on any mainstream lattice cryptosystems of structured or unstructured flavor.",
+      "scope": {
+        "structureClass": ["STRUCTURED_LATTICE", "UNSTRUCTURED_LATTICE"],
+        "parameterSpecificity": "Family/flavor level statement — not a parameter-set break"
+      },
+      "dimensions": {
+        "mathematicalResult": {
+          "state": "ASSERTED_UNVERIFIED",
+          "value": "no classical improvement reported",
+          "assertionKind": "SOURCE_ASSERTION"
+        },
+        "practicalExploitability": {
+          "state": "NOT_APPLICABLE",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "cirg-unstructured-strengthened",
+      "title": "CIRG report: no quantum improvement on unstructured lattices; foundations strengthened",
+      "summary": "CIRG reports no improvement in quantum attacks on unstructured lattices, and that other findings strengthen the theoretical foundation for unstructured-lattice cryptography. Must not be read as a universal lattice vulnerability.",
+      "scope": {
+        "structureClass": "UNSTRUCTURED_LATTICE",
+        "problemFamilies": ["LWE"],
+        "parameterSpecificity": "Structure-class level — not Module-LWE / Ring-LWE transfer"
+      },
+      "dimensions": {
+        "mathematicalResult": {
+          "state": "ASSERTED_UNVERIFIED",
+          "value": "unstructured foundations strengthened; no quantum attack improvement reported",
+          "assertionKind": "SOURCE_ASSERTION"
+        },
+        "practicalExploitability": {
+          "state": "NOT_APPLICABLE",
+          "value": false
+        }
+      }
+    }
+  ]
+}

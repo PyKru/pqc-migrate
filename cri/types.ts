@@ -3,8 +3,10 @@
  * OrganizationalApplicability / Phase 3 fields are intentionally absent.
  */
 
-export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.0.0" as const;
-export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-01" as const;
+export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.1.0" as const;
+export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-02" as const;
+/** Parent authorization for this slice. */
+export const CRI_PARENT_AUTHORIZATION = "CRI-ENGINEERING-01" as const;
 
 export type TrustClass =
   | "UNTRUSTED"
@@ -141,6 +143,9 @@ export interface Algorithm {
   notes?: string[];
 }
 
+/** CRI-ENGINEERING-02 canonical name — same entity as Algorithm. */
+export type AlgorithmVariant = Algorithm;
+
 export interface ParameterSet {
   id: string;
   version: number;
@@ -233,6 +238,9 @@ export interface EvidenceItem {
   createdAt: string;
 }
 
+/** CRI-ENGINEERING-02 canonical name — same entity as EvidenceItem. */
+export type EvidenceRecord = EvidenceItem;
+
 export interface EvidenceLink {
   id: string;
   fromEvidenceId: string;
@@ -307,6 +315,52 @@ export interface ApplicabilityDetermination {
   invalidationReason?: string;
 }
 
+/** CRI-ENGINEERING-02 canonical name — same entity as ApplicabilityDetermination. */
+export type ApplicabilityConclusion = ApplicabilityDetermination;
+
+/**
+ * First-class attack assessment aggregate — dimensions remain orthogonal;
+ * never treat as interchangeable severity levels.
+ */
+export interface AttackAssessment {
+  id: string;
+  version: number;
+  claimId: string;
+  attackModelId: string;
+  mathematicalResult?: { epistemicState: EpistemicState; value: string };
+  asymptoticComplexity?: { epistemicState: EpistemicState; value: string };
+  classicalResources?: {
+    epistemicState: EpistemicState;
+    time?: string;
+    memory?: string;
+    uncertaintyClass: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+  };
+  quantumResources?: {
+    epistemicState: EpistemicState;
+    qubits?: string;
+    gates?: string;
+    depth?: string;
+    uncertaintyClass: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+    favorableAssumptions: string[];
+  };
+  experimentalDemonstration?: {
+    epistemicState: EpistemicState;
+    demonstrated: boolean;
+    summary: string;
+  };
+  practicalExploitability?: {
+    epistemicState: EpistemicState;
+    practical: boolean | null;
+    rationale: string;
+  };
+  refusedPromotions: string[];
+  complexityResultId?: string;
+  resourceEstimateId?: string;
+  experimentId?: string;
+  practicalityId?: string;
+  createdAt: string;
+}
+
 export interface InventoryBinding {
   id: string;
   parameterSetId: string;
@@ -340,6 +394,7 @@ export interface LifecycleEvent {
 export interface CriStoreSnapshot {
   schemaVersion: typeof CRI_SRM_SCHEMA_VERSION;
   engineeringSlice: typeof CRI_ENGINEERING_SLICE;
+  parentAuthorization?: typeof CRI_PARENT_AUTHORIZATION;
   updatedAt: string;
   foundations: Record<string, MathematicalFoundation>;
   problemFamilies: Record<string, ProblemFamily>;
@@ -357,6 +412,7 @@ export interface CriStoreSnapshot {
   resourceEstimates: Record<string, ResourceEstimate>;
   experiments: Record<string, ExperimentalDemonstration>;
   practicality: Record<string, PracticalityAssessment>;
+  attackAssessments: Record<string, AttackAssessment>;
   applicability: Record<string, ApplicabilityDetermination>;
   bindings: Record<string, InventoryBinding>;
   corrections: Record<string, CorrectionEvent>;
