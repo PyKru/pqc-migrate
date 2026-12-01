@@ -57,12 +57,12 @@ function session(partial: Partial<ReviewerSession> = {}): ReviewerSession {
   };
   const now = Date.now();
   return {
+    sessionId: "probe-session",
     identity,
     email: "probe@example.com",
     roles: [],
     assurance: "OIDC_AUTHENTICATED",
     oidcAuthenticatedAt: new Date(now).toISOString(),
-    issuedAt: new Date(now).toISOString(),
     expiresAt: new Date(now + 3600_000).toISOString(),
     idleExpiresAt: new Date(now + 1800_000).toISOString(),
     disabled: false,
@@ -312,8 +312,14 @@ async function main() {
       });
 
       // Simulate production misconfig: NODE_ENV=production + TEST_MODE=1
-      process.env.NODE_ENV = "production";
-      process.env.CVR_IDENTITY_TEST_MODE = "1";
+      // NODE_ENV is typed read-only on ProcessEnv — mutate via mutable view for probe only.
+      const envMut = process.env as NodeJS.ProcessEnv & {
+        NODE_ENV?: string;
+        CVR_IDENTITY_TEST_MODE?: string;
+      };
+      const prevNodeEnv = envMut.NODE_ENV;
+      envMut.NODE_ENV = "production";
+      envMut.CVR_IDENTITY_TEST_MODE = "1";
       let allowedInFakeProd = false;
       try {
         wa.injectVerifiedCredentialForTest({
@@ -350,8 +356,12 @@ async function main() {
           "IR-INT-03 remains policy; optional A1 fail-closed startup check not authorized here",
         evidenceArtifact: "ARP-06 prod-like misconfig allow",
       });
-      delete process.env.NODE_ENV;
-      delete process.env.CVR_IDENTITY_TEST_MODE;
+      if (prevNodeEnv === undefined) {
+        Reflect.deleteProperty(envMut, "NODE_ENV");
+      } else {
+        envMut.NODE_ENV = prevNodeEnv;
+      }
+      Reflect.deleteProperty(envMut, "CVR_IDENTITY_TEST_MODE");
     }
 
     // ——— Authz / OIDC-related probes (restriction-adjacent) ———

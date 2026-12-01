@@ -44,7 +44,9 @@ describe("CRI-ENGINEERING-01 pipeline e2e", () => {
 
     expect(result.attack?.practicality.practicalExploitability).toBeNull();
     expect(
-      result.attack?.refusedPromotions.some((p) => /DIM_PRACTICAL/i.test(p)),
+      result.attack?.refusedPromotions.some((p: string) =>
+        /DIM_PRACTICAL/i.test(p),
+      ),
     ).toBe(true);
 
     const store = new CriResearchStore(storeRoot);

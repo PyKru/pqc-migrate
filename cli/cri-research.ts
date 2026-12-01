@@ -244,7 +244,8 @@ export async function dispatchCriCommand(
         );
       }
       const store = new CriResearchStore(storeRoot);
-      return { ok: true, ...(verifySourceIntegrity(store, sourceId)) };
+      const verification = verifySourceIntegrity(store, sourceId);
+      return { ok: verification.ok, verification };
     }
 
     if (action === "status") {

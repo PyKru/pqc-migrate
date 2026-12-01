@@ -44,7 +44,8 @@ interface ProbeResult {
   actual: string;
   pass: boolean;
   severityIfFail: "Critical" | "High" | "Medium" | "Low" | "Informational";
-  evidence: Record<string, unknown>;
+  /** Structured probe attachment — typed entities serialized for the report. */
+  evidence: unknown;
 }
 
 const results: ProbeResult[] = [];

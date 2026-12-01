@@ -4,7 +4,10 @@
  */
 import path from "node:path";
 import { seedStandardCatalog } from "./catalog";
-import { assessAttack } from "./attack-assessment";
+import {
+  assessAttack,
+  type AttackAssessmentResult,
+} from "./attack-assessment";
 import {
   assertNoSilentFamilyApplicable,
   evaluateApplicability,
@@ -14,7 +17,6 @@ import { CriResearchStore } from "./store";
 import type {
   ApplicabilityDetermination,
   AssetMatchInput,
-  AttackAssessmentResult,
   ExtractedClaimInput,
   IngestSourceInput,
   ResearchClaim,
