@@ -4,7 +4,7 @@
 **Product baseline:** `944612e66ba69ae9fc86ec8150266f7699b35a7b`  
 **Benchmark publication:** `e4228bea72d85d2e96002f635d45a5db2fff2028`  
 **Corpus:** `bench-02-v1.0.0` (200 cases)  
-**Review posture:** review-only; original `docs/bench-02/` outputs and gold labels **unchanged**
+**Review posture:** review-only; original `docs/bench-02-evaluation/` outputs and gold labels **unchanged**
 
 ## Verdict
 

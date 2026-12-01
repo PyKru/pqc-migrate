@@ -1,0 +1,37 @@
+{
+  "assignment": "BENCH-02-R3",
+  "status": "BLOCKED_NO_INDEPENDENT_GOLD",
+  "verdictHint": "BENCHMARK_REMEDIATION_REQUIRED",
+  "independentHumanReview": false,
+  "holdoutIntegrity": "NOT_SEALED",
+  "independentEvaluationExecuted": false,
+  "primarySource": {
+    "caseCount": 50,
+    "sources": 17,
+    "clusters": 19,
+    "independentGoldLabeled": 0
+  },
+  "metrics": null,
+  "notice": "No independently labeled evaluation metrics are published. Synthetic and provisional scores are not combined into an R3 validation headline.",
+  "historicalProvisionalR2": {
+    "path": "docs/bench-02-r2-evaluation/metrics.json",
+    "sha256": "36fe8184a23ed12cd1bb5b53676704b14771a1ca5177ca490536740f3aa96041",
+    "labelClass": "PROTOCOL_PROVISIONAL",
+    "development": {
+      "n": 41,
+      "outcomeMatchRate": 0.7804878048780488,
+      "criticalFalseConfirmations": 0
+    },
+    "holdout": {
+      "n": 9,
+      "outcomeMatchRate": 0.6666666666666666,
+      "criticalFalseConfirmations": 0,
+      "custody": "OPERATOR_SEALED_IMPERFECT"
+    }
+  },
+  "historicalFixtureBench02": {
+    "path": "docs/bench-02-evaluation/metrics.json",
+    "note": "Fixture corpus historical result preserved; not mixed into primary independent validation"
+  },
+  "recordedAt": "2026-12-01T22:16:39.078Z"
+}

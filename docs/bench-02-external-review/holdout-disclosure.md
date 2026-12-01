@@ -24,4 +24,4 @@ Nine cases are tagged `POOL_B_HOLDOUT_CANDIDATE` in `blinded-cases.json`. That t
 
 ## Hashes (R2 holdout artifacts; unmodified)
 
-See `docs/bench-02-r3/holdout-integrity-manifest.md` for verified SHA-256 values of the R2 holdout label file and primary cases file.
+See `docs/bench-02-r3-evaluation/holdout-integrity-manifest.md` for verified SHA-256 values of the R2 holdout label file and primary cases file.

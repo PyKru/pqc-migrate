@@ -38,12 +38,12 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold packs |
 | [`assurance/`](./assurance/) | E2E exposure-decision, INV-CUST, CVR exercise packs |
 | [`benchmarks/`](./benchmarks/) | Competitive / capability benchmark reports (e.g. BENCH-01) |
-| [`bench-02/`](./bench-02/) | Scientific corpus eval v1 (frozen artifacts + harness) |
+| [`bench-02-evaluation/`](./bench-02-evaluation/) | Scientific corpus eval v1 (frozen artifacts + harness) |
 | [`bench-02-review/`](./bench-02-review/) | BENCH-02-R1 validity / leakage / re-eval |
-| [`bench-02-r2/`](./bench-02-r2/) | Primary-source remediation corpus (provisional labels) |
-| [`bench-02-r3/`](./bench-02-r3/) | Holdout custody / independent-gold blocker record |
+| [`bench-02-r2-evaluation/`](./bench-02-r2-evaluation/) | Primary-source remediation corpus (provisional labels) |
+| [`bench-02-r3-evaluation/`](./bench-02-r3-evaluation/) | Holdout custody / independent-gold blocker record |
 | [`bench-02-external-review/`](./bench-02-external-review/) | EXT-SCI-01 blinded engagement prep (unsent) |
-| [`ext-sci-02/`](./ext-sci-02/) | Reviewer identification strategy (0 contacts sent) |
+| [`ext-sci-02-review/`](./ext-sci-02-review/) | Reviewer identification strategy (0 contacts sent) |
 | [`bench-auth/`](./bench-auth/) | BENCH-03/04 authorization proposals + gate status |
 | [`intelligence/`](./intelligence/) | Vulnerability intelligence (research → exposure → recommend) |
 | [`discovery/`](./discovery/) | Cryptographic discovery engine |
@@ -126,12 +126,12 @@ Honesty rules for this track: **no fabricated reviewers**, provisional labels �
 | Pack | Role |
 |------|------|
 | [`benchmarks/cri-bench-01/`](./benchmarks/cri-bench-01/) | BENCH-01 competitive / capability positioning |
-| [`bench-02/`](./bench-02/) | Initial ≥200-case corpus + harness against pinned tip |
+| [`bench-02-evaluation/`](./bench-02-evaluation/) | Initial ≥200-case corpus + harness against pinned tip |
 | [`bench-02-review/`](./bench-02-review/) | R1 validity review → remediation required |
-| [`bench-02-r2/`](./bench-02-r2/) | Primary-source corpus + provisional protocol labels |
-| [`bench-02-r3/`](./bench-02-r3/) | Independent-gold / holdout custody blocker record |
+| [`bench-02-r2-evaluation/`](./bench-02-r2-evaluation/) | Primary-source corpus + provisional protocol labels |
+| [`bench-02-r3-evaluation/`](./bench-02-r3-evaluation/) | Independent-gold / holdout custody blocker record |
 | [`bench-02-external-review/`](./bench-02-external-review/) | EXT-SCI-01 blinded packet (preparation only) |
-| [`ext-sci-02/`](./ext-sci-02/) | Candidate ID + unsent outreach drafts |
+| [`ext-sci-02-review/`](./ext-sci-02-review/) | Candidate ID + unsent outreach drafts |
 | [`bench-auth/`](./bench-auth/) | BENCH-03 scale + BENCH-04 CBOM proposals; gate = `NOT_AUTHORIZED` |
 
 ---

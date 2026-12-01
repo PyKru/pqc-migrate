@@ -2,7 +2,7 @@
 
 ## 1. Hash verification
 
-All entries in `docs/bench-02/SHA256SUMS` verified against current files: **ALL_OK**.
+All entries in `docs/bench-02-evaluation/SHA256SUMS` verified against current files: **ALL_OK**.
 
 | Artifact | SHA-256 (verified) |
 |---|---|
@@ -39,7 +39,7 @@ Published headline `outcomeMatchRate: 1` is definition-dependent and must not be
 
 ## 3. Frozen re-evaluation
 
-Review harness `docs/bench-02-review/harness/frozen-reeval.ts` re-ran baseline `944612e` on frozen cases+gold **without rewriting** `docs/bench-02/`.
+Review harness `docs/bench-02-review/harness/frozen-reeval.ts` re-ran baseline `944612e` on frozen cases+gold **without rewriting** `docs/bench-02-evaluation/`.
 
 | Result | Value |
 |---|---|

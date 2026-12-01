@@ -1,6 +1,6 @@
 /**
  * BENCH-02-R1 review-only frozen re-evaluation.
- * Loads published cases+gold without regenerating or rewriting docs/bench-02/.
+ * Loads published cases+gold without regenerating or rewriting docs/bench-02-evaluation/.
  */
 import { createHash } from "node:crypto";
 import {
@@ -15,7 +15,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
-const BENCH = path.join(REPO, "docs/bench-02");
+const BENCH = path.join(REPO, "docs/bench-02-evaluation");
 const OUT = path.join(REPO, "docs/bench-02-review/reeval");
 const BASELINE =
   process.env.CRI_BENCH02_BASELINE || "/tmp/cri-bench02-944612e";
