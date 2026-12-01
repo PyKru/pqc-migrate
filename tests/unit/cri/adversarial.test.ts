@@ -21,6 +21,7 @@ import {
   createCriStore,
   evaluateApplicability,
   extractClaims,
+  elevateSourceTrust,
   handleIntegrityFailure,
   ingestResearchSource,
   registerParameterSet,
@@ -230,6 +231,13 @@ describe("CRI adversarial — retraction after exposure-like conclusion", () => 
         ],
       },
     ]);
+    // Eligible path required for APPLICABLE (quarantined SOURCE_ASSERTION alone is insufficient)
+    elevateSourceTrust(store, {
+      sourceId: source.id,
+      trustClass: "INTEGRITY_VERIFIED",
+      rationale: "test elevation for retraction fixture",
+      acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+    });
     assessAttack(store, {
       claimId: claims[0].id,
       attackModelId: CATALOG_SEEDS.amClassicalConcrete,
@@ -241,8 +249,9 @@ describe("CRI adversarial — retraction after exposure-like conclusion", () => 
       },
       practical: {
         practicalExploitability: true,
-        epistemicState: "ASSERTED_UNVERIFIED",
-        rationale: "Explicit source assertion only — still unverified",
+        epistemicState: "INDEPENDENTLY_SUPPORTED",
+        assertionKind: "INDEPENDENTLY_VERIFIED_FACT",
+        rationale: "Test-only independently attested practical dimension",
       },
     });
     const before = evaluateApplicability(store, {
@@ -332,14 +341,23 @@ describe("CRI adversarial — forged / modified source", () => {
     tamperStoredArtifact(store, source.id);
     const verify = verifySourceIntegrity(store, source.id);
     expect(verify.ok).toBe(false);
-
+    // Authoritative path: verify itself invalidates dependents (F-H1)
+    expect(verify.correction?.invalidatedApplicabilityIds).toContain(
+      determinations[0].id,
+    );
+    expect(store.get().sources[source.id].trustClass).toBe("INTEGRITY_FAILED");
+    expect(store.get().applicability[determinations[0].id].lifecycle).toBe(
+      "INVALIDATED",
+    );
+    // Idempotent second handle leaves already-INVALIDATED records untouched
     const event = handleIntegrityFailure(
       store,
       source.id,
       "Forged or modified source evidence detected",
     );
-    expect(event.invalidatedApplicabilityIds).toContain(determinations[0].id);
-    expect(store.get().sources[source.id].trustClass).toBe("INTEGRITY_FAILED");
+    expect(event.invalidatedApplicabilityIds).not.toContain(
+      determinations[0].id,
+    );
     expect(store.get().applicability[determinations[0].id].lifecycle).toBe(
       "INVALIDATED",
     );

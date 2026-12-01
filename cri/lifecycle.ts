@@ -9,7 +9,14 @@ import type {
   CorrectionEvent,
   EvidenceLink,
   EvidenceLinkKind,
+  TrustClass,
 } from "./types";
+
+/** Trust classes that may support a trusted APPLICABLE practical conclusion. */
+export const APPLICABLE_ELIGIBLE_TRUST: ReadonlySet<TrustClass> = new Set([
+  "INTEGRITY_VERIFIED",
+  "REVIEW_ATTESTED",
+]);
 
 function invalidateApplicabilityForEvidence(
   store: CriResearchStore,
@@ -163,6 +170,7 @@ export function retractSource(
 
 /**
  * Integrity failure invalidates dependent trusted conclusions.
+ * Preserves historical applicability records (lifecycle + reason; no deletion).
  */
 export function handleIntegrityFailure(
   store: CriResearchStore,
@@ -185,15 +193,41 @@ export function handleIntegrityFailure(
     for (const eid of evidenceIds) {
       s.evidence[eid].trustClass = "INTEGRITY_FAILED";
     }
+    // Dependent claims remain queryable but are marked non-trusted for conclusions
+    for (const claim of Object.values(s.claims)) {
+      if (claim.sourceId !== sourceId || claim.lifecycle !== "ACTIVE") continue;
+      for (const dim of claim.dimensions) {
+        const lim = dim.limitations ?? [];
+        if (!lim.some((l) => l.includes("INTEGRITY_FAILED"))) {
+          dim.limitations = [
+            ...lim,
+            "INTEGRITY_FAILED: supporting source failed integrity — not usable for trusted ACTIVE conclusions until verified replacement + reassessment",
+          ];
+        }
+      }
+    }
+    for (const atk of Object.values(s.attackAssessments)) {
+      const claim = s.claims[atk.claimId];
+      if (claim?.sourceId !== sourceId) continue;
+      if (!atk.refusedPromotions.includes("INTEGRITY_FAILED_SOURCE")) {
+        atk.refusedPromotions = [
+          ...atk.refusedPromotions,
+          "INTEGRITY_FAILED_SOURCE",
+        ];
+      }
+    }
     const invalidated: string[] = [];
     for (const det of Object.values(s.applicability)) {
       if (det.lifecycle !== "ACTIVE") continue;
-      if (det.dependentEvidenceIds.some((id) => evidenceIds.includes(id))) {
-        det.lifecycle = "INVALIDATED";
-        det.invalidatedAt = now;
-        det.invalidationReason = summary;
-        invalidated.push(det.id);
-      }
+      const dependsOnEvidence = det.dependentEvidenceIds.some((id) =>
+        evidenceIds.includes(id),
+      );
+      const dependsOnClaim = s.claims[det.claimId]?.sourceId === sourceId;
+      if (!dependsOnEvidence && !dependsOnClaim) continue;
+      det.lifecycle = "INVALIDATED";
+      det.invalidatedAt = now;
+      det.invalidationReason = summary;
+      invalidated.push(det.id);
     }
     event = {
       id: newSrmId("correction", { seed: `integrity:${sourceId}:${now}` }),
@@ -213,6 +247,89 @@ export function handleIntegrityFailure(
   });
 
   return event;
+}
+
+/**
+ * Explicit trust elevation — never automatic from ingest or venue prestige.
+ * Refused while integrityFailed. Does not revive INVALIDATED historical conclusions.
+ */
+export function elevateSourceTrust(
+  store: CriResearchStore,
+  input: {
+    sourceId: string;
+    trustClass: "INTEGRITY_VERIFIED" | "REVIEW_ATTESTED";
+    rationale: string;
+    acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST";
+  },
+): void {
+  const source = store.get().sources[input.sourceId];
+  if (!source) throw new CriDomainError("NOT_FOUND", `source ${input.sourceId}`);
+  if (source.integrityFailed || source.trustClass === "INTEGRITY_FAILED") {
+    throw new CriDomainError(
+      "INTEGRITY_FAILED",
+      "cannot elevate trust while integrityFailed — register verified replacement evidence first",
+    );
+  }
+  if (source.retracted) {
+    throw new CriDomainError(
+      "LIFECYCLE_VIOLATION",
+      "cannot elevate trust on retracted source",
+    );
+  }
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    s.sources[input.sourceId].trustClass = input.trustClass;
+    for (const ev of Object.values(s.evidence)) {
+      if (ev.sourceId !== input.sourceId || ev.lifecycle !== "ACTIVE") continue;
+      if (ev.trustClass === "INTEGRITY_FAILED") continue;
+      ev.trustClass = input.trustClass;
+    }
+    store.appendHistory(s, {
+      at: now,
+      kind: "TRUST_ELEVATED",
+      summary: `${input.trustClass}: ${input.rationale}`,
+      refs: { sourceId: input.sourceId },
+    });
+  });
+}
+
+/**
+ * After integrity failure, accept restored/replaced artifact bytes with a new
+ * digest identity path: clears integrityFailed → QUARANTINED only.
+ * Does NOT revive INVALIDATED applicability; reassessment required.
+ */
+export function acceptVerifiedReplacementArtifact(
+  store: CriResearchStore,
+  input: {
+    sourceId: string;
+    /** Absolute or repo-relative path handled by caller via ingest rewrite */
+    newContentDigest: string;
+    summary: string;
+  },
+): void {
+  const source = store.get().sources[input.sourceId];
+  if (!source) throw new CriDomainError("NOT_FOUND", `source ${input.sourceId}`);
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    const cur = s.sources[input.sourceId];
+    cur.integrityFailed = false;
+    cur.trustClass = "QUARANTINED";
+    cur.contentDigest = input.newContentDigest;
+    for (const ev of Object.values(s.evidence)) {
+      if (ev.sourceId !== input.sourceId) continue;
+      if (ev.trustClass === "INTEGRITY_FAILED") ev.trustClass = "QUARANTINED";
+    }
+    // Historical INVALIDATED applicability stays INVALIDATED
+    store.appendHistory(s, {
+      at: now,
+      kind: "REPLACEMENT_EVIDENCE_ACCEPTED",
+      summary: input.summary,
+      refs: {
+        sourceId: input.sourceId,
+        contentDigest: input.newContentDigest,
+      },
+    });
+  });
 }
 
 /**

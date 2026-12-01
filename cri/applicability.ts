@@ -4,6 +4,7 @@
  */
 import { newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
+import { APPLICABLE_ELIGIBLE_TRUST } from "./lifecycle";
 import type { CriResearchStore } from "./store";
 import type {
   ApplicabilityDetermination,
@@ -12,6 +13,8 @@ import type {
   InventoryBinding,
   MatchQuality,
   ResearchClaim,
+  ResearchSource,
+  TrustClass,
 } from "./types";
 
 export interface EvaluateApplicabilityInput {
@@ -181,6 +184,61 @@ function resolveMatchQuality(
   };
 }
 
+function practicalClaimsExploitability(claim: ResearchClaim): boolean {
+  const practical = claim.dimensions.find((d) => d.code === "DIM_PRACTICAL");
+  if (!practical) return false;
+  if (practical.epistemicState === "NOT_APPLICABLE") return false;
+  if (practical.value === null || practical.value === "false") return false;
+  return true;
+}
+
+function practicalIndependentlyEstablished(claim: ResearchClaim): boolean {
+  const practical = claim.dimensions.find((d) => d.code === "DIM_PRACTICAL");
+  if (!practical) return false;
+  if (practical.assertionKind === "INDEPENDENTLY_VERIFIED_FACT") return true;
+  return (
+    practical.epistemicState === "INDEPENDENTLY_SUPPORTED" &&
+    practical.assertionKind !== "SOURCE_ASSERTION"
+  );
+}
+
+/**
+ * Eligibility for trusted APPLICABLE when practical exploitability is in play.
+ * Quarantined / SOURCE_ASSERTION-only paths must not produce APPLICABLE.
+ */
+export function assessApplicableEligibility(args: {
+  claim: ResearchClaim;
+  source?: ResearchSource;
+  supportingEvidenceTrust: TrustClass[];
+}): { eligible: boolean; rationale: string[] } {
+  const rationale: string[] = [];
+  const trust = args.source?.trustClass ?? "UNTRUSTED";
+
+  if (!APPLICABLE_ELIGIBLE_TRUST.has(trust)) {
+    rationale.push(
+      `Source trustClass=${trust} is not eligible for trusted APPLICABLE (require INTEGRITY_VERIFIED or REVIEW_ATTESTED)`,
+    );
+    return { eligible: false, rationale };
+  }
+  if (
+    args.supportingEvidenceTrust.some((t) => !APPLICABLE_ELIGIBLE_TRUST.has(t))
+  ) {
+    rationale.push(
+      "Supporting evidence includes non-eligible trust class — quarantined/untrusted evidence cannot support trusted APPLICABLE",
+    );
+    return { eligible: false, rationale };
+  }
+  if (practicalClaimsExploitability(args.claim)) {
+    if (!practicalIndependentlyEstablished(args.claim)) {
+      rationale.push(
+        "DIM_PRACTICAL remains SOURCE_ASSERTION / ASSERTED_UNVERIFIED — recorded as research claim, not independently established practical exploitability",
+      );
+      return { eligible: false, rationale };
+    }
+  }
+  return { eligible: true, rationale };
+}
+
 function verdictFromContext(args: {
   matchQuality: MatchQuality;
   claim: ResearchClaim;
@@ -190,6 +248,8 @@ function verdictFromContext(args: {
   sourceIntegrityFailed: boolean;
   sourceRetracted: boolean;
   missingClaimParams: boolean;
+  source?: ResearchSource;
+  supportingEvidenceTrust: TrustClass[];
 }): { verdict: ApplicabilityVerdict; rationale: string[] } {
   const rationale: string[] = [];
 
@@ -253,7 +313,24 @@ function verdictFromContext(args: {
         );
         return { verdict: "PARTIALLY_APPLICABLE", rationale };
       }
-      rationale.push("Exact ParameterSet match with supporting evidence");
+
+      // Practical (or non-theory) path: require trust eligibility for APPLICABLE
+      const eligibility = assessApplicableEligibility({
+        claim: args.claim,
+        source: args.source,
+        supportingEvidenceTrust: args.supportingEvidenceTrust,
+      });
+      if (!eligibility.eligible) {
+        rationale.push(...eligibility.rationale);
+        rationale.push(
+          "Claim retained as SOURCE_ASSERTION / research record — INSUFFICIENT_EVIDENCE for trusted APPLICABLE",
+        );
+        return { verdict: "INSUFFICIENT_EVIDENCE", rationale };
+      }
+
+      rationale.push(
+        "Exact ParameterSet match with eligibility-verified supporting evidence",
+      );
       return { verdict: "APPLICABLE", rationale };
     }
     case "PARTIAL_PARAMS":
@@ -296,6 +373,10 @@ export function evaluateApplicability(
   }
 
   const source = snap.sources[claim.sourceId];
+  const supportingEvidenceTrust = supporting.map((l) => {
+    const ev = snap.evidence[l.fromEvidenceId];
+    return ev?.trustClass ?? ("UNTRUSTED" as TrustClass);
+  });
   const determinations: ApplicabilityDetermination[] = [];
   const bindings: InventoryBinding[] = [];
 
@@ -314,6 +395,8 @@ export function evaluateApplicability(
         ),
         sourceRetracted: Boolean(source?.retracted),
         missingClaimParams: claim.parameterSetIds.length === 0,
+        source,
+        supportingEvidenceTrust,
       });
 
       const parameterSetId =
@@ -333,11 +416,23 @@ export function evaluateApplicability(
 
       const depEvidence = supporting.map((l) => l.fromEvidenceId);
 
+      const baseSeed = `${input.claimId}:${target.assetId}:${psId}`;
+      let detId = newSrmId("applicability", { seed: baseSeed });
+      const prior = s.applicability[detId];
+      let version = 1;
+      // Never silently revive INVALIDATED historical conclusions — allocate a new record.
+      if (prior && prior.lifecycle !== "ACTIVE") {
+        version = prior.version + 1;
+        detId = newSrmId("applicability", {
+          seed: `${baseSeed}:reassess:v${version}`,
+        });
+      } else if (prior && prior.lifecycle === "ACTIVE") {
+        version = prior.version;
+      }
+
       const det: ApplicabilityDetermination = {
-        id: newSrmId("applicability", {
-          seed: `${input.claimId}:${target.assetId}:${psId}`,
-        }),
-        version: 1,
+        id: detId,
+        version,
         claimId: input.claimId,
         parameterSetId: psId,
         attackModelId: input.attackModelId ?? claim.attackModelId,

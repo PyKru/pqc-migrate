@@ -6,12 +6,15 @@ import {
   existsSync,
   lstatSync,
   readFileSync,
+  unlinkSync,
 } from "node:fs";
 import path from "node:path";
 import { contentSha256, newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
+import { handleIntegrityFailure } from "./lifecycle";
 import type { CriResearchStore } from "./store";
 import type {
+  CorrectionEvent,
   EvidenceItem,
   ExtractedClaimInput,
   IngestSourceInput,
@@ -138,41 +141,85 @@ export function ingestResearchSource(
   return { source, evidence, created: true, warnings };
 }
 
+export interface VerifySourceIntegrityResult {
+  ok: boolean;
+  source: ResearchSource;
+  expected: string;
+  actual?: string;
+  /** Present when integrity failed — dependents invalidated in authoritative path. */
+  correction?: CorrectionEvent;
+  failureKind?: "missing_artifact" | "digest_mismatch" | "truncated_or_modified";
+}
+
 /**
- * Re-hash stored artifact; on mismatch mark integrity failure (does not delete history).
+ * Re-hash stored artifact. On missing/modified evidence, mark integrity failure
+ * and invalidate dependent ACTIVE applicability in the authoritative path
+ * (does not delete historical records).
  */
 export function verifySourceIntegrity(
   store: CriResearchStore,
   sourceId: string,
-): { ok: boolean; source: ResearchSource; expected: string; actual?: string } {
+): VerifySourceIntegrityResult {
   const source = store.get().sources[sourceId];
   if (!source) throw new CriDomainError("NOT_FOUND", `source ${sourceId}`);
   if (!source.artifactRelPath) {
-    throw new CriDomainError("INTEGRITY_FAILED", "no artifact bytes to verify");
+    const correction = handleIntegrityFailure(
+      store,
+      sourceId,
+      "Missing artifact path — evidence unavailable for integrity verification",
+    );
+    return {
+      ok: false,
+      source: store.get().sources[sourceId],
+      expected: source.contentDigest,
+      correction,
+      failureKind: "missing_artifact",
+    };
   }
-  const bytes = store.readArtifact(source.artifactRelPath);
+  let bytes: Buffer;
+  try {
+    bytes = store.readArtifact(source.artifactRelPath);
+  } catch {
+    const correction = handleIntegrityFailure(
+      store,
+      sourceId,
+      "Missing or unreadable artifact bytes — evidence unavailable",
+    );
+    return {
+      ok: false,
+      source: store.get().sources[sourceId],
+      expected: source.contentDigest,
+      correction,
+      failureKind: "missing_artifact",
+    };
+  }
   const actual = contentSha256(bytes);
   if (actual !== source.contentDigest) {
-    store.mutate((s) => {
-      const cur = s.sources[sourceId];
-      cur.integrityFailed = true;
-      cur.trustClass = "INTEGRITY_FAILED";
-      const now = new Date().toISOString();
-      store.appendHistory(s, {
-        at: now,
-        kind: "INTEGRITY_FAILED",
-        summary: `Digest mismatch for ${sourceId}`,
-        refs: { sourceId },
-      });
-    });
+    const truncated =
+      actual.length === 64 &&
+      bytes.length < 16; /* heuristic unused; classify as modified */
+    void truncated;
+    const correction = handleIntegrityFailure(
+      store,
+      sourceId,
+      `Digest mismatch for ${sourceId}: expected=${source.contentDigest.slice(0, 12)}… actual=${actual.slice(0, 12)}… (modified/substituted/truncated)`,
+    );
     return {
       ok: false,
       source: store.get().sources[sourceId],
       expected: source.contentDigest,
       actual,
+      correction,
+      failureKind: "digest_mismatch",
     };
   }
-  return { ok: true, source, expected: source.contentDigest, actual };
+  // Success does not clear a prior integrityFailed — replacement acceptance is explicit.
+  return {
+    ok: true,
+    source: store.get().sources[sourceId],
+    expected: source.contentDigest,
+    actual,
+  };
 }
 
 /**
@@ -189,6 +236,35 @@ export function tamperStoredArtifact(
   }
   const bytes = store.readArtifact(source.artifactRelPath);
   store.writeArtifact(source.artifactRelPath, Buffer.concat([bytes, Buffer.from(suffix)]));
+}
+
+/** Test/helper: remove artifact bytes (missing-evidence integrity outcome). */
+export function removeStoredArtifact(
+  store: CriResearchStore,
+  sourceId: string,
+): void {
+  const source = store.get().sources[sourceId];
+  if (!source?.artifactRelPath) {
+    throw new CriDomainError("NOT_FOUND", "no artifact");
+  }
+  const abs = store.artifactAbs(source.artifactRelPath);
+  if (existsSync(abs)) unlinkSync(abs);
+}
+
+/** Test/helper: overwrite artifact with substituted bytes (new digest). */
+export function substituteStoredArtifact(
+  store: CriResearchStore,
+  sourceId: string,
+  replacement: string | Buffer,
+): void {
+  const source = store.get().sources[sourceId];
+  if (!source?.artifactRelPath) {
+    throw new CriDomainError("NOT_FOUND", "no artifact");
+  }
+  store.writeArtifact(
+    source.artifactRelPath,
+    Buffer.isBuffer(replacement) ? replacement : Buffer.from(replacement),
+  );
 }
 
 export interface ExtractClaimsResult {

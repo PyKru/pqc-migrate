@@ -4,9 +4,11 @@
  */
 import { deterministicToken, newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
+import { APPLICABLE_ELIGIBLE_TRUST } from "./lifecycle";
 import type { CriResearchStore } from "./store";
 import type {
   AttackAssessment,
+  AssertionKind,
   ClaimDimensionCode,
   ComplexityResult,
   EpistemicState,
@@ -44,11 +46,13 @@ export interface AttackAssessmentInput {
   /**
    * Practical exploitability must be set explicitly.
    * Omitting leaves DIM_PRACTICAL as NOT_APPLICABLE / null.
+   * INDEPENDENTLY_SUPPORTED / INDEPENDENTLY_VERIFIED_FACT require eligible source trust.
    */
   practical?: {
     practicalExploitability: boolean | null;
     epistemicState: EpistemicState;
     rationale: string;
+    assertionKind?: AssertionKind;
   };
 }
 
@@ -280,25 +284,57 @@ export function assessAttack(
 
   let practicality: PracticalityAssessment;
   if (input.practical) {
+    const source = store.get().sources[claim.sourceId];
+    let pracState = input.practical.epistemicState;
+    let assertionKind: AssertionKind =
+      input.practical.assertionKind ?? "SOURCE_ASSERTION";
+    const wantsIndependent =
+      pracState === "INDEPENDENTLY_SUPPORTED" ||
+      assertionKind === "INDEPENDENTLY_VERIFIED_FACT";
+    if (
+      wantsIndependent &&
+      (!source || !APPLICABLE_ELIGIBLE_TRUST.has(source.trustClass))
+    ) {
+      refusedPromotions.push(
+        "SOURCE_ASSERTION alone cannot establish practical exploitability — independent mark refused under non-eligible trust",
+      );
+      pracState = "ASSERTED_UNVERIFIED";
+      assertionKind = "SOURCE_ASSERTION";
+    }
     practicality = {
       id: newSrmId("practicality", { seed: `${input.claimId}:pa` }),
       claimId: input.claimId,
-      epistemicState: input.practical.epistemicState,
+      epistemicState: pracState,
       practicalExploitability: input.practical.practicalExploitability,
       rationale: input.practical.rationale,
       derivedFromDimensionCodes: ["DIM_PRACTICAL"],
     };
-    upsertDimension(
-      store,
-      input.claimId,
-      "DIM_PRACTICAL",
-      input.practical.epistemicState,
-      input.practical.practicalExploitability === null
-        ? null
-        : String(input.practical.practicalExploitability),
-      [],
-      [input.practical.rationale],
-    );
+    store.mutate((s) => {
+      const c = s.claims[input.claimId];
+      const existing = c.dimensions.find((d) => d.code === "DIM_PRACTICAL");
+      if (existing) {
+        existing.epistemicState = pracState;
+        existing.assertionKind = assertionKind;
+        existing.value =
+          input.practical!.practicalExploitability === null
+            ? null
+            : String(input.practical!.practicalExploitability);
+        existing.limitations = [input.practical!.rationale];
+      } else {
+        c.dimensions.push({
+          id: newSrmId("dimension", { seed: `${input.claimId}:DIM_PRACTICAL:pa` }),
+          code: "DIM_PRACTICAL",
+          epistemicState: pracState,
+          assertionKind,
+          value:
+            input.practical!.practicalExploitability === null
+              ? null
+              : String(input.practical!.practicalExploitability),
+          limitations: [input.practical!.rationale],
+          evidenceIds: [],
+        });
+      }
+    });
   } else {
     // Default refuse promotion
     if (input.asymptotic || input.mathematicalResult) {
