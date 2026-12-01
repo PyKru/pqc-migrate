@@ -1,0 +1,17 @@
+{
+  "assignment": "BENCH-02-R3",
+  "status": "NO_INDEPENDENT_EVALUATION_EXECUTED",
+  "productBaseline": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "independentHumanGold": false,
+  "holdoutIntegrity": "NOT_SEALED",
+  "results": [],
+  "historicalComparisonOnly": {
+    "note": "R2 provisional evaluation preserved unchanged for comparison; not promoted to independent validation",
+    "path": "docs/bench-02-r2/case-results.json",
+    "sha256": "5252253f063f76da911420b59eea98d57e3015b6e00fd2a284df92e3bb62e2d5",
+    "provisionalCriticalFalseConfirmations": 0,
+    "provisionalDevOutcomeMatchRate": 0.7804878048780488,
+    "provisionalHoldoutOutcomeMatchRate": 0.6666666666666666
+  },
+  "recordedAt": "2026-12-01T22:16:39.078Z"
+}

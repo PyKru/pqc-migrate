@@ -1,0 +1,22 @@
+{
+  "assignment": "BENCH-02-R3",
+  "createdAt": "2026-12-01T22:16:50.736Z",
+  "verdict": "BENCHMARK_REMEDIATION_REQUIRED",
+  "files": {
+    "adjudication-record.json": "ccbab4a9c12ee48f385119c31a4cf1944f10f8081083d01bdedb8c43b921cbe0",
+    "adjudication-record.md": "4356815961bafcf3ed90a30fcd1237287c5a2ea02a1b6d2100b8426d1f1bc67b",
+    "case-results.json": "c98d4ffd1d3ecb64cfe732990ccd88f3f8f10c01ff82e44b941c6b215df1b562",
+    "executive-findings.md": "81ec48f88b9c2774dc9db7d8aaa1d851dad046b774bd9d0cff428ea2ff142d6b",
+    "failure-analysis.md": "db754008027d9122cd3f267364b2698e1d98f2271d049ef92b92983d02ab4328",
+    "frozen-evaluation-protocol.json": "ac68187aef77134a2044d7b379995dae42acbec2aff77b4add3808128060c89c",
+    "frozen-evaluation-protocol.md": "494021cd2e711d3048c599f655aa9fb5f42404d64fd323cbf9d9c63c3ff3e655",
+    "holdout-custody-assessment.md": "e973423a68db79220d6a7df1d02ff6db98c15968f091988e53f7525c68396744",
+    "holdout-integrity-manifest.json": "9955cc10dd7cfed46a6ac38e672fab25933537c069ef953bac2565a8360785ac",
+    "holdout-integrity-manifest.md": "2d33005c2132ba418b06d880b7a3673d8a6e63864442334cbddd8900a3dba6c7",
+    "independent-gold-labels.json": "ab4d9580301e203bd346d7f14e5255391f750be70e8eefe0950b9c475305bd93",
+    "independent-gold-labels.md": "99654b41594832cbeddf7f45771b2eb8814279317e4cb9962f603763ab8a6381",
+    "independent-review.md": "cbd523ced22701defddfb01441ef2fb7236afa1a8b3138d721262d322cb8a0ee",
+    "metrics.json": "701ca789b4e05b4c632c72e2ee6d587ebe6ee972d4b3b7a5c6fb570675b356c4",
+    "reviewer-qualification-and-conflicts.md": "cb286bf54da7bba783e86cb9b7832a1d9d193b6dbcbd384d0ed6eeeafe7fcb3c"
+  }
+}

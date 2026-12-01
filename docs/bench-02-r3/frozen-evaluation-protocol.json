@@ -1,0 +1,14 @@
+{
+  "protocolId": "bench-02-r3-protocol-v1.0.0",
+  "frozenAt": "2026-12-01T22:16:39.078Z",
+  "productBaseline": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "lineage": {
+    "bench02": "e4228bea72d85d2e96002f635d45a5db2fff2028",
+    "bench02r1": "c3d1cf9c003ebd10d668f546bc0b7ff54b7d10d2",
+    "bench02r2": "90f135aaf71152d607118d6b0bba6c61972c7b40"
+  },
+  "independentEvaluationExecution": "DEFERRED",
+  "reasonDeferred": "Independent human reviewers unavailable; holdout custody NOT_SEALED; independent gold labels not established",
+  "simulateHumanReviewers": false,
+  "productCodeChangesAuthorized": false
+}

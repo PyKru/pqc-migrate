@@ -1,0 +1,38 @@
+{
+  "integrityStatus": "NOT_SEALED",
+  "custodyTag": "OPERATOR_SEALED_IMPERFECT",
+  "holdoutCaseIds": [
+    "R2P-042",
+    "R2P-043",
+    "R2P-044",
+    "R2P-045",
+    "R2P-046",
+    "R2P-047",
+    "R2P-048",
+    "R2P-049",
+    "R2P-050"
+  ],
+  "holdoutLabelClass": "PROTOCOL_PROVISIONAL",
+  "independentHumanHoldoutLabels": false,
+  "verifiedHashes": {
+    "docs/bench-02-r2/corpus/primary-cases.json": "f731b2c29f8f4baee7544053495eea65435f342403a5e98f08a43e2753d38b6a",
+    "docs/bench-02-r2/holdout/sealed-holdout-labels.json": "bb50e25dd3e8742c826fec93d2b4c148cb5e65973b86c541998570549baf3d5c",
+    "docs/bench-02-r2/corpus/provisional-gold-labels.json": "b0df8c9f6ca14178c2cea9d6b228d9e6e4c74fc1919121d30358fd39cc4f7ccd",
+    "docs/bench-02-r2/evaluation-protocol.freeze.json": "9095597d9b0cf4557d4e26ca228435c07266bf58845f49f142542cedf16f31d9"
+  },
+  "expectedHashesFromR2Manifest": {
+    "corpus/primary-cases.json": "f731b2c29f8f4baee7544053495eea65435f342403a5e98f08a43e2753d38b6a",
+    "holdout/sealed-holdout-labels.json": "bb50e25dd3e8742c826fec93d2b4c148cb5e65973b86c541998570549baf3d5c"
+  },
+  "hashMatch": true,
+  "accessLog": [
+    {
+      "at": "2026-12-01T22:16:39.078Z",
+      "actor": "BENCH-02-R3-operator",
+      "action": "custody-assessment-read",
+      "exposure": "published-repo-artifacts"
+    }
+  ],
+  "newHoldoutCreatedInR3": false,
+  "recordedAt": "2026-12-01T22:16:39.078Z"
+}
