@@ -6,7 +6,7 @@
 | Status | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** |
 | Does this complete residual disposition? | **No** — disposition remains `CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE` |
 | Baseline commit | `68597c2` |
-| HEAD at mapping time | `65f7321` (includes baseline `68597c2`) |
+| HEAD at mapping time | `a204ef5` (includes baseline `68597c2`) |
 | Independent review | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
 | Dossiers | [`decision-dossiers.md`](./decision-dossiers.md) |
 | Approval readiness | [`approval-readiness.md`](./approval-readiness.md) |
