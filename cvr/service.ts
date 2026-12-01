@@ -973,11 +973,16 @@ export class CvrCaseService {
       decision: string;
       rationale: string;
       actorId: string;
-      actorSource: "local-unauthenticated-attestation";
+      actorSource:
+        | "local-unauthenticated-attestation"
+        | "oidc-webauthn-attestation";
       claimVersion: number;
       artifactDigest: string;
-      identityAssurance?: "CLAIMED_UNAUTHENTICATED";
-      authenticationMechanism?: "none";
+      identityAssurance?: "CLAIMED_UNAUTHENTICATED" | "AUTHENTICATED_HUMAN";
+      authenticationMechanism?: "none" | "OIDC+WebAuthn";
+      /** Present only for authenticated path — verified at integrity gate. */
+      signedAttestation?: unknown;
+      subjectDigest?: string;
     },
   ): CvrCaseAggregate {
     return this.mutate(caseId, (agg) => {
@@ -1006,34 +1011,80 @@ export class CvrCaseService {
           "expert review decision and rationale required",
         );
       }
+
+      const authenticated =
+        record.actorSource === "oidc-webauthn-attestation" &&
+        record.identityAssurance === "AUTHENTICATED_HUMAN" &&
+        record.authenticationMechanism === "OIDC+WebAuthn" &&
+        record.signedAttestation != null &&
+        typeof record.subjectDigest === "string";
+
       if (
+        record.identityAssurance === "AUTHENTICATED_HUMAN" &&
+        !authenticated
+      ) {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          "AUTHENTICATED_HUMAN requires oidc-webauthn-attestation with signedAttestation and subjectDigest",
+        );
+      }
+      if (
+        record.actorSource === "local-unauthenticated-attestation" &&
         record.identityAssurance &&
         record.identityAssurance !== "CLAIMED_UNAUTHENTICATED"
       ) {
         throw new CvrDomainError(
           "INVALID_ARGUMENT",
-          "Phase 2 only supports CLAIMED_UNAUTHENTICATED identity assurance",
+          "local-unauthenticated-attestation only supports CLAIMED_UNAUTHENTICATED",
         );
       }
+      if (
+        !authenticated &&
+        record.actorSource !== "local-unauthenticated-attestation"
+      ) {
+        throw new CvrDomainError(
+          "INVALID_ARGUMENT",
+          "unsupported actorSource / identityAssurance combination",
+        );
+      }
+
       const prior = a.expertReviewState;
       a.expertReviewState = "COMPLETED";
+      const reviewRecord = authenticated
+        ? {
+            decision: record.decision,
+            rationale: record.rationale,
+            actorId: record.actorId,
+            actorSource: record.actorSource,
+            claimVersion: record.claimVersion,
+            artifactDigest: record.artifactDigest,
+            completedAt: new Date().toISOString(),
+            identityAssurance: "AUTHENTICATED_HUMAN" as const,
+            authenticationMechanism: "OIDC+WebAuthn" as const,
+            authentication: "OIDC+WebAuthn — cryptographically attested",
+            thirdPartyAttestation: false,
+            cryptographicallyAuthenticatedReviewer: true,
+            subjectDigest: record.subjectDigest,
+            signedAttestation: record.signedAttestation,
+          }
+        : {
+            decision: record.decision,
+            rationale: record.rationale,
+            actorId: record.actorId,
+            actorSource: "local-unauthenticated-attestation" as const,
+            claimVersion: record.claimVersion,
+            artifactDigest: record.artifactDigest,
+            completedAt: new Date().toISOString(),
+            identityAssurance: "CLAIMED_UNAUTHENTICATED" as const,
+            authenticationMechanism: "none" as const,
+            authentication:
+              "NOT_CRYPTOGRAPHICALLY_AUTHENTICATED — local attestation only",
+            thirdPartyAttestation: false,
+            cryptographicallyAuthenticatedReviewer: false,
+          };
       a.notes = [
         ...a.notes.filter((n) => !n.startsWith("expertReviewRecord:")),
-        `expertReviewRecord:${JSON.stringify({
-          decision: record.decision,
-          rationale: record.rationale,
-          actorId: record.actorId,
-          actorSource: record.actorSource,
-          claimVersion: record.claimVersion,
-          artifactDigest: record.artifactDigest,
-          completedAt: new Date().toISOString(),
-          identityAssurance: "CLAIMED_UNAUTHENTICATED",
-          authenticationMechanism: "none",
-          authentication:
-            "NOT_CRYPTOGRAPHICALLY_AUTHENTICATED — local attestation only",
-          thirdPartyAttestation: false,
-          cryptographicallyAuthenticatedReviewer: false,
-        })}`,
+        `expertReviewRecord:${JSON.stringify(reviewRecord)}`,
       ];
       agg.case.updatedAt = new Date().toISOString();
       this.pushHistory(agg, {
@@ -1047,7 +1098,7 @@ export class CvrCaseService {
           actorSource: record.actorSource,
           claimVersion: record.claimVersion,
           artifactDigest: record.artifactDigest,
-          identityAssurance: "CLAIMED_UNAUTHENTICATED",
+          identityAssurance: reviewRecord.identityAssurance,
         },
       });
     });

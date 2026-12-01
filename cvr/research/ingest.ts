@@ -8,6 +8,7 @@ import {
   readFileSync,
   renameSync,
   writeFileSync,
+  unlinkSync,
   lstatSync,
 } from "node:fs";
 import path from "node:path";
@@ -18,6 +19,7 @@ import type { CvrCaseStore } from "../store";
 import type {
   CorrectionStatus,
   CvrId,
+  VulnerabilityDisclosure,
 } from "../types";
 import { ALLOWED_CONTENT_TYPES, CVR_RESEARCH_PARSER_VERSION, MAX_ARTIFACT_BYTES } from "./constants";
 import { evaluateDisclosureArtifactIntegrity } from "./integrity-gate";
@@ -42,6 +44,7 @@ export interface ResearchArtifactInput {
 }
 
 export interface IngestResearchResult {
+  disclosure: VulnerabilityDisclosure;
   created: boolean;
   artifactStoredPath?: string;
   warnings: string[];
@@ -242,7 +245,15 @@ export function ingestResearchArtifact(
     seed: input.seed,
   });
 
-  // Persist original bytes under case artifacts (immutable path per digest)
+  // Persist original bytes under case artifacts (immutable path per digest).
+  // When CVR_EVIDENCE_BROKER_SOCK is set, callers must use
+  // ingestResearchArtifactWithBrokerCustody (async) for protected custody.
+  if (process.env.CVR_EVIDENCE_BROKER_SOCK && process.env.CVR_BROKER_REQUIRE === "1") {
+    throw new CvrDomainError(
+      "INGEST_REJECTED",
+      "broker custody required — use ingestResearchArtifactWithBrokerCustody",
+    );
+  }
   const artDir = path.join(store.caseDir(caseId), "artifacts");
   if (!existsSync(artDir)) {
     mkdirSync(artDir, { recursive: true, mode: 0o700 });
@@ -254,7 +265,6 @@ export function ingestResearchArtifact(
     writeFileSync(tmp, raw, { mode: 0o600 });
     renameSync(tmp, dest);
   } else {
-    // Same digest already stored — verify match
     const prior = sha256Buffer(readFileSync(dest));
     if (prior !== digest) {
       throw new CvrDomainError(
@@ -280,6 +290,88 @@ export function ingestResearchArtifact(
     artifactStoredPath: disclosure.contentLocation,
     warnings,
   };
+}
+
+/**
+ * TB-1/TB-2 — ingest with evidence-broker custody (async IPC).
+ * Commits content-addressed bytes under the broker identity; app retains only
+ * the opaque evidenceId reference on the disclosure.
+ */
+export async function ingestResearchArtifactWithBrokerCustody(
+  service: CvrCaseService,
+  store: CvrCaseStore,
+  caseId: CvrId,
+  input: ResearchArtifactInput,
+  options?: { repoRoot?: string; socketPath?: string; token?: string },
+): Promise<IngestResearchResult & { evidenceId: string; digest: string }> {
+  const socketPath =
+    options?.socketPath ?? process.env.CVR_EVIDENCE_BROKER_SOCK;
+  const token = options?.token ?? process.env.CVR_BROKER_TOKEN;
+  if (!socketPath || !token) {
+    throw new CvrDomainError(
+      "INGEST_REJECTED",
+      "broker socket and token required for broker custody ingest",
+    );
+  }
+
+  // Reuse sync validation + disclosure creation via local staging bytes first
+  const base = ingestResearchArtifact(service, store, caseId, input, options);
+  if (!base.created || !base.artifactStoredPath) {
+    return {
+      ...base,
+      evidenceId: "",
+      digest: "",
+    };
+  }
+
+  const { EvidenceBrokerClient } = await import("../evidence-broker/client");
+  const client = new EvidenceBrokerClient(socketPath, token);
+  const raw = readFileSync(base.artifactStoredPath);
+  const digest = sha256Buffer(raw);
+  const stageDir = path.join(store.caseDir(caseId), "broker-staging");
+  mkdirSync(stageDir, { recursive: true, mode: 0o700 });
+  const stagePath = path.join(stageDir, `${digest.slice(0, 16)}.bin`);
+  writeFileSync(stagePath, raw, { mode: 0o600 });
+  try {
+    const staged = await client.stageEvidence(stagePath);
+    if (staged.digest !== digest) {
+      throw new CvrDomainError(
+        "EVIDENCE_INTEGRITY",
+        "broker staging digest mismatch",
+      );
+    }
+    const manifest = await client.commitEvidence(staged.stagingId, digest);
+    service.enrichDisclosure(caseId, base.disclosure.disclosureId, {
+      contentLocation: `broker:${manifest.evidenceId}`,
+      retrievalMethod: "evidence-broker-custody",
+      ingestionWarnings: [
+        ...(base.warnings ?? []),
+        `brokerEvidenceId=${manifest.evidenceId}`,
+      ],
+    });
+    // Remove app-local mutable copy after successful broker commit
+    try {
+      unlinkSync(base.artifactStoredPath);
+    } catch {
+      /* ignore */
+    }
+    const disclosure =
+      service.getCase(caseId).disclosures[base.disclosure.disclosureId]!;
+    return {
+      disclosure,
+      created: true,
+      artifactStoredPath: disclosure.contentLocation,
+      warnings: disclosure.ingestionWarnings ?? [],
+      evidenceId: manifest.evidenceId,
+      digest: manifest.digest,
+    };
+  } finally {
+    try {
+      unlinkSync(stagePath);
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 function inferContentType(filePath: string): string {

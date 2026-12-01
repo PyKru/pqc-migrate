@@ -320,6 +320,26 @@ export interface ExpertReviewRecordParsed {
   completedAt?: string;
   authentication?: string;
   identityAssurance?: string;
+  authenticationMechanism?: string;
+  cryptographicallyAuthenticatedReviewer?: boolean;
+  subjectDigest?: string;
+  signedAttestation?: {
+    schemaVersion?: number;
+    attestationId?: string;
+    caseId?: string;
+    reviewId?: string;
+    subject?: {
+      subjectDigest?: string;
+      claimVersion?: number;
+      assessmentVersion?: number;
+      artifactDigests?: string[];
+    };
+    signature?: {
+      algorithm?: string;
+      keyId?: string;
+      value?: string;
+    };
+  };
 }
 
 export function parseExpertReviewRecord(
@@ -370,17 +390,45 @@ export function evaluateExpertReviewCurrency(
       reason: "review record missing decision/rationale",
     };
   }
-  // M4: claimed identity only — forged "authenticated" assurance is INVALID
+  // Authenticated path: require signed attestation structure (signature verified
+  // separately by ReviewAttestationService — currency checks binding + structure).
+  const authenticatedPath =
+    record.actorSource === "oidc-webauthn-attestation" &&
+    record.identityAssurance === "AUTHENTICATED_HUMAN" &&
+    record.authenticationMechanism === "OIDC+WebAuthn" &&
+    record.cryptographicallyAuthenticatedReviewer === true &&
+    typeof record.subjectDigest === "string" &&
+    record.signedAttestation != null &&
+    typeof record.signedAttestation === "object" &&
+    typeof record.signedAttestation.signature?.value === "string" &&
+    record.signedAttestation.signature.algorithm === "Ed25519" &&
+    record.signedAttestation.subject?.subjectDigest === record.subjectDigest;
+
+  // Legacy claimed path
+  const claimedPath =
+    record.actorSource === "local-unauthenticated-attestation" &&
+    (record.identityAssurance == null ||
+      record.identityAssurance === "CLAIMED_UNAUTHENTICATED");
+
+  // Forged AUTHENTICATED without attestation structure → INVALID
   if (
-    record.actorSource !== "local-unauthenticated-attestation" ||
-    record.identityAssurance === "AUTHENTICATED_HUMAN" ||
-    record.identityAssurance === "AUTHENTICATED_SERVICE"
+    !authenticatedPath &&
+    !claimedPath
   ) {
     return {
       currency: "INVALID",
       current: false,
       reason:
-        "review record asserts unsupported authentication level (Phase 2: claimed/unauthenticated only)",
+        "review record asserts authentication without valid signed attestation, or unsupported actorSource",
+    };
+  }
+  if (
+    record.identityAssurance === "AUTHENTICATED_SERVICE"
+  ) {
+    return {
+      currency: "INVALID",
+      current: false,
+      reason: "AUTHENTICATED_SERVICE not supported for expert review",
     };
   }
 

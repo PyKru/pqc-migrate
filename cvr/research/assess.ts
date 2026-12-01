@@ -508,7 +508,9 @@ export function isExpertReviewCurrent(
 }
 
 /**
- * M4 — explicit attestation assurance description (never upgrades claimed → authenticated).
+ * Explicit attestation assurance description.
+ * Never upgrades claimed → authenticated; authenticated only when record says so
+ * and currency evaluation accepted the signed-attestation structure.
  */
 export function describeExpertReviewAttestation(
   service: CvrCaseService,
@@ -522,7 +524,7 @@ export function describeExpertReviewAttestation(
     | "AUTHENTICATED_HUMAN"
     | "MISSING";
   thirdPartyAttestation: false;
-  cryptographicallyAuthenticatedReviewer: false;
+  cryptographicallyAuthenticatedReviewer: boolean;
   note: string;
 } {
   const review = isExpertReviewCurrent(service, caseId, assessmentId);
@@ -534,11 +536,43 @@ export function describeExpertReviewAttestation(
       note: "No current expert-review attestation",
     };
   }
+  if (review.currency === "INVALID") {
+    return {
+      identityAssurance: "UNATTRIBUTED",
+      thirdPartyAttestation: false,
+      cryptographicallyAuthenticatedReviewer: false,
+      note: `Invalid review attestation: ${review.reason}`,
+    };
+  }
+  const a = service.getCase(caseId).researchAssessments[assessmentId];
+  const note = a?.notes.find((n) => n.startsWith("expertReviewRecord:"));
+  if (note) {
+    try {
+      const raw = JSON.parse(note.slice("expertReviewRecord:".length)) as {
+        identityAssurance?: string;
+        cryptographicallyAuthenticatedReviewer?: boolean;
+      };
+      if (
+        raw.identityAssurance === "AUTHENTICATED_HUMAN" &&
+        raw.cryptographicallyAuthenticatedReviewer === true
+      ) {
+        return {
+          identityAssurance: "AUTHENTICATED_HUMAN",
+          thirdPartyAttestation: false,
+          cryptographicallyAuthenticatedReviewer: true,
+          note:
+            "Reviewer authenticated via OIDC+WebAuthn with signed attestation; not third-party certified scientific truth",
+        };
+      }
+    } catch {
+      /* fall through to claimed */
+    }
+  }
   return {
     identityAssurance: "CLAIMED_UNAUTHENTICATED",
     thirdPartyAttestation: false,
     cryptographicallyAuthenticatedReviewer: false,
     note:
-      "Phase 2 has no IdP — reviewer actorId is claimed local attestation only; not authenticated human or third-party assurance",
+      "Reviewer actorId is claimed local attestation only; not authenticated human or third-party assurance",
   };
 }
