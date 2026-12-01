@@ -2,13 +2,15 @@
 
 | Field | Value |
 |---|---|
-| Assignment | `CRI-00-FORMAL-DISPOSITION-01` + `CRI-00-AUTHORITY-RESOLUTION-01` + `CRI-00-DECISION-EXECUTION-01` |
+| Assignment | CRI-00 formal disposition → authority → execution → enforcement → **org decision readiness** |
 | Disposition status | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
 | Authority mapping status | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** |
+| Org decision readiness | **`CRI_00_ORGANIZATIONAL_DECISION_READINESS_COMPLETE`** (does **not** complete disposition) |
 | Decision execution | Paths documented; owners still `OWNER_UNKNOWN`; no decisions received |
-| Enforcement escalation | IR-INT classifications + ARP probes + RPQM-77 package authored; human ack **none** |
+| Enforcement escalation | IR-INT classifications + ARP probes; freeze tip `4be4893` |
 | Enforcement assessment | [`interim-restriction-enforcement-assessment.md`](./interim-restriction-enforcement-assessment.md) |
-| Escalation package | [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md) |
+| Escalation package | [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md) — `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED` |
+| Org readiness pack | [`organizational-decision-readiness.md`](./organizational-decision-readiness.md) · [`canonical-evidence-index.md`](./canonical-evidence-index.md) · [`executive-decision-sheet.md`](./executive-decision-sheet.md) |
 | Independent review event | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
 | Disposition dossiers baseline | `68597c2` |
 | Authority mapping commits | `a204ef5`, `7c6b589` |

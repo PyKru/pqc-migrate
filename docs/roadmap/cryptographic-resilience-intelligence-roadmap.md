@@ -12,7 +12,9 @@
 | Authoritative CRI-00 artifacts | [`decision-dossiers.md`](../cvr-01/cri-00/decision-dossiers.md) · [`residual-risk-disposition.md`](../cvr-01/cri-00/residual-risk-disposition.md) · [`decision-authority-matrix.md`](../cvr-01/cri-00/decision-authority-matrix.md) · [`approval-readiness.md`](../cvr-01/cri-00/approval-readiness.md) · [`decision-execution-register.md`](../cvr-01/cri-00/decision-execution-register.md) · [`interim-restriction-assurance.md`](../cvr-01/cri-00/interim-restriction-assurance.md) · [`interim-restriction-enforcement-assessment.md`](../cvr-01/cri-00/interim-restriction-enforcement-assessment.md) · [`adversarial-restriction-probes.md`](../cvr-01/cri-00/adversarial-restriction-probes.md) · [`rpqm-77-escalation-package.md`](../cvr-01/cri-00/rpqm-77-escalation-package.md) |
 | CRI-00 authority mapping | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** (owners still `OWNER_UNKNOWN`; disposition incomplete) |
 | CRI-00 decision execution | Paths + escalation documented; **no** owner decisions received |
-| CRI-00 IR-INT enforcement | IR-INT-01 `DOCUMENTED_ONLY`; 02/03 `PARTIALLY_TECHNICALLY_ENFORCED`; **not** production-verified; RPQM-77 package authored, human ack none |
+| CRI-00 IR-INT enforcement | IR-INT-01 docs-only; 02/03 lab partial; **not** production-verified |
+| CRI-00 org decision readiness | **`CRI_00_ORGANIZATIONAL_DECISION_READINESS_COMPLETE`** @ freeze `4be4893`+ — disposition still incomplete; RPQM-77 `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED` |
+| Org readiness artifacts | [`organizational-decision-readiness.md`](../cvr-01/cri-00/organizational-decision-readiness.md) · [`canonical-evidence-index.md`](../cvr-01/cri-00/canonical-evidence-index.md) · [`executive-decision-sheet.md`](../cvr-01/cri-00/executive-decision-sheet.md) |
 
 **Path decision:** No prior Cryptographic Resilience Intelligence roadmap existed in-repo. This file is created under `docs/roadmap/` as specified by CRI-ROADMAP-UPDATE-02. Related but distinct roadmaps (`docs/design/roadmap.md`, discovery/migration roadmaps) are not replaced.
 

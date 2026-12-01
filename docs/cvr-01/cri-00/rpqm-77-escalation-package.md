@@ -15,14 +15,18 @@
 
 ## Escalation submission state (accurate)
 
+Normative ack states (CRI-00-ORG-DECISION-READINESS-01): see [`organizational-decision-readiness.md`](./organizational-decision-readiness.md).
+
 | Event | State | Evidence |
 |---|---|---|
-| Escalation **path** documented | Yes | [`decision-execution-register.md`](./decision-execution-register.md) |
-| Tracker task open For Review | Yes | RPQM-77 status `for-review`; owner Krutik Shah (tracker) |
-| This **formal package** authored in-repo | Yes | This file |
-| Package **acknowledged** by a human decision authority | **No record** | No A1–A5 acknowledgment artifact |
-| A1–A5 owners **named with mandate** | **No** | All `OWNER_UNKNOWN` |
-| Owner **decisions** received | **No** | All `PENDING_AUTHORITY` |
+| Lifecycle (highest evidenced) | **`PACKAGE_AUTHORED`** | This file @ `4be4893`+ |
+| Submission | **`SUBMISSION_UNVERIFIED`** | In-repo + tracker For Review notes; no durable human delivery receipt |
+| `SUBMITTED` / `DELIVERED` | **Not evidenced** | Do not advance without proof |
+| Tracker task open For Review | Yes | RPQM-77 `for-review`; owner Krutik Shah (appointment route only) |
+| Recipient (A1–A5 decision authority) | **Unverified** | — |
+| `HUMAN_ACKNOWLEDGED` | **No** | No acknowledgment artifact |
+| `OWNER_ASSIGNED` (A1–A5) | **No** | All `OWNER_UNKNOWN` |
+| `DECISION_RECEIVED` | **No** | All `PENDING_AUTHORITY` |
 
 **Rule:** A planned escalation route and a For Review tracker status are **not** proof that a human has received and acted on this package. Engineering must not treat silence as approval.
 

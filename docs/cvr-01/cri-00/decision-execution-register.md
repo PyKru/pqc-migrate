@@ -47,9 +47,10 @@ Tracker ownership ≠ verified A3 risk-acceptance authority (unchanged from auth
 | Item | State |
 |---|---|
 | Formal package in-repo | [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md) |
+| Ack lifecycle | **`PACKAGE_AUTHORED`** · submission **`SUBMISSION_UNVERIFIED`** |
 | Tracker RPQM-77 | For Review; owner Krutik Shah (appointment route) |
-| Human acknowledgment of package | **No record** |
-| Owner decisions | **None** |
+| `HUMAN_ACKNOWLEDGED` / `OWNER_ASSIGNED` / `DECISION_RECEIVED` | **No** |
+| Org readiness freeze | [`organizational-decision-readiness.md`](./organizational-decision-readiness.md) |
 | Invented deadline | **None** (no org SLA found) |
 
 Documentation of a path ≠ human receipt. Silence ≠ approval.
