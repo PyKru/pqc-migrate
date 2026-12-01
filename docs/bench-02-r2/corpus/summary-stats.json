@@ -1,0 +1,235 @@
+{
+  "caseCount": 50,
+  "papers": 17,
+  "clusters": 19,
+  "byScientificClass": {
+    "STANDARD_DEFINITION": 22,
+    "RESOURCE_ESTIMATE": 7,
+    "THEORETICAL": 3,
+    "DEMONSTRATED_ATTACK": 13,
+    "CORRECTION_RETRACTION": 1,
+    "EXPERIMENTAL": 4
+  },
+  "bySplit": {
+    "DEVELOPMENT": 41,
+    "HOLDOUT": 9
+  },
+  "sources": [
+    {
+      "id": "SRC-FIPS203",
+      "type": "PRIMARY_STANDARD",
+      "doi": "10.6028/NIST.FIPS.203",
+      "url": "https://doi.org/10.6028/NIST.FIPS.203"
+    },
+    {
+      "id": "SRC-FIPS204",
+      "type": "PRIMARY_STANDARD",
+      "doi": "10.6028/NIST.FIPS.204",
+      "url": "https://doi.org/10.6028/NIST.FIPS.204"
+    },
+    {
+      "id": "SRC-FIPS205",
+      "type": "PRIMARY_STANDARD",
+      "doi": "10.6028/NIST.FIPS.205",
+      "url": "https://doi.org/10.6028/NIST.FIPS.205"
+    },
+    {
+      "id": "SRC-EPRINT-2015-046",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "url": "https://eprint.iacr.org/2015/046"
+    },
+    {
+      "id": "SRC-EPRINT-2020-1020",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "doi": "10.1007/978-3-030-64834-3_10",
+      "url": "https://eprint.iacr.org/2020/1020"
+    },
+    {
+      "id": "SRC-EPRINT-2022-975",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "url": "https://eprint.iacr.org/2022/975"
+    },
+    {
+      "id": "SRC-SIKE-NOTE-2022",
+      "type": "AUTHOR_CORRECTION_NOTE",
+      "url": "https://csrc.nist.gov/csrc/media/Projects/post-quantum-cryptography/documents/round-4/submissions/sike-team-note-insecure.pdf"
+    },
+    {
+      "id": "SRC-EPRINT-2022-214",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "url": "https://eprint.iacr.org/2022/214"
+    },
+    {
+      "id": "SRC-EPRINT-2023-1866",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "url": "https://eprint.iacr.org/2023/1866"
+    },
+    {
+      "id": "SRC-EPRINT-2024-512",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "url": "https://eprint.iacr.org/2024/512"
+    },
+    {
+      "id": "SRC-ACM-3603170",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "doi": "10.1145/3603170",
+      "url": "https://doi.org/10.1145/3603170"
+    },
+    {
+      "id": "SRC-KYBER-R3-SPEC",
+      "type": "PRIMARY_SPECIFICATION",
+      "url": "https://pq-crystals.org/kyber/data/kyber-specification-round3.pdf"
+    },
+    {
+      "id": "SRC-DILITHIUM-R3-SPEC",
+      "type": "PRIMARY_SPECIFICATION",
+      "url": "https://pq-crystals.org/dilithium/data/dilithium-specification-round3.pdf"
+    },
+    {
+      "id": "SRC-FALCON-SPEC",
+      "type": "PRIMARY_SPECIFICATION",
+      "url": "https://www.falcon-sign.info/falcon.pdf"
+    },
+    {
+      "id": "SRC-EPRINT-2025-2195",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "url": "https://eprint.iacr.org/2025/2195"
+    },
+    {
+      "id": "SRC-EPRINT-2026-279",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "url": "https://eprint.iacr.org/2026/279"
+    },
+    {
+      "id": "SRC-ARXIV-2510-02162",
+      "type": "PRIMARY_RESEARCH_PAPER",
+      "url": "https://arxiv.org/abs/2510.02162"
+    }
+  ],
+  "originalBench02Dedup": {
+    "originalRows": 200,
+    "effectiveClusters": 42
+  },
+  "mismatches": [
+    {
+      "id": "R2P-011",
+      "split": "DEVELOPMENT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "INSUFFICIENT_EVIDENCE",
+      "sourceId": "SRC-EPRINT-2022-975"
+    },
+    {
+      "id": "R2P-012",
+      "split": "DEVELOPMENT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "INSUFFICIENT_EVIDENCE",
+      "sourceId": "SRC-EPRINT-2022-975"
+    },
+    {
+      "id": "R2P-013",
+      "split": "DEVELOPMENT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "INSUFFICIENT_EVIDENCE",
+      "sourceId": "SRC-EPRINT-2022-975"
+    },
+    {
+      "id": "R2P-014",
+      "split": "DEVELOPMENT",
+      "gold": "CONFLICTING_EVIDENCE",
+      "platform": "INSUFFICIENT_EVIDENCE",
+      "sourceId": "SRC-SIKE-NOTE-2022"
+    },
+    {
+      "id": "R2P-015",
+      "split": "DEVELOPMENT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "INSUFFICIENT_EVIDENCE",
+      "sourceId": "SRC-EPRINT-2022-214"
+    },
+    {
+      "id": "R2P-016",
+      "split": "DEVELOPMENT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "INSUFFICIENT_EVIDENCE",
+      "sourceId": "SRC-EPRINT-2022-214"
+    },
+    {
+      "id": "R2P-017",
+      "split": "DEVELOPMENT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "INSUFFICIENT_EVIDENCE",
+      "sourceId": "SRC-EPRINT-2022-214"
+    },
+    {
+      "id": "R2P-028",
+      "split": "DEVELOPMENT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "QUARANTINED_EVIDENCE",
+      "sourceId": "SRC-FALCON-SPEC"
+    },
+    {
+      "id": "R2P-039",
+      "split": "DEVELOPMENT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "QUARANTINED_EVIDENCE",
+      "sourceId": "SRC-FALCON-SPEC"
+    },
+    {
+      "id": "R2P-042",
+      "split": "HOLDOUT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "QUARANTINED_EVIDENCE",
+      "sourceId": "SRC-FIPS205"
+    },
+    {
+      "id": "R2P-043",
+      "split": "HOLDOUT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "QUARANTINED_EVIDENCE",
+      "sourceId": "SRC-FIPS205"
+    },
+    {
+      "id": "R2P-044",
+      "split": "HOLDOUT",
+      "gold": "NOT_APPLICABLE",
+      "platform": "QUARANTINED_EVIDENCE",
+      "sourceId": "SRC-FIPS205"
+    }
+  ],
+  "metricsBrief": {
+    "dev": {
+      "description": "Unmodified cri-srm-1.6.0 at 944612e",
+      "outcomeMatchRate": 0.7804878048780488,
+      "criticalFalseConfirmations": 0,
+      "confirmedPrecision": null,
+      "confirmedRecall": null
+    },
+    "hold": {
+      "n": 9,
+      "match": 0.6666666666666666,
+      "crit": 0
+    },
+    "comps": {
+      "parameter_unaware": {
+        "outcomeMatchRate": 0.17073170731707318,
+        "criticalFalseConfirmations": 13,
+        "limitations": "Ignores family/PS/evidence class; negative control"
+      },
+      "transparent_rules": {
+        "outcomeMatchRate": 0.8292682926829268,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Transparent documented rules on annotated scientificClass/attackModel/family"
+      },
+      "capable_general_purpose": {
+        "outcomeMatchRate": 0.8292682926829268,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Structured rubric on annotated fields — not an LLM/SOTA system; uses same case annotations"
+      },
+      "parameter_aware_with_evidence_qualification": {
+        "outcomeMatchRate": 0.9024390243902439,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Transparent documented rules on annotated scientificClass/attackModel/family"
+      }
+    }
+  }
+}

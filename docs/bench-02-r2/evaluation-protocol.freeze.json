@@ -1,0 +1,14 @@
+{
+  "assignment": "BENCH-02-R2",
+  "corpusVersion": "bench-02-r2-primary-v1.0.0",
+  "labelVersion": "bench-02-r2-provisional-labels-v1.0.0",
+  "productBaseline": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "lineage": {
+    "bench02Publication": "e4228bea72d85d2e96002f635d45a5db2fff2028",
+    "bench02r1Review": "c3d1cf9c003ebd10d668f546bc0b7ff54b7d10d2"
+  },
+  "frozenBeforePlatformExecution": true,
+  "independentHumanGoldAvailable": false,
+  "independentHumanGoldReason": "No suitable independent human cryptanalysis reviewers are available in this agent execution environment. Labels are PROTOCOL_PROVISIONAL only.",
+  "recordedAt": "2026-12-01T22:12:12.698Z"
+}

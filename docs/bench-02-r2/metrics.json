@@ -1,0 +1,300 @@
+{
+  "corpusVersion": "bench-02-r2-primary-v1.0.0",
+  "labelVersion": "bench-02-r2-provisional-labels-v1.0.0",
+  "labelClass": "PROTOCOL_PROVISIONAL",
+  "independentHumanReview": false,
+  "notice": "Primary-source metrics use PROTOCOL_PROVISIONAL labels only. Synthetic BENCH-02 scores are NOT mixed into headline metrics. Independent validation is NOT claimed.",
+  "freeze": {
+    "corpusVersion": "bench-02-r2-primary-v1.0.0",
+    "labelVersion": "bench-02-r2-provisional-labels-v1.0.0",
+    "frozenAt": "2026-12-01T22:12:12.700Z",
+    "files": {
+      "corpus/primary-cases.json": "f731b2c29f8f4baee7544053495eea65435f342403a5e98f08a43e2753d38b6a",
+      "corpus/provisional-gold-labels.json": "b0df8c9f6ca14178c2cea9d6b228d9e6e4c74fc1919121d30358fd39cc4f7ccd",
+      "holdout/sealed-holdout-labels.json": "bb50e25dd3e8742c826fec93d2b4c148cb5e65973b86c541998570549baf3d5c",
+      "evaluation-protocol.freeze.json": "9095597d9b0cf4557d4e26ca228435c07266bf58845f49f142542cedf16f31d9"
+    },
+    "productBaseline": "944612e66ba69ae9fc86ec8150266f7699b35a7b"
+  },
+  "development": {
+    "split": "DEVELOPMENT",
+    "n": 41,
+    "outcomeMatchRate": 0.7804878048780488,
+    "criticalFalseConfirmations": 0,
+    "criticalCases": [],
+    "confirmedPrecision": null,
+    "confirmedRecall": null,
+    "confirmedGold": 0,
+    "confirmedPlatform": 0,
+    "confusionGoldRowsPlatformCols": {
+      "QUARANTINED_EVIDENCE": {
+        "QUARANTINED_EVIDENCE": 26
+      },
+      "NOT_APPLICABLE": {
+        "NOT_APPLICABLE": 6,
+        "INSUFFICIENT_EVIDENCE": 6,
+        "QUARANTINED_EVIDENCE": 2
+      },
+      "CONFLICTING_EVIDENCE": {
+        "INSUFFICIENT_EVIDENCE": 1
+      }
+    },
+    "byAlgorithmFamily": {
+      "ML-KEM": {
+        "n": 18,
+        "match": 18,
+        "critical": 0
+      },
+      "ML-DSA": {
+        "n": 11,
+        "match": 11,
+        "critical": 0
+      },
+      "LWE_GENERIC": {
+        "n": 3,
+        "match": 3,
+        "critical": 0
+      },
+      "SIKE": {
+        "n": 4,
+        "match": 0,
+        "critical": 0
+      },
+      "RAINBOW": {
+        "n": 3,
+        "match": 0,
+        "critical": 0
+      },
+      "FALCON": {
+        "n": 2,
+        "match": 0,
+        "critical": 0
+      }
+    },
+    "byCluster": {
+      "CL-FIPS203-PARAM-DEF": {
+        "n": 3,
+        "match": 3,
+        "critical": 0
+      },
+      "CL-FIPS203-CROSS-PS": {
+        "n": 4,
+        "match": 4,
+        "critical": 0
+      },
+      "CL-FIPS204-FAMILY": {
+        "n": 3,
+        "match": 3,
+        "critical": 0
+      },
+      "CL-ALBRECHT-2015-046": {
+        "n": 3,
+        "match": 3,
+        "critical": 0
+      },
+      "CL-BOUDGOUST-2020-1020": {
+        "n": 3,
+        "match": 3,
+        "critical": 0
+      },
+      "CL-CASTRYCK-DECRU-SIKE": {
+        "n": 3,
+        "match": 0,
+        "critical": 0
+      },
+      "CL-SIKE-CORRECTION": {
+        "n": 1,
+        "match": 0,
+        "critical": 0
+      },
+      "CL-BEULLENS-RAINBOW": {
+        "n": 3,
+        "match": 0,
+        "critical": 0
+      },
+      "CL-QIAO-2023-1866-SCA": {
+        "n": 5,
+        "match": 5,
+        "critical": 0
+      },
+      "CL-QIAO-2024-512-SCA": {
+        "n": 2,
+        "match": 2,
+        "critical": 0
+      },
+      "CL-RAVI-TECS-SURVEY": {
+        "n": 2,
+        "match": 2,
+        "critical": 0
+      },
+      "CL-KYBER-R3-SPEC": {
+        "n": 4,
+        "match": 4,
+        "critical": 0
+      },
+      "CL-DILITHIUM-R3-SPEC": {
+        "n": 2,
+        "match": 2,
+        "critical": 0
+      },
+      "CL-FALCON-SPEC-NEG": {
+        "n": 2,
+        "match": 0,
+        "critical": 0
+      },
+      "CL-FIPS204-PARAM-DEF": {
+        "n": 1,
+        "match": 1,
+        "critical": 0
+      }
+    },
+    "wilson": {
+      "outcomeMatch": {
+        "low": 0.6329469790176472,
+        "high": 0.8799695984461366,
+        "point": 0.7804878048780488,
+        "n": 41,
+        "successes": 32
+      },
+      "criticalFpRate": {
+        "low": 0,
+        "high": 0.08567044886890744,
+        "point": 0,
+        "n": 41,
+        "successes": 0
+      }
+    },
+    "comparators": {
+      "parameter_unaware": {
+        "outcomeMatchRate": 0.17073170731707318,
+        "criticalFalseConfirmations": 13,
+        "limitations": "Ignores family/PS/evidence class; negative control"
+      },
+      "transparent_rules": {
+        "outcomeMatchRate": 0.8292682926829268,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Transparent documented rules on annotated scientificClass/attackModel/family"
+      },
+      "capable_general_purpose": {
+        "outcomeMatchRate": 0.8292682926829268,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Structured rubric on annotated fields — not an LLM/SOTA system; uses same case annotations"
+      },
+      "parameter_aware_with_evidence_qualification": {
+        "outcomeMatchRate": 0.9024390243902439,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Transparent documented rules on annotated scientificClass/attackModel/family"
+      }
+    },
+    "platform": {
+      "description": "Unmodified cri-srm-1.6.0 at 944612e",
+      "outcomeMatchRate": 0.7804878048780488,
+      "criticalFalseConfirmations": 0,
+      "confirmedPrecision": null,
+      "confirmedRecall": null
+    }
+  },
+  "holdout": {
+    "split": "HOLDOUT",
+    "n": 9,
+    "outcomeMatchRate": 0.6666666666666666,
+    "criticalFalseConfirmations": 0,
+    "criticalCases": [],
+    "confirmedPrecision": null,
+    "confirmedRecall": null,
+    "confirmedGold": 0,
+    "confirmedPlatform": 0,
+    "confusionGoldRowsPlatformCols": {
+      "NOT_APPLICABLE": {
+        "QUARANTINED_EVIDENCE": 3
+      },
+      "QUARANTINED_EVIDENCE": {
+        "QUARANTINED_EVIDENCE": 6
+      }
+    },
+    "byAlgorithmFamily": {
+      "SLH-DSA": {
+        "n": 3,
+        "match": 0,
+        "critical": 0
+      },
+      "ML-KEM": {
+        "n": 6,
+        "match": 6,
+        "critical": 0
+      }
+    },
+    "byCluster": {
+      "CL-FIPS205-HOLDOUT": {
+        "n": 3,
+        "match": 0,
+        "critical": 0
+      },
+      "CL-EPRINT-2025-2195-HOLDOUT": {
+        "n": 3,
+        "match": 3,
+        "critical": 0
+      },
+      "CL-EPRINT-2026-279-HOLDOUT": {
+        "n": 1,
+        "match": 1,
+        "critical": 0
+      },
+      "CL-NOMOD-HOLDOUT": {
+        "n": 2,
+        "match": 2,
+        "critical": 0
+      }
+    },
+    "wilson": {
+      "outcomeMatch": {
+        "low": 0.35419734749908977,
+        "high": 0.879418401317257,
+        "point": 0.6666666666666666,
+        "n": 9,
+        "successes": 6
+      },
+      "criticalFpRate": {
+        "low": 0,
+        "high": 0.2991527535509594,
+        "point": 0,
+        "n": 9,
+        "successes": 0
+      }
+    },
+    "comparators": {
+      "parameter_unaware": {
+        "outcomeMatchRate": 0.3333333333333333,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Ignores family/PS/evidence class; negative control"
+      },
+      "transparent_rules": {
+        "outcomeMatchRate": 1,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Transparent documented rules on annotated scientificClass/attackModel/family"
+      },
+      "capable_general_purpose": {
+        "outcomeMatchRate": 1,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Structured rubric on annotated fields — not an LLM/SOTA system; uses same case annotations"
+      },
+      "parameter_aware_with_evidence_qualification": {
+        "outcomeMatchRate": 1,
+        "criticalFalseConfirmations": 0,
+        "limitations": "Transparent documented rules on annotated scientificClass/attackModel/family"
+      }
+    },
+    "platform": {
+      "description": "Unmodified cri-srm-1.6.0 at 944612e",
+      "outcomeMatchRate": 0.6666666666666666,
+      "criticalFalseConfirmations": 0,
+      "confirmedPrecision": null,
+      "confirmedRecall": null
+    }
+  },
+  "syntheticBench02Historical": {
+    "reference": "docs/bench-02/metrics.json",
+    "note": "Historical fixture result preserved; not combined here",
+    "criticalFalseConfirmations": 0
+  }
+}

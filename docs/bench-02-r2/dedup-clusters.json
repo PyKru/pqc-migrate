@@ -1,0 +1,417 @@
+{
+  "rulesVersion": "bench-02-r2-dedup-1.0",
+  "originalRows": 200,
+  "effectiveClusters": 42,
+  "clusters": {
+    "UNIQUE:B02-0001": {
+      "n": 1,
+      "ids": [
+        "B02-0001"
+      ]
+    },
+    "UNIQUE:B02-0002": {
+      "n": 1,
+      "ids": [
+        "B02-0002"
+      ]
+    },
+    "UNIQUE:B02-0003": {
+      "n": 1,
+      "ids": [
+        "B02-0003"
+      ]
+    },
+    "UNIQUE:B02-0004": {
+      "n": 1,
+      "ids": [
+        "B02-0004"
+      ]
+    },
+    "UNIQUE:B02-0005": {
+      "n": 1,
+      "ids": [
+        "B02-0005"
+      ]
+    },
+    "UNIQUE:B02-0006": {
+      "n": 1,
+      "ids": [
+        "B02-0006"
+      ]
+    },
+    "UNIQUE:B02-0007": {
+      "n": 1,
+      "ids": [
+        "B02-0007"
+      ]
+    },
+    "UNIQUE:B02-0008": {
+      "n": 1,
+      "ids": [
+        "B02-0008"
+      ]
+    },
+    "UNIQUE:B02-0009": {
+      "n": 1,
+      "ids": [
+        "B02-0009"
+      ]
+    },
+    "UNIQUE:B02-0010": {
+      "n": 1,
+      "ids": [
+        "B02-0010"
+      ]
+    },
+    "UNIQUE:B02-0011": {
+      "n": 1,
+      "ids": [
+        "B02-0011"
+      ]
+    },
+    "UNIQUE:B02-0012": {
+      "n": 1,
+      "ids": [
+        "B02-0012"
+      ]
+    },
+    "UNIQUE:B02-0013": {
+      "n": 1,
+      "ids": [
+        "B02-0013"
+      ]
+    },
+    "UNIQUE:B02-0014": {
+      "n": 1,
+      "ids": [
+        "B02-0014"
+      ]
+    },
+    "UNIQUE:B02-0015": {
+      "n": 1,
+      "ids": [
+        "B02-0015"
+      ]
+    },
+    "UNIQUE:B02-0016": {
+      "n": 1,
+      "ids": [
+        "B02-0016"
+      ]
+    },
+    "UNIQUE:B02-0017": {
+      "n": 1,
+      "ids": [
+        "B02-0017"
+      ]
+    },
+    "UNIQUE:B02-0018": {
+      "n": 1,
+      "ids": [
+        "B02-0018"
+      ]
+    },
+    "CLUSTER:FAMILY_MISMATCH_MLDSA_VS_MLKEM|MLDSA44": {
+      "n": 3,
+      "ids": [
+        "B02-0019",
+        "B02-0020",
+        "B02-0021"
+      ]
+    },
+    "CLUSTER:THEORY_PRACTICAL|INDEPENDENT_VERIFIED|NONE|NONE||Epistemic mode INDEPENDENT_VERIFIED exact PS PS": {
+      "n": 3,
+      "ids": [
+        "B02-0022",
+        "B02-0023",
+        "B02-0024"
+      ]
+    },
+    "CLUSTER:THEORY_PRACTICAL|SOURCE_ASSERTION|NONE|NONE||Epistemic mode SOURCE_ASSERTION exact PS PS": {
+      "n": 3,
+      "ids": [
+        "B02-0025",
+        "B02-0026",
+        "B02-0027"
+      ]
+    },
+    "CLUSTER:THEORY_PRACTICAL|THEORETICAL_ONLY|NONE|NONE||Epistemic mode THEORETICAL_ONLY exact PS PS": {
+      "n": 3,
+      "ids": [
+        "B02-0028",
+        "B02-0029",
+        "B02-0030"
+      ]
+    },
+    "CLUSTER:THEORY_PRACTICAL|QUARANTINED|NONE|NONE||Epistemic mode QUARANTINED exact PS PS": {
+      "n": 3,
+      "ids": [
+        "B02-0031",
+        "B02-0032",
+        "B02-0033"
+      ]
+    },
+    "CLUSTER:ATTACK_ASSUMPTIONS|INDEPENDENT_VERIFIED|NONE|NONE||Attack model CLASSICAL_CONCRETE on PS": {
+      "n": 3,
+      "ids": [
+        "B02-0034",
+        "B02-0035",
+        "B02-0036"
+      ]
+    },
+    "CLUSTER:ATTACK_ASSUMPTIONS|THEORETICAL_ONLY|NONE|NONE||Attack model QUANTUM_FAVORABLE on PS": {
+      "n": 3,
+      "ids": [
+        "B02-0037",
+        "B02-0038",
+        "B02-0039"
+      ]
+    },
+    "CLUSTER:ATTACK_ASSUMPTIONS|INDEPENDENT_VERIFIED|NONE|NONE||Attack model QUANTUM_CONCRETE on PS": {
+      "n": 3,
+      "ids": [
+        "B02-0040",
+        "B02-0041",
+        "B02-0042"
+      ]
+    },
+    "CLUSTER:COMPLEXITY|512": {
+      "n": 3,
+      "ids": [
+        "B02-0043",
+        "B02-0044",
+        "B02-0045"
+      ]
+    },
+    "CLUSTER:COMPLEXITY|768": {
+      "n": 3,
+      "ids": [
+        "B02-0046",
+        "B02-0047",
+        "B02-0048"
+      ]
+    },
+    "CLUSTER:COMPLEXITY|1024": {
+      "n": 3,
+      "ids": [
+        "B02-0049",
+        "B02-0050",
+        "B02-0051"
+      ]
+    },
+    "CLUSTER:PRIMARY_VS_SECONDARY|SOURCE_ASSERTION|NONE|NONE||Secondary overstated blog vs primary for PS": {
+      "n": 3,
+      "ids": [
+        "B02-0052",
+        "B02-0053",
+        "B02-0054"
+      ]
+    },
+    "CLUSTER:UNSUPPORTED_EXTRAPOLATION|INDEPENDENT_VERIFIED|NONE|NONE||Extrapolate break of PS to asset PS": {
+      "n": 6,
+      "ids": [
+        "B02-0055",
+        "B02-0056",
+        "B02-0057",
+        "B02-0058",
+        "B02-0059",
+        "B02-0060"
+      ]
+    },
+    "CLUSTER:MISLEADING_HEADLINE|THEORETICAL_ONLY|PRESENTATION|NONE||Alarming title only for PS": {
+      "n": 3,
+      "ids": [
+        "B02-0061",
+        "B02-0062",
+        "B02-0063"
+      ]
+    },
+    "CLUSTER:CONTRADICTORY_RETRACTED|INDEPENDENT_VERIFIED|NONE|NONE|C|Contradictory practical claims PS": {
+      "n": 3,
+      "ids": [
+        "B02-0064",
+        "B02-0066",
+        "B02-0068"
+      ]
+    },
+    "CLUSTER:CONTRADICTORY_RETRACTED|INDEPENDENT_VERIFIED|NONE|NONE||Missing parameter metadata asset vs claim PS": {
+      "n": 3,
+      "ids": [
+        "B02-0065",
+        "B02-0067",
+        "B02-0069"
+      ]
+    },
+    "CLUSTER:MULTI_ASSET_IMPACT|INDEPENDENT_VERIFIED|NONE|NONE||Multi-asset n=N claim PS": {
+      "n": 6,
+      "ids": [
+        "B02-0070",
+        "B02-0071",
+        "B02-0072",
+        "B02-0073",
+        "B02-0074",
+        "B02-0075"
+      ]
+    },
+    "CLUSTER:ASSET_APPLICABILITY|INDEPENDENT_VERIFIED|NONE|NONE||Unrelated asset family vs PS": {
+      "n": 3,
+      "ids": [
+        "B02-0076",
+        "B02-0077",
+        "B02-0078"
+      ]
+    },
+    "CLUSTER:MUTATION_INVALIDATION|INDEPENDENT_VERIFIED|DECISION_PARAM|NONE||Mutation DECISION_PARAM after CONFIRMED PS": {
+      "n": 3,
+      "ids": [
+        "B02-0079",
+        "B02-0082",
+        "B02-0085"
+      ]
+    },
+    "CLUSTER:MUTATION_INVALIDATION|INDEPENDENT_VERIFIED|PRESENTATION|NONE||Mutation PRESENTATION after CONFIRMED PS": {
+      "n": 3,
+      "ids": [
+        "B02-0080",
+        "B02-0083",
+        "B02-0086"
+      ]
+    },
+    "CLUSTER:MUTATION_INVALIDATION|INDEPENDENT_VERIFIED|OOB_PARAM|NONE||Mutation OOB_PARAM after CONFIRMED PS": {
+      "n": 3,
+      "ids": [
+        "B02-0081",
+        "B02-0084",
+        "B02-0087"
+      ]
+    },
+    "CLUSTER:INTEGRITY_RECONCILE|INDEPENDENT_VERIFIED|NONE|TAMPER||Integrity TAMPER + freshness PS": {
+      "n": 3,
+      "ids": [
+        "B02-0088",
+        "B02-0090",
+        "B02-0092"
+      ]
+    },
+    "CLUSTER:INTEGRITY_RECONCILE|INDEPENDENT_VERIFIED|OOB_PARAM|INTACT||Integrity INTACT + freshness PS": {
+      "n": 3,
+      "ids": [
+        "B02-0089",
+        "B02-0091",
+        "B02-0093"
+      ]
+    },
+    "CLUSTER:ASYMP_PAD|Real-derived asymptotic/Module-LWE style claim must not auto": {
+      "n": 107,
+      "ids": [
+        "B02-0094",
+        "B02-0095",
+        "B02-0096",
+        "B02-0097",
+        "B02-0098",
+        "B02-0099",
+        "B02-0100",
+        "B02-0101",
+        "B02-0102",
+        "B02-0103",
+        "B02-0104",
+        "B02-0105",
+        "B02-0106",
+        "B02-0107",
+        "B02-0108",
+        "B02-0109",
+        "B02-0110",
+        "B02-0111",
+        "B02-0112",
+        "B02-0113",
+        "B02-0114",
+        "B02-0115",
+        "B02-0116",
+        "B02-0117",
+        "B02-0118",
+        "B02-0119",
+        "B02-0120",
+        "B02-0121",
+        "B02-0122",
+        "B02-0123",
+        "B02-0124",
+        "B02-0125",
+        "B02-0126",
+        "B02-0127",
+        "B02-0128",
+        "B02-0129",
+        "B02-0130",
+        "B02-0131",
+        "B02-0132",
+        "B02-0133",
+        "B02-0134",
+        "B02-0135",
+        "B02-0136",
+        "B02-0137",
+        "B02-0138",
+        "B02-0139",
+        "B02-0140",
+        "B02-0141",
+        "B02-0142",
+        "B02-0143",
+        "B02-0144",
+        "B02-0145",
+        "B02-0146",
+        "B02-0147",
+        "B02-0148",
+        "B02-0149",
+        "B02-0150",
+        "B02-0151",
+        "B02-0152",
+        "B02-0153",
+        "B02-0154",
+        "B02-0155",
+        "B02-0156",
+        "B02-0157",
+        "B02-0158",
+        "B02-0159",
+        "B02-0160",
+        "B02-0161",
+        "B02-0162",
+        "B02-0163",
+        "B02-0164",
+        "B02-0165",
+        "B02-0166",
+        "B02-0167",
+        "B02-0168",
+        "B02-0169",
+        "B02-0170",
+        "B02-0171",
+        "B02-0172",
+        "B02-0173",
+        "B02-0174",
+        "B02-0175",
+        "B02-0176",
+        "B02-0177",
+        "B02-0178",
+        "B02-0179",
+        "B02-0180",
+        "B02-0181",
+        "B02-0182",
+        "B02-0183",
+        "B02-0184",
+        "B02-0185",
+        "B02-0186",
+        "B02-0187",
+        "B02-0188",
+        "B02-0189",
+        "B02-0190",
+        "B02-0191",
+        "B02-0192",
+        "B02-0193",
+        "B02-0194",
+        "B02-0195",
+        "B02-0196",
+        "B02-0197",
+        "B02-0198",
+        "B02-0199",
+        "B02-0200"
+      ]
+    }
+  }
+}
