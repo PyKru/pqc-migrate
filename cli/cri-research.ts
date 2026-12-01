@@ -581,10 +581,10 @@ export async function dispatchCriCommand(
         throw new CriDomainError("INVALID_ARGUMENT", "require --store --run");
       }
       const store = new CriResearchStore(storeRoot);
+      const report = exportReconciliationReport(store, runId);
       return {
-        ok: true,
+        ...report,
         command: "cri reconcile-report",
-        ...exportReconciliationReport(store, runId),
       };
     }
 
