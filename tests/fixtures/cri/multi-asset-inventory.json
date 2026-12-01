@@ -1,0 +1,105 @@
+{
+  "documentId": "cri-eng-10-multi-asset-inventory",
+  "title": "Representative cryptographic estate inventory for research→asset impact analysis",
+  "engineeringSlice": "CRI-ENGINEERING-10",
+  "disclaimer": [
+    "Lab fixture only — not a production asset register.",
+    "Inventory provenance is synthetic for pipeline validation.",
+    "Impact outcomes are applicability classifications, not vulnerability declarations."
+  ],
+  "inventorySize": 12,
+  "assets": [
+    {
+      "assetId": "inv-mlkem-512-edge",
+      "assetLabel": "Edge TLS terminator (ML-KEM-512)",
+      "algorithmFamilyId": "srm-af-ml-kem",
+      "parameterSetId": "srm-ps-mlkem-512-v1",
+      "publishedParameterName": "ML-KEM-512",
+      "problemFamilyId": "srm-pf-module-lwe",
+      "inventoryProvenance": "fixture:cmdb-edge-tls#mlkem512"
+    },
+    {
+      "assetId": "inv-mlkem-768-api",
+      "assetLabel": "API gateway (ML-KEM-768)",
+      "algorithmFamilyId": "srm-af-ml-kem",
+      "parameterSetId": "srm-ps-mlkem-768-v1",
+      "publishedParameterName": "ML-KEM-768",
+      "problemFamilyId": "srm-pf-module-lwe",
+      "inventoryProvenance": "fixture:cmdb-api-gw#mlkem768"
+    },
+    {
+      "assetId": "inv-mlkem-1024-archive",
+      "assetLabel": "Long-term archive KEM (ML-KEM-1024)",
+      "algorithmFamilyId": "srm-af-ml-kem",
+      "parameterSetId": "srm-ps-mlkem-1024-v1",
+      "publishedParameterName": "ML-KEM-1024",
+      "problemFamilyId": "srm-pf-module-lwe",
+      "inventoryProvenance": "fixture:cmdb-archive#mlkem1024"
+    },
+    {
+      "assetId": "inv-mlkem-512-vpn",
+      "assetLabel": "VPN concentrator (ML-KEM-512)",
+      "algorithmFamilyId": "srm-af-ml-kem",
+      "parameterSetId": "srm-ps-mlkem-512-v1",
+      "publishedParameterName": "ML-KEM-512",
+      "problemFamilyId": "srm-pf-module-lwe",
+      "inventoryProvenance": "fixture:cmdb-vpn#mlkem512"
+    },
+    {
+      "assetId": "inv-mldsa-44-code-sign",
+      "assetLabel": "Code-signing service (ML-DSA-44)",
+      "algorithmFamilyId": "srm-af-ml-dsa",
+      "parameterSetId": "srm-ps-mldsa-44-v1",
+      "publishedParameterName": "ML-DSA-44",
+      "inventoryProvenance": "fixture:cmdb-codesign#mldsa44"
+    },
+    {
+      "assetId": "inv-unstructured-lwe-lab",
+      "assetLabel": "Lab unstructured-LWE prototype",
+      "algorithmFamilyId": "srm-af-unstructured-lwe",
+      "problemFamilyId": "srm-pf-lwe",
+      "inventoryProvenance": "fixture:lab-unstructured-lwe"
+    },
+    {
+      "assetId": "inv-family-only-mlkem",
+      "assetLabel": "Generic ML-KEM family row (no parameter set)",
+      "algorithmFamilyId": "srm-af-ml-kem",
+      "problemFamilyId": "srm-pf-module-lwe",
+      "inventoryProvenance": "fixture:cmdb-incomplete#family-only"
+    },
+    {
+      "assetId": "inv-missing-params",
+      "assetLabel": "Legacy crypto row with unknown parameters",
+      "inventoryProvenance": "fixture:cmdb-legacy#unknown"
+    },
+    {
+      "assetId": "inv-rsa-2048-legacy",
+      "assetLabel": "Legacy RSA-2048 TLS terminator",
+      "inventoryProvenance": "fixture:cmdb-legacy#rsa2048"
+    },
+    {
+      "assetId": "inv-mlkem-512-hsm",
+      "assetLabel": "HSM-backed ML-KEM-512",
+      "algorithmFamilyId": "srm-af-ml-kem",
+      "parameterSetId": "srm-ps-mlkem-512-v1",
+      "publishedParameterName": "ML-KEM-512",
+      "problemFamilyId": "srm-pf-module-lwe",
+      "inventoryProvenance": "fixture:hsm-inventory#mlkem512"
+    },
+    {
+      "assetId": "inv-mlkem-768-mobile",
+      "assetLabel": "Mobile app KEM (ML-KEM-768)",
+      "algorithmFamilyId": "srm-af-ml-kem",
+      "parameterSetId": "srm-ps-mlkem-768-v1",
+      "publishedParameterName": "ML-KEM-768",
+      "problemFamilyId": "srm-pf-module-lwe",
+      "inventoryProvenance": "fixture:mobile-sdk#mlkem768"
+    },
+    {
+      "assetId": "inv-problem-family-hint-only",
+      "assetLabel": "Row with Module-LWE problem hint only (no algorithm/params)",
+      "problemFamilyId": "srm-pf-module-lwe",
+      "inventoryProvenance": "fixture:cmdb-hint-only#module-lwe"
+    }
+  ]
+}

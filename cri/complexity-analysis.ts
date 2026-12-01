@@ -276,6 +276,25 @@ export function recordAttackResourceAssumptions(
         }
       }
     }
+    // ENG-10: invalidate impact records for this claim when resource assumptions change
+    if (!s.impactRecords) s.impactRecords = {};
+    if (!s.impactRuns) s.impactRuns = {};
+    for (const rec of Object.values(s.impactRecords)) {
+      if (rec.lifecycle === "ACTIVE" && rec.claimId === input.claimId) {
+        rec.lifecycle = "INVALIDATED";
+        rec.invalidatedAt = now;
+        rec.invalidationReason =
+          "Resource assumptions changed — prior impact requires reassessment";
+      }
+    }
+    for (const run of Object.values(s.impactRuns)) {
+      if (
+        run.lifecycle === "ACTIVE" &&
+        run.claimIds.includes(input.claimId)
+      ) {
+        run.lifecycle = "SUPERSEDED";
+      }
+    }
     s.resourceAssumptions[record.id] = record;
     if (invalidatedApp.length) {
       const corrId = newSrmId("correction", {

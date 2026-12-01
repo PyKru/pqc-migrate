@@ -62,6 +62,7 @@
     "demo:cvr:phase2": "tsx cli/pqc-migrate.ts cvr research demo",
     "demo:cri": "tsx cli/pqc-migrate.ts cri demo",
     "demo:cri:cirg": "tsx cli/pqc-migrate.ts cri cirg",
+    "demo:cri:impact": "tsx cli/pqc-migrate.ts cri impact",
     "test:cri": "vitest run tests/unit/cri/",
     "demo:e2e-exposure-trust-boundary": "tsx scripts/e2e-exposure-trust-boundary-demo.ts",
     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",

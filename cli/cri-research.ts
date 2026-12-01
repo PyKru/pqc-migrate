@@ -3,23 +3,28 @@
  * Reproducible interface for CRI-ENGINEERING-01/02 vertical slice.
  */
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import {
   CriDomainError,
   CriResearchStore,
   analyzeAttackComplexity,
   analyzeMathematicalFoundation,
+  analyzeResearchToAssetImpact,
   correctParameterStructureBinding,
   createCriStore,
   evaluateApplicability,
   extractClaims,
   ingestResearchSource,
+  loadImpactInventoryFixture,
   runCirgAnthropicEndToEnd,
   runModuleLweEndToEnd,
   runResearchIntelligencePipeline,
+  runResearchToAssetImpactDemo,
   seedStandardCatalog,
   CATALOG_SEEDS,
   CIRG_SOURCE_URI,
   verifySourceIntegrity,
+  type AssetMatchInput,
 } from "../cri";
 
 function argValue(args: string[], name: string): string | undefined {
@@ -59,6 +64,7 @@ export async function dispatchCriCommand(
         commands: [
           "cri cirg [--store <dir>] [--repo <dir>]   # CIRG Nov 30 Anthropic assessment e2e",
           "cri demo [--store <dir>] [--repo <dir>]   # Module-LWE subset demo",
+          "cri impact [--store <dir>] [--repo <dir>] [--inventory <path>] [--seed <s>] [--no-elevate]  # research→asset impact (ENG-10)",
           "cri foundation --store <dir> (--parameter-set <id>|--family <id>|--claim <id>) [--claimed-family <hint>]",
           "cri complexity --store <dir> --claim <id>",
           "cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>",
@@ -73,8 +79,125 @@ export async function dispatchCriCommand(
           "Does not declare vulnerabilities from unverified research",
           "CIRG fixture = what CIRG reports, not independent math verification",
           "Foundation/complexity analysis is taxonomy + evidence structuring — not math validation",
+          "Impact POTENTIAL_APPLICABILITY ≠ confirmed vulnerability",
           "CRI-00 disposition hold unchanged; Phase 3 not authorized",
         ],
+      };
+    }
+
+    if (action === "impact") {
+      const repoRoot = path.resolve(argValue(args, "--repo") || process.cwd());
+      const storeRoot =
+        argValue(args, "--store") ||
+        path.join(repoRoot, ".cri-store", "impact");
+      const inventoryPath = argValue(args, "--inventory");
+      const seed = argValue(args, "--seed");
+      const noElevate = args.includes("--no-elevate");
+
+      // Full demo path when no custom inventory + empty/new store preferred
+      if (!inventoryPath) {
+        const result = runResearchToAssetImpactDemo({
+          storeRoot,
+          repoRoot,
+          elevateTrust: !noElevate,
+          seed,
+        });
+        return {
+          ok: true,
+          command: "cri impact",
+          status: result.status,
+          engineeringSlice: result.engineeringSlice,
+          parentAuthorization: result.parentAuthorization,
+          schemaVersion: "cri-srm-1.4.0",
+          inventoryFixture: result.inventoryFixture,
+          inventorySize: result.inventorySize,
+          sourceId: result.sourceId,
+          claimIds: result.claimIds,
+          run: {
+            id: result.impact.run.id,
+            deterministicFingerprint:
+              result.impact.run.deterministicFingerprint,
+            outcomesSummary: result.impact.run.outcomesSummary,
+            durationMs: result.impact.run.durationMs,
+            lifecycle: result.impact.run.lifecycle,
+          },
+          records: result.impact.records.map((r) => ({
+            id: r.id,
+            assetId: r.assetId,
+            assetLabel: r.assetLabel,
+            inventoryProvenance: r.inventoryProvenance,
+            claimId: r.claimId,
+            outcome: r.outcome,
+            matchQuality: r.explanation.matchQuality,
+            parameterSetId: r.explanation.parameterSetId,
+            attackModelId: r.explanation.attackModelId,
+            inclusionReasons: r.explanation.inclusionReasons,
+            exclusionReasons: r.explanation.exclusionReasons,
+            missingEvidence: r.explanation.missingEvidence,
+            contradictoryEvidence: r.explanation.contradictoryEvidence,
+            evidenceRequirementsNote: r.explanation.evidenceRequirementsNote,
+            underlyingApplicabilityVerdict:
+              r.explanation.underlyingApplicabilityVerdict,
+          })),
+          outcomesByAsset: result.outcomesByAsset,
+          performance: result.performance,
+          limitations: result.limitations,
+          warnings: result.impact.warnings,
+          storeRoot: result.storeRoot,
+        };
+      }
+
+      // Custom inventory against an existing store
+      const store = new CriResearchStore(storeRoot);
+      let inventory: AssetMatchInput[];
+      if (inventoryPath === "fixture") {
+        inventory = loadImpactInventoryFixture(repoRoot);
+      } else {
+        const abs = path.resolve(repoRoot, inventoryPath);
+        const raw = JSON.parse(readFileSync(abs, "utf8")) as {
+          assets?: AssetMatchInput[];
+        };
+        if (!raw.assets?.length) {
+          throw new CriDomainError(
+            "INVALID_ARGUMENT",
+            "inventory JSON must contain non-empty assets[]",
+          );
+        }
+        inventory = raw.assets;
+      }
+      const claimIds = argValue(args, "--claim")
+        ? [argValue(args, "--claim")!]
+        : undefined;
+      const impact = analyzeResearchToAssetImpact(store, {
+        claimIds,
+        inventory,
+        seed,
+      });
+      return {
+        ok: true,
+        command: "cri impact",
+        status: "CRI_RESEARCH_TO_ASSET_IMPACT_IMPLEMENTED_PENDING_REVIEW",
+        engineeringSlice: "CRI-ENGINEERING-10",
+        schemaVersion: store.get().schemaVersion,
+        run: {
+          id: impact.run.id,
+          deterministicFingerprint: impact.run.deterministicFingerprint,
+          outcomesSummary: impact.run.outcomesSummary,
+          durationMs: impact.run.durationMs,
+          inventorySize: impact.run.inventorySize,
+          lifecycle: impact.run.lifecycle,
+        },
+        records: impact.records.map((r) => ({
+          id: r.id,
+          assetId: r.assetId,
+          claimId: r.claimId,
+          outcome: r.outcome,
+          explanation: r.explanation,
+          lifecycle: r.lifecycle,
+        })),
+        limitations: impact.limitations,
+        warnings: impact.warnings,
+        storeRoot,
       };
     }
 
@@ -388,6 +511,8 @@ export async function dispatchCriCommand(
           claims: Object.keys(s.claims).length,
           evidence: Object.keys(s.evidence).length,
           applicability: Object.keys(s.applicability).length,
+          impactRuns: Object.keys(s.impactRuns ?? {}).length,
+          impactRecords: Object.keys(s.impactRecords ?? {}).length,
           corrections: Object.keys(s.corrections).length,
           history: s.history.length,
         },
@@ -404,6 +529,14 @@ export async function dispatchCriCommand(
           .map((d) => ({
             id: d.id,
             reason: d.invalidationReason,
+          })),
+        activeImpact: Object.values(s.impactRecords ?? {})
+          .filter((r) => r.lifecycle === "ACTIVE")
+          .map((r) => ({
+            id: r.id,
+            assetId: r.assetId,
+            outcome: r.outcome,
+            claimId: r.claimId,
           })),
       };
     }

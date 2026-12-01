@@ -18,6 +18,33 @@ export const APPLICABLE_ELIGIBLE_TRUST: ReadonlySet<TrustClass> = new Set([
   "REVIEW_ATTESTED",
 ]);
 
+/** Invalidate ENG-10 impact records for claims (in-place on snapshot). */
+function invalidateImpactOnSnapshot(
+  s: ReturnType<CriResearchStore["get"]>,
+  claimIds: Set<string>,
+  reason: string,
+  now: string,
+): string[] {
+  const invalidated: string[] = [];
+  if (!s.impactRecords) s.impactRecords = {};
+  if (!s.impactRuns) s.impactRuns = {};
+  for (const rec of Object.values(s.impactRecords)) {
+    if (rec.lifecycle !== "ACTIVE") continue;
+    if (!claimIds.has(rec.claimId)) continue;
+    rec.lifecycle = "INVALIDATED";
+    rec.invalidatedAt = now;
+    rec.invalidationReason = reason;
+    invalidated.push(rec.id);
+  }
+  for (const run of Object.values(s.impactRuns)) {
+    if (run.lifecycle !== "ACTIVE") continue;
+    if (run.claimIds.some((id) => claimIds.has(id))) {
+      run.lifecycle = "SUPERSEDED";
+    }
+  }
+  return invalidated;
+}
+
 function invalidateApplicabilityForEvidence(
   store: CriResearchStore,
   evidenceIds: string[],
@@ -26,6 +53,7 @@ function invalidateApplicabilityForEvidence(
   const invalidated: string[] = [];
   store.mutate((s) => {
     const now = new Date().toISOString();
+    const claimIds = new Set<string>();
     for (const det of Object.values(s.applicability)) {
       if (det.lifecycle !== "ACTIVE") continue;
       const depends = det.dependentEvidenceIds.some((id) =>
@@ -36,7 +64,9 @@ function invalidateApplicabilityForEvidence(
       det.invalidatedAt = now;
       det.invalidationReason = reason;
       invalidated.push(det.id);
+      claimIds.add(det.claimId);
     }
+    invalidateImpactOnSnapshot(s, claimIds, reason, now);
     for (const b of Object.values(s.bindings)) {
       // Invalidate bindings tied to invalidated determinations' parameter sets when reason is param change handled separately
       void b;
@@ -137,6 +167,7 @@ export function retractSource(
     }
 
     const invalidated: string[] = [];
+    const impactClaims = new Set<string>();
     for (const det of Object.values(s.applicability)) {
       if (det.lifecycle !== "ACTIVE") continue;
       const claim = s.claims[det.claimId];
@@ -145,8 +176,18 @@ export function retractSource(
         det.invalidatedAt = now;
         det.invalidationReason = `Retraction: ${summary}`;
         invalidated.push(det.id);
+        impactClaims.add(det.claimId);
       }
     }
+    for (const claim of Object.values(s.claims)) {
+      if (claim.sourceId === sourceId) impactClaims.add(claim.id);
+    }
+    invalidateImpactOnSnapshot(
+      s,
+      impactClaims,
+      `Retraction: ${summary}`,
+      now,
+    );
 
     event = {
       id: newSrmId("correction", { seed: `retract:${sourceId}:${now}` }),
@@ -217,6 +258,7 @@ export function handleIntegrityFailure(
       }
     }
     const invalidated: string[] = [];
+    const impactClaims = new Set<string>();
     for (const det of Object.values(s.applicability)) {
       if (det.lifecycle !== "ACTIVE") continue;
       const dependsOnEvidence = det.dependentEvidenceIds.some((id) =>
@@ -228,7 +270,12 @@ export function handleIntegrityFailure(
       det.invalidatedAt = now;
       det.invalidationReason = summary;
       invalidated.push(det.id);
+      impactClaims.add(det.claimId);
     }
+    for (const claim of Object.values(s.claims)) {
+      if (claim.sourceId === sourceId) impactClaims.add(claim.id);
+    }
+    invalidateImpactOnSnapshot(s, impactClaims, summary, now);
     event = {
       id: newSrmId("correction", { seed: `integrity:${sourceId}:${now}` }),
       kind: "integrity_failure",
@@ -356,6 +403,7 @@ export function supersedeParameterSet(
     s.parameterSets[oldParameterSetId].supersededById = newParameterSetId;
 
     const invalidated: string[] = [];
+    const impactClaims = new Set<string>();
     for (const det of Object.values(s.applicability)) {
       if (det.lifecycle !== "ACTIVE") continue;
       if (det.parameterSetId === oldParameterSetId) {
@@ -363,6 +411,7 @@ export function supersedeParameterSet(
         det.invalidatedAt = now;
         det.invalidationReason = summary;
         invalidated.push(det.id);
+        impactClaims.add(det.claimId);
       }
     }
     for (const b of Object.values(s.bindings)) {
@@ -371,6 +420,15 @@ export function supersedeParameterSet(
         b.lifecycle = "INVALIDATED";
       }
     }
+    // Also invalidate impact records referencing the old parameter set
+    if (!s.impactRecords) s.impactRecords = {};
+    for (const rec of Object.values(s.impactRecords)) {
+      if (rec.lifecycle !== "ACTIVE") continue;
+      if (rec.explanation.parameterSetId === oldParameterSetId) {
+        impactClaims.add(rec.claimId);
+      }
+    }
+    invalidateImpactOnSnapshot(s, impactClaims, summary, now);
 
     event = {
       id: newSrmId("correction", {

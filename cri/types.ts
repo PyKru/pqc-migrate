@@ -3,8 +3,8 @@
  * OrganizationalApplicability / Phase 3 fields are intentionally absent.
  */
 
-export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.3.0" as const;
-export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-08" as const;
+export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.4.0" as const;
+export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-10" as const;
 /** Parent authorization for this slice. */
 export const CRI_PARENT_AUTHORIZATION = "CRI-ENGINEERING-01" as const;
 
@@ -594,6 +594,8 @@ export interface CriStoreSnapshot {
   complexityAnalyses: Record<string, AttackComplexityAnalysis>;
   applicability: Record<string, ApplicabilityDetermination>;
   bindings: Record<string, InventoryBinding>;
+  impactRuns: Record<string, ImpactAssessmentRun>;
+  impactRecords: Record<string, AssetImpactRecord>;
   corrections: Record<string, CorrectionEvent>;
   history: LifecycleEvent[];
 }
@@ -633,4 +635,86 @@ export interface AssetMatchInput {
   algorithmFamilyId?: string;
   parameterSetId?: string;
   publishedParameterName?: string;
+  /** Optional inventory provenance notes (ENG-10). */
+  inventoryProvenance?: string;
+  /** Optional problem-family hint from inventory (never alone sufficient for confirmed impact). */
+  problemFamilyId?: string;
+}
+
+/**
+ * Research→asset impact outcomes (ENG-10).
+ * POTENTIAL ≠ confirmed vulnerability. QUARANTINED is distinct from mere insufficiency.
+ */
+export type ImpactOutcome =
+  | "CONFIRMED_APPLICABILITY"
+  | "POTENTIAL_APPLICABILITY"
+  | "NOT_APPLICABLE"
+  | "INSUFFICIENT_EVIDENCE"
+  | "CONFLICTING_EVIDENCE"
+  | "QUARANTINED_EVIDENCE";
+
+/** Machine-readable explanation for one claim×asset impact decision. */
+export interface AssetImpactExplanation {
+  claimId: string;
+  claimTitle: string;
+  sourceId: string;
+  sourceTitle?: string;
+  sourceTrustClass: TrustClass;
+  evidenceIds: string[];
+  evidenceSummaries: string[];
+  algorithmFamilyId?: string;
+  algorithmFamilyName?: string;
+  parameterSetId?: string;
+  parameterSetName?: string;
+  matchQuality: MatchQuality;
+  foundationId?: string;
+  foundationClassCode?: FoundationClassCode;
+  structureClass?: StructureClass;
+  consistencyOutcome?: ClassificationConsistencyOutcome;
+  attackModelId?: string;
+  attackModelName?: string;
+  resourceAssumptionIds: string[];
+  resourceAssumptionSummaries: string[];
+  mathematicalAssumptions: string[];
+  missingEvidence: string[];
+  contradictoryEvidence: string[];
+  inclusionReasons: string[];
+  exclusionReasons: string[];
+  underlyingApplicabilityVerdict?: ApplicabilityVerdict;
+  evidenceRequirementsNote: string;
+}
+
+export interface AssetImpactRecord {
+  id: string;
+  version: number;
+  assessmentRunId: string;
+  assetId: string;
+  assetLabel?: string;
+  inventoryProvenance?: string;
+  claimId: string;
+  applicabilityDeterminationId?: string;
+  outcome: ImpactOutcome;
+  explanation: AssetImpactExplanation;
+  lifecycle: RecordLifecycle;
+  createdAt: string;
+  invalidatedAt?: string;
+  invalidationReason?: string;
+}
+
+export interface ImpactAssessmentRun {
+  id: string;
+  version: number;
+  sourceIds: string[];
+  claimIds: string[];
+  inventoryAssetIds: string[];
+  inventoryDigest: string;
+  inventorySize: number;
+  outcomesSummary: Record<ImpactOutcome, number>;
+  impactRecordIds: string[];
+  limitations: string[];
+  warnings: string[];
+  deterministicFingerprint: string;
+  createdAt: string;
+  durationMs: number;
+  lifecycle: RecordLifecycle;
 }

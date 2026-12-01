@@ -427,13 +427,28 @@ export function correctParameterStructureBinding(
     correctionId = newSrmId("correction", {
       seed: `class-corr:${input.parameterSetId}:${prev}:${input.algebraicStructureId}:${now}`,
     });
+    const invalidatedImpact: string[] = [];
+    if (!s.impactRecords) s.impactRecords = {};
+    if (!s.impactRuns) s.impactRuns = {};
+    for (const rec of Object.values(s.impactRecords)) {
+      if (rec.lifecycle !== "ACTIVE") continue;
+      if (rec.explanation.parameterSetId === input.parameterSetId) {
+        rec.lifecycle = "INVALIDATED";
+        rec.invalidatedAt = now;
+        rec.invalidationReason =
+          "Parameter structure binding corrected — prior impact requires reassessment";
+        invalidatedImpact.push(rec.id);
+        const run = s.impactRuns[rec.assessmentRunId];
+        if (run && run.lifecycle === "ACTIVE") run.lifecycle = "SUPERSEDED";
+      }
+    }
     s.corrections[correctionId] = {
       id: correctionId,
       kind: "classification_correction",
       parameterSetId: input.parameterSetId,
       summary: input.rationale,
       createdAt: now,
-      invalidatedApplicabilityIds: [],
+      invalidatedApplicabilityIds: invalidatedImpact,
     };
     store.appendHistory(s, {
       at: now,

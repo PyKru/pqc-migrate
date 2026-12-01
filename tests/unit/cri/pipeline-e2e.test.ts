@@ -51,6 +51,6 @@ describe("CRI-ENGINEERING-01 pipeline e2e", () => {
 
     const store = new CriResearchStore(storeRoot);
     expect(store.get().history.length).toBeGreaterThan(0);
-    expect(store.get().schemaVersion).toBe("cri-srm-1.3.0");
+    expect(store.get().schemaVersion).toBe("cri-srm-1.4.0");
   });
 });
