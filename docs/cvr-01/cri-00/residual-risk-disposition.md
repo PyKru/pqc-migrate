@@ -6,6 +6,9 @@
 | Disposition status | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
 | Authority mapping status | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** |
 | Decision execution | Paths documented; owners still `OWNER_UNKNOWN`; no decisions received |
+| Enforcement escalation | IR-INT classifications + ARP probes + RPQM-77 package authored; human ack **none** |
+| Enforcement assessment | [`interim-restriction-enforcement-assessment.md`](./interim-restriction-enforcement-assessment.md) |
+| Escalation package | [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md) |
 | Independent review event | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
 | Disposition dossiers baseline | `68597c2` |
 | Authority mapping commits | `a204ef5`, `7c6b589` |
@@ -59,9 +62,9 @@ Therefore: **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** (execution register ≠ 
 
 | ID | Finding | Restriction | Enforcement class (assurance) |
 |---|---|---|---|
-| IR-INT-01 | F-TB-IR-04 | No integrity-trusted workflows on non-broker local artifacts | **DOCUMENTATION_ONLY** |
-| IR-INT-02 | F-TB-IR-01 | “Broker required” ⇒ SOCK ∧ `CVR_BROKER_REQUIRE=1` (or broker custody API) | **CONDITIONALLY_ENFORCEABLE** / not prod-verified |
-| IR-INT-03 | F-TB-IR-05 | No `CVR_IDENTITY_TEST_MODE` in production reviewer authn | **HELPER_GATED** + policy / not prod-verified |
+| IR-INT-01 | F-TB-IR-04 | No integrity-trusted workflows on non-broker local artifacts | **`DOCUMENTED_ONLY`** |
+| IR-INT-02 | F-TB-IR-01 | “Broker required” ⇒ SOCK ∧ `CVR_BROKER_REQUIRE=1` (or broker custody API) | **`PARTIALLY_TECHNICALLY_ENFORCED`** / not prod-verified |
+| IR-INT-03 | F-TB-IR-05 | No `CVR_IDENTITY_TEST_MODE` in production reviewer authn | **`PARTIALLY_TECHNICALLY_ENFORCED`** / not prod-verified |
 
 YAML source: [`approval-readiness.md`](./approval-readiness.md). Assessment: [`interim-restriction-assurance.md`](./interim-restriction-assurance.md).
 

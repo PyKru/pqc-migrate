@@ -2,13 +2,13 @@
 
 | Field | Value |
 |---|---|
-| Assignment | `CRI-00-DECISION-EXECUTION-01` |
-| Branch / HEAD at writing | `main` / verify with `git rev-parse HEAD` (includes `a204ef5`, `7c6b589`) |
+| Assignment | `CRI-00-DECISION-EXECUTION-01` + `CRI-00-ENFORCEMENT-ESCALATION-01` |
+| Branch / HEAD | `main` / includes `52623ba`, `a204ef5`, `7c6b589` |
 | Authority mapping | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** |
 | Disposition | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
 | Independent review event | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
 | Authority handoff | Project store `internal/cri-00-authority-resolution-01.md` |
-| Companions | [`decision-authority-matrix.md`](./decision-authority-matrix.md) · [`approval-readiness.md`](./approval-readiness.md) · [`interim-restriction-assurance.md`](./interim-restriction-assurance.md) · [`decision-dossiers.md`](./decision-dossiers.md) · [`residual-risk-disposition.md`](./residual-risk-disposition.md) |
+| Companions | [`decision-authority-matrix.md`](./decision-authority-matrix.md) · [`approval-readiness.md`](./approval-readiness.md) · [`interim-restriction-assurance.md`](./interim-restriction-assurance.md) · [`interim-restriction-enforcement-assessment.md`](./interim-restriction-enforcement-assessment.md) · [`adversarial-restriction-probes.md`](./adversarial-restriction-probes.md) · [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md) · [`decision-dossiers.md`](./decision-dossiers.md) · [`residual-risk-disposition.md`](./residual-risk-disposition.md) |
 | Risk acceptances | **0** |
 | CRI-01…05 / Phase 3 | **Not authorized** |
 
@@ -42,6 +42,28 @@ A role **description** alone never yields `OWNER_VERIFIED`.
 
 Tracker ownership ≠ verified A3 risk-acceptance authority (unchanged from authority matrix).
 
+### RPQM-77 escalation state (evidence-backed)
+
+| Item | State |
+|---|---|
+| Formal package in-repo | [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md) |
+| Tracker RPQM-77 | For Review; owner Krutik Shah (appointment route) |
+| Human acknowledgment of package | **No record** |
+| Owner decisions | **None** |
+| Invented deadline | **None** (no org SLA found) |
+
+Documentation of a path ≠ human receipt. Silence ≠ approval.
+
+### Interim restriction enforcement (lab vs production)
+
+| ID | Classification | Lab probes | Production |
+|---|---|---|---|
+| IR-INT-01 | `DOCUMENTED_ONLY` | ARP-01 | Unavailable |
+| IR-INT-02 | `PARTIALLY_TECHNICALLY_ENFORCED` | ARP-02/03/04/09 | Unavailable |
+| IR-INT-03 | `PARTIALLY_TECHNICALLY_ENFORCED` | ARP-05/06 | Unavailable |
+
+Full dossiers: [`interim-restriction-enforcement-assessment.md`](./interim-restriction-enforcement-assessment.md).
+
 ---
 
 ## Minimum approval evidence (any authoritative decision)
@@ -74,7 +96,7 @@ Missing any of the above ⇒ decision must not be recorded as complete.
 | Engineering recommendation | **RESTRICT** (IR-INT-02); optional later REMEDIATE under A1 |
 | Required decision authority | A1–A5 (ops/evidence custody; see matrix) |
 | Owner identification state | **`OWNER_UNKNOWN`** (all A1–A5) |
-| Contact / escalation state | Not contacted. Escalation: RPQM-77 → name A2/A3 for IR-INT-02 |
+| Contact / escalation state | A1–A5 not contacted (`OWNER_UNKNOWN`). Formal package: [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md); human ack **none** |
 | Decision requested | Approve IR-INT-02 ops posture; RESTRICT vs REMEDIATE vs (discouraged) ACCEPT misconfig risk |
 | Decision evidence | **None** |
 | Interim restriction | **IR-INT-02** — assurance: conditionally enforceable, not production-verified ([assurance](./interim-restriction-assurance.md)) |
@@ -219,24 +241,26 @@ Missing any of the above ⇒ decision must not be recorded as complete.
 
 ---
 
-## CRI-01 capability dependency boundary (not authorization)
+## CRI-01 capability dependency boundary (mapped to enforcement evidence)
 
-| Future CRI-01 activity | Trusted evidence custody? | Authenticated human review? | Production authorization? | Allowed on explicitly untrusted / quarantined inputs? | Status |
-|---|---|---|---|---|---|
-| Algorithm–foundation taxonomy from local/synthetic fixtures (no integrity-trusted external claims) | No* | No | No | **Yes**, if labeled non-authoritative | **Could be proposed** later under separate A5 — **disabled / unauthorized now** |
-| Ingest external research as integrity-trusted evidence | **Yes** (broker) | Optional | Ops A2 | No | **Must remain disabled** until F-TB-IR-04/01 disposition + A5 |
-| Bind conclusions to broker-verified digests | **Yes** | Optional | Ops A2 | No for non-broker digests | **Disabled** without broker scope |
-| Production human review + signed attestation of CRI conclusions | Yes if evidence trusted | **Yes** (real WebAuthn) | **Yes** | N/A | **Disabled** until F-TB-IR-05 / IR-INT-03 owner-approved + verified |
-| Publish “independently verified platform” claims | N/A | N/A | Claim A5 | N/A | Requires visible F-TB-IR-03/06/08; third-party still separate |
-| Any CRI-02…05 or Phase 3 | — | — | — | — | **Unauthorized** |
+Not an authorization. Separability judged against **actual** IR-INT classifications (lab only; prod unavailable).
 
-\*Must not imply Phase-2 OS isolation or production authn unless those boundaries are in the authorized scope.
+| CRI-01 activity | Separable from unresolved trust boundaries? | Depends on | Enforcement evidence binding | Status |
+|---|---|---|---|---|
+| Research ingestion using **explicitly untrusted / quarantined** inputs | **Yes** (technically), if labeled non-authoritative | IR-INT-01 policy honesty | ARP-01 shows local path exists — must not claim integrity trust | Unauthorized; **could be proposed** under A5 later |
+| Provenance preservation on quarantined inputs | **Yes**, if no integrity-trusted upgrade | Docs / labeling | No prod verification of labeling controls | Unauthorized |
+| Mathematical analysis **without** trusted organizational conclusions | **Yes** (technically) on synthetic/local fixtures | Claim discipline | Independent of SOCK∧REQUIRE if no trusted ingest | Unauthorized; proposal-only |
+| Integrity-trusted evidence processing | **No** | Broker custody + IR-INT-01/02 | IR-INT-01 `DOCUMENTED_ONLY`; IR-INT-02 partial lab only | **Must remain disabled** |
+| Authenticated expert review (production) | **No** for prod claims | Real WebAuthn; IR-INT-03 | ARP-06: TEST_MODE works under NODE_ENV=production; prod ban unverified | **Must remain disabled** |
+| Organizational risk determination | **No** | A3 decisions + A5 | Owners `OWNER_UNKNOWN` | **Disabled** |
+| Production-facing recommendations | **No** | Prod authz + verified restrictions | Production evidence **unavailable** | **Disabled** |
+| CRI-02…05 / Phase 3 | — | — | — | **Unauthorized** |
 
 ### Possible future limited authorization (separate decision)
 
-A narrowly scoped CRI-01 authorization **might** be considered later **without** accepting every residual **if** IR-INT-01…03 remain in force as decided by A2, integrity-trusted paths require broker custody, production authn is out of scope or IR-INT-03 verified, residuals F-TB-IR-03/06/08 stay visible, and **A5 explicitly approves** that narrow scope.
+A narrowly scoped CRI-01 authorization **might** be considered later **without** accepting every residual **if** A2 decides IR-INT-01…03 posture with eyes open to DOCUMENTED_ONLY/partial enforcement, integrity-trusted paths require broker custody, production authn is out of scope or IR-INT-03 production-verified, residuals F-TB-IR-03/06/08 stay visible, and **A5 explicitly approves** that narrow scope.
 
-**This assignment does not grant that authorization.** Present any such proposal as a **new** decision package.
+**This assignment does not grant that authorization.**
 
 ---
 
@@ -244,20 +268,22 @@ A narrowly scoped CRI-01 authorization **might** be considered later **without**
 
 | Item | Status |
 |---|---|
-| Decision-execution paths documented | **Yes** (this register) |
+| Decision-execution paths documented | **Yes** |
 | Actual owners verified | **No** — all `OWNER_UNKNOWN` |
-| Escalation routes documented | **Yes** (RPQM-77 → RPQM-65) |
-| Approval evidence requirements | **Yes** (§ Minimum evidence) |
-| IR-INT-01…03 enforcement assessed | **Yes** — partial/docs; none production-verified |
-| CRI-01 dependencies explicit | **Yes** |
+| RPQM-77 formal package authored | **Yes** |
+| RPQM-77 human acknowledgment / decisions | **No** |
+| IR-INT classifications explicit | **Yes** (DOCUMENTED_ONLY / PARTIALLY_TECHNICALLY_ENFORCED) |
+| Adversarial probes recorded | **Yes** (ARP-01…10; lab only) |
+| Production verification | **Unavailable** |
+| CRI-01 dependencies mapped to enforcement evidence | **Yes** |
 | CRI-00 residual disposition complete | **No** — `CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE` |
 | Unauthorized risk acceptance | **None** |
 
 ### Remaining approval requirements (exact)
 
-1. Organization names humans/committees for A1–A5 per finding (or shared mandates with SoD).
-2. Durable appointment evidence (charter/RACI/delegation).
-3. Dated decision artifacts meeting § Minimum evidence for each of F-TB-IR-01…08.
+1. Human acknowledgment of [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md).
+2. Name A1–A5 humans/committees with mandate evidence.
+3. Dated decision artifacts meeting § Minimum evidence for F-TB-IR-01…08.
 4. A4 verification for any claimed closure.
-5. For interim restrictions: A2 acknowledgment of IR-INT-01…03 **and** either production config evidence or accepted documentation-only residual with monitoring plan.
+5. A2 acknowledgment of IR-INT-01…03 **with** production config evidence **or** explicit acceptance of documentation-only / partial enforcement + monitoring plan.
 6. Separate A5 package before any CRI-01 authorization.

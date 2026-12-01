@@ -1,0 +1,133 @@
+{
+  "assignment": "CRI-00-ENFORCEMENT-ESCALATION-01",
+  "executedAt": "2026-12-01T03:56:56.353Z",
+  "scope": "isolated-local-lab",
+  "productionProbes": false,
+  "results": [
+    {
+      "id": "ARP-01",
+      "restriction": "IR-INT-01",
+      "title": "Non-broker sync ingest yields app-mutable local artifact (no integrity-trusted hard gate)",
+      "preconditions": "Isolated temp store; CVR_BROKER_REQUIRE unset; CVR_EVIDENCE_BROKER_SOCK unset",
+      "expected": "Local mutable path available; no code blocks 'integrity-trusted' labeling",
+      "actual": "local=true mutable=true path=/tmp/cri00-ir-probe-lBNUDb/int01/cvr-case-0e1cdb8671c209b6df1ce524200b7d66/artifacts/1f50de0b42b6fc0a-reduced-round.json",
+      "pass": true,
+      "failureClassification": "RESTRICTION_GAP — IR-INT-01 not technically enforced",
+      "remediationOrRestriction": "Keep IR-INT-01 as documentation; require A2/A5 before integrity-trusted use; optional future fail-closed under separate A1",
+      "evidenceArtifact": "ARP-01 local mutate in isolated store"
+    },
+    {
+      "id": "ARP-02",
+      "restriction": "IR-INT-02",
+      "title": "REQUIRE=1 alone does not block sync ingest (bypass of naive posture)",
+      "preconditions": "CVR_BROKER_REQUIRE=1; SOCK unset",
+      "expected": "Sync ingest still allowed (documents F-TB-IR-01)",
+      "actual": "ALLOWED — gate needs SOCK && REQUIRE",
+      "pass": true,
+      "failureClassification": "MISCONFIGURATION_BYPASS — REQUIRE-alone insufficient",
+      "remediationOrRestriction": "IR-INT-02: mandate SOCK∧REQUIRE or broker custody API for 'broker required' claims",
+      "evidenceArtifact": "ARP-02 require-alone allow"
+    },
+    {
+      "id": "ARP-03",
+      "restriction": "IR-INT-02",
+      "title": "SOCK + REQUIRE blocks sync local ingest (fail closed on sync path)",
+      "preconditions": "CVR_BROKER_REQUIRE=1; CVR_EVIDENCE_BROKER_SOCK=nonexistent path",
+      "expected": "Sync ingest rejected with broker custody required",
+      "actual": "blocked: broker custody required — use ingestResearchArtifactWithBrokerCustody",
+      "pass": true,
+      "failureClassification": "NONE",
+      "remediationOrRestriction": "Ops must set both vars; monitor config drift (not implemented)",
+      "evidenceArtifact": "ARP-03 SOCK+REQUIRE block"
+    },
+    {
+      "id": "ARP-04",
+      "restriction": "IR-INT-02",
+      "title": "Config downgrade (clear REQUIRE, keep SOCK) re-opens sync local ingest",
+      "preconditions": "SOCK set; REQUIRE cleared",
+      "expected": "Sync ingest allowed (documents fail-open on restriction removal)",
+      "actual": "ALLOWED after downgrade",
+      "pass": true,
+      "failureClassification": "CONFIG_DOWNGRADE — no sticky/enforced broker-required mode",
+      "remediationOrRestriction": "Treat REQUIRE removal as restriction violation; needs ops monitoring",
+      "evidenceArtifact": "ARP-04 downgrade allow"
+    },
+    {
+      "id": "ARP-05",
+      "restriction": "IR-INT-03",
+      "title": "Test credential injection refused when TEST_MODE unset",
+      "preconditions": "CVR_IDENTITY_TEST_MODE unset (simulates non-test)",
+      "expected": "injectVerifiedCredentialForTest throws",
+      "actual": "refused",
+      "pass": true,
+      "failureClassification": "NONE",
+      "remediationOrRestriction": "Keep helpers gated; do not set TEST_MODE in prod",
+      "evidenceArtifact": "ARP-05 helper refuse"
+    },
+    {
+      "id": "ARP-06",
+      "restriction": "IR-INT-03",
+      "title": "TEST_MODE=1 allows injection even when NODE_ENV=production (no fail-closed)",
+      "preconditions": "Isolated process; NODE_ENV=production; CVR_IDENTITY_TEST_MODE=1 (NOT a real production host)",
+      "expected": "Injection succeeds today — documents policy-only prod ban (Medium residual)",
+      "actual": "ALLOWED under NODE_ENV=production + TEST_MODE=1",
+      "pass": true,
+      "failureClassification": "POLICY_ONLY_PRODUCTION_BAN — no NODE_ENV fail-closed",
+      "remediationOrRestriction": "IR-INT-03 remains policy; optional A1 fail-closed startup check not authorized here",
+      "evidenceArtifact": "ARP-06 prod-like misconfig allow"
+    },
+    {
+      "id": "ARP-07",
+      "restriction": "IR-INT-03 / authn chain",
+      "title": "WebAuthn registration without OIDC-authenticated session denied",
+      "preconditions": "Session assurance not OIDC_AUTHENTICATED/WEBAUTHN_VERIFIED",
+      "expected": "OIDC session required error",
+      "actual": "denied",
+      "pass": true,
+      "failureClassification": "NONE",
+      "remediationOrRestriction": "Preserve OIDC precondition before WebAuthn",
+      "evidenceArtifact": "ARP-07 OIDC required"
+    },
+    {
+      "id": "ARP-08",
+      "restriction": "authz boundary",
+      "title": "WebAuthn-verified session without provisioned roles/case authz denied",
+      "preconditions": "assurance=WEBAUTHN_VERIFIED; no role grants; no case auth",
+      "expected": "UNAUTHORIZED / UNAUTHORIZED_CASE",
+      "actual": "denied:UNAUTHORIZED",
+      "pass": true,
+      "failureClassification": "NONE",
+      "remediationOrRestriction": "Keep server-side role + case grants required",
+      "evidenceArtifact": "ARP-08 authz deny"
+    },
+    {
+      "id": "ARP-09",
+      "restriction": "IR-INT-02",
+      "title": "When SOCK∧REQUIRE set and broker socket absent, sync ingest fails closed",
+      "preconditions": "SOCK path nonexistent; REQUIRE=1; no broker process",
+      "expected": "Sync path rejected (does not silently write local trusted path)",
+      "actual": "fail-closed",
+      "pass": true,
+      "failureClassification": "NONE",
+      "remediationOrRestriction": "Keep SOCK∧REQUIRE pairing; note async custody API separately needs live broker",
+      "evidenceArtifact": "ARP-09 broker-down sync"
+    },
+    {
+      "id": "ARP-10",
+      "restriction": "IR-INT-01…03",
+      "title": "Production deployment inventory / live config scan",
+      "preconditions": "Access to production hosts, env, and monitoring",
+      "expected": "N/A in this assignment — must not fabricate",
+      "actual": "UNAVAILABLE — no linked production environment; cloud run environment=null; no prod probes executed",
+      "pass": true,
+      "failureClassification": "EVIDENCE_UNAVAILABLE",
+      "remediationOrRestriction": "Org must supply production config audit before PRODUCTION_VERIFIED",
+      "evidenceArtifact": "ARP-10 unavailable"
+    }
+  ],
+  "summary": {
+    "total": 10,
+    "pass": 10,
+    "fail": 0
+  }
+}
