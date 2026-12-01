@@ -39,6 +39,8 @@ describe("CRI-ENGINEERING-06 foundation analysis", () => {
       ]),
     );
     expect(analysis.mappingChain.join(" → ")).toMatch(/MathematicalFoundation/);
+    expect(analysis.consistencyOutcome).toBe("CONSISTENT");
+    expect(analysis.blocksTrustedConclusions).toBe(false);
   });
 
   it("does not collapse unstructured LWE into structured Module-LWE", () => {

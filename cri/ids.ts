@@ -29,6 +29,7 @@ const PREFIX = {
   event: "srm-evt",
   foundationAnalysis: "srm-fa",
   complexityAnalysis: "srm-ca",
+  resourceAssumptions: "srm-ras",
 } as const;
 
 export type SrmIdKind = keyof typeof PREFIX;

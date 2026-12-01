@@ -1,25 +1,54 @@
 /**
  * CRI-02 attack-complexity analysis.
  * Separates asymptotic / classical / quantum / experimental / practical dimensions.
- * Refuses false classical↔quantum and asymptotic↔concrete comparability.
- * Does not fabricate resource numbers or promote theory to practical exploitability.
+ * ENG-08: first-class hardware/circuit/parallelization assumptions (L-CX1).
  */
 import { newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
 import type { CriResearchStore } from "./store";
 import type {
   AttackComplexityAnalysis,
+  AttackResourceAssumptions,
+  CircuitModel,
   ComplexityComparability,
   ComplexityResult,
   EpistemicState,
+  ExecutionModel,
+  ParallelizationModel,
+  QubitKind,
   ResourceEstimate,
+  ResourceQuantity,
+  ResourceUncertainty,
 } from "./types";
+
+export interface AttackResourceAssumptionsInput {
+  claimId: string;
+  attackModelId: string;
+  executionModel?: ExecutionModel;
+  hardwareArchitecture?: string;
+  hardwareAssumptions?: string[];
+  circuitModel?: CircuitModel;
+  circuitAssumptions?: string[];
+  gateAssumptions?: string[];
+  qubitKind?: QubitKind;
+  logicalQubits?: ResourceQuantity;
+  physicalQubits?: ResourceQuantity;
+  parallelizationModel?: ParallelizationModel;
+  parallelizationDegree?: ResourceQuantity;
+  memory?: ResourceQuantity;
+  time?: ResourceQuantity;
+  operationCount?: ResourceQuantity;
+  errorCorrectionAssumptions?: string[];
+  overheadAssumptions?: string[];
+  uncertaintyClass?: ResourceUncertainty;
+  provenanceNotes?: string[];
+  epistemicState?: EpistemicState;
+  seed?: string;
+}
 
 export interface AttackComplexityAnalysisInput {
   claimId: string;
-  /** Limit to these attack models; default = all assessments/results for the claim. */
   attackModelIds?: string[];
-  /** Optional second estimate that may conflict with stored resources. */
   conflictingResource?: {
     attackModelId: string;
     classicalTime?: string;
@@ -29,9 +58,76 @@ export interface AttackComplexityAnalysisInput {
   };
 }
 
-function worstEpistemic(
-  states: EpistemicState[],
-): EpistemicState {
+function unknownQty(): ResourceQuantity {
+  return { unknown: true };
+}
+
+function qtySummary(q?: ResourceQuantity): string {
+  if (!q || q.unknown || (q.value == null && q.unit == null)) return "UNKNOWN";
+  return `${q.value ?? "?"}${q.unit ? ` ${q.unit}` : ""}`;
+}
+
+/** Fingerprint for resource-assumption comparability (no ranking). */
+export function resourceAssumptionFingerprint(
+  a: AttackResourceAssumptions,
+): string {
+  return [
+    `exec=${a.executionModel}`,
+    `hw=${a.hardwareArchitecture ?? "UNKNOWN"}`,
+    `circuit=${a.circuitModel}`,
+    `qubitKind=${a.qubitKind}`,
+    `parallel=${a.parallelizationModel}`,
+    `mem=${qtySummary(a.memory)}`,
+    `time=${qtySummary(a.time)}`,
+    `ops=${qtySummary(a.operationCount)}`,
+    `logical=${qtySummary(a.logicalQubits)}`,
+    `physical=${qtySummary(a.physicalQubits)}`,
+  ].join("|");
+}
+
+export function resourceAssumptionsComparable(
+  a: AttackResourceAssumptions,
+  b: AttackResourceAssumptions,
+): { comparable: boolean; reasons: string[] } {
+  const reasons: string[] = [];
+  if (a.executionModel !== b.executionModel) {
+    reasons.push(
+      `executionModel differs: ${a.executionModel} vs ${b.executionModel}`,
+    );
+  }
+  if (
+    (a.hardwareArchitecture ?? "UNKNOWN") !==
+    (b.hardwareArchitecture ?? "UNKNOWN")
+  ) {
+    reasons.push("hardwareArchitecture differs");
+  }
+  if (a.circuitModel !== b.circuitModel) {
+    reasons.push(`circuitModel differs: ${a.circuitModel} vs ${b.circuitModel}`);
+  }
+  if (a.qubitKind !== b.qubitKind) {
+    reasons.push(
+      `qubitKind differs: ${a.qubitKind} vs ${b.qubitKind} (logical≠physical)`,
+    );
+  }
+  if (a.parallelizationModel !== b.parallelizationModel) {
+    reasons.push(
+      `parallelizationModel differs: ${a.parallelizationModel} vs ${b.parallelizationModel}`,
+    );
+  }
+  // Unit incompatibility when both stated
+  for (const [label, qa, qb] of [
+    ["memory", a.memory, b.memory],
+    ["time", a.time, b.time],
+    ["operationCount", a.operationCount, b.operationCount],
+  ] as const) {
+    if (qa?.unit && qb?.unit && qa.unit !== qb.unit) {
+      reasons.push(`${label} units incompatible: ${qa.unit} vs ${qb.unit}`);
+    }
+  }
+  return { comparable: reasons.length === 0, reasons };
+}
+
+function worstEpistemic(states: EpistemicState[]): EpistemicState {
   const rank: Record<string, number> = {
     REFUTED: 0,
     RETRACTED: 1,
@@ -53,13 +149,162 @@ function worstEpistemic(
       best = s;
     }
   }
-  // Prefer DISPUTED when any conflict present — caller may override
   return best;
 }
 
+function defaultAssumptionsFromAttackModel(
+  am: { classical: boolean; quantum: boolean; assumptions: string[] },
+): Pick<
+  AttackResourceAssumptions,
+  | "executionModel"
+  | "circuitModel"
+  | "qubitKind"
+  | "parallelizationModel"
+  | "hardwareAssumptions"
+> {
+  const executionModel: ExecutionModel = am.quantum
+    ? am.classical
+      ? "HYBRID"
+      : "QUANTUM"
+    : am.classical
+      ? "CLASSICAL"
+      : "UNKNOWN";
+  return {
+    executionModel,
+    circuitModel: am.quantum ? "UNSPECIFIED" : "NOT_APPLICABLE",
+    qubitKind: am.quantum ? "UNSPECIFIED" : "UNKNOWN",
+    parallelizationModel: "UNKNOWN",
+    hardwareAssumptions: [...am.assumptions],
+  };
+}
+
 /**
- * Produce a richer attack-complexity analysis dossier for a research claim.
+ * Record first-class attack resource assumptions.
+ * Missing fields stay UNKNOWN — no optimistic defaults for quantities.
  */
+export function recordAttackResourceAssumptions(
+  store: CriResearchStore,
+  input: AttackResourceAssumptionsInput,
+): AttackResourceAssumptions {
+  const claim = store.get().claims[input.claimId];
+  if (!claim) throw new CriDomainError("NOT_FOUND", `claim ${input.claimId}`);
+  const am = store.get().attackModels[input.attackModelId];
+  if (!am) {
+    throw new CriDomainError("NOT_FOUND", `attack model ${input.attackModelId}`);
+  }
+  const defaults = defaultAssumptionsFromAttackModel(am);
+  const now = new Date().toISOString();
+  const record: AttackResourceAssumptions = {
+    id: newSrmId("resourceAssumptions", {
+      seed:
+        input.seed ??
+        `${input.claimId}:${input.attackModelId}:${input.hardwareArchitecture ?? ""}:${input.parallelizationModel ?? ""}:${input.qubitKind ?? ""}`,
+    }),
+    version: 1,
+    claimId: input.claimId,
+    attackModelId: input.attackModelId,
+    executionModel: input.executionModel ?? defaults.executionModel,
+    hardwareArchitecture: input.hardwareArchitecture,
+    hardwareAssumptions:
+      input.hardwareAssumptions ?? defaults.hardwareAssumptions,
+    circuitModel: input.circuitModel ?? defaults.circuitModel,
+    circuitAssumptions: input.circuitAssumptions ?? [],
+    gateAssumptions: input.gateAssumptions ?? [],
+    qubitKind: input.qubitKind ?? defaults.qubitKind,
+    logicalQubits: input.logicalQubits ?? unknownQty(),
+    physicalQubits: input.physicalQubits ?? unknownQty(),
+    parallelizationModel:
+      input.parallelizationModel ?? defaults.parallelizationModel,
+    parallelizationDegree: input.parallelizationDegree ?? unknownQty(),
+    memory: input.memory ?? unknownQty(),
+    time: input.time ?? unknownQty(),
+    operationCount: input.operationCount ?? unknownQty(),
+    errorCorrectionAssumptions: input.errorCorrectionAssumptions ?? [],
+    overheadAssumptions: input.overheadAssumptions ?? [],
+    uncertaintyClass: input.uncertaintyClass ?? "UNKNOWN",
+    provenanceNotes: [
+      ...(input.provenanceNotes ?? []),
+      "Missing resource fields remain UNKNOWN — no optimistic defaults inserted",
+    ],
+    epistemicState: input.epistemicState ?? "ASSERTED_UNVERIFIED",
+    lifecycle: "ACTIVE",
+    createdAt: now,
+  };
+
+  // Supersede prior ACTIVE assumptions for same claim+attackModel (append-only)
+  store.mutate((s) => {
+    const invalidatedApp: string[] = [];
+    for (const prior of Object.values(s.resourceAssumptions)) {
+      if (
+        prior.claimId === input.claimId &&
+        prior.attackModelId === input.attackModelId &&
+        prior.lifecycle === "ACTIVE" &&
+        prior.id !== record.id
+      ) {
+        prior.lifecycle = "SUPERSEDED";
+        prior.supersededById = record.id;
+      }
+    }
+    // Invalidate dependent complexity analyses
+    for (const ca of Object.values(s.complexityAnalyses)) {
+      if (
+        ca.claimId === input.claimId &&
+        ca.lifecycle === "ACTIVE" &&
+        ca.resourceAssumptionIds.some((id) => {
+          const ra = s.resourceAssumptions[id];
+          return ra?.attackModelId === input.attackModelId;
+        })
+      ) {
+        ca.lifecycle = "INVALIDATED";
+      }
+    }
+    // Invalidate ACTIVE applicability that depended on this claim's resource story
+    for (const d of Object.values(s.applicability)) {
+      if (d.claimId === input.claimId && d.lifecycle === "ACTIVE") {
+        // Only invalidate when a prior resource-backed complexity analysis existed
+        const hadResourceCa = Object.values(s.complexityAnalyses).some(
+          (ca) =>
+            ca.claimId === input.claimId &&
+            ca.resourceAssumptionIds.length > 0,
+        );
+        if (hadResourceCa) {
+          d.lifecycle = "INVALIDATED";
+          d.invalidatedAt = now;
+          d.invalidationReason =
+            "Resource assumptions changed — prior applicability requires reassessment";
+          invalidatedApp.push(d.id);
+        }
+      }
+    }
+    s.resourceAssumptions[record.id] = record;
+    if (invalidatedApp.length) {
+      const corrId = newSrmId("correction", {
+        seed: `res-change:${record.id}:${now}`,
+      });
+      s.corrections[corrId] = {
+        id: corrId,
+        kind: "resource_estimate_change",
+        claimId: input.claimId,
+        summary: `Resource assumptions updated for ${input.attackModelId}`,
+        createdAt: now,
+        invalidatedApplicabilityIds: invalidatedApp,
+      };
+    }
+    store.appendHistory(s, {
+      at: now,
+      kind: "RESOURCE_ASSUMPTIONS_RECORDED",
+      summary: `Recorded attack resource assumptions for ${input.claimId}`,
+      refs: {
+        resourceAssumptionsId: record.id,
+        claimId: input.claimId,
+        attackModelId: input.attackModelId,
+      },
+    });
+  });
+
+  return record;
+}
+
 export function analyzeAttackComplexity(
   store: CriResearchStore,
   input: AttackComplexityAnalysisInput,
@@ -76,6 +321,8 @@ export function analyzeAttackComplexity(
   const favorableAssumptions: string[] = [];
   const complexityResultIds: string[] = [];
   const resourceEstimateIds: string[] = [];
+  const resourceAssumptionIds: string[] = [];
+  const resourceAssumptionSummaries: string[] = [];
   const epistemicStates: EpistemicState[] = [];
   const attackModelIds = new Set<string>();
 
@@ -88,12 +335,20 @@ export function analyzeAttackComplexity(
   const resources = Object.values(snap.resourceEstimates).filter(
     (r) =>
       r.claimId === input.claimId &&
+      (r.lifecycle ?? "ACTIVE") === "ACTIVE" &&
       (!input.attackModelIds ||
         input.attackModelIds.includes(r.attackModelId)),
   );
   const assessments = Object.values(snap.attackAssessments).filter(
     (a) =>
       a.claimId === input.claimId &&
+      (!input.attackModelIds ||
+        input.attackModelIds.includes(a.attackModelId)),
+  );
+  const assumptionRecords = Object.values(snap.resourceAssumptions).filter(
+    (a) =>
+      a.claimId === input.claimId &&
+      a.lifecycle === "ACTIVE" &&
       (!input.attackModelIds ||
         input.attackModelIds.includes(a.attackModelId)),
   );
@@ -153,6 +408,60 @@ export function analyzeAttackComplexity(
     }
   }
 
+  for (const ra of assumptionRecords) {
+    resourceAssumptionIds.push(ra.id);
+    attackModelIds.add(ra.attackModelId);
+    epistemicStates.push(ra.epistemicState);
+    const fp = resourceAssumptionFingerprint(ra);
+    resourceAssumptionSummaries.push(fp);
+    if (ra.executionModel === "CLASSICAL") hasConcreteClassical = true;
+    if (ra.executionModel === "QUANTUM" || ra.executionModel === "HYBRID") {
+      hasConcreteQuantum = true;
+    }
+    for (const h of ra.hardwareAssumptions) {
+      if (/favorable/i.test(h) && !favorableAssumptions.includes(h)) {
+        favorableAssumptions.push(h);
+      }
+    }
+    // Missing critical quantum fields stay unknown — surface incomparability risk
+    if (
+      ra.executionModel === "QUANTUM" &&
+      ra.circuitModel === "UNSPECIFIED"
+    ) {
+      refusedComparisons.push(
+        "Quantum resource estimate missing explicit circuit model — treated as incomplete, not ranked",
+      );
+    }
+    if (
+      ra.qubitKind === "UNSPECIFIED" &&
+      ra.executionModel === "QUANTUM"
+    ) {
+      refusedComparisons.push(
+        "Qubit kind UNSPECIFIED — logical vs physical qubits not distinguished",
+      );
+    }
+  }
+
+  // Pairwise resource-assumption incomparability (refuse ranking)
+  for (let i = 0; i < assumptionRecords.length; i++) {
+    for (let j = i + 1; j < assumptionRecords.length; j++) {
+      const cmp = resourceAssumptionsComparable(
+        assumptionRecords[i]!,
+        assumptionRecords[j]!,
+      );
+      if (!cmp.comparable) {
+        comparability.push("INCOMPARABLE_RESOURCE_ASSUMPTIONS");
+        for (const r of cmp.reasons) {
+          const line = `Incomparable resource assumptions: ${r}`;
+          if (!refusedComparisons.includes(line)) refusedComparisons.push(line);
+        }
+        refusedComparisons.push(
+          "Refusing to rank resource estimates with incompatible hardware/circuit/parallelization assumptions",
+        );
+      }
+    }
+  }
+
   for (const a of assessments) {
     attackModelIds.add(a.attackModelId);
     if (a.asymptoticComplexity) {
@@ -178,7 +487,6 @@ export function analyzeAttackComplexity(
     }
   }
 
-  // Claim dimensions as fallback signal
   for (const d of claim.dimensions) {
     if (d.code === "DIM_ASYMPTOTIC" && d.value) {
       hasAsymptotic = true;
@@ -201,7 +509,6 @@ export function analyzeAttackComplexity(
     }
   }
 
-  // Comparability guards
   if (hasAsymptotic && (hasConcreteClassical || hasConcreteQuantum)) {
     comparability.push("INCOMPARABLE_ASYMPTOTIC_VS_CONCRETE");
     refusedComparisons.push(
@@ -214,21 +521,19 @@ export function analyzeAttackComplexity(
       "Classical and quantum resource estimates are not directly comparable without an explicit joint attack model",
     );
   }
-  if (attackModelIds.size === 1 && (hasAsymptotic || hasConcreteClassical || hasConcreteQuantum)) {
+  if (
+    attackModelIds.size === 1 &&
+    (hasAsymptotic || hasConcreteClassical || hasConcreteQuantum)
+  ) {
     comparability.push("SAME_ATTACK_MODEL");
   }
-  if (
-    !hasAsymptotic &&
-    !hasConcreteClassical &&
-    !hasConcreteQuantum
-  ) {
+  if (!hasAsymptotic && !hasConcreteClassical && !hasConcreteQuantum) {
     comparability.push("INSUFFICIENT_DATA");
     conflicts.push(
       "No asymptotic or concrete complexity evidence recorded for claim",
     );
   }
 
-  // Conflicting estimates (ADV-SRM-06)
   if (input.conflictingResource) {
     const amId = input.conflictingResource.attackModelId;
     attackModelIds.add(amId);
@@ -264,7 +569,6 @@ export function analyzeAttackComplexity(
       comparability.push("CONFLICTING_ESTIMATES");
     }
 
-    // Persist a DISPUTED complexity result marker (does not auto-pick a winner)
     const disputed: ComplexityResult = {
       id: newSrmId("complexity", {
         seed: `${input.claimId}:conflict:${amId}:${label}`,
@@ -303,7 +607,6 @@ export function analyzeAttackComplexity(
     epistemicStates.push("DISPUTED");
   }
 
-  // Multiple concrete classical estimates that disagree
   const classicalTimes = resources
     .map((r) => r.classical?.time)
     .filter((t): t is string => Boolean(t));
@@ -319,11 +622,24 @@ export function analyzeAttackComplexity(
     .map((r) => r.quantum?.qubits)
     .filter((t): t is string => Boolean(t));
   if (new Set(qubitVals).size > 1) {
-    conflicts.push(
-      `Multiple disagreeing quantum qubit estimates: ${[...new Set(qubitVals)].join(" | ")}`,
+    // Only conflict if same qubitKind fingerprint — else incomparable
+    const kinds = new Set(
+      assumptionRecords
+        .filter((a) => resources.some((r) => r.attackModelId === a.attackModelId))
+        .map((a) => a.qubitKind),
     );
-    if (!comparability.includes("CONFLICTING_ESTIMATES")) {
-      comparability.push("CONFLICTING_ESTIMATES");
+    if (kinds.size <= 1) {
+      conflicts.push(
+        `Multiple disagreeing quantum qubit estimates: ${[...new Set(qubitVals)].join(" | ")}`,
+      );
+      if (!comparability.includes("CONFLICTING_ESTIMATES")) {
+        comparability.push("CONFLICTING_ESTIMATES");
+      }
+    } else {
+      comparability.push("INCOMPARABLE_RESOURCE_ASSUMPTIONS");
+      refusedComparisons.push(
+        "Disagreeing qubit figures under different qubitKind — not ranked as conflict winner",
+      );
     }
   }
 
@@ -350,6 +666,9 @@ export function analyzeAttackComplexity(
       ? `classical: ${classicalSummary}`
       : "classical: none recorded",
     quantumSummary ? `quantum: ${quantumSummary}` : "quantum: none recorded",
+    resourceAssumptionSummaries.length
+      ? `resourceAssumptions=${resourceAssumptionSummaries.length}`
+      : "resourceAssumptions=0",
     favorableAssumptions.length
       ? `favorableAssumptions=${favorableAssumptions.length}`
       : "favorableAssumptions=0",
@@ -358,7 +677,7 @@ export function analyzeAttackComplexity(
 
   const analysis: AttackComplexityAnalysis = {
     id: newSrmId("complexityAnalysis", {
-      seed: `${input.claimId}:${[...attackModelIds].sort().join(",")}:${conflicts.length}`,
+      seed: `${input.claimId}:${[...attackModelIds].sort().join(",")}:${conflicts.length}:${resourceAssumptionIds.join(",")}`,
     }),
     claimId: input.claimId,
     attackModelIds: [...attackModelIds],
@@ -367,12 +686,15 @@ export function analyzeAttackComplexity(
     quantumSummary,
     favorableAssumptions,
     conflicts,
-    refusedComparisons,
+    refusedComparisons: [...new Set(refusedComparisons)],
     comparability: [...new Set(comparability)],
     overallEpistemicState: overall,
     summary: summaryParts.join("; "),
     complexityResultIds,
     resourceEstimateIds,
+    resourceAssumptionIds,
+    resourceAssumptionSummaries,
+    lifecycle: "ACTIVE",
     createdAt: new Date().toISOString(),
   };
 
@@ -392,9 +714,6 @@ export function analyzeAttackComplexity(
   return analysis;
 }
 
-/**
- * Record an enriched ComplexityResult without promoting to practicality.
- */
 export function recordComplexityResult(
   store: CriResearchStore,
   input: {
@@ -409,6 +728,7 @@ export function recordComplexityResult(
     epistemicState: EpistemicState;
     notes?: string[];
     seed?: string;
+    resourceAssumptionsId?: string;
   },
 ): ComplexityResult {
   const claim = store.get().claims[input.claimId];
@@ -422,6 +742,15 @@ export function recordComplexityResult(
       "INVALID_ARGUMENT",
       "ComplexityResult cannot be both asymptotic and concrete — record separately",
     );
+  }
+  if (input.resourceAssumptionsId) {
+    const ra = store.get().resourceAssumptions[input.resourceAssumptionsId];
+    if (!ra) {
+      throw new CriDomainError(
+        "NOT_FOUND",
+        `resource assumptions ${input.resourceAssumptionsId}`,
+      );
+    }
   }
   const result: ComplexityResult = {
     id: newSrmId("complexity", {
@@ -438,6 +767,7 @@ export function recordComplexityResult(
     concrete: input.concrete,
     asymptotic: input.asymptotic,
     epistemicState: input.epistemicState,
+    resourceAssumptionsId: input.resourceAssumptionsId,
     notes: [
       ...(input.notes ?? []),
       ...(input.asymptotic
@@ -451,4 +781,4 @@ export function recordComplexityResult(
   return result;
 }
 
-export type { ResourceEstimate };
+export type { ResourceEstimate, AttackResourceAssumptions };

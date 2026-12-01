@@ -4,10 +4,15 @@
  */
 import { deterministicToken, newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
+import {
+  recordAttackResourceAssumptions,
+  type AttackResourceAssumptionsInput,
+} from "./complexity-analysis";
 import { APPLICABLE_ELIGIBLE_TRUST } from "./lifecycle";
 import type { CriResearchStore } from "./store";
 import type {
   AttackAssessment,
+  AttackResourceAssumptions,
   AssertionKind,
   ClaimDimensionCode,
   ComplexityResult,
@@ -37,6 +42,11 @@ export interface AttackAssessmentInput {
     epistemicState: EpistemicState;
     notes?: string[];
   };
+  /** ENG-08 first-class resource assumptions (optional). */
+  resourceAssumptions?: Omit<
+    AttackResourceAssumptionsInput,
+    "claimId" | "attackModelId"
+  >;
   experimental?: {
     demonstrated: boolean;
     parameterSetIds: string[];
@@ -60,6 +70,7 @@ export interface AttackAssessmentResult {
   assessment: AttackAssessment;
   complexity?: ComplexityResult;
   resources?: ResourceEstimate;
+  resourceAssumptions?: AttackResourceAssumptions;
   experiment?: ExperimentalDemonstration;
   practicality: PracticalityAssessment;
   refusedPromotions: string[];
@@ -122,7 +133,16 @@ export function assessAttack(
   const refusedPromotions: string[] = [];
   let complexity: ComplexityResult | undefined;
   let resources: ResourceEstimate | undefined;
+  let resourceAssumptions: AttackResourceAssumptions | undefined;
   let experiment: ExperimentalDemonstration | undefined;
+
+  if (input.resourceAssumptions) {
+    resourceAssumptions = recordAttackResourceAssumptions(store, {
+      ...input.resourceAssumptions,
+      claimId: input.claimId,
+      attackModelId: input.attackModelId,
+    });
+  }
 
   if (input.mathematicalResult) {
     upsertDimension(
@@ -210,7 +230,9 @@ export function assessAttack(
             favorableAssumptions: favorable,
           }
         : undefined,
+      resourceAssumptionsId: resourceAssumptions?.id,
       epistemicState: q ? qState : epistemic,
+      lifecycle: "ACTIVE",
       notes: [
         ...(input.classicalResources?.notes ?? []),
         ...(q?.notes ?? []),
@@ -443,6 +465,7 @@ export function assessAttack(
     assessment,
     complexity,
     resources,
+    resourceAssumptions,
     experiment,
     practicality,
     refusedPromotions,

@@ -615,6 +615,8 @@ Prohibited unless separately proposed, reviewed, and approved:
 | 2026-12-01 | Shared research model vertical slice + CIRG fixture (`CRI-ENGINEERING-02`) | `cri/` schema 1.1.0; `docs/cri/engineering-02/`; `npm run demo:cri:cirg`; `CRI_SHARED_RESEARCH_MODEL_VERTICAL_SLICE_IMPLEMENTED_PENDING_REVIEW` |
 | 2026-12-01 | Trust remediation (ENG-04) independently re-verified with limitations (ENG-05); High F-H1/F-H2 closed | `7fccae3`; store docs `cri-engineering-05/` |
 | 2026-12-01 | Richer mathematical-foundation + attack-complexity analysis (`CRI-ENGINEERING-06`); CRI-00/Phase 3 untouched | `cri/` schema 1.2.0; `docs/cri/engineering-06/`; `npm run test:cri` / `demo:cri:cirg`; `CRI_FOUNDATION_AND_COMPLEXITY_ANALYSIS_IMPLEMENTED_PENDING_REVIEW` |
+| 2026-12-01 | ENG-07 independent review of ENG-06: `VERIFIED_WITH_LIMITATIONS` (L-FA1, L-CX1 Medium) | store `docs/cri-engineering-07/` |
+| 2026-12-01 | Remediate L-FA1/L-CX1 (`CRI-ENGINEERING-08`); pending independent review | `cri/` schema 1.3.0; `docs/cri/engineering-08/`; `CRI_FOUNDATION_COMPLEXITY_REMEDIATION_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW` |
 
 ### Primary sources
 

@@ -2,11 +2,18 @@
  * CRI-01 mathematical-foundation analysis.
  * Maps constructions → assumptions → problem families → foundations with
  * mandatory lattice discriminations. Does not fabricate math validation.
+ *
+ * ENG-08: surfaces PS ↔ AlgebraicStructure consistency outcomes (L-FA1).
  */
 import { deterministicToken, newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
+import {
+  consistencyBlocksTrusted,
+  evaluateStructureConsistency,
+} from "./classification-consistency";
 import type { CriResearchStore } from "./store";
 import type {
+  ClassificationConsistencyOutcome,
   FoundationAnalysis,
   FoundationClassCode,
   StructureClass,
@@ -17,6 +24,8 @@ export interface FoundationAnalysisInput {
   subjectId: string;
   /** Optional claimed problem-family text (e.g. CIRG saying "Ring-LWE") for gap detection. */
   claimedProblemFamilyHint?: string;
+  /** Prior analysis this record supersedes (append-only correction). */
+  supersedesAnalysisId?: string;
 }
 
 function persist(
@@ -28,10 +37,11 @@ function persist(
     store.appendHistory(s, {
       at: analysis.createdAt,
       kind: "FOUNDATION_ANALYZED",
-      summary: `Foundation analysis for ${analysis.subjectKind}:${analysis.subjectId}`,
+      summary: `Foundation analysis for ${analysis.subjectKind}:${analysis.subjectId} [${analysis.consistencyOutcome}]`,
       refs: {
         foundationAnalysisId: analysis.id,
         subjectId: analysis.subjectId,
+        consistencyOutcome: analysis.consistencyOutcome,
       },
     });
   });
@@ -59,12 +69,14 @@ export function analyzeMathematicalFoundation(
   let algebraicStructureId: string | undefined;
   let structureClass: StructureClass | undefined;
   let algorithmFamilyId: string | undefined;
+  let parameterSetId: string | undefined;
 
   if (input.subjectKind === "parameterSet") {
     const ps = snap.parameterSets[input.subjectId];
     if (!ps) {
       throw new CriDomainError("NOT_FOUND", `parameter set ${input.subjectId}`);
     }
+    parameterSetId = ps.id;
     algorithmFamilyId = ps.algorithmFamilyId;
     problemFamilyId = ps.problemFamilyId;
     structureClass = ps.structureClass;
@@ -104,6 +116,7 @@ export function analyzeMathematicalFoundation(
     } else if (claim.parameterSetIds.length === 1) {
       const ps = snap.parameterSets[claim.parameterSetIds[0]!];
       if (ps) {
+        parameterSetId = ps.id;
         structureClass = ps.structureClass;
         algebraicStructureId = ps.algebraicStructureId ?? algebraicStructureId;
         problemFamilyId = problemFamilyId ?? ps.problemFamilyId;
@@ -156,11 +169,12 @@ export function analyzeMathematicalFoundation(
     gaps.push("No ProblemFamily resolved — foundation chain incomplete");
   }
 
+  let asMissing = false;
   if (algebraicStructureId) {
     const as = snap.algebraicStructures[algebraicStructureId];
     if (as) {
       mappingChain.push(`AlgebraicStructure:${as.name}`);
-      structureClass = structureClass ?? as.structureClass;
+      // Do NOT silently prefer AS over PS for structureClass — consistency layer decides
       foundationId = foundationId ?? as.foundationId;
       discriminations.push(
         `ALGEBRAIC_STRUCTURE_BOUND:${as.structureClass}` +
@@ -168,6 +182,7 @@ export function analyzeMathematicalFoundation(
           (as.ringDegree != null ? `:degree=${as.ringDegree}` : ""),
       );
     } else {
+      asMissing = true;
       gaps.push(
         `AlgebraicStructure ${algebraicStructureId} referenced but missing`,
       );
@@ -204,7 +219,7 @@ export function analyzeMathematicalFoundation(
       warnings.push(
         "Unstructured LWE result must not silently generalize to ring/module constructions",
       );
-    } else if (foundationClassCode === "LATTICE") {
+    } else if (foundationClassCode === "LATTICE" && !structureClass) {
       gaps.push(
         "Lattice foundation without structureClass — structured vs unstructured discrimination incomplete",
       );
@@ -230,7 +245,6 @@ export function analyzeMathematicalFoundation(
       }
     }
 
-    // Fixed ring degree + varying module rank is a distinct scaling regime
     if (
       structureClass === "STRUCTURED_LATTICE" &&
       algebraicStructureId &&
@@ -243,7 +257,6 @@ export function analyzeMathematicalFoundation(
     }
   }
 
-  // Claimed-family vs structured-family gap (addresses ENG-05 L2-class residual)
   if (input.claimedProblemFamilyHint && problemFamilyId) {
     const bound = snap.problemFamilies[problemFamilyId]?.name ?? "";
     const hint = input.claimedProblemFamilyHint;
@@ -270,7 +283,6 @@ export function analyzeMathematicalFoundation(
     }
   }
 
-  // Never skip mapping rule: StandardisedAlgorithm → Construction → Assumption → Family → Foundation
   if (securityAssumptionIds.length === 0 && problemFamilyId) {
     warnings.push(
       "No SecurityAssumption bound to problem family — mapping chain incomplete for assumption-level analysis",
@@ -281,9 +293,48 @@ export function analyzeMathematicalFoundation(
     "Foundation classification is identity/taxonomy metadata — not a security evaluation or vulnerability declaration",
   );
 
+  // ENG-08 L-FA1 consistency
+  let consistencyOutcome: ClassificationConsistencyOutcome =
+    "INSUFFICIENT_INFORMATION";
+  let consistencyRationale: string[] = [];
+  let blocksTrustedConclusions = true;
+
+  if (parameterSetId) {
+    const ps = snap.parameterSets[parameterSetId]!;
+    const as = algebraicStructureId
+      ? snap.algebraicStructures[algebraicStructureId]
+      : undefined;
+    const cons = evaluateStructureConsistency({
+      parameterSet: ps,
+      algebraicStructure: as ?? null,
+      algebraicStructureMissing: asMissing,
+    });
+    consistencyOutcome = cons.outcome;
+    consistencyRationale = cons.rationale;
+    blocksTrustedConclusions = cons.blocksTrustedConclusions;
+    discriminations.push(`CONSISTENCY:${cons.outcome}`);
+    for (const r of cons.rationale) {
+      if (cons.outcome !== "CONSISTENT" && !gaps.includes(r)) gaps.push(r);
+    }
+  } else {
+    consistencyOutcome = "INSUFFICIENT_INFORMATION";
+    consistencyRationale = [
+      "No ParameterSet in scope — structure consistency cannot be fully assessed",
+    ];
+    blocksTrustedConclusions = true;
+    discriminations.push("CONSISTENCY:INSUFFICIENT_INFORMATION");
+    gaps.push(...consistencyRationale);
+  }
+
+  if (blocksTrustedConclusions) {
+    warnings.push(
+      `Classification consistency=${consistencyOutcome} — must not silently support trusted APPLICABLE conclusions`,
+    );
+  }
+
   const analysis: FoundationAnalysis = {
     id: newSrmId("foundationAnalysis", {
-      seed: `${input.subjectKind}:${input.subjectId}:${deterministicToken(input.claimedProblemFamilyHint ?? "")}`,
+      seed: `${input.subjectKind}:${input.subjectId}:${deterministicToken(input.claimedProblemFamilyHint ?? "")}:${consistencyOutcome}:${input.supersedesAnalysisId ?? ""}`,
     }),
     subjectKind: input.subjectKind,
     subjectId: input.subjectId,
@@ -297,6 +348,10 @@ export function analyzeMathematicalFoundation(
     mappingChain,
     gaps,
     warnings,
+    consistencyOutcome,
+    consistencyRationale,
+    blocksTrustedConclusions,
+    supersedesAnalysisId: input.supersedesAnalysisId,
     createdAt: new Date().toISOString(),
   };
 
@@ -318,4 +373,86 @@ export function analyzeCatalogFoundations(
     );
   }
   return out;
+}
+
+/**
+ * Correct a ParameterSet → AlgebraicStructure binding.
+ * Append-only: writes a CorrectionEvent, updates the PS binding, and emits a new
+ * FoundationAnalysis that supersedes the prior one. Does not rewrite history.
+ */
+export function correctParameterStructureBinding(
+  store: CriResearchStore,
+  input: {
+    parameterSetId: string;
+    algebraicStructureId: string | null;
+    rationale: string;
+    priorAnalysisId?: string;
+  },
+): { parameterSetId: string; analysis: FoundationAnalysis; correctionId: string } {
+  const snap = store.get();
+  const ps = snap.parameterSets[input.parameterSetId];
+  if (!ps) {
+    throw new CriDomainError("NOT_FOUND", `parameter set ${input.parameterSetId}`);
+  }
+  if (input.algebraicStructureId) {
+    const as = snap.algebraicStructures[input.algebraicStructureId];
+    if (!as) {
+      throw new CriDomainError(
+        "NOT_FOUND",
+        `algebraic structure ${input.algebraicStructureId}`,
+      );
+    }
+    const preview = evaluateStructureConsistency({
+      parameterSet: {
+        ...ps,
+        algebraicStructureId: input.algebraicStructureId,
+      },
+      algebraicStructure: as,
+    });
+    if (preview.outcome === "CONTRADICTORY" || preview.outcome === "UNSUPPORTED_CLASSIFICATION") {
+      throw new CriDomainError(
+        "PROMOTION_REFUSED",
+        `Refusing to bind contradictory/unsupported AlgebraicStructure: ${preview.outcome}`,
+        { rationale: preview.rationale },
+      );
+    }
+  }
+
+  let correctionId = "";
+  store.mutate((s) => {
+    const now = new Date().toISOString();
+    const target = s.parameterSets[input.parameterSetId];
+    const prev = target.algebraicStructureId ?? null;
+    target.algebraicStructureId = input.algebraicStructureId ?? undefined;
+    correctionId = newSrmId("correction", {
+      seed: `class-corr:${input.parameterSetId}:${prev}:${input.algebraicStructureId}:${now}`,
+    });
+    s.corrections[correctionId] = {
+      id: correctionId,
+      kind: "classification_correction",
+      parameterSetId: input.parameterSetId,
+      summary: input.rationale,
+      createdAt: now,
+      invalidatedApplicabilityIds: [],
+    };
+    store.appendHistory(s, {
+      at: now,
+      kind: "CLASSIFICATION_CORRECTED",
+      summary: `Corrected AlgebraicStructure binding for ${input.parameterSetId}`,
+      refs: {
+        parameterSetId: input.parameterSetId,
+        correctionId,
+        priorAlgebraicStructureId: String(prev),
+        newAlgebraicStructureId: String(input.algebraicStructureId),
+      },
+    });
+  });
+
+  const analysis = analyzeMathematicalFoundation(store, {
+    subjectKind: "parameterSet",
+    subjectId: input.parameterSetId,
+    supersedesAnalysisId: input.priorAnalysisId,
+  });
+
+  return { parameterSetId: input.parameterSetId, analysis, correctionId };
 }

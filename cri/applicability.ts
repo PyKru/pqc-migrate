@@ -4,6 +4,7 @@
  */
 import { newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
+import { evaluateStructureConsistency } from "./classification-consistency";
 import { APPLICABLE_ELIGIBLE_TRUST } from "./lifecycle";
 import type { CriResearchStore } from "./store";
 import type {
@@ -384,7 +385,7 @@ export function evaluateApplicability(
     const now = new Date().toISOString();
     for (const target of input.targets) {
       const match = resolveMatchQuality(claim, target, s);
-      const { verdict, rationale } = verdictFromContext({
+      let { verdict, rationale } = verdictFromContext({
         matchQuality: match.matchQuality,
         claim,
         supporting: supporting.length,
@@ -413,6 +414,43 @@ export function evaluateApplicability(
       const psId =
         parameterSetId ??
         `unresolved:${target.assetId}:${target.algorithmFamilyId ?? "none"}`;
+
+      // ENG-08 L-FA1: contradictory/unsupported/insufficient PS↔AS cannot support trusted conclusions
+      if (parameterSetId && !parameterSetId.startsWith("unresolved:")) {
+        const ps = s.parameterSets[parameterSetId];
+        if (ps) {
+          const as = ps.algebraicStructureId
+            ? s.algebraicStructures[ps.algebraicStructureId]
+            : undefined;
+          const cons = evaluateStructureConsistency({
+            parameterSet: ps,
+            algebraicStructure: as ?? null,
+            algebraicStructureMissing: Boolean(
+              ps.algebraicStructureId && !as,
+            ),
+          });
+          if (cons.blocksTrustedConclusions) {
+            if (
+              verdict === "APPLICABLE" ||
+              (cons.outcome === "CONTRADICTORY" ||
+                cons.outcome === "UNSUPPORTED_CLASSIFICATION")
+            ) {
+              rationale = [
+                ...rationale,
+                ...cons.rationale,
+                `Classification consistency=${cons.outcome} — blocking trusted applicability conclusion`,
+              ];
+              verdict = "INSUFFICIENT_EVIDENCE";
+            } else if (cons.outcome === "INSUFFICIENT_INFORMATION") {
+              rationale = [
+                ...rationale,
+                ...cons.rationale,
+                "Structure metadata incomplete — recorded; trusted APPLICABLE remains blocked",
+              ];
+            }
+          }
+        }
+      }
 
       const depEvidence = supporting.map((l) => l.fromEvidenceId);
 

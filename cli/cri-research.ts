@@ -8,6 +8,7 @@ import {
   CriResearchStore,
   analyzeAttackComplexity,
   analyzeMathematicalFoundation,
+  correctParameterStructureBinding,
   createCriStore,
   evaluateApplicability,
   extractClaims,
@@ -60,6 +61,7 @@ export async function dispatchCriCommand(
           "cri demo [--store <dir>] [--repo <dir>]   # Module-LWE subset demo",
           "cri foundation --store <dir> (--parameter-set <id>|--family <id>|--claim <id>) [--claimed-family <hint>]",
           "cri complexity --store <dir> --claim <id>",
+          "cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>",
           "cri catalog --store <dir>",
           "cri ingest --store <dir> --artifact <path> --title <t> [--published-at <iso>] [--publisher <p>]",
           "cri verify --store <dir> --source <id>",
@@ -242,8 +244,38 @@ export async function dispatchCriCommand(
       return {
         ok: true,
         command: "cri foundation",
-        analysis,
-        note: "Taxonomy/mapping only — not independent mathematical validation",
+        analysis: {
+          ...analysis,
+          consistencyOutcome: analysis.consistencyOutcome,
+          consistencyRationale: analysis.consistencyRationale,
+          blocksTrustedConclusions: analysis.blocksTrustedConclusions,
+        },
+        note: "Taxonomy/mapping only — not independent mathematical validation; contradictory classifications block trusted APPLICABLE",
+      };
+    }
+
+    if (action === "correct-structure") {
+      const storeRoot = argValue(args, "--store");
+      const ps = argValue(args, "--parameter-set");
+      const asRaw = argValue(args, "--algebraic-structure");
+      const rationale = argValue(args, "--rationale");
+      if (!storeRoot || !ps || asRaw === undefined || !rationale) {
+        throw new CriDomainError(
+          "INVALID_ARGUMENT",
+          "require --store --parameter-set --algebraic-structure --rationale",
+        );
+      }
+      const store = new CriResearchStore(storeRoot);
+      const result = correctParameterStructureBinding(store, {
+        parameterSetId: ps,
+        algebraicStructureId: asRaw === "null" ? null : asRaw,
+        rationale,
+      });
+      return {
+        ok: true,
+        command: "cri correct-structure",
+        ...result,
+        note: "Append-only correction; historical analyses retained",
       };
     }
 
@@ -258,11 +290,21 @@ export async function dispatchCriCommand(
       }
       const store = new CriResearchStore(storeRoot);
       const analysis = analyzeAttackComplexity(store, { claimId });
+      const assumptions = analysis.resourceAssumptionIds.map(
+        (id) => store.get().resourceAssumptions[id],
+      );
       return {
         ok: true,
         command: "cri complexity",
         analysis,
-        note: "Does not declare practical exploitability or organizational exposure",
+        resourceAssumptions: assumptions,
+        uncertainty: {
+          overallEpistemicState: analysis.overallEpistemicState,
+          comparability: analysis.comparability,
+          refusedComparisons: analysis.refusedComparisons,
+          resourceAssumptionSummaries: analysis.resourceAssumptionSummaries,
+        },
+        note: "Does not declare practical exploitability or organizational exposure; incompatible resource assumptions are not ranked",
       };
     }
 

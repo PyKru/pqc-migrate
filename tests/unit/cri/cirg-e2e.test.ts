@@ -18,7 +18,7 @@ describe("CRI CIRG Anthropic e2e", () => {
     const storeRoot = mkdtempSync(path.join(tmpdir(), "cri-cirg-"));
     const result = runCirgAnthropicEndToEnd({ storeRoot, repoRoot: REPO });
 
-    expect(result.engineeringSlice).toBe("CRI-ENGINEERING-06");
+    expect(result.engineeringSlice).toBe("CRI-ENGINEERING-08");
     expect(result.parentAuthorization).toBe("CRI-ENGINEERING-01");
     expect(result.sourceUri).toBe("https://cirg.org/statements/1/");
     expect(result.source.publishedAt).toBe("2026-11-30");
@@ -64,6 +64,7 @@ describe("CRI CIRG Anthropic e2e", () => {
     expect(faPs?.foundationClassCode).toBe("LATTICE");
     expect(faPs?.structureClass).toBe("STRUCTURED_LATTICE");
     expect(faPs?.discriminations.some((d) => /MODULE_LWE/.test(d))).toBe(true);
+    expect(faPs?.consistencyOutcome).toBe("CONSISTENT");
 
     const ca = result.complexityAnalyses[0];
     expect(ca.favorableAssumptions.length).toBeGreaterThan(0);

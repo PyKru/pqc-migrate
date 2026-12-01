@@ -3,8 +3,8 @@
  * OrganizationalApplicability / Phase 3 fields are intentionally absent.
  */
 
-export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.2.0" as const;
-export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-06" as const;
+export const CRI_SRM_SCHEMA_VERSION = "cri-srm-1.3.0" as const;
+export const CRI_ENGINEERING_SLICE = "CRI-ENGINEERING-08" as const;
 /** Parent authorization for this slice. */
 export const CRI_PARENT_AUTHORIZATION = "CRI-ENGINEERING-01" as const;
 
@@ -294,7 +294,20 @@ export interface ComplexityResult {
   asymptotic: boolean;
   epistemicState: EpistemicState;
   notes?: string[];
+  /** Optional link to first-class resource assumptions (ENG-08). */
+  resourceAssumptionsId?: string;
 }
+
+/**
+ * Structured PS ↔ AlgebraicStructure classification outcome (ENG-08 / L-FA1).
+ * Authoritative numeric/structural fields live on ParameterSet and AlgebraicStructure;
+ * this outcome never invents equivalences between distinct problem families.
+ */
+export type ClassificationConsistencyOutcome =
+  | "CONSISTENT"
+  | "CONTRADICTORY"
+  | "INSUFFICIENT_INFORMATION"
+  | "UNSUPPORTED_CLASSIFICATION";
 
 /** Persisted CRI-01 mathematical-foundation analysis dossier. */
 export interface FoundationAnalysis {
@@ -313,6 +326,13 @@ export interface FoundationAnalysis {
   mappingChain: string[];
   gaps: string[];
   warnings: string[];
+  /** ENG-08: structured consistency between PS and AlgebraicStructure. */
+  consistencyOutcome: ClassificationConsistencyOutcome;
+  consistencyRationale: string[];
+  /** When true, must not silently support trusted APPLICABLE conclusions. */
+  blocksTrustedConclusions: boolean;
+  /** Prior analysis id superseded by a correction (append-only). */
+  supersedesAnalysisId?: string;
   createdAt: string;
 }
 
@@ -320,8 +340,65 @@ export type ComplexityComparability =
   | "SAME_ATTACK_MODEL"
   | "INCOMPARABLE_CLASSICAL_VS_QUANTUM"
   | "INCOMPARABLE_ASYMPTOTIC_VS_CONCRETE"
+  | "INCOMPARABLE_RESOURCE_ASSUMPTIONS"
   | "CONFLICTING_ESTIMATES"
   | "INSUFFICIENT_DATA";
+
+export type ExecutionModel = "CLASSICAL" | "QUANTUM" | "HYBRID" | "UNKNOWN";
+export type QubitKind = "LOGICAL" | "PHYSICAL" | "UNSPECIFIED" | "UNKNOWN";
+export type ParallelizationModel =
+  | "SERIAL"
+  | "EMBARRASSINGLY_PARALLEL"
+  | "LIMITED_PARALLEL"
+  | "UNKNOWN";
+export type CircuitModel =
+  | "GATE_MODEL_ABSTRACT"
+  | "SURFACE_CODE"
+  | "UNSPECIFIED"
+  | "NOT_APPLICABLE"
+  | "UNKNOWN";
+
+export type ResourceUncertainty = "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+
+/** Typed resource quantity — missing value stays unknown (no optimistic defaults). */
+export interface ResourceQuantity {
+  value?: string;
+  unit?: string;
+  unknown?: boolean;
+}
+
+/**
+ * First-class attack resource assumptions (ENG-08 / L-CX1).
+ * Versioned; absent fields remain UNKNOWN — never optimistic defaults.
+ */
+export interface AttackResourceAssumptions {
+  id: string;
+  version: 1;
+  claimId: string;
+  attackModelId: string;
+  executionModel: ExecutionModel;
+  hardwareArchitecture?: string;
+  hardwareAssumptions: string[];
+  circuitModel: CircuitModel;
+  circuitAssumptions: string[];
+  gateAssumptions: string[];
+  qubitKind: QubitKind;
+  logicalQubits?: ResourceQuantity;
+  physicalQubits?: ResourceQuantity;
+  parallelizationModel: ParallelizationModel;
+  parallelizationDegree?: ResourceQuantity;
+  memory?: ResourceQuantity;
+  time?: ResourceQuantity;
+  operationCount?: ResourceQuantity;
+  errorCorrectionAssumptions: string[];
+  overheadAssumptions: string[];
+  uncertaintyClass: ResourceUncertainty;
+  provenanceNotes: string[];
+  epistemicState: EpistemicState;
+  lifecycle: RecordLifecycle;
+  createdAt: string;
+  supersededById?: string;
+}
 
 /** Persisted CRI-02 attack-complexity analysis dossier. */
 export interface AttackComplexityAnalysis {
@@ -339,6 +416,11 @@ export interface AttackComplexityAnalysis {
   summary: string;
   complexityResultIds: string[];
   resourceEstimateIds: string[];
+  /** ENG-08: first-class assumption dossier ids. */
+  resourceAssumptionIds: string[];
+  /** Human-readable assumption fingerprints used for incomparability. */
+  resourceAssumptionSummaries: string[];
+  lifecycle: RecordLifecycle;
   createdAt: string;
 }
 
@@ -349,17 +431,21 @@ export interface ResourceEstimate {
   classical?: {
     time?: string;
     memory?: string;
-    uncertaintyClass: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+    uncertaintyClass: ResourceUncertainty;
   };
   quantum?: {
     qubits?: string;
     gates?: string;
     depth?: string;
-    uncertaintyClass: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+    uncertaintyClass: ResourceUncertainty;
     favorableAssumptions?: string[];
   };
+  /** ENG-08 first-class assumptions bound to this estimate. */
+  resourceAssumptionsId?: string;
   epistemicState: EpistemicState;
   notes?: string[];
+  lifecycle?: RecordLifecycle;
+  supersededById?: string;
 }
 
 export interface ExperimentalDemonstration {
@@ -456,7 +542,13 @@ export interface InventoryBinding {
 
 export interface CorrectionEvent {
   id: string;
-  kind: "retract" | "correct" | "integrity_failure" | "parameter_change";
+  kind:
+    | "retract"
+    | "correct"
+    | "integrity_failure"
+    | "parameter_change"
+    | "classification_correction"
+    | "resource_estimate_change";
   sourceId?: string;
   evidenceId?: string;
   claimId?: string;
@@ -494,6 +586,7 @@ export interface CriStoreSnapshot {
   evidenceLinks: Record<string, EvidenceLink>;
   complexityResults: Record<string, ComplexityResult>;
   resourceEstimates: Record<string, ResourceEstimate>;
+  resourceAssumptions: Record<string, AttackResourceAssumptions>;
   experiments: Record<string, ExperimentalDemonstration>;
   practicality: Record<string, PracticalityAssessment>;
   attackAssessments: Record<string, AttackAssessment>;

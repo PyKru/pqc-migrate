@@ -26,6 +26,7 @@ const SUPPORTED_SCHEMAS = new Set([
   "cri-srm-1.0.0",
   "cri-srm-1.1.0",
   "cri-srm-1.2.0",
+  "cri-srm-1.3.0",
 ]);
 
 export function emptySnapshot(): CriStoreSnapshot {
@@ -49,6 +50,7 @@ export function emptySnapshot(): CriStoreSnapshot {
     evidenceLinks: {},
     complexityResults: {},
     resourceEstimates: {},
+    resourceAssumptions: {},
     experiments: {},
     practicality: {},
     attackAssessments: {},
@@ -93,6 +95,7 @@ export class CriResearchStore {
         algebraicStructures?: CriStoreSnapshot["algebraicStructures"];
         foundationAnalyses?: CriStoreSnapshot["foundationAnalyses"];
         complexityAnalyses?: CriStoreSnapshot["complexityAnalyses"];
+        resourceAssumptions?: CriStoreSnapshot["resourceAssumptions"];
       };
       if (!SUPPORTED_SCHEMAS.has(String(raw.schemaVersion))) {
         throw new CriDomainError(
@@ -100,16 +103,43 @@ export class CriResearchStore {
           `unsupported schema ${String(raw.schemaVersion)}`,
         );
       }
-      // Migrate prior schemas → 1.2.0 fields in-memory
+      // Migrate prior schemas → 1.3.0 fields in-memory
       if (!raw.attackAssessments) raw.attackAssessments = {};
       if (!raw.algebraicStructures) raw.algebraicStructures = {};
       if (!raw.foundationAnalyses) raw.foundationAnalyses = {};
       if (!raw.complexityAnalyses) raw.complexityAnalyses = {};
+      if (!raw.resourceAssumptions) raw.resourceAssumptions = {};
       for (const f of Object.values(raw.foundations ?? {})) {
         if (!(f as { classCode?: string }).classCode) {
           (f as { classCode: string }).classCode = /lattice/i.test(f.name)
             ? "LATTICE"
             : "OTHER";
+        }
+      }
+      for (const fa of Object.values(raw.foundationAnalyses)) {
+        if (!(fa as { consistencyOutcome?: string }).consistencyOutcome) {
+          (fa as { consistencyOutcome: string }).consistencyOutcome =
+            "INSUFFICIENT_INFORMATION";
+          (fa as { consistencyRationale: string[] }).consistencyRationale = [
+            "Migrated pre-1.3.0 analysis — re-run analyzeMathematicalFoundation for authoritative consistency outcome",
+          ];
+          (fa as { blocksTrustedConclusions: boolean }).blocksTrustedConclusions =
+            true;
+        }
+      }
+      for (const ca of Object.values(raw.complexityAnalyses)) {
+        if (!(ca as { resourceAssumptionIds?: string[] }).resourceAssumptionIds) {
+          (ca as { resourceAssumptionIds: string[] }).resourceAssumptionIds = [];
+        }
+        if (
+          !(ca as { resourceAssumptionSummaries?: string[] })
+            .resourceAssumptionSummaries
+        ) {
+          (ca as { resourceAssumptionSummaries: string[] }).resourceAssumptionSummaries =
+            [];
+        }
+        if (!(ca as { lifecycle?: string }).lifecycle) {
+          (ca as { lifecycle: string }).lifecycle = "ACTIVE";
         }
       }
       raw.schemaVersion = CRI_SRM_SCHEMA_VERSION;

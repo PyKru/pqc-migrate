@@ -39,7 +39,7 @@ export interface CirgPipelineStage {
 }
 
 export interface CirgEndToEndResult {
-  engineeringSlice: "CRI-ENGINEERING-06";
+  engineeringSlice: "CRI-ENGINEERING-08";
   parentAuthorization: "CRI-ENGINEERING-01";
   sourceUri: string;
   fixturePath: string;
@@ -291,6 +291,21 @@ export function runCirgAnthropicEndToEnd(opts?: {
         "Even ~2^1000 quantum operations far below cost for ML-KEM-512 (CIRG)",
       ],
     },
+    resourceAssumptions: {
+      executionModel: "QUANTUM",
+      hardwareArchitecture: "unspecified (CIRG)",
+      hardwareAssumptions: [
+        "assumptions favorable to the attacker (CIRG footnote)",
+        "AI-assisted optimization/estimate (CIRG)",
+      ],
+      circuitModel: "UNSPECIFIED",
+      qubitKind: "UNSPECIFIED",
+      parallelizationModel: "UNKNOWN",
+      uncertaintyClass: "HIGH",
+      provenanceNotes: [
+        "CIRG galactic cost footnote — circuit/parallelization not specified",
+      ],
+    },
     experimental: {
       demonstrated: false,
       parameterSetIds: [CATALOG_SEEDS.ps512],
@@ -487,7 +502,7 @@ export function runCirgAnthropicEndToEnd(opts?: {
   });
 
   return {
-    engineeringSlice: "CRI-ENGINEERING-06",
+    engineeringSlice: "CRI-ENGINEERING-08",
     parentAuthorization: "CRI-ENGINEERING-01",
     sourceUri: CIRG_SOURCE_URI,
     fixturePath: CIRG_FIXTURE,
