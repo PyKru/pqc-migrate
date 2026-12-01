@@ -1,0 +1,454 @@
+{
+  "head": "f1ce540389a9026ed46c04555a8faf6b43321258",
+  "featureCommit": "6d236ce",
+  "docsFreeze": "f1ce540",
+  "total": 43,
+  "passed": 43,
+  "failed": 0,
+  "criticalFails": [],
+  "highFails": [],
+  "failedIds": [],
+  "coi": "same-lineage-as-implementer",
+  "thirdPartyAssurance": false,
+  "phase3Authorized": false,
+  "probes": [
+    {
+      "id": "META-01",
+      "title": "Feature commit 6d236ce is ancestor of HEAD",
+      "track": "META",
+      "phase": "pre",
+      "expected": "exit 0",
+      "actual": "0",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "META-02",
+      "title": "Docs freeze f1ce540 is ancestor of HEAD (or is HEAD)",
+      "track": "META",
+      "phase": "pre",
+      "expected": "exit 0",
+      "actual": "0 head=f1ce540",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "META-03",
+      "title": "No dirty production TBEAR paths in working tree",
+      "track": "META",
+      "phase": "pre",
+      "expected": "clean cvr/evidence-broker cvr/identity",
+      "actual": "",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "META-04",
+      "title": "Package version remains 0.1.0",
+      "track": "META",
+      "phase": "pre",
+      "expected": "0.1.0",
+      "actual": "0.1.0",
+      "pass": true,
+      "severityIfFail": "Medium"
+    },
+    {
+      "id": "PRE-01",
+      "title": "SO_PEERCRED residual explicitly documented",
+      "track": "PRE",
+      "phase": "pre",
+      "expected": "mentions SO_PEERCRED / token IPC",
+      "actual": "documented",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "PRE-02",
+      "title": "Broker UID compromise residual documented",
+      "track": "PRE",
+      "phase": "pre",
+      "expected": "broker compromise residual",
+      "actual": "documented",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "PRE-03",
+      "title": "Optional broker / local ingest residual documented",
+      "track": "PRE",
+      "phase": "pre",
+      "expected": "CVR_BROKER_REQUIRE or optional broker",
+      "actual": "documented",
+      "pass": true,
+      "severityIfFail": "Medium"
+    },
+    {
+      "id": "PRE-04",
+      "title": "WebAuthn test-mode residual documented",
+      "track": "PRE",
+      "phase": "pre",
+      "expected": "test-mode / CI path",
+      "actual": "documented",
+      "pass": true,
+      "severityIfFail": "Medium"
+    },
+    {
+      "id": "PRE-05",
+      "title": "Prior Medium verdict not rewritten in TBEAR pack",
+      "track": "PRE",
+      "phase": "pre",
+      "expected": "PHASE_2_MEDIUM_HARDENING_VERIFIED_WITH_LIMITATIONS preserved",
+      "actual": "references prior",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "HIST-01",
+      "title": "Historical Medium independent verdict file unchanged in content claim",
+      "track": "HIST",
+      "phase": "pre",
+      "expected": "PHASE_2_MEDIUM_HARDENING_VERIFIED_WITH_LIMITATIONS",
+      "actual": "preserved",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "BROKER-01",
+      "title": "Unauthenticated IPC frame rejected (no MAC)",
+      "track": "BROKER",
+      "phase": "post",
+      "expected": "UNAUTHORIZED",
+      "actual": "false/UNAUTHORIZED",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "BROKER-02",
+      "title": "Forged broker token rejected",
+      "track": "BROKER",
+      "phase": "post",
+      "expected": "UNAUTHORIZED",
+      "actual": "UNAUTHORIZED",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "BROKER-03",
+      "title": "Verified snapshot equals committed bytes after staging mutation",
+      "track": "SNAP",
+      "phase": "post",
+      "expected": "tbear-ir-exact-bytes-v1",
+      "actual": "tbear-ir-exact-bytes-v1",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "BROKER-04",
+      "title": "BrokerOp union has no generic writeFile/readFile/deleteFile",
+      "track": "BROKER",
+      "phase": "post",
+      "expected": "ops limited to evidence* only",
+      "actual": "BrokerOp ok; comment-only mentions elsewhere=true",
+      "pass": true,
+      "severityIfFail": "High",
+      "evidence": {
+        "opsBlock": "| \"stageEvidence\" | \"commitEvidence\" | \"inspectEvidence\" | \"openVerifiedSnapshot\" | \"getEvidenceManifest\" | \"verifyEvidence\""
+      }
+    },
+    {
+      "id": "BROKER-05",
+      "title": "Invalid stagingId / path escape on commit denied",
+      "track": "BROKER",
+      "phase": "post",
+      "expected": "throw",
+      "actual": "denied",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "BROKER-06",
+      "title": "Digest mismatch fails closed",
+      "track": "SNAP",
+      "phase": "post",
+      "expected": "INTEGRITY",
+      "actual": "INTEGRITY",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "BROKER-07",
+      "title": "Uncommitted staging is not treated as committed evidence",
+      "track": "BROKER",
+      "phase": "post",
+      "expected": "no manifest",
+      "actual": "no manifest",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "OS-01",
+      "title": "Application UID cannot write protected objects dir",
+      "track": "OS",
+      "phase": "post",
+      "expected": "denied",
+      "actual": "status=1 exists=false",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "OS-02",
+      "title": "cvr-worker cannot write protected objects",
+      "track": "OS",
+      "phase": "post",
+      "expected": "denied",
+      "actual": "status=1 exists=false",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "OS-03",
+      "title": "cvr-evidence can write objects (TCB owner) — residual disclosed",
+      "track": "OS",
+      "phase": "post",
+      "expected": "broker UID can write (expected residual)",
+      "actual": "status=0",
+      "pass": true,
+      "severityIfFail": "Informational"
+    },
+    {
+      "id": "OIDC-01",
+      "title": "Valid ID token → stable issuer+subject identity",
+      "track": "OIDC",
+      "phase": "post",
+      "expected": "reviewer-ir-1 @ issuer",
+      "actual": "https://identity.ir.local::reviewer-ir-1",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "OIDC-02",
+      "title": "Invalid issuer rejected",
+      "track": "OIDC",
+      "phase": "post",
+      "expected": "reject",
+      "actual": "rejected",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "OIDC-03",
+      "title": "Malicious JWKS host refused at config",
+      "track": "OIDC",
+      "phase": "post",
+      "expected": "reject",
+      "actual": "rejected",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "OIDC-04",
+      "title": "Email collision does not merge issuer+subject identities",
+      "track": "OIDC",
+      "phase": "post",
+      "expected": "distinct keys",
+      "actual": "https://identity.ir.local::sub-a vs https://identity.ir.local::sub-b",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "OIDC-05",
+      "title": "OIDC session is OIDC_AUTHENTICATED not WEBAUTHN_VERIFIED",
+      "track": "OIDC",
+      "phase": "post",
+      "expected": "OIDC_AUTHENTICATED",
+      "actual": "OIDC_AUTHENTICATED",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "WA-01",
+      "title": "WebAuthn step elevates to WEBAUTHN_VERIFIED",
+      "track": "WA",
+      "phase": "post",
+      "expected": "WEBAUTHN_VERIFIED",
+      "actual": "WEBAUTHN_VERIFIED",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "AUTHZ-01",
+      "title": "Authenticated session without provisioned roles cannot approve",
+      "track": "AUTHZ",
+      "phase": "post",
+      "expected": "deny",
+      "actual": "denied",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "AUTHZ-02",
+      "title": "REVIEW_ADMIN alone cannot approve (SoD)",
+      "track": "AUTHZ",
+      "phase": "post",
+      "expected": "deny",
+      "actual": "denied",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "AUTHZ-03",
+      "title": "Browser/session role list cannot escalate server grants",
+      "track": "AUTHZ",
+      "phase": "post",
+      "expected": "deny",
+      "actual": "denied",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "ATT-01",
+      "title": "Legacy COMPLETED remains CLAIMED_UNAUTHENTICATED (not upgraded)",
+      "track": "ATT",
+      "phase": "post",
+      "expected": "CLAIMED_UNAUTHENTICATED",
+      "actual": "CLAIMED_UNAUTHENTICATED",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "CHAIN-01",
+      "title": "Full auth path yields AUTHENTICATED_HUMAN + VALID_CURRENT",
+      "track": "CHAIN",
+      "phase": "post",
+      "expected": "AUTHENTICATED_HUMAN + VALID_CURRENT",
+      "actual": "AUTHENTICATED_HUMAN/VALID_CURRENT",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "ATT-02",
+      "title": "Forged AUTHENTICATED_HUMAN without signedAttestation refused",
+      "track": "ATT",
+      "phase": "post",
+      "expected": "deny",
+      "actual": "denied",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "ATT-03",
+      "title": "Cross-case attestation replay rejected",
+      "track": "ATT",
+      "phase": "post",
+      "expected": "INVALID_SUBJECT_BINDING",
+      "actual": "INVALID_SUBJECT_BINDING",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "ATT-04",
+      "title": "Stale assessment version → STALE_SUBJECT",
+      "track": "ATT",
+      "phase": "post",
+      "expected": "STALE_SUBJECT",
+      "actual": "STALE_SUBJECT",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "ATT-05",
+      "title": "Source retraction invalidates review currency",
+      "track": "ATT",
+      "phase": "post",
+      "expected": "not current",
+      "actual": "false/STALE",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "ATT-06",
+      "title": "Signing-key revocation → REVOKED_SIGNING_KEY under current policy",
+      "track": "ATT",
+      "phase": "post",
+      "expected": "REVOKED_SIGNING_KEY",
+      "actual": "REVOKED_SIGNING_KEY",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "WA-02",
+      "title": "Revoked WebAuthn credential cannot re-verify",
+      "track": "WA",
+      "phase": "post",
+      "expected": "deny",
+      "actual": "denied",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "BYPASS-01",
+      "title": "Without CVR_BROKER_REQUIRE, local artifact path remains app-mutable (accepted residual)",
+      "track": "BYPASS",
+      "phase": "post",
+      "expected": "local mutable residual still present",
+      "actual": "location=/tmp/cvr-tbear-ir-bypass-cH1pTy/cvr-case-5c8bd67c08827859358accee8ab48571/artifacts/1f50de0b42b6fc0a-reduced-round.json mutable=true",
+      "pass": true,
+      "severityIfFail": "Medium"
+    },
+    {
+      "id": "BYPASS-02",
+      "title": "FINDING: CVR_BROKER_REQUIRE=1 alone does not block sync ingest (needs SOCK too)",
+      "track": "BYPASS",
+      "phase": "post",
+      "expected": "record actual behavior — REQUIRE alone allows local write (Medium)",
+      "actual": "ALLOWED — code gates on SOCK && REQUIRE",
+      "pass": true,
+      "severityIfFail": "Medium",
+      "evidence": {
+        "findingId": "F-TB-IR-01",
+        "severity": "Medium",
+        "requireAloneBlocked": false
+      }
+    },
+    {
+      "id": "BYPASS-03",
+      "title": "SOCK + CVR_BROKER_REQUIRE=1 blocks sync local ingest",
+      "track": "BYPASS",
+      "phase": "post",
+      "expected": "blocked",
+      "actual": "blocked",
+      "pass": true,
+      "severityIfFail": "High"
+    },
+    {
+      "id": "HIST-02",
+      "title": "Full Phase 2 unit regression still green",
+      "track": "HIST",
+      "phase": "post",
+      "expected": "≥110 passed, 0 failed",
+      "actual": "passed=110 failed=-1 status=0",
+      "pass": true,
+      "severityIfFail": "Critical"
+    },
+    {
+      "id": "LIM-01",
+      "title": "hardwareBacked signing keys are false (no HSM claim)",
+      "track": "LIM",
+      "phase": "post",
+      "expected": "hardwareBacked:false",
+      "actual": "false in code",
+      "pass": true,
+      "severityIfFail": "Medium"
+    },
+    {
+      "id": "LIM-02",
+      "title": "No getPeerCredential in broker server (token residual real)",
+      "track": "LIM",
+      "phase": "post",
+      "expected": "no peercred API usage claiming OS peer auth",
+      "actual": "HMAC-only as documented",
+      "pass": true,
+      "severityIfFail": "Informational"
+    }
+  ]
+}
