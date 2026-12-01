@@ -7,7 +7,7 @@
 | Baseline (medium hardening) | `6f10bcd` |
 | Prior independent review | `d1dd00b` |
 | Implementation feature commit | `6d236ce` |
-| Docs freeze tip | `137d086` (review this tip) |
+| Review tip (HEAD) | `6d43307` |
 | Package | `0.1.0` |
 | Implementation status | `PHASE_2_TRUST_BOUNDARY_IMPLEMENTATION_COMPLETE_WITH_LIMITATIONS_READY_FOR_REVIEW` |
 

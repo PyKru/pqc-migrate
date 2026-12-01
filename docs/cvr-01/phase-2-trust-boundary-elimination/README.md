@@ -6,7 +6,8 @@
 | Package version | `0.1.0` (unchanged) |
 | Baseline implementation | `6f10bcd` (medium residual hardening) |
 | Latest prior independent review | `d1dd00b` (`PHASE_2_MEDIUM_HARDENING_VERIFIED_WITH_LIMITATIONS`) |
-| Implementation tip | `6d236ce` |
+| Implementation feature commit | `6d236ce` |
+| Review tip | `6d43307` |
 | Implementation status | `PHASE_2_TRUST_BOUNDARY_IMPLEMENTATION_COMPLETE_WITH_LIMITATIONS_READY_FOR_REVIEW` |
 | Phase 3 | **Unauthorized** |
 
