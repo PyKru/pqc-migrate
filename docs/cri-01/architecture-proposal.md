@@ -12,6 +12,8 @@
 
 **Proposal completion ≠ implementation authorization.**
 
+Joint CRI-01∥CRI-02 shared model (design freeze candidate): [`docs/cri/shared-research-model/`](../cri/shared-research-model/) — status `CRI_RESEARCH_MODEL_DESIGN_COMPLETE_PENDING_AUTHORIZATION`.
+
 ## Companion documents
 
 | Doc | Role |

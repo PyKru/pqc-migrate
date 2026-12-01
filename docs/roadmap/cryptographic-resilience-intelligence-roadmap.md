@@ -258,17 +258,21 @@ Do **not** claim independent verification of unpublished underlying math without
 | Field | Value |
 |---|---|
 | Authorization to implement | **Not granted** |
+| Design status | **`CRI_RESEARCH_MODEL_DESIGN_COMPLETE_PENDING_AUTHORIZATION`** |
+| Design pack | [`docs/cri/shared-research-model/`](../cri/shared-research-model/) |
 | Immediate blocker | CRI-00 still `AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION` |
-| Existing design seed | [`docs/cri-01/`](../cri-01/) proposal pack @ `a4b8e38` (foundation-oriented; must be extended jointly for attack-complexity dimensions before impl) |
+| Existing design seed | [`docs/cri-01/`](../cri-01/) @ `a4b8e38` + joint shared-model pack |
 
-### Joint design tasks (future docs/architecture — still not implementation auth)
+### Joint design tasks
 
-- [ ] Shared parameter-aware research model spanning foundations **and** attack-complexity dimensions — *prereq: separate design authorization if beyond current proposal; A5 before code*
-- [ ] Single ParameterSet / AlgebraicStructure / Evidence / Claim-dimension identity scheme used by both capabilities — *prereq: joint design*
-- [ ] Explicit mapping: foundation classification ↔ research-result applicability — *prereq: joint design*
-- [ ] Adversarial consistency suite plan (no contradictory auto-claims between CRI-01 and CRI-02) — *prereq: joint design*
+- [x] Shared parameter-aware research model spanning foundations **and** attack-complexity dimensions — *design complete; impl unauthorized*
+- [x] Single ParameterSet / AlgebraicStructure / Evidence / Claim-dimension identity scheme — *design complete; impl unauthorized*
+- [x] Explicit mapping: foundation classification ↔ research-result applicability — *design complete; impl unauthorized*
+- [x] Adversarial consistency suite plan (ADV-SRM-*) — *design complete; execution unauthorized*
+- [ ] Runtime implementation of shared model — *prereq: A5; CRI-00 as applicable*
+- [ ] Automated ADV-SRM adversarial suite execution + IR — *prereq: impl*
 
-**Does not authorize coding.** Describing this sequence is roadmap planning only.
+**Design completion ≠ coding authorization.** Immediate state remains CRI-00 awaiting external decisions.
 
 ---
 
@@ -602,7 +606,8 @@ Prohibited unless separately proposed, reviewed, and approved:
 | 2026-12-01 | CRI-00 disposition → monitoring hold | `68597c2` … `e37de8f` |
 | 2026-12-01 | CRI-01 architecture proposal (pending auth) | `a4b8e38` |
 | 2026-12-01 | Executable CRI engineering roadmap established | this commit; `CRI_EXECUTION_ROADMAP_ESTABLISHED` |
-| 2026-12-01 | CRI-01 and CRI-02 to be **designed together** on a shared parameter-aware research model; impl may stage later; CRI-00 immediate hold unchanged | this roadmap revision |
+| 2026-12-01 | CRI-01 and CRI-02 to be **designed together** on a shared parameter-aware research model; impl may stage later; CRI-00 immediate hold unchanged | `3c385e1` roadmap |
+| 2026-12-01 | Shared research model architecture + adversarial design review complete (pending authorization) | `docs/cri/shared-research-model/`; `CRI_RESEARCH_MODEL_DESIGN_COMPLETE_PENDING_AUTHORIZATION` |
 
 ### Primary sources
 
