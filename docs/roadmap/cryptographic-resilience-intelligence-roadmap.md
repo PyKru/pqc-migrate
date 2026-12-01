@@ -8,7 +8,8 @@
 | Implementation authorization | **NONE** |
 | Phase 3 authorization | **EXPLICITLY NOT GRANTED** |
 | Roadmap status | `CRI_ROADMAP_UPDATED_WITH_PHASE_2_INDEPENDENT_VERDICT_AND_RESIDUAL_DISPOSITION_GATE` |
-| CRI-00 residual disposition complete? | **No** — register defined; formal per-finding decisions still required |
+| CRI-00 residual disposition complete? | **No** — **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
+| Authoritative CRI-00 artifacts | [`docs/cvr-01/cri-00/decision-dossiers.md`](../cvr-01/cri-00/decision-dossiers.md) · [`docs/cvr-01/cri-00/residual-risk-disposition.md`](../cvr-01/cri-00/residual-risk-disposition.md) |
 
 **Path decision:** No prior Cryptographic Resilience Intelligence roadmap existed in-repo. This file is created under `docs/roadmap/` as specified by CRI-ROADMAP-UPDATE-02. Related but distinct roadmaps (`docs/design/roadmap.md`, discovery/migration roadmaps) are not replaced.
 
@@ -171,8 +172,8 @@ Authoritative descriptions and severities are taken **verbatim in substance** fr
 
 All eight findings F-TB-IR-01…08 are present below. **None are silently closed.**
 
-**CRI-00 disposition status for every finding:** `Open — pending formal decision owner`  
-(Proposed classification and compensating controls are planning inputs, not completed acceptance.)
+**CRI-00 disposition status for every finding:** see authoritative register — currently **`PENDING_AUTHORITY`** for all eight ([`residual-risk-disposition.md`](../cvr-01/cri-00/residual-risk-disposition.md)).  
+Dossiers: [`decision-dossiers.md`](../cvr-01/cri-00/decision-dossiers.md). Engineering recommendations are **not** owner approvals.
 
 ---
 
@@ -187,7 +188,7 @@ All eight findings F-TB-IR-01…08 are present below. **None are silently closed
 | Security boundary | Evidence custody / optional broker enforcement |
 | Exploitability | Misconfiguration: operator sets REQUIRE without SOCK → local mutable artifacts remain |
 | Impact | Evidence integrity assumptions may be weaker than operators believe |
-| Status (CRI-00) | Open — pending formal decision owner |
+| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
 | Classification (proposed) | **Conditional risk** |
 | Compensating controls | Require `SOCK && REQUIRE` in ops runbooks; prefer `ingestResearchArtifactWithBrokerCustody`; document gate clearly |
 | Residual exposure | Non-broker ingest path remains if misconfigured |
@@ -209,7 +210,7 @@ All eight findings F-TB-IR-01…08 are present below. **None are silently closed
 | Security boundary | App ↔ broker authentication |
 | Exploitability | Process that can read broker token can invoke broker ops |
 | Impact | Broker API abuse; object mutation still OS-denied without broker UID |
-| Status (CRI-00) | Open — pending formal decision owner |
+| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
 | Classification (proposed) | **Conditional risk** |
 | Compensating controls | Token secrecy (mode/secret store); `0700` store ownership; future native peer-cred helper |
 | Residual exposure | Token theft ⇒ broker API access |
@@ -231,7 +232,7 @@ All eight findings F-TB-IR-01…08 are present below. **None are silently closed
 | Security boundary | Evidence authenticity/integrity under broker compromise |
 | Exploitability | Requires broker process or UID compromise |
 | Impact | Full evidence mutation authority |
-| Status (CRI-00) | Open — pending formal decision owner |
+| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
 | Classification (proposed) | **Conditional risk** (inherent TCB class) — may be **foundational blocker** for claims that deny broker-compromise impact |
 | Compensating controls | Least privilege; host hardening; audit JSONL; no false “broker self-protection” claims |
 | Residual exposure | Broker compromise ⇒ evidence compromise |
@@ -253,7 +254,7 @@ All eight findings F-TB-IR-01…08 are present below. **None are silently closed
 | Security boundary | Same-UID evidence mutation (non-broker mode) |
 | Exploitability | App UID can mutate local artifact files when broker not used |
 | Impact | Re-opens prior M3-class risk for non-broker deployments |
-| Status (CRI-00) | Open — pending formal decision owner |
+| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
 | Classification (proposed) | **Foundational blocker for CRI-01** if CRI-01 is authorized without mandatory broker custody; otherwise **conditional risk** under broker-required deployments |
 | Compensating controls | Mandate broker custody for research-intel workloads; `CVR_BROKER_REQUIRE`+SOCK; prohibit relying on local path for trusted conclusions |
 | Residual exposure | Same-UID TOCTOU on local artifacts |
@@ -275,7 +276,7 @@ All eight findings F-TB-IR-01…08 are present below. **None are silently closed
 | Security boundary | Reviewer authentication assurance |
 | Exploitability | If test mode enabled in production, assurance can be forged |
 | Impact | Authenticated review claims become invalid |
-| Status (CRI-00) | Open — pending formal decision owner |
+| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
 | Classification (proposed) | **Conditional risk** — **foundational blocker** for production authenticated-review claims if test mode is reachable |
 | Compensating controls | Refuse `CVR_IDENTITY_TEST_MODE` outside test; production WebAuthn finish path only |
 | Residual exposure | Test-mode misuse |
@@ -297,7 +298,7 @@ All eight findings F-TB-IR-01…08 are present below. **None are silently closed
 | Security boundary | Attestation key custody |
 | Exploitability | Host compromise may expose software private keys |
 | Impact | Attestation forging if signing keys stolen |
-| Status (CRI-00) | Open — pending formal decision owner |
+| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
 | Classification (proposed) | **Operational limitation** |
 | Compensating controls | File mode `0600`; host hardening; honest `hardwareBacked: false`; future HSM only if separately authorized |
 | Residual exposure | Software key theft |
@@ -319,7 +320,7 @@ All eight findings F-TB-IR-01…08 are present below. **None are silently closed
 | Security boundary | OS identity isolation (Windows) |
 | Exploitability | N/A on unsupported platform — claims must not assert Windows isolation |
 | Impact | Cannot deploy TB-1 OS isolation claims on Windows |
-| Status (CRI-00) | Open — pending formal decision owner |
+| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
 | Classification (proposed) | **Operational limitation** |
 | Compensating controls | Document Linux-only isolation support; refuse Windows production claims |
 | Residual exposure | Unsupported platform |
@@ -341,7 +342,7 @@ All eight findings F-TB-IR-01…08 are present below. **None are silently closed
 | Security boundary | Assurance completeness |
 | Exploitability | Untested edge races/rotation/restart scenarios may hide defects |
 | Impact | Residual uncertainty in coverage, not a demonstrated break of verified probes |
-| Status (CRI-00) | Open — pending formal decision owner |
+| Status (CRI-00) | `PENDING_AUTHORITY` — see `docs/cvr-01/cri-00/` |
 | Classification (proposed) | **Operational limitation** |
 | Compensating controls | Expand probe matrix under separate authorization; keep coverage gaps visible |
 | Residual exposure | Unknown unknowns in untested choreography |
@@ -406,11 +407,11 @@ Proposed status when done: `CRI_00_RESIDUAL_DISPOSITION_COMPLETE`
 
 | Requirement | Status |
 |---|---|
-| Each of F-TB-IR-01…08 has remediated / accepted / deferred / blocker designation | **Not met** — all Open pending decision owner |
-| Compensating controls documented for accepted items | Pending |
-| Blockers for dependent work explicit | Proposed in register; not finalized |
+| Each of F-TB-IR-01…08 has remediated / accepted / deferred / blocker designation | **Not met** — dossiers recommend actions; all decisions **`PENDING_AUTHORITY`** ([cri-00](../cvr-01/cri-00/residual-risk-disposition.md)) |
+| Compensating controls documented for accepted items | N/A until owner accepts; controls proposed in dossiers |
+| Blockers for dependent work explicit | Evaluated in dossiers; F-TB-IR-04/01/05 highlighted for CRI-01 |
 
-**CRI-00 residual disposition is NOT complete.**
+**CRI-00 residual disposition is NOT complete.** Status: **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`**.
 
 ### CRI-01 authorization gate (dependency-based)
 
@@ -639,7 +640,7 @@ Shared dependencies: CVR Phase 2 evidence integrity, provenance, authenticated r
 |---|---|---|---|
 | 0a | Phase 2 TBEAR implementation | Done | `6d236ce` |
 | 0b | Independent review | Done | `ff9682c` / Outcome A |
-| 0c | CRI-00 residual disposition | **In progress (register only)** | Outcome B incomplete |
+| 0c | CRI-00 residual disposition | **In progress** — dossiers at `docs/cvr-01/cri-00/`; **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** | Outcome B incomplete (pending authority) |
 | 1 | CRI-01 | Proposal | CRI-00 gate + separate authorization |
 | 2 | CRI-02 | Proposal | Separate authorization |
 | 3 | CRI-03 | Proposal | Separate authorization |
@@ -763,6 +764,7 @@ Future work packages named here require **separate authorization**.
 | 2026-12-01 | Independent TBEAR review recorded | `ff9682c`; verdict `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
 | 2026-12-01 | CRI roadmap updated with residual disposition **gate** (Outcome B incomplete) | `308c315`; status `CRI_ROADMAP_UPDATED_WITH_PHASE_2_INDEPENDENT_VERDICT_AND_RESIDUAL_DISPOSITION_GATE` |
 | 2026-12-01 | Baseline section re-verified: HEAD ≠ `ff9682c` after roadmap commit | Docs-only clarification; no CRI/Phase-3 implementation |
+| 2026-12-01 | CRI-00 formal disposition dossiers prepared; all findings `PENDING_AUTHORITY` | `docs/cvr-01/cri-00/`; status `CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE` |
 
 ### Primary sources
 
