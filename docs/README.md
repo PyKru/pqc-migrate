@@ -1,39 +1,151 @@
 # Documentation index
 
-PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative docs live in topic folders below.
+PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narrative docs live in topic folders below.
+
+**Approach:** evidence-driven, auditable, security-conscious discovery of quantum-vulnerable cryptography; parameter-aware research-to-impact analysis; controlled migration support. Documentation ≠ implementation ≠ independent assurance ≠ third-party certification. Lab and synthetic results are never production accuracy claims.
+
+**Current baseline (CRI product tip for scientific/ops eval):** `944612e` · schema `cri-srm-1.6.0` · ENG-16 `VERIFIED_WITH_LIMITATIONS`.
+
+---
+
+## Current position
+
+| Layer | Position |
+|-------|----------|
+| Discovery / inventory / intelligence foundation | Implemented; multiple assurance tracks closed with retained limitations |
+| CVR-01 Phase 1–2 (TBEAR) | Independently verified with limitations |
+| CRI-01 / CRI-02 through ENG-16 | Research-to-impact + operational reconciliation coherent; independently reviewed with limitations |
+| CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
+| Phase 3 · CRI-03/04/05 | **Not authorized** |
+| BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
+| BENCH-03 / BENCH-04 | Proposal only — both tracks `NOT_AUTHORIZED` |
+| Enterprise readiness | **Not claimed** |
+
+**Next authorized direction (when decided):** controlled-pilot / operational acceptance using ENG-16 evidence — not automatic continuous ingest, scale expansion, or unqualified enterprise claims.
+
+**App docs landing:** `npm run dev` → `/docs` (dashboard `/`).  
+**Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md).
+
+---
 
 ## Layout
 
-| Folder | Contents |
-|--------|----------|
-| [`intelligence/`](./intelligence/) | Cryptographic vulnerability intelligence (research → exposure → recommend) |
-| [`discovery/`](./discovery/) | Cryptographic discovery engine docs |
-| [`design/`](./design/) | Architecture, threat model, roadmap, products, vision, development |
+| Folder / doc | Contents |
+|--------------|----------|
+| [`roadmap/`](./roadmap/) | **Authoritative roadmaps** (platform master + CRI execution) |
+| [`cri/`](./cri/) | CRI engineering packs ENG-01…16 + shared research model |
+| [`cri-01/`](./cri-01/) | CRI-01 architecture / taxonomy / semantics proposals |
+| [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold packs |
+| [`assurance/`](./assurance/) | E2E exposure-decision, INV-CUST, CVR exercise packs |
+| [`benchmarks/`](./benchmarks/) | Competitive / capability benchmark reports (e.g. BENCH-01) |
+| [`bench-02/`](./bench-02/) | Scientific corpus eval v1 (frozen artifacts + harness) |
+| [`bench-02-review/`](./bench-02-review/) | BENCH-02-R1 validity / leakage / re-eval |
+| [`bench-02-r2/`](./bench-02-r2/) | Primary-source remediation corpus (provisional labels) |
+| [`bench-02-r3/`](./bench-02-r3/) | Holdout custody / independent-gold blocker record |
+| [`bench-02-external-review/`](./bench-02-external-review/) | EXT-SCI-01 blinded engagement prep (unsent) |
+| [`ext-sci-02/`](./ext-sci-02/) | Reviewer identification strategy (0 contacts sent) |
+| [`bench-auth/`](./bench-auth/) | BENCH-03/04 authorization proposals + gate status |
+| [`intelligence/`](./intelligence/) | Vulnerability intelligence (research → exposure → recommend) |
+| [`discovery/`](./discovery/) | Cryptographic discovery engine |
+| [`design/`](./design/) | Architecture, threat model, product map, vision |
 | [`getting-started/`](./getting-started/) | Install + verify matrix, API reference |
-| [`security/`](./security/) | Certification, standards, evidence, scanning, compliance overview |
+| [`security/`](./security/) | Certification honesty, scanning, standards, compliance |
 | [`pilot/`](./pilot/) | Pilot phase, acceptance, custody, design-partner invite |
 | [`migration/`](./migration/) | Migration guides, compatibility, interop, performance |
 | [`milestones/`](./milestones/) | Version milestone checklists |
-| [`evidence/`](./evidence/) | Machine evidence JSON + external review (**path stable for CI**) |
-| [`media/`](./media/) | Workflow diagrams, social preview, demo GIF/MP4 |
-| [`migration/provider-compatibility.md`](./migration/provider-compatibility.md) | **Centralized** provider capability matrix (AWS mock vs live) |
+| [`evidence/`](./evidence/) | Machine evidence JSON + external review (**CI-stable paths**) |
+| [`media/`](./media/) | Workflow diagrams, social preview, demo capture notes |
+| [`adr/`](./adr/) | Architecture decision records |
+| [`compliance/`](./compliance/) | Control-mapping templates |
+| [`providers/`](./providers/) | OQS capability boundary / future CryptoProvider requirements |
 | [`competitive-landscape.md`](./competitive-landscape.md) | External PQC tooling landscape (evidence-graded) |
-| [`competitive-capability-matrix.md`](./competitive-capability-matrix.md) | Capability matrix vs peers (A–E categories) |
-| [`product-differentiation.md`](./product-differentiation.md) | Differentiation + top opportunities |
+| [`competitive-capability-matrix.md`](./competitive-capability-matrix.md) | Capability matrix vs peers |
+| [`competitive-executive-summary.md`](./competitive-executive-summary.md) | Executive competitive summary |
+| [`competitive-benchmark-v3-summary.md`](./competitive-benchmark-v3-summary.md) | Benchmark v3 summary |
+| [`product-differentiation.md`](./product-differentiation.md) | Differentiation + opportunities |
 | [`cbom-interoperability.md`](./cbom-interoperability.md) | CycloneDX 1.6 CBOM export/import |
 | [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md) | CBOM phased roadmap |
 | [`adapter-architecture.md`](./adapter-architecture.md) | Optional pqcscan / OQS adapters |
-| [`provider-compatibility.md`](./provider-compatibility.md) | Interop lens (SoT remains migration/) |
-| [`providers/oqs-capability-boundary.md`](./providers/oqs-capability-boundary.md) | OQS detection ≠ execution |
-| [`providers/future-cryptoprovider-bundle.md`](./providers/future-cryptoprovider-bundle.md) | Requirements before OQS may execute |
-| [`evidence/external/`](./evidence/external/) | External interop evidence + verify |
+| [`provider-compatibility.md`](./provider-compatibility.md) | Interop lens (SoT remains [`migration/provider-compatibility.md`](./migration/provider-compatibility.md)) |
+| [`production-orchestration-gap-analysis.md`](./production-orchestration-gap-analysis.md) | Orchestration gaps |
 | [`evidence-package-specification.md`](./evidence-package-specification.md) | Design-partner evidence package |
 | [`interoperability-validation.md`](./interoperability-validation.md) | Interop validation matrix |
 
-**App docs landing:** run `npm run dev` and open `/docs` (dashboard remains `/`).  
-**Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md) (4–6 week evaluation).
-| [`adr/`](./adr/) | Architecture decision records |
-| [`compliance/`](./compliance/) | Control-mapping templates |
+---
+
+## Roadmaps (start here for direction)
+
+| Doc | Role |
+|-----|------|
+| [`roadmap/pqc-migration-platform-master-roadmap.md`](./roadmap/pqc-migration-platform-master-roadmap.md) | **Platform master roadmap** — status, completed milestones, pending gates, authorization register |
+| [`roadmap/cryptographic-resilience-intelligence-roadmap.md`](./roadmap/cryptographic-resilience-intelligence-roadmap.md) | **CRI execution roadmap** — checkbox governance; does not by itself authorize implementation |
+| [`design/roadmap.md`](./design/roadmap.md) | Historical / product milestone roadmap (not CRI execution SoT) |
+| [`discovery/implementation-roadmap.md`](./discovery/implementation-roadmap.md) · [`discovery/discovery-accuracy-roadmap.md`](./discovery/discovery-accuracy-roadmap.md) | Discovery tracks |
+| [`intelligence/implementation-roadmap.md`](./intelligence/implementation-roadmap.md) | Intelligence track |
+| [`migration/assurance-remediation-roadmap.md`](./migration/assurance-remediation-roadmap.md) | Assurance remediation |
+| [`cbom-interoperability-roadmap.md`](./cbom-interoperability-roadmap.md) | CBOM phases |
+
+---
+
+## CRI — Cryptographic Resilience Intelligence
+
+Shared parameter-aware research model → foundations → complexity → multi-asset impact → operational reconciliation.
+
+| Pack | Role |
+|------|------|
+| [`cri-01/`](./cri-01/) | Architecture proposal, foundation taxonomy, claim semantics, trust dependencies |
+| [`cri/shared-research-model/`](./cri/shared-research-model/) | Entity model, ERD, states, provenance |
+| [`cri/engineering-01/`](./cri/engineering-01/) … [`engineering-16/`](./cri/engineering-16/) | Authorized ENG slices (implementation + independent reviews) |
+| [`cri/engineering-15/`](./cri/engineering-15/) | Operational reconciliation MVP (`cri-srm-1.6.0`) |
+| [`cri/engineering-16/independent-review.md`](./cri/engineering-16/independent-review.md) | ENG-16 verdict `VERIFIED_WITH_LIMITATIONS` |
+| [`cvr-01/cri-00/`](./cvr-01/cri-00/) | CRI-00 external decision hold, escalation, monitoring |
+
+**Authorized now (CRI-01/02 lineage):** maintain and operate the reviewed tip; docs/governance.  
+**Not authorized:** Phase 3, CRI-03/04/05, continuous research ingest without separate approval, enterprise-ready claims.
+
+---
+
+## CVR-01 — Cryptographic Validation and Review
+
+| Entry | Role |
+|-------|------|
+| [`cvr-01/README.md`](./cvr-01/README.md) | Phase status + non-negotiable boundaries |
+| [`cvr-01/phase-2/`](./cvr-01/phase-2/) | Phase 2 proposal / scope / implementation reports |
+| [`cvr-01/phase-2-trust-boundary-elimination/`](./cvr-01/phase-2-trust-boundary-elimination/) | TBEAR architecture (broker, OIDC, WebAuthn, attestations) |
+| [`cvr-01/phase-2-trust-boundary-independent-review/`](./cvr-01/phase-2-trust-boundary-independent-review/) | Independent TBEAR verdict pack |
+| [`cvr-01/phase-2-remediation/`](./cvr-01/phase-2-remediation/) · [`phase-2-remediation-independent-review/`](./cvr-01/phase-2-remediation-independent-review/) | High-finding remediation + IR |
+| [`cvr-01/phase-2-medium-residual-hardening/`](./cvr-01/phase-2-medium-residual-hardening/) · [`phase-2-medium-hardening-independent-review/`](./cvr-01/phase-2-medium-hardening-independent-review/) | Medium residual hardening + IR |
+| [`assurance/cryptographic-vulnerability-response/`](./assurance/cryptographic-vulnerability-response/) | Emergency CVR exercise / acceptance |
+
+---
+
+## Scientific benchmarks & external review
+
+Honesty rules for this track: **no fabricated reviewers**, provisional labels ≠ independent gold, holdout is **`NOT_SEALED`** until real custody, BENCH-03/04 stay gated.
+
+| Pack | Role |
+|------|------|
+| [`benchmarks/cri-bench-01/`](./benchmarks/cri-bench-01/) | BENCH-01 competitive / capability positioning |
+| [`bench-02/`](./bench-02/) | Initial ≥200-case corpus + harness against pinned tip |
+| [`bench-02-review/`](./bench-02-review/) | R1 validity review → remediation required |
+| [`bench-02-r2/`](./bench-02-r2/) | Primary-source corpus + provisional protocol labels |
+| [`bench-02-r3/`](./bench-02-r3/) | Independent-gold / holdout custody blocker record |
+| [`bench-02-external-review/`](./bench-02-external-review/) | EXT-SCI-01 blinded packet (preparation only) |
+| [`ext-sci-02/`](./ext-sci-02/) | Candidate ID + unsent outreach drafts |
+| [`bench-auth/`](./bench-auth/) | BENCH-03 scale + BENCH-04 CBOM proposals; gate = `NOT_AUTHORIZED` |
+
+---
+
+## Assurance tracks (discovery / exposure / custody)
+
+| Pack | Role |
+|------|------|
+| [`assurance/end-to-end-exposure-decision/`](./assurance/end-to-end-exposure-decision/) | E2E exposure-decision independent review + remediations |
+| [`assurance/inventory-custody/`](./assurance/inventory-custody/) | INV-CUST remediation reports |
+| [`discovery/`](./discovery/) | Discovery architecture, passive network, SEM, accuracy |
+| [`intelligence/`](./intelligence/) | Knowledge model, exposure assessment, recommendations |
+
+---
 
 ## Root (do not relocate casually)
 
@@ -47,28 +159,34 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [`CONTRACTS.md`](../CONTRACTS.md) | Normative v0.1.0 IDL — locked by tests |
 | [`LIMITATIONS.md`](../LIMITATIONS.md) | Progressive limitations — locked by gates / claim verifier |
 
+---
+
 ## Design & planning
 
 | Doc | Role |
 |-----|------|
 | [architecture.md](./design/architecture.md) | Technical blueprint |
 | [threat-model.md](./design/threat-model.md) | Adversaries, boundaries, mitigations |
-| [roadmap.md](./design/roadmap.md) | Milestones and acceptance criteria |
+| [roadmap.md](./design/roadmap.md) | Product milestones (see also [`roadmap/`](./roadmap/)) |
 | [DEVELOPMENT.md](./design/DEVELOPMENT.md) | Local development notes |
 | [PRODUCTS.md](./design/PRODUCTS.md) | Product surface map |
 | [VISION-CHECKLIST.md](./design/VISION-CHECKLIST.md) | Vision checklist |
+
+---
 
 ## Getting started & ops
 
 | Doc | Role |
 |-----|------|
 | [install.md](./getting-started/install.md) | Clean-machine install + verify matrix |
+| [api-reference.md](./getting-started/api-reference.md) | HTTP / API surface |
 | [pilot-readiness.md](./pilot/pilot-readiness.md) | Pilot pack |
 | [production-custody.md](./pilot/production-custody.md) | AWS KMS / production go-no-go |
 | [enterprise-deployment.md](./pilot/enterprise-deployment.md) | Deploy patterns |
-| [api-reference.md](./getting-started/api-reference.md) | HTTP / API surface |
 
-## Security & assurance
+---
+
+## Security & assurance (product)
 
 | Doc | Role |
 |-----|------|
@@ -78,6 +196,10 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [security-scanning.md](./security/security-scanning.md) | Scanner matrix |
 | [cryptographic-standards.md](./security/cryptographic-standards.md) | FIPS 203/204/205 usage |
 | [compliance.md](./security/compliance.md) | Compliance pointers |
+| [oqs-capability-boundary.md](./providers/oqs-capability-boundary.md) | OQS detection ≠ execution |
+| [future-cryptoprovider-bundle.md](./providers/future-cryptoprovider-bundle.md) | Requirements before OQS may execute |
+
+---
 
 ## Pilot & enterprise phase
 
@@ -89,20 +211,24 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [reference-estate-demo.md](./pilot/reference-estate-demo.md) | Reproducible enterprise-estate procedure |
 | [design-partner-invite.md](./pilot/design-partner-invite.md) | Invite pack |
 | [design-partner-evaluation-checklist.md](./pilot/design-partner-evaluation-checklist.md) | Partner evaluation checklist |
-| [dependabot-review-2026-11-30.md](./pilot/dependabot-review-2026-11-30.md) | Dependabot decisions (all deferred) |
+| [dependabot-review-2026-11-30.md](./pilot/dependabot-review-2026-11-30.md) | Dependabot decisions |
 | [github-presentation-checklist.md](./pilot/github-presentation-checklist.md) | GitHub metadata owner checklist |
-| [evidence-integrity-verification.md](./pilot/evidence-integrity-verification.md) | Evidence integrity final verification |
+| [evidence-integrity-verification.md](./pilot/evidence-integrity-verification.md) | Evidence integrity verification |
 | [rsa-historical-playbook.md](./pilot/rsa-historical-playbook.md) | Break-glass historical playbook |
 | [REGISTER.md](./evidence/REGISTER.md) | Authoritative evidence register |
 | [provider-compatibility.md](./migration/provider-compatibility.md) | Authoritative provider capability matrix |
 
-## Milestones (archive-ish)
+---
+
+## Milestones
 
 | Doc | Role |
 |-----|------|
 | [MILESTONE-0.1.0.md](./milestones/MILESTONE-0.1.0.md) | 0.1.0 criteria |
 | [MILESTONE-0.1.0-PILOT-READINESS.md](./milestones/MILESTONE-0.1.0-PILOT-READINESS.md) | Pilot readiness milestone |
 | [MILESTONE-0.1.0-VALIDATION-GAP.md](./milestones/MILESTONE-0.1.0-VALIDATION-GAP.md) | Validation gaps |
+
+---
 
 ## Compatibility & migration
 
@@ -116,8 +242,10 @@ PQC Migrate keeps a **small root** for conventions and normative SoTs. Narrative
 | [data-migration.md](./migration/data-migration.md) | Data/blob paths |
 | [performance.md](./migration/performance.md) | Perf notes |
 
+---
+
 ## Evidence
 
 Keep writing evidence under [`evidence/`](./evidence/) — CI, soak scripts, and custody status resolve those paths. ADRs under [`adr/`](./adr/).
 
-**Honesty invariants:** SoftHSM ≠ physical HSM · mock cloud KMS ≠ live cloud · KATs ≠ FIPS validation.
+**Honesty invariants:** SoftHSM ≠ physical HSM · mock cloud KMS ≠ live cloud · KATs ≠ FIPS validation · digest match ≠ source authenticity · provisional bench labels ≠ independent scientific gold · `NOT_SEALED` holdout ≠ sealed custody.
