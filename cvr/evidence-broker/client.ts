@@ -33,12 +33,14 @@ export class EvidenceBrokerClient {
         try {
           const res = JSON.parse(buf.trim()) as BrokerResponse<T>;
           if (!res.ok) {
-            reject(
-              Object.assign(new Error(res.message), {
-                code: res.code,
-                broker: true,
-              }),
-            );
+            const err = new Error(res.message) as Error & {
+              code?: string;
+              broker?: boolean;
+            };
+            // Explicit fields only — avoid Object.assign mass-assignment pattern.
+            err.code = res.code;
+            err.broker = true;
+            reject(err);
           } else {
             resolve(res.result);
           }
