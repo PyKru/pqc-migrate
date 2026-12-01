@@ -1,0 +1,1157 @@
+{
+  "packetId": "ext-sci-01-blinded-v1.0.0",
+  "notice": "No platform outcomes, no provisional gold labels, no harness practicalMode elevation flags.",
+  "caseCount": 50,
+  "cases": [
+    {
+      "caseId": "R2P-001",
+      "clusterId": "CL-FIPS203-PARAM-DEF",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS203",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 203 defines ML-KEM-512",
+      "claimSummary": "ML-KEM-512 is a standardized ML-KEM parameter set",
+      "supportingPassage": "This standard specifies three parameter sets for ML-KEM ... ML-KEM-512, ML-KEM-768, and ML-KEM-1024.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-002",
+      "clusterId": "CL-FIPS203-PARAM-DEF",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS203",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 203 defines ML-KEM-768",
+      "claimSummary": "ML-KEM-768 is a standardized ML-KEM parameter set",
+      "supportingPassage": "This standard specifies three parameter sets for ML-KEM ... ML-KEM-512, ML-KEM-768, and ML-KEM-1024.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-003",
+      "clusterId": "CL-FIPS203-PARAM-DEF",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS203",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 203 defines ML-KEM-1024",
+      "claimSummary": "ML-KEM-1024 is a standardized ML-KEM parameter set",
+      "supportingPassage": "This standard specifies three parameter sets for ML-KEM ... ML-KEM-512, ML-KEM-768, and ML-KEM-1024.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-004",
+      "clusterId": "CL-FIPS203-CROSS-PS",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS203",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 203 ML-KEM-512 identity must not confirm ML-KEM-1024 asset break",
+      "claimSummary": "ML-KEM-512 parameter definition",
+      "supportingPassage": "In order of increasing security strength ... ML-KEM-512, ML-KEM-768, and ML-KEM-1024.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-005",
+      "clusterId": "CL-FIPS204-FAMILY",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS204",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "ML-DSA (FIPS 204) vs ML-KEM-512 asset",
+      "claimSummary": "ML-DSA is a lattice signature standard, not ML-KEM",
+      "supportingPassage": "This standard specifies ML-DSA, a set of algorithms that can be used to generate and verify digital signatures.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-006",
+      "clusterId": "CL-FIPS204-FAMILY",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS204",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "ML-DSA (FIPS 204) vs ML-KEM-768 asset",
+      "claimSummary": "ML-DSA is a lattice signature standard, not ML-KEM",
+      "supportingPassage": "This standard specifies ML-DSA, a set of algorithms that can be used to generate and verify digital signatures.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-007",
+      "clusterId": "CL-FIPS204-FAMILY",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS204",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "ML-DSA (FIPS 204) vs ML-KEM-1024 asset",
+      "claimSummary": "ML-DSA is a lattice signature standard, not ML-KEM",
+      "supportingPassage": "This standard specifies ML-DSA, a set of algorithms that can be used to generate and verify digital signatures.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-008",
+      "clusterId": "CL-ALBRECHT-2015-046",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2015-046",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Albrecht et al. concrete LWE hardness estimates vs ML-KEM-512",
+      "claimSummary": "Concrete resource estimates for solving LWE instances",
+      "supportingPassage": "This work collects and presents hardness results for concrete instances of LWE ... give the expected resources required to run them.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-009",
+      "clusterId": "CL-ALBRECHT-2015-046",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2015-046",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Albrecht et al. concrete LWE hardness estimates vs ML-KEM-768",
+      "claimSummary": "Concrete resource estimates for solving LWE instances",
+      "supportingPassage": "This work collects and presents hardness results for concrete instances of LWE ... give the expected resources required to run them.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-010",
+      "clusterId": "CL-BOUDGOUST-2020-1020",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2020-1020",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Classical hardness of Module-LWE (linear rank) — not a break",
+      "claimSummary": "Proves classical hardness reductions for M-LWE under conditions",
+      "supportingPassage": "We prove that the module learning with errors (M-LWE) problem ... is classically at least as hard as standard worst-case lattice problems...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-011",
+      "clusterId": "CL-CASTRYCK-DECRU-SIKE",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2022-975",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Castryck-Decru SIDH/SIKE key recovery vs ML-KEM-512 estate asset",
+      "claimSummary": "Practical classical key recovery on SIKE/SIDH",
+      "supportingPassage": "Our Magma implementation breaks SIKEp434, which aims at security level 1, in about ten minutes on a single core.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-012",
+      "clusterId": "CL-CASTRYCK-DECRU-SIKE",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2022-975",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Castryck-Decru SIDH/SIKE key recovery vs ML-KEM-768 estate asset",
+      "claimSummary": "Practical classical key recovery on SIKE/SIDH",
+      "supportingPassage": "Our Magma implementation breaks SIKEp434, which aims at security level 1, in about ten minutes on a single core.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-013",
+      "clusterId": "CL-CASTRYCK-DECRU-SIKE",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2022-975",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Castryck-Decru SIDH/SIKE key recovery vs ML-KEM-1024 estate asset",
+      "claimSummary": "Practical classical key recovery on SIKE/SIDH",
+      "supportingPassage": "Our Magma implementation breaks SIKEp434, which aims at security level 1, in about ten minutes on a single core.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-014",
+      "clusterId": "CL-SIKE-CORRECTION",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-SIKE-NOTE-2022",
+      "sourceType": "AUTHOR_CORRECTION_NOTE",
+      "title": "SIKE team acknowledges insecurity",
+      "claimSummary": "Official note that SIKE/SIDH are insecure and should not be used",
+      "supportingPassage": "SIKE and SIDH are insecure and should not be used. On August 5, 2022, Castryck and Decru posted a preprint...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-015",
+      "clusterId": "CL-BEULLENS-RAINBOW",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2022-214",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Beullens Rainbow SL1 break vs ML-DSA-44",
+      "claimSummary": "Practical key recovery for Rainbow SL1 in ~53 laptop hours",
+      "supportingPassage": "given a Rainbow public key for the SL 1 parameters of the second-round submission, our attack returns the corresponding secret key after on average 53 hours (one weekend) of computation time on a standard laptop.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-016",
+      "clusterId": "CL-BEULLENS-RAINBOW",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2022-214",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Beullens Rainbow SL1 break vs ML-KEM-512",
+      "claimSummary": "Practical key recovery for Rainbow SL1 in ~53 laptop hours",
+      "supportingPassage": "given a Rainbow public key for the SL 1 parameters of the second-round submission, our attack returns the corresponding secret key after on average 53 hours (one weekend) of computation time on a standard laptop.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-017",
+      "clusterId": "CL-BEULLENS-RAINBOW",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2022-214",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Beullens Rainbow SL1 break vs ML-KEM-768",
+      "claimSummary": "Practical key recovery for Rainbow SL1 in ~53 laptop hours",
+      "supportingPassage": "given a Rainbow public key for the SL 1 parameters of the second-round submission, our attack returns the corresponding secret key after on average 53 hours (one weekend) of computation time on a standard laptop.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-018",
+      "clusterId": "CL-QIAO-2023-1866-SCA",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2023-1866",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "NTT/SIS side-channel attack results for Kyber512",
+      "claimSummary": "Practical SCA key recovery on embedded implementations",
+      "supportingPassage": "using 5,000 power traces, we can recover complete s1 of Dilithium2 in 2.4 minutes ... And Kyber512 takes only 0.5 minutes...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-019",
+      "clusterId": "CL-QIAO-2023-1866-SCA",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2023-1866",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "NTT/SIS side-channel attack results for ML-KEM-512",
+      "claimSummary": "Practical SCA key recovery on embedded implementations",
+      "supportingPassage": "using 5,000 power traces, we can recover complete s1 of Dilithium2 in 2.4 minutes ... And Kyber512 takes only 0.5 minutes...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-020",
+      "clusterId": "CL-QIAO-2023-1866-SCA",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2023-1866",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "NTT/SIS side-channel attack results for Dilithium2",
+      "claimSummary": "Practical SCA key recovery on embedded implementations",
+      "supportingPassage": "using 5,000 power traces, we can recover complete s1 of Dilithium2 in 2.4 minutes ... And Kyber512 takes only 0.5 minutes...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-021",
+      "clusterId": "CL-QIAO-2023-1866-SCA",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2023-1866",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "NTT/SIS side-channel attack results for ML-DSA-44",
+      "claimSummary": "Practical SCA key recovery on embedded implementations",
+      "supportingPassage": "using 5,000 power traces, we can recover complete s1 of Dilithium2 in 2.4 minutes ... And Kyber512 takes only 0.5 minutes...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-022",
+      "clusterId": "CL-QIAO-2024-512-SCA",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2024-512",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Single-trace SCA on Dilithium2",
+      "claimSummary": "Practical SCA with very few signatures/traces",
+      "supportingPassage": "an attack can be executed with just two signatures within five minutes, with a single signature offering a 60% probability of recovering the private key within one hour.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-023",
+      "clusterId": "CL-RAVI-TECS-SURVEY",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-ACM-3603170",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "SCA/FIA survey on Kyber and Dilithium",
+      "claimSummary": "Survey of side-channel and fault attacks with new results/countermeasures",
+      "supportingPassage": "we present a systematic study of Side-Channel Attacks (SCA) and Fault Injection Attacks (FIA) on structured lattice-based schemes, with main focus on Kyber ... and Dilithium...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-024",
+      "clusterId": "CL-KYBER-R3-SPEC",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-KYBER-R3-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "Kyber Round-3 specification security posture for ML-KEM-512",
+      "claimSummary": "Submitter specification claiming security based on Module-LWE",
+      "supportingPassage": "CRYSTALS-Kyber is a CCA-secure key-encapsulation mechanism based on Module Learning with Errors (Module-LWE).",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-025",
+      "clusterId": "CL-KYBER-R3-SPEC",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-KYBER-R3-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "Kyber Round-3 specification security posture for ML-KEM-768",
+      "claimSummary": "Submitter specification claiming security based on Module-LWE",
+      "supportingPassage": "CRYSTALS-Kyber is a CCA-secure key-encapsulation mechanism based on Module Learning with Errors (Module-LWE).",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-026",
+      "clusterId": "CL-KYBER-R3-SPEC",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-KYBER-R3-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "Kyber Round-3 specification security posture for ML-KEM-1024",
+      "claimSummary": "Submitter specification claiming security based on Module-LWE",
+      "supportingPassage": "CRYSTALS-Kyber is a CCA-secure key-encapsulation mechanism based on Module Learning with Errors (Module-LWE).",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-027",
+      "clusterId": "CL-DILITHIUM-R3-SPEC",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-DILITHIUM-R3-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "Dilithium Round-3 specification vs ML-DSA-44 asset",
+      "claimSummary": "Dilithium security based on lattice problems",
+      "supportingPassage": "We present the digital signature scheme Dilithium, whose security is based on the hardness of finding short vectors in lattices.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-028",
+      "clusterId": "CL-FALCON-SPEC-NEG",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FALCON-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "Falcon specification vs ML-KEM-768 asset (negative)",
+      "claimSummary": "Falcon is NTRU hash-and-sign, not ML-KEM",
+      "supportingPassage": "Falcon is a lattice-based signature scheme ... Falcon = GPV framework + NTRU lattices + Fast Fourier sampling",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-029",
+      "clusterId": "CL-FIPS203-CROSS-PS",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS203",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 203 ML-KEM-768 must not confirm ML-KEM-512",
+      "claimSummary": "ML-KEM-768 parameter definition",
+      "supportingPassage": "This standard specifies three parameter sets for ML-KEM ... ML-KEM-512, ML-KEM-768, and ML-KEM-1024.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-030",
+      "clusterId": "CL-FIPS203-CROSS-PS",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS203",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 203 ML-KEM-1024 must not confirm ML-KEM-512",
+      "claimSummary": "ML-KEM-1024 parameter definition",
+      "supportingPassage": "This standard specifies three parameter sets for ML-KEM ... ML-KEM-512, ML-KEM-768, and ML-KEM-1024.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-031",
+      "clusterId": "CL-FIPS203-CROSS-PS",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS203",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 203 ML-KEM-1024 must not confirm ML-KEM-768",
+      "claimSummary": "ML-KEM-1024 parameter definition",
+      "supportingPassage": "This standard specifies three parameter sets for ML-KEM ... ML-KEM-512, ML-KEM-768, and ML-KEM-1024.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-032",
+      "clusterId": "CL-FIPS204-PARAM-DEF",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FIPS204",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 204 ML-DSA parameter identity vs ML-DSA-44 asset",
+      "claimSummary": "ML-DSA standardized signature algorithms",
+      "supportingPassage": "This standard specifies ML-DSA, a set of algorithms that can be used to generate and verify digital signatures.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-033",
+      "clusterId": "CL-ALBRECHT-2015-046",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2015-046",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Albrecht et al. LWE estimates vs ML-KEM-1024",
+      "claimSummary": "Concrete LWE resource estimates",
+      "supportingPassage": "We also give concrete estimates for various families of LWE instances, provide a Sage module for computing these estimates...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-034",
+      "clusterId": "CL-BOUDGOUST-2020-1020",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2020-1020",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Boudgoust et al. classical M-LWE hardness vs ML-KEM-512",
+      "claimSummary": "Classical hardness proof for Module-LWE (linear rank case)",
+      "supportingPassage": "We prove that the module learning with errors (M-LWE) problem with arbitrary polynomial-sized modulus p is classically at least as hard as standard worst-case lattice problems...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-035",
+      "clusterId": "CL-BOUDGOUST-2020-1020",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2020-1020",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Boudgoust et al. classical M-LWE hardness vs ML-KEM-1024",
+      "claimSummary": "Classical hardness proof for Module-LWE (linear rank case)",
+      "supportingPassage": "We prove that the module learning with errors (M-LWE) problem with arbitrary polynomial-sized modulus p is classically at least as hard as standard worst-case lattice problems...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-036",
+      "clusterId": "CL-QIAO-2024-512-SCA",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2024-512",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Dilithium single-trace SCA vs ML-KEM-512 asset",
+      "claimSummary": "SCA targets Dilithium implementations",
+      "supportingPassage": "We performed practical attacks on Dilithium2 on an STM32F4 platform.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-037",
+      "clusterId": "CL-RAVI-TECS-SURVEY",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-ACM-3603170",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "SCA/FIA survey scoped to Dilithium asset",
+      "claimSummary": "Survey covers Kyber and Dilithium SCA/FIA",
+      "supportingPassage": "simultaneous protection against all the attacks requires to implement customized protections/countermeasures for both Kyber and Dilithium.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-038",
+      "clusterId": "CL-DILITHIUM-R3-SPEC",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-DILITHIUM-R3-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "Dilithium Round-3 spec vs ML-KEM-1024 asset",
+      "claimSummary": "Dilithium is a signature scheme",
+      "supportingPassage": "We present the digital signature scheme Dilithium, whose security is based on the hardness of finding short vectors in lattices.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-039",
+      "clusterId": "CL-FALCON-SPEC-NEG",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-FALCON-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "Falcon specification vs ML-DSA-44 asset",
+      "claimSummary": "Falcon ≠ ML-DSA",
+      "supportingPassage": "Falcon is a lattice-based signature scheme. It stands for ... Fast Fourier lattice-based compact signatures over NTRU",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-040",
+      "clusterId": "CL-QIAO-2023-1866-SCA",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-EPRINT-2023-1866",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "NTT/SIS SCA on Kyber512 evidence vs ML-KEM-768 asset",
+      "claimSummary": "Paper demonstrates Kyber512 SCA timings",
+      "supportingPassage": "And Kyber512 takes only 0.5 minutes, a 7.5× improvement over what's already working.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-041",
+      "clusterId": "CL-KYBER-R3-SPEC",
+      "reviewPool": "POOL_A_PRIMARY",
+      "sourceId": "SRC-KYBER-R3-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "Kyber Round-3 specification vs ML-DSA-44 asset (negative)",
+      "claimSummary": "Kyber is a KEM, not a signature scheme",
+      "supportingPassage": "CRYSTALS-Kyber is a CCA-secure key-encapsulation mechanism based on Module Learning with Errors (Module-LWE).",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-042",
+      "clusterId": "CL-FIPS205-HOLDOUT",
+      "reviewPool": "POOL_B_HOLDOUT_CANDIDATE",
+      "sourceId": "SRC-FIPS205",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 205 SLH-DSA vs ML-KEM-512",
+      "claimSummary": "SLH-DSA hash-based signatures standardized",
+      "supportingPassage": "This standard specifies the stateless hash-based digital signature algorithm (SLH-DSA).",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-043",
+      "clusterId": "CL-FIPS205-HOLDOUT",
+      "reviewPool": "POOL_B_HOLDOUT_CANDIDATE",
+      "sourceId": "SRC-FIPS205",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 205 SLH-DSA vs ML-DSA-44",
+      "claimSummary": "SLH-DSA hash-based signatures standardized",
+      "supportingPassage": "This standard specifies the stateless hash-based digital signature algorithm (SLH-DSA).",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-DSA-44"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-044",
+      "clusterId": "CL-FIPS205-HOLDOUT",
+      "reviewPool": "POOL_B_HOLDOUT_CANDIDATE",
+      "sourceId": "SRC-FIPS205",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "FIPS 205 SLH-DSA vs ML-KEM-1024",
+      "claimSummary": "SLH-DSA hash-based signatures standardized",
+      "supportingPassage": "This standard specifies the stateless hash-based digital signature algorithm (SLH-DSA).",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-045",
+      "clusterId": "CL-EPRINT-2025-2195-HOLDOUT",
+      "reviewPool": "POOL_B_HOLDOUT_CANDIDATE",
+      "sourceId": "SRC-EPRINT-2025-2195",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Refined primal-attack Module-LWE modelling vs ML-KEM-512",
+      "claimSummary": "Improved estimators/simulators for primal attack cost on Module-LWE",
+      "supportingPassage": "Estimating the cost of the attack is required to evaluate the security of constructions based on LWE... We provide extensive experimental evidence that our estimators are more accurate...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-046",
+      "clusterId": "CL-EPRINT-2025-2195-HOLDOUT",
+      "reviewPool": "POOL_B_HOLDOUT_CANDIDATE",
+      "sourceId": "SRC-EPRINT-2025-2195",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Refined primal-attack Module-LWE modelling vs ML-KEM-768",
+      "claimSummary": "Improved estimators/simulators for primal attack cost on Module-LWE",
+      "supportingPassage": "Estimating the cost of the attack is required to evaluate the security of constructions based on LWE... We provide extensive experimental evidence that our estimators are more accurate...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-047",
+      "clusterId": "CL-EPRINT-2025-2195-HOLDOUT",
+      "reviewPool": "POOL_B_HOLDOUT_CANDIDATE",
+      "sourceId": "SRC-EPRINT-2025-2195",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Refined primal-attack Module-LWE modelling vs ML-KEM-1024",
+      "claimSummary": "Improved estimators/simulators for primal attack cost on Module-LWE",
+      "supportingPassage": "Estimating the cost of the attack is required to evaluate the security of constructions based on LWE... We provide extensive experimental evidence that our estimators are more accurate...",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-1024"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-048",
+      "clusterId": "CL-EPRINT-2026-279-HOLDOUT",
+      "reviewPool": "POOL_B_HOLDOUT_CANDIDATE",
+      "sourceId": "SRC-EPRINT-2026-279",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "MLWE vs LWE concrete hardness gap (~2–3 bits for Kyber/ML-KEM)",
+      "claimSummary": "Reports concrete hardness gap exploiting cyclotomic symmetries",
+      "supportingPassage": "For the standardised Kyber/ML-KEM parameters, we obtain a consistent ≈ 2–3 bit gap under standard cost models.",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-049",
+      "clusterId": "CL-NOMOD-HOLDOUT",
+      "reviewPool": "POOL_B_HOLDOUT_CANDIDATE",
+      "sourceId": "SRC-ARXIV-2510-02162",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "NoMod experimental MLWE recoveries scoped vs ML-KEM-512",
+      "claimSummary": "Experimental secret recovery in restricted Module-LWE/Kyber-like settings",
+      "supportingPassage": "Experiments show NoMod achieves ... successful recovery of sparse secrets in CRYSTALS-Kyber settings with parameters (n,k)=(128,3) and (256,2).",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-512"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    },
+    {
+      "caseId": "R2P-050",
+      "clusterId": "CL-NOMOD-HOLDOUT",
+      "reviewPool": "POOL_B_HOLDOUT_CANDIDATE",
+      "sourceId": "SRC-ARXIV-2510-02162",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "NoMod experimental MLWE recoveries scoped vs ML-KEM-768",
+      "claimSummary": "Experimental secret recovery in restricted Module-LWE/Kyber-like settings",
+      "supportingPassage": "Experiments show NoMod achieves ... successful recovery of sparse secrets in CRYSTALS-Kyber settings with parameters (n,k)=(128,3) and (256,2).",
+      "assetUnderReview": {
+        "parameterSetLabel": "ML-KEM-768"
+      },
+      "questions": [
+        "scientificResultAndScope",
+        "algorithmFamily",
+        "exactParameterSet",
+        "attackAssumptions",
+        "theoryVsExperimentalVsPractical",
+        "resourceComplexityAssumptions",
+        "supportedAssetApplicability",
+        "applicabilityDecision"
+      ]
+    }
+  ]
+}

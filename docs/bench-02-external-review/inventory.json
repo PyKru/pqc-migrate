@@ -1,0 +1,319 @@
+{
+  "corpusVersion": "bench-02-r2-primary-v1.0.0",
+  "caseCount": 50,
+  "sources": 17,
+  "clusters": 19,
+  "bySplit": {
+    "DEVELOPMENT": 41,
+    "HOLDOUT": 9
+  },
+  "byCluster": {
+    "CL-FIPS203-PARAM-DEF": 3,
+    "CL-FIPS203-CROSS-PS": 4,
+    "CL-FIPS204-FAMILY": 3,
+    "CL-ALBRECHT-2015-046": 3,
+    "CL-BOUDGOUST-2020-1020": 3,
+    "CL-CASTRYCK-DECRU-SIKE": 3,
+    "CL-SIKE-CORRECTION": 1,
+    "CL-BEULLENS-RAINBOW": 3,
+    "CL-QIAO-2023-1866-SCA": 5,
+    "CL-QIAO-2024-512-SCA": 2,
+    "CL-RAVI-TECS-SURVEY": 2,
+    "CL-KYBER-R3-SPEC": 4,
+    "CL-DILITHIUM-R3-SPEC": 2,
+    "CL-FALCON-SPEC-NEG": 2,
+    "CL-FIPS204-PARAM-DEF": 1,
+    "CL-FIPS205-HOLDOUT": 3,
+    "CL-EPRINT-2025-2195-HOLDOUT": 3,
+    "CL-EPRINT-2026-279-HOLDOUT": 1,
+    "CL-NOMOD-HOLDOUT": 2
+  },
+  "byFam": {
+    "ML-KEM": 24,
+    "ML-DSA": 11,
+    "LWE_GENERIC": 3,
+    "SIKE": 4,
+    "RAINBOW": 3,
+    "FALCON": 2,
+    "SLH-DSA": 3
+  },
+  "bySci": {
+    "STANDARD_DEFINITION": 22,
+    "RESOURCE_ESTIMATE": 7,
+    "THEORETICAL": 3,
+    "DEMONSTRATED_ATTACK": 13,
+    "CORRECTION_RETRACTION": 1,
+    "EXPERIMENTAL": 4
+  },
+  "bySrc": {
+    "SRC-FIPS203": 7,
+    "SRC-FIPS204": 4,
+    "SRC-EPRINT-2015-046": 3,
+    "SRC-EPRINT-2020-1020": 3,
+    "SRC-EPRINT-2022-975": 3,
+    "SRC-SIKE-NOTE-2022": 1,
+    "SRC-EPRINT-2022-214": 3,
+    "SRC-EPRINT-2023-1866": 5,
+    "SRC-EPRINT-2024-512": 2,
+    "SRC-ACM-3603170": 2,
+    "SRC-KYBER-R3-SPEC": 4,
+    "SRC-DILITHIUM-R3-SPEC": 2,
+    "SRC-FALCON-SPEC": 2,
+    "SRC-FIPS205": 3,
+    "SRC-EPRINT-2025-2195": 3,
+    "SRC-EPRINT-2026-279": 1,
+    "SRC-ARXIV-2510-02162": 2
+  },
+  "sourceRegister": [
+    {
+      "sourceId": "SRC-FIPS203",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard (FIPS 203)",
+      "authors": [
+        "National Institute of Standards and Technology"
+      ],
+      "publishedAt": "2024-08-13",
+      "doi": "10.6028/NIST.FIPS.203",
+      "url": "https://doi.org/10.6028/NIST.FIPS.203",
+      "venueOrRepository": "NIST FIPS"
+    },
+    {
+      "sourceId": "SRC-FIPS204",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "Module-Lattice-Based Digital Signature Standard (FIPS 204)",
+      "authors": [
+        "National Institute of Standards and Technology"
+      ],
+      "publishedAt": "2024-08-13",
+      "doi": "10.6028/NIST.FIPS.204",
+      "url": "https://doi.org/10.6028/NIST.FIPS.204",
+      "venueOrRepository": "NIST FIPS"
+    },
+    {
+      "sourceId": "SRC-FIPS205",
+      "sourceType": "PRIMARY_STANDARD",
+      "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+      "authors": [
+        "National Institute of Standards and Technology"
+      ],
+      "publishedAt": "2024-08-13",
+      "doi": "10.6028/NIST.FIPS.205",
+      "url": "https://doi.org/10.6028/NIST.FIPS.205",
+      "venueOrRepository": "NIST FIPS"
+    },
+    {
+      "sourceId": "SRC-EPRINT-2015-046",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "On the concrete hardness of Learning with Errors",
+      "authors": [
+        "Martin R. Albrecht",
+        "Rachel Player",
+        "Sam Scott"
+      ],
+      "publishedAt": "2015-01-19",
+      "url": "https://eprint.iacr.org/2015/046",
+      "venueOrRepository": "IACR ePrint 2015/046"
+    },
+    {
+      "sourceId": "SRC-EPRINT-2020-1020",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Towards Classical Hardness of Module-LWE: The Linear Rank Case",
+      "authors": [
+        "Katharina Boudgoust",
+        "Corentin Jeudy",
+        "Adeline Roux-Langlois",
+        "Weiqiang Wen"
+      ],
+      "publishedAt": "2020-08-21",
+      "doi": "10.1007/978-3-030-64834-3_10",
+      "url": "https://eprint.iacr.org/2020/1020",
+      "venueOrRepository": "IACR ePrint 2020/1020"
+    },
+    {
+      "sourceId": "SRC-EPRINT-2022-975",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "An efficient key recovery attack on SIDH",
+      "authors": [
+        "Wouter Castryck",
+        "Thomas Decru"
+      ],
+      "publishedAt": "2022-08-05",
+      "url": "https://eprint.iacr.org/2022/975",
+      "venueOrRepository": "IACR ePrint 2022/975"
+    },
+    {
+      "sourceId": "SRC-SIKE-NOTE-2022",
+      "sourceType": "AUTHOR_CORRECTION_NOTE",
+      "title": "SIKE Foreword and Postscript (insecure acknowledgment)",
+      "authors": [
+        "SIKE Team"
+      ],
+      "publishedAt": "2022-08",
+      "url": "https://csrc.nist.gov/csrc/media/Projects/post-quantum-cryptography/documents/round-4/submissions/sike-team-note-insecure.pdf",
+      "venueOrRepository": "NIST PQC Round 4 submission materials"
+    },
+    {
+      "sourceId": "SRC-EPRINT-2022-214",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Breaking Rainbow Takes a Weekend on a Laptop",
+      "authors": [
+        "Ward Beullens"
+      ],
+      "publishedAt": "2022-02-21",
+      "url": "https://eprint.iacr.org/2022/214",
+      "venueOrRepository": "IACR ePrint 2022/214 (CRYPTO 2022)"
+    },
+    {
+      "sourceId": "SRC-EPRINT-2023-1866",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "When NTT Meets SIS: Efficient Side-channel Attacks on Dilithium and Kyber",
+      "authors": [
+        "Zehua Qiao",
+        "Yuejun Liu",
+        "Yongbin Zhou",
+        "Mingyao Shao",
+        "Shuo Sun"
+      ],
+      "publishedAt": "2023-12-04",
+      "url": "https://eprint.iacr.org/2023/1866",
+      "venueOrRepository": "IACR ePrint 2023/1866"
+    },
+    {
+      "sourceId": "SRC-EPRINT-2024-512",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Single Trace is All It Takes: Efficient Side-channel Attack on Dilithium",
+      "authors": [
+        "Zehua Qiao",
+        "Yuejun Liu",
+        "Yongbin Zhou",
+        "Yuhan Zhao",
+        "Shuyi Chen"
+      ],
+      "publishedAt": "2024-04-03",
+      "url": "https://eprint.iacr.org/2024/512",
+      "venueOrRepository": "IACR ePrint 2024/512"
+    },
+    {
+      "sourceId": "SRC-ACM-3603170",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Side-channel and Fault-injection attacks over Lattice-based Post-quantum Schemes (Kyber, Dilithium): Survey and New Results",
+      "authors": [
+        "Prasanna Ravi",
+        "Anupam Chattopadhyay",
+        "Jan Pieter D'Anvers",
+        "Anubhab Baksi"
+      ],
+      "publishedAt": "2024-03-28",
+      "doi": "10.1145/3603170",
+      "url": "https://doi.org/10.1145/3603170",
+      "venueOrRepository": "ACM TECS"
+    },
+    {
+      "sourceId": "SRC-KYBER-R3-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "CRYSTALS-Kyber Algorithm Specifications and Supporting Documentation (Round 3)",
+      "authors": [
+        "Roberto Avanzi",
+        "Joppe Bos",
+        "Léo Ducas",
+        "Eike Kiltz",
+        "Tancrède Lepoint",
+        "Vadim Lyubashevsky",
+        "John M. Schanck",
+        "Peter Schwabe",
+        "Gregor Seiler",
+        "Damien Stehlé"
+      ],
+      "publishedAt": "2021-08-04",
+      "url": "https://pq-crystals.org/kyber/data/kyber-specification-round3.pdf",
+      "venueOrRepository": "NIST PQC Round 3 submission / pq-crystals.org"
+    },
+    {
+      "sourceId": "SRC-DILITHIUM-R3-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "CRYSTALS-Dilithium Algorithm Specifications and Supporting Documentation (Round 3)",
+      "authors": [
+        "Shi Bai",
+        "Léo Ducas",
+        "Eike Kiltz",
+        "Tancrède Lepoint",
+        "Vadim Lyubashevsky",
+        "Peter Schwabe",
+        "Gregor Seiler",
+        "Damien Stehlé"
+      ],
+      "publishedAt": "2020-10-01",
+      "url": "https://pq-crystals.org/dilithium/data/dilithium-specification-round3.pdf",
+      "venueOrRepository": "NIST PQC Round 3 submission / pq-crystals.org"
+    },
+    {
+      "sourceId": "SRC-FALCON-SPEC",
+      "sourceType": "PRIMARY_SPECIFICATION",
+      "title": "Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU (Spec v1.2)",
+      "authors": [
+        "Pierre-Alain Fouque",
+        "Jeffrey Hoffstein",
+        "Paul Kirchner",
+        "Vadim Lyubashevsky",
+        "Thomas Pornin",
+        "Thomas Prest",
+        "Thomas Ricosset",
+        "Gregor Seiler",
+        "William Whyte",
+        "Zhenfei Zhang"
+      ],
+      "publishedAt": "2020-10-01",
+      "url": "https://www.falcon-sign.info/falcon.pdf",
+      "venueOrRepository": "falcon-sign.info / NIST PQC"
+    },
+    {
+      "sourceId": "SRC-EPRINT-2025-2195",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "Refined Modelling of the Primal Attack, and Variants Against Module-LWE",
+      "authors": [
+        "Paola de Perthuis",
+        "Filip Trenkić"
+      ],
+      "publishedAt": "2025",
+      "url": "https://eprint.iacr.org/2025/2195",
+      "venueOrRepository": "IACR ePrint 2025/2195"
+    },
+    {
+      "sourceId": "SRC-EPRINT-2026-279",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "On the Concrete Hardness Gap Between MLWE and LWE",
+      "authors": [
+        "Tabitha Ogilvie"
+      ],
+      "publishedAt": "2026",
+      "url": "https://eprint.iacr.org/2026/279",
+      "venueOrRepository": "IACR ePrint 2026/279"
+    },
+    {
+      "sourceId": "SRC-ARXIV-2510-02162",
+      "sourceType": "PRIMARY_RESEARCH_PAPER",
+      "title": "NoMod: A Non-modular Attack on Module Learning With Errors",
+      "authors": [
+        "Cristian Bassotto",
+        "Ermes Franch",
+        "Marina Krček",
+        "Stjepan Picek"
+      ],
+      "publishedAt": "2025-10-02",
+      "url": "https://arxiv.org/abs/2510.02162",
+      "venueOrRepository": "arXiv:2510.02162"
+    }
+  ],
+  "holdoutCaseIds": [
+    "R2P-042",
+    "R2P-043",
+    "R2P-044",
+    "R2P-045",
+    "R2P-046",
+    "R2P-047",
+    "R2P-048",
+    "R2P-049",
+    "R2P-050"
+  ],
+  "holdoutCustody": "OPERATOR_SEALED_IMPERFECT"
+}
