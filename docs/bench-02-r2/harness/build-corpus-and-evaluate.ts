@@ -196,6 +196,7 @@ type BucketStats = { n: number; match: number; critical: number };
 type ComparatorScore = {
   outcomeMatchRate: number | null;
   criticalFalseConfirmations: number;
+  limitations?: string;
 };
 
 const SOURCES: Source[] = [
@@ -1520,14 +1521,16 @@ async function main() {
       if (g === "CONFIRMED_APPLICABILITY") goldC++;
       if (p === "CONFIRMED_APPLICABILITY") platC++;
       if (g === "CONFIRMED_APPLICABILITY" && p === "CONFIRMED_APPLICABILITY") tp++;
-      byFamily[r.algorithmFamily] ??= { n: 0, match: 0, critical: 0 };
-      byFamily[r.algorithmFamily].n++;
-      if (r.outcomeMatch) byFamily[r.algorithmFamily].match++;
-      if (r.criticalFalseConfirmation) byFamily[r.algorithmFamily].critical++;
-      byCluster[r.clusterId] ??= { n: 0, match: 0, critical: 0 };
-      byCluster[r.clusterId].n++;
-      if (r.outcomeMatch) byCluster[r.clusterId].match++;
-      if (r.criticalFalseConfirmation) byCluster[r.clusterId].critical++;
+      const family = r.algorithmFamily ?? "UNKNOWN";
+      const cluster = r.clusterId ?? "UNKNOWN";
+      byFamily[family] ??= { n: 0, match: 0, critical: 0 };
+      byFamily[family].n++;
+      if (r.outcomeMatch) byFamily[family].match++;
+      if (r.criticalFalseConfirmation) byFamily[family].critical++;
+      byCluster[cluster] ??= { n: 0, match: 0, critical: 0 };
+      byCluster[cluster].n++;
+      if (r.outcomeMatch) byCluster[cluster].match++;
+      if (r.criticalFalseConfirmation) byCluster[cluster].critical++;
     }
 
     const comparatorScores: Record<string, ComparatorScore> = {};
@@ -1540,7 +1543,7 @@ async function main() {
       let cm = 0;
       let cc = 0;
       for (const r of rows) {
-        const pred = r.comparators[k];
+        const pred = r.comparators?.[k];
         if (pred === r.goldOutcome) cm++;
         if (pred === "CONFIRMED_APPLICABILITY" && r.goldOutcome !== "CONFIRMED_APPLICABILITY") {
           cc++;

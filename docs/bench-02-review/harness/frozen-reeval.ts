@@ -92,7 +92,7 @@ type CriHarnessApi = {
     sourceId: string,
     inputs: Record<string, unknown>[],
   ) => { claims: Array<{ id: string }> };
-  elevateSourceTrust?: (store: CriStoreLike, input: Record<string, unknown>) => void;
+  elevateSourceTrust: (store: CriStoreLike, input: Record<string, unknown>) => void;
   addContradictionEvidence: (
     store: CriStoreLike,
     input: Record<string, unknown>,
@@ -107,6 +107,11 @@ type CriHarnessApi = {
     id: string,
   ) => { freshness: string };
   reconcileStaleImpactAgainstClaims: (store: CriStoreLike) => unknown;
+  tamperStoredArtifact: (store: CriStoreLike, sourceId: string) => void;
+  verifySourceIntegrity: (
+    store: CriStoreLike,
+    sourceId: string,
+  ) => { ok: boolean };
   AUTHORIZE_RESEARCH_MUTATION: unknown;
 };
 
@@ -114,6 +119,7 @@ type ReviewCase = {
   id: string;
   title?: string;
   headline?: string;
+  description?: string;
   category?: string;
   practicalMode?: string;
   attackModel?: string;
@@ -122,6 +128,7 @@ type ReviewCase = {
   algorithmFamily?: string;
   multiAssets?: number;
   mutation?: string;
+  integrity?: string;
 };
 
 type ReviewGold = {
@@ -334,13 +341,14 @@ async function evaluateCase(cri: CriHarnessApi, c: ReviewCase, gold: ReviewGold)
         actorId: "bench02-r1",
         authorize: cri.AUTHORIZE_RESEARCH_MUTATION,
       },
-      decision: { parameterSetIds: [mapPs(other)] },
+      decision: { parameterSetIds: (() => { const m = mapPs(other); return m ? [m] : []; })() },
     });
     lifecycleAfter = store.get().impactRecords[primary.id].lifecycle;
   } else if (c.mutation === "OOB_PARAM") {
     store.mutate((s) => {
       const other = c.claimParameterSet === "512" ? "768" : "512";
-      s.claims[claim.id].parameterSetIds = [mapPs(other)];
+      const mapped = mapPs(other);
+      s.claims[claim.id].parameterSetIds = mapped ? [mapped] : [];
     });
     if (cri.computeImpactFreshness) {
       freshnessAfter = cri.computeImpactFreshness(store, primary.id).freshness;
