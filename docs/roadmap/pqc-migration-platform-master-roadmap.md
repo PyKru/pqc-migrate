@@ -9,6 +9,8 @@
 
 **BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. BENCH-03 / BENCH-04 tracks remain **`NOT_AUTHORIZED`** (no workloads).
 
+**Phase 3 kickoff update:** CRI-01 readiness / Phase 3 kickoff gate complete — status **`PHASE_3_KICKOFF_READINESS_COMPLETE`**. Phase 3 implementation remains **`NOT_AUTHORIZED`** (do **not** emit `PHASE_3_AUTHORIZED`). CRI-01 readiness for Phase 3 auth: **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
+
 ---
 
 ## 1. Executive project status
@@ -28,7 +30,7 @@
 | ENG-16 | **`VERIFIED_WITH_LIMITATIONS`** — review complete @ `6d8c042` | Review-only; no new product authorization required |
 | ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete | Explicit per-slice grant; assessment only (no schema bump) |
 | CRI-00 | Org disposition incomplete; engineering honesty complete (lab IR-INT gates) | External authority still pending; honesty slice not self-approved |
-| Phase 3 | Not authorized | Separate explicit authorization required |
+| Phase 3 | Kickoff readiness complete; implementation **not authorized** | Human APPROVED + CRI-01 readiness still required; do not emit `PHASE_3_AUTHORIZED` |
 | CRI-03 / CRI-04 / CRI-05 | Not authorized | Separate explicit authorization required |
 
 **Overall assessment:** The research-to-impact core is coherent and independently reviewed through ENG-13. Operational reconciliation is implemented (**ENG-15**) and independently verified with limitations (**ENG-16**). Controlled-pilot operational acceptance is **conditionally** assessed (**ENG-17**). Broader enterprise readiness has **not** been established.
@@ -416,7 +418,8 @@ This section distinguishes engineering permission from assurance approval and or
 | Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest |
 | CRI-00 | Org disposition pending; engineering honesty complete (lab) | No org risk acceptance; honesty remediations only under explicit grant |
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
-| Phase 3 | Not authorized | Must receive separate explicit authorization |
+| Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Implementation `NOT_AUTHORIZED`; CRI-01 readiness `NOT_READY_FOR_PHASE3_AUTHORIZATION`; `ACCEPTED_RISK` = 0; not self-approved |
+| Phase 3 implementation | Not authorized | Must receive human APPROVED + separate start; do not emit `PHASE_3_AUTHORIZED` |
 | CRI-03 | Not authorized | Must receive separate explicit authorization |
 | CRI-04 | Not authorized | Must receive separate explicit authorization |
 | CRI-05 | Not authorized | Must receive separate explicit authorization |
@@ -478,7 +481,9 @@ This section distinguishes engineering permission from assurance approval and or
 - [ ] Reconsider continuous ingestion only after stale-state risk is controlled **and** separately authorized.
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.
 - [x] Resolve BENCH-03/04 authorization-gate enforcement honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
-- [ ] Obtain explicit approval before Phase 3 or CRI-03/04/05 work.
+- [x] Establish Phase 3 kickoff / CRI-01 readiness authorization gate *(readiness complete; Phase 3 still NOT_AUTHORIZED)*.
+- [ ] Obtain explicit human APPROVED before Phase 3 **implementation** (and only after CRI-01 readiness reassessment).
+- [ ] Obtain explicit approval before CRI-03/04/05 work.
 - [ ] Obtain explicit per-track APPROVED before BENCH-03 or BENCH-04 workloads.
 
 ## 9. Overall project conclusion

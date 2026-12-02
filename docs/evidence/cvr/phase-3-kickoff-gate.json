@@ -1,0 +1,64 @@
+{
+  "engineeringSlice": "CRI-01-PHASE3-KICKOFF-READINESS",
+  "kickoffReadinessStatus": "PHASE_3_KICKOFF_READINESS_COMPLETE",
+  "phase3ImplementationState": "NOT_AUTHORIZED",
+  "cri01Phase3ReadinessState": "NOT_READY_FOR_PHASE3_AUTHORIZATION",
+  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "controlsFile": "docs/cvr-01/phase-3-kickoff/authorization-request.md",
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "schemaVersion": "cri-srm-1.6.0",
+  "cri00Disposition": "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE",
+  "acceptedRiskCount": 0,
+  "ownerState": "OWNER_UNKNOWN",
+  "proposedCapabilities": [
+    "organizational-asset-matching-applicability",
+    "exposure-determination-confirmed-alerts",
+    "risk-scoring-prioritization"
+  ],
+  "explicitlyExcluded": [
+    "migration-execution-orchestration",
+    "cri-03-crypto-diversity-product",
+    "cri-04-hybrid-assurance-product",
+    "cri-05-crypto-agility-product",
+    "bench-03-scale-workloads",
+    "bench-04-cbom-workloads",
+    "continuous-research-ingestion",
+    "invented-accepted-risk-owners"
+  ],
+  "rejectedInferences": [
+    "eng17-conditional-accept-as-phase3-auth",
+    "cri-01-02-eng15-impl-as-phase3-auth",
+    "kickoff-readiness-complete-as-phase3-auth",
+    "coordinator-readiness-grant-as-phase3-product-auth",
+    "cri-00-org-decision-readiness-as-disposition-complete",
+    "architecture-proposal-as-phase3-auth",
+    "bench-gate-resolution-as-phase3-auth"
+  ],
+  "nonClaims": [
+    "not_phase_3_authorized",
+    "not_phase_3_implementation_started",
+    "not_cri_02_05_product_authorized",
+    "not_bench_03_04_workloads_authorized",
+    "not_continuous_ingestion_ready",
+    "not_production_scale_established",
+    "not_enterprise_ready",
+    "not_org_accepted_risk",
+    "not_owners_invented",
+    "not_cri_00_disposition_complete",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/cvr-01/phase-3-kickoff/README.md",
+    "docs/cvr-01/phase-3-kickoff/kickoff-readiness.md",
+    "docs/cvr-01/phase-3-kickoff/phase-3-boundary-proposal.md",
+    "docs/cvr-01/phase-3-kickoff/authorization-request.md",
+    "docs/cvr-01/phase-3-kickoff/authorization-gate-status.md",
+    "docs/cvr-01/phase-3-kickoff/authorization-gate-status.json",
+    "docs/cvr-01/phase-3-kickoff/cri-01-readiness-matrix.md"
+  ],
+  "evidencePath": "docs/evidence/cvr/phase-3-kickoff-gate.json",
+  "approvalEvidence": null,
+  "implementationArtifactsCreated": false,
+  "executionTreesAbsent": true,
+  "digest": "fb6148a25b86d23bc562dedc6fd25d2ba4d2d8bb4ba5aae017a71cf73929f45f"
+}

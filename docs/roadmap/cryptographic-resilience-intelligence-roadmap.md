@@ -597,12 +597,15 @@ Prohibited unless separately proposed, reviewed, and approved:
 
 **Phase 3 remains unauthorized. Do not emit `PHASE_3_AUTHORIZED`.**
 
+Kickoff readiness gate pack (docs/machine lock only): `docs/cvr-01/phase-3-kickoff/` — status `PHASE_3_KICKOFF_READINESS_COMPLETE` records that the authorization control surface exists; it does **not** authorize Phase 3 implementation.
+
 ---
 
 ## 22. Decision log and source references
 
 | Date (UTC) | Decision | Reference |
 |---|---|---|
+| 2026-12-02 | Phase 3 kickoff / CRI-01 readiness gate established (implementation still NOT_AUTHORIZED) | `docs/cvr-01/phase-3-kickoff/`; `PHASE_3_KICKOFF_READINESS_COMPLETE` |
 | 2026-12-01 | TBEAR feature | `6d236ce` |
 | 2026-12-01 | TBEAR independent review | `ff9682c` |
 | 2026-12-01 | CRI roadmap + CRI-00 gate introduced | `308c315` / `96394a4` |

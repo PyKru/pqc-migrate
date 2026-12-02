@@ -17,12 +17,12 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | CRI-01 / CRI-02 through ENG-16 | Research-to-impact + operational reconciliation coherent; independently reviewed with limitations |
 | ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; independent review of ENG-17 pending |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
-| Phase 3 · CRI-03/04/05 | **Not authorized** |
+| Phase 3 · CRI-03/04/05 | Kickoff readiness gate complete — Phase 3 implementation still **`NOT_AUTHORIZED`**; CRI-03/04/05 unauthorized |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
 | BENCH-03 / BENCH-04 | Gate resolution complete — both tracks still `NOT_AUTHORIZED` |
 | Enterprise readiness | **Not claimed** |
 
-**Next gated directions (each needs its own grant):** ENG-17 independent review · ops hardening beyond cadence docs · scale validation · continuous ingest — **not** automatic feature expansion or unqualified enterprise claims.
+**Next gated directions (each needs its own grant):** ENG-17 independent review · Phase 3 human APPROVED (only after CRI-01 readiness) · ops hardening beyond cadence docs · scale validation · continuous ingest — **not** automatic feature expansion or unqualified enterprise claims.
 
 **App docs landing:** `npm run dev` → `/docs` (dashboard `/`).  
 **Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md).
@@ -36,7 +36,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`roadmap/`](./roadmap/) | **Authoritative roadmaps** (platform master + CRI execution) |
 | [`cri/`](./cri/) | CRI engineering packs ENG-01…17 + shared research model |
 | [`cri-01/`](./cri-01/) | CRI-01 architecture / taxonomy / semantics proposals |
-| [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold packs |
+| [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold, Phase 3 kickoff gate |
 | [`assurance/`](./assurance/) | E2E exposure-decision, INV-CUST, CVR exercise packs |
 | [`benchmarks/`](./benchmarks/) | Competitive / capability benchmark reports (e.g. BENCH-01) |
 | [`bench-02-evaluation/`](./bench-02-evaluation/) | Scientific corpus eval v1 (frozen artifacts + harness) |
@@ -103,7 +103,7 @@ Shared parameter-aware research model → foundations → complexity → multi-a
 | [`cvr-01/cri-00/`](./cvr-01/cri-00/) | CRI-00 external decision hold, escalation, monitoring |
 
 **Authorized now (CRI-01/02 lineage):** maintain and operate the reviewed tip; docs/governance.  
-**Not authorized:** Phase 3, CRI-03/04/05, continuous research ingest without separate approval, enterprise-ready claims.
+**Not authorized:** Phase 3 **implementation** (kickoff readiness `PHASE_3_KICKOFF_READINESS_COMPLETE` ≠ auth), CRI-03/04/05, continuous research ingest without separate approval, enterprise-ready claims.
 
 ---
 
@@ -112,6 +112,7 @@ Shared parameter-aware research model → foundations → complexity → multi-a
 | Entry | Role |
 |-------|------|
 | [`cvr-01/README.md`](./cvr-01/README.md) | Phase status + non-negotiable boundaries |
+| [`cvr-01/phase-3-kickoff/`](./cvr-01/phase-3-kickoff/) | Phase 3 kickoff readiness / CRI-01 gate (`NOT_AUTHORIZED`; do not emit `PHASE_3_AUTHORIZED`) |
 | [`cvr-01/phase-2/`](./cvr-01/phase-2/) | Phase 2 proposal / scope / implementation reports |
 | [`cvr-01/phase-2-trust-boundary-elimination/`](./cvr-01/phase-2-trust-boundary-elimination/) | TBEAR architecture (broker, OIDC, WebAuthn, attestations) |
 | [`cvr-01/phase-2-trust-boundary-independent-review/`](./cvr-01/phase-2-trust-boundary-independent-review/) | Independent TBEAR verdict pack |

@@ -1,0 +1,16 @@
+{
+  "auditId": "phase3-kickoff-gate-2026-12-02",
+  "auditedAt": "2026-12-02",
+  "kickoffReadinessStatus": "PHASE_3_KICKOFF_READINESS_COMPLETE",
+  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "controlsFile": "docs/cvr-01/phase-3-kickoff/authorization-request.md",
+  "phase3": {
+    "state": "NOT_AUTHORIZED",
+    "approvalEvidence": null,
+    "implementationArtifactsCreated": false,
+    "cri01Phase3ReadinessState": "NOT_READY_FOR_PHASE3_AUTHORIZATION",
+    "acceptedRiskCount": 0,
+    "ownerState": "OWNER_UNKNOWN",
+    "cri00Disposition": "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE"
+  }
+}

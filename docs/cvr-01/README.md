@@ -4,8 +4,8 @@
 **Package:** `0.1.0` (preserve)  
 **Branch:** `main`  
 **Phase 1:** `PHASE_1_VERIFIED_WITH_LIMITATIONS` (`50cbab6`) — [scope decision](./phase-1-scope-decision.md)  
-**Phase 2:** `PHASE_2_SCOPE_APPROVED_AWAITING_IMPLEMENTATION_START` — [scope approval](./phase-2/phase-2-scope-approval.md)  
-**Coding:** Phase 2 implementation **not started** — awaits explicit start authorization
+**Phase 2:** `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` — [phase-2/](./phase-2/) · [TBEAR IR](./phase-2-trust-boundary-independent-review/)  
+**Phase 3:** Kickoff readiness gate complete — implementation **`NOT_AUTHORIZED`** — [phase-3-kickoff/](./phase-3-kickoff/)
 
 ---
 
@@ -15,8 +15,9 @@
 |---|---|
 | 0 Baseline & reuse discovery | **Complete** |
 | 1 Domain model & case lifecycle | **`PHASE_1_VERIFIED_WITH_LIMITATIONS`** |
-| 2 Research ingestion → technical scope | **Scope approved; coding gated** — [phase-2/](./phase-2/) |
-| 3–7 | Not started |
+| 2 Research ingestion → technical scope | **`PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS`** — [phase-2/](./phase-2/) |
+| 3 Organizational exposure / risk | Kickoff readiness **`PHASE_3_KICKOFF_READINESS_COMPLETE`**; implementation **`NOT_AUTHORIZED`** — [phase-3-kickoff/](./phase-3-kickoff/) |
+| 4–7 | Not started |
 
 ---
 
@@ -42,7 +43,7 @@
 | INV-CUST / PASS-ADV-15 / SEM / E2E / P0.1 | Independent tracks — not absorbed |
 | Hash chain | Store trust boundary only |
 | R2-09c | Retained non-blocking observation |
-| Phase 2 coding | Forbidden until explicit implementation-start authorization |
+| Phase 3 product coding | Forbidden until human APPROVED + separate implementation-start; do not emit `PHASE_3_AUTHORIZED` |
 
 ---
 
@@ -50,7 +51,8 @@
 
 | Document | Role |
 |---|---|
-| [phase-2/phase-2-scope-approval.md](./phase-2/phase-2-scope-approval.md) | Scope approval (coding still gated) |
-| [phase-2/](./phase-2/) | Proposal pack @ `3074b8f` |
+| [phase-3-kickoff/](./phase-3-kickoff/) | Phase 3 kickoff readiness / authorization gate (not product) |
+| [phase-2/phase-2-scope-approval.md](./phase-2/phase-2-scope-approval.md) | Historical Phase 2 scope approval |
+| [phase-2/](./phase-2/) | Phase 2 proposal / implementation reports |
 | [phase-1-scope-decision.md](./phase-1-scope-decision.md) | Phase 1 accepted verdict |
 | [phase-1-independent-review-r2/](./phase-1-independent-review-r2/) | Phase 1 Round-2 verdict |
