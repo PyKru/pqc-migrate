@@ -38,6 +38,21 @@ function b64url(buf: Buffer): string {
     .replace(/=+$/, "");
 }
 
+/**
+ * CRI-00 IR-INT-03 honesty: test helpers require CVR_IDENTITY_TEST_MODE=1 and
+ * are refused when NODE_ENV=production (historical ARP-06 documented the gap).
+ */
+function assertIdentityTestHelpersAllowed(helper: string): void {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      `${helper} refused in NODE_ENV=production (CRI-00 IR-INT-03)`,
+    );
+  }
+  if (process.env.CVR_IDENTITY_TEST_MODE !== "1") {
+    throw new Error(`${helper} refused outside test mode`);
+  }
+}
+
 export class WebAuthnService {
   private credentials = new Map<string, WebAuthnCredentialRecord>();
   private pending = new Map<string, PendingChallenge>();
@@ -246,9 +261,7 @@ export class WebAuthnService {
    * Production deployments must use begin/finishRegistration with real authenticators.
    */
   injectVerifiedCredentialForTest(record: WebAuthnCredentialRecord): void {
-    if (process.env.CVR_IDENTITY_TEST_MODE !== "1") {
-      throw new Error("injectVerifiedCredentialForTest refused outside test mode");
-    }
+    assertIdentityTestHelpersAllowed("injectVerifiedCredentialForTest");
     this.credentials.set(record.credentialId, record);
   }
 
@@ -260,9 +273,7 @@ export class WebAuthnService {
     session: ReviewerSession,
     credentialId: string,
   ): ReviewerSession {
-    if (process.env.CVR_IDENTITY_TEST_MODE !== "1") {
-      throw new Error("markVerifiedForTest refused outside test mode");
-    }
+    assertIdentityTestHelpersAllowed("markVerifiedForTest");
     const record = this.credentials.get(credentialId);
     if (!record || record.revokedAt) {
       throw Object.assign(new Error("credential missing or revoked"), {

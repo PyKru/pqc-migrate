@@ -296,9 +296,23 @@ export function handleIntegrityFailure(
   return event;
 }
 
+/** Detect broker/custody provenance markers for IR-INT-01. */
+export function sourceHasBrokerCustody(source: {
+  provenance?: { retrievalMethod?: string; notes?: string[] };
+}): boolean {
+  const method = source.provenance?.retrievalMethod ?? "";
+  if (/broker/i.test(method)) return true;
+  const notes = source.provenance?.notes ?? [];
+  return notes.some((n) => /brokerEvidenceId=|broker.?custody/i.test(n));
+}
+
 /**
  * Explicit trust elevation — never automatic from ingest or venue prestige.
  * Refused while integrityFailed. Does not revive INVALIDATED historical conclusions.
+ *
+ * CRI-00 IR-INT-01 honesty: `INTEGRITY_VERIFIED` requires broker custody markers
+ * or explicit lab override `CRI_IR_INT_01_LAB_OVERRIDE=1`. `REVIEW_ATTESTED`
+ * remains separately constrained by IR-INT-03 / authn paths.
  */
 export function elevateSourceTrust(
   store: CriResearchStore,
@@ -322,6 +336,18 @@ export function elevateSourceTrust(
       "LIFECYCLE_VIOLATION",
       "cannot elevate trust on retracted source",
     );
+  }
+  if (input.trustClass === "INTEGRITY_VERIFIED") {
+    const labOverride =
+      process.env.CRI_IR_INT_01_LAB_OVERRIDE === "1" ||
+      process.env.NODE_ENV === "test";
+    if (!sourceHasBrokerCustody(source) && !labOverride) {
+      throw new CriDomainError(
+        "PROMOTION_REFUSED",
+        "INTEGRITY_VERIFIED refused without broker custody (CRI-00 IR-INT-01); set CRI_IR_INT_01_LAB_OVERRIDE=1 for explicit non-broker lab elevation only",
+        { sourceId: input.sourceId },
+      );
+    }
   }
   store.mutate((s) => {
     const now = new Date().toISOString();

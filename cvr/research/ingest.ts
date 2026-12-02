@@ -50,6 +50,15 @@ export interface IngestResearchResult {
   warnings: string[];
 }
 
+export interface IngestResearchOptions {
+  repoRoot?: string;
+  /**
+   * Internal: broker-custody path may stage bytes locally before broker commit
+   * even when CVR_BROKER_REQUIRE=1 (CRI-00 IR-INT-02 fail-closed remediation).
+   */
+  allowDespiteBrokerRequire?: boolean;
+}
+
 function sha256Buffer(buf: Buffer): string {
   return createHash("sha256").update(buf).digest("hex");
 }
@@ -105,13 +114,18 @@ function mapAuthenticity(
 /**
  * Ingest a local allowlisted research artifact into a CVR case.
  * Preserves original bytes under the case artifact directory (never overwrite).
+ *
+ * CRI-00 IR-INT-02 honesty: `CVR_BROKER_REQUIRE=1` alone fails closed for the
+ * sync path (historical F-TB-IR-01 at `ff9682c` recorded SOCK∧REQUIRE only —
+ * that IR verdict is preserved; this remediation aligns runtime with REQUIRE
+ * semantics and Phase-2 TBEAR prose that REQUIRE prohibits local sync).
  */
 export function ingestResearchArtifact(
   service: CvrCaseService,
   store: CvrCaseStore,
   caseId: CvrId,
   input: ResearchArtifactInput,
-  options?: { repoRoot?: string },
+  options?: IngestResearchOptions,
 ): IngestResearchResult {
   const warnings: string[] = [];
   const repoRoot = path.resolve(options?.repoRoot ?? process.cwd());
@@ -246,9 +260,12 @@ export function ingestResearchArtifact(
   });
 
   // Persist original bytes under case artifacts (immutable path per digest).
-  // When CVR_EVIDENCE_BROKER_SOCK is set, callers must use
-  // ingestResearchArtifactWithBrokerCustody (async) for protected custody.
-  if (process.env.CVR_EVIDENCE_BROKER_SOCK && process.env.CVR_BROKER_REQUIRE === "1") {
+  // CRI-00 IR-INT-02: REQUIRE=1 fails closed on sync path (SOCK optional for
+  // the gate; SOCK+token still required by the broker custody API itself).
+  if (
+    process.env.CVR_BROKER_REQUIRE === "1" &&
+    !options?.allowDespiteBrokerRequire
+  ) {
     throw new CvrDomainError(
       "INGEST_REJECTED",
       "broker custody required — use ingestResearchArtifactWithBrokerCustody",
@@ -302,7 +319,11 @@ export async function ingestResearchArtifactWithBrokerCustody(
   store: CvrCaseStore,
   caseId: CvrId,
   input: ResearchArtifactInput,
-  options?: { repoRoot?: string; socketPath?: string; token?: string },
+  options?: {
+    repoRoot?: string;
+    socketPath?: string;
+    token?: string;
+  },
 ): Promise<IngestResearchResult & { evidenceId: string; digest: string }> {
   const socketPath =
     options?.socketPath ?? process.env.CVR_EVIDENCE_BROKER_SOCK;
@@ -314,8 +335,11 @@ export async function ingestResearchArtifactWithBrokerCustody(
     );
   }
 
-  // Reuse sync validation + disclosure creation via local staging bytes first
-  const base = ingestResearchArtifact(service, store, caseId, input, options);
+  // Stage via sync path while REQUIRE may be set — broker commit follows.
+  const base = ingestResearchArtifact(service, store, caseId, input, {
+    repoRoot: options?.repoRoot,
+    allowDespiteBrokerRequire: true,
+  });
   if (!base.created || !base.artifactStoredPath) {
     return {
       ...base,

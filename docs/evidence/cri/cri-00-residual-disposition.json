@@ -1,0 +1,115 @@
+{
+  "engineeringSlice": "CRI-00-RESIDUAL-DISPOSITION",
+  "engineeringStatus": "CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE",
+  "residualDispositionStatus": "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE",
+  "trackingStatus": "CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION",
+  "independentReviewTip": "ff9682c",
+  "independentVerdict": "PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS",
+  "acceptedRiskCount": 0,
+  "ownerVerifiedCount": 0,
+  "findingsPendingAuthority": [
+    "F-TB-IR-01",
+    "F-TB-IR-02",
+    "F-TB-IR-03",
+    "F-TB-IR-04",
+    "F-TB-IR-05",
+    "F-TB-IR-06",
+    "F-TB-IR-07",
+    "F-TB-IR-08"
+  ],
+  "findingEngineeringPosture": {
+    "F-TB-IR-01": {
+      "decisionStatus": "PENDING_AUTHORITY",
+      "ownerState": "OWNER_UNKNOWN",
+      "engineeringAction": "REMEDIATE_REQUIRE_FAIL_CLOSED",
+      "interimRestriction": "IR-INT-02"
+    },
+    "F-TB-IR-02": {
+      "decisionStatus": "PENDING_AUTHORITY",
+      "ownerState": "OWNER_UNKNOWN",
+      "engineeringAction": "RESTRICT_TOKEN_CUSTODY_VISIBLE",
+      "interimRestriction": null
+    },
+    "F-TB-IR-03": {
+      "decisionStatus": "PENDING_AUTHORITY",
+      "ownerState": "OWNER_UNKNOWN",
+      "engineeringAction": "KEEP_TCB_VISIBLE",
+      "interimRestriction": null
+    },
+    "F-TB-IR-04": {
+      "decisionStatus": "PENDING_AUTHORITY",
+      "ownerState": "OWNER_UNKNOWN",
+      "engineeringAction": "GATE_INTEGRITY_VERIFIED_WITHOUT_BROKER",
+      "interimRestriction": "IR-INT-01"
+    },
+    "F-TB-IR-05": {
+      "decisionStatus": "PENDING_AUTHORITY",
+      "ownerState": "OWNER_UNKNOWN",
+      "engineeringAction": "REFUSE_TEST_HELPERS_IN_PRODUCTION",
+      "interimRestriction": "IR-INT-03"
+    },
+    "F-TB-IR-06": {
+      "decisionStatus": "PENDING_AUTHORITY",
+      "ownerState": "OWNER_UNKNOWN",
+      "engineeringAction": "KEEP_SOFTWARE_KEY_LIMITATION_VISIBLE",
+      "interimRestriction": null
+    },
+    "F-TB-IR-07": {
+      "decisionStatus": "PENDING_AUTHORITY",
+      "ownerState": "OWNER_UNKNOWN",
+      "engineeringAction": "RESTRICT_PLATFORM_CLAIMS_LINUX",
+      "interimRestriction": null
+    },
+    "F-TB-IR-08": {
+      "decisionStatus": "PENDING_AUTHORITY",
+      "ownerState": "OWNER_UNKNOWN",
+      "engineeringAction": "DEFER_COMPLETENESS_CLAIMS",
+      "interimRestriction": null
+    }
+  },
+  "interimRestrictions": {
+    "IR-INT-01": {
+      "finding": "F-TB-IR-04",
+      "enforcementClass": "PARTIALLY_TECHNICALLY_ENFORCED",
+      "honestyNote": "INTEGRITY_VERIFIED elevation refused without broker custody unless CRI_IR_INT_01_LAB_OVERRIDE=1 or NODE_ENV=test",
+      "productionVerified": false
+    },
+    "IR-INT-02": {
+      "finding": "F-TB-IR-01",
+      "enforcementClass": "PARTIALLY_TECHNICALLY_ENFORCED",
+      "honestyNote": "CVR_BROKER_REQUIRE=1 fails closed on sync ingest; SOCK+token still required for broker API",
+      "productionVerified": false
+    },
+    "IR-INT-03": {
+      "finding": "F-TB-IR-05",
+      "enforcementClass": "PARTIALLY_TECHNICALLY_ENFORCED",
+      "honestyNote": "Test identity helpers refuse when NODE_ENV=production even if CVR_IDENTITY_TEST_MODE=1",
+      "productionVerified": false
+    }
+  },
+  "nonClaims": [
+    "not_organizational_disposition_complete",
+    "not_accepted_risk",
+    "not_owners_verified",
+    "not_phase_3_authorized",
+    "not_cri_01_05_capability_authorized",
+    "not_bench_03_04_authorized",
+    "not_production_verified_restrictions",
+    "not_rewrite_of_ff9682c_verdict",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/cvr-01/cri-00/residual-risk-disposition.md",
+    "docs/cvr-01/cri-00/decision-dossiers.md",
+    "docs/cvr-01/cri-00/decision-authority-matrix.md",
+    "docs/cvr-01/cri-00/decision-execution-register.md",
+    "docs/cvr-01/cri-00/approval-readiness.md",
+    "docs/cvr-01/cri-00/interim-restriction-assurance.md",
+    "docs/cvr-01/cri-00/interim-restriction-enforcement-assessment.md",
+    "docs/cvr-01/cri-00/executive-decision-sheet.md",
+    "docs/cvr-01/cri-00/organizational-decision-readiness.md",
+    "docs/cvr-01/cri-00/engineering-disposition-honesty.md"
+  ],
+  "evidencePath": "docs/evidence/cri/cri-00-residual-disposition.json",
+  "digest": "ebf4e3787fc816067485562adb99ab64eca05b9da32c3d491b95223ba1d55f9e"
+}

@@ -25,7 +25,7 @@
 | CRI-02 | Multi-asset research-to-impact capability implemented through ENG-15 | Explicitly authorized |
 | ENG-16 | **`VERIFIED_WITH_LIMITATIONS`** — review complete @ `6d8c042` | Review-only; no new product authorization required |
 | ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete | Explicit per-slice grant; assessment only (no schema bump) |
-| CRI-00 | External organizational decision hold | Pending external authority |
+| CRI-00 | Org disposition incomplete; engineering honesty complete (lab IR-INT gates) | External authority still pending; honesty slice not self-approved |
 | Phase 3 | Not authorized | Separate explicit authorization required |
 | CRI-03 / CRI-04 / CRI-05 | Not authorized | Separate explicit authorization required |
 
@@ -379,6 +379,7 @@ Continuous ingestion remains deliberately deferred. It is not the next automatic
 Current state:
 - `CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`
 - Residual disposition incomplete.
+- Engineering disposition honesty complete (`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`) — lab IR-INT-01…03 fail-closed / elevation gates; **not** org disposition complete; **not** self-approved.
 - Eight findings assessed with engineering recommendations.
 - All eight decisions remain `PENDING_AUTHORITY`.
 - Zero accepted-risk decisions.
@@ -391,6 +392,7 @@ Pending:
 - Acknowledgment.
 - Authorized owner assignment.
 - Formal disposition by the appropriate organizational authority.
+- Independent review of the honesty slice.
 
 CRI-00 is not an engineering blocker for authorized CRI-01/02 work. Do not treat technical remediation as organizational risk acceptance.
 
@@ -410,7 +412,7 @@ This section distinguishes engineering permission from assurance approval and or
 | CRI-02 | Explicitly authorized under `CRI-ENGINEERING-01` | Engineering permitted |
 | ENG-16 | Independent review of authorized work — **complete** | Review-only; no new implementation authorization |
 | Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest |
-| CRI-00 | External organizational decision pending | No engineering action that changes its hold |
+| CRI-00 | Org disposition pending; engineering honesty complete (lab) | No org risk acceptance; honesty remediations only under explicit grant |
 | Phase 3 | Not authorized | Must receive separate explicit authorization |
 | CRI-03 | Not authorized | Must receive separate explicit authorization |
 | CRI-04 | Not authorized | Must receive separate explicit authorization |

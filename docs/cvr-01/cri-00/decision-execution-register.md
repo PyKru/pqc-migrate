@@ -6,7 +6,8 @@
 | Branch / HEAD | `main` / includes `52623ba`, `a204ef5`, `7c6b589` |
 | Authority mapping | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** |
 | Disposition | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
-| Independent review event | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
+| Engineering honesty | **`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`** — [`engineering-disposition-honesty.md`](./engineering-disposition-honesty.md) |
+| Independent review event | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` (preserved) |
 | Authority handoff | Project store `internal/cri-00-authority-resolution-01.md` |
 | Companions | [`decision-authority-matrix.md`](./decision-authority-matrix.md) · [`approval-readiness.md`](./approval-readiness.md) · [`interim-restriction-assurance.md`](./interim-restriction-assurance.md) · [`interim-restriction-enforcement-assessment.md`](./interim-restriction-enforcement-assessment.md) · [`adversarial-restriction-probes.md`](./adversarial-restriction-probes.md) · [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md) · [`decision-dossiers.md`](./decision-dossiers.md) · [`residual-risk-disposition.md`](./residual-risk-disposition.md) |
 | Risk acceptances | **0** |
@@ -61,7 +62,7 @@ Documentation of a path ≠ human receipt. Silence ≠ approval.
 
 | ID | Classification | Lab probes | Production |
 |---|---|---|---|
-| IR-INT-01 | `DOCUMENTED_ONLY` | ARP-01 | Unavailable |
+| IR-INT-01 | `PARTIALLY_TECHNICALLY_ENFORCED` | ARP-01 + elevation gate | Unavailable |
 | IR-INT-02 | `PARTIALLY_TECHNICALLY_ENFORCED` | ARP-02/03/04/09 | Unavailable |
 | IR-INT-03 | `PARTIALLY_TECHNICALLY_ENFORCED` | ARP-05/06 | Unavailable |
 

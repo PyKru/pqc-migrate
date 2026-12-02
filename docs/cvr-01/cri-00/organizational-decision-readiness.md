@@ -30,8 +30,8 @@ Entry points:
 | Enforcement/escalation pack `4be4893` | **Verified** (HEAD / ancestor) |
 | RPQM-77 escalation package exists | **Yes** |
 | Human acknowledgment received | **No** |
-| IR-INT-01 documentation-only | **Yes** (`DOCUMENTED_ONLY`) |
-| IR-INT-02/03 lab-only partial technical | **Yes** (`PARTIALLY_TECHNICALLY_ENFORCED`) |
+| IR-INT-01…03 lab partial technical (honesty remediations) | **Yes** (`PARTIALLY_TECHNICALLY_ENFORCED`; not production-verified) |
+| Engineering honesty status | **`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`** (does **not** complete org disposition) |
 | Production verification | **Unavailable** |
 | Eight findings without verified decision owners | **Yes** — all `OWNER_UNKNOWN` |
 | Disposition incomplete | **Yes** |
@@ -63,11 +63,11 @@ Normative states: `PACKAGE_AUTHORED` · `SUBMISSION_UNVERIFIED` · `SUBMITTED` �
 
 | Restriction | Evidence status | Permitted assurance claim |
 |---|---|---|
-| IR-INT-01 | Documentation-only | Policy documented; enforcement unverified |
-| IR-INT-02 | Lab-only partial technical evidence | Lab behavior partially demonstrated |
-| IR-INT-03 | Lab-only partial technical evidence | Lab behavior partially demonstrated |
+| IR-INT-01 | Lab partial technical (elevation gated) | Lab gate demonstrated; production unverified |
+| IR-INT-02 | Lab partial technical (REQUIRE fail-closed) | Lab gate demonstrated; production unverified |
+| IR-INT-03 | Lab partial technical (NODE_ENV=production refuse) | Lab gate demonstrated; production unverified |
 
-No upgrades without new evidence. Lab tests ≠ production enforcement.
+Lab honesty remediations ≠ production enforcement. Organizational disposition remains incomplete.
 
 ---
 

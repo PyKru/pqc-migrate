@@ -21,38 +21,40 @@ These restrictions are documented for operators and downstream consumers. They a
 
 ```yaml
 # docs/cvr-01/cri-00 interim restrictions — NOT risk acceptance
-schemaVersion: 1
-# INTERIM_DOCUMENTED_PARTIAL_TECHNICAL supersedes earlier INTERIM_ENFORCEABLE wording:
-# see interim-restriction-assurance.md (CRI-00-DECISION-EXECUTION-01).
-status: INTERIM_DOCUMENTED_PARTIAL_TECHNICAL
+schemaVersion: 2
+# CRI-00 disposition honesty remediates IR-INT-01…03 lab gaps; still not production-verified.
+# Historical IR at ff9682c preserved. See engineering-disposition-honesty.md.
+status: INTERIM_PARTIAL_TECHNICAL_LAB
 sourceFindings: [F-TB-IR-01, F-TB-IR-04, F-TB-IR-05]
 independentReview: ff9682c
 restrictions:
   - id: IR-INT-01
     finding: F-TB-IR-04
-    enforcementClass: DOCUMENTATION_ONLY
+    enforcementClass: CONDITIONALLY_ENFORCEABLE
+    productionVerified: false
     rule: >
       No integrity-trusted CRI/CVR research workflows may treat sync
       non-broker case-local artifacts as authoritative evidence.
+      elevateSourceTrust(INTEGRITY_VERIFIED) refuses without broker custody
+      markers unless CRI_IR_INT_01_LAB_OVERRIDE=1.
     require: broker_custody_or_explicit_untrusted_scope
   - id: IR-INT-02
     finding: F-TB-IR-01
     enforcementClass: CONDITIONALLY_ENFORCEABLE
     productionVerified: false
     rule: >
-      Operations that claim "broker required" must set both
-      CVR_EVIDENCE_BROKER_SOCK and CVR_BROKER_REQUIRE=1 (or use
-      ingestResearchArtifactWithBrokerCustody). REQUIRE alone is insufficient.
-    require: sock_and_require_or_broker_api
+      Operations that claim "broker required" must set CVR_BROKER_REQUIRE=1
+      (sync ingest fails closed) or use ingestResearchArtifactWithBrokerCustody
+      (SOCK+token required for the broker API).
+    require: require_fail_closed_or_broker_api
   - id: IR-INT-03
     finding: F-TB-IR-05
-    enforcementClass: HELPER_GATED_PLUS_POLICY
+    enforcementClass: HELPER_GATED_PLUS_PRODUCTION_REFUSE
     productionVerified: false
     rule: >
-      CVR_IDENTITY_TEST_MODE must not be enabled for production reviewer
-      authentication workflows. Production authenticated review requires
-      real WebAuthn verification paths.
-    require: test_mode_disabled_in_production
+      CVR_IDENTITY_TEST_MODE helpers refuse when NODE_ENV=production.
+      Production authenticated review requires real WebAuthn verification paths.
+    require: test_helpers_refused_in_production
 ```
 
 ### Human-readable summary

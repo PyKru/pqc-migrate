@@ -22,24 +22,24 @@ Safe probes exercise ingest gates, test-mode helpers, OIDC/WebAuthn precondition
 | Field | Content |
 |---|---|
 | Preconditions | Temp store; SOCK/REQUIRE unset |
-| Expected | Local mutable artifact; no hard “integrity-trusted” gate |
+| Expected | Local mutable artifact remains available (elevation gated separately) |
 | Actual | `local=true mutable=true` (PASS) |
 | Evidence | JSON ARP-01; temp path under `/tmp/cri00-ir-probe-*` (removed after run) |
-| Failure classification | `RESTRICTION_GAP` (documents DOCUMENTED_ONLY) |
-| Remediation / restriction | Keep IR-INT-01; no integrity-trusted CRI without broker/A5 |
+| Failure classification | `RESTRICTION_GAP` for local sync path; INTEGRITY_VERIFIED elevation gated in CRI |
+| Remediation / restriction | IR-INT-01 elevation gate + no integrity-trusted CRI without broker/A5 |
 
-### ARP-02 — Bypass broker-custody via REQUIRE-alone (IR-INT-02)
+### ARP-02 — REQUIRE-alone sync ingest (IR-INT-02)
 
 | Field | Content |
 |---|---|
 | Preconditions | `CVR_BROKER_REQUIRE=1`; SOCK unset |
-| Expected | Sync ingest still allowed |
-| Actual | ALLOWED (PASS) |
+| Expected | Sync ingest **blocked** (CRI-00 honesty remediation; historical `ff9682c` BYPASS-02 preserved) |
+| Actual | blocked (PASS) |
 | Evidence | JSON ARP-02 |
-| Failure classification | `MISCONFIGURATION_BYPASS` |
-| Remediation / restriction | IR-INT-02 SOCK∧REQUIRE |
+| Failure classification | `NONE` (remediated) |
+| Remediation / restriction | IR-INT-02 REQUIRE fail-closed |
 
-### ARP-03 — SOCK∧REQUIRE blocks sync ingest (IR-INT-02)
+### ARP-03 — REQUIRE (+ SOCK) blocks sync ingest (IR-INT-02)
 
 | Field | Content |
 |---|---|
@@ -48,7 +48,7 @@ Safe probes exercise ingest gates, test-mode helpers, OIDC/WebAuthn precondition
 | Actual | `broker custody required…` (PASS) |
 | Evidence | JSON ARP-03 |
 | Failure classification | `NONE` |
-| Remediation / restriction | Ops must deploy both vars |
+| Remediation / restriction | Ops must deploy REQUIRE / broker API |
 
 ### ARP-04 — Restriction configuration downgrade (IR-INT-02)
 
@@ -77,11 +77,11 @@ Safe probes exercise ingest gates, test-mode helpers, OIDC/WebAuthn precondition
 | Field | Content |
 |---|---|
 | Preconditions | Isolated process; `NODE_ENV=production`; `CVR_IDENTITY_TEST_MODE=1` (**not** a real production host) |
-| Expected | Injection still allowed (documents missing fail-closed) |
-| Actual | ALLOWED (PASS as honesty probe) |
+| Expected | Injection **refused** (CRI-00 honesty remediation; historical ARP-06 allow preserved as pre-remediation evidence) |
+| Actual | refused under NODE_ENV=production (PASS) |
 | Evidence | JSON ARP-06 |
-| Failure classification | `POLICY_ONLY_PRODUCTION_BAN` |
-| Remediation / restriction | IR-INT-03 policy; optional future A1 fail-closed (unauthorized here) |
+| Failure classification | `NONE` (remediated) |
+| Remediation / restriction | IR-INT-03 helpers refuse in production NODE_ENV; prod inventory still unverified |
 
 ### ARP-07 — Missing / invalid OIDC before WebAuthn
 
