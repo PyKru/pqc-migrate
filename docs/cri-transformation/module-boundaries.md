@@ -80,6 +80,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-B11-001` — `shared/domain/evidence/trust-class.ts` helpers; wired into provenance, `core/evidence/operation-evidence.ts` (`operationEvidenceAsSharedProvenance`), and `core/algorithm-registry/hybrid.ts` (`hybridCompositionForAlgorithm`). Beyond thin façades: real platform consumers. No inventory merge / mass moves / rename.
 
-## Next authorized slice (after B11 IR)
+## B12 follow-on (TX-P3-RI first slice — boundary + façade)
 
-Prefer discovery Model B inventory labeling on collector outputs *or* deepen shared-contract consumers in migration/cri — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.
+`TX-P3-RI` / `TX-B12-001` — non-empty `capabilities/ri/` package boundary + curated façade over existing `cri/` SoT. **No** file moves. Does not expand CRI-01/02 assurance claims; preserves quarantine/applicability/provenance via re-exports. Transform Phase 3 ≠ product Phase-3 hold.
+
+## Next authorized slice (after B12 IR)
+
+Prefer next reversible RI module extraction (single coherent module) *or* discovery Model B inventory labeling on collector outputs — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

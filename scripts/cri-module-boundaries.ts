@@ -26,6 +26,7 @@ export const CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE = "CRI-TRANSFORM-01-B09" as 
 export const CRI_TRANSFORM_MIGRATION_PHASE_SLICE = "CRI-TRANSFORM-01-B10" as const;
 export const CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE =
   "CRI-TRANSFORM-01-B11" as const;
+export const CRI_TRANSFORM_RI_EXTRACTION_SLICE = "CRI-TRANSFORM-01-B12" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -36,6 +37,7 @@ export const BOUNDARY_PACKAGES = [
   "core",
   "cri",
   "cvr",
+  "capabilities",
   "discovery",
   "engines",
   "infrastructure",
@@ -87,7 +89,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "cri",
     capability: "CRI-RI",
     responsibility:
-      "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates.",
+      "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates. Remains TX-P3-RI implementation SoT during B12 boundary/façade slice.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "cri/types.ts",
@@ -95,6 +97,18 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "cri/pipeline.ts",
       "cri/applicability.ts",
       "tests/unit/cri/",
+    ],
+  },
+  {
+    package: "capabilities",
+    capability: "CRI-RI",
+    responsibility:
+      "TX-P3-RI extraction home — B12 first slice is capabilities/ri façade over cri/ (no mass moves; no CRI-01/02 claim expansion).",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: [
+      "capabilities/ri/boundary.ts",
+      "capabilities/ri/index.ts",
+      "tests/unit/cri-transform/ri-capability-facade.test.ts",
     ],
   },
   {
@@ -150,6 +164,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "shared/domain/cryptography/hybrid-composition.ts",
       "shared/domain/policy/migration-phase.ts",
       "shared/domain/evidence/trust-class.ts",
+      "capabilities/ri/boundary.ts",
       "docs/adr/0002-dual-inventory-sot.md",
       "tests/unit/cri-transform/shared-domain-evidence.test.ts",
       "tests/unit/cri-transform/parameter-identity.test.ts",
@@ -161,6 +176,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/hybrid-composition.test.ts",
       "tests/unit/cri-transform/migration-phase.test.ts",
       "tests/unit/cri-transform/trust-class-consumers.test.ts",
+      "tests/unit/cri-transform/ri-capability-facade.test.ts",
     ],
   },
   {
@@ -451,6 +467,18 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     notes: "PQM verification lock; Assurance single-writer intent for verify workflow.",
     targetHint: "capabilities/assurance/",
   },
+  {
+    concept: "cri-ri-capability-boundary",
+    path: "capabilities/ri/boundary.ts",
+    symbols: [
+      "CRI_RI_EXTRACTION",
+      "CRI_RI_CAPABILITY_ID",
+      "CRI_TRANSFORM_RI_EXTRACTION_SLICE",
+    ],
+    notes:
+      "TX-P3-RI first slice: package boundary + façade over cri/. No mass moves; no CRI-01/02 assurance expansion.",
+    targetHint: "capabilities/ri/",
+  },
 ] as const;
 
 /**
@@ -461,6 +489,7 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
     "core",
     "cri",
     "cvr",
+    "capabilities",
     "discovery",
     "engines",
     "infrastructure",
@@ -476,6 +505,7 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
     "core",
     "cri",
     "cvr",
+    "capabilities",
     "discovery",
     "engines",
     "infrastructure",
@@ -492,8 +522,11 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
   discovery: ["core", "infrastructure", "discovery", "shared"],
   migration: ["core", "engines", "infrastructure", "migration", "shared"],
   intelligence: ["discovery", "intelligence", "shared"],
+  /** cri remains SoT; must not depend on the extraction façade (avoids cycles). */
   cri: ["cri", "shared"],
   cvr: ["cvr", "shared"],
+  /** TX-P3-RI façade may reach cri SoT + shared contracts only. */
+  capabilities: ["capabilities", "cri", "shared"],
   shared: ["shared"],
   integrations: ["integrations", "shared"],
   bench: ["core", "bench", "shared"],
@@ -809,6 +842,7 @@ function main(): void {
       CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE,
       CRI_TRANSFORM_MIGRATION_PHASE_SLICE,
       CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE,
+      CRI_TRANSFORM_RI_EXTRACTION_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -825,7 +859,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}: OK`,
   );
 }
 
