@@ -72,7 +72,8 @@ Root `AGENTS.md` is Next.js agent-rules stub only.
 
 ## Architectural snapshot (see dependency-map)
 
-- **352** cross-package import edges under the live enforcer metric (`scanBoundaries()` / `npm run boundaries`; production trees; tests excluded). An earlier Phase 0 draft figure of **666** mixed methodologies and is **withdrawn** (IR L-01).
+- **352** cross-package import edges = **Phase 0 / pre-`shared` baseline** enforcer metric (`PHASE0_CROSS_PACKAGE_EDGE_COUNT`). An earlier draft figure of **666** is **withdrawn** (IR L-01).
+- Tip live count after B02 was **353** (`core→shared` disclaimer re-export); after B03 expect **355** (`cri→shared` parameter-identity façade, two import lines). Do not confuse Phase-0 **352** with tip live counts (IR L-03).
 - **5** known package cycles involving `core` / `engines` / `migration` / `discovery` / `infrastructure`.
 - Dual inventory: Model A `migration/discovery/types.ts` vs Model B `discovery/types.ts`.
 - Platform (`core`) imports capability (`migration`) — primary coupling debt for shared-domain work.

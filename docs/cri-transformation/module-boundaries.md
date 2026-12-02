@@ -2,14 +2,16 @@
 
 ## Intent
 
-Establish **understandable and enforceable** architectural boundaries before large file movements (mandate Phase 1).
+Establish **understandable and enforceable** architectural boundaries before large file movements (mandate Phase 1), then grow shared-domain contracts incrementally (Phase 2).
 
-This batch:
+**B01** (historical):
 
 1. Documents package ownership → CRI capability mapping.
-2. Names shared-domain SoT candidates without creating `shared/domain/`.
+2. Named shared-domain SoT candidates **before** creating `shared/domain/`.
 3. Freezes known illegal import edges and package cycles.
 4. Fails CI/unit tests if new unexpected edges or cycles appear.
+
+**B02+** seed non-empty `shared/domain/**` contracts (evidence, then cryptography parameter-identity) without mass moves or inventory merge.
 
 ## Non-goals (explicit)
 
@@ -42,6 +44,10 @@ This batch:
 
 `TX-P2-001` / `TX-B02-001` — evidence reference contract + assurance-boundary SoT under `shared/domain/evidence/`, with `core/interop/external/assurance-disclaimer.ts` as compatibility re-export. Inventory unification remains deferred.
 
-## Next authorized slice (after B02 IR)
+## B03 follow-on (parameter identity)
 
-Prefer the next smallest shared-domain contract (research parameter façade *or* dual-inventory identity adapter types) behind compatible re-exports — still no mass moves; do not merge Model A/B without an explicit grant.
+`TX-B03-001` — `shared/domain/cryptography/parameter-identity.ts` + `cri/parameter-identity.ts` façade. Full research records stay in `cri/types.ts`. No Model A/B merge.
+
+## Next authorized slice (after B03 IR)
+
+Prefer dual-inventory **identity adapter labels** (explicit Model A vs B SoT pointers) *or* the next cryptography shared type — still no mass moves; do not merge Model A/B without an explicit grant.

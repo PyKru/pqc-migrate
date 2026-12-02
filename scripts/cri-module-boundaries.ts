@@ -16,6 +16,10 @@ import { fileURLToPath } from "node:url";
 
 export const CRI_TRANSFORM_BOUNDARY_SLICE = "CRI-TRANSFORM-01-B01" as const;
 export const CRI_TRANSFORM_SHARED_DOMAIN_SLICE = "CRI-TRANSFORM-01-B02" as const;
+export const CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE = "CRI-TRANSFORM-01-B03" as const;
+
+/** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
+export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
 
 /** Top-level packages considered for boundary enforcement. */
 export const BOUNDARY_PACKAGES = [
@@ -76,7 +80,13 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     responsibility:
       "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates.",
     maturity: "PARTIALLY_IMPLEMENTED",
-    evidence: ["cri/types.ts", "cri/pipeline.ts", "cri/applicability.ts", "tests/unit/cri/"],
+    evidence: [
+      "cri/types.ts",
+      "cri/parameter-identity.ts",
+      "cri/pipeline.ts",
+      "cri/applicability.ts",
+      "tests/unit/cri/",
+    ],
   },
   {
     package: "intelligence",
@@ -122,7 +132,9 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     evidence: [
       "shared/domain/evidence/assurance-boundary.ts",
       "shared/domain/evidence/references.ts",
+      "shared/domain/cryptography/parameter-identity.ts",
       "tests/unit/cri-transform/shared-domain-evidence.test.ts",
+      "tests/unit/cri-transform/parameter-identity.test.ts",
     ],
   },
   {
@@ -271,6 +283,20 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     ],
     notes: "Shared evidence pointer contract; does not rewrite historical verdicts.",
     targetHint: "shared/domain/evidence/",
+  },
+  {
+    concept: "parameter-identity-contract",
+    path: "shared/domain/cryptography/parameter-identity.ts",
+    symbols: [
+      "ParameterSetRef",
+      "createParameterSetRef",
+      "createParameterIdentityBundle",
+      "CRI_PARAMETER_IDENTITY_SCHEMA_VERSION",
+      "hasParameterSetBinding",
+    ],
+    notes:
+      "Thin parameter-aware identity refs; full research records remain in cri/types.ts. No inventory merge.",
+    targetHint: "shared/domain/cryptography/",
   },
   {
     concept: "migration-assurance-lock",
@@ -452,6 +478,10 @@ export interface EdgeCount {
 
 export interface BoundaryScanResult {
   head: string;
+  /** Sum of cross-package import edges (from !== to) on this tip. */
+  crossPackageEdgeCount: number;
+  /** Phase 0 / pre-shared baseline (constant); tip may be higher after B02+. */
+  phase0CrossPackageEdgeCount: typeof PHASE0_CROSS_PACKAGE_EDGE_COUNT;
   edgeCounts: EdgeCount[];
   violatingEdges: EdgeCount[];
   unexpectedViolations: EdgeCount[];
@@ -580,8 +610,14 @@ export function scanBoundaries(root: string = ROOT): BoundaryScanResult {
     };
   }).filter((x) => x.missingSymbols.length > 0);
 
+  const crossPackageEdgeCount = edgeCounts
+    .filter((e) => e.from !== e.to)
+    .reduce((n, e) => n + e.count, 0);
+
   return {
     head,
+    crossPackageEdgeCount,
+    phase0CrossPackageEdgeCount: PHASE0_CROSS_PACKAGE_EDGE_COUNT,
     edgeCounts,
     violatingEdges,
     unexpectedViolations,
@@ -615,8 +651,14 @@ export function assertBoundaries(result: BoundaryScanResult = scanBoundaries()):
 function main(): void {
   const result = scanBoundaries();
   const summary = {
-    slice: CRI_TRANSFORM_BOUNDARY_SLICE,
+    slices: [
+      CRI_TRANSFORM_BOUNDARY_SLICE,
+      CRI_TRANSFORM_SHARED_DOMAIN_SLICE,
+      CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE,
+    ],
     head: result.head,
+    crossPackageEdgeCount: result.crossPackageEdgeCount,
+    phase0CrossPackageEdgeCount: result.phase0CrossPackageEdgeCount,
     violatingEdges: result.violatingEdges,
     unexpectedViolations: result.unexpectedViolations,
     missingAllowlistEdges: result.missingAllowlistEdges,
@@ -628,7 +670,9 @@ function main(): void {
   };
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
-  console.error(`${CRI_TRANSFORM_BOUNDARY_SLICE}: OK`);
+  console.error(
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}: OK`,
+  );
 }
 
 const isDirect =

@@ -72,6 +72,16 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | Evidence package | `core/evidence/package.ts` | `platform/evidence/` |
 | Assurance disclaimer | `shared/domain/evidence/assurance-boundary.ts` (core shim re-exports) | `shared/domain/evidence/` |
 | Evidence reference contract | `shared/domain/evidence/references.ts` | `shared/domain/evidence/` |
+| Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
+| Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
 
-**Honesty:** Model A and Model B remain dual SoTs until an explicit unification grant; B01 named them, B02 does **not** merge them. Cross-package edge count (enforcer): **352** (see IR L-01 fix).
+**Honesty:** Model A and Model B remain dual SoTs until an explicit unification grant; B01 named them; B02/B03 do **not** merge them.
+
+Cross-package edge counts (enforcer sum, `from !== to`):
+
+| Snapshot | Count | Notes |
+|---|---:|---|
+| Phase 0 / pre-`shared` | **352** | `PHASE0_CROSS_PACKAGE_EDGE_COUNT` (IR L-01) |
+| B02 tip (`43a5fcd`) | **353** | + `core→shared` (IR L-03) |
+| B03 tip (expected) | **355** | + `cri→shared` (+2 import lines) parameter-identity façade |
