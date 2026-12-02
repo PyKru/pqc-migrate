@@ -1,0 +1,608 @@
+/**
+ * CRI-TRANSFORM-01 Phase 1 — architectural boundary contracts.
+ *
+ * Machine-checkable ownership + import-direction rules for the current
+ * monolithic layout. Does not create the target `shared/domain/` tree;
+ * it names source-of-truth candidates and freezes known violations.
+ *
+ * Run via: `npx tsx scripts/cri-module-boundaries.ts`
+ * Enforced by: `tests/unit/cri-transform/module-boundaries.test.ts`
+ */
+
+import { execSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const CRI_TRANSFORM_BOUNDARY_SLICE = "CRI-TRANSFORM-01-B01" as const;
+
+/** Top-level packages considered for boundary enforcement. */
+export const BOUNDARY_PACKAGES = [
+  "cli",
+  "core",
+  "cri",
+  "cvr",
+  "discovery",
+  "engines",
+  "infrastructure",
+  "integrations",
+  "intelligence",
+  "migration",
+  "src",
+  "scripts",
+  "bench",
+  "benchmarks",
+] as const;
+
+export type BoundaryPackage = (typeof BOUNDARY_PACKAGES)[number];
+
+export type CriCapability =
+  | "CRI-RI"
+  | "CRI-PQM"
+  | "CRI-Discovery"
+  | "CRI-Assurance"
+  | "platform"
+  | "shared-candidate"
+  | "apps"
+  | "tooling";
+
+export type Maturity =
+  | "IMPLEMENTED"
+  | "PARTIALLY_IMPLEMENTED"
+  | "EXPERIMENTAL"
+  | "DOCUMENTED_ONLY"
+  | "PROPOSED"
+  | "BLOCKED"
+  | "NOT_AUTHORIZED";
+
+export interface PackageOwnership {
+  package: BoundaryPackage;
+  capability: CriCapability;
+  responsibility: string;
+  maturity: Maturity;
+  evidence: string[];
+}
+
+/**
+ * Evidence-backed ownership map (Phase 0 → Phase 1).
+ * Maturity reflects tip HEAD behavior, not aspirational diagrams.
+ */
+export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
+  {
+    package: "cri",
+    capability: "CRI-RI",
+    responsibility:
+      "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates.",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: ["cri/types.ts", "cri/pipeline.ts", "cri/applicability.ts", "tests/unit/cri/"],
+  },
+  {
+    package: "intelligence",
+    capability: "CRI-RI",
+    responsibility:
+      "Research ingest/normalize/match/exposure/recommend orchestration (CVR-adjacent intelligence path).",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: ["intelligence/orchestrator.ts", "intelligence/types.ts", "tests/unit/intelligence/"],
+  },
+  {
+    package: "cvr",
+    capability: "CRI-Assurance",
+    responsibility:
+      "CVR research pipeline, identity/authn, evidence broker, organizational exposure gates; trust-boundary critical.",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: [
+      "cvr/research/",
+      "cvr/identity/",
+      "cvr/evidence-broker/",
+      "docs/evidence/external/ASSURANCE-BOUNDARY.md",
+    ],
+  },
+  {
+    package: "discovery",
+    capability: "CRI-Discovery",
+    responsibility:
+      "Multi-collector inventory model (Model B / CBOM-oriented CryptographicAsset graph).",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: [
+      "discovery/types.ts",
+      "discovery/orchestrator.ts",
+      "discovery/collectors/",
+      "tests/unit/discovery/",
+    ],
+  },
+  {
+    package: "migration",
+    capability: "CRI-PQM",
+    responsibility:
+      "Estate discovery Model A, assessment, planning, execution, rollback, migration assurance verify/lock.",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: [
+      "migration/discovery/",
+      "migration/assessment/",
+      "migration/planning/",
+      "migration/assurance/",
+    ],
+  },
+  {
+    package: "engines",
+    capability: "platform",
+    responsibility: "Thin seven-engine facades re-exporting core/migration/discovery/infrastructure.",
+    maturity: "IMPLEMENTED",
+    evidence: ["engines/index.ts", "engines/discovery/index.ts"],
+  },
+  {
+    package: "core",
+    capability: "platform",
+    responsibility:
+      "Crypto providers, policy, RBAC, reporting, interop/CBOM, evidence package helpers, algorithm registry.",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: ["core/crypto/", "core/policy-engine/", "core/rbac/", "core/evidence/", "core/interop/"],
+  },
+  {
+    package: "infrastructure",
+    capability: "CRI-Discovery",
+    responsibility: "TLS/SSH/cert/DB/cloud collectors feeding discovery/assessment.",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: ["infrastructure/tls/", "infrastructure/certificates/", "infrastructure/cloud/"],
+  },
+  {
+    package: "cli",
+    capability: "apps",
+    responsibility: "Operator CLI entry (`pqc`, cvr, cri subcommands).",
+    maturity: "IMPLEMENTED",
+    evidence: ["cli/pqc-migrate.ts", "package.json"],
+  },
+  {
+    package: "src",
+    capability: "apps",
+    responsibility: "Next.js dashboard + HTTP API routes.",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: ["src/app/page.tsx", "src/app/api/"],
+  },
+  {
+    package: "scripts",
+    capability: "tooling",
+    responsibility: "Demos, evidence packaging, estate/pilot harnesses, boundary checker.",
+    maturity: "IMPLEMENTED",
+    evidence: ["scripts/", "package.json"],
+  },
+  {
+    package: "integrations",
+    capability: "platform",
+    responsibility: "Language/runtime integration adapters (thin).",
+    maturity: "EXPERIMENTAL",
+    evidence: ["integrations/"],
+  },
+  {
+    package: "bench",
+    capability: "tooling",
+    responsibility:
+      "Benchmark workload harnesses (BENCH-03/04 expansion NOT_AUTHORIZED under CRI-TRANSFORM-01).",
+    maturity: "NOT_AUTHORIZED",
+    evidence: ["bench/", "docs/bench-03/", "docs/bench-04/"],
+  },
+  {
+    package: "benchmarks",
+    capability: "tooling",
+    responsibility: "Local micro-benchmark runner.",
+    maturity: "EXPERIMENTAL",
+    evidence: ["benchmarks/run.ts"],
+  },
+] as const;
+
+export interface SharedDomainSot {
+  concept: string;
+  path: string;
+  symbols: string[];
+  notes: string;
+  /** Future target under shared/domain — documented only; not created in B01. */
+  targetHint: string;
+}
+
+/**
+ * Shared-domain readiness registry: name SoT files without moving them.
+ * Dual inventory (Model A vs B) is an explicit interim honesty rule.
+ */
+export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
+  {
+    concept: "pqm-discovery-asset (Model A)",
+    path: "migration/discovery/types.ts",
+    symbols: ["DiscoveredDependency", "DiscoveryReport", "AssetType", "ConfidenceLevel"],
+    notes: "SoT for Posture/PQM estate inventory until unification grant.",
+    targetHint: "shared/domain/assets/ (future; deferred)",
+  },
+  {
+    concept: "collector-inventory-asset (Model B)",
+    path: "discovery/types.ts",
+    symbols: [
+      "CryptographicAsset",
+      "DiscoveryRunResult",
+      "DiscoveryEvidence",
+      "DISCOVERY_SCHEMA_VERSION",
+    ],
+    notes: "SoT for CBOM/collector inventory; do not silently merge with Model A.",
+    targetHint: "shared/domain/assets/ (future; deferred)",
+  },
+  {
+    concept: "research-parameter-model",
+    path: "cri/types.ts",
+    symbols: ["Algorithm", "ParameterSet", "ResearchClaim", "EvidenceItem", "CRI_SRM_SCHEMA_VERSION"],
+    notes: "CRI-RI parameter-aware research model; shared-candidate for platform.",
+    targetHint: "shared/domain/cryptography/",
+  },
+  {
+    concept: "evidence-package",
+    path: "core/evidence/package.ts",
+    symbols: ["buildEvidencePackage", "verifyEvidencePackage"],
+    notes: "Platform evidence packaging; currently couples into migration (allowlisted).",
+    targetHint: "platform/evidence/ + shared/domain/evidence/",
+  },
+  {
+    concept: "assurance-boundary-disclaimer",
+    path: "core/interop/external/assurance-disclaimer.ts",
+    symbols: ["ASSURANCE_BOUNDARY_DISCLAIMER"],
+    notes: "CVR/assurance trust-boundary string; must not weaken.",
+    targetHint: "platform/evidence/",
+  },
+  {
+    concept: "migration-assurance-lock",
+    path: "migration/assurance/lock.ts",
+    symbols: ["acquireStoreLock", "withStoreLock", "AssuranceLockError"],
+    notes: "PQM verification lock; Assurance single-writer intent for verify workflow.",
+    targetHint: "capabilities/assurance/",
+  },
+] as const;
+
+/**
+ * Ideal import direction (from → allowed tos). Apps/tooling may import broadly.
+ */
+export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly BoundaryPackage[]>> = {
+  cli: [
+    "core",
+    "cri",
+    "cvr",
+    "discovery",
+    "engines",
+    "infrastructure",
+    "intelligence",
+    "migration",
+    "bench",
+    "benchmarks",
+    "cli",
+  ],
+  src: ["core", "engines", "infrastructure", "migration", "src"],
+  scripts: [
+    "core",
+    "cri",
+    "cvr",
+    "discovery",
+    "engines",
+    "infrastructure",
+    "intelligence",
+    "migration",
+    "bench",
+    "benchmarks",
+    "scripts",
+  ],
+  engines: ["core", "discovery", "infrastructure", "migration", "engines"],
+  core: ["core", "infrastructure"],
+  infrastructure: ["core", "infrastructure"],
+  discovery: ["core", "infrastructure", "discovery"],
+  migration: ["core", "engines", "infrastructure", "migration"],
+  intelligence: ["discovery", "intelligence"],
+  cri: ["cri"],
+  cvr: ["cvr"],
+  integrations: ["integrations"],
+  bench: ["core", "bench"],
+  benchmarks: ["core", "migration", "benchmarks"],
+};
+
+/** Known Phase-0 violating edges (frozen). Growth = failure. */
+export const ALLOWLISTED_VIOLATING_EDGES: readonly {
+  from: BoundaryPackage;
+  to: BoundaryPackage;
+  ledgerId: string;
+  rationale: string;
+}[] = [
+  {
+    from: "core",
+    to: "engines",
+    ledgerId: "TX-DEP-001",
+    rationale: "core/reporting and facades pull engines; invert later.",
+  },
+  {
+    from: "core",
+    to: "migration",
+    ledgerId: "TX-DEP-002",
+    rationale: "evidence/reporting/audit import migration discovery+assessment (platform→capability).",
+  },
+  {
+    from: "cri",
+    to: "cvr",
+    ledgerId: "TX-DEP-003",
+    rationale: "A1 custody live broker client uses cvr/evidence-broker.",
+  },
+  {
+    from: "cri",
+    to: "discovery",
+    ledgerId: "TX-DEP-004",
+    rationale: "CRI impact/path touches discovery types; extract shared asset contract later.",
+  },
+  {
+    from: "cri",
+    to: "migration",
+    ledgerId: "TX-DEP-005",
+    rationale: "ops-process-lock reuses migration/assurance lock+paths.",
+  },
+  {
+    from: "cvr",
+    to: "migration",
+    ledgerId: "TX-DEP-006",
+    rationale: "CVR exposure/demo paths reference migration estate helpers.",
+  },
+];
+
+/** Known package-level cycles observed at Phase 0 baseline HEAD. */
+export const KNOWN_PACKAGE_CYCLES: readonly string[] = [
+  "core>engines>core",
+  "core>engines>discovery>core",
+  "core>engines>discovery>infrastructure>core",
+  "core>engines>migration>core",
+  "engines>migration>engines",
+];
+
+const IMPORT_RE = /(?:from\s+|import\s*\(|require\s*\()\s*['"]([^'"]+)['"]/g;
+const REL_RE = /^\.\.?(\/|$)/;
+const ROOT = process.cwd();
+
+function walk(dir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (
+      ent.name === "node_modules" ||
+      ent.name === ".git" ||
+      ent.name === ".next" ||
+      ent.name === "coverage" ||
+      ent.name === "videos" ||
+      ent.name === "assets" ||
+      ent.name === "docs" ||
+      ent.name === "examples" ||
+      ent.name === "tests"
+    ) {
+      continue;
+    }
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) walk(p, out);
+    else if (/\.(ts|tsx|mts|cts)$/.test(ent.name) && !ent.name.endsWith(".d.ts")) out.push(p);
+  }
+  return out;
+}
+
+function topOf(file: string): BoundaryPackage | null {
+  const rel = path.relative(ROOT, file).split(path.sep)[0];
+  return (BOUNDARY_PACKAGES as readonly string[]).includes(rel)
+    ? (rel as BoundaryPackage)
+    : null;
+}
+
+function resolveImportTop(fromFile: string, spec: string): BoundaryPackage | null {
+  if (spec.startsWith("@/")) return "src";
+  if (spec.startsWith("@core/")) return "core";
+  if (spec.startsWith("@migration/")) return "migration";
+  if (!REL_RE.test(spec)) {
+    const first = spec.split("/")[0];
+    return (BOUNDARY_PACKAGES as readonly string[]).includes(first)
+      ? (first as BoundaryPackage)
+      : null;
+  }
+  const base = path.resolve(path.dirname(fromFile), spec);
+  const candidates = ["", ".ts", ".tsx", ".mts", ".js", "/index.ts", "/index.tsx"];
+  for (const c of candidates) {
+    const p = base + c;
+    if (fs.existsSync(p) && fs.statSync(p).isFile()) return topOf(p);
+  }
+  if (fs.existsSync(base) && fs.statSync(base).isDirectory()) return topOf(base);
+  const rel = path.relative(ROOT, base);
+  if (!rel.startsWith("..")) {
+    const first = rel.split(path.sep)[0];
+    return (BOUNDARY_PACKAGES as readonly string[]).includes(first)
+      ? (first as BoundaryPackage)
+      : null;
+  }
+  return null;
+}
+
+export interface EdgeCount {
+  from: BoundaryPackage;
+  to: BoundaryPackage;
+  count: number;
+}
+
+export interface BoundaryScanResult {
+  head: string;
+  edgeCounts: EdgeCount[];
+  violatingEdges: EdgeCount[];
+  unexpectedViolations: EdgeCount[];
+  missingAllowlistEdges: { from: BoundaryPackage; to: BoundaryPackage; ledgerId: string }[];
+  packageCycles: string[];
+  unexpectedCycles: string[];
+  missingSot: { concept: string; path: string; missingSymbols: string[] }[];
+}
+
+function cycleKey(cycle: string[]): string {
+  return cycle.join(">");
+}
+
+function findPackageCycles(matrix: Record<string, Record<string, number>>): string[] {
+  const nodes = BOUNDARY_PACKAGES as readonly BoundaryPackage[];
+  const adj: Record<string, BoundaryPackage[]> = {};
+  for (const a of nodes) {
+    adj[a] = nodes.filter((b) => a !== b && (matrix[a]?.[b] ?? 0) > 0);
+  }
+  const cycles: string[] = [];
+  const stack: BoundaryPackage[] = [];
+  const inStack = new Set<string>();
+  const seen = new Set<string>();
+
+  function dfs(n: BoundaryPackage): void {
+    if (inStack.has(n)) {
+      const i = stack.indexOf(n);
+      cycles.push(cycleKey([...stack.slice(i), n]));
+      return;
+    }
+    if (seen.has(n)) return;
+    seen.add(n);
+    inStack.add(n);
+    stack.push(n);
+    for (const m of adj[n] ?? []) dfs(m);
+    stack.pop();
+    inStack.delete(n);
+  }
+
+  for (const n of nodes) dfs(n);
+
+  const uniq: string[] = [];
+  const keys = new Set<string>();
+  for (const c of cycles) {
+    const parts = c.split(">").slice(0, -1);
+    const norm = [...new Set(parts)].sort().join("|");
+    if (!keys.has(norm)) {
+      keys.add(norm);
+      uniq.push(c);
+    }
+  }
+  return uniq;
+}
+
+function fileExportsSymbol(filePath: string, symbol: string): boolean {
+  if (!fs.existsSync(filePath)) return false;
+  const text = fs.readFileSync(filePath, "utf8");
+  const patterns = [
+    new RegExp(
+      `export\\s+(?:type\\s+|interface\\s+|const\\s+|function\\s+|async\\s+function\\s+|class\\s+|enum\\s+)?${symbol}\\b`,
+    ),
+    new RegExp(`export\\s*\\{[^}]*\\b${symbol}\\b[^}]*\\}`),
+  ];
+  return patterns.some((re) => re.test(text));
+}
+
+export function scanBoundaries(root: string = ROOT): BoundaryScanResult {
+  const head = execSync("git rev-parse HEAD", { cwd: root }).toString().trim();
+  const files = walk(root);
+  const matrix: Record<string, Record<string, number>> = {};
+  for (const a of BOUNDARY_PACKAGES) {
+    matrix[a] = {};
+    for (const b of BOUNDARY_PACKAGES) matrix[a][b] = 0;
+  }
+
+  for (const file of files) {
+    const from = topOf(file);
+    if (!from) continue;
+    const text = fs.readFileSync(file, "utf8");
+    const re = new RegExp(IMPORT_RE.source, "g");
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(text))) {
+      const to = resolveImportTop(file, m[1]);
+      if (!to) continue;
+      matrix[from][to] = (matrix[from][to] ?? 0) + 1;
+    }
+  }
+
+  const edgeCounts: EdgeCount[] = [];
+  for (const from of BOUNDARY_PACKAGES) {
+    for (const to of BOUNDARY_PACKAGES) {
+      const count = matrix[from][to] ?? 0;
+      if (count > 0) edgeCounts.push({ from, to, count });
+    }
+  }
+
+  const allow = new Set(ALLOWLISTED_VIOLATING_EDGES.map((e) => `${e.from}->${e.to}`));
+  const violatingEdges: EdgeCount[] = [];
+  const unexpectedViolations: EdgeCount[] = [];
+
+  for (const edge of edgeCounts) {
+    if (edge.from === edge.to) continue;
+    const allowed = IDEAL_ALLOWED_EDGES[edge.from] ?? [];
+    if (allowed.includes(edge.to)) continue;
+    violatingEdges.push(edge);
+    if (!allow.has(`${edge.from}->${edge.to}`)) unexpectedViolations.push(edge);
+  }
+
+  const presentViolating = new Set(violatingEdges.map((e) => `${e.from}->${e.to}`));
+  const missingAllowlistEdges = ALLOWLISTED_VIOLATING_EDGES.filter(
+    (e) => !presentViolating.has(`${e.from}->${e.to}`),
+  ).map((e) => ({ from: e.from, to: e.to, ledgerId: e.ledgerId }));
+
+  const packageCycles = findPackageCycles(matrix);
+  const known = new Set(KNOWN_PACKAGE_CYCLES);
+  const unexpectedCycles = packageCycles.filter((c) => !known.has(c));
+
+  const missingSot = SHARED_DOMAIN_SOT.map((sot) => {
+    const abs = path.join(root, sot.path);
+    const missingSymbols = sot.symbols.filter((sym) => !fileExportsSymbol(abs, sym));
+    const pathMissing = !fs.existsSync(abs);
+    return {
+      concept: sot.concept,
+      path: sot.path,
+      missingSymbols: pathMissing ? ["<file missing>", ...sot.symbols] : missingSymbols,
+    };
+  }).filter((x) => x.missingSymbols.length > 0);
+
+  return {
+    head,
+    edgeCounts,
+    violatingEdges,
+    unexpectedViolations,
+    missingAllowlistEdges,
+    packageCycles,
+    unexpectedCycles,
+    missingSot,
+  };
+}
+
+export function assertBoundaries(result: BoundaryScanResult = scanBoundaries()): void {
+  if (result.unexpectedViolations.length > 0) {
+    throw new Error(
+      `Unexpected cross-capability import edges: ${result.unexpectedViolations
+        .map((e) => `${e.from}->${e.to}(${e.count})`)
+        .join(", ")}`,
+    );
+  }
+  if (result.unexpectedCycles.length > 0) {
+    throw new Error(`Unexpected package cycles: ${result.unexpectedCycles.join(" | ")}`);
+  }
+  if (result.missingSot.length > 0) {
+    throw new Error(
+      `Shared-domain SoT gaps: ${result.missingSot
+        .map((m) => `${m.concept} @ ${m.path} missing ${m.missingSymbols.join(",")}`)
+        .join(" ; ")}`,
+    );
+  }
+}
+
+function main(): void {
+  const result = scanBoundaries();
+  const summary = {
+    slice: CRI_TRANSFORM_BOUNDARY_SLICE,
+    head: result.head,
+    violatingEdges: result.violatingEdges,
+    unexpectedViolations: result.unexpectedViolations,
+    missingAllowlistEdges: result.missingAllowlistEdges,
+    packageCycles: result.packageCycles,
+    unexpectedCycles: result.unexpectedCycles,
+    missingSot: result.missingSot,
+    ownershipCount: PACKAGE_OWNERSHIP.length,
+    sharedDomainSotCount: SHARED_DOMAIN_SOT.length,
+  };
+  console.log(JSON.stringify(summary, null, 2));
+  assertBoundaries(result);
+  console.error(`${CRI_TRANSFORM_BOUNDARY_SLICE}: OK`);
+}
+
+const isDirect =
+  typeof process.argv[1] === "string" &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isDirect) {
+  main();
+}

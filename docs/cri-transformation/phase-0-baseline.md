@@ -1,0 +1,78 @@
+# CRI-TRANSFORM-01 Phase 0 — Repository baseline
+
+Recorded against tip **`d5cd12f173219c188f29a300ae22d37f74c76464`** (`main`), 2026-12-02.  
+**Rule:** pre-existing failures are not “fixed” to beautify this baseline.
+
+## Git
+
+| Item | Value |
+|---|---|
+| Branch | `main` (clean) at inspect; work proceeds on `cursor/cri-transform-01-phase0-boundaries-aa13` |
+| HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
+| Tags | none |
+| Uncommitted at inspect | none |
+| Notable open remote branches | `cursor/three-role-engineering-subagents-e675` (`.cursor/agents` three-role playbooks); `cursor/cri-roadmap-honesty-sync-43bd` |
+
+## Package layout
+
+Single npm package `pqc-migrate@0.1.0` (private), Node `^20.19 \|\| ^22.13 \|\| >=24`, Next.js app + TypeScript libraries in-repo (not a multi-package monorepo).
+
+Top-level engineering trees: `cli/`, `core/`, `cri/`, `cvr/`, `discovery/`, `engines/`, `infrastructure/`, `integrations/`, `intelligence/`, `migration/`, `src/` (Next), `scripts/`, `tests/`, `gates/`, `bench/`, `benchmarks/`, `deployment/`, `examples/`, `docs/`, `skills/`.
+
+Path aliases: `@/*` → `src/*`, `@core/*` → `core/*`, `@migration/*` → `migration/*`.
+
+## Entry points
+
+| Surface | Path / command |
+|---|---|
+| CLI | `cli/pqc-migrate.ts` via `npm run pqc`; also `cli/cri-research.ts`, `cli/cvr-research.ts`, `cli/cvr-phase3.ts` |
+| HTTP API | `src/app/api/{discover,assess via enterprise,encrypt,decrypt,sign,verify,migrate,keys,maturity,report,status}/route.ts` |
+| Web UI | `src/app/page.tsx` (`npm run dev` port 3457) |
+| Engine façades | `engines/index.ts` (seven engines) |
+| CRI research | `cri/index.ts`, demos `demo:cri*` |
+| CVR | `cvr/`, demos `demo:cvr*` |
+| Intelligence | `intelligence/`, `demo:intelligence` |
+
+## Tests / lint / typecheck / gates (baseline)
+
+| Command | Result | Numbers |
+|---|---|---|
+| `npm test` (vitest) | **PASS** | 117 files; **856 passed**, **3 skipped**, 0 failed |
+| `npm run lint` | **PASS w/ warnings** | 0 errors, **4 warnings** (unused vars / unused eslint-disable) |
+| `npx tsc --noEmit` | **FAIL** (pre-existing) | **13** TypeScript errors (`cri/*` store casts & id kinds; `cli/cri-research.ts` duplicate `status`; `src/app/layout.tsx` `LayoutProps`; `cri-00-residual-disposition` test regex/`delete`) |
+| `npm run test:gates` | **PASS** | pqc 8 + runtime 6 + hsm-kms 7 + security 6 = **27** |
+| `npm run test:fuzz` | **PASS** | 6 |
+| `npm run test:assurance` | **PASS** | 12 |
+
+No baseline beautification applied to clear the 13 `tsc` errors.
+
+## CI
+
+`.github/workflows/ci.yml`: `test` (coverage + lint + build), `cbom-schema`, gate jobs (pqc/runtime/hsm-kms/security), plus specialized tracks.  
+`.github/workflows/security.yml`: security workflow present.  
+`.gitleaks.toml` present.
+
+## Assurance / honesty artifacts (sample)
+
+- `docs/evidence/external/ASSURANCE-BOUNDARY.md` + `core/interop/external/assurance-disclaimer.ts`
+- `docs/external-holds/external-hold-register.md` (CRI-00 / BENCH-02 / A1 / hybrid / agility holds)
+- Gate evidence under `docs/evidence/` and `gates/*`
+- Historical review docs under `docs/assurance/`, `docs/cvr-01/`, `docs/bench-02-*`
+
+## Cursor agents
+
+On tip `main`: **no** `.cursor/agents/` directory.  
+Open PR branch `cursor/three-role-engineering-subagents-e675` carries:
+
+- `.cursor/agents/engineering-coordinator.md`
+- `.cursor/agents/implementation-worker.md`
+- `.cursor/agents/independent-reviewer.md`
+
+Root `AGENTS.md` is Next.js agent-rules stub only.
+
+## Architectural snapshot (see dependency-map)
+
+- **666** cross-package import edges (production trees; tests excluded from enforcer walk).
+- **5** known package cycles involving `core` / `engines` / `migration` / `discovery` / `infrastructure`.
+- Dual inventory: Model A `migration/discovery/types.ts` vs Model B `discovery/types.ts`.
+- Platform (`core`) imports capability (`migration`) — primary coupling debt for shared-domain work.

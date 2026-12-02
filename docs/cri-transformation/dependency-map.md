@@ -1,0 +1,75 @@
+# CRI-TRANSFORM-01 — Import / dependency map (Phase 0)
+
+Generated from static import analysis of TypeScript sources (relative + `@core` / `@migration` / `@/` aliases).  
+Enforcer walk excludes `tests/`, `docs/`, `examples/`, `node_modules/`.  
+Baseline HEAD: `d5cd12f173219c188f29a300ae22d37f74c76464`.
+
+Machine checker: `npx tsx scripts/cri-module-boundaries.ts`.
+
+## Package → capability maturity
+
+| Package | Capability | Maturity | Notes |
+|---|---|---|---|
+| `cri/` | CRI-RI | PARTIALLY_IMPLEMENTED | Parameter-aware SRM, analyses, auth gates |
+| `intelligence/` | CRI-RI | PARTIALLY_IMPLEMENTED | Ingest → exposure → recommend; depends on Discovery Model B |
+| `discovery/` | CRI-Discovery | PARTIALLY_IMPLEMENTED | Model B `CryptographicAsset` + collectors |
+| `infrastructure/` | CRI-Discovery | PARTIALLY_IMPLEMENTED | TLS/SSH/cert/DB/cloud collectors |
+| `migration/` | CRI-PQM | PARTIALLY_IMPLEMENTED | Model A estate + plan/execute/assure |
+| `cvr/` | CRI-Assurance | PARTIALLY_IMPLEMENTED | Research CVR, identity, evidence broker |
+| `core/` | platform | PARTIALLY_IMPLEMENTED | Crypto/policy/RBAC/reporting/evidence; **couples into migration** |
+| `engines/` | platform | IMPLEMENTED | Thin façades |
+| `cli/`, `src/` | apps | IMPLEMENTED / PARTIALLY_IMPLEMENTED | CLI + Next dashboard/API |
+| `scripts/`, `bench/`, `benchmarks/` | tooling | mixed | BENCH-03/04 expansion **NOT_AUTHORIZED** |
+| `integrations/` | platform | EXPERIMENTAL | Thin adapters |
+
+## Cross-package adjacency (non-zero edges)
+
+| From → | Notable targets |
+|---|---|
+| `cli` | `core`, `migration`, `infrastructure`, `cvr`, `cri`, `discovery`, `engines`, `benchmarks` |
+| `src` | `core`, `migration`, `infrastructure`, `engines` |
+| `scripts` | broad (demos/evidence) |
+| `engines` | `core`, `migration`, `discovery`, `infrastructure` |
+| `core` | `core`, `infrastructure`, **`migration`**, **`engines`** |
+| `discovery` | `discovery`, `core`, `infrastructure` |
+| `migration` | `migration`, `core`, `infrastructure`, `engines` |
+| `intelligence` | `intelligence`, **`discovery`** |
+| `cri` | `cri`, **`cvr`**, **`discovery`**, **`migration`** |
+| `cvr` | `cvr`, **`migration`** |
+| `infrastructure` | `infrastructure`, `core` |
+
+## Known package cycles (frozen)
+
+1. `core > engines > core`
+2. `core > engines > discovery > core`
+3. `core > engines > discovery > infrastructure > core`
+4. `core > engines > migration > core`
+5. `engines > migration > engines`
+
+Ledger: `TX-CYC-001` (`DEFERRED`).
+
+## Allowlisted ideal-rule violations
+
+Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr` stay self-contained until shared contracts exist.
+
+| Edge | Count (prod walk) | Ledger |
+|---|---:|---|
+| `core → engines` | 3 | TX-DEP-001 |
+| `core → migration` | 14 | TX-DEP-002 |
+| `cri → cvr` | 2 | TX-DEP-003 |
+| `cri → discovery` | 1 | TX-DEP-004 |
+| `cri → migration` | 2 | TX-DEP-005 |
+| `cvr → migration` | 2 | TX-DEP-006 |
+
+## Shared-domain SoT candidates (no moves yet)
+
+| Concept | SoT path | Target hint |
+|---|---|---|
+| PQM Model A asset | `migration/discovery/types.ts` | `shared/domain/assets/` |
+| Discovery Model B asset | `discovery/types.ts` | `shared/domain/assets/` |
+| Research parameter model | `cri/types.ts` | `shared/domain/cryptography/` |
+| Evidence package | `core/evidence/package.ts` | `platform/evidence/` |
+| Assurance disclaimer | `core/interop/external/assurance-disclaimer.ts` | `platform/evidence/` |
+| Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
+
+**Honesty:** Model A and Model B remain dual SoTs until an explicit unification grant; B01 only *names* them.
