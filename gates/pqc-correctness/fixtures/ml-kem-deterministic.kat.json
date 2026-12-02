@@ -1,0 +1,64 @@
+{
+  "schema": "pqcmigrate/pqc-kat/ml-kem-deterministic/v1",
+  "provider": "noble-post-quantum",
+  "note": "Deterministic seed/msgRand KATs for @noble/post-quantum. Test vectors only — not production secrets. KATs ≠ FIPS validation.",
+  "vectors": [
+    {
+      "id": "FIPS-203-ML-KEM-512-deterministic",
+      "standard": "FIPS 203",
+      "parameterSet": "ML-KEM-512",
+      "seedHex": "73a7ba185387fd32e46d069cfdc5e854691d60cab2194d315f0fc465bc53674e73a7ba185387fd32e46d069cfdc5e854691d60cab2194d315f0fc465bc53674e",
+      "msgRandHex": "fd0653e806504f33a4bd6010a7ca8b70230017aa0b0ab5ea8d5b9301a576b80e",
+      "publicKeySha256": "541dd1e5c87926bfeab6891950a8ef94b52866d9b49d09bef42159bfe7567cb8",
+      "secretKeySha256": "e7472218de65bfbbeb42c6dd9b15003fdc363f7530d0ab3b652c2255ccccb33b",
+      "cipherTextSha256": "5634de935ce98799fdd6ecff59b6b6fd7f9990505663d3c3ecf25ff653e1415c",
+      "sharedSecretHex": "2246136eadc9d1ec70286a6eb7ecb2d080f574e783d4f67fad960f650bd8f6b3",
+      "lengths": {
+        "seed": 64,
+        "msgRand": 32,
+        "publicKey": 800,
+        "secretKey": 1632,
+        "cipherText": 768,
+        "sharedSecret": 32
+      }
+    },
+    {
+      "id": "FIPS-203-ML-KEM-768-deterministic",
+      "standard": "FIPS 203",
+      "parameterSet": "ML-KEM-768",
+      "seedHex": "6f831a835b660275461055efebd35958833317a8580203c076be3b50bcc4f17a6f831a835b660275461055efebd35958833317a8580203c076be3b50bcc4f17a",
+      "msgRandHex": "c2dbc759856e872b2be870b194077c663e2e4a2e0d3b20c21bdb271a65befeed",
+      "publicKeySha256": "935761331f06101f3f59fd868183121d4b0606b635c424fdafa3845994ebf06e",
+      "secretKeySha256": "09065c3cbe090dba0cdf2a558a08ab01202cc23ab3788bb25ce35a59211215a1",
+      "cipherTextSha256": "7f2f9d176e9c94c0aa90e8bc7cbb66c569bdf35357dd08967c419b121a04aed0",
+      "sharedSecretHex": "b4b3cf8888a97ffca99db7d2035807b54632eecb126dfe29674d836f8cf9c5ac",
+      "lengths": {
+        "seed": 64,
+        "msgRand": 32,
+        "publicKey": 1184,
+        "secretKey": 2400,
+        "cipherText": 1088,
+        "sharedSecret": 32
+      }
+    },
+    {
+      "id": "FIPS-203-ML-KEM-1024-deterministic",
+      "standard": "FIPS 203",
+      "parameterSet": "ML-KEM-1024",
+      "seedHex": "220e06bdf971c06e63fa188c1cedba59d968bc57885d29d024469adfc99bf354220e06bdf971c06e63fa188c1cedba59d968bc57885d29d024469adfc99bf354",
+      "msgRandHex": "1708acce037ef54d58e028fa60e327012aeb60a939a08811f53e38527039149c",
+      "publicKeySha256": "ddd3cf28677f08cba2868d3e312a4496b191224d987246d6ef28ef5628d14c0c",
+      "secretKeySha256": "9dd021ab0bcb3819683397fba42c7e8e478b6bfac926ae4f747e5477ce84486d",
+      "cipherTextSha256": "63b33c8e3600f2937e6dd0af3bc1729cfa075488bcb8bf7ae470d345a2f57082",
+      "sharedSecretHex": "8d98d429a1da512f8f508ecfd30f289526c11cf91c62beaca6f4fafef6b88ef5",
+      "lengths": {
+        "seed": 64,
+        "msgRand": 32,
+        "publicKey": 1568,
+        "secretKey": 3168,
+        "cipherText": 1568,
+        "sharedSecret": 32
+      }
+    }
+  ]
+}

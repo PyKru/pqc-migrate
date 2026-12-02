@@ -1,0 +1,23 @@
+{
+  "schema": "pqcmigrate/pqc-kat/manifest/v1",
+  "generatedFor": "L-PQC-VECTORS",
+  "packageVersion": "0.1.0",
+  "floors": {
+    "hybridCombinerVectors": 4,
+    "deterministicKemKats": 3,
+    "deterministicDsaKats": 3,
+    "officialStyleKatCases": 10,
+    "requiredCrossProviderGateCells": 4
+  },
+  "files": [
+    "hybrid-combiner.kat.json",
+    "ml-kem-deterministic.kat.json",
+    "ml-dsa-deterministic.kat.json",
+    "cross-provider-cells.json"
+  ],
+  "honesty": [
+    "Self-tests/KATs ≠ FIPS 140-3 validation",
+    "OpenSSL OQS execution remains opt-in",
+    "Sealed-HSM path uses same noble ML-KEM material lineage (not independent CAVP module)"
+  ]
+}

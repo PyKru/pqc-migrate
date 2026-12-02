@@ -45,7 +45,11 @@ function fromHex(h: string): Uint8Array {
   return new Uint8Array(Buffer.from(h, "hex"));
 }
 
-/** Deterministic vectors derived from fixed inputs (not secret material). */
+/**
+ * Deterministic vectors derived from fixed inputs (not secret material).
+ * Prefer locked JSON under `gates/pqc-correctness/fixtures/hybrid-combiner.kat.json`
+ * for gate/KAT verification (`verifyLockedHybridCombinerFixtures`).
+ */
 export function buildHybridCombinerVectors(): HybridCombinerVector[] {
   const cases = [
     {
@@ -65,6 +69,12 @@ export function buildHybridCombinerVectors(): HybridCombinerVector[] {
       ecdh: createHash("sha256").update("A").digest(),
       mlkem: createHash("sha256").update("B").digest(),
       transcript: createHash("sha256").update("T").digest(),
+    },
+    {
+      id: "vec-3-extra",
+      ecdh: createHash("sha256").update("ecdh-shared-3").digest(),
+      mlkem: createHash("sha256").update("mlkem-shared-3").digest(),
+      transcript: createHash("sha256").update("transcript-3").digest(),
     },
   ];
 

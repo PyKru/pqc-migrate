@@ -41,9 +41,9 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 
 | ID | Limitation | Metric | Gate | Status | Next |
 |----|------------|--------|------|--------|------|
-| L-PQC-01 | Provider KATs/self-tests may lag new algorithms | `selftest` + `kats` exit 0; gate test count ≥ floor | `gates/pqc-correctness` | **partial** | Expand official-vector coverage as NIST/vendor vectors are published |
-| L-PQC-02 | Cross-provider interop not universal (noble ↔ HSM ↔ OpenSSL PQ) | Independent `mlkem`/`mldsa-wasm` cells green; optional OpenSSL PQ cell `skipped`/`detected`/`pass` with lifecycle ladder | `gates/pqc-correctness` | **partial** | Independent JS counterparts in CI; OpenSSL OQS execution only with opt-in + module (`PQC_OPENSSL_PQ_EXEC=1`) |
-| L-PQC-03 | Hybrid constructions need continuous vector locking | Combiner vectors + naive-concat rejection | `gates/pqc-correctness` | **mitigated** | Keep vectors in CI; extend on format changes |
+| L-PQC-01 | Provider KATs/self-tests may lag new algorithms | `selftest` + `kats` exit 0; locked fixtures for all ML-KEM/ML-DSA params; gate case count ≥ floor (`PQC_KAT_FLOOR`) | `gates/pqc-correctness` | **partial** | All-parameter deterministic KATs locked under `gates/pqc-correctness/fixtures/`; still ≠ NIST CAVP / FIPS module packs — expand when operator-supplied CAVP vectors are wired |
+| L-PQC-02 | Cross-provider interop not universal (noble ↔ HSM ↔ OpenSSL PQ) | noble↔sealed-HSM for ML-KEM-512/768/1024; independent `mlkem`/`mldsa-wasm` cells green; optional OpenSSL PQ cell `skipped`/`detected`/`pass` with lifecycle ladder | `gates/pqc-correctness` | **partial** | Cross-provider cell inventory locked; OpenSSL OQS execution only with opt-in + module (`PQC_OPENSSL_PQ_EXEC=1`) |
+| L-PQC-03 | Hybrid constructions need continuous vector locking | Locked combiner vectors (≥4) + naive-concat rejection in fixtures | `gates/pqc-correctness` | **mitigated** | Keep locked vectors in CI; extend on format changes |
 | L-PQC-04 | No whole-product FIPS 140-3 claim | Claim verifier must report FIPS as not-claimed | `gates/security-assurance` | **accepted-risk** | Operator swaps validated module via provider interface |
 
 **Gate exit (Track 1):** `npm run test:gate:pqc` passes; `npm run pqc -- selftest` and `kats` pass.

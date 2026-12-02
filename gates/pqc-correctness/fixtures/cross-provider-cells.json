@@ -1,0 +1,57 @@
+{
+  "schema": "pqcmigrate/pqc-kat/cross-provider-cells/v1",
+  "note": "Expected cross-provider interop cells under gates/pqc-correctness. OpenSSL PQ remains opt-in. KATs ≠ FIPS.",
+  "cells": [
+    {
+      "id": "noble-hsm-kem-512",
+      "source": "noble-post-quantum",
+      "destination": "sealed-hsm",
+      "algorithm": "ML-KEM",
+      "parameterSet": "ML-KEM-512",
+      "requiredInGate": true
+    },
+    {
+      "id": "noble-hsm-kem-768",
+      "source": "noble-post-quantum",
+      "destination": "sealed-hsm",
+      "algorithm": "ML-KEM",
+      "parameterSet": "ML-KEM-768",
+      "requiredInGate": true
+    },
+    {
+      "id": "noble-hsm-kem-1024",
+      "source": "noble-post-quantum",
+      "destination": "sealed-hsm",
+      "algorithm": "ML-KEM",
+      "parameterSet": "ML-KEM-1024",
+      "requiredInGate": true
+    },
+    {
+      "id": "openssl-pq-interop",
+      "source": "noble-post-quantum",
+      "destination": "openssl-oqs",
+      "algorithm": "ML-KEM",
+      "parameterSet": "ML-KEM-768",
+      "requiredInGate": true,
+      "optInExec": "PQC_OPENSSL_PQ_EXEC=1"
+    },
+    {
+      "id": "noble-mlkem-js-matrix",
+      "source": "noble-post-quantum",
+      "destination": "mlkem-js",
+      "algorithm": "ML-KEM",
+      "parameterSet": "ML-KEM-512|768|1024",
+      "requiredInGate": false,
+      "program": "npm run interop:external"
+    },
+    {
+      "id": "noble-mldsa-wasm-matrix",
+      "source": "noble-post-quantum",
+      "destination": "mldsa-wasm",
+      "algorithm": "ML-DSA",
+      "parameterSet": "ML-DSA-44|65|87",
+      "requiredInGate": false,
+      "program": "npm run interop:external"
+    }
+  ]
+}

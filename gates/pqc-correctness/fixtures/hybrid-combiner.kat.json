@@ -1,0 +1,35 @@
+{
+  "schema": "pqcmigrate/pqc-kat/hybrid-combiner/v1",
+  "domain": "pqmf/hybrid-kem/x25519-mlkem/v1",
+  "note": "Locked expectedSharedHex — KATs ≠ FIPS validation. Not secret material.",
+  "vectors": [
+    {
+      "id": "vec-1",
+      "ecdhSharedHex": "2e1f82759dfc7939e139631114c98b38bf4714025cf9cf700b9e952c76c53eee",
+      "mlkemSharedHex": "684dcc52342204dc4bb4e553458ec73b43b5d3b15bdba2c4d0d53c84dc67707f",
+      "transcriptHex": "9ca3c90ee0f7fc43edb6b4cd0bd6f79d808d7ce497c8bb1b92bd9477606aebe0",
+      "expectedSharedHex": "985c88f56d9c379a0a0ede6691713b677a9d570d405ce09659660219f526d0c5"
+    },
+    {
+      "id": "vec-2",
+      "ecdhSharedHex": "a9237087cb8f07b5c45f42f0cf831c5a600ebcf013e957b6e3281682c3f74b1d",
+      "mlkemSharedHex": "75ba8c43cfad4d90785a0ee98bcfd2cc509d4c22b8c195f60b17d3133d0e5cfb",
+      "transcriptHex": "5b5616460d187216b3f0f94132b6ab4794cc2396bdf022c6d6cc36460c35b2e3",
+      "expectedSharedHex": "a33d28443ace4d81a7fdefe5945fbaf4d3471d1ff372803709bef1fcf3d239a9"
+    },
+    {
+      "id": "vec-order-sensitivity",
+      "ecdhSharedHex": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "mlkemSharedHex": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "transcriptHex": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+      "expectedSharedHex": "0e1e18c1d5cba4d59b550f152652778583ee94ba7704205da4439eb87fed8c19"
+    },
+    {
+      "id": "vec-3-extra",
+      "ecdhSharedHex": "c20c84cd6b7c27b9d65b9de3c3bcdd093fe22eed7f2124c97545c39861b138d7",
+      "mlkemSharedHex": "352b01fdd5a567c8e8c7986f7b461f11558dc6ecfd1e94ce156a41f33c7064ca",
+      "transcriptHex": "39b3b306a4d4571a637a43251fe7b98a88af009a1b133934db5bd361fb472e2f",
+      "expectedSharedHex": "53a112277274f6f3d3f4429cbf0001a462b70c3cbe4b6f7cc8b609d6c62ad78a"
+    }
+  ]
+}

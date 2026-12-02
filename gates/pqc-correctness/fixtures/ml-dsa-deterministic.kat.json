@@ -1,0 +1,58 @@
+{
+  "schema": "pqcmigrate/pqc-kat/ml-dsa-deterministic/v1",
+  "provider": "noble-post-quantum",
+  "note": "Deterministic ML-DSA KATs with extraEntropy=false. Test vectors only — not production secrets. KATs ≠ FIPS validation.",
+  "vectors": [
+    {
+      "id": "FIPS-204-ML-DSA-44-deterministic",
+      "standard": "FIPS 204",
+      "parameterSet": "ML-DSA-44",
+      "seedHex": "36d42c1a36a0345d39d923a34ee35558ac20158e1afe3bb023bbbecfd36c2d9d",
+      "messageUtf8": "kat-message-ML-DSA-44",
+      "extraEntropy": false,
+      "publicKeySha256": "a12c76fd9bec5d3a47e58a8f75bdfc4bc1ad388110f6fc90d806d3d2062a4c24",
+      "secretKeySha256": "3921afc66eda317a208c5a7c37ce2ba98808215befa5997acd7deca5952083a1",
+      "signatureSha256": "d4f75408d8a8d218357e052bb71be93440a44d52728c3021de9152d7bbf2609f",
+      "lengths": {
+        "seed": 32,
+        "publicKey": 1312,
+        "secretKey": 2560,
+        "signature": 2420
+      }
+    },
+    {
+      "id": "FIPS-204-ML-DSA-65-deterministic",
+      "standard": "FIPS 204",
+      "parameterSet": "ML-DSA-65",
+      "seedHex": "786b4292b7fd5c4f56417641188ed333c26fb10ed4e0c3532d12bb5b5b5cbced",
+      "messageUtf8": "kat-message-ML-DSA-65",
+      "extraEntropy": false,
+      "publicKeySha256": "c259013093979770f736526d32da765ff67efaed07090fc7481dc93e422b95a6",
+      "secretKeySha256": "a63aa29a1259f447e78da66177ea1379b323709f5884917f232314fbc2a322fa",
+      "signatureSha256": "c4d2e764b60c9cde2f07bcca01965cf1687bf079f1af15931d1fce751c8879f6",
+      "lengths": {
+        "seed": 32,
+        "publicKey": 1952,
+        "secretKey": 4032,
+        "signature": 3309
+      }
+    },
+    {
+      "id": "FIPS-204-ML-DSA-87-deterministic",
+      "standard": "FIPS 204",
+      "parameterSet": "ML-DSA-87",
+      "seedHex": "21f941d60a994123a9291a1b2146f486abfaa5cc944a6ce0cb71181fd5b75ff7",
+      "messageUtf8": "kat-message-ML-DSA-87",
+      "extraEntropy": false,
+      "publicKeySha256": "523a787ef625c22baef2bb4ba7bdaa1b47e0bc40dcf47125a36aaeca4271f133",
+      "secretKeySha256": "31d73443e8be807bd70c26f089faf9f5dc3297df4505028f4b2779a2d298b3c3",
+      "signatureSha256": "2de1fb56386bd6d23b0da147a5fba647c7cd549868c0904eb524caa2de730ede",
+      "lengths": {
+        "seed": 32,
+        "publicKey": 2592,
+        "secretKey": 4896,
+        "signature": 4627
+      }
+    }
+  ]
+}

@@ -15,8 +15,10 @@
 
 X25519 + ML-KEM shared secrets are combined with **HKDF-SHA-256** under domain
 `pqmf/hybrid-kem/x25519-mlkem/v1` (see `core/crypto/hybrid-kem-ecdh.ts`).
-Fixed vectors in `core/crypto/hybrid-vectors.ts` prove the combiner is **not**
-naive concatenation of the two shared secrets.
+Fixed vectors in `core/crypto/hybrid-vectors.ts` and locked JSON under
+`gates/pqc-correctness/fixtures/hybrid-combiner.kat.json` prove the combiner is **not**
+naive concatenation of the two shared secrets. Deterministic ML-KEM / ML-DSA KATs for
+all parameter sets are likewise locked under that fixtures directory (KATs ≠ FIPS).
 
 ## Implementations (v1)
 
