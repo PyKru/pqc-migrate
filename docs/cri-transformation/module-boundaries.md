@@ -114,8 +114,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B20 follow-on (TX-P3-RI third leaf extract — `operator-auth`)
 
-`TX-P3-RI` / `TX-B20-001` — third reversible leaf extract (same pattern): SoT for operator auth boundaries (`actorLabel`, `requireReconcileOperator`, `requireResearchReviewer`, `requireHistoryRewriteAuthority`) moves to `capabilities/ri/operator-auth.ts`; `cri/operator-auth.ts` becomes a compatibility re-export. Depends on already-extracted `errors` leaf in-package.
+`TX-P3-RI` / `TX-B20-001` — third reversible leaf extract (same pattern): SoT for operator auth boundaries (`actorLabel`, `requireReconcileOperator`, `requireResearchReviewer`, `requireHistoryRewriteAuthority`) moves to `capabilities/ri/operator-auth.ts`; `cri/operator-auth.ts` becomes a compatibility re-export. Depends on already-extracted `errors` leaf in-package. **IR PASS** on `5dc0e8a`.
 
-## Next authorized slice (after B20 IR)
+## B21 follow-on (TX-P3-RI fourth leaf extract — `broker-custody-receipt`)
+
+`TX-P3-RI` / `TX-B21-001` — fourth reversible leaf extract (same pattern): SoT for broker custody receipt crypto/parsers moves to `capabilities/ri/broker-custody-receipt.ts`; `cri/broker-custody-receipt.ts` becomes a compatibility re-export. Depends on already-extracted `errors` leaf in-package; no lifecycle imports (acyclic).
+
+## Next authorized slice (after B21 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
