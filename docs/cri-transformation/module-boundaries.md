@@ -60,6 +60,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-B06-001` — `shared/domain/standards/registry.ts` + `core/algorithm-registry/standards.ts` façade. Catalog seed only; algorithm records stay in `core/algorithm-registry`; no product certification claim.
 
-## Next authorized slice (after B06 IR)
+## B07 follow-on (authorization decision contract)
 
-Prefer shared policy/authorization contract seed *or* deepen cryptography shared types — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.
+`TX-B07-001` — `shared/domain/policy/authorization.ts` + `core/policy-engine/authorization.ts` façade. Explicit gate contract only; full phase/downgrade policy stays in `core/policy-engine`; never implies production cutover.
+
+## Next authorized slice (after B07 IR)
+
+Prefer deepen cryptography shared types *or* shared risk/posture labels — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.

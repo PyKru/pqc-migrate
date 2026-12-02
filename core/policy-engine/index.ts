@@ -72,6 +72,20 @@ export function requireAuthorization(
   }
 }
 
+/** Shared authorization decision façade (CRI-TRANSFORM-01-B07). */
+export {
+  CRI_AUTHORIZATION_DECISION_SCHEMA_VERSION,
+  createAuthorizationDecision,
+  requireExplicitAuthorization,
+  toLegacyAuthorizationGate,
+  authorizationImpliesProductionCutover,
+} from "./authorization";
+export type {
+  AuthorizationDecision,
+  AuthorizationScope,
+} from "./authorization";
+
+
 /** Strength ranking used for downgrade detection (higher = stronger negotiated posture). */
 export const ALGORITHM_STRENGTH: Record<string, number> = {
   "RSA-OAEP-SHA256": 10,

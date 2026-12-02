@@ -20,6 +20,7 @@ export const CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE = "CRI-TRANSFORM-01-B03" as 
 export const CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE = "CRI-TRANSFORM-01-B04" as const;
 export const CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE = "CRI-TRANSFORM-01-B05" as const;
 export const CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE = "CRI-TRANSFORM-01-B06" as const;
+export const CRI_TRANSFORM_AUTHORIZATION_SLICE = "CRI-TRANSFORM-01-B07" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -139,12 +140,14 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "shared/domain/assets/inventory-identity.ts",
       "shared/domain/evidence/provenance.ts",
       "shared/domain/standards/registry.ts",
+      "shared/domain/policy/authorization.ts",
       "docs/adr/0002-dual-inventory-sot.md",
       "tests/unit/cri-transform/shared-domain-evidence.test.ts",
       "tests/unit/cri-transform/parameter-identity.test.ts",
       "tests/unit/cri-transform/inventory-identity.test.ts",
       "tests/unit/cri-transform/evidence-provenance.test.ts",
       "tests/unit/cri-transform/standards-registry.test.ts",
+      "tests/unit/cri-transform/authorization-decision.test.ts",
     ],
   },
   {
@@ -350,6 +353,21 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     notes:
       "Published standards catalog seed; not product FIPS 140-3 validation. Algorithm records stay in core/algorithm-registry.",
     targetHint: "shared/domain/standards/",
+  },
+  {
+    concept: "authorization-decision-contract",
+    path: "shared/domain/policy/authorization.ts",
+    symbols: [
+      "AuthorizationDecision",
+      "createAuthorizationDecision",
+      "requireExplicitAuthorization",
+      "toLegacyAuthorizationGate",
+      "authorizationImpliesProductionCutover",
+      "CRI_AUTHORIZATION_DECISION_SCHEMA_VERSION",
+    ],
+    notes:
+      "Explicit authorization gate contract; never implies production cutover. Full policy engine stays in core/policy-engine.",
+    targetHint: "shared/domain/policy/",
   },
   {
     concept: "migration-assurance-lock",
@@ -711,6 +729,7 @@ function main(): void {
       CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE,
       CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE,
       CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE,
+      CRI_TRANSFORM_AUTHORIZATION_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -727,7 +746,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}: OK`,
   );
 }
 
