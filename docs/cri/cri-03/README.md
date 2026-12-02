@@ -4,11 +4,12 @@
 |---|---|
 | Capability | **`CRYPTO-DIVERSITY-INTEL`** |
 | Authorization | **`CRI_03_AUTHORIZED`** (ENG-ORCH-01 explicit grant `CRI-03`) |
-| Implementation | **`CRI_03_EPIC_SLICE_IMPLEMENTED_READY_FOR_INDEPENDENT_VERIFICATION`** |
+| Implementation | **`CRI_03_EPIC_SLICE_IMPLEMENTED_READY_FOR_INDEPENDENT_VERIFICATION`** (historical machine token) |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** — tip record [`independent-review.md`](./independent-review.md) |
 | Schema | **`cri-srm-1.6.0`** (no bump) |
 | Modules | `cri/diversity-analysis.ts`, `cri/cri-03-authorization.ts` |
 | Evidence | [`docs/evidence/cri/cri-03-diversity.json`](../../evidence/cri/cri-03-diversity.json) |
-| Self-check | **NOT APPROVED** — Independent Reviewer required |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only; does not self-approve IR |
 
 ## Normative rule
 
@@ -33,7 +34,8 @@ ML-KEM and ML-DSA are differently named; both can still concentrate on Module-LW
 | [`architecture.md`](./architecture.md) | Dependency graph + concentration model |
 | [`implementation-report.md`](./implementation-report.md) | What shipped |
 | [`limitations.md`](./limitations.md) | Retained gaps |
-| [`independent-review-handoff.md`](./independent-review-handoff.md) | IR checklist |
+| [`independent-review-handoff.md`](./independent-review-handoff.md) | Historical IR checklist |
+| [`independent-review.md`](./independent-review.md) | Tip disposition (store IR **PASS_WITH_LIMITATIONS**) |
 
 ## Quick commands
 

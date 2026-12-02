@@ -10,7 +10,7 @@ Authorization status **`PHASE_3_AUTHORIZED`** does **not** clear these residuals
 | P3-L-04 | Lab `CONFIRMED_AFFECTED` is non-authoritative | Must not be treated as org alert |
 | P3-L-05 | No migration recommendations / execution in this slice | Out of Phase 3 boundary |
 | P3-L-06 | Historical kickoff/residual packs still describe pre-auth `NOT_AUTHORIZED` | Frozen historical SoT; superseded by phase-3-authorization for product |
-| P3-L-07 | Independent verification pending | Implementer **NOT APPROVED** — Independent Reviewer required |
+| P3-L-07 | Independent verification | Store IR **PASS** ([`independent-review.md`](./independent-review.md)); tip honesty land **NOT APPROVED**; CRI-00 EXTERNAL_HOLD retained |
 
 ## Non-claims
 

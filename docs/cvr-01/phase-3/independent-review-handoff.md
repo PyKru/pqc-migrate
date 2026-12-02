@@ -1,7 +1,8 @@
 # Independent Review Handoff — CVR-01 Phase 3
 
-**Implementer self-check:** **NOT APPROVED**  
-**Required next step:** Independent Reviewer assignment (SoD)
+**Implementer self-check (historical):** **NOT APPROVED**  
+**Store IR disposition:** **`PASS`** — tip record [`independent-review.md`](./independent-review.md)  
+**Tip honesty land:** **NOT APPROVED** (docs sync only; SoD for honesty land)
 
 ## Reviewer must verify
 

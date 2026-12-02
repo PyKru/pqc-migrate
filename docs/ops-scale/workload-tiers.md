@@ -1,6 +1,6 @@
 # Scale Validation — Workload Tiers
 
-**Self-check:** **NOT APPROVED** — awaiting Independent Reviewer. Production scale not established.
+**Self-check:** **NOT APPROVED** — tip honesty land (docs sync); store IR disposition **PASS** ([`independent-review.md`](./independent-review.md)). Production scale not established.
 
 | Tier | Sources | Soft wall-clock budget | Intent |
 |---|---|---|---|

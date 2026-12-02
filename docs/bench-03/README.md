@@ -8,8 +8,9 @@
 | Evidence class | **LAB synthetic scale** — not scientific accuracy |
 | Holdout | **`NOT_SEALED`** (unchanged) |
 | Scientific track | **`BENCHMARK_REMEDIATION_REQUIRED`** (unchanged) |
-| Self-check | **NOT APPROVED** — awaiting Independent Reviewer |
-| BENCH-04 | Still **`NOT_AUTHORIZED`** (out of this tree) |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** — tip record [`independent-review.md`](./independent-review.md) |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only; does not self-approve IR |
+| BENCH-04 | Separately **`BENCH_04_AUTHORIZED`** under `docs/bench-04/` (coexists; ≠ this pack) |
 
 ## What this is
 
@@ -41,7 +42,7 @@ npm run bench:03 -- --tiers=T1,T2,T3       # full authorized suite
 | `executive-summary.md` | Headline LAB results |
 | `failure-analysis.md` | Failures / NE / conflicts |
 | `limitations.md` | Explicit non-claims |
-| `independent-review.md` | IR placeholder — **not** implementer approval |
+| `independent-review.md` | Tip IR disposition (**PASS_WITH_LIMITATIONS**) — tip honesty land not self-approved |
 | `reproducibility.md` | Reproduce instructions |
 | `SHA256SUMS.json` | Artifact digests |
 

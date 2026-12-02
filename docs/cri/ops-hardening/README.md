@@ -7,8 +7,9 @@ Operational **monitoring / hardening** beyond ENG-17 ownership-and-cadence docum
 | Task | `OPS-HARDEN-BEYOND-CADENCE` |
 | Authorization | Explicit ENG-ORCH-01 grant (separate from ENG-17 conditional accept) |
 | Schema | **`cri-srm-1.6.0`** (unchanged) |
-| Status | **`CRI_OPS_HARDENING_BEYOND_CADENCE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW`** |
-| Self-approval | **NOT APPROVED** — awaits Independent Reviewer |
+| Status | **`CRI_OPS_HARDENING_BEYOND_CADENCE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW`** (historical machine token) |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** — tip record [`independent-review.md`](./independent-review.md) |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only; does not self-approve IR |
 
 ## What this pack adds
 
@@ -25,6 +26,7 @@ Operational **monitoring / hardening** beyond ENG-17 ownership-and-cadence docum
 |---|---|
 | [`implementation.md`](./implementation.md) | Scope, residuals, acceptance map |
 | [`cadence-monitoring.md`](./cadence-monitoring.md) | Operator monitor / ack workflow |
+| [`independent-review.md`](./independent-review.md) | Tip IR disposition (**PASS_WITH_LIMITATIONS**) |
 
 Machine evidence: [`docs/evidence/cri/ops-hardening-beyond-cadence.json`](../../evidence/cri/ops-hardening-beyond-cadence.json)
 

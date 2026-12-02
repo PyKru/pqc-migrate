@@ -4,7 +4,7 @@
 |---|---|
 | Result | **Implemented** epic slice (pending IR) |
 | Authorization | **`CRI_04_AUTHORIZED`** |
-| Self-check | **NOT APPROVED** |
+| Self-check | **NOT APPROVED** — tip honesty land; store IR **PASS_WITH_LIMITATIONS** ([`independent-review.md`](./independent-review.md)) |
 | Baseline | `origin/main` (includes merged CRI-03 #30) |
 | Status | `CRI_04_EPIC_SLICE_IMPLEMENTED_READY_FOR_INDEPENDENT_VERIFICATION` |
 | A1 honesty | `ADVANCED_NOT_COMPLETE` — not claimed complete |

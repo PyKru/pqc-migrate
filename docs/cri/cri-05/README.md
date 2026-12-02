@@ -4,11 +4,12 @@
 |---|---|
 | Capability | **`CRYPTO-AGILITY`** |
 | Authorization | **`CRI_05_AUTHORIZED`** (ENG-ORCH-01 explicit grant `CRI-05`) |
-| Implementation | **`CRI_05_EPIC_SLICE_IMPLEMENTED_READY_FOR_INDEPENDENT_VERIFICATION`** |
+| Implementation | **`CRI_05_EPIC_SLICE_IMPLEMENTED_READY_FOR_INDEPENDENT_VERIFICATION`** (historical machine token) |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** — tip record [`independent-review.md`](./independent-review.md) |
 | Schema | **`cri-srm-1.6.0`** (no bump) |
 | Modules | `cri/agility-analysis.ts`, `cri/cri-05-authorization.ts` |
 | Evidence | [`docs/evidence/cri/cri-05-crypto-agility.json`](../../evidence/cri/cri-05-crypto-agility.json) |
-| Self-check | **NOT APPROVED** — Independent Reviewer required |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only; does not self-approve IR |
 
 ## Normative rules
 
@@ -39,7 +40,8 @@ Hard-coded suites, absent alternatives, or same-foundation “diversity” eleva
 | [`architecture.md`](./architecture.md) | Dependency / swap-readiness / friction model |
 | [`implementation-report.md`](./implementation-report.md) | What shipped |
 | [`limitations.md`](./limitations.md) | Retained gaps |
-| [`independent-review-handoff.md`](./independent-review-handoff.md) | IR checklist |
+| [`independent-review-handoff.md`](./independent-review-handoff.md) | Historical IR checklist |
+| [`independent-review.md`](./independent-review.md) | Tip disposition (store IR **PASS_WITH_LIMITATIONS**) |
 
 ## Quick commands
 

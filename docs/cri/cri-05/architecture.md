@@ -7,7 +7,7 @@
 | Reuses | CRI shared research model (`cri-srm-1.6.0`) + CRI-03 independence + CRI-04 hybrid honesty |
 | A1 custody | `ADVANCED_NOT_COMPLETE` — not complete |
 | CRI-00 | `EXTERNAL_HOLD`; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0` |
-| Self-check | **NOT APPROVED** — Independent Reviewer required |
+| Self-check | **NOT APPROVED** — tip honesty land; store IR **PASS_WITH_LIMITATIONS** ([`independent-review.md`](./independent-review.md)) |
 
 ## Design stance
 

@@ -62,7 +62,8 @@ Explicit grant `N-CRCR7-A1-CUSTODY` — live broker verification design. Status 
 |---|---|---|---|
 | N-CRCR7-A1 | In-process well-formed markers unlocked `INTEGRITY_VERIFIED` without live broker verify | Live `verifyLiveBrokerCustody` + HMAC custody receipt notes; elevation requires token-verifiable receipt or lab override; preferred `elevateSourceTrustWithLiveBrokerVerify` | Token possession can forge receipts offline; same-UID broker TCB; production OS ACL / broker UID not verified here; **cryptographic custody A1 still not complete**; org A1–A5 owners still unknown |
 
-**Self-check:** **NOT APPROVED** — not self-approved; Independent Reviewer required. Do **not** treat this tip as A1 complete.
+**Store IR disposition (A1 advance):** **`PASS_WITH_LIMITATIONS`** ([`a1-custody-independent-review.md`](./a1-custody-independent-review.md)).  
+**Tip honesty land self-check:** **NOT APPROVED** — docs sync only. Do **not** treat this tip as A1 complete.
 
 ## Still incomplete (organizational)
 

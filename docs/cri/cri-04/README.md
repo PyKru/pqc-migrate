@@ -4,11 +4,12 @@
 |---|---|
 | Capability | **`HYBRID-ASSURANCE`** |
 | Authorization | **`CRI_04_AUTHORIZED`** (ENG-ORCH-01 explicit grant `CRI-04`) |
-| Implementation | **`CRI_04_EPIC_SLICE_IMPLEMENTED_READY_FOR_INDEPENDENT_VERIFICATION`** |
+| Implementation | **`CRI_04_EPIC_SLICE_IMPLEMENTED_READY_FOR_INDEPENDENT_VERIFICATION`** (historical machine token) |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** — tip record [`independent-review.md`](./independent-review.md) |
 | Schema | **`cri-srm-1.6.0`** (no bump) |
 | Modules | `cri/hybrid-assurance-analysis.ts`, `cri/cri-04-authorization.ts` |
 | Evidence | [`docs/evidence/cri/cri-04-hybrid-assurance.json`](../../evidence/cri/cri-04-hybrid-assurance.json) |
-| Self-check | **NOT APPROVED** — Independent Reviewer required |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only; does not self-approve IR |
 
 ## Normative rules
 
@@ -36,7 +37,8 @@ Naive `CONCAT_ONLY`, classical fallback, or same-foundation PQ pairs labeled “
 | [`architecture.md`](./architecture.md) | Composition / combiner model |
 | [`implementation-report.md`](./implementation-report.md) | What shipped |
 | [`limitations.md`](./limitations.md) | Retained gaps |
-| [`independent-review-handoff.md`](./independent-review-handoff.md) | IR checklist |
+| [`independent-review-handoff.md`](./independent-review-handoff.md) | Historical IR checklist |
+| [`independent-review.md`](./independent-review.md) | Tip disposition (store IR **PASS_WITH_LIMITATIONS**) |
 
 ## Quick commands
 

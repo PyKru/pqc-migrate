@@ -1,6 +1,6 @@
 # Scale Validation — Report Schema
 
-**Self-check:** **NOT APPROVED** — awaiting Independent Reviewer. Production scale not established.
+**Self-check:** **NOT APPROVED** — tip honesty land (docs sync); store IR disposition **PASS** ([`independent-review.md`](./independent-review.md)). Production scale not established.
 
 Produced by `runScaleValidation(input)` in `cri/scale-validation.ts`.
 

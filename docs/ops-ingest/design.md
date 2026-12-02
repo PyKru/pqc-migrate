@@ -1,6 +1,6 @@
 # Continuous Ingest — Design
 
-**Self-check:** **NOT APPROVED** — awaiting Independent Reviewer. Do not emit `CONTINUOUS_INGESTION_READY`.
+**Self-check:** **NOT APPROVED** — tip honesty land (docs sync); store IR disposition **PASS** ([`independent-review.md`](./independent-review.md)). Do not emit `CONTINUOUS_INGESTION_READY`.
 
 ## Adapters
 

@@ -12,7 +12,8 @@
 | CRI-00 disposition | `CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE` |
 | Machine evidence | [`docs/evidence/cri/ingest-scale-authorization-gate.json`](../evidence/cri/ingest-scale-authorization-gate.json) |
 | Module | `cri/ingest-scale-authorization-gate.ts` |
-| Self-check | **NOT APPROVED** — product slices await Independent Reviewer |
+| Store IR (product slices) | **`PASS`** — tip [`../ops-ingest/independent-review.md`](../ops-ingest/independent-review.md) |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only |
 
 **Do not emit `CONTINUOUS_INGESTION_READY`.** Implementation authorized ≠ ingestion ready / production scale established.
 

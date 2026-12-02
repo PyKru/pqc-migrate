@@ -14,7 +14,7 @@
 
 - Hybrid product labeling is **not** hybrid security assurance (`≠ composition-safe`).
 - Algorithm-name count is **not** cryptographic diversity (`≠ mathematical independence`; CRI-03 preserved).
-- This slice is **NOT APPROVED** by the implementer — Independent Reviewer required.
+- Store IR disposition **`PASS_WITH_LIMITATIONS`** ([`independent-review.md`](./independent-review.md)); tip honesty land **NOT APPROVED** (docs sync only).
 - A1 custody remains **ADVANCED_NOT_COMPLETE**.
 - CRI-00 remains **EXTERNAL_HOLD** with owners `OWNER_UNKNOWN` and `ACCEPTED_RISK=0`.
 - Authorization status for this pack is `CRI_04_AUTHORIZED` for the epic slice only — **not** hybrid assurance complete.

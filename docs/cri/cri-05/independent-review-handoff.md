@@ -3,7 +3,9 @@
 | Field | Value |
 |---|---|
 | Authorization | **`CRI_05_AUTHORIZED`** |
-| Implementer self-check | **NOT APPROVED** |
+| Implementer self-check (historical) | **NOT APPROVED** |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** ([`independent-review.md`](./independent-review.md)) |
+| Tip honesty land | **NOT APPROVED** (docs sync only) |
 | Requested verdict | PASS / PASS_WITH_LIMITATIONS / REMEDIATION_REQUIRED |
 | Evidence | `docs/evidence/cri/cri-05-crypto-agility.json` |
 | A1 | `ADVANCED_NOT_COMPLETE` |

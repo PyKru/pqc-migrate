@@ -10,7 +10,8 @@
 | Package | `0.1.0` |
 | Product code modified | **No** |
 | Distinct from | ADV-DISC-008 CycloneDX schema CI |
-| Self-check | **NOT APPROVED** — awaiting independent review |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** — tip record [`independent-review.md`](./independent-review.md) |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only; does not self-approve IR |
 
 ## Objective
 
@@ -30,6 +31,7 @@ Measure CBOM / CycloneDX **semantic** interoperability of the existing PQC Migra
 | `limitations.md` | Explicit non-claims |
 | `executive-summary.md` | Short results narrative |
 | `reproducibility.md` | How to re-run |
+| `independent-review.md` | Tip IR disposition (**PASS_WITH_LIMITATIONS**) |
 
 ## Commands
 

@@ -16,16 +16,16 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | CVR-01 Phase 1–2 (TBEAR) | Independently verified with limitations |
 | CRI-01 / CRI-02 through ENG-16 | Research-to-impact + operational reconciliation coherent; independently reviewed with limitations |
 | ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; pack IR **`PASS_WITH_LIMITATIONS`** (tip disposition under `cri/engineering-17/independent-review.md`; tip honesty land NOT APPROVED) |
-| OPS-HARDEN beyond cadence | **Implemented (pending IR)** — cadence monitor + same-host process lock; not ingest daemon / not scale / not enterprise |
-| CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0` |
+| OPS-HARDEN beyond cadence | **Implemented**; store IR **`PASS_WITH_LIMITATIONS`** (tip `cri/ops-hardening/independent-review.md`; tip honesty land NOT APPROVED) — cadence monitor + same-host process lock; not ingest daemon / not scale / not enterprise |
+| CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve; A1 advance store IR **`PASS_WITH_LIMITATIONS`** (still **ADVANCED_NOT_COMPLETE**); owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0` |
 | External holds (ranks 6–9, 11) | Honesty scaffolding **`EXTERNAL_HOLD_HONESTY_SCAFFOLDING_COMPLETE`** under [`external-holds/`](./external-holds/) — CRI-00 / BENCH-02 seal / A1 complete / hybrid·agility complete remain **`EXTERNAL_HOLD`**; auto prod cert replace **`FORBIDDEN`**; not self-approved; holds **not** resolved |
-| Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; IR pending) — CRI-00 **`EXTERNAL_HOLD`** retained (owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`); CRI-03 **`CRI_03_AUTHORIZED`** under `docs/cri/cri-03/` (IR pending); CRI-04 **`CRI_04_AUTHORIZED`** hybrid assurance epic slice under `docs/cri/cri-04/` (IR pending; A1 **ADVANCED_NOT_COMPLETE**; hybrid ≠ complete; not self-approved); CRI-05 **`CRI_05_AUTHORIZED`** crypto-agility epic slice under `docs/cri/cri-05/` (IR pending; agile ≠ complete; A1 **ADVANCED_NOT_COMPLETE**; not self-approved) |
+| Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; store IR **`PASS`**) — CRI-00 **`EXTERNAL_HOLD`** retained (owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`); CRI-03 **`CRI_03_AUTHORIZED`** (store IR **`PASS_WITH_LIMITATIONS`**); CRI-04 **`CRI_04_AUTHORIZED`** (store IR **`PASS_WITH_LIMITATIONS`**; hybrid ≠ complete; A1 **ADVANCED_NOT_COMPLETE**); CRI-05 **`CRI_05_AUTHORIZED`** (store IR **`PASS_WITH_LIMITATIONS`**; agile ≠ complete; A1 **ADVANCED_NOT_COMPLETE**); tip honesty lands NOT APPROVED |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; remediation scaffolding under `bench-02-holdout-remediation/` (no fake humans; IR pending) |
-| BENCH-03 / BENCH-04 | Request A **APPROVED** (`BENCH_03_AUTHORIZED`) under [`bench-03/`](./bench-03/) (IR pending; not self-approved); Request B **APPROVED** (`BENCH_04_AUTHORIZED`) under [`bench-04/`](./bench-04/) (IR pending; not self-approved); holdout still `NOT_SEALED` |
-| Continuous ingest / scale validation | Gate resolution complete; Request A/B **APPROVED** under ENG-ORCH-01 — tracks `IMPLEMENTATION_AUTHORIZED`; product slices pending IR; **do not** emit `CONTINUOUS_INGESTION_READY` |
+| BENCH-03 / BENCH-04 | Request A **APPROVED** (`BENCH_03_AUTHORIZED`) under [`bench-03/`](./bench-03/) (store IR **`PASS_WITH_LIMITATIONS`**); Request B **APPROVED** (`BENCH_04_AUTHORIZED`) under [`bench-04/`](./bench-04/) (store IR **`PASS_WITH_LIMITATIONS`**); holdout still `NOT_SEALED`; tip honesty lands NOT APPROVED |
+| Continuous ingest / scale validation | Gate resolution complete; Request A/B **APPROVED** under ENG-ORCH-01 — tracks `IMPLEMENTATION_AUTHORIZED`; store IR **`PASS`** (tip `ops-ingest/independent-review.md`); tip honesty land NOT APPROVED; **do not** emit `CONTINUOUS_INGESTION_READY` |
 | Enterprise readiness | **Not claimed** |
 
-**Next gated directions:** OPS-HARDEN independent review · Independent review of continuous-ingest / scale-validation product slices · Phase 3 independent review (lab tip; CRI-00 hold retained) · CRI-03/04/05 tip IRs · BENCH-03/04 tip IRs — **not** automatic feature expansion or unqualified enterprise claims. ENG-17 assessment-pack IR is **`PASS_WITH_LIMITATIONS`** (L-IR17 retained).
+**Next gated directions:** CRI-00 org owners / disposition · BENCH-02 holdout seal or written NON_HOLDOUT_QUALIFIED · A1/hybrid/agility **complete** only with real authority — **not** automatic feature expansion or unqualified enterprise claims. INV-CUST-IR tip honesty is **`PASS_WITH_LIMITATIONS`** (L-INV-CUST-IR retained). Grant-slice product IRs (PHASE3 / BENCH-03·04 / OPS-HARDEN / ingest·scale / CRI-03·04·05 / A1 advance) are mirrored on tip; tip honesty land **NOT APPROVED** (SoD). ENG-17 assessment-pack IR is **`PASS_WITH_LIMITATIONS`** (L-IR17 retained).
 
 **App docs landing:** `npm run dev` → `/docs` (dashboard `/`).  
 **Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md).
@@ -38,10 +38,10 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 |--------------|----------|
 | [`roadmap/`](./roadmap/) | **Authoritative roadmaps** (platform master + CRI execution) |
 | [`cri/`](./cri/) | CRI engineering packs ENG-01…17 + shared research model |
-| [`cri/cri-03/`](./cri/cri-03/) | CRI-03 Cryptographic Diversity Intelligence epic slice (IR pending) |
-| [`cri/cri-04/`](./cri/cri-04/) | CRI-04 Hybrid Security Assurance epic slice (IR pending; hybrid ≠ complete) |
-| [`cri/cri-05/`](./cri/cri-05/) | CRI-05 Cryptographic Agility epic slice (IR pending; agile ≠ complete) |
-| [`cri/ops-hardening/`](./cri/ops-hardening/) | OPS-HARDEN beyond ENG-17 cadence (monitor + process lock; IR pending)
+| [`cri/cri-03/`](./cri/cri-03/) | CRI-03 Cryptographic Diversity Intelligence epic slice (store IR **PASS_WITH_LIMITATIONS**) |
+| [`cri/cri-04/`](./cri/cri-04/) | CRI-04 Hybrid Security Assurance epic slice (store IR **PASS_WITH_LIMITATIONS**; hybrid ≠ complete) |
+| [`cri/cri-05/`](./cri/cri-05/) | CRI-05 Cryptographic Agility epic slice (store IR **PASS_WITH_LIMITATIONS**; agile ≠ complete) |
+| [`cri/ops-hardening/`](./cri/ops-hardening/) | OPS-HARDEN beyond ENG-17 cadence (monitor + process lock; store IR **PASS_WITH_LIMITATIONS**) |
 | [`cri-01/`](./cri-01/) | CRI-01 architecture / taxonomy / semantics proposals |
 | [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold, Phase 3 lab product + historical kickoff/residual honesty gates |
 | [`assurance/`](./assurance/) | E2E exposure-decision, INV-CUST, CVR exercise packs |
@@ -54,10 +54,10 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`bench-02-holdout-remediation/`](./bench-02-holdout-remediation/) | BENCH-02-HOLDOUT scientific remediation scaffolding (still `NOT_SEALED`; IR pending) |
 | [`ext-sci-02-review/`](./ext-sci-02-review/) | Reviewer identification strategy (0 contacts sent) |
 | [`bench-auth/`](./bench-auth/) | BENCH-03/04 authorization proposals + gate resolution + Request A/B decision pack (Request A/B both APPROVED (`BENCH_03_AUTHORIZED` + `BENCH_04_AUTHORIZED`); holdout `NOT_SEALED`) |
-| [`bench-04/`](./bench-04/) | BENCH-04 CBOM interoperability workloads (benchmark-only; ≠ ADV-008 schema CI; IR pending) |
+| [`bench-04/`](./bench-04/) | BENCH-04 CBOM interoperability workloads (benchmark-only; ≠ ADV-008 schema CI; store IR **PASS_WITH_LIMITATIONS**) |
 | [`ops-auth/`](./ops-auth/) | Continuous ingest / scale validation auth gate (`IMPLEMENTATION_AUTHORIZED`) |
-| [`ops-ingest/`](./ops-ingest/) | CONTINUOUS-INGEST product pack (pending IR; not `CONTINUOUS_INGESTION_READY`) |
-| [`ops-scale/`](./ops-scale/) | SCALE-VALIDATION product pack (≠ BENCH-03; production scale not established) |
+| [`ops-ingest/`](./ops-ingest/) | CONTINUOUS-INGEST product pack (store IR **PASS**; not `CONTINUOUS_INGESTION_READY`) |
+| [`ops-scale/`](./ops-scale/) | SCALE-VALIDATION product pack (store IR **PASS**; ≠ BENCH-03; production scale not established) |
 | [`intelligence/`](./intelligence/) | Vulnerability intelligence (research → exposure → recommend) |
 | [`discovery/`](./discovery/) | Cryptographic discovery engine |
 | [`design/`](./design/) | Architecture, threat model, product map, vision |
@@ -117,7 +117,7 @@ Shared parameter-aware research model → foundations → complexity → multi-a
 | [`external-holds/`](./external-holds/) | Residual ranks 6–9, 11 honesty lock — **`EXTERNAL_HOLD`** / **`FORBIDDEN`** (scaffolding ≠ holds resolved) |
 
 **Authorized now (CRI-01/02 lineage + Phase 3 lab):** maintain and operate the reviewed tip; docs/governance; Phase 3 lab/synthetic product under `PHASE_3_AUTHORIZED` (`docs/cvr-01/phase-3/`; CRI-00 EXTERNAL_HOLD retained).  
-**Not authorized:** org-authoritative CONFIRMED alerts while CRI-00 incomplete, automatic production cert/key replace (**FORBIDDEN**), enterprise-ready claims, cryptographic-agility-complete / migration-execution claims. CRI-03/04/05 are **`CRI_03_AUTHORIZED` / `CRI_04_AUTHORIZED` / `CRI_05_AUTHORIZED`** epic slices (IR pending; A1 ADVANCED_NOT_COMPLETE; hybrid ≠ complete; agile ≠ complete; not self-approved). See [`external-holds/`](./external-holds/) for the tip lock. Kickoff readiness `PHASE_3_KICKOFF_READINESS_COMPLETE` remains a frozen historical SoT (≠ current product auth).
+**Not authorized:** org-authoritative CONFIRMED alerts while CRI-00 incomplete, automatic production cert/key replace (**FORBIDDEN**), enterprise-ready claims, cryptographic-agility-complete / migration-execution claims. CRI-03/04/05 are **`CRI_03_AUTHORIZED` / `CRI_04_AUTHORIZED` / `CRI_05_AUTHORIZED`** epic slices (store IRs **PASS_WITH_LIMITATIONS**; A1 ADVANCED_NOT_COMPLETE; hybrid ≠ complete; agile ≠ complete; tip honesty lands NOT APPROVED). See [`external-holds/`](./external-holds/) for the tip lock. Kickoff readiness `PHASE_3_KICKOFF_READINESS_COMPLETE` remains a frozen historical SoT (≠ current product auth).
 
 ---
 

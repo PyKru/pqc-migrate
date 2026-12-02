@@ -1,6 +1,6 @@
 # Phase 3 Architecture — under existing CRI / CVR
 
-**Self-check:** **NOT APPROVED** — Independent Reviewer required.
+**Self-check:** **NOT APPROVED** — tip honesty land (docs sync); store IR disposition **PASS** ([`independent-review.md`](./independent-review.md)).
 
 ## Separations (non-negotiable)
 

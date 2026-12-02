@@ -70,8 +70,9 @@ describe("BENCH-03 workloads authorization", () => {
       expect(body).not.toContain("PHASE_3_AUTHORIZED");
     }
     const ir = readRepo("docs/bench-03/independent-review.md");
-    expect(ir).toContain("PENDING");
+    expect(ir).toContain("PASS_WITH_LIMITATIONS");
     expect(ir).toContain("NOT APPROVED");
+    expect(ir).not.toMatch(/\|\s*Verdict\s*\|\s*\*\*PENDING\*\*/);
   });
 
   it("preserves ASSURANCE-BOUNDARY", () => {

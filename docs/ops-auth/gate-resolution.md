@@ -8,7 +8,8 @@
 | Track B (CONTINUOUS-INGEST) | **`IMPLEMENTATION_AUTHORIZED`** |
 | Enforcement | **`IMPLEMENTATION_PERMITTED`** |
 | Product baseline | `944612e` / `cri-srm-1.6.0` |
-| Self-check | **NOT APPROVED** — product IR pending |
+| Store IR (product slices) | **`PASS`** ([`../ops-ingest/independent-review.md`](../ops-ingest/independent-review.md)) |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only |
 
 ## What gate resolution did (historical)
 

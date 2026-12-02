@@ -4,7 +4,7 @@
 |---|---|
 | Authorization | **`CRI_05_AUTHORIZED`** |
 | Implementation | **`CRI_05_EPIC_SLICE_IMPLEMENTED_READY_FOR_INDEPENDENT_VERIFICATION`** |
-| Self-check | **NOT APPROVED** |
+| Self-check | **NOT APPROVED** — tip honesty land; store IR **PASS_WITH_LIMITATIONS** ([`independent-review.md`](./independent-review.md)) |
 | Schema | `cri-srm-1.6.0` (no bump) |
 | A1 custody | `ADVANCED_NOT_COMPLETE` — not complete |
 | CRI-00 | `EXTERNAL_HOLD`; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0` |

@@ -2,7 +2,7 @@
 
 **Final status:** `PHASE_3_IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
 **Authorization:** `PHASE_3_AUTHORIZED`  
-**Self-check:** **NOT APPROVED** — Independent Reviewer required  
+**Self-check:** **NOT APPROVED** — tip honesty land (docs sync); store IR disposition **PASS** ([`independent-review.md`](./independent-review.md))  
 **Not claimed:** `INDEPENDENTLY_VERIFIED` · `ORG_AUTHORITATIVE` · `CRI_00_COMPLETE` · `ENTERPRISE_READY` · `CERTIFIED`
 
 ## Baseline

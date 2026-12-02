@@ -7,7 +7,8 @@
 | Evidence class | LAB synthetic scale — **not** scientific accuracy |
 | Holdout | **`NOT_SEALED`** |
 | Scientific track | **`BENCHMARK_REMEDIATION_REQUIRED`** (uncured) |
-| Self-check | **NOT APPROVED** |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** ([`independent-review.md`](./independent-review.md)) |
+| Tip honesty land self-check | **NOT APPROVED** |
 
 ## Headline (measured)
 

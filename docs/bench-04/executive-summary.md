@@ -18,4 +18,5 @@ Authorized BENCH-04 CBOM interoperability workloads executed under ENG-ORCH-01 g
 
 Existing structural validate + ingest round-trip behavior on this fixture set is **expectation-faithful** (accept 1.6 / reject 1.7 and malformed / tolerate unknown extensions without corruption). This is **not** third-party interop certification, enterprise readiness, or scientific holdout closure.
 
-**Self-check:** NOT APPROVED — independent review required.
+**Store IR disposition:** **`PASS_WITH_LIMITATIONS`** ([`independent-review.md`](./independent-review.md)).  
+**Tip honesty land self-check:** **NOT APPROVED** — docs sync only.

@@ -3,13 +3,14 @@
 | Field | Value |
 |---|---|
 | Status | **`PHASE_3_AUTHORIZED`** (explicit ENG-ORCH-01 / user grant `PHASE3-IMPL`) |
-| Implementation | **`PHASE_3_IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`** |
+| Implementation | **`PHASE_3_IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`** (historical machine token) |
+| Store IR disposition | **`PASS`** — tip record [`independent-review.md`](./independent-review.md) |
 | Trust class | **`LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`** |
 | CRI-00 | **`EXTERNAL_HOLD`** / `CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE` |
 | Owners | **`OWNER_UNKNOWN`** |
 | `ACCEPTED_RISK` | **0** (not invented) |
 | Org-authoritative CONFIRMED | **`BLOCKED_BY_CRI_00_EXTERNAL_HOLD`** |
-| Self-check | **NOT APPROVED** — Independent Reviewer required |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only; does not self-approve IR |
 | Package | `0.1.0` (preserved) |
 
 ## Scope (authorized)
@@ -34,7 +35,8 @@
 | [architecture.md](./architecture.md) | Module map under existing CRI/CVR architecture |
 | [implementation-report.md](./implementation-report.md) | What shipped + verification |
 | [limitations.md](./limitations.md) | Honest residuals under CRI-00 hold |
-| [independent-review-handoff.md](./independent-review-handoff.md) | IR checklist |
+| [independent-review-handoff.md](./independent-review-handoff.md) | Historical IR checklist |
+| [independent-review.md](./independent-review.md) | Tip disposition (store IR **PASS**) |
 
 ## Historical gates (frozen)
 

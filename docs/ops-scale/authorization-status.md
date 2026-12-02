@@ -4,13 +4,14 @@
 |---|---|
 | Track | SCALE-VALIDATION |
 | State | `IMPLEMENTATION_AUTHORIZED` |
-| Product status | `SCALE_VALIDATION_PRODUCT_SLICE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW` |
+| Product status | `SCALE_VALIDATION_PRODUCT_SLICE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW` (historical machine token) |
+| Store IR disposition | **`PASS`** ([`independent-review.md`](./independent-review.md)) |
 | Request A | **APPROVED** (ENG-ORCH-01 explicit user grant, 2026-12-02) |
 | Approver / date | Project user via Engineering Coordinator recorded grant / 2026-12-02 |
 | Enforcement | `IMPLEMENTATION_PERMITTED` |
 | Execution tree | `docs/ops-scale/` **present** |
 | Production scale | **Not established** |
-| Self-check | **NOT APPROVED** |
+| Tip honesty land self-check | **NOT APPROVED** |
 
 ## Evidence
 

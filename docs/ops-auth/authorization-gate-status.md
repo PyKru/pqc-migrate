@@ -37,8 +37,9 @@ Gate-resolution record: [`gate-resolution.md`](./gate-resolution.md) — histori
 
 | Track | Status | Note |
 |---|---|---|
-| BENCH-03 / BENCH-04 | Gate complete; BENCH-03 `NOT_AUTHORIZED`; BENCH-04 Request B APPROVED (separate pack) | Independent; BENCH-03 ≠ product SCALE-VALIDATION |
+| BENCH-03 / BENCH-04 | Gate complete; both Request A/B **APPROVED** (separate packs; ≠ product SCALE-VALIDATION) | Store IRs recorded; tip honesty lands separate |
 | Phase 3 | Lab product under separate SoT (`docs/cvr-01/phase-3/`); CRI-00 EXTERNAL_HOLD retained | Not authorized by this ingest/scale pack |
 | CRI-00 | Org hold / incomplete | No invented owners / `ACCEPTED_RISK` |
 
-**Self-check:** NOT APPROVED — awaiting Independent Reviewer of product slices.
+**Store IR disposition (ingest + scale product):** **`PASS`** — tip record [`../ops-ingest/independent-review.md`](../ops-ingest/independent-review.md).  
+**Tip honesty land self-check:** **NOT APPROVED** — docs sync only; does not self-approve IR.

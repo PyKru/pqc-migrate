@@ -7,7 +7,8 @@
 | Cryptographic custody A1 complete | **`false`** |
 | Module | `cri/a1-custody-live-broker.ts` · `cri/broker-custody-receipt.ts` |
 | Machine evidence | [`docs/evidence/cri/n-crcr7-a1-custody.json`](../../evidence/cri/n-crcr7-a1-custody.json) |
-| Self-check | **NOT APPROVED** — awaiting independent review |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** — tip record [`a1-custody-independent-review.md`](./a1-custody-independent-review.md) |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only; A1 remains **ADVANCED_NOT_COMPLETE** |
 
 ## Problem this advances
 
