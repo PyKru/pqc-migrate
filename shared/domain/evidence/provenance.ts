@@ -11,6 +11,7 @@ import {
   assertSha256Hex,
   createEvidenceReference,
 } from "./references";
+import { assertSourceKindAllowsTrustClass } from "./trust-class";
 
 export const CRI_EVIDENCE_PROVENANCE_SCHEMA_VERSION =
   "cri-evidence-provenance-1.0.0" as const;
@@ -48,15 +49,11 @@ export function createEvidenceProvenance(input: {
   const id = input.id.trim();
   if (!id) throw new Error("EvidenceProvenance.id is required");
   if (!input.evidence?.id) throw new Error("EvidenceProvenance.evidence is required");
-  // Refuse silent trust upgrades via provenance wrapping.
-  if (input.evidence.trustClass === "external_certified") {
-    // Allowed only when sourceKind matches external attestation; still not a cert claim.
-    if (input.sourceKind !== "external_attestation") {
-      throw new Error(
-        "external_certified evidence requires sourceKind external_attestation",
-      );
-    }
-  }
+  // Structural compatibility only — still not a certification claim (B11 helpers).
+  assertSourceKindAllowsTrustClass(
+    input.sourceKind,
+    input.evidence.trustClass,
+  );
   return {
     schemaVersion: CRI_EVIDENCE_PROVENANCE_SCHEMA_VERSION,
     id,

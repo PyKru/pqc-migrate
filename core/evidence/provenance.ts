@@ -20,3 +20,14 @@ export {
 } from "../../shared/domain/evidence/references";
 
 export type { EvidenceReference, EvidenceTrustClass } from "../../shared/domain/evidence/references";
+
+/** Trust-class helpers (CRI-TRANSFORM-01-B11). */
+export {
+  CRI_EVIDENCE_TRUST_CLASS_SCHEMA_VERSION,
+  EVIDENCE_TRUST_CLASS_RANK,
+  compareTrustClass,
+  isTrustClassUpgrade,
+  refuseTrustClassUpgrade,
+  trustClassImpliesCertification,
+  assertSourceKindAllowsTrustClass,
+} from "./trust-class";

@@ -76,6 +76,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-B10-001` — `shared/domain/policy/migration-phase.ts` + `core/policy-engine/migration-phase.ts` façade. Labels only (`rsa-legacy`→`pq-only`); never authorize cutover or auto key rotation. `PHASE_META` stays in `core/policy-engine`.
 
-## Next authorized slice (after B10 IR)
+## B11 follow-on (trust-class helpers + capability consumers)
 
-Prefer evidence trust-classification helpers *or* shared discovery/collector capability labels — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.
+`TX-B11-001` — `shared/domain/evidence/trust-class.ts` helpers; wired into provenance, `core/evidence/operation-evidence.ts` (`operationEvidenceAsSharedProvenance`), and `core/algorithm-registry/hybrid.ts` (`hybridCompositionForAlgorithm`). Beyond thin façades: real platform consumers. No inventory merge / mass moves / rename.
+
+## Next authorized slice (after B11 IR)
+
+Prefer discovery Model B inventory labeling on collector outputs *or* deepen shared-contract consumers in migration/cri — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.

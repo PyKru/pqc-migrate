@@ -141,3 +141,6 @@ export type {
   StandardRef,
 } from "./standards";
 
+/** Shared hybrid composition binding for registry hybrids (CRI-TRANSFORM-01-B11). */
+export { hybridCompositionForAlgorithm } from "./hybrid";
+

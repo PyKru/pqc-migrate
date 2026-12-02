@@ -79,6 +79,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | Risk-posture labels | `shared/domain/policy/risk-posture.ts` (policy-engine façade) | `shared/domain/policy/` |
 | Hybrid composition labels | `shared/domain/cryptography/hybrid-composition.ts` (cri façade) | `shared/domain/cryptography/` |
 | Migration-phase labels | `shared/domain/policy/migration-phase.ts` (policy-engine façade) | `shared/domain/policy/` |
+| Evidence trust-class helpers + consumers | `shared/domain/evidence/trust-class.ts`; wired via `core/evidence/operation-evidence.ts`, `core/algorithm-registry/hybrid.ts` | `shared/domain/evidence/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -98,4 +99,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B07 tip (`d27fdc8`) | **369** | + `core→shared` authorization decision façade |
 | B08 tip (`7906444`) | **371** | + `core→shared` risk-posture façade |
 | B09 tip (`c1d7d8e`) | **373** | + `cri→shared` hybrid-composition façade |
-| B10 tip (expected) | **375** | + `core→shared` migration-phase façade |
+| B10 tip (`b728684`) | **375** | + `core→shared` migration-phase façade |
+| B11 tip (expected) | **378** | + trust-class helpers + operation-evidence / hybrid-registry consumer edges |
