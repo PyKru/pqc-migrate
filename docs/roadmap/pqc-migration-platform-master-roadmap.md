@@ -369,7 +369,7 @@ The project has moved through four major capability layers:
 
 **The current technical baseline is `cri-srm-1.6.0` at `944612e`.**
 
-The research-to-asset core is established. Operational freshness guarantees are independently verified with documented limitations. Controlled-pilot operational acceptance is **conditionally** complete under ENG-17 constraints. Next gated work is **not** automatic: ops hardening beyond cadence docs, scale validation, continuous ingestion, and Phase 3 each still need separate authorization.
+The research-to-asset core is established. Operational freshness guarantees are independently verified with documented limitations. Controlled-pilot operational acceptance is **conditionally** complete under ENG-17 constraints. OPS-HARDEN (cadence monitor + same-host process lock) is **implemented pending independent review**. Next gated work is **not** automatic: scale validation, continuous ingestion, and Phase 3 each still need separate authorization (and OPS-HARDEN IR).
 
 ---
 
@@ -383,10 +383,10 @@ No High/Critical ENG-16 findings. ENG-17 assessment complete under explicit gran
 |---|---|---|
 | 1 | ~~Operational acceptance / controlled-pilot assessment~~ | **Done (ENG-17)** — conditional accept with limitations |
 | 2 | Independent review of ENG-17 assessment pack | Reviewer assignment after implementer tip freeze |
-| 3 | Operational monitoring / hardening beyond documented cadence | Separate grant if product changes required; pilot may proceed under ownership-and-cadence constraints |
+| 3 | ~~Operational monitoring / hardening beyond documented cadence~~ | **Implemented (OPS-HARDEN)** — pending independent review; not ingest/scale/enterprise |
 | 4 | Scale validation | Operational behavior is stable and representative workloads are defined **and** separately authorized |
 | 5 | Continuous research ingestion | Reconciliation and stale-state handling are sufficiently reliable **and** separately authorized |
-| 6 | Remediate ENG-16 Low residuals only if they block a named pilot requirement | Pilot criteria require it (ENG-17: none block constrained pilot) |
+| 6 | Remediate ENG-16 Low residuals only if they block a named pilot requirement | Pilot criteria require it (ENG-17: none block constrained pilot); OPS-HARDEN partially addresses L-OPS-01/02 without closing L-OPS-03 |
 
 Continuous ingestion remains deliberately deferred. It is not the next automatic feature.
 
@@ -432,6 +432,7 @@ This section distinguishes engineering permission from assurance approval and or
 | ENG-16 | Independent review of authorized work — **complete** | Review-only; no new implementation authorization |
 | Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest |
 | ENG-17 IR limitations honesty (L-IR17-01…03) | **Explicitly authorized** (per-slice grant); honesty **complete** | Limitations **retained**; blank sponsor checkboxes; string locks ≠ ops re-probe; no product remediation; not self-approved |
+| OPS-HARDEN beyond cadence | **Explicitly authorized** (ENG-ORCH-01 grant); implementation **complete** pending IR | Cadence monitor + same-host process lock; **not** ingest daemon / scale; not self-approved |
 | CRI-00 | Org disposition pending; engineering honesty + scaffolding complete (lab) | No org risk acceptance; no invented owners; scaffolding ≠ disposition complete |
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
 | BENCH Request A/B decision pack | Decision-pack honesty complete (`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`) | `AWAITING_HUMAN_REQUEST_AB_DECISION`; APPROVED unchecked; no `docs/bench-03/` / `docs/bench-04/`; not self-approved |
@@ -497,6 +498,8 @@ This section distinguishes engineering permission from assurance approval and or
 - [x] Confirm operational ownership and reconciliation cadence before any pilot *(ENG-17 pack)*.
 - [x] ENG-17 IR limitations honesty lock (L-IR17-01…03) *(docs/tests only; limitations retained)*.
 - [ ] Independent review of ENG-17 assessment pack + L-IR17 honesty *(reviewer assignment)*.
+- [x] Operational monitoring / hardening beyond ENG-17 cadence docs *(OPS-HARDEN; explicit grant; IR pending)*.
+- [ ] Independent review of OPS-HARDEN pack *(reviewer assignment)*.
 - [x] Resolve continuous ingest / scale validation authorization-gate honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
 - [ ] Revisit scale validation product work only after operational behavior is stable **and** per-track APPROVED.
 - [ ] Reconsider continuous ingestion product work only after stale-state risk is controlled **and** per-track APPROVED.

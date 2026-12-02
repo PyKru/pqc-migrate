@@ -622,8 +622,32 @@ export interface CriStoreSnapshot {
   reconciliationLock?: ReconciliationLock | null;
   /** Monotonic sequence allocator for reconciliation concurrency. */
   reconciliationSequence?: number;
+  /**
+   * OPS-HARDEN optional overlay — cadence acks / monitor state.
+   * Additive; does not bump cri-srm schema version.
+   */
+  opsMonitoring?: OpsMonitoringState;
   corrections: Record<string, CorrectionEvent>;
   history: LifecycleEvent[];
+}
+
+/** Operator cadence floor acknowledgment (ENG-17 daily note productized). */
+export interface OpsCadenceAck {
+  id: string;
+  at: string;
+  actor: string;
+  kind: "NO_MUTATION_ACK";
+  note: string;
+  /** Freshness authoritativeCurrent observed when ack was recorded. */
+  authoritativeCurrentAtAck: boolean;
+}
+
+export interface OpsMonitoringState {
+  /** Cadence floor in ms (default 24h pilot operating day). */
+  cadenceFloorMs: number;
+  noMutationAcks?: OpsCadenceAck[];
+  lastCadenceCheckAt?: string;
+  lastCadenceVerdict?: string;
 }
 
 export interface IngestSourceInput {

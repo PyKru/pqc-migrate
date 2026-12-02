@@ -18,6 +18,8 @@ export * from "./impact-analysis";
 export * from "./claim-content";
 export * from "./operator-auth";
 export * from "./operational-reconciliation";
+export * from "./ops-process-lock";
+export * from "./ops-hardening";
 export * from "./controlled-pilot-acceptance";
 export * from "./eng17-ir-limitations";
 export * from "./ingest-scale-authorization-gate";

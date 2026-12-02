@@ -16,6 +16,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | CVR-01 Phase 1–2 (TBEAR) | Independently verified with limitations |
 | CRI-01 / CRI-02 through ENG-16 | Research-to-impact + operational reconciliation coherent; independently reviewed with limitations |
 | ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; independent review pending |
+| OPS-HARDEN beyond cadence | **Implemented (pending IR)** — cadence monitor + same-host process lock; not ingest daemon / not scale / not enterprise |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
 | Phase 3 · CRI-03/04/05 | Kickoff readiness + N-CRCR6 residual honesty complete — Phase 3 implementation still **`NOT_AUTHORIZED`**; CRI-03/04/05 unauthorized |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
@@ -23,7 +24,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | Continuous ingest / scale validation | Gate resolution complete — both tracks still `NOT_AUTHORIZED` |
 | Enterprise readiness | **Not claimed** |
 
-**Next gated directions (each needs its own grant):** ENG-17 independent review · Phase 3 human APPROVED (only after CRI-01 readiness) · ops hardening beyond cadence docs · scale validation / continuous ingest **per-track APPROVED** (gate honesty only today) — **not** automatic feature expansion or unqualified enterprise claims.
+**Next gated directions (each needs its own grant):** ENG-17 independent review · OPS-HARDEN independent review · Phase 3 human APPROVED (only after CRI-01 readiness) · scale validation / continuous ingest **per-track APPROVED** — **not** automatic feature expansion or unqualified enterprise claims.
 
 **App docs landing:** `npm run dev` → `/docs` (dashboard `/`).  
 **Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md).
@@ -36,6 +37,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 |--------------|----------|
 | [`roadmap/`](./roadmap/) | **Authoritative roadmaps** (platform master + CRI execution) |
 | [`cri/`](./cri/) | CRI engineering packs ENG-01…17 + shared research model |
+| [`cri/ops-hardening/`](./cri/ops-hardening/) | OPS-HARDEN beyond ENG-17 cadence (monitor + process lock; IR pending) |
 | [`cri-01/`](./cri-01/) | CRI-01 architecture / taxonomy / semantics proposals |
 | [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold, Phase 3 kickoff + residual honesty gates |
 | [`assurance/`](./assurance/) | E2E exposure-decision, INV-CUST, CVR exercise packs |

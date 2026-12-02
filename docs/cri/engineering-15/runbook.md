@@ -49,6 +49,18 @@ npx tsx cli/pqc-migrate.ts cri reassess-impact --store <dir> --inventory <path> 
 - Do not use `--legacy-heal` for operator workflows (heal only; no watermark).
 - Never replay an old run to “restore” confirmations — use reassessment.
 
+## Beyond cadence docs (OPS-HARDEN)
+
+Operator-invoked cadence / ops monitoring (not a continuous ingest daemon):
+
+```bash
+npx tsx cli/pqc-migrate.ts cri ops-monitor --store <dir>
+npx tsx cli/pqc-migrate.ts cri cadence-status --store <dir>
+npx tsx cli/pqc-migrate.ts cri cadence-ack --store <dir> --role reconcile_operator --actor ops-desk-1
+```
+
+See [`../ops-hardening/`](../ops-hardening/).
+
 ## Out of scope
 
 Continuous ingestion, auto migration, Phase 3 exposure, CRI-00 disposition.

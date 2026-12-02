@@ -18,6 +18,7 @@ import {
   requireReconcileOperator,
   type CriAuthContext,
 } from "./operator-auth";
+import { withCriReconcileProcessLock } from "./ops-process-lock";
 import type {
   AssetImpactRecord,
   FreshnessWatermark,
@@ -387,12 +388,24 @@ function outcomeDigestFor(run: Omit<ReconciliationRun, "outcomeDigest">): string
 /**
  * Bounded operator-initiated reconciliation.
  * Incomplete/failed runs do not advance the freshness watermark.
+ *
+ * OPS-HARDEN: holds same-host process-exclusive `reconcile.process.lock` around
+ * the in-store cooperative lock (partial L-OPS-02). Not multi-host (L-OPS-03).
  */
 export function runOperationalReconciliation(
   store: CriResearchStore,
   input: RunReconciliationInput,
 ): RunReconciliationResult {
   requireReconcileOperator(input.auth);
+  return withCriReconcileProcessLock(store.root, () =>
+    runOperationalReconciliationUnderProcessLock(store, input),
+  );
+}
+
+function runOperationalReconciliationUnderProcessLock(
+  store: CriResearchStore,
+  input: RunReconciliationInput,
+): RunReconciliationResult {
   const scope: ReconciliationScope = {
     claimIds: input.scope?.claimIds ? [...input.scope.claimIds] : undefined,
     assetIds: input.scope?.assetIds ? [...input.scope.assetIds] : undefined,

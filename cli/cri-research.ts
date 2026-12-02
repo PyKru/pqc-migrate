@@ -37,6 +37,10 @@ import {
   refuseReplayReconciliationRun,
   runOperationalReconciliation,
   CRI_OPS_STATUS,
+  buildOpsMonitorReport,
+  evaluateCadenceCompliance,
+  recordNoMutationCadenceAck,
+  OPS_HARDEN_STATUS,
   type AssetMatchInput,
   type CriAuthContext,
   type CriOperatorRole,
@@ -97,6 +101,9 @@ export async function dispatchCriCommand(
           "cri reconcile-show --store <dir> --run <id>",
           "cri reconcile-awaiting --store <dir>",
           "cri reconcile-report --store <dir> --run <id>",
+          "cri ops-monitor --store <dir> [--floor-ms <n>] [--ack-at <iso>]",
+          "cri cadence-status --store <dir> [--floor-ms <n>] [--ack-at <iso>]",
+          "cri cadence-ack --store <dir> --role reconcile_operator|research_reviewer [--actor <id>] [--note <text>]",
           "cri foundation --store <dir> (--parameter-set <id>|--family <id>|--claim <id>) [--claimed-family <hint>]",
           "cri complexity --store <dir> --claim <id>",
           "cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>",
@@ -113,6 +120,7 @@ export async function dispatchCriCommand(
           "Foundation/complexity analysis is taxonomy + evidence structuring — not math validation",
           "Impact POTENTIAL_APPLICABILITY ≠ confirmed vulnerability",
           "Unreconciled impacts are never presented as authoritative-current (ENG-15)",
+          "OPS-HARDEN: cadence monitor is operator-invoked — not a continuous ingest daemon",
           "CRI-00 disposition hold unchanged; Phase 3 not authorized",
         ],
       };
@@ -527,6 +535,67 @@ export async function dispatchCriCommand(
         ...report,
         machineAuthoritativeCurrent: report.authoritativeCurrent,
         humanAuthoritativeCurrent: report.authoritativeCurrent,
+      };
+    }
+
+    if (action === "ops-monitor") {
+      const storeRoot = argValue(args, "--store");
+      if (!storeRoot) {
+        throw new CriDomainError("INVALID_ARGUMENT", "missing --store");
+      }
+      const store = new CriResearchStore(storeRoot);
+      const floorRaw = argValue(args, "--floor-ms");
+      const report = buildOpsMonitorReport(store, {
+        floorMs: floorRaw ? Number(floorRaw) : undefined,
+        noMutationAckAt: argValue(args, "--ack-at"),
+      });
+      return {
+        ok: true,
+        command: "cri ops-monitor",
+        status: OPS_HARDEN_STATUS,
+        ...report,
+        note: "Operator-invoked monitoring beyond ENG-17 cadence docs — not continuous ingest, not scale certification",
+      };
+    }
+
+    if (action === "cadence-status") {
+      const storeRoot = argValue(args, "--store");
+      if (!storeRoot) {
+        throw new CriDomainError("INVALID_ARGUMENT", "missing --store");
+      }
+      const store = new CriResearchStore(storeRoot);
+      const floorRaw = argValue(args, "--floor-ms");
+      const cadence = evaluateCadenceCompliance(store, {
+        floorMs: floorRaw ? Number(floorRaw) : undefined,
+        noMutationAckAt: argValue(args, "--ack-at"),
+      });
+      return {
+        ok: true,
+        command: "cri cadence-status",
+        ...cadence,
+        note: "Cadence floor evaluator — does not schedule research feeds",
+      };
+    }
+
+    if (action === "cadence-ack") {
+      const storeRoot = argValue(args, "--store");
+      if (!storeRoot) {
+        throw new CriDomainError("INVALID_ARGUMENT", "missing --store");
+      }
+      const store = new CriResearchStore(storeRoot);
+      const auth = parseAuth(args);
+      const ack = recordNoMutationCadenceAck(store, auth, {
+        note: argValue(args, "--note"),
+        seed: argValue(args, "--seed"),
+      });
+      const cadence = evaluateCadenceCompliance(store);
+      return {
+        ok: true,
+        command: "cri cadence-ack",
+        status: OPS_HARDEN_STATUS,
+        ack,
+        cadence,
+        note: "Ack records ENG-17 daily no-mutation note; does not advance freshness watermarks",
       };
     }
 

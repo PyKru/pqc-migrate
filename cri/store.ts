@@ -67,6 +67,10 @@ export function emptySnapshot(): CriStoreSnapshot {
     freshnessWatermarks: {},
     reconciliationLock: null,
     reconciliationSequence: 0,
+    opsMonitoring: {
+      cadenceFloorMs: 24 * 60 * 60 * 1000,
+      noMutationAcks: [],
+    },
     corrections: {},
     history: [],
   };
@@ -126,6 +130,12 @@ export class CriResearchStore {
       if (!raw.freshnessWatermarks) raw.freshnessWatermarks = {};
       if (raw.reconciliationLock === undefined) raw.reconciliationLock = null;
       if (raw.reconciliationSequence == null) raw.reconciliationSequence = 0;
+      if (!raw.opsMonitoring) {
+        raw.opsMonitoring = {
+          cadenceFloorMs: 24 * 60 * 60 * 1000,
+          noMutationAcks: [],
+        };
+      }
       for (const f of Object.values(raw.foundations ?? {})) {
         if (!(f as { classCode?: string }).classCode) {
           (f as { classCode: string }).classCode = /lattice/i.test(f.name)

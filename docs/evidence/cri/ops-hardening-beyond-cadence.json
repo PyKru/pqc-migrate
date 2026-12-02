@@ -1,0 +1,31 @@
+{
+  "engineeringSlice": "CRI-OPS-HARDEN-BEYOND-CADENCE",
+  "status": "CRI_OPS_HARDENING_BEYOND_CADENCE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+  "schemaVersion": "cri-srm-1.6.0",
+  "capabilities": [
+    "cadence_compliance_evaluator",
+    "ops_monitor_report",
+    "no_mutation_cadence_ack",
+    "same_host_process_exclusive_reconcile_lock"
+  ],
+  "nonClaims": [
+    "not_continuous_ingestion_daemon",
+    "not_scale_validation",
+    "not_multi_host_distributed_lock",
+    "not_phase_3_authorized",
+    "not_enterprise_ready",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/cri/ops-hardening/README.md",
+    "docs/cri/ops-hardening/implementation.md",
+    "docs/cri/ops-hardening/cadence-monitoring.md"
+  ],
+  "evidencePath": "docs/evidence/cri/ops-hardening-beyond-cadence.json",
+  "residualDisposition": {
+    "L-OPS-01": "partial_monitor_no_daemon",
+    "L-OPS-02": "partial_process_lock_same_host",
+    "L-OPS-03": "retained_no_multi_host_claim"
+  },
+  "digest": "803f9fe816c04e6b857af1bf1936522ed0f04d770c39558938fcb89ec0208056"
+}
