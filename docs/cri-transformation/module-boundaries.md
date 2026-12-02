@@ -52,6 +52,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-B04-001` — `shared/domain/assets/inventory-identity.ts`, discovery/migration façades, and `docs/adr/0002-dual-inventory-sot.md`. Labels only; **no** Model A/B type merge.
 
-## Next authorized slice (after B04 IR)
+## B05 follow-on (evidence provenance)
 
-Prefer next shared cryptography type *or* evidence/provenance helpers — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.
+`TX-B05-001` — `shared/domain/evidence/provenance.ts` + `core/evidence/provenance.ts` façade. Does not rewrite historical verdicts or imply certification.
+
+## Next authorized slice (after B05 IR)
+
+Prefer next shared cryptography type *or* standards/policy registry seed — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.

@@ -5,11 +5,12 @@
 | Mandate | **CRI-TRANSFORM-01** |
 | Repository | `pqc-migrate` (rename to `cri` = final milestone only) |
 | Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
-| B01 tip (IR) | `537e990a2fe9acac315dbbe7acb7d73db43b7e50` → **PASS_WITH_LIMITATIONS** |
-| B02 tip (IR) | `43a5fcde6c223cbb7602e8cbfd5b961f78caebc9` → **PASS_WITH_LIMITATIONS** |
-| B03 tip (IR) | `30be9a0b6183e4bfdde6ae26acc0d24c92dec9e7` → **PASS** |
-| B03 implementation | `66905db798a0acc5bd81840708202948f23195a1` |
+| B01 tip (IR) | `537e990` → **PASS_WITH_LIMITATIONS** |
+| B02 tip (IR) | `43a5fcd` → **PASS_WITH_LIMITATIONS** |
+| B03 tip (IR) | `30be9a0` → **PASS** |
+| B04 tip (IR) | `c5c9f6aeff069e3a7f77b962367af3dc57695a30` → **PASS** |
 | B04 implementation | `3d7488dfe378d72204e54ea13ed77d7ba9f44a48` |
+| B05 implementation | pending commit on this branch |
 | Ledger opened | 2026-12-02 |
 | Status enums | `DISCOVERED` · `READY` · `IN_PROGRESS` · `IMPLEMENTED_PENDING_REVIEW` · `REMEDIATION_REQUIRED` · `VERIFIED` · `VERIFIED_WITH_LIMITATIONS` · `BLOCKED` · `NOT_AUTHORIZED` · `DEFERRED` |
 
@@ -27,7 +28,7 @@ Companion evidence:
 | Hold | Status |
 |---|---|
 | CRI-00 org disposition | `EXTERNAL_HOLD` / `NOT_AUTHORIZED` |
-| Phase 3 / BENCH-03 / BENCH-04 | `NOT_AUTHORIZED` under this mandate |
+| Phase 3 / BENCH-03 / BENCH-04 | `NOT_AUTHORIZED` |
 | Production crypto migration / auto key rotate | `NOT_AUTHORIZED` |
 | Historical assurance verdict rewrites | `NOT_AUTHORIZED` |
 | CVR-01 trust-boundary weakening | `NOT_AUTHORIZED` |
@@ -37,42 +38,40 @@ Companion evidence:
 
 ## Ledger rows
 
-| Task ID | Phase | Capability | Current location | Target location | Authorization | Dependencies | Risk | Implementation commit | Review result | Test evidence | Status |
+| Task ID | Phase | Capability | Current location | Target | Authorization | Dependencies | Risk | Implementation | Review | Test evidence | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| TX-P0-001 | 0 | platform | repo root | n/a | CRI-TRANSFORM-01 | — | Low | `d5cd12f` | B01 IR | baseline suite | `VERIFIED_WITH_LIMITATIONS` |
-| TX-P0-002 | 0 | platform | import graph | dependency-map | CRI-TRANSFORM-01 | TX-P0-001 | Low | `537e990` | B01–B03 IR | Phase-0 **352**; tip live B03 **355** / B04 **361** | `VERIFIED_WITH_LIMITATIONS` |
-| TX-P0-003 | 0 | shared-candidate | dual Model A/B | labels in `shared/domain/assets/` | CRI-TRANSFORM-01; merge needs ADR grant | TX-P0-002 | Med | B04 tip | ADR 0002 interim dual SoT | inventory-identity + ADR | `DISCOVERED` (merge still deferred) |
-| TX-B01-001 | 1 | platform | boundary enforcer | keep | CRI-TRANSFORM-01 §6 | TX-P0-001 | Low | `537e990` | PASS_WITH_LIMITATIONS | boundary tests | `VERIFIED_WITH_LIMITATIONS` |
-| TX-B01-002 | 1 | shared-candidate | SoT registry | `shared/domain/**` | CRI-TRANSFORM-01 §7 | TX-B01-001 | Low | `537e990` | PASS_WITH_LIMITATIONS | SoT checks | `VERIFIED_WITH_LIMITATIONS` |
-| TX-B01-L01 | 1 | platform | edge count doc | Phase-0 **352** | CRI-TRANSFORM-01 | TX-P0-002 | Low | `d46e6e9` | closed B02 IR | docs | `VERIFIED` |
-| TX-B01-L02 | 1 | CRI-Discovery | ownership evidence | discovery test paths | CRI-TRANSFORM-01 | TX-B01-001 | Low | `d46e6e9` | closed B02 IR | path tests | `VERIFIED` |
-| TX-B02-L03 | 2 | platform | tip vs Phase-0 counts | scanner dual fields | CRI-TRANSFORM-01 | TX-P0-002 | Low | `66905db` | closed B03 IR **PASS** | phase0=352 tip fields | `VERIFIED` |
-| TX-DEP-001…006 / TX-CYC-001 | 1 | platform | allowlisted couplings | invert later | CRI-TRANSFORM-01 | TX-B01-001 | Med–High | — | — | allowlists | `DEFERRED` |
-| TX-P2-001 | 2 | shared-candidate | evidence seed | `shared/domain/evidence/` | CRI-TRANSFORM-01 §7 | TX-B01-002 | Med | `d46e6e9` | B02 PASS_WITH_LIMITATIONS | evidence tests | `VERIFIED_WITH_LIMITATIONS` |
-| TX-B02-001 | 2 | CRI-Assurance | evidence + core shim | keep | CRI-TRANSFORM-01 §7 | TX-P2-001 | Low | `d46e6e9` | B02 PASS_WITH_LIMITATIONS | evidence tests | `VERIFIED_WITH_LIMITATIONS` |
-| TX-B03-001 | 2 | CRI-RI | parameter-identity | keep | CRI-TRANSFORM-01 §7 | TX-B02-001 | Low | `66905db` | B03 IR **PASS** (`30be9a0`) | parameter-identity tests | `VERIFIED` |
-| TX-B04-001 | 2 | CRI-Discovery / CRI-PQM | inventory-identity + ADR 0002 | keep labels; merge deferred | CRI-TRANSFORM-01 §7; ADR 0002 | TX-P0-003, TX-B03-001 | Med | `3d7488d` | pending IR | inventory-identity tests | `IMPLEMENTED_PENDING_REVIEW` |
-| TX-P3-RI…TX-P6-ASR | 3–6 | capabilities | current trees | capability packages | CRI-TRANSFORM-01 | TX-B04-001 | Med–High | — | — | — | `DISCOVERED` |
+| TX-P0-001 | 0 | platform | repo | n/a | CRI-TRANSFORM-01 | — | Low | `d5cd12f` | B01 IR | baseline | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-002 | 0 | platform | import graph | dependency-map | CRI-TRANSFORM-01 | TX-P0-001 | Low | `537e990` | B01–B04 IR | Phase-0 **352**; tip B04 **361** / B05 **365** | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-003 | 0 | shared-candidate | dual Model A/B | labels only | CRI-TRANSFORM-01; merge needs ADR grant | TX-P0-002 | Med | `3d7488d` | B04 PASS | ADR 0002 + inventory-identity | `DISCOVERED` (merge deferred) |
+| TX-B01-001 / TX-B01-002 | 1 | platform | boundaries + SoT registry | keep | §6–7 | TX-P0-001 | Low | `537e990` | PASS_WITH_LIMITATIONS | boundary tests | `VERIFIED_WITH_LIMITATIONS` |
+| TX-B01-L01 / L02 / TX-B02-L03 | 1–2 | platform | doc remediations | done | CRI-TRANSFORM-01 | — | Low | B02/B03 | closed | docs + scanner | `VERIFIED` |
+| TX-DEP-* / TX-CYC-001 | 1 | platform | allowlisted couplings | invert later | CRI-TRANSFORM-01 | TX-B01-001 | Med–High | — | — | allowlists | `DEFERRED` |
+| TX-P2-001 / TX-B02-001 | 2 | evidence | `shared/domain/evidence/` | keep | §7 | TX-B01-002 | Low–Med | `d46e6e9` | PASS_WITH_LIMITATIONS | evidence tests | `VERIFIED_WITH_LIMITATIONS` |
+| TX-B03-001 | 2 | CRI-RI | parameter-identity | keep | §7 | TX-B02-001 | Low | `66905db` | **PASS** | parameter-identity tests | `VERIFIED` |
+| TX-B04-001 | 2 | Discovery/PQM | inventory-identity + ADR 0002 | keep labels | §7; ADR 0002 | TX-P0-003 | Med | `3d7488d` | **PASS** (`c5c9f6a`) | inventory-identity tests | `VERIFIED` |
+| TX-B05-001 | 2 | shared / Assurance | evidence provenance + core façade | keep | §7 | TX-B02-001 | Low | B05 tip | pending IR | evidence-provenance tests | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-P3-RI…TX-P6-ASR | 3–6 | capabilities | current trees | capability pkgs | CRI-TRANSFORM-01 | TX-B05-001 | Med–High | — | — | — | `DISCOVERED` |
 | TX-HOLD-* / TX-RENAME | — | — | — | — | §17 / §19 | — | — | — | — | — | `NOT_AUTHORIZED` / `DEFERRED` |
 
 ---
 
 ## Batches
 
-### B01–B03 (IR complete)
+### B01–B04 (IR complete)
 
 | Batch | Tip | IR |
 |---|---|---|
 | B01 | `537e990` | PASS_WITH_LIMITATIONS |
 | B02 | `43a5fcd` | PASS_WITH_LIMITATIONS |
-| B03 | `30be9a0` | **PASS** |
+| B03 | `30be9a0` | PASS |
+| B04 | `c5c9f6a` | **PASS** |
 
-### B04 (this tip — pending IR)
+### B05 (this tip — pending IR)
 
 | Field | Value |
 |---|---|
-| Batch ID | **CRI-TRANSFORM-01-B04** |
-| Scope | Dual-inventory **identity labels** under `shared/domain/assets/` + discovery/migration façades + **ADR 0002** SoT plan. **No** Model A/B type merge, **no** mass moves, **no** rename. |
-| Out of scope | Unification grant; core↔migration inversion; holds. |
+| Batch ID | **CRI-TRANSFORM-01-B05** |
+| Scope | Shared `EvidenceProvenance` helpers + `core/evidence/provenance` façade. **No** dual-inventory merge, **no** mass moves, **no** rename; does not rewrite historical verdicts or imply certification. |
+| Out of scope | Model A/B unification; hold reopen. |
 
-Update this ledger after Independent Review of B04.
+Update this ledger after Independent Review of B05.

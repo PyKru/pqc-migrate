@@ -18,3 +18,15 @@ export type {
   EvidenceReference,
   EvidenceTrustClass,
 } from "./references";
+
+export {
+  CRI_EVIDENCE_PROVENANCE_SCHEMA_VERSION,
+  createEvidenceProvenance,
+  createLocalHarnessProvenance,
+  provenanceImpliesCertification,
+} from "./provenance";
+
+export type {
+  EvidenceProvenance,
+  EvidenceSourceKind,
+} from "./provenance";
