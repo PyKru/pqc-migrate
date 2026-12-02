@@ -37,8 +37,8 @@ Gate-resolution record: [`gate-resolution.md`](./gate-resolution.md) — histori
 
 | Track | Status | Note |
 |---|---|---|
-| BENCH-03 / BENCH-04 | Gate complete; tracks `NOT_AUTHORIZED` | Independent; BENCH-03 ≠ product SCALE-VALIDATION |
-| Phase 3 | Kickoff + residual honesty; impl `NOT_AUTHORIZED` | Separate grant |
-| CRI-00 | Org hold | No invented owners / `ACCEPTED_RISK` |
+| BENCH-03 / BENCH-04 | Gate complete; BENCH-03 `NOT_AUTHORIZED`; BENCH-04 Request B APPROVED (separate pack) | Independent; BENCH-03 ≠ product SCALE-VALIDATION |
+| Phase 3 | Lab product under separate SoT (`docs/cvr-01/phase-3/`); CRI-00 EXTERNAL_HOLD retained | Not authorized by this ingest/scale pack |
+| CRI-00 | Org hold / incomplete | No invented owners / `ACCEPTED_RISK` |
 
 **Self-check:** NOT APPROVED — awaiting Independent Reviewer of product slices.

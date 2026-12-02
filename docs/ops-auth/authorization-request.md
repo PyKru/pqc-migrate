@@ -13,8 +13,8 @@
 | ENG-16 | `VERIFIED_WITH_LIMITATIONS` |
 | ENG-17 | `CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS` |
 | CRI-00 disposition | `CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE` |
-| BENCH-03 / BENCH-04 | Gate resolution complete; tracks `NOT_AUTHORIZED` |
-| Phase 3 | Kickoff readiness complete; implementation `NOT_AUTHORIZED` |
+| BENCH-03 / BENCH-04 | Gate resolution complete; BENCH tracks not granted by this request (BENCH-04 later separately APPROVED) |
+| Phase 3 | Not granted by this request — see separate lab product SoT (`docs/cvr-01/phase-3/`); CRI-00 EXTERNAL_HOLD retained |
 
 All historical assurance verdicts remain unchanged by this request.
 
@@ -50,7 +50,7 @@ Approver / date: Project user via ENG-ORCH-01 explicit grant / 2026-12-02
 
 Even with A and B approved:
 
-- No Phase 3 / CRI-03 / CRI-04 / CRI-05 product capability without separate grants  
+- No Phase 3 / CRI-03 / CRI-04 / CRI-05 product capability from *this* request (Phase 3 lab product uses a separate SoT; CRI-03…05 remain ungated here)  
 - No BENCH-03 / BENCH-04 workloads (see `docs/bench-auth/`) without separate per-track APPROVED  
 - No invented `ACCEPTED_RISK` owners or silent CRI-00 disposition completion  
 - No unqualified enterprise-readiness, SLA certification, or production-scale claims  

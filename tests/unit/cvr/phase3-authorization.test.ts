@@ -101,6 +101,22 @@ describe("Phase 3 product authorization (PHASE_3_AUTHORIZED)", () => {
     }
   });
 
+  it("docs/README current-position summary agrees with PHASE_3_AUTHORIZED (not stale NOT_AUTHORIZED)", () => {
+    const index = readRepo("docs/README.md");
+    expect(index).toContain("PHASE_3_AUTHORIZED");
+    expect(index).toMatch(/EXTERNAL_HOLD/);
+    expect(index).toContain("OWNER_UNKNOWN");
+    expect(index).toMatch(/ACCEPTED_RISK\s*=\s*0/);
+    expect(index).toMatch(/cvr-01\/phase-3/);
+    // Live summary must not still claim Phase 3 implementation is NOT_AUTHORIZED.
+    expect(index).not.toMatch(
+      /Phase 3 implementation still\s+\*{0,2}`?NOT_AUTHORIZED`?/i,
+    );
+    expect(index).not.toMatch(
+      /\|\s*Phase 3[^\n]*implementation still[^\n]*NOT_AUTHORIZED/i,
+    );
+  });
+
   it("preserves ASSURANCE-BOUNDARY non-certification language", () => {
     const boundary = readRepo("docs/evidence/external/ASSURANCE-BOUNDARY.md");
     expect(boundary).toMatch(/not third-party certification/i);

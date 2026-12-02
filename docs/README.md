@@ -18,7 +18,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; independent review pending |
 | OPS-HARDEN beyond cadence | **Implemented (pending IR)** — cadence monitor + same-host process lock; not ingest daemon / not scale / not enterprise |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
-| Phase 3 · CRI-03/04/05 | Kickoff readiness + N-CRCR6 residual honesty complete — Phase 3 implementation still **`NOT_AUTHORIZED`**; CRI-03/04/05 unauthorized |
+| Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; trust class `LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`; IR pending; not self-approved) — CRI-00 **`EXTERNAL_HOLD`** / incomplete retained; org-authoritative CONFIRMED blocked; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`; CRI-03/04/05 unauthorized |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
 | BENCH-03 / BENCH-04 | Gate + decision-pack honesty complete — BENCH-03 `NOT_AUTHORIZED`; BENCH-04 Request B **APPROVED** / workloads under `bench-04/` (`REQUEST_B_APPROVED_REQUEST_A_AWAITING`; not self-approved) |
 | Continuous ingest / scale validation | Gate resolution complete; Request A/B **APPROVED** under ENG-ORCH-01 — tracks `IMPLEMENTATION_AUTHORIZED`; product slices pending IR; **do not** emit `CONTINUOUS_INGESTION_READY` |
@@ -39,7 +39,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`cri/`](./cri/) | CRI engineering packs ENG-01…17 + shared research model |
 | [`cri/ops-hardening/`](./cri/ops-hardening/) | OPS-HARDEN beyond ENG-17 cadence (monitor + process lock; IR pending) |
 | [`cri-01/`](./cri-01/) | CRI-01 architecture / taxonomy / semantics proposals |
-| [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold, Phase 3 kickoff + residual honesty gates |
+| [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold, Phase 3 lab product + historical kickoff/residual honesty gates |
 | [`assurance/`](./assurance/) | E2E exposure-decision, INV-CUST, CVR exercise packs |
 | [`benchmarks/`](./benchmarks/) | Competitive / capability benchmark reports (e.g. BENCH-01) |
 | [`bench-02-evaluation/`](./bench-02-evaluation/) | Scientific corpus eval v1 (frozen artifacts + harness) |
@@ -109,8 +109,8 @@ Shared parameter-aware research model → foundations → complexity → multi-a
 | [`cri/engineering-16/independent-review.md`](./cri/engineering-16/independent-review.md) | ENG-16 verdict `VERIFIED_WITH_LIMITATIONS` |
 | [`cvr-01/cri-00/`](./cvr-01/cri-00/) | CRI-00 external decision hold, escalation, monitoring |
 
-**Authorized now (CRI-01/02 lineage):** maintain and operate the reviewed tip; docs/governance.  
-**Not authorized:** Phase 3 **implementation** (kickoff readiness `PHASE_3_KICKOFF_READINESS_COMPLETE` ≠ auth), CRI-03/04/05, continuous research ingest without separate approval, enterprise-ready claims.
+**Authorized now (CRI-01/02 lineage + Phase 3 lab):** maintain and operate the reviewed tip; docs/governance; Phase 3 lab/synthetic product under `PHASE_3_AUTHORIZED` (`docs/cvr-01/phase-3/`; CRI-00 EXTERNAL_HOLD retained).  
+**Not authorized:** org-authoritative CONFIRMED alerts while CRI-00 incomplete, CRI-03/04/05, automatic production cert/key replace, enterprise-ready claims. Kickoff readiness `PHASE_3_KICKOFF_READINESS_COMPLETE` remains a frozen historical SoT (≠ current product auth).
 
 ---
 
@@ -119,7 +119,8 @@ Shared parameter-aware research model → foundations → complexity → multi-a
 | Entry | Role |
 |-------|------|
 | [`cvr-01/README.md`](./cvr-01/README.md) | Phase status + non-negotiable boundaries |
-| [`cvr-01/phase-3-kickoff/`](./cvr-01/phase-3-kickoff/) | Phase 3 kickoff readiness / CRI-01 gate (`NOT_AUTHORIZED`; do not emit `PHASE_3_AUTHORIZED`) |
+| [`cvr-01/phase-3/`](./cvr-01/phase-3/) | Phase 3 lab product SoT — **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; CRI-00 EXTERNAL_HOLD; not self-approved) |
+| [`cvr-01/phase-3-kickoff/`](./cvr-01/phase-3-kickoff/) | Frozen historical kickoff / residual honesty gate (digest `fb6148a25b…`; do not rewrite as current product state) |
 | [`cvr-01/phase-2/`](./cvr-01/phase-2/) | Phase 2 proposal / scope / implementation reports |
 | [`cvr-01/phase-2-trust-boundary-elimination/`](./cvr-01/phase-2-trust-boundary-elimination/) | TBEAR architecture (broker, OIDC, WebAuthn, attestations) |
 | [`cvr-01/phase-2-trust-boundary-independent-review/`](./cvr-01/phase-2-trust-boundary-independent-review/) | Independent TBEAR verdict pack |

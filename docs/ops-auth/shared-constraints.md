@@ -10,7 +10,7 @@
 |---|---|
 | `not_continuous_ingestion_ready` | Do not emit readiness claims without IR evidence |
 | `not_production_scale_established` | No production-scale performance claim |
-| `not_phase_3_authorized` | Phase 3 remains separately gated |
+| `not_phase_3_authorized` | This ingest/scale pack does not authorize Phase 3 (lab product uses a separate SoT) |
 | `not_bench_03_04_workloads_authorized` | BENCH tracks remain separate |
 | `not_cri_03_05_product_authorized` | CRI-03…05 require separate grants |
 | `not_enterprise_ready` | No unqualified enterprise readiness |

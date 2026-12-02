@@ -31,7 +31,7 @@
 | Request A human APPROVED + approver/date | Absent | Required for BENCH-03 only |
 | Request B human APPROVED + approver/date | Present | Enables BENCH-04 only |
 | Scientific holdout sealed / independent validation | Not established | Independent |
-| Phase 3 kickoff readiness | Separate; still NOT_AUTHORIZED | **No** for BENCH tracks |
+| Phase 3 kickoff readiness | Separate historical gate; lab product uses separate SoT (`docs/cvr-01/phase-3/`) | **No** for BENCH tracks |
 | ADV-DISC-008 schema CI | Separate residual (closed on main) | **≠** BENCH-04 |
 
 ## Separate-track rule
