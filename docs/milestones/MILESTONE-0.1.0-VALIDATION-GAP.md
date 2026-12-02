@@ -34,7 +34,7 @@ These workstreams came from the validation skill (E2E, PQC interop, historical R
 
 | Product | Version label | Note |
 |---------|---------------|------|
-| `runtime-visibility` | `0.1.0-alpha` | Independent gate; ALPN/SNI + cipher dictionary ≥12 |
+| `runtime-visibility` | `0.1.0-alpha` | Independent gate; ALPN/SNI + mapped cipher dictionary ≥20 + `dictionaryMetrics` (not promoted to 0.2.0) |
 | `enterprise-key-custody` | `0.1.0-software-sealed+pkcs11-softhsm` | SoftHSM fixture in CI; promote to `0.2.0-cloud` / `0.2.0-pkcs11` only with live soak / vendor hardware |
 
 ---

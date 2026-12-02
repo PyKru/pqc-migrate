@@ -18,14 +18,15 @@ Improve visibility and accuracy of live crypto posture. This is a **substantial 
 4. `connectionBudget.used ≤ maxConnections`.  
 5. Assessment distinguishes configured (file) vs observed (endpoint) capabilities in notes/fields.  
 6. Gate records product version `0.1.0-alpha` explicitly (no silent “complete”).  
-7. Cipher dictionary ≥12; endpoint reports `sniMatrix` + `alpnMatrix` under budget (L-RT-03).
+7. Cipher dictionary ≥12 (current default ≥20 with algorithm mapping); endpoint reports `sniMatrix` + `alpnMatrix` under budget (L-RT-03).  
+8. Endpoint assessment emits `dictionaryMetrics` (family coverage + `tls13AeadDoesNotEncodeKex: true`) — broader cipher dictionary metrics toward `0.2.0` readiness **without** claiming promotion.
 
 ## Promotion rules
 
 | Version | Requires |
 |---------|----------|
 | `0.1.0-alpha` | Exit criteria above |
-| `0.2.0` | Non-Linux runtime backend **or** documented accepted-risk; broader cipher dictionary metrics |
+| `0.2.0` | Non-Linux runtime backend **or** documented accepted-risk; broader cipher dictionary metrics (partially landed as `dictionaryMetrics` — still needs OS/backend criterion) |
 | `1.0.0` | Org soak tests + threat-model review for runtime inspect |
 
 ## Limitations owned
@@ -34,4 +35,4 @@ Improve visibility and accuracy of live crypto posture. This is a **substantial 
 
 ## Status
 
-**alpha / partial**
+**alpha / partial** — dictionary/ALPN-SNI mapping hardened under connection budget; product version remains `0.1.0-alpha` (not promoted).

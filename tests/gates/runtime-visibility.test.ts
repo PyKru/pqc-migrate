@@ -9,6 +9,7 @@ import { discoverRuntimeCryptoHints } from "../../migration/discovery/runtime";
 import {
   assessTlsEndpoint,
   DEFAULT_CIPHERS,
+  MIN_CIPHER_DICTIONARY_SIZE,
 } from "../../infrastructure/tls/endpoint";
 import { assessTlsConfigs } from "../../infrastructure/tls/assess";
 
@@ -88,7 +89,7 @@ describe("gate:runtime-visibility (independent product)", () => {
     const observed = await assessTlsEndpoint({
       host: "127.0.0.1",
       port: addr.port,
-      maxConnections: 14,
+      maxConnections: 18,
       minIntervalMs: 10,
       timeoutMs: 3000,
       sni: "localhost",
@@ -101,8 +102,13 @@ describe("gate:runtime-visibility (independent product)", () => {
       observed.connectionBudget.maxConnections,
     );
     expect(observed.observed.probes.length).toBeGreaterThan(1);
-    expect(DEFAULT_CIPHERS.length).toBeGreaterThanOrEqual(12);
-    expect(observed.cipherDictionarySize).toBeGreaterThanOrEqual(12);
+    expect(DEFAULT_CIPHERS.length).toBeGreaterThanOrEqual(MIN_CIPHER_DICTIONARY_SIZE);
+    expect(DEFAULT_CIPHERS.length).toBeGreaterThanOrEqual(20);
+    expect(observed.cipherDictionarySize).toBeGreaterThanOrEqual(20);
+    expect(observed.dictionaryMetrics.dictionarySize).toBeGreaterThanOrEqual(20);
+    expect(observed.dictionaryMetrics.tls13AeadDoesNotEncodeKex).toBe(true);
+    expect(observed.dictionaryMetrics.familyCoverage.tls13Aead).toBeGreaterThanOrEqual(3);
+    expect(observed.dictionaryMetrics.familyCoverage.ecdhe).toBeGreaterThanOrEqual(4);
     expect(observed.observed.sniMatrix.length).toBeGreaterThan(0);
     expect(observed.observed.alpnMatrix.length).toBeGreaterThan(0);
     expect(
@@ -112,5 +118,15 @@ describe("gate:runtime-visibility (independent product)", () => {
     // Configured (file) vs observed (endpoint) remain separate report types.
     expect(configured.findings[0]?.sourcePath).toContain("nginx.conf");
     expect(observed.configured).toBe("not-applicable");
+  });
+
+  it("GATE.md records broader dictionary metrics without promoting past 0.1.0-alpha", () => {
+    const body = readFileSync(
+      path.resolve(__dirname, "../../gates/runtime-visibility/GATE.md"),
+      "utf8",
+    );
+    expect(body).toContain("0.1.0-alpha");
+    expect(body).toMatch(/dictionaryMetrics|broader cipher dictionary metrics/i);
+    expect(body).not.toMatch(/^\*\*Status\*\*\s*\n+.*0\.2\.0\s*$/m);
   });
 });

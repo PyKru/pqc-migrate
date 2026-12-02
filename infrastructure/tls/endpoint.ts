@@ -1,5 +1,27 @@
 import tls from "node:tls";
 import { X509Certificate } from "node:crypto";
+import {
+  DEFAULT_ALPN_CANDIDATES,
+  DEFAULT_CIPHERS,
+  MIN_CIPHER_DICTIONARY_SIZE,
+  buildCipherDictionaryMetrics,
+  mapCipherSuite,
+  type CipherDictionaryMetrics,
+} from "./cipher-dictionary";
+
+export {
+  CIPHER_DICTIONARY,
+  DEFAULT_ALPN_CANDIDATES,
+  DEFAULT_CIPHERS,
+  MIN_CIPHER_DICTIONARY_SIZE,
+  mapCipherSuite,
+  summarizeDictionaryCoverage,
+  buildCipherDictionaryMetrics,
+  type CipherSuiteMapping,
+  type CipherDictionaryMetrics,
+  type TlsKeyExchangeClass,
+  type TlsBulkCipherClass,
+} from "./cipher-dictionary";
 
 export interface CipherProbeResult {
   protocol: string;
@@ -8,6 +30,12 @@ export interface CipherProbeResult {
   error?: string;
   sni?: string;
   alpn?: string | false;
+  /** Algorithm mapping for the *offered* suite name (not invented negotiated KEX). */
+  offeredMapping?: {
+    keyExchange: string;
+    bulkCipher: string;
+    tls13AeadDoesNotEncodeKex: boolean;
+  };
 }
 
 export interface MatrixProbeResult {
@@ -62,35 +90,13 @@ export interface TlsEndpointAssessment {
   };
   configured: "not-applicable";
   cipherDictionarySize: number;
+  /** Broader dictionary metrics for L-RT-03 / GATE 0.2.0 readiness (not a promotion claim). */
+  dictionaryMetrics: CipherDictionaryMetrics;
   inferred: string[];
   notes: string[];
 }
 
 const DEFAULT_PROTOCOLS: Array<"TLSv1.2" | "TLSv1.3"> = ["TLSv1.3", "TLSv1.2"];
-
-/**
- * Broader cipher probe dictionary — Node/OpenSSL names.
- * Includes modern AEAD suites plus a few legacy/static names expected to reject
- * on hardened servers (counted in ciphersRejected for metrics).
- */
-export const DEFAULT_CIPHERS = [
-  "TLS_AES_256_GCM_SHA384",
-  "TLS_AES_128_GCM_SHA256",
-  "TLS_CHACHA20_POLY1305_SHA256",
-  "TLS_AES_128_CCM_SHA256",
-  "ECDHE-RSA-AES256-GCM-SHA384",
-  "ECDHE-RSA-AES128-GCM-SHA256",
-  "ECDHE-RSA-CHACHA20-POLY1305",
-  "ECDHE-ECDSA-AES256-GCM-SHA384",
-  "ECDHE-ECDSA-AES128-GCM-SHA256",
-  "ECDHE-ECDSA-CHACHA20-POLY1305",
-  "AES256-GCM-SHA384",
-  "AES128-GCM-SHA256",
-  "ECDHE-RSA-AES256-SHA384",
-  "DES-CBC3-SHA",
-];
-
-export const DEFAULT_ALPN_CANDIDATES = ["h2", "http/1.1", "acme-tls/1"];
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
@@ -271,22 +277,26 @@ export async function assessTlsEndpoint(options: {
   const host = options.host;
   const port = options.port;
   const timeoutMs = options.timeoutMs ?? 5_000;
-  const maxConnections = Math.min(options.maxConnections ?? 12, 20);
+  const maxConnections = Math.min(options.maxConnections ?? 16, 24);
   const minIntervalMs = options.minIntervalMs ?? 150;
   const protocols = options.protocols ?? DEFAULT_PROTOCOLS;
-  const dictionary = options.ciphers ?? DEFAULT_CIPHERS;
+  const dictionary = [...(options.ciphers ?? DEFAULT_CIPHERS)];
   const primarySni = options.sni ?? host;
   const alpnOffer = options.alpn?.length ? options.alpn : undefined;
-  const alpnMatrixValues = [
-    ...new Set([...(options.alpn ?? []), ...DEFAULT_ALPN_CANDIDATES]),
-  ].slice(0, 4);
-  const sniMatrixValues = [
-    ...new Set([primarySni, ...(options.sniMatrix ?? []), "wrong.invalid.example"]),
-  ].slice(0, 3);
 
-  // Reserve slots: 1 default + protocols + remaining for ciphers/matrices
-  const reserved = 1 + protocols.length + sniMatrixValues.length + alpnMatrixValues.length;
-  const cipherSlots = Math.max(1, maxConnections - reserved);
+  // Candidate matrices — sized dynamically from remaining budget after core probes.
+  const sniMatrixCandidates = [
+    ...new Set([primarySni, ...(options.sniMatrix ?? []), "wrong.invalid.example"]),
+  ];
+  const alpnMatrixCandidates = [
+    ...new Set([...(options.alpn ?? []), ...DEFAULT_ALPN_CANDIDATES]),
+  ];
+
+  // Reserve minimum matrix slots so ALPN/SNI always appear under budget (L-RT-03).
+  const minSniSlots = Math.min(2, sniMatrixCandidates.length);
+  const minAlpnSlots = Math.min(2, alpnMatrixCandidates.length);
+  const reservedCore = 1 + protocols.length + minSniSlots + minAlpnSlots;
+  const cipherSlots = Math.max(1, maxConnections - reservedCore);
   const ciphers = dictionary.slice(0, cipherSlots);
 
   let used = 0;
@@ -296,6 +306,7 @@ export async function assessTlsEndpoint(options: {
   const protocolsAccepted: string[] = [];
   const ciphersAccepted: string[] = [];
   const ciphersRejected: string[] = [];
+  const cipherProbeOutcomes: Array<{ name: string; accepted: boolean }> = [];
   let certificate: TlsEndpointAssessment["observed"]["certificate"];
   let defaultNegotiation: TlsEndpointAssessment["observed"]["defaultNegotiation"];
   let hybridKexObserved = false;
@@ -305,6 +316,15 @@ export async function assessTlsEndpoint(options: {
     if (used > 0) await sleep(minIntervalMs);
     used += 1;
     return fn();
+  }
+
+  function offeredMappingFor(cipherName: string) {
+    const m = mapCipherSuite(cipherName);
+    return {
+      keyExchange: m.keyExchange,
+      bulkCipher: m.bulkCipher,
+      tls13AeadDoesNotEncodeKex: m.tls13AeadDoesNotEncodeKex,
+    };
   }
 
   // Default negotiation
@@ -337,6 +357,7 @@ export async function assessTlsEndpoint(options: {
         accepted: true,
         sni: def.sni,
         alpn: def.alpn,
+        offeredMapping: def.cipher ? offeredMappingFor(def.cipher) : undefined,
       });
     }
   } catch (err) {
@@ -370,6 +391,7 @@ export async function assessTlsEndpoint(options: {
         accepted: ok,
         sni: res.sni,
         alpn: res.alpn,
+        offeredMapping: res.cipher ? offeredMappingFor(res.cipher) : undefined,
       });
       if (ok && res.protocol && !protocolsAccepted.includes(res.protocol)) {
         protocolsAccepted.push(res.protocol);
@@ -389,6 +411,7 @@ export async function assessTlsEndpoint(options: {
   }
 
   for (const cipher of ciphers) {
+    const mapping = offeredMappingFor(cipher);
     try {
       const res = await budgeted(() =>
         connectOnce({
@@ -404,21 +427,25 @@ export async function assessTlsEndpoint(options: {
       );
       if (!res) break;
       const accepted = Boolean(res.cipher);
+      cipherProbeOutcomes.push({ name: cipher, accepted });
       probes.push({
         protocol: res.protocol ?? "any",
         cipher,
         accepted,
         sni: res.sni,
         alpn: res.alpn,
+        offeredMapping: mapping,
       });
       if (accepted) {
         if (res.cipher && !ciphersAccepted.includes(res.cipher)) {
           ciphersAccepted.push(res.cipher);
         }
+        if (/kem|kyber|hybrid/i.test(res.cipher ?? cipher)) hybridKexObserved = true;
       } else {
         ciphersRejected.push(cipher);
       }
     } catch (err) {
+      cipherProbeOutcomes.push({ name: cipher, accepted: false });
       ciphersRejected.push(cipher);
       probes.push({
         protocol: "any",
@@ -426,9 +453,18 @@ export async function assessTlsEndpoint(options: {
         accepted: false,
         error: err instanceof Error ? err.message : String(err),
         sni: primarySni,
+        offeredMapping: mapping,
       });
     }
   }
+
+  // Expand SNI/ALPN matrices with remaining budget (min slots reserved above).
+  const remainingAfterCiphers = Math.max(0, maxConnections - used);
+  const extraMatrix = Math.max(0, remainingAfterCiphers - minSniSlots - minAlpnSlots);
+  const extraSni = Math.floor(extraMatrix / 2);
+  const extraAlpn = extraMatrix - extraSni;
+  const sniMatrixValues = sniMatrixCandidates.slice(0, minSniSlots + extraSni);
+  const alpnMatrixValues = alpnMatrixCandidates.slice(0, minAlpnSlots + extraAlpn);
 
   for (const name of sniMatrixValues) {
     try {
@@ -488,6 +524,11 @@ export async function assessTlsEndpoint(options: {
     }
   }
 
+  const dictionaryMetrics = buildCipherDictionaryMetrics({
+    dictionaryNames: dictionary,
+    probed: cipherProbeOutcomes,
+  });
+
   return {
     host,
     port,
@@ -508,20 +549,24 @@ export async function assessTlsEndpoint(options: {
     },
     configured: "not-applicable",
     cipherDictionarySize: dictionary.length,
+    dictionaryMetrics,
     inferred: [
       "Accepted suites are those successfully negotiated under the connection budget — not an exhaustive IANA list.",
       "TLS 1.3 does not automatically provide post-quantum security.",
+      "TLS 1.3 AEAD cipher suite names do not encode the selected key-exchange group.",
       hybridKexObserved
         ? "Hybrid/PQ-looking cipher name observed — verify vendor documentation."
         : "No hybrid/PQ KEX name observed in negotiated ciphers.",
       `SNI matrix probes: ${sniMatrix.filter((p) => p.accepted).length}/${sniMatrix.length} accepted.`,
       `ALPN matrix probes: ${alpnMatrix.filter((p) => p.accepted).length}/${alpnMatrix.length} negotiated.`,
+      `Dictionary family coverage: tls13Aead=${dictionaryMetrics.familyCoverage.tls13Aead}, ecdhe=${dictionaryMetrics.familyCoverage.ecdhe}, dhe=${dictionaryMetrics.familyCoverage.dhe}, rsaStatic=${dictionaryMetrics.familyCoverage.rsaStatic}.`,
     ],
     notes: [
       "Assessment only — no server configuration was modified.",
       "Uses Node.js/OpenSSL TLS stack (no custom handshake implementation).",
       `Connection budget ${used}/${maxConnections} with >=${minIntervalMs}ms spacing to reduce load.`,
-      `Cipher dictionary size ${dictionary.length} (budget may slice probes).`,
+      `Cipher dictionary size ${dictionary.length} (budget may slice probes; alpha floor ≥${MIN_CIPHER_DICTIONARY_SIZE}).`,
+      "Dictionary algorithm mapping classifies offered suite names — it does not invent TLS 1.3 KEX.",
       "Scope must be explicitly authorized at the CLI (--authorize YES --host).",
     ],
   };

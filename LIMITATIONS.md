@@ -59,7 +59,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 |----|------------|--------|------|--------|------|
 | L-RT-01 | Filesystem discovery ≠ live process crypto use | Runtime findings count + `confidence` mix reported | `gates/runtime-visibility` | **partial** | Broader OS support beyond Linux `/proc` maps |
 | L-RT-02 | Runtime inspect is maps-only (not a full tracer) | Gate asserts no debugger/attach APIs used | `gates/runtime-visibility` | **accepted-risk** | Optional eBPF/agent product later — separate gate |
-| L-RT-03 | TLS config assess ≠ negotiated reality | Endpoint audit emits protocol/cipher accept/reject counts + ALPN/SNI matrices | `gates/runtime-visibility` | **partial** | Dictionary ≥12; keep ALPN/SNI under connection budget; expand org soak |
+| L-RT-03 | TLS config assess ≠ negotiated reality | Endpoint audit emits protocol/cipher accept/reject counts + ALPN/SNI matrices + `dictionaryMetrics` (family coverage; TLS 1.3 AEAD ≠ KEX) | `gates/runtime-visibility` | **partial** | Dictionary ≥20 mapped suites; ALPN/SNI expand under connection budget; org soak + non-Linux/`0.2.0` still open |
 | L-RT-04 | Network TLS probes can disrupt targets if unbounded | `connectionBudget.used ≤ maxConnections` always | `gates/runtime-visibility` | **mitigated** | Keep budget/spacing; add org policy packs |
 
 **Gate exit (Track 2):** `npm run test:gate:runtime` passes.  
