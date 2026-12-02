@@ -37,7 +37,8 @@ Enable enterprise adoption via handle/alias key custody. Software-sealed adapter
 
 ## Limitations owned
 
-`L-HSM-01` … `L-HSM-04`
+`L-HSM-01` … `L-HSM-04`  
+Depth residual (scoped, not measured): `L-DEPTH-01` (`L-DEPTH-KMS-LIVE`) — live soak **`NOT_MEASURED`** / **`EXTERNAL`** until `docs/evidence/cloud-kms-soak-latest.json` exists with `live: true`. See `docs/limitations-depth/`.
 
 ## Status
 

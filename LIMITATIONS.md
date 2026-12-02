@@ -46,6 +46,8 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 | L-PQC-03 | Hybrid constructions need continuous vector locking | Locked combiner vectors (≥4) + naive-concat rejection in fixtures | `gates/pqc-correctness` | **mitigated** | Keep locked vectors in CI; extend on format changes |
 | L-PQC-04 | No whole-product FIPS 140-3 claim | Claim verifier must report FIPS as not-claimed | `gates/security-assurance` | **accepted-risk** | Operator swaps validated module via provider interface |
 
+**Depth residual (not same-ID reopen):** [`L-DEPTH-02`](./docs/limitations-depth/residual-ids.md) (`L-DEPTH-CAVP`) — NIST CAVP / independent FIPS module packs remain **`NOT_MEASURED`** / **`EXTERNAL`**. Deterministic KATs must not be relabeled as CAVP.
+
 **Gate exit (Track 1):** `npm run test:gate:pqc` passes; `npm run pqc -- selftest` and `kats` pass.
 
 ---
@@ -61,6 +63,8 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 | L-RT-02 | Runtime inspect is maps-only (not a full tracer) | Gate asserts no debugger/attach APIs used | `gates/runtime-visibility` | **accepted-risk** | Optional eBPF/agent product later — separate gate |
 | L-RT-03 | TLS config assess ≠ negotiated reality | Endpoint audit emits protocol/cipher accept/reject counts + ALPN/SNI matrices + `dictionaryMetrics` (family coverage; TLS 1.3 AEAD ≠ KEX) | `gates/runtime-visibility` | **partial** | Dictionary ≥20 mapped suites; ALPN/SNI expand under connection budget; org soak + non-Linux/`0.2.0` still open |
 | L-RT-04 | Network TLS probes can disrupt targets if unbounded | `connectionBudget.used ≤ maxConnections` always | `gates/runtime-visibility` | **mitigated** | Keep budget/spacing; add org policy packs |
+
+**Depth residual (not same-ID reopen):** [`L-DEPTH-03`](./docs/limitations-depth/residual-ids.md) (`L-DEPTH-ORG-SOAK`) — org soak for runtime TLS remains **`NOT_MEASURED`** / **`EXTERNAL`**. Dictionary metrics alone never promote GATE to `1.0.0`.
 
 **Gate exit (Track 2):** `npm run test:gate:runtime` passes.  
 **Release rule:** Do **not** tag platform release notes as “full runtime discovery complete” unless this gate’s product version is promoted from `-alpha` in `gates/runtime-visibility/GATE.md`.
@@ -80,9 +84,23 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 | L-HSM-03 | Secrets must never appear in describe/public APIs | Non-export asserts in gate | `gates/hsm-kms` | **mitigated** | Retain asserts across vendor adapters |
 | L-HSM-04 | SoftHSM/PKCS#11 may be absent in some CI images | `gate-hsm-kms` installs SoftHSM2; `PQC_REQUIRE_SOFTHSM=1` fails if missing | `gates/hsm-kms` | **mitigated** | Keep apt packages documented; local/dev may still soft-skip without SoftHSM |
 
+**Depth residual (not same-ID reopen):** [`L-DEPTH-01`](./docs/limitations-depth/residual-ids.md) (`L-DEPTH-KMS-LIVE`) — live cloud-KMS soak on disk remains **`NOT_MEASURED`** / **`EXTERNAL`** while `docs/evidence/cloud-kms-soak-latest.json` is absent. Endurance harness ≠ live soak; do not promote GATE to `0.2.0-cloud` without honest `live: true` evidence.
+
 **Gate exit (Track 3 software):** `npm run test:gate:hsm-kms` passes.  
 **Release rule:** “Real HSM/KMS integration” marketing language requires product version ≥ `0.2.0-pkcs11` or `0.2.0-cloud` in `gates/hsm-kms/GATE.md`, **not** merely platform `0.1.0`.  
 **Wave 4 posture:** Cert/TLS remains assessment + sequencing only (never auto-replace production certs). Prefer provider-swappable FIPS modules for regulated pilots; do **not** claim whole-product FIPS 140-3 (`L-PQC-04`). Statuses move with gate evidence — see `core/providers/custody-status.ts`.
+
+---
+
+## Depth residuals (scoped follow-on — `LIMITATIONS-DEPTH`)
+
+Follow-on Worker IDs after landed `L-PQC-VECTORS` / `L-HSM-SOAK` / `L-RT-TLS-DICT`. Pack: [`docs/limitations-depth/`](./docs/limitations-depth/). Scope status **`LIMITATIONS_DEPTH_SCOPE_COMPLETE`** ≠ measured complete.
+
+| ID | Worker ID | Parent | Measurement | Evidence class | Next |
+|----|-----------|--------|-------------|----------------|------|
+| L-DEPTH-01 | `L-DEPTH-KMS-LIVE` | L-HSM-02 | **NOT_MEASURED** | **EXTERNAL** | Record honest AWS/LocalStack soak; promote `0.2.0-cloud` only with soak on disk |
+| L-DEPTH-02 | `L-DEPTH-CAVP` | L-PQC-01 | **NOT_MEASURED** | **EXTERNAL** | Wire operator-supplied CAVP / validated-module packs — never relabel noble KATs as CAVP |
+| L-DEPTH-03 | `L-DEPTH-ORG-SOAK` | L-RT-03 | **NOT_MEASURED** | **EXTERNAL** | Org-authorized TLS soak under budget; dictionary metrics alone ≠ `1.0.0` |
 
 ---
 

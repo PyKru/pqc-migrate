@@ -1,0 +1,29 @@
+{
+  "engineeringSlice": "LIMITATIONS-DEPTH",
+  "scopeStatus": "LIMITATIONS_DEPTH_SCOPE_COMPLETE",
+  "measurementDefault": "NOT_MEASURED",
+  "evidenceClassDefault": "EXTERNAL",
+  "selfCheck": "NOT APPROVED",
+  "residualIds": [
+    "L-DEPTH-01",
+    "L-DEPTH-02",
+    "L-DEPTH-03"
+  ],
+  "workerIds": [
+    "L-DEPTH-KMS-LIVE",
+    "L-DEPTH-CAVP",
+    "L-DEPTH-ORG-SOAK"
+  ],
+  "liveSoakArtifactPresent": false,
+  "cavpPacksPresent": false,
+  "orgSoakEvidencePresent": false,
+  "gateCloudPromoted": false,
+  "gateRuntimePromotedTo1": false,
+  "parentPartialsRetained": [
+    "L-PQC-01",
+    "L-HSM-02",
+    "L-RT-03"
+  ],
+  "evidenceDigest": "e8a32f1b5fcb868c1c0d2ebfa94923329284e9f5cb19a92181469146e2d75177",
+  "evidencePath": "docs/evidence/limitations-depth-scope.json"
+}

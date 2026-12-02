@@ -36,6 +36,8 @@
     "custody:production-check": "tsx scripts/custody-production-check.ts",
     "test:estate": "vitest run tests/integration/enterprise-estate.test.ts",
     "limitations:status": "tsx scripts/limitations-status.ts",
+    "limitations:depth-scope": "tsx scripts/limitations-depth-scope.ts",
+    "test:limitations-depth": "vitest run tests/unit/limitations-depth-scope.test.ts",
     "bench": "tsx benchmarks/run.ts",
     "evidence": "tsx scripts/evidence.ts",
     "evidence:package": "tsx scripts/evidence-package.ts",

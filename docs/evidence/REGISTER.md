@@ -51,7 +51,8 @@ Evidence ID · product version · git SHA · UTC timestamp · OS · Node.js · c
 | EV-ACCEPT | Pilot acceptance snapshot | `npm run pilot:acceptance-snapshot -- --posture elevated` | 0 | synthetic | `docs/evidence/pilot-acceptance-snapshot.json` · [`enterprise-pilot-acceptance.md`](../pilot/enterprise-pilot-acceptance.md) | CONDITIONAL ACCEPT |
 | EV-CLOUD-MOCK | Account-less cloud KMS mock | `npm run cloud-kms:mock-evidence` | 0 | `cloud-kms-mock` SIMULATED | `docs/evidence/cloud-kms-mock-latest.json` | `live: false` — not AWS |
 | EV-CLOUD-SOAK-HARNESS | Soak/endurance harness unit + fixture | `npm run test:cloud-kms-soak` · `npm run cloud-kms:soak-endurance-fixture` | 0 | harness fixture | (no soak artifact written) | Fixture ≠ live; SoftHSM fixture-only |
-| EV-CLOUD-SOAK | Live AWS/LocalStack soak | `npm run cloud-kms:soak-evidence` | **SKIPPED** (no credentials / no artifact) | `aws-kms` | `docs/evidence/cloud-kms-soak-latest.json` **absent** | Not LIVE-SERVICE-VERIFIED; harness ready |
+| EV-CLOUD-SOAK | Live AWS/LocalStack soak | `npm run cloud-kms:soak-evidence` | **SKIPPED** (no credentials / no artifact) | `aws-kms` | `docs/evidence/cloud-kms-soak-latest.json` **absent** | Not LIVE-SERVICE-VERIFIED; harness ready; depth residual `L-DEPTH-01` **NOT_MEASURED** / **EXTERNAL** |
+| EV-LIM-DEPTH | LIMITATIONS depth scope (live KMS / CAVP / org soak) | `npm run limitations:depth-scope` | 0 | n/a | `docs/evidence/limitations-depth-scope.json` · [`limitations-depth/`](../limitations-depth/) | Scope complete ≠ measured; no fabricated CAVP/soak |
 | EV-FUZZ | Security fuzz / corpus | `npm run test:fuzz` | 0 | n/a | `tests/security/` | Lab corpus |
 | EV-LINT | ESLint | `npm run lint` | 0 (warnings only) | n/a | stdout | 5 unused-var warnings |
 | EV-BUILD | Next.js production build | `npm run build` | 0 | n/a | `.next/` | n/a |

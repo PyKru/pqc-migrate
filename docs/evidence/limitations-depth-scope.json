@@ -1,0 +1,90 @@
+{
+  "engineeringSlice": "LIMITATIONS-DEPTH",
+  "scopeStatus": "LIMITATIONS_DEPTH_SCOPE_COMPLETE",
+  "measurementDefault": "NOT_MEASURED",
+  "evidenceClassDefault": "EXTERNAL",
+  "selfCheck": "NOT APPROVED",
+  "residuals": [
+    {
+      "residualId": "L-DEPTH-01",
+      "workerId": "L-DEPTH-KMS-LIVE",
+      "parentLimitationId": "L-HSM-02",
+      "track": 3,
+      "gate": "gates/hsm-kms",
+      "title": "Live cloud-KMS soak evidence on disk",
+      "measurement": "NOT_MEASURED",
+      "evidenceClass": "EXTERNAL",
+      "requiredEvidence": [
+        "docs/evidence/cloud-kms-soak-latest.json with live:true and roundTripOk:true",
+        "GATE product version promotion to 0.2.0-cloud only after soak on disk"
+      ],
+      "promotionBlockedUntil": "Honest AWS or LocalStack soak JSON recorded (not fixture-mock)",
+      "sameIdReopen": false
+    },
+    {
+      "residualId": "L-DEPTH-02",
+      "workerId": "L-DEPTH-CAVP",
+      "parentLimitationId": "L-PQC-01",
+      "track": 1,
+      "gate": "gates/pqc-correctness",
+      "title": "NIST CAVP / independent FIPS module vector packs",
+      "measurement": "NOT_MEASURED",
+      "evidenceClass": "EXTERNAL",
+      "requiredEvidence": [
+        "Operator-supplied NIST CAVP (or validated-module) vector packs",
+        "Independent module lineage distinct from noble deterministic KATs"
+      ],
+      "promotionBlockedUntil": "Operator/lab wires CAVP packs — deterministic KATs alone never promote",
+      "sameIdReopen": false
+    },
+    {
+      "residualId": "L-DEPTH-03",
+      "workerId": "L-DEPTH-ORG-SOAK",
+      "parentLimitationId": "L-RT-03",
+      "track": 2,
+      "gate": "gates/runtime-visibility",
+      "title": "Org soak for runtime TLS assessment",
+      "measurement": "NOT_MEASURED",
+      "evidenceClass": "EXTERNAL",
+      "requiredEvidence": [
+        "Organization-authorized soak against real endpoints under budget policy",
+        "runtime-visibility GATE 1.0.0 org-soak criterion satisfied"
+      ],
+      "promotionBlockedUntil": "Org soak evidence recorded — dictionary metrics alone never promote",
+      "sameIdReopen": false
+    }
+  ],
+  "workerIds": [
+    "L-DEPTH-KMS-LIVE",
+    "L-DEPTH-CAVP",
+    "L-DEPTH-ORG-SOAK"
+  ],
+  "nonClaims": [
+    "not_live_kms_soak_fabricated",
+    "not_cavp_results_fabricated",
+    "not_org_soak_fabricated",
+    "not_gate_0_2_0_cloud_promoted",
+    "not_fips_module_validated",
+    "not_runtime_1_0_0_promoted",
+    "not_same_id_reopen_of_L_PQC_01_02_L_HSM_01_02_L_RT_01_03",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/limitations-depth/README.md",
+    "docs/limitations-depth/residual-ids.md",
+    "docs/limitations-depth/limitations.md",
+    "docs/limitations-depth/scope-status.json",
+    "docs/evidence/limitations-depth-scope.json"
+  ],
+  "liveSoakArtifactPresent": false,
+  "cavpPacksPresent": false,
+  "orgSoakEvidencePresent": false,
+  "gateCloudPromoted": false,
+  "gateRuntimePromotedTo1": false,
+  "parentPartialsRetained": [
+    "L-PQC-01",
+    "L-HSM-02",
+    "L-RT-03"
+  ],
+  "evidenceDigest": "e8a32f1b5fcb868c1c0d2ebfa94923329284e9f5cb19a92181469146e2d75177"
+}

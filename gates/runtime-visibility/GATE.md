@@ -31,7 +31,8 @@ Improve visibility and accuracy of live crypto posture. This is a **substantial 
 
 ## Limitations owned
 
-`L-RT-01` … `L-RT-04`
+`L-RT-01` … `L-RT-04`  
+Depth residual (scoped, not measured): `L-DEPTH-03` (`L-DEPTH-ORG-SOAK`) — org soak **`NOT_MEASURED`** / **`EXTERNAL`**. Dictionary metrics alone never promote to `1.0.0`. See `docs/limitations-depth/`.
 
 ## Status
 

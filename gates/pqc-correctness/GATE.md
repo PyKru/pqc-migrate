@@ -39,7 +39,8 @@ Regenerate only intentionally: `npm run kats:generate-fixtures`.
 
 ## Limitations owned
 
-`L-PQC-01` … `L-PQC-03` (see `LIMITATIONS.md`). `L-PQC-04` is assurance-track accepted risk.
+`L-PQC-01` … `L-PQC-03` (see `LIMITATIONS.md`). `L-PQC-04` is assurance-track accepted risk.  
+Depth residual (scoped, not measured): `L-DEPTH-02` (`L-DEPTH-CAVP`) — NIST CAVP / independent module packs **`NOT_MEASURED`** / **`EXTERNAL`**. Deterministic KATs ≠ CAVP. See `docs/limitations-depth/`.
 
 ## Status
 

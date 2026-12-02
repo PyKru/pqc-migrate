@@ -66,6 +66,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`pilot/`](./pilot/) | Pilot phase, acceptance, custody, design-partner invite |
 | [`migration/`](./migration/) | Migration guides, compatibility, interop, performance |
 | [`milestones/`](./milestones/) | Version milestone checklists |
+| [`limitations-depth/`](./limitations-depth/) | LIMITATIONS depth scope — `L-DEPTH-01…03` live KMS / CAVP / org soak (**NOT_MEASURED** / **EXTERNAL**; no fabricated evidence) |
 | [`evidence/`](./evidence/) | Machine evidence JSON + external review (**CI-stable paths**) |
 | [`media/`](./media/) | Workflow diagrams, social preview, demo capture notes |
 | [`adr/`](./adr/) | Architecture decision records |
