@@ -8,8 +8,10 @@ import {
   CriDomainError,
   CriResearchStore,
   analyzeAttackComplexity,
+  analyzeCryptographicDiversity,
   analyzeMathematicalFoundation,
   analyzeResearchToAssetImpact,
+  ensureDiversityCatalogExtensions,
   correctClaimContent,
   correctParameterStructureBinding,
   createCriStore,
@@ -105,6 +107,7 @@ export async function dispatchCriCommand(
           "cri cadence-status --store <dir> [--floor-ms <n>] [--ack-at <iso>]",
           "cri cadence-ack --store <dir> --role reconcile_operator|research_reviewer [--actor <id>] [--note <text>]",
           "cri foundation --store <dir> (--parameter-set <id>|--family <id>|--claim <id>) [--claimed-family <hint>]",
+          "cri diversity [--store <dir>] [--with-hash-alt] [--persist]  # CRI-03 concentration / shared-assumption analysis",
           "cri complexity --store <dir> --claim <id>",
           "cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>",
           "cri catalog --store <dir>",
@@ -118,11 +121,61 @@ export async function dispatchCriCommand(
           "Does not declare vulnerabilities from unverified research",
           "CIRG fixture = what CIRG reports, not independent math verification",
           "Foundation/complexity analysis is taxonomy + evidence structuring — not math validation",
+          "CRI-03 diversity: different algorithm names ≠ mathematical independence",
           "Impact POTENTIAL_APPLICABILITY ≠ confirmed vulnerability",
           "Unreconciled impacts are never presented as authoritative-current (ENG-15)",
           "OPS-HARDEN: cadence monitor is operator-invoked — not a continuous ingest daemon",
-          "CRI-00 disposition hold unchanged; Phase 3 not authorized",
+          "A1 custody ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD retained",
         ],
+      };
+    }
+
+    if (action === "diversity") {
+      const repoRoot = path.resolve(argValue(args, "--repo") || process.cwd());
+      const storeRoot =
+        argValue(args, "--store") ||
+        path.join(repoRoot, ".cri-store", "diversity");
+      const store = createCriStore(storeRoot);
+      if (args.includes("--with-hash-alt")) {
+        ensureDiversityCatalogExtensions(store);
+      }
+      const analysis = analyzeCryptographicDiversity(store, {
+        persist: args.includes("--persist"),
+        seed: argValue(args, "--seed") || "cli-diversity",
+      });
+      return {
+        ok: true,
+        command: "cri diversity",
+        engineeringSlice: analysis.engineeringSlice,
+        capability: analysis.capability,
+        analysisId: analysis.id,
+        concentrationRisk: analysis.concentrationRisk,
+        concentrationReasons: analysis.concentrationReasons,
+        independenceFallacyDetected: analysis.independenceFallacyDetected,
+        metrics: analysis.metrics,
+        foundationConcentrations: analysis.foundationConcentrations,
+        sharedAssumptionClusters: analysis.sharedAssumptionClusters.map((c) => ({
+          clusterKey: c.clusterKey,
+          problemFamilyName: c.problemFamilyName,
+          foundationClassCode: c.foundationClassCode,
+          algorithmFamilyNames: c.algorithmFamilyNames,
+          nameDiversityWithoutMathIndependence:
+            c.nameDiversityWithoutMathIndependence,
+          explanation: c.explanation,
+        })),
+        alternativeFamilies: analysis.alternativeFamilies,
+        standardizationMaturity: analysis.standardizationMaturity,
+        explanations: analysis.explanations,
+        gaps: analysis.gaps,
+        warnings: analysis.warnings,
+        a1CustodyStatus: analysis.a1CustodyStatus,
+        a1CryptographicCustodyComplete: analysis.a1CryptographicCustodyComplete,
+        nonClaims: analysis.nonClaims,
+        graphSummary: {
+          nodeCount: analysis.graph.nodes.length,
+          edgeCount: analysis.graph.edges.length,
+        },
+        storeRoot,
       };
     }
 

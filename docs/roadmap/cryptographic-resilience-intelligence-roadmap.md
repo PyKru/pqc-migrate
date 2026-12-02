@@ -6,8 +6,10 @@
 | Assignment | `CRI-EXECUTION-ROADMAP-02` |
 | Roadmap status | **`CRI_EXECUTION_ROADMAP_ESTABLISHED`** |
 | Document type | Authoritative execution strategy (single file) |
-| Implementation authorization | **NONE** |
-| CRI-01…05 implementation | **NONE** |
+| Implementation authorization | Per-track (see § auth register / master roadmap) |
+| CRI-01…02 implementation | Authorized historically under `CRI-ENGINEERING-01` |
+| CRI-03 implementation | **`CRI_03_AUTHORIZED`** epic slice (IR pending; not self-approved) |
+| CRI-04…05 implementation | **NONE** (unauthorized) |
 | CVR-01 Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic; CRI-00 EXTERNAL_HOLD retained) |
 | Package version | `0.1.0` |
 | Branch / HEAD at establishment | `main` / `a4b8e38` (ancestor; tip updates after this commit) |
@@ -348,21 +350,25 @@ Evidence categories (not a severity ladder): `THEORETICAL` · `ASYMPTOTIC` · `C
 
 ## 11. CRI-03 — Cryptographic Diversity Intelligence (`CRYPTO-DIVERSITY-INTEL`)
 
-| Authorization | **Not granted** |
+| Authorization | **`CRI_03_AUTHORIZED`** (ENG-ORCH-01 grant `CRI-03`, 2026-12-02) |
+| Implementation | Epic slice **implemented** — pending Independent Review; **not** self-approved |
+| Honesty | A1 custody **ADVANCED_NOT_COMPLETE**; CRI-00 **EXTERNAL_HOLD** |
 
-- [ ] Foundation concentration analysis — *prereq: CRI-01 + A5*
-- [ ] Algorithm / parameter-set dependency graph — *prereq: A5*
-- [ ] Shared-assumption detection — *prereq: A5*
-- [ ] Shared attack dependency analysis — *prereq: CRI-02 helpful + A5*
-- [ ] Standardization maturity representation — *prereq: A5*
-- [ ] Deployment footprint integration — *prereq: inventory/CBOM + A5*
+- [x] Foundation concentration analysis — *epic slice under existing CRI SRM*
+- [x] Algorithm / parameter-set dependency graph — *epic slice*
+- [x] Shared-assumption detection — *epic slice*
+- [x] Shared attack dependency analysis — *via shared assumption → attack model edges*
+- [x] Standardization maturity representation — *catalog-identity heuristic*
+- [x] Deployment footprint integration — *ACTIVE InventoryBinding footprint (not live CBOM collectors)*
 - [ ] Criticality mapping — *prereq: separate org context auth*
-- [ ] Alternative-family assessment — *prereq: A5*
-- [ ] Diversity evidence and explanations — *prereq: A5*
-- [ ] Adversarial diversity validation — *prereq: impl*
-- [ ] Independent verification — *prereq: impl + IR*
+- [x] Alternative-family assessment — *recommended foundation class presence/absence*
+- [x] Diversity evidence and explanations — *epic slice*
+- [x] Adversarial diversity validation — *unit suite*
+- [ ] Independent verification — *prereq: IR assignment*
 
 **Acceptance:** Meaningful concentration risk identified with evidence. Different algorithm names ≠ mathematical independence.
+
+**Pack:** [`docs/cri/cri-03/`](../cri/cri-03/) · evidence [`docs/evidence/cri/cri-03-diversity.json`](../evidence/cri/cri-03-diversity.json)
 
 ---
 

@@ -35,7 +35,8 @@
 | ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete | Explicit per-slice grant; assessment only (no schema bump) |
 | CRI-00 | Org disposition incomplete; engineering honesty + scaffolding complete | External authority still pending; no invented owners / `ACCEPTED_RISK`; not self-approved |
 | Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic trust class) | CRI-00 EXTERNAL_HOLD retained; org-authoritative CONFIRMED blocked; IR pending |
-| CRI-03 / CRI-04 / CRI-05 | Not authorized | Separate explicit authorization required |
+| CRI-03 | **`CRI_03_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-03`; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
+| CRI-04 / CRI-05 | Not authorized | Separate explicit authorization required; sequential after CRI-03 |
 
 **Overall assessment:** The research-to-impact core is coherent and independently reviewed through ENG-13. Operational reconciliation is implemented (**ENG-15**) and independently verified with limitations (**ENG-16**). Controlled-pilot operational acceptance is **conditionally** assessed (**ENG-17**). Broader enterprise readiness has **not** been established.
 
@@ -441,9 +442,9 @@ This section distinguishes engineering permission from assurance approval and or
 | Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Frozen historical SoT; digest `fb6148a25b…`; integrity-trusted readiness still `NOT_READY_FOR_PHASE3_AUTHORIZATION` |
 | Phase 3 residual disposition honesty (N-CRCR6-01…04) | Honesty complete (`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`) | Residuals **retained**; proposal status ≠ auth; no CI-green claim; no N-CRCR7/BENCH/ingest overlap; not self-approved |
 | Phase 3 implementation | **`PHASE_3_AUTHORIZED`** (lab class) | Explicit user grant `PHASE3-IMPL`; CRI-00 EXTERNAL_HOLD; owners unknown; `ACCEPTED_RISK`=0; IR pending; not self-approved |
-| CRI-03 | Not authorized | Must receive separate explicit authorization |
-| CRI-04 | Not authorized | Must receive separate explicit authorization |
-| CRI-05 | Not authorized | Must receive separate explicit authorization |
+| CRI-03 | **`CRI_03_AUTHORIZED`** (epic slice; IR pending) | Explicit grant `CRI-03`; diversity intel under existing SRM; A1 not complete; CRI-00 EXTERNAL_HOLD; not self-approved |
+| CRI-04 | Not authorized | Must receive separate explicit authorization after CRI-03 |
+| CRI-05 | Not authorized | Must receive separate explicit authorization after CRI-04 |
 
 **Important:** Approval of a phase, acceptance of an assurance verdict, and authorization to begin new engineering are separate decisions. One must not be inferred from another.
 
@@ -513,7 +514,9 @@ This section distinguishes engineering permission from assurance approval and or
 - [x] Phase 3 residual disposition honesty lock (N-CRCR6-01…04) *(docs/gates only; residuals retained)*.
 - [x] Obtain explicit human APPROVED for Phase 3 **implementation** (`PHASE3-IMPL` / lab trust class; CRI-00 EXTERNAL_HOLD retained).
 - [ ] Independent review of Phase 3 product tip *(implementer NOT APPROVED)*.
-- [ ] Obtain explicit approval before CRI-03/04/05 work.
+- [x] Obtain explicit approval for CRI-03 epic slice (`CRI-03`; IR pending; A1 ADVANCED_NOT_COMPLETE honesty retained).
+- [ ] Obtain explicit approval before CRI-04/05 work.
+- [ ] Independent review of CRI-03 diversity tip *(implementer NOT APPROVED)*.
 - [x] Obtain explicit per-track APPROVED before BENCH-04 workloads (ENG-ORCH-01 `BENCH-04-WL`; IR pending).
 - [ ] Obtain explicit per-track APPROVED before BENCH-03 workloads.
 

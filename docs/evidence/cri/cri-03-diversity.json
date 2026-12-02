@@ -1,0 +1,75 @@
+{
+  "engineeringSlice": "CRI-03-CRYPTO-DIVERSITY-INTEL",
+  "authorizationStatus": "CRI_03_AUTHORIZED",
+  "implementationStatus": "CRI_03_EPIC_SLICE_IMPLEMENTED_READY_FOR_INDEPENDENT_VERIFICATION",
+  "capability": "CRYPTO-DIVERSITY-INTEL",
+  "grantSource": "ENG-ORCH-01 explicit user grant CRI-03 (CRCR-34)",
+  "grantRecordedAt": "2026-12-02",
+  "controlsFile": "docs/cri/cri-03/authorization-record.md",
+  "schemaVersion": "cri-srm-1.6.0",
+  "a1CustodyStatus": "N_CRCR7_A1_LIVE_BROKER_VERIFY_ADVANCED_NOT_COMPLETE",
+  "a1CryptographicCustodyComplete": false,
+  "cri00Disposition": "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE",
+  "cri00Tracking": "EXTERNAL_HOLD",
+  "acceptedRiskCount": 0,
+  "ownerState": "OWNER_UNKNOWN",
+  "authorizedCapabilities": [
+    "foundation-concentration-analysis",
+    "algorithm-parameter-dependency-graph",
+    "shared-assumption-detection",
+    "shared-attack-dependency-analysis",
+    "standardization-maturity-representation",
+    "deployment-footprint-via-inventory-bindings",
+    "alternative-family-assessment",
+    "diversity-evidence-and-explanations",
+    "adversarial-diversity-validation"
+  ],
+  "explicitlyExcluded": [
+    "cri-04-hybrid-assurance-product",
+    "cri-05-crypto-agility-product",
+    "org-criticality-mapping-without-separate-auth",
+    "a1-cryptographic-custody-complete-claim",
+    "cri-00-org-disposition-complete",
+    "invented-accepted-risk-owners",
+    "migration-execution",
+    "auto-production-cert-replace",
+    "enterprise-ready-claim",
+    "self-approval"
+  ],
+  "rejectedInferences": [
+    "cri-03-as-a1-custody-complete",
+    "cri-03-as-cri-00-disposition-complete",
+    "cri-03-as-cri-04-or-05",
+    "name-diversity-as-mathematical-independence",
+    "cri-03-impl-as-independent-verification",
+    "a1-advanced-as-a1-complete"
+  ],
+  "nonClaims": [
+    "not_a1_cryptographic_custody_complete",
+    "not_cri_00_disposition_complete",
+    "not_org_accepted_risk",
+    "not_owners_invented",
+    "not_cri_04_authorized",
+    "not_cri_05_authorized",
+    "not_algorithm_name_diversity_as_math_independence",
+    "not_enterprise_ready",
+    "not_migration_execution",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/cri/cri-03/README.md",
+    "docs/cri/cri-03/authorization-record.md",
+    "docs/cri/cri-03/architecture.md",
+    "docs/cri/cri-03/implementation-report.md",
+    "docs/cri/cri-03/limitations.md",
+    "docs/cri/cri-03/independent-review-handoff.md"
+  ],
+  "executionTrees": [
+    "docs/cri/cri-03",
+    "cri/diversity-analysis.ts",
+    "cri/cri-03-authorization.ts"
+  ],
+  "evidencePath": "docs/evidence/cri/cri-03-diversity.json",
+  "selfApproved": false,
+  "digest": "8a2020f5ff18e7f5b9c56fd14e57c9e41e9aed146e5a73e8e7d23645fc5f7671"
+}

@@ -18,7 +18,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; independent review pending |
 | OPS-HARDEN beyond cadence | **Implemented (pending IR)** — cadence monitor + same-host process lock; not ingest daemon / not scale / not enterprise |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
-| Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; trust class `LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`; IR pending; not self-approved) — CRI-00 **`EXTERNAL_HOLD`** / incomplete retained; org-authoritative CONFIRMED blocked; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`; CRI-03/04/05 unauthorized |
+| Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; IR pending) — CRI-00 **`EXTERNAL_HOLD`** retained; CRI-03 **`CRI_03_AUTHORIZED`** epic slice under `docs/cri/cri-03/` (IR pending; A1 **ADVANCED_NOT_COMPLETE**; not self-approved); CRI-04/05 unauthorized |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; remediation scaffolding under `bench-02-holdout-remediation/` (no fake humans; IR pending) |
 | BENCH-03 / BENCH-04 | Gate + decision-pack honesty complete — BENCH-03 `NOT_AUTHORIZED`; BENCH-04 Request B **APPROVED** / workloads under `bench-04/` (`REQUEST_B_APPROVED_REQUEST_A_AWAITING`; not self-approved) |
 | Continuous ingest / scale validation | Gate resolution complete; Request A/B **APPROVED** under ENG-ORCH-01 — tracks `IMPLEMENTATION_AUTHORIZED`; product slices pending IR; **do not** emit `CONTINUOUS_INGESTION_READY` |
@@ -37,7 +37,8 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 |--------------|----------|
 | [`roadmap/`](./roadmap/) | **Authoritative roadmaps** (platform master + CRI execution) |
 | [`cri/`](./cri/) | CRI engineering packs ENG-01…17 + shared research model |
-| [`cri/ops-hardening/`](./cri/ops-hardening/) | OPS-HARDEN beyond ENG-17 cadence (monitor + process lock; IR pending) |
+| [`cri/cri-03/`](./cri/cri-03/) | CRI-03 Cryptographic Diversity Intelligence epic slice (IR pending) |
+| [`cri/ops-hardening/`](./cri/ops-hardening/) | OPS-HARDEN beyond ENG-17 cadence (monitor + process lock; IR pending)
 | [`cri-01/`](./cri-01/) | CRI-01 architecture / taxonomy / semantics proposals |
 | [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold, Phase 3 lab product + historical kickoff/residual honesty gates |
 | [`assurance/`](./assurance/) | E2E exposure-decision, INV-CUST, CVR exercise packs |
