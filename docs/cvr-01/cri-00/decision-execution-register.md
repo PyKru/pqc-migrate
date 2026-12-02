@@ -155,7 +155,7 @@ Missing any of the above ⇒ decision must not be recorded as complete.
 | Decision requested | Approve IR-INT-01; reject integrity-trusted non-broker mode; acknowledge lab elevation gate |
 | Decision evidence | **None** |
 | Interim restriction | **IR-INT-01** — `PARTIALLY_TECHNICALLY_ENFORCED` (INTEGRITY_VERIFIED elevation gated; not production-verified) ([assurance](./interim-restriction-assurance.md)) |
-| Current residual exposure | Same-UID mutable local artifacts when REQUIRE unset; structured broker markers required but in-process store mutation can still attach them (L-CRCR3-02) |
+| Current residual exposure | Same-UID mutable local artifacts when REQUIRE unset; broker-shaped structured markers required (N-CRCR7-02) but in-process store mutation can still attach well-formed markers without live broker verify (L-CRCR3-02 / N-CRCR7-02 — not A1 complete) |
 | CRI-01 dependency | **Blocks integrity-trusted CRI-01** without broker scope / A5 |
 | Next action | Appoint A2/A5; production verification of elevation gate / broker custody |
 | Blocking org dependency | Named evidence-custody + CRI program owners |

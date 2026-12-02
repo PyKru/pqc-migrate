@@ -297,11 +297,22 @@ export function handleIntegrityFailure(
 }
 
 /**
- * Structured broker-custody evidence id note (L-CRCR3-02 harden).
+ * Broker-issued evidence id shape (matches `cvr/evidence-broker/store.ts`).
+ * N-CRCR7-02: casual alphanumeric ids no longer satisfy IR-INT-01 markers.
+ */
+export const BROKER_EVIDENCE_ID_RE = /^evd-[0-9a-f]{32}$/i;
+
+/**
+ * Structured broker-custody evidence id note (L-CRCR3-02 + N-CRCR7-02 harden).
  * Exact line form — casual "broker" / "broker custody" substrings do not match.
+ * Id must be broker-shaped (`evd-` + 32 hex), not an arbitrary string.
  */
 export const BROKER_EVIDENCE_ID_NOTE_RE =
-  /^brokerEvidenceId=[A-Za-z0-9][A-Za-z0-9._:-]{7,}$/;
+  /^brokerEvidenceId=evd-[0-9a-f]{32}$/i;
+
+/** Required acknowledgment when attaching lab-only structured markers. */
+export const LAB_BROKER_MARKER_ACK =
+  "LAB_ONLY_NOT_CRYPTOGRAPHIC_CUSTODY" as const;
 
 /**
  * Detect structured broker/custody provenance markers for IR-INT-01.
@@ -310,8 +321,10 @@ export const BROKER_EVIDENCE_ID_NOTE_RE =
  *   - `retrievalMethod === "evidence-broker-custody"` (exact; not `/broker/i`)
  *   - a note matching {@link BROKER_EVIDENCE_ID_NOTE_RE}
  *
- * Still **not** cryptographic custody proof — in-process store mutation can
- * attach these structured markers. Soft substring spoof is refused.
+ * N-CRCR7-02: note id must be broker-shaped (`evd-[hex32]`). Still **not**
+ * cryptographic custody proof — in-process store mutation can attach these
+ * structured markers without verifying against a live broker. Soft substring
+ * spoof and non-broker-shaped ids are refused.
  */
 export function sourceHasBrokerCustody(source: {
   provenance?: { retrievalMethod?: string; notes?: string[] };
@@ -323,27 +336,38 @@ export function sourceHasBrokerCustody(source: {
 }
 
 /**
- * Attach structured broker-custody provenance markers (lab / custody path).
+ * Attach structured broker-custody provenance markers (lab convenience only).
  * Does not prove cryptographic custody; mutates in-process store only.
+ * N-CRCR7-02: requires broker-shaped evidenceId + explicit lab acknowledgment.
  */
 export function attachBrokerCustodyProvenanceMarkers(
   store: CriResearchStore,
-  input: { sourceId: string; evidenceId: string },
+  input: {
+    sourceId: string;
+    evidenceId: string;
+    acknowledgment: typeof LAB_BROKER_MARKER_ACK;
+  },
 ): void {
-  const source = store.get().sources[input.sourceId];
-  if (!source) throw new CriDomainError("NOT_FOUND", `source ${input.sourceId}`);
-  const note = `brokerEvidenceId=${input.evidenceId}`;
-  if (!BROKER_EVIDENCE_ID_NOTE_RE.test(note)) {
+  if (input.acknowledgment !== LAB_BROKER_MARKER_ACK) {
     throw new CriDomainError(
       "INGEST_REJECTED",
-      "brokerEvidenceId must be ≥8 chars of [A-Za-z0-9._:-]",
+      "attachBrokerCustodyProvenanceMarkers requires LAB_ONLY_NOT_CRYPTOGRAPHIC_CUSTODY acknowledgment (N-CRCR7-02)",
+    );
+  }
+  const source = store.get().sources[input.sourceId];
+  if (!source) throw new CriDomainError("NOT_FOUND", `source ${input.sourceId}`);
+  if (!BROKER_EVIDENCE_ID_RE.test(input.evidenceId)) {
+    throw new CriDomainError(
+      "INGEST_REJECTED",
+      "brokerEvidenceId must be broker-shaped evd-[0-9a-f]{32} (N-CRCR7-02)",
       { evidenceId: input.evidenceId },
     );
   }
+  const note = `brokerEvidenceId=${input.evidenceId.toLowerCase()}`;
   store.mutate((s) => {
     const cur = s.sources[input.sourceId];
     const notes = [...(cur.provenance.notes ?? [])].filter(
-      (n) => !n.startsWith("brokerEvidenceId="),
+      (n) => !/^brokerEvidenceId=/i.test(n),
     );
     notes.push(note);
     cur.provenance = {

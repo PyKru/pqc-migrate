@@ -36,7 +36,7 @@
 | Technical class | **`CONDITIONALLY_ENFORCEABLE`** for INTEGRITY_VERIFIED elevation; local sync path remains available by default |
 | Responsible operational function (role type) | Production service owner + product security owner (A2) — **OWNER_UNKNOWN** |
 | Evidence enforcement is active | **Lab:** elevation gate in `cri/lifecycle.ts`. **Production env inventory:** unavailable. |
-| Bypass conditions | Set `CRI_IR_INT_01_LAB_OVERRIDE=1` (not suite-wide; `NODE_ENV=test` is not automatic); attach structured broker markers via in-process store mutation (L-CRCR3-02 residual); informally label local digests as trusted outside elevateSourceTrust; ignore governance docs |
+| Bypass conditions | Set `CRI_IR_INT_01_LAB_OVERRIDE=1` (not suite-wide; `NODE_ENV=test` is not automatic); attach well-formed broker-shaped markers via in-process store mutation without live broker verify (L-CRCR3-02 / N-CRCR7-02 residual — not A1 cryptographic custody); informally label local digests as trusted outside elevateSourceTrust; ignore governance docs |
 | Monitoring / violation detection | **None implemented** for lab-override misuse in deployments |
 | Consequences of violation | Same-UID mutable evidence may underpin false integrity conclusions (F-TB-IR-04) if elevation bypassed |
 | Reassessment / removal criteria | A2/A3 dated decision + A4 verification that integrity-trusted paths require broker custody **or** explicit untrusted scope |

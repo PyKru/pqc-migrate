@@ -367,7 +367,7 @@ Substitution/TOCTOU against local artifacts; integrity-trusted conclusions becom
 ## Existing mitigations
 
 - Broker custody path + **current tip** REQUIRE fail-closed on sync ingest
-- **Current tip:** `elevateSourceTrust(…, INTEGRITY_VERIFIED)` refuses without structured broker custody markers (`evidence-broker-custody` + `brokerEvidenceId=…`) unless `CRI_IR_INT_01_LAB_OVERRIDE=1` — `NODE_ENV=test` is **not** an automatic override (IR-INT-01 PARTIAL; L-CRCR3-02/04 hardened)
+- **Current tip:** `elevateSourceTrust(…, INTEGRITY_VERIFIED)` refuses without structured broker custody markers (`evidence-broker-custody` + broker-shaped `brokerEvidenceId=evd-[0-9a-f]{32}`) unless `CRI_IR_INT_01_LAB_OVERRIDE=1` — `NODE_ENV=test` is **not** an automatic override (IR-INT-01 PARTIAL; L-CRCR3-02/04 + N-CRCR7-02 hardened)
 - Integrity gate / digest checks on disclosed paths (still race-prone if bytes mutable under same UID — broker mode is the intended hardening)
 
 ## Current tip technical state (post–CRI-00 honesty)
@@ -381,7 +381,7 @@ Substitution/TOCTOU against local artifacts; integrity-trusted conclusions becom
 
 ## Residual exposure
 
-Same-UID mutation of local artifacts in non-broker deployments; structured broker markers required (soft `/broker/i` spoof refused) but in-process store mutation can still attach markers (L-CRCR3-02 — PARTIAL, not cryptographic custody proof).
+Same-UID mutation of local artifacts in non-broker deployments; structured broker markers required (soft `/broker/i` spoof refused; non-broker-shaped ids refused — N-CRCR7-02) but in-process store mutation can still attach well-formed markers without live broker verify (L-CRCR3-02 / N-CRCR7-02 — PARTIAL, not cryptographic custody / A1 complete).
 
 ## Technical recommendation
 

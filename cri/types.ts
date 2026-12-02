@@ -222,7 +222,8 @@ export interface ResearchSource {
   provenance: {
     /**
      * `evidence-broker-custody` is the structured IR-INT-01 marker method
-     * (L-CRCR3-02 harden). Soft `/broker/i` substrings are not accepted.
+     * (L-CRCR3-02 / N-CRCR7-02 harden). Soft `/broker/i` substrings are not
+     * accepted; paired note must be broker-shaped `brokerEvidenceId=evd-[hex32]`.
      */
     retrievalMethod:
       | "local-file"

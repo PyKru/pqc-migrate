@@ -62,7 +62,7 @@ Independent review @ `ff9682c` recorded residuals; it did **not** complete CRI-0
 
 | ID | Finding | Classification | Limitation |
 |---|---|---|---|
-| IR-INT-01 | F-TB-IR-04 | `PARTIALLY_TECHNICALLY_ENFORCED` | `INTEGRITY_VERIFIED` elevation gated (lab); structured broker markers required (soft spoof refused); in-process structured-marker mutation still possible (L-CRCR3-02); not production-verified. Historical @ `ff9682c`: documentation-only |
+| IR-INT-01 | F-TB-IR-04 | `PARTIALLY_TECHNICALLY_ENFORCED` | `INTEGRITY_VERIFIED` elevation gated (lab); broker-shaped structured markers required (soft spoof + non-broker-shaped ids refused — N-CRCR7-02); in-process well-formed marker mutation still possible without live broker verify (not A1 complete); not production-verified. Historical @ `ff9682c`: documentation-only |
 | IR-INT-02 | F-TB-IR-01 | `PARTIALLY_TECHNICALLY_ENFORCED` | `CVR_BROKER_REQUIRE=1` fails closed on sync ingest (lab); SOCK+token for broker API; module-private staging only (L-CRCR3-03; public options no longer expose bypass); not production-verified. Historical @ `ff9682c`: SOCK∧REQUIRE / REQUIRE-alone allow |
 | IR-INT-03 | F-TB-IR-05 | `PARTIALLY_TECHNICALLY_ENFORCED` | Helpers refuse under `NODE_ENV=production` (lab); prod inventory unverified. Historical ARP-06 allow preserved as pre-remediation |
 

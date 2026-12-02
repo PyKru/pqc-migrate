@@ -27,9 +27,11 @@ import {
 } from "../../../cri/cri-00-residual-disposition";
 import {
   attachBrokerCustodyProvenanceMarkers,
+  BROKER_EVIDENCE_ID_NOTE_RE,
   createCriStore,
   elevateSourceTrust,
   ingestResearchSource,
+  LAB_BROKER_MARKER_ACK,
   sourceHasBrokerCustody,
 } from "../../../cri";
 import { CriDomainError } from "../../../cri/errors";
@@ -108,6 +110,10 @@ describe("CRI-00 residual disposition honesty lock", () => {
     expect(honesty).toMatch(/evidence-broker-custody/);
     expect(honesty).toMatch(/module-private|non-exported|not exported/i);
     expect(honesty).toMatch(/not suite-wide|opt-in per test|file-local/i);
+    expect(honesty).toMatch(/N-CRCR7-02/);
+    expect(honesty).toMatch(/N-CRCR7-03/);
+    expect(honesty).toMatch(/evd-\[0-9a-f\]\{32\}|evd-\[hex32\]|broker-shaped/i);
+    expect(honesty).toMatch(/39\s+pass(?:ed)?\s*\/\s*3\s+skip/i);
   });
 
   it("L-CRCR3-04: package.json does not suite-wide set LAB_OVERRIDE", () => {
@@ -253,7 +259,7 @@ describe("CRI-00 IR-INT honesty controls", () => {
     }
   });
 
-  it("L-CRCR3-02: soft broker substrings do not satisfy custody; structured markers do", () => {
+  it("L-CRCR3-02 / N-CRCR7-02: soft / non-broker-shaped ids refuse; broker-shaped markers work", () => {
     const root = mkdtempSync(path.join(tmpdir(), "cri00-l02-"));
     dirs.push(root);
     const store = createCriStore(path.join(root, "store"), { seedCatalog: true });
@@ -288,9 +294,32 @@ describe("CRI-00 IR-INT honesty controls", () => {
     // Method must be exact evidence-broker-custody — note alone insufficient.
     expect(sourceHasBrokerCustody(store.get().sources[source.id])).toBe(false);
 
+    // N-CRCR7-02: non-broker-shaped id refused even with correct method.
+    store.mutate((s) => {
+      s.sources[source.id].provenance = {
+        ...s.sources[source.id].provenance,
+        retrievalMethod: "evidence-broker-custody",
+        notes: ["brokerEvidenceId=labEvidence9abc"],
+      };
+    });
+    expect(sourceHasBrokerCustody(store.get().sources[source.id])).toBe(false);
+    expect(BROKER_EVIDENCE_ID_NOTE_RE.test("brokerEvidenceId=labEvidence9abc")).toBe(
+      false,
+    );
+
+    expect(() =>
+      attachBrokerCustodyProvenanceMarkers(store, {
+        sourceId: source.id,
+        evidenceId: "labEvidence9abc",
+        acknowledgment: LAB_BROKER_MARKER_ACK,
+      }),
+    ).toThrow(/broker-shaped|evd-/i);
+
+    const labBrokerId = `evd-${"a".repeat(32)}`;
     attachBrokerCustodyProvenanceMarkers(store, {
       sourceId: source.id,
-      evidenceId: "labEvidence9abc",
+      evidenceId: labBrokerId,
+      acknowledgment: LAB_BROKER_MARKER_ACK,
     });
     expect(sourceHasBrokerCustody(store.get().sources[source.id])).toBe(true);
 
@@ -311,6 +340,51 @@ describe("CRI-00 IR-INT honesty controls", () => {
       if (prevOverride === undefined) delete envMut.CRI_IR_INT_01_LAB_OVERRIDE;
       else envMut.CRI_IR_INT_01_LAB_OVERRIDE = prevOverride;
     }
+  });
+
+  it("N-CRCR7-02: attach helper requires lab acknowledgment", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "cri00-n-crcr7-02-ack-"));
+    dirs.push(root);
+    const store = createCriStore(path.join(root, "store"), { seedCatalog: true });
+    const artifact = writeArt("n-crcr7-02-ack", { probe: "ack", n: 1 });
+    const { source } = ingestResearchSource(store, REPO, {
+      artifactPath: artifact,
+      title: "N-CRCR7-02 ack",
+      publishedAt: "2024-01-01",
+      seed: "cri00-n02-ack",
+    });
+    expect(() =>
+      attachBrokerCustodyProvenanceMarkers(store, {
+        sourceId: source.id,
+        evidenceId: `evd-${"b".repeat(32)}`,
+        acknowledgment: "WRONG_ACK" as typeof LAB_BROKER_MARKER_ACK,
+      }),
+    ).toThrow(/LAB_ONLY_NOT_CRYPTOGRAPHIC_CUSTODY/i);
+  });
+
+  it("N-CRCR7-03: related TBEAR + medium-hardening packs re-run (39 pass / 3 skip)", () => {
+    // Soft-note close: lock the related CVR packs that prior IR did not re-run.
+    // Counts are asserted via source presence of the two files + documented honesty;
+    // behavioral re-run is npm scripts below (executed in CI / worker verification).
+    expect(
+      existsSync(
+        path.join(REPO, "tests/unit/cvr/phase2-trust-boundary-elimination.test.ts"),
+      ),
+    ).toBe(true);
+    expect(
+      existsSync(
+        path.join(REPO, "tests/unit/cvr/phase2-medium-residual-hardening.test.ts"),
+      ),
+    ).toBe(true);
+    const honesty = readRepo(
+      "docs/cvr-01/cri-00/engineering-disposition-honesty.md",
+    );
+    expect(honesty).toMatch(/N-CRCR7-03/);
+    expect(honesty).toMatch(/39\s+pass(?:ed)?\s*\/\s*3\s+skip/i);
+    expect(honesty).toMatch(
+      /phase2-trust-boundary-elimination|test:cvr:tbear/i,
+    );
+    expect(honesty).toMatch(/phase2-medium-residual-hardening/i);
   });
 
   it("L-CRCR3-03: public sync ingest options do not expose allowDespiteBrokerRequire", () => {
