@@ -98,8 +98,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B16 follow-on (TX-P7-RES first slice — Resilience / posture boundary + façade)
 
-`TX-P7-RES` / `TX-B16-001` — non-empty `capabilities/resilience_posture/` package boundary + curated façade over existing assess/posture SoT (`shared/domain/policy/risk-posture`, `engines/risk/maturity`, `migration/assessment`). Maturity / posture labels ≠ certification; no production cutover / hold reopen. **No** file moves.
+`TX-P7-RES` / `TX-B16-001` — non-empty `capabilities/resilience_posture/` package boundary + curated façade over existing assess/posture SoT (`shared/domain/policy/risk-posture`, `engines/risk/maturity`, `migration/assessment`). Maturity / posture labels ≠ certification; no production cutover / hold reopen. **No** file moves. **IR PASS** on `f3de2ac`.
 
-## Next authorized slice (after B16 IR)
+## B17 follow-on (TX-P8-APP first slice — Apps CLI thin entry)
 
-Prefer next reversible single-module extraction under an existing capability façade *or* deepen shared-contract consumers — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P8-APP` / `TX-B17-001` — non-empty `apps/cli/` thin entry that routes capability discovery through existing façades and documents that working CLI SoT remains `cli/pqc-migrate.ts`. Does **not** rewrite the working CLI. No empty `apps/api` / `apps/web` theater. Boundary package `apps` registered; cycle matching is rotation-invariant so package-list growth does not invent “new” known cycles.
+
+## Next authorized slice (after B17 IR)
+
+Prefer next reversible single-module extraction under an existing capability façade *or* deepen apps/cli routing without rewriting `cli/` — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

@@ -34,6 +34,7 @@ export const CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE =
   "CRI-TRANSFORM-01-B15" as const;
 export const CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE =
   "CRI-TRANSFORM-01-B16" as const;
+export const CRI_TRANSFORM_APPS_CLI_SLICE = "CRI-TRANSFORM-01-B17" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -56,6 +57,7 @@ export const BOUNDARY_PACKAGES = [
   "scripts",
   "bench",
   "benchmarks",
+  "apps",
 ] as const;
 
 export type BoundaryPackage = (typeof BOUNDARY_PACKAGES)[number];
@@ -242,11 +244,24 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     evidence: ["infrastructure/tls/", "infrastructure/certificates/", "infrastructure/cloud/"],
   },
   {
+    package: "apps",
+    capability: "apps",
+    responsibility:
+      "Thin application entries (B17: apps/cli routes via capability façades; legacy cli/ remains working CLI SoT). No empty apps/api or apps/web theater this batch.",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: [
+      "apps/cli/boundary.ts",
+      "apps/cli/index.ts",
+      "tests/unit/cri-transform/apps-cli-thin-entry.test.ts",
+    ],
+  },
+  {
     package: "cli",
     capability: "apps",
-    responsibility: "Operator CLI entry (`pqc`, cvr, cri subcommands).",
+    responsibility:
+      "Working operator CLI SoT (`pqc`, cvr, cri subcommands). Remains SoT under TX-P8-APP thin apps/cli entry.",
     maturity: "IMPLEMENTED",
-    evidence: ["cli/pqc-migrate.ts", "package.json"],
+    evidence: ["cli/pqc-migrate.ts", "package.json", "apps/cli/boundary.ts"],
   },
   {
     package: "src",
@@ -563,12 +578,33 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
       "TX-P7-RES: façade over existing risk-posture + maturity + assessment SoT. Not certification; not cutover.",
     targetHint: "capabilities/resilience_posture/",
   },
+  {
+    concept: "apps-cli-thin-entry",
+    path: "apps/cli/boundary.ts",
+    symbols: [
+      "CRI_APPS_CLI_ENTRY",
+      "CRI_APPS_CLI_ENTRY_ID",
+      "CRI_TRANSFORM_APPS_CLI_SLICE",
+      "LEGACY_CLI_SOT",
+      "appsCliRewritesWorkingCli",
+      "legacyCliRemainsSoT",
+      "appsCliImpliesEmptySiblingTheater",
+    ],
+    notes:
+      "TX-P8-APP: thin apps/cli entry routes via capability façades; legacy cli/ remains working CLI SoT; no rewrite; no empty sibling theater.",
+    targetHint: "apps/cli/",
+  },
 ] as const;
 
 /**
  * Ideal import direction (from → allowed tos). Apps/tooling may import broadly.
  */
 export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly BoundaryPackage[]>> = {
+  /**
+   * Thin app entries may reach capability façades + legacy cli SoT + shared.
+   * Must not pull platform/core engines directly in this first slice.
+   */
+  apps: ["apps", "capabilities", "cli", "shared"],
   cli: [
     "core",
     "cri",
@@ -769,6 +805,12 @@ function cycleKey(cycle: string[]): string {
   return cycle.join(">");
 }
 
+/** Rotation-invariant identity for package cycles (order of BOUNDARY_PACKAGES must not invent “new” cycles). */
+export function normalizeCycleKey(cycleKeyStr: string): string {
+  const parts = cycleKeyStr.split(">").slice(0, -1);
+  return [...new Set(parts)].sort().join("|");
+}
+
 function findPackageCycles(matrix: Record<string, Record<string, number>>): string[] {
   const nodes = BOUNDARY_PACKAGES as readonly BoundaryPackage[];
   const adj: Record<string, BoundaryPackage[]> = {};
@@ -870,8 +912,10 @@ export function scanBoundaries(root: string = ROOT): BoundaryScanResult {
   ).map((e) => ({ from: e.from, to: e.to, ledgerId: e.ledgerId }));
 
   const packageCycles = findPackageCycles(matrix);
-  const known = new Set(KNOWN_PACKAGE_CYCLES);
-  const unexpectedCycles = packageCycles.filter((c) => !known.has(c));
+  const knownNorm = new Set(KNOWN_PACKAGE_CYCLES.map(normalizeCycleKey));
+  const unexpectedCycles = packageCycles.filter(
+    (c) => !knownNorm.has(normalizeCycleKey(c)),
+  );
 
   const missingSot = SHARED_DOMAIN_SOT.map((sot) => {
     const abs = path.join(root, sot.path);
@@ -942,6 +986,7 @@ function main(): void {
       CRI_TRANSFORM_PQM_EXTRACTION_SLICE,
       CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE,
       CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE,
+      CRI_TRANSFORM_APPS_CLI_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -958,7 +1003,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}: OK`,
   );
 }
 

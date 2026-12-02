@@ -19,7 +19,7 @@ Machine checker: `npx tsx scripts/cri-module-boundaries.ts`.
 | `shared/` | shared-candidate | PARTIALLY_IMPLEMENTED | B02: evidence refs + assurance-boundary SoT |
 | `core/` | platform | PARTIALLY_IMPLEMENTED | Crypto/policy/RBAC/reporting/evidence; **couples into migration**; re-exports shared disclaimer |
 | `engines/` | platform | IMPLEMENTED | Thin façades |
-| `cli/`, `src/` | apps | IMPLEMENTED / PARTIALLY_IMPLEMENTED | CLI + Next dashboard/API |
+| `cli/`, `apps/cli/`, `src/` | apps | IMPLEMENTED / PARTIALLY_IMPLEMENTED | Working CLI SoT + thin apps/cli entry + Next dashboard/API |
 | `scripts/`, `bench/`, `benchmarks/` | tooling | mixed | BENCH-03/04 expansion **NOT_AUTHORIZED** |
 | `integrations/` | platform | EXPERIMENTAL | Thin adapters |
 
@@ -85,6 +85,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-PQM capability façade (TX-P5-PQM) | `capabilities/pqc_migration/` → `migration/` SoT (planning/assessment only; planning≠execution≠cutover) | `capabilities/pqc_migration/` |
 | CRI-Assurance capability façade (TX-P6-ASR) | `capabilities/assurance/` → `cvr/` SoT (evidence isolation/identity/auth preserved; no verdict rewrite) | `capabilities/assurance/` |
 | CRI-Resilience / posture capability façade (TX-P7-RES) | `capabilities/resilience_posture/` → risk-posture + `engines/risk/maturity` + `migration/assessment` SoT (not certification) | `capabilities/resilience_posture/` |
+| Apps CLI thin entry (TX-P8-APP) | `apps/cli/` → capability façades; legacy `cli/pqc-migrate.ts` remains working CLI SoT (no rewrite) | `apps/cli/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -110,4 +111,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B13 tip (`abd52e7`) | **394** | + `capabilities→discovery` Discovery façade (TX-P4-DISC) |
 | B14 tip (`2806136`) | **402** | + `capabilities→migration` PQM façade (TX-P5-PQM; planning/assessment only) |
 | B15 tip (`8976bca`) | **410** | + `capabilities→cvr` Assurance façade (TX-P6-ASR) |
-| B16 tip (expected) | **416** | + `capabilities→engines` (+ migration/shared) Resilience/posture façade (TX-P7-RES) |
+| B16 tip (`f3de2ac`) | **416** | + `capabilities→engines` (+ migration/shared) Resilience/posture façade (TX-P7-RES) |
+| B17 tip (expected) | **421** | + `apps→capabilities` Apps CLI thin entry (TX-P8-APP) |
