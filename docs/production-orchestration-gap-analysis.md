@@ -89,6 +89,8 @@ Classifications used below:
 
 **Update (Production-Grade Migration Assurance):** `migration/assurance/*` now produces durable, operation-bound evidence with independent on-disk verification (tamper/stale/mismatch/secret checks). The readiness demo path remains separate; assurance is a focused milestone — **not** full production orchestration.
 
+**Update (MIG-ASSURE-READINESS-BIND):** `npm run demo:migration-readiness` now nests a durable assurance run under `<outDir>/assurance/` and records `assuranceBinding` (operationId, contentSha256, policy fingerprint, `verifyAssuranceStore` outcome) on the readiness report. Fail-closed negatives for wrong content pin / wrong operationId / weaker negotiation are exercised in-demo. This closes the **demo ↔ assurance wiring** gap for **local-first single-op** evidence — it does **not** claim fleet orchestration, auto production replace, or independently verified P0.1 containment (`ASSURE-P01-IR` still open).
+
 ---
 
 ## D. Rollback and recovery (hard test)
@@ -153,10 +155,10 @@ Classifications used below:
 
 ## Summary: what blocks “production orchestration”
 
-1. **Evidence not operation-bound** at demo quality bar for independent verification.  
-2. **Rollback not durable** in the path partners run (`demo:migration-readiness`).  
-3. **Provider failure model incomplete** (weak outage step; no mid-flight fault suite).  
+1. ~~**Evidence not operation-bound** at demo quality bar for independent verification.~~ **Partial close (MIG-ASSURE-READINESS-BIND):** readiness demo now emits verifiable `migration/assurance` artifacts for a **single local op** — still not fleet-wide attestations.  
+2. **Rollback not durable** in the full partner-facing readiness path beyond the nested assurance run (in-memory checkpoint steps remain for classic demo areas).  
+3. **Provider failure model incomplete** in the classic readiness outage step (assurance suite covers mid-flight outage separately via `test:assurance`).  
 4. **Inventory demo ≠ customer production discovery** (fixtures).  
 5. **CBOM exists but is not the readiness evidence backbone** yet.
 
-These are the gates between a compelling reproducible demo and a trustworthy migration platform.
+These remain the gates between a compelling reproducible demo and a trustworthy **production orchestration** platform. The assurance bind does not authorize Phase 3, BENCH-03/04, continuous ingest/scale, or automatic production cert/key replace.

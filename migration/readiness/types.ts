@@ -27,6 +27,23 @@ export interface MigrationArchitectureLayer {
   findings: string[];
 }
 
+/**
+ * Durable assurance bind produced by the readiness demo (local-first single-op).
+ * Not fleet orchestration; not a claim of independently verified P0.1 containment.
+ */
+export interface ReadinessAssuranceBinding {
+  enabled: true;
+  assuranceRoot: string;
+  storePath: string;
+  runId: string;
+  operationId: string;
+  evidenceContentSha256: string;
+  policyFingerprint: string;
+  verifyOutcome: "verification_true" | "verification_false" | "input_rejected";
+  status: string;
+  limitations: string[];
+}
+
 export interface MigrationReadinessReport {
   kind: "migration-readiness-demo";
   schemaVersion: "1.0.0";
@@ -49,7 +66,11 @@ export interface MigrationReadinessReport {
     pqOperational: boolean;
     hybridOperational: boolean;
     rollbackVerified: boolean;
+    /** Independent verifyAssuranceStore pass on the bound assurance run. */
+    assuranceEvidenceVerified: boolean;
   };
+  /** Operation-bound migration/assurance store produced under the demo outDir. */
+  assuranceBinding: ReadinessAssuranceBinding | null;
   ok: boolean;
   disclaimer: string;
 }

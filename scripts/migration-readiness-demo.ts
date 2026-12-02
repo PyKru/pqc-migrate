@@ -37,6 +37,18 @@ async function main() {
         areas: Object.fromEntries(
           Object.entries(report.areas).map(([k, v]) => [k, v.status]),
         ),
+        assuranceBinding: report.assuranceBinding
+          ? {
+              storePath: report.assuranceBinding.storePath,
+              operationId: report.assuranceBinding.operationId,
+              runId: report.assuranceBinding.runId,
+              evidenceContentSha256:
+                report.assuranceBinding.evidenceContentSha256,
+              policyFingerprint: report.assuranceBinding.policyFingerprint,
+              verifyOutcome: report.assuranceBinding.verifyOutcome,
+              limitations: report.assuranceBinding.limitations,
+            }
+          : null,
         reportPath,
         reportMarkdownPath,
       },

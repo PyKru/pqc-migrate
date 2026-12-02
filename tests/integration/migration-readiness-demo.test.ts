@@ -38,5 +38,16 @@ describe("operational PQC migration readiness demo", () => {
     expect(report.architecture).toHaveLength(4);
     expect(report.architecture[0]?.id).toBe("legacy-application");
     expect(report.architecture[3]?.id).toBe("migration-evidence");
-  }, 120_000);
+
+    // MIG-ASSURE-READINESS-BIND: durable assurance under demo outDir
+    expect(report.summary.assuranceEvidenceVerified).toBe(true);
+    expect(report.assuranceBinding).not.toBeNull();
+    expect(report.assuranceBinding!.verifyOutcome).toBe("verification_true");
+    expect(report.assuranceBinding!.storePath.startsWith(out)).toBe(true);
+    expect(
+      report.areas["failure-recovery"].steps.some(
+        (s) => s.id === "assure-bound-operation-evidence" && s.status === "pass",
+      ),
+    ).toBe(true);
+  }, 180_000);
 });

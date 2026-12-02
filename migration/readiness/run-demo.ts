@@ -50,6 +50,7 @@ import {
   fingerprintConfig,
 } from "../../core/evidence/operation-evidence";
 import { ASSURANCE_BOUNDARY_DISCLAIMER } from "../../core/interop/external/assurance-disclaimer";
+import { bindReadinessToAssurance } from "./bind-assurance";
 import type {
   MigrationArchitectureLayer,
   MigrationReadinessReport,
@@ -566,6 +567,17 @@ export async function runMigrationReadinessDemo(
     });
   }
 
+  // ─── Bind durable migration/assurance evidence (local-first single-op) ─
+  const topAssetId = assessment.assets[0]?.dependencyId;
+  const assuranceBind = bindReadinessToAssurance({
+    outDir,
+    demoId,
+    estatePath,
+    assetId: topAssetId,
+    plaintext: utf8Decode(payload),
+  });
+  steps.push(...assuranceBind.steps);
+
   // ─── Architecture layers (diagram) ───────────────────────────────────
   const architecture: MigrationArchitectureLayer[] = [
     {
@@ -602,6 +614,8 @@ export async function runMigrationReadinessDemo(
         `Steps recorded: ${steps.length}`,
         `Operation evidence entries: ${getOperationEvidence().length}`,
         `Policy audit events: ${policy.auditLog.length}`,
+        `Assurance bind: ${assuranceBind.ok ? "verified" : "failed"} (operationId=${assuranceBind.operationId})`,
+        `Assurance store: ${assuranceBind.storePath}`,
       ],
     },
   ];
@@ -658,8 +672,26 @@ export async function runMigrationReadinessDemo(
             s.id === "fail-authorized-rollback") &&
           s.status === "pass",
       ),
+      assuranceEvidenceVerified:
+        assuranceBind.ok &&
+        assuranceBind.verify.outcome === "verification_true",
     },
-    ok: failed === 0 && packageVersion(repoRoot) === "0.1.0",
+    assuranceBinding: {
+      enabled: true,
+      assuranceRoot: assuranceBind.assuranceRoot,
+      storePath: assuranceBind.storePath,
+      runId: assuranceBind.runId,
+      operationId: assuranceBind.operationId,
+      evidenceContentSha256: assuranceBind.evidenceContentSha256,
+      policyFingerprint: assuranceBind.policyFingerprint,
+      verifyOutcome: assuranceBind.verify.outcome,
+      status: assuranceBind.status,
+      limitations: assuranceBind.limitations,
+    },
+    ok:
+      failed === 0 &&
+      packageVersion(repoRoot) === "0.1.0" &&
+      assuranceBind.ok,
     disclaimer: DISCLAIMER,
   };
 
@@ -698,6 +730,13 @@ export async function runMigrationReadinessDemo(
         algorithm: "SHA-256",
         scope: "raw-file",
         "migration-readiness-report.json": rawHash,
+        assurance: {
+          storePath: assuranceBind.storePath,
+          operationId: assuranceBind.operationId,
+          evidenceContentSha256: assuranceBind.evidenceContentSha256,
+          policyFingerprint: assuranceBind.policyFingerprint,
+          verifyOutcome: assuranceBind.verify.outcome,
+        },
       },
       null,
       2,
@@ -750,6 +789,25 @@ function renderMarkdown(r: MigrationReadinessReport): string {
     "```",
     ``,
   );
+  if (r.assuranceBinding) {
+    lines.push(
+      `## Assurance binding (local-first single-op)`,
+      ``,
+      `- Operation ID: \`${r.assuranceBinding.operationId}\``,
+      `- Run ID: \`${r.assuranceBinding.runId}\``,
+      `- Store: \`${r.assuranceBinding.storePath}\``,
+      `- Evidence contentSha256: \`${r.assuranceBinding.evidenceContentSha256}\``,
+      `- Policy fingerprint: \`${r.assuranceBinding.policyFingerprint}\``,
+      `- Independent verify: **${r.assuranceBinding.verifyOutcome}**`,
+      ``,
+      `Limitations:`,
+      ``,
+    );
+    for (const lim of r.assuranceBinding.limitations) {
+      lines.push(`- ${lim}`);
+    }
+    lines.push(``);
+  }
   return lines.join("\n");
 }
 

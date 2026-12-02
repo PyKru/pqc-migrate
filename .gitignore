@@ -2,6 +2,8 @@
 
 # local sealed HSM/KMS stores + SoftHSM tokens (never commit)
 .pqc-migrate/
+# Durable assurance stores nested under readiness evidence (private keyrings)
+docs/evidence/migration-readiness/assurance/
 
 # dependencies
 /node_modules

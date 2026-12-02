@@ -20,6 +20,8 @@
 Implementer recommendation: **Ready for independent reverification.**  
 Do **not** claim independent closure from this document alone.
 
+**Related (does not close P0.1 IR):** `MIG-ASSURE-READINESS-BIND` wires `demo:migration-readiness` to durable `migration/assurance` evidence for local-first single-op verification. That bind must **not** be read as independently verified P0.1 containment — `ASSURE-P01-IR` remains the gate.
+
 ---
 
 ## Immediate next milestone

@@ -35,7 +35,7 @@ PQC Migrate addresses that workflow as a **vendor-neutral intelligence and assur
 
 ### Assurance storyline (current product focus)
 
-Terminal capture built from **real** `npm` command output (readiness 22/22, assurance 5/5, P0.1 + full suite):
+Terminal capture built from **real** `npm` command output (readiness 26/26 incl. assurance bind, assurance 5/5, P0.1 + full suite):
 
 ![Assurance demo GIF](./docs/media/assurance-demo.gif)
 
@@ -44,7 +44,7 @@ Terminal capture built from **real** `npm` command output (readiness 22/22, assu
 - Regenerate: `bash scripts/record-assurance-demo-capture.sh`
 
 ```bash
-npm run demo:migration-readiness   # hybrid / PQ readiness — 22/22 (synthetic estate)
+npm run demo:migration-readiness   # hybrid / PQ readiness — 26/26 (synthetic estate + assurance bind)
 npm run demo:migration-assurance   # evidence, downgrade reject, process-crash rollback — 5/5
 npm run test:assurance:p0-1        # symlink containment + durable-commit fail-closed
 ```
@@ -208,7 +208,7 @@ npm run pqc -- cbom validate --file <cbom.json>
 
 | Demo | Result (executed at README refresh) | Docs |
 |------|-------------------------------------|------|
-| `npm run demo:migration-readiness` | **22/22** pass | [`operational-readiness-demo.md`](./docs/migration/operational-readiness-demo.md) |
+| `npm run demo:migration-readiness` | **26/26** pass (incl. assurance bind) | [`operational-readiness-demo.md`](./docs/migration/operational-readiness-demo.md) |
 | `npm run demo:migration-assurance` | **5/5** pass | [`production-grade-assurance.md`](./docs/migration/production-grade-assurance.md) |
 
 Both use **synthetic** fixtures — not a real enterprise deployment.
@@ -247,7 +247,7 @@ Executed after accuracy hardening: **263** tests green (`npm test`).
 | P0 remediations | `npm run test:assurance:p0` | Path / trust / policy / commit / skipLock (7) |
 | P0.1 containment | `npm run test:assurance:p0-1` | Symlink escape + torn commit (19) |
 | Progressive gates | `npm run test:gates` | PQC · runtime · HSM/KMS · security |
-| Migration readiness | `npm run demo:migration-readiness` | Operational readiness workflow (22/22) |
+| Migration readiness | `npm run demo:migration-readiness` | Operational readiness workflow (26/26; local-first assurance bind) |
 | Migration assurance | `npm run demo:migration-assurance` | Evidence / downgrade / crash rollback (5/5) |
 
 **Do not conflate:** unit/integration tests ≠ independent interoperability campaigns ≠ adversarial review ≠ third-party certification.

@@ -2,13 +2,14 @@
 
 **Package:** `0.1.0`  
 **Command:** `npm run demo:migration-readiness`  
-**Estate:** `examples/migration-demo-app` (synthetic consuming application)
+**Estate:** `examples/migration-demo-app` (synthetic consuming application)  
+**Assurance bind:** `MIG-ASSURE-READINESS-BIND` — local-first single-op evidence under `migration/assurance`
 
 ![RSA/ECDH application → PQC migration](../media/rsa-ecdh-pqc-migration-architecture.png)
 
 ## Goal
 
-Prove that an existing application can adopt PQC **without breaking classical compatibility** and **without silent security downgrades**.
+Prove that an existing application can adopt PQC **without breaking classical compatibility** and **without silent security downgrades**, and that the readiness path emits **independently verifiable operation-bound assurance evidence**.
 
 ## Architecture (diagram layers)
 
@@ -17,7 +18,7 @@ Prove that an existing application can adopt PQC **without breaking classical co
 | Legacy application | Inventory of RSA / ECDSA / ECDH dependencies in `examples/migration-demo-app` |
 | PQC migration layer | Algorithm inventory, policy enforcement, noble provider selection |
 | Classical \| Post-quantum | `rsa-legacy`, `hybrid-dual`, `pq-primary`, `pq-only` with ML-KEM / ML-DSA |
-| Migration evidence | Compatibility, policy audit, rollback checkpoints, operation evidence |
+| Migration evidence | Compatibility, policy audit, rollback checkpoints, in-memory operation evidence, **plus durable `migration/assurance` store** |
 
 ## Five readiness areas
 
@@ -25,7 +26,7 @@ Prove that an existing application can adopt PQC **without breaking classical co
 2. **Hybrid transition** — classical-only, hybrid, and PQ-only; refuse silent downgrade  
 3. **Key lifecycle** — generate, rotate/rewrap, authorize retirement, backup/recover  
 4. **Protocol interoperability** — application envelopes, dual-sign, hybrid KEM session  
-5. **Failure recovery** — malformed envelopes, optional-provider outage, downgrade attempts, rollback  
+5. **Failure recovery** — malformed envelopes, optional-provider outage, downgrade attempts, rollback, **assurance bind + fail-closed pin/negotiation checks**  
 
 ## Reproduce
 
@@ -36,6 +37,8 @@ npm run demo:migration-readiness
 npm run demo:migration-readiness -- --estate examples/migration-demo-app --out docs/evidence/migration-readiness
 npm run test:gates
 npx vitest run tests/integration/migration-readiness-demo.test.ts
+npx vitest run tests/integration/migration-readiness-assurance-bind.test.ts
+npm run test:assurance
 ```
 
 Evidence written to:
@@ -43,6 +46,18 @@ Evidence written to:
 - `docs/evidence/migration-readiness/migration-readiness-report.json`
 - `docs/evidence/migration-readiness/migration-readiness-report.md`
 - `docs/evidence/migration-readiness/inventory-snapshot.json`
+- `docs/evidence/migration-readiness/assurance/<runId>/` — durable assurance store (`evidence.json`, `manifest.json`, `checkpoint.json`, `private/`; **gitignored** — do not commit private keyrings)
+
+The report’s `assuranceBinding` field records `operationId`, `evidenceContentSha256`, `policyFingerprint`, and `verifyOutcome` from `verifyAssuranceStore`.
+
+## What this bind is / is not
+
+| Is | Is not |
+|----|--------|
+| Local-first **single-operation** durable evidence under the demo outDir | Fleet / multi-tenant orchestration |
+| Independently verifiable via existing `verifyAssuranceStore` APIs | Third-party certification / FIPS 140-3 |
+| Fail-closed on wrong content pin, wrong operationId, weaker negotiation | Auto production cert/key replace |
+| Honest limitation that **ASSURE-P01-IR** (P0.1 containment IR) remains open | A claim that P0.1 filesystem containment is independently verified |
 
 ## Independent verification
 

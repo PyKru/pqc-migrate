@@ -91,7 +91,10 @@ Run:
 npm run test:assurance              # baseline acceptance
 npm run test:assurance:adversarial  # six property classes above
 npm run demo:migration-assurance
+npm run demo:migration-readiness    # also nests a local-first assurance bind (MIG-ASSURE-READINESS-BIND)
 ```
+
+**Readiness bind note:** `demo:migration-readiness` writes a durable assurance run under `<outDir>/assurance/` and surfaces `assuranceBinding` on the readiness report. That is **single-op / local-first** wiring — not fleet orchestration. It does **not** close `ASSURE-P01-IR` (P0.1 independent reverification).
 
 ## API surface
 
