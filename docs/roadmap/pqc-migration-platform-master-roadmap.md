@@ -11,7 +11,7 @@
 
 **BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. BENCH-03 / BENCH-04 tracks remain **`NOT_AUTHORIZED`** (no workloads).
 
-**Phase 3 kickoff update:** CRI-01 readiness / Phase 3 kickoff gate complete — status **`PHASE_3_KICKOFF_READINESS_COMPLETE`**. Phase 3 implementation remains **`NOT_AUTHORIZED`** (do **not** emit `PHASE_3_AUTHORIZED`). CRI-01 readiness for Phase 3 auth: **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
+**Phase 3 kickoff update:** CRI-01 readiness / Phase 3 kickoff gate complete — status **`PHASE_3_KICKOFF_READINESS_COMPLETE`**. N-CRCR6 residual disposition honesty complete — status **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** (residuals retained). Phase 3 implementation remains **`NOT_AUTHORIZED`** (do **not** emit `PHASE_3_AUTHORIZED`). CRI-01 readiness for Phase 3 auth: **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
 
 ---
 
@@ -432,6 +432,7 @@ This section distinguishes engineering permission from assurance approval and or
 | CRI-00 | Org disposition pending; engineering honesty complete (lab) | No org risk acceptance; honesty remediations only under explicit grant |
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
 | Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Implementation `NOT_AUTHORIZED`; CRI-01 readiness `NOT_READY_FOR_PHASE3_AUTHORIZATION`; `ACCEPTED_RISK` = 0; not self-approved |
+| Phase 3 residual disposition honesty (N-CRCR6-01…04) | Honesty complete (`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`) | Residuals **retained**; proposal status ≠ auth; no CI-green claim; no N-CRCR7/BENCH/ingest overlap; not self-approved |
 | Phase 3 implementation | Not authorized | Must receive human APPROVED + separate start; do not emit `PHASE_3_AUTHORIZED` |
 | CRI-03 | Not authorized | Must receive separate explicit authorization |
 | CRI-04 | Not authorized | Must receive separate explicit authorization |
@@ -496,6 +497,7 @@ This section distinguishes engineering permission from assurance approval and or
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.
 - [x] Resolve BENCH-03/04 authorization-gate enforcement honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
 - [x] Establish Phase 3 kickoff / CRI-01 readiness authorization gate *(readiness complete; Phase 3 still NOT_AUTHORIZED)*.
+- [x] Phase 3 residual disposition honesty lock (N-CRCR6-01…04) *(docs/gates only; residuals retained; Phase 3 still NOT_AUTHORIZED)*.
 - [ ] Obtain explicit human APPROVED before Phase 3 **implementation** (and only after CRI-01 readiness reassessment).
 - [ ] Obtain explicit approval before CRI-03/04/05 work.
 - [ ] Obtain explicit per-track APPROVED before BENCH-03 or BENCH-04 workloads.

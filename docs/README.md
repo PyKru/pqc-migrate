@@ -17,7 +17,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | CRI-01 / CRI-02 through ENG-16 | Research-to-impact + operational reconciliation coherent; independently reviewed with limitations |
 | ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; independent review pending |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
-| Phase 3 · CRI-03/04/05 | Kickoff readiness gate complete — Phase 3 implementation still **`NOT_AUTHORIZED`**; CRI-03/04/05 unauthorized |
+| Phase 3 · CRI-03/04/05 | Kickoff readiness + N-CRCR6 residual honesty complete — Phase 3 implementation still **`NOT_AUTHORIZED`**; CRI-03/04/05 unauthorized |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
 | BENCH-03 / BENCH-04 | Gate resolution complete — both tracks still `NOT_AUTHORIZED` |
 | Enterprise readiness | **Not claimed** |
@@ -36,7 +36,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`roadmap/`](./roadmap/) | **Authoritative roadmaps** (platform master + CRI execution) |
 | [`cri/`](./cri/) | CRI engineering packs ENG-01…17 + shared research model |
 | [`cri-01/`](./cri-01/) | CRI-01 architecture / taxonomy / semantics proposals |
-| [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold, Phase 3 kickoff gate |
+| [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold, Phase 3 kickoff + residual honesty gates |
 | [`assurance/`](./assurance/) | E2E exposure-decision, INV-CUST, CVR exercise packs |
 | [`benchmarks/`](./benchmarks/) | Competitive / capability benchmark reports (e.g. BENCH-01) |
 | [`bench-02-evaluation/`](./bench-02-evaluation/) | Scientific corpus eval v1 (frozen artifacts + harness) |

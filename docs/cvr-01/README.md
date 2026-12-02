@@ -16,7 +16,7 @@
 | 0 Baseline & reuse discovery | **Complete** |
 | 1 Domain model & case lifecycle | **`PHASE_1_VERIFIED_WITH_LIMITATIONS`** |
 | 2 Research ingestion → technical scope | **`PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS`** — [phase-2/](./phase-2/) |
-| 3 Organizational exposure / risk | Kickoff readiness **`PHASE_3_KICKOFF_READINESS_COMPLETE`**; implementation **`NOT_AUTHORIZED`** — [phase-3-kickoff/](./phase-3-kickoff/) |
+| 3 Organizational exposure / risk | Kickoff readiness **`PHASE_3_KICKOFF_READINESS_COMPLETE`**; residual honesty **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** (N-CRCR6 retained); implementation **`NOT_AUTHORIZED`** — [phase-3-kickoff/](./phase-3-kickoff/) |
 | 4–7 | Not started |
 
 ---
@@ -51,7 +51,7 @@
 
 | Document | Role |
 |---|---|
-| [phase-3-kickoff/](./phase-3-kickoff/) | Phase 3 kickoff readiness / authorization gate (not product) |
+| [phase-3-kickoff/](./phase-3-kickoff/) | Phase 3 kickoff readiness / residual honesty / authorization gate (not product) |
 | [phase-2/phase-2-scope-approval.md](./phase-2/phase-2-scope-approval.md) | Historical Phase 2 scope approval |
 | [phase-2/](./phase-2/) | Phase 2 proposal / implementation reports |
 | [phase-1-scope-decision.md](./phase-1-scope-decision.md) | Phase 1 accepted verdict |

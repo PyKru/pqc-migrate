@@ -599,12 +599,15 @@ Prohibited unless separately proposed, reviewed, and approved:
 
 Kickoff readiness gate pack (docs/machine lock only): `docs/cvr-01/phase-3-kickoff/` — status `PHASE_3_KICKOFF_READINESS_COMPLETE` records that the authorization control surface exists; it does **not** authorize Phase 3 implementation.
 
+Residual disposition honesty (N-CRCR6-01…04): status `PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE` / `PHASE_3_KICKOFF_RESIDUALS_RETAINED` — soft IR notes locked without product close or Phase 3 authorization.
+
 ---
 
 ## 22. Decision log and source references
 
 | Date (UTC) | Decision | Reference |
 |---|---|---|
+| 2026-12-02 | Phase 3 residual disposition honesty (N-CRCR6-01…04 retained; implementation still NOT_AUTHORIZED) | `docs/cvr-01/phase-3-kickoff/residual-disposition-honesty.md`; `PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE` |
 | 2026-12-02 | Phase 3 kickoff / CRI-01 readiness gate established (implementation still NOT_AUTHORIZED) | `docs/cvr-01/phase-3-kickoff/`; `PHASE_3_KICKOFF_READINESS_COMPLETE` |
 | 2026-12-01 | TBEAR feature | `6d236ce` |
 | 2026-12-01 | TBEAR independent review | `ff9682c` |

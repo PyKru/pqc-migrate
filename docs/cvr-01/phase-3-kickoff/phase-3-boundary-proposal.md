@@ -3,10 +3,12 @@
 | Field | Value |
 |---|---|
 | Document type | Documentation-only boundary proposal for the kickoff gate |
-| Status | **`PHASE_3_BOUNDARY_PROPOSAL_READY_FOR_AUTHORIZATION`** |
+| Status | **`PHASE_3_BOUNDARY_PROPOSAL_READY_FOR_AUTHORIZATION`** (proposal-only; **≠ authorization**) |
 | Phase 3 implementation | **`NOT_AUTHORIZED`** |
 | Package | `0.1.0` (preserve) |
 | Sources (in-repo) | [`../phase-2/phase-2-proposal.md`](../phase-2/phase-2-proposal.md) §1 out-of-scope · master + CRI roadmaps · CRI-00 readiness packs |
+
+**Skimmable clarity (N-CRCR6-03):** `PHASE_3_BOUNDARY_PROPOSAL_READY_FOR_AUTHORIZATION` means the **proposal text is ready for a human authorization decision**. It is **not** an authorization emission and must always be read with Phase 3 implementation **`NOT_AUTHORIZED`**.
 
 This proposal freezes **what Phase 3 may eventually implement** once separately authorized.  
 It does **not** authorize coding, exposure engines, risk scoring, or CLI work.

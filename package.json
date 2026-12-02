@@ -66,6 +66,7 @@
     "test:cri": "vitest run tests/unit/cri/",
     "test:bench-auth": "vitest run tests/unit/bench/authorization-gate.test.ts",
     "test:phase3-kickoff": "vitest run tests/unit/cvr/phase-3-kickoff-gate.test.ts",
+    "test:phase3-residual": "vitest run tests/unit/cvr/phase-3-residual-disposition.test.ts",
     "demo:e2e-exposure-trust-boundary": "tsx scripts/e2e-exposure-trust-boundary-demo.ts",
     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",
     "test:passive-network": "vitest run tests/unit/discovery-engine/passive-network",
