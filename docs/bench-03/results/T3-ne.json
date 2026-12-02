@@ -1,0 +1,34 @@
+{
+  "tier": "T3",
+  "assetsTarget": 100000,
+  "assetsMeasured": 0,
+  "status": "NE",
+  "neReason": "Optional T3 (100k assets) skipped: agent/CI wall-clock and memory budget; set BENCH03_FORCE_T3=1 to attempt",
+  "startedAt": "2026-12-02T09:43:39.105Z",
+  "finishedAt": "2026-12-02T09:43:39.105Z",
+  "ops": [],
+  "latency": {},
+  "throughput": {},
+  "resources": {
+    "rssBeforeMb": 1153.38,
+    "rssAfterMb": 1153.38,
+    "rssDeltaMb": 0,
+    "heapUsedAfterMb": 906.07
+  },
+  "reconciliation": {
+    "conflictRate": 0,
+    "retryAbortObserved": false,
+    "interruptedRecoveryOk": false,
+    "freshnessAfterReconcile": {},
+    "watermarkAdvanced": false
+  },
+  "correctnessUnderLoad": {
+    "knownStaleVisibleBeforeReconcile": false,
+    "reconciledOrCurrentAfter": false,
+    "staleResultNeverLabeledCurrent": true
+  },
+  "limitations": [
+    "T3 NE — no extrapolation from T1/T2",
+    "Holdout remains NOT_SEALED"
+  ]
+}

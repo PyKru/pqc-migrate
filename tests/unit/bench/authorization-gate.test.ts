@@ -1,5 +1,5 @@
 /**
- * BENCH-03 / BENCH-04 authorization-gate resolution lock (live per-track state).
+ * BENCH-03 / BENCH-04 authorization-gate lock (both tracks AUTHORIZED).
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -14,7 +14,6 @@ import {
   BENCH_AUTH_PACK_DOCUMENTS,
   BENCH_AUTH_PRODUCT_BASELINE,
   BENCH_AUTH_SCIENTIFIC_STATUS,
-  BENCH_AUTH_TRACK_STATE,
   BENCH_AUTH_TRACK_STATE_AUTHORIZED,
   assertBenchAuthEvidenceConsistent,
   assertBenchExecutionTreesAbsent,
@@ -29,27 +28,26 @@ function readRepo(rel: string): string {
   return readFileSync(path.join(REPO, rel), "utf8");
 }
 
-describe("BENCH-AUTH authorization-gate resolution", () => {
-  it("keeps gate-resolution complete with per-track live state", () => {
+describe("BENCH-AUTH authorization-gate (A+B APPROVED)", () => {
+  it("authorizes BENCH-03 and BENCH-04; holdout NOT_SEALED; no self-approve", () => {
     const evidence = buildBenchAuthGateEvidence();
-    expect(evidence.gateResolutionStatus).toBe(
-      "BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE",
-    );
     expect(evidence.gateResolutionStatus).toBe(
       BENCH_AUTH_GATE_RESOLUTION_STATUS,
     );
     expect(evidence.enforcementAction).toBe("STOP_UNAUTHORIZED_TRACKS_ONLY");
     expect(evidence.enforcementAction).toBe(BENCH_AUTH_ENFORCEMENT_ACTION);
-    expect(evidence.tracks["BENCH-03"].state).toBe(BENCH_AUTH_TRACK_STATE);
-    expect(evidence.tracks["BENCH-03"].approvalEvidence).toBeNull();
-    expect(evidence.tracks["BENCH-03"].implementationArtifactsCreated).toBe(
-      false,
+    expect(evidence.tracks["BENCH-03"].state).toBe(
+      BENCH_AUTH_TRACK_STATE_AUTHORIZED,
     );
-    expect(evidence.tracks["BENCH-03"].executionTreeAbsent).toBe(true);
+    expect(evidence.tracks["BENCH-03"].implementationArtifactsCreated).toBe(
+      true,
+    );
+    expect(evidence.tracks["BENCH-03"].executionTreeAbsent).toBe(false);
+    expect(evidence.tracks["BENCH-03"].approvalEvidence).not.toBeNull();
     expect(evidence.tracks["BENCH-04"].state).toBe(
       BENCH_AUTH_TRACK_STATE_AUTHORIZED,
     );
-    expect(evidence.tracks["BENCH-04"].approvalEvidence).toBeTruthy();
+    expect(evidence.tracks["BENCH-04"].approvalEvidence).not.toBeNull();
     expect(evidence.tracks["BENCH-04"].implementationArtifactsCreated).toBe(
       true,
     );
@@ -59,10 +57,9 @@ describe("BENCH-AUTH authorization-gate resolution", () => {
     expect(evidence.holdout).toBe(BENCH_AUTH_HOLDOUT);
     expect(evidence.nonClaims).toEqual([...BENCH_AUTH_NON_CLAIMS]);
     expect(evidence.nonClaims).toContain("not_self_approved");
-    expect(evidence.nonClaims).toContain(
-      "not_bench_03_implementation_authorized",
-    );
+    expect(evidence.nonClaims).toContain("not_bench_03_self_approved");
     expect(evidence.nonClaims).toContain("not_bench_04_self_approved");
+    expect(evidence.nonClaims).toContain("not_holdout_sealed");
   });
 
   it("evidence JSON matches module exports and digest", () => {
@@ -72,39 +69,38 @@ describe("BENCH-AUTH authorization-gate resolution", () => {
     expect(onDisk.evidencePath).toBe(BENCH_AUTH_EVIDENCE_PATH);
   });
 
-  it("pack documents exist and carry gate-resolution + NOT_AUTHORIZED for BENCH-03", () => {
+  it("pack documents exist and retain holdout NOT_SEALED language", () => {
     for (const rel of BENCH_AUTH_PACK_DOCUMENTS) {
       const full = path.join(REPO, rel);
       expect(existsSync(full), rel).toBe(true);
       const body = readRepo(rel);
-      expect(body).toContain("NOT_AUTHORIZED");
+      expect(body).toMatch(/NOT_SEALED|not.?sealed/i);
     }
     const resolution = readRepo("docs/bench-auth/gate-resolution.md");
     expect(resolution).toContain(BENCH_AUTH_GATE_RESOLUTION_STATUS);
-    expect(resolution).toContain("NOT APPROVED");
-    expect(resolution).toMatch(/does \*\*not\*\* check \*\*APPROVED\*\*/i);
   });
 
-  it("keeps Request A unchecked and Request B APPROVED", () => {
+  it("keeps Request A and Request B APPROVED", () => {
     const controls = readRepo("docs/bench-auth/authorization-request.md");
     const parsed = parseBenchAuthApprovalCheckboxes(controls);
-    expect(parsed.bench03Approved).toBe(false);
+    expect(parsed.bench03Approved).toBe(true);
     expect(parsed.bench04Approved).toBe(true);
     expect(controls).toContain(BENCH_AUTH_GATE_RESOLUTION_STATUS);
   });
 
-  it("enforces execution trees per live track state", () => {
+  it("requires both execution trees present", () => {
     assertBenchExecutionTreesAbsent(REPO);
-    expect(existsSync(path.join(REPO, "docs/bench-03"))).toBe(false);
+    expect(existsSync(path.join(REPO, "docs/bench-03"))).toBe(true);
     expect(existsSync(path.join(REPO, "docs/bench-04"))).toBe(true);
   });
 
-  it("pack-local gate status JSON agrees with per-track live state", () => {
+  it("pack-local gate status JSON agrees with dual authorization", () => {
     const raw = JSON.parse(
       readRepo("docs/bench-auth/authorization-gate-status.json"),
     ) as {
       gateResolutionStatus: string;
       enforcementAction: string;
+      holdout: string;
       tracks: Record<
         string,
         { state: string; implementationArtifactsCreated: boolean }
@@ -112,9 +108,10 @@ describe("BENCH-AUTH authorization-gate resolution", () => {
     };
     expect(raw.gateResolutionStatus).toBe(BENCH_AUTH_GATE_RESOLUTION_STATUS);
     expect(raw.enforcementAction).toBe(BENCH_AUTH_ENFORCEMENT_ACTION);
-    expect(raw.tracks["BENCH-03"].state).toBe(BENCH_AUTH_TRACK_STATE);
-    expect(raw.tracks["BENCH-04"].state).toBe(BENCH_AUTH_TRACK_STATE_AUTHORIZED);
-    expect(raw.tracks["BENCH-03"].implementationArtifactsCreated).toBe(false);
+    expect(raw.holdout).toBe(BENCH_AUTH_HOLDOUT);
+    expect(raw.tracks["BENCH-03"].state).toBe("AUTHORIZED");
+    expect(raw.tracks["BENCH-04"].state).toBe("AUTHORIZED");
+    expect(raw.tracks["BENCH-03"].implementationArtifactsCreated).toBe(true);
     expect(raw.tracks["BENCH-04"].implementationArtifactsCreated).toBe(true);
   });
 
@@ -124,13 +121,11 @@ describe("BENCH-AUTH authorization-gate resolution", () => {
     expect(boundary.length).toBeGreaterThan(100);
   });
 
-  it("forbids Phase 3 / enterprise / sealed-holdout claims in gate pack", () => {
+  it("forbids enterprise / sealed-holdout claims in gate pack", () => {
     for (const rel of BENCH_AUTH_PACK_DOCUMENTS) {
       const body = readRepo(rel);
-      expect(body).not.toContain("PHASE_3_AUTHORIZED");
       expect(body).not.toMatch(/\bis enterprise ready\b/i);
       expect(body).not.toMatch(/\bholdout is sealed\b/i);
-      expect(body).not.toContain("BENCH_03_AUTHORIZED");
     }
   });
 });

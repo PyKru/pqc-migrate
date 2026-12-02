@@ -1,0 +1,15 @@
+{
+  "documentId": "bench-03-synthetic-research-note",
+  "title": "Synthetic Module-LWE asymptotic note for BENCH-03 scale/reliability only",
+  "disclaimer": [
+    "SYNTHETIC LAB FIXTURE — not a scientific accuracy corpus row.",
+    "Must never be mixed into BENCH-02 scientific headlines or holdout claims.",
+    "Holdout remains NOT_SEALED; BENCHMARK_REMEDIATION_REQUIRED unchanged."
+  ],
+  "publicationType": "synthetic",
+  "claims": [
+    {
+      "summary": "Asymptotic distinguishing advantage under restricted Module-LWE parameters (synthetic)."
+    }
+  ]
+}

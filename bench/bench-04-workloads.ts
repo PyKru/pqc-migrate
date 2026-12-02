@@ -553,16 +553,9 @@ export function assertBench04Authorization(repoRoot: string): void {
   if (!parsed.bench04Approved) {
     throw new Error("BENCH-04 Request B APPROVED checkbox is not checked");
   }
-  if (parsed.bench03Approved) {
-    throw new Error(
-      "BENCH-03 Request A unexpectedly APPROVED — out of scope for BENCH-04-WL",
-    );
-  }
+  // Request A / BENCH-03 may also be APPROVED (additive coexistence with BENCH-03-WL).
   if (!existsSync(path.join(repoRoot, BENCH_04_EXECUTION_TREE))) {
     throw new Error(`missing execution tree ${BENCH_04_EXECUTION_TREE}`);
-  }
-  if (existsSync(path.join(repoRoot, "docs/bench-03"))) {
-    throw new Error("docs/bench-03 unexpectedly present under BENCH-04-WL");
   }
 }
 

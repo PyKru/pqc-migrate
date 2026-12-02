@@ -1,0 +1,168 @@
+{
+  "tier": "T1",
+  "assetsTarget": 1000,
+  "assetsMeasured": 40,
+  "status": "SMOKE",
+  "startedAt": "2026-12-02T07:24:48.159Z",
+  "finishedAt": "2026-12-02T07:24:48.588Z",
+  "ops": [
+    {
+      "op": "ingest",
+      "ok": true,
+      "durationMs": 15.404,
+      "detail": {
+        "claims": 2,
+        "sourceId": "srm-rs-aec36248611eaa724020a067c14910a1"
+      }
+    },
+    {
+      "op": "impact",
+      "ok": true,
+      "durationMs": 351.474,
+      "detail": {
+        "records": 80,
+        "inventorySize": 40,
+        "durationMsReported": 345
+      }
+    },
+    {
+      "op": "mutate_presentation",
+      "ok": true,
+      "durationMs": 5.927
+    },
+    {
+      "op": "mutate_decision",
+      "ok": true,
+      "durationMs": 4.794
+    },
+    {
+      "op": "reconcile",
+      "ok": true,
+      "durationMs": 17.459,
+      "detail": {
+        "status": "COMPLETED",
+        "sequence": 2,
+        "changesDetected": [
+          {
+            "kind": "NO_CHANGE",
+            "detail": "No claim-digest drift detected in observed scope"
+          }
+        ]
+      }
+    },
+    {
+      "op": "reconcile_conflict",
+      "ok": true,
+      "durationMs": 1.664,
+      "detail": {
+        "aborted": true,
+        "error": "reconciliation already in progress (bench03-held-lock-T1)"
+      }
+    }
+  ],
+  "latency": {
+    "ingest": {
+      "samples": [
+        15.404256000000004
+      ],
+      "p50Ms": 15.404,
+      "p95Ms": 15.404,
+      "p99Ms": 15.404,
+      "meanMs": 15.404,
+      "opsPerSec": 64.9171
+    },
+    "impact": {
+      "samples": [
+        351.47389499999997
+      ],
+      "p50Ms": 351.474,
+      "p95Ms": 351.474,
+      "p99Ms": 351.474,
+      "meanMs": 351.474,
+      "opsPerSec": 2.8452
+    },
+    "mutate_decision": {
+      "samples": [
+        4.788706999999931
+      ],
+      "p50Ms": 4.789,
+      "p95Ms": 4.789,
+      "p99Ms": 4.789,
+      "meanMs": 4.789,
+      "opsPerSec": 208.8246
+    },
+    "mutate_presentation": {
+      "samples": [
+        5.920282000000043
+      ],
+      "p50Ms": 5.92,
+      "p95Ms": 5.92,
+      "p99Ms": 5.92,
+      "meanMs": 5.92,
+      "opsPerSec": 168.9109
+    },
+    "reconcile": {
+      "samples": [
+        17.459077000000093
+      ],
+      "p50Ms": 17.459,
+      "p95Ms": 17.459,
+      "p99Ms": 17.459,
+      "meanMs": 17.459,
+      "opsPerSec": 57.2768
+    },
+    "reconcile_conflict": {
+      "samples": [
+        1.6597239999999829
+      ],
+      "p50Ms": 1.66,
+      "p95Ms": 1.66,
+      "p99Ms": 1.66,
+      "meanMs": 1.66,
+      "opsPerSec": 602.5098
+    },
+    "recover": {
+      "samples": [
+        13.184247000000028
+      ],
+      "p50Ms": 13.184,
+      "p95Ms": 13.184,
+      "p99Ms": 13.184,
+      "meanMs": 13.184,
+      "opsPerSec": 75.8481
+    }
+  },
+  "throughput": {
+    "impactAssetsPerSec": 113.8065,
+    "impactRecordsPerSec": 227.6129,
+    "reconcileRunsPerSec": 57.2768
+  },
+  "resources": {
+    "rssBeforeMb": 91.18,
+    "rssAfterMb": 118.63,
+    "rssDeltaMb": 27.45,
+    "heapUsedAfterMb": 16.12
+  },
+  "reconciliation": {
+    "conflictRate": 1,
+    "retryAbortObserved": true,
+    "interruptedRecoveryOk": true,
+    "freshnessAfterReconcile": {
+      "RECONCILED": 40,
+      "AWAITING_REASSESSMENT": 40
+    },
+    "watermarkAdvanced": true
+  },
+  "correctnessUnderLoad": {
+    "knownStaleVisibleBeforeReconcile": true,
+    "reconciledOrCurrentAfter": true,
+    "staleResultNeverLabeledCurrent": true
+  },
+  "limitations": [
+    "Synthetic LAB workload — not scientific accuracy evidence",
+    "Holdout remains NOT_SEALED",
+    "Scientific status remains BENCHMARK_REMEDIATION_REQUIRED",
+    "No enterprise-readiness or production-scale claim",
+    "Results pending independent review — NOT self-approved"
+  ]
+}

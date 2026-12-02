@@ -7,7 +7,7 @@
 **Proposed product pin:** unmodified `944612e` / `cri-srm-1.6.0`  
 **Focus:** External-format compatibility and **semantic** preservation (not parse-success alone)  
 **Distinct from:** ADV-DISC-008 authoritative CycloneDX schema CI  
-**Sibling track:** BENCH-03 remains **`NOT_AUTHORIZED`** (Request A unchecked) — Request B does not approve Request A
+**Sibling track:** BENCH-03 is separately **`AUTHORIZED`** under Request A / `BENCH-03-WL` — Request B still does not by itself approve Request A
 
 ## 1. Objective
 
@@ -71,4 +71,5 @@ Delivered under `docs/bench-04/` after Request B APPROVED.
 - Not proof of industry-wide CBOM ubiquity  
 - Not scientific research-intelligence validation  
 - Not enterprise readiness  
+- Does not seal BENCH-02 holdout (`NOT_SEALED` remains) or cure `BENCHMARK_REMEDIATION_REQUIRED`  
 - 1.7 support remains “measure or explicitly reject,” not a product-commitment under this proposal

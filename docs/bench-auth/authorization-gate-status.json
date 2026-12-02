@@ -5,23 +5,25 @@
   "proposalCommit": "912304297657cc8c279f0d10291aae989bbf76bb",
   "priorGateAuditCommit": "cf67d302490bba959f3409821de6b9f4346bdda9",
   "controlsFile": "docs/bench-auth/authorization-request.md",
-  "externalScientificEngagementPackage": "c55b6bc2c248c278c2fdc107dc23278480d17a7d",
   "scientificValidation": "BENCHMARK_REMEDIATION_REQUIRED",
   "holdout": "NOT_SEALED",
+  "enforcementAction": "STOP_UNAUTHORIZED_TRACKS_ONLY",
   "tracks": {
     "BENCH-03": {
       "name": "Scale and Operational Reliability",
-      "state": "NOT_AUTHORIZED",
-      "approvalEvidence": null,
-      "implementationArtifactsCreated": false,
-      "executionTreeAbsent": true,
+      "state": "AUTHORIZED",
+      "approvalEvidence": "docs/bench-auth/authorization-request.md §2 Request A APPROVED (ENG-ORCH-01 BENCH-03-WL)",
+      "implementationArtifactsCreated": true,
+      "executionTreeAbsent": false,
       "rejectedInferences": [
         "proposal-commit-alone",
         "combined-authorization",
         "ext-sci-01-package",
         "scientific-remediation-status",
         "gate-resolution-slice-as-track-approval",
-        "coordinator-gate-enforcement-as-approval"
+        "coordinator-gate-enforcement-as-approval",
+        "bench-03-approval-as-bench-04-approval",
+        "bench-04-approval-as-bench-03-approval"
       ]
     },
     "BENCH-04": {
@@ -36,11 +38,25 @@
         "ext-sci-01-package",
         "scientific-remediation-status",
         "gate-resolution-slice-as-track-approval",
-        "coordinator-gate-enforcement-as-approval"
+        "coordinator-gate-enforcement-as-approval",
+        "bench-03-approval-as-bench-04-approval",
+        "bench-04-approval-as-bench-03-approval"
       ]
     }
   },
-  "enforcementAction": "STOP_UNAUTHORIZED_TRACKS_ONLY",
+  "nonClaims": [
+    "not_phase_3_authorized",
+    "not_cri_01_05_product_authorized",
+    "not_continuous_ingestion_ready",
+    "not_production_scale_established",
+    "not_holdout_sealed",
+    "not_independent_scientific_validation",
+    "not_enterprise_ready",
+    "not_org_accepted_risk",
+    "not_self_approved",
+    "not_bench_03_self_approved",
+    "not_bench_04_self_approved"
+  ],
   "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
-  "evidencePath": "docs/evidence/bench/authorization-gate.json"
+  "schemaVersion": "cri-srm-1.6.0"
 }

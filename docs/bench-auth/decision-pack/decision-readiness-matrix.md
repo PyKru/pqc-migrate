@@ -4,10 +4,12 @@
 |---|---|
 | Assignment | `BENCH-REQUEST-AB-DECISION-PACK` |
 | Decision-pack status | **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** |
-| Aggregate decision state | **`REQUEST_B_APPROVED_REQUEST_A_AWAITING`** |
-| Request A / BENCH-03 | **`NOT_AUTHORIZED`** |
+| Aggregate decision state | **`REQUEST_A_AND_B_APPROVED`** |
+| Request A / BENCH-03 | **`AUTHORIZED`** |
 | Request B / BENCH-04 | **`AUTHORIZED`** |
 | Enforcement | **`STOP_UNAUTHORIZED_TRACKS_ONLY`** |
+| Holdout | **`NOT_SEALED`** |
+| Self-check | **NOT APPROVED** (IR required) |
 
 ## Clarifying “decision ready”
 
@@ -15,11 +17,12 @@
 |---|---|
 | Gate-resolution honesty locked | **Present** |
 | Decision-facing dossiers for Request A and Request B | **Present** |
-| Human APPROVED evidence for Request A | **Absent** |
+| Human APPROVED evidence for Request A | **Present** (ENG-ORCH-01 `BENCH-03-WL`) |
 | Human APPROVED evidence for Request B | **Present** (ENG-ORCH-01 `BENCH-04-WL`) |
-| Workload / execution tree BENCH-03 | **Absent** |
+| Workload / execution tree BENCH-03 | **Present** (`docs/bench-03/`) |
 | Workload / execution tree BENCH-04 | **Present** (`docs/bench-04/`) |
-| Ready to authorize BENCH-03 without Request A APPROVED | **No** |
+| Are BENCH-03 results self-approved? | **No** |
+| Are BENCH-04 results self-approved? | **No** |
 
 ## Prerequisites vs authorization
 
@@ -28,7 +31,7 @@
 | Proposal pack published | Present | **No** alone |
 | Gate-resolution honesty complete | Present | **No** alone |
 | Decision-pack honesty complete | Present | **No** alone |
-| Request A human APPROVED + approver/date | Absent | Required for BENCH-03 only |
+| Request A human APPROVED + approver/date | Present | Enables BENCH-03 only |
 | Request B human APPROVED + approver/date | Present | Enables BENCH-04 only |
 | Scientific holdout sealed / independent validation | Not established | Independent |
 | Phase 3 kickoff readiness | Separate historical gate; lab product uses separate SoT (`docs/cvr-01/phase-3/`) | **No** for BENCH tracks |
@@ -38,7 +41,11 @@
 
 | Pattern | Allowed? |
 |---|---|
-| Approve Request A only | Yes |
-| Approve Request B only | Yes (current) |
-| Infer A from B or B from A | **No** |
-| Infer either from honesty packs | **No** |
+| Approve Request A without Request B | **Yes** (historical path) |
+| Approve Request B without Request A | **Yes** (historical path) |
+| Approve both (current tip) | **Yes** — additive coexistence |
+| Treat A approval as B approval | **No** |
+| Treat B approval as A approval | **No** |
+| May `docs/bench-03/` | **Yes** (after Request A APPROVED) |
+| May `docs/bench-04/` | **Yes** (after Request B APPROVED) |
+| Emit sealed-holdout / enterprise-ready claims | **No** |

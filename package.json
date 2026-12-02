@@ -2,7 +2,7 @@
   "name": "pqc-migrate",
   "version": "0.1.0",
   "private": true,
-  "description": "PQC Migrate — local-first infrastructure visibility and migration-planning for a safe transition to NIST PQC",
+  "description": "PQC Migrate \u2014 local-first infrastructure visibility and migration-planning for a safe transition to NIST PQC",
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
   },
@@ -73,7 +73,7 @@
     "test:a1-custody": "vitest run tests/unit/cri/n-crcr7-a1-custody-live-broker.test.ts",
     "test:cri-03": "vitest run tests/unit/cri/cri-03-diversity.test.ts",
     "test:cri-04": "vitest run tests/unit/cri/cri-04-hybrid-assurance.test.ts",
-    "test:bench-auth": "vitest run tests/unit/bench/authorization-gate.test.ts",
+    "test:bench-auth": "vitest run tests/unit/bench/authorization-gate.test.ts tests/unit/bench/request-ab-decision-pack.test.ts tests/unit/bench/bench-03-workloads.test.ts tests/unit/bench/bench-04-workloads.test.ts",
     "test:bench-request-ab": "vitest run tests/unit/bench/request-ab-decision-pack.test.ts",
     "bench:02-holdout": "tsx docs/bench-02-holdout-remediation/harness/run-remediation-check.ts",
     "test:bench-02-holdout": "vitest run tests/unit/bench/bench-02-holdout-remediation.test.ts",
@@ -101,7 +101,9 @@
     "test:assurance:p0": "vitest run tests/integration/migration-assurance-p0-remediation.test.ts",
     "test:assurance:p0-1": "vitest run tests/integration/migration-assurance-p0-1-containment.test.ts",
     "provenance": "bash scripts/release-provenance.sh",
-    "pqc": "tsx cli/pqc-migrate.ts"
+    "pqc": "tsx cli/pqc-migrate.ts",
+    "bench:03": "tsx docs/bench-03/harness/run-scale-reliability.ts",
+    "test:bench-03": "vitest run tests/unit/bench/bench-03-workloads.test.ts"
   },
   "bin": {
     "pqc-migrate": "./cli/pqc-migrate.ts"

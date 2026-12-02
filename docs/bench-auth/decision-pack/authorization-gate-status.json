@@ -1,16 +1,19 @@
 {
   "decisionPackStatus": "BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE",
-  "decisionState": "REQUEST_B_APPROVED_REQUEST_A_AWAITING",
+  "decisionState": "REQUEST_A_AND_B_APPROVED",
   "enforcementAction": "STOP_UNAUTHORIZED_TRACKS_ONLY",
+  "holdout": "NOT_SEALED",
+  "scientificValidation": "BENCHMARK_REMEDIATION_REQUIRED",
+  "controlsFile": "docs/bench-auth/authorization-request.md",
   "tracks": {
     "BENCH-03": {
       "name": "Scale and Operational Reliability",
       "requestLabel": "Request A",
-      "state": "NOT_AUTHORIZED",
-      "decisionState": "REQUEST_B_APPROVED_REQUEST_A_AWAITING",
-      "approvalEvidence": null,
-      "implementationArtifactsCreated": false,
-      "executionTreeAbsent": true,
+      "state": "AUTHORIZED",
+      "decisionState": "REQUEST_A_AND_B_APPROVED",
+      "approvalEvidence": "docs/bench-auth/authorization-request.md §2 Request A APPROVED (ENG-ORCH-01 BENCH-03-WL)",
+      "implementationArtifactsCreated": true,
+      "executionTreeAbsent": false,
       "proposal": "docs/bench-auth/bench-03-scale-reliability-proposal.md",
       "executionTree": "docs/bench-03",
       "rejectedInferences": [
@@ -21,14 +24,16 @@
         "ext-sci-01-package",
         "scientific-remediation-status",
         "coordinator-decision-pack-grant-as-approval",
-        "phase3-kickoff-readiness-as-bench-approval"
+        "phase3-kickoff-readiness-as-bench-approval",
+        "bench-03-approval-as-bench-04-approval",
+        "bench-04-approval-as-bench-03-approval"
       ]
     },
     "BENCH-04": {
       "name": "CBOM and Ecosystem Interoperability",
       "requestLabel": "Request B",
       "state": "AUTHORIZED",
-      "decisionState": "REQUEST_B_APPROVED_REQUEST_A_AWAITING",
+      "decisionState": "REQUEST_A_AND_B_APPROVED",
       "approvalEvidence": "docs/bench-auth/authorization-request.md §2 Request B APPROVED (ENG-ORCH-01 BENCH-04-WL)",
       "implementationArtifactsCreated": true,
       "executionTreeAbsent": false,
@@ -42,11 +47,24 @@
         "ext-sci-01-package",
         "scientific-remediation-status",
         "coordinator-decision-pack-grant-as-approval",
-        "phase3-kickoff-readiness-as-bench-approval"
+        "phase3-kickoff-readiness-as-bench-approval",
+        "bench-03-approval-as-bench-04-approval",
+        "bench-04-approval-as-bench-03-approval"
       ]
     }
   },
-  "approvalEvidence": "Request B APPROVED only — Request A still awaiting human decision",
-  "implementationArtifactsCreated": true,
-  "executionTreesAbsent": false
+  "nonClaims": [
+    "not_phase_3_authorized",
+    "not_cri_01_05_product_authorized",
+    "not_continuous_ingestion_ready",
+    "not_production_scale_established",
+    "not_holdout_sealed",
+    "not_independent_scientific_validation",
+    "not_enterprise_ready",
+    "not_org_accepted_risk",
+    "not_self_approved",
+    "not_bench_03_self_approved",
+    "not_bench_04_self_approved"
+  ],
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b"
 }

@@ -4,9 +4,10 @@
 |---|---|
 | Assignment | `BENCH-AUTH-GATE-RESOLUTION` (explicit per-slice grant) |
 | Gate-resolution status | **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`** |
-| Track A (BENCH-03) | **`NOT_AUTHORIZED`** |
-| Track B (BENCH-04) | **`NOT_AUTHORIZED`** |
-| Enforcement | **`STOP_NO_IMPLEMENTATION`** |
+| Track A (BENCH-03) at gate-resolution time | **`NOT_AUTHORIZED`** *(historical)* |
+| Track B (BENCH-04) | **`NOT_AUTHORIZED`** *(still)* |
+| Enforcement at gate-resolution time | **`STOP_NO_IMPLEMENTATION`** *(historical)* |
+| Current enforcement (post–Request A) | **`BENCH_03_AUTHORIZED_BENCH_04_STOP_NO_IMPLEMENTATION`** — see addendum |
 | Product baseline preserved | `944612e` / `cri-srm-1.6.0` |
 | Scientific status preserved | `BENCHMARK_REMEDIATION_REQUIRED` · holdout `NOT_SEALED` |
 | Machine evidence | [`docs/evidence/bench/authorization-gate.json`](../evidence/bench/authorization-gate.json) |
@@ -53,3 +54,27 @@ A combined “authorize benchmarks” reading remains **rejected**.
 ## Explicit non-claims
 
 See `nonClaims` in the evidence JSON. Gate-resolution complete ≠ track implementation authorized.
+
+## Addendum — Request A APPROVED (2026-12-02)
+
+A later **explicit user grant** `BENCH-03-WL` checked Request A **APPROVED** and authorized BENCH-03 workloads under [`docs/bench-03/`](../bench-03/). This addendum does **not** rewrite the historical gate-resolution stop; it records the subsequent per-track approval.
+
+| Field | Value |
+|---|---|
+| Request A | **APPROVED** |
+| Request B | Still **unchecked** / `NOT_AUTHORIZED` |
+| Holdout | Still `NOT_SEALED` |
+| Scientific | Still `BENCHMARK_REMEDIATION_REQUIRED` |
+| Workload self-check | **NOT APPROVED** (Independent Reviewer required) |
+
+
+## Live update (post–Request A/B APPROVED)
+
+Gate-resolution honesty remains complete. Live track state after separate ENG-ORCH-01 grants:
+
+| Track | Live state |
+|---|---|
+| BENCH-03 / Request A | **`AUTHORIZED`** (`BENCH-03-WL`) — `docs/bench-03/` present; self-check **NOT APPROVED** |
+| BENCH-04 / Request B | **`AUTHORIZED`** (`BENCH-04-WL`) — `docs/bench-04/` present; self-check **NOT APPROVED** |
+| Holdout | Still **`NOT_SEALED`** |
+| Enforcement | **`STOP_UNAUTHORIZED_TRACKS_ONLY`** |

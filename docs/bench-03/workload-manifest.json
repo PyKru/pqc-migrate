@@ -1,0 +1,23 @@
+{
+  "seed": "bench-03-scale-reliability-v1",
+  "fixture": "docs/bench-03/fixtures/synthetic-research-note.json",
+  "fixtureSha256": "29ded95c1ddda01b917b354d92a0834b9ba0b9473edeb086d9498c9295e90779",
+  "tiers": {
+    "T1": {
+      "assets": 1000,
+      "required": true
+    },
+    "T2": {
+      "assets": 10000,
+      "required": true
+    },
+    "T3": {
+      "assets": 100000,
+      "required": false
+    }
+  },
+  "harness": "docs/bench-03/harness/run-scale-reliability.ts",
+  "evidenceClass": "LAB_SYNTHETIC_SCALE",
+  "notScientificCorpus": true,
+  "holdout": "NOT_SEALED"
+}

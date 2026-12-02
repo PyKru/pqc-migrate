@@ -31,17 +31,17 @@ function readRepo(rel: string): string {
 }
 
 describe("BENCH-04 CBOM interoperability workloads", () => {
-  it("records Request B APPROVED and BENCH-03 still unchecked", () => {
+  it("records Request B APPROVED (Request A may also be APPROVED)", () => {
     const controls = readRepo("docs/bench-auth/authorization-request.md");
     const parsed = parseBenchAuthApprovalCheckboxes(controls);
     expect(parsed.bench04Approved).toBe(true);
-    expect(parsed.bench03Approved).toBe(false);
+    expect(parsed.bench03Approved).toBe(true);
     assertBench04Authorization(REPO);
   });
 
-  it("keeps execution tree present and bench-03 absent", () => {
+  it("keeps execution tree present (BENCH-03 may coexist)", () => {
     expect(existsSync(path.join(REPO, BENCH_04_EXECUTION_TREE))).toBe(true);
-    expect(existsSync(path.join(REPO, "docs/bench-03"))).toBe(false);
+    expect(existsSync(path.join(REPO, "docs/bench-03"))).toBe(true);
   });
 
   it("fixture manifest hashes match on-disk bytes", () => {

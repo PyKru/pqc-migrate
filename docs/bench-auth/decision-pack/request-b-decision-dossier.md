@@ -6,12 +6,12 @@
 | Track | BENCH-04 — CBOM and Ecosystem Interoperability |
 | Decision-pack status | **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** |
 | Track state | **`AUTHORIZED`** |
-| Decision state | **`REQUEST_B_APPROVED_REQUEST_A_AWAITING`** |
+| Decision state | **`REQUEST_A_AND_B_APPROVED`** |
 | Controls | [`../authorization-request.md`](../authorization-request.md) §2 Request B |
 | Proposal | [`../bench-04-cbom-interoperability-proposal.md`](../bench-04-cbom-interoperability-proposal.md) |
 | Execution tree | `docs/bench-04/` — **present** |
 | Workload status | `BENCH_04_CBOM_INTEROPERABILITY_WORKLOADS_COMPLETE` |
-| Sibling Request A / BENCH-03 | Still **`NOT_AUTHORIZED`** (unchecked) |
+| Sibling Request A / BENCH-03 | Also **`AUTHORIZED`** under separate ENG-ORCH-01 `BENCH-03-WL` grant |
 | Self-check | **NOT APPROVED** (workloads await independent review) |
 
 ## Decision outcome

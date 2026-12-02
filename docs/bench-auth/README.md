@@ -1,58 +1,37 @@
-# BENCH-03 / BENCH-04 Authorization Proposal
+# BENCH-03 / BENCH-04 Authorization Pack
 
-**Status:** **GATE RESOLUTION + DECISION-PACK HONESTY COMPLETE — REQUEST B APPROVED (BENCH-04); REQUEST A NOT AUTHORIZED**  
-**Published:** 2026-12-01 · **Gate resolved:** 2026-12-02 · **Decision pack:** 2026-12-02 · **BENCH-04-WL:** 2026-12-02  
-**Engineering slices:** `BENCH-AUTH-GATE-RESOLUTION` · `BENCH-REQUEST-AB-DECISION-PACK` · `BENCH-04-WL`  
-**Gate-resolution status:** `BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`  
-**Decision-pack status:** `BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`  
-**Decision state:** `REQUEST_B_APPROVED_REQUEST_A_AWAITING`  
-**Product baseline (proposed pin):** `944612e66ba69ae9fc86ec8150266f7699b35a7b`  
-**Research schema:** `cri-srm-1.6.0`
-
-## Scientific posture (unchanged)
-
-| Item | Status |
+| Field | Value |
 |---|---|
-| BENCH-02 … R3 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` (`a7db694`) |
-| External independent scientific reviewers | Unavailable |
-| Holdout | `NOT_SEALED` — must not be described as sealed |
-| Independent scientific validation claim | **Forbidden** under this proposal |
+| Gate-resolution status | **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`** |
+| Decision-pack status | **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** |
+| Decision state | **`REQUEST_A_AND_B_APPROVED`** |
+| Enforcement | **`STOP_UNAUTHORIZED_TRACKS_ONLY`** |
+| BENCH-03 (Request A) | **`AUTHORIZED`** — workloads under [`../bench-03/`](../bench-03/) (IR pending; **not** self-approved) |
+| BENCH-04 (Request B) | **`AUTHORIZED`** — workloads under [`../bench-04/`](../bench-04/) (IR pending; **not** self-approved) |
+| Holdout | **`NOT_SEALED`** |
+| Scientific | `BENCHMARK_REMEDIATION_REQUIRED` |
+| Controls | [`authorization-request.md`](./authorization-request.md) |
 
-Performance and interoperability benchmarks **do not** cure scientific-independence gaps.
+## Documents
 
-## Documents in this pack
-
-| File | Purpose |
+| Path | Role |
 |---|---|
-| `authorization-request.md` | Formal dual-track authorization ask (separate approvals) |
-| `authorization-gate-status.md` | Latest per-track gate audit |
-| `authorization-gate-status.json` | Pack-local machine-readable gate state |
-| `gate-resolution.md` | Authorized gate-resolution honesty record |
-| [`decision-pack/`](./decision-pack/) | Request A/B decision-pack honesty + live decision state |
-| `bench-03-scale-reliability-proposal.md` | Track A scope, metrics, fixtures, limits |
-| `bench-04-cbom-interoperability-proposal.md` | Track B scope, metrics, fixtures, limits |
-| `shared-constraints.md` | Cross-cutting restrictions and non-claims |
-| [`../bench-04/`](../bench-04/) | BENCH-04 workload execution tree (Request B APPROVED) |
+| [`authorization-request.md`](./authorization-request.md) | Human APPROVED checkboxes (Request A + Request B) |
+| [`authorization-gate-status.md`](./authorization-gate-status.md) | Live gate status |
+| [`authorization-gate-status.json`](./authorization-gate-status.json) | Machine gate status |
+| [`gate-resolution.md`](./gate-resolution.md) | Gate-resolution honesty narrative |
+| [`shared-constraints.md`](./shared-constraints.md) | Shared non-claims / constraints |
+| [`bench-03-scale-reliability-proposal.md`](./bench-03-scale-reliability-proposal.md) | BENCH-03 proposal |
+| [`bench-04-cbom-interoperability-proposal.md`](./bench-04-cbom-interoperability-proposal.md) | BENCH-04 proposal |
+| [`decision-pack/`](./decision-pack/) | Request A/B decision dossiers + readiness |
 
-## Machine lock
+## Evidence
 
-| Artifact | Role |
-|---|---|
-| `bench/authorization-gate.ts` | Gate-resolution status constants + digest helpers |
-| `docs/evidence/bench/authorization-gate.json` | Canonical gate-resolution evidence |
-| `tests/unit/bench/authorization-gate.test.ts` | Gate-resolution automated enforcement |
-| `bench/request-ab-decision-pack.ts` | Decision-pack status constants + digest helpers |
-| `docs/evidence/bench/request-ab-decision-pack.json` | Canonical decision-pack evidence |
-| `tests/unit/bench/request-ab-decision-pack.test.ts` | Decision-pack automated enforcement |
-| `bench/bench-04-workloads.ts` | BENCH-04 workload SoT + runner |
-| `docs/evidence/bench/bench-04-workloads.json` | BENCH-04 workload evidence |
-| `tests/unit/bench/bench-04-workloads.test.ts` | BENCH-04 automated lock |
+- Gate: [`../evidence/bench/authorization-gate.json`](../evidence/bench/authorization-gate.json)
+- Decision pack: [`../evidence/bench/request-ab-decision-pack.json`](../evidence/bench/request-ab-decision-pack.json)
+- BENCH-03 workloads: [`../evidence/bench/bench-03-workloads.json`](../evidence/bench/bench-03-workloads.json)
+- BENCH-04 workloads: [`../evidence/bench/bench-04-workloads.json`](../evidence/bench/bench-04-workloads.json)
 
-## Boundary
+## Non-claims
 
-- **BENCH-03:** still **NOT_AUTHORIZED** — do not create `docs/bench-03/` until Request A APPROVED.  
-- **BENCH-04:** **AUTHORIZED** under ENG-ORCH-01 `BENCH-04-WL`; workloads under `docs/bench-04/`; **not** self-approved.  
-- Gate-resolution / decision-pack honesty **did not** themselves authorize tracks.  
-- ADV-DISC-008 schema CI ≠ BENCH-04 workloads.
-
-**Current gate (see `authorization-gate-status.md` + `decision-pack/`):** BENCH-03 **NOT_AUTHORIZED**; BENCH-04 **AUTHORIZED**; decision **`REQUEST_B_APPROVED_REQUEST_A_AWAITING`**.
+Gate/decision honesty and per-track APPROVED grants do **not** imply sealed holdout, enterprise readiness, Phase 3 expansion beyond already-on-main scopes, continuous-ingestion-ready, or self-approval of workload results.

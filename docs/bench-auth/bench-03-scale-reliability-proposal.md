@@ -1,10 +1,11 @@
 # Track A — BENCH-03 Scale and Operational Reliability (Proposal)
 
-**Implementation status:** **`NOT_AUTHORIZED`** until Request A is approved  
+**Implementation status:** **`BENCH_03_AUTHORIZED`** — Request A APPROVED (user grant `BENCH-03-WL`, 2026-12-02); workloads under [`docs/bench-03/`](../bench-03/) pending Independent Review (**NOT** self-approved)
 
-**Gate-resolution status:** `BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE` (enforcement only — not Request A APPROVED)  
-**Proposed product pin:** unmodified `944612e` / `cri-srm-1.6.0`  
-**Nature of workloads:** Deterministic **synthetic** performance/reliability fixtures — explicitly separated from scientific accuracy corpora (BENCH-02*)
+**Gate-resolution status:** `BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE` (historical honesty lock retained)  
+**Product pin (workload run):** `982bb6d` / `cri-srm-1.6.0` (later explicit pin; historical proposal tip `944612e` preserved in gate evidence)  
+**Nature of workloads:** Deterministic **synthetic** performance/reliability fixtures — explicitly separated from scientific accuracy corpora (BENCH-02*)  
+**Holdout / scientific:** still `NOT_SEALED` / `BENCHMARK_REMEDIATION_REQUIRED` — BENCH-03 does **not** cure them
 
 ## 1. Objective
 

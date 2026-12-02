@@ -1,0 +1,15 @@
+{
+  "frozenAt": "2026-12-02T07:31:50.913Z",
+  "productBaselinePin": "982bb6d46235cc8751253de6e4864e35007fc4c9",
+  "schemaVersion": "cri-srm-1.6.0",
+  "node": "v22.23.5",
+  "platform": "linux",
+  "arch": "x64",
+  "cpus": 4,
+  "totalMemMb": 16003,
+  "authorizedToken": "BENCH_03_AUTHORIZED",
+  "workloadStatus": "BENCH_03_SCALE_RELIABILITY_WORKLOADS_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+  "scientificValidation": "BENCHMARK_REMEDIATION_REQUIRED",
+  "holdout": "NOT_SEALED",
+  "selfCheck": "NOT_APPROVED"
+}
