@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B21 leaves).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B22 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -12,12 +12,14 @@ export {
   CRI_TRANSFORM_RI_LEAF_IDS_SLICE,
   CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE,
   CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE,
+  CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
   CRI_RI_LEAF_EXTRACT_IDS,
   CRI_RI_LEAF_EXTRACT_OPERATOR_AUTH,
   CRI_RI_LEAF_EXTRACT_BROKER_CUSTODY,
+  CRI_RI_LEAF_EXTRACT_CLASSIFICATION,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
@@ -25,6 +27,7 @@ export type {
   CriRiLeafExtractIdsStatus,
   CriRiLeafExtractOperatorAuthStatus,
   CriRiLeafExtractBrokerCustodyStatus,
+  CriRiLeafExtractClassificationStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
@@ -64,6 +67,13 @@ export {
   sourceHasLiveBrokerVerifiedCustody,
 } from "./broker-custody-receipt";
 export type { BrokerCustodyReceiptParts } from "./broker-custody-receipt";
+
+/** B22 leaf extract — classification consistency (L-FA1) SoT now lives here. */
+export {
+  evaluateStructureConsistency,
+  consistencyBlocksTrusted,
+} from "./classification-consistency";
+export type { StructureConsistencyResult } from "./classification-consistency";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {

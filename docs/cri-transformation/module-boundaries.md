@@ -118,8 +118,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B21 follow-on (TX-P3-RI fourth leaf extract — `broker-custody-receipt`)
 
-`TX-P3-RI` / `TX-B21-001` — fourth reversible leaf extract (same pattern): SoT for broker custody receipt crypto/parsers moves to `capabilities/ri/broker-custody-receipt.ts`; `cri/broker-custody-receipt.ts` becomes a compatibility re-export. Depends on already-extracted `errors` leaf in-package; no lifecycle imports (acyclic).
+`TX-P3-RI` / `TX-B21-001` — fourth reversible leaf extract (same pattern): SoT for broker custody receipt crypto/parsers moves to `capabilities/ri/broker-custody-receipt.ts`; `cri/broker-custody-receipt.ts` becomes a compatibility re-export. Depends on already-extracted `errors` leaf in-package; no lifecycle imports (acyclic). **IR PASS** on `d3c19f0`.
 
-## Next authorized slice (after B21 IR)
+## B22 follow-on (TX-P3-RI fifth leaf extract — `classification-consistency`)
+
+`TX-P3-RI` / `TX-B22-001` — fifth reversible leaf extract (same pattern): SoT for ParameterSet↔AlgebraicStructure consistency (L-FA1) moves to `capabilities/ri/classification-consistency.ts`; `cri/classification-consistency.ts` becomes a compatibility re-export. Type-only dependency on `cri/types` retained.
+
+## Next authorized slice (after B22 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
