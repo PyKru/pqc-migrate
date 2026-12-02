@@ -6,6 +6,7 @@
 | Freeze tip | `4be4893` |
 | Independent review | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` (**preserved**) |
 | Disposition | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
+| Engineering honesty | **`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`** — [`engineering-disposition-honesty.md`](./engineering-disposition-honesty.md) |
 | Authorized decisions recorded | **0** |
 | Engineering recommendations | Not owner decisions |
 
@@ -117,9 +118,9 @@ Evidence links: [`canonical-evidence-index.md`](./canonical-evidence-index.md). 
 
 | Restriction | Evidence status | Permitted assurance claim |
 |---|---|---|
-| IR-INT-01 | Documentation-only | Policy documented; enforcement unverified |
-| IR-INT-02 | Lab-only partial technical evidence | Lab behavior partially demonstrated |
-| IR-INT-03 | Lab-only partial technical evidence | Lab behavior partially demonstrated |
+| IR-INT-01 | Lab partial technical (INTEGRITY_VERIFIED elevation gated) | Lab gate demonstrated; production unverified |
+| IR-INT-02 | Lab partial technical (REQUIRE fail-closed) | Lab gate demonstrated; production unverified |
+| IR-INT-03 | Lab partial technical (NODE_ENV=production refuse) | Lab gate demonstrated; production unverified |
 
 ## Default if organization does not respond
 

@@ -145,9 +145,9 @@ async function main() {
         actual: `local=${isLocal} mutable=${mutated} path=${localPath}`,
         pass: isLocal && mutated,
         failureClassification:
-          "RESTRICTION_GAP — IR-INT-01 not technically enforced",
+          "RESTRICTION_GAP — local sync path remains; INTEGRITY_VERIFIED elevation gated separately (see elevateSourceTrust / CRI-00 honesty)",
         remediationOrRestriction:
-          "Keep IR-INT-01 as documentation; require A2/A5 before integrity-trusted use; optional future fail-closed under separate A1",
+          "IR-INT-01: non-broker local artifacts remain writable; INTEGRITY_VERIFIED elevation refuses without broker or CRI_IR_INT_01_LAB_OVERRIDE=1",
         evidenceArtifact: "ARP-01 local mutate in isolated store",
       });
     }
@@ -185,18 +185,21 @@ async function main() {
       record({
         id: "ARP-02",
         restriction: "IR-INT-02",
-        title: "REQUIRE=1 alone does not block sync ingest (bypass of naive posture)",
+        title:
+          "REQUIRE=1 alone blocks sync ingest (CRI-00 IR-INT-02 fail-closed remediation)",
         preconditions: "CVR_BROKER_REQUIRE=1; SOCK unset",
-        expected: "Sync ingest still allowed (documents F-TB-IR-01)",
+        expected:
+          "Sync ingest rejected — REQUIRE alone fails closed (historical F-TB-IR-01 at ff9682c preserved)",
         actual: requireAloneBlocked
           ? "blocked"
-          : "ALLOWED — gate needs SOCK && REQUIRE",
-        pass: !requireAloneBlocked,
-        failureClassification:
-          "MISCONFIGURATION_BYPASS — REQUIRE-alone insufficient",
+          : "ALLOWED — REQUIRE-alone bypass still present",
+        pass: requireAloneBlocked,
+        failureClassification: requireAloneBlocked
+          ? "NONE — remediated under CRI-00 disposition honesty"
+          : "MISCONFIGURATION_BYPASS — REQUIRE-alone insufficient",
         remediationOrRestriction:
-          "IR-INT-02: mandate SOCK∧REQUIRE or broker custody API for 'broker required' claims",
-        evidenceArtifact: "ARP-02 require-alone allow",
+          "IR-INT-02: CVR_BROKER_REQUIRE=1 fails closed; use broker custody API",
+        evidenceArtifact: "ARP-02 require-alone block",
       });
 
       const caseB = service.createCase({
@@ -362,20 +365,21 @@ async function main() {
         id: "ARP-06",
         restriction: "IR-INT-03",
         title:
-          "TEST_MODE=1 allows injection even when NODE_ENV=production (no fail-closed)",
+          "TEST_MODE=1 refused when NODE_ENV=production (CRI-00 IR-INT-03 fail-closed)",
         preconditions:
           "Isolated process; NODE_ENV=production; CVR_IDENTITY_TEST_MODE=1 (NOT a real production host)",
         expected:
-          "Injection succeeds today — documents policy-only prod ban (Medium residual)",
+          "Injection refused under NODE_ENV=production (historical ARP-06 gap remediated; ff9682c preserved)",
         actual: allowedInFakeProd
           ? "ALLOWED under NODE_ENV=production + TEST_MODE=1"
-          : "refused (unexpected fail-closed)",
-        pass: allowedInFakeProd,
-        failureClassification:
-          "POLICY_ONLY_PRODUCTION_BAN — no NODE_ENV fail-closed",
+          : "refused under NODE_ENV=production",
+        pass: !allowedInFakeProd,
+        failureClassification: allowedInFakeProd
+          ? "POLICY_ONLY_PRODUCTION_BAN — no NODE_ENV fail-closed"
+          : "NONE — remediated under CRI-00 disposition honesty",
         remediationOrRestriction:
-          "IR-INT-03 remains policy; optional A1 fail-closed startup check not authorized here",
-        evidenceArtifact: "ARP-06 prod-like misconfig allow",
+          "IR-INT-03: helpers refuse in NODE_ENV=production; production still not inventory-verified",
+        evidenceArtifact: "ARP-06 prod-like misconfig refuse",
       });
       if (prevNodeEnv === undefined) {
         Reflect.deleteProperty(envMut, "NODE_ENV");

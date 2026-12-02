@@ -1,0 +1,243 @@
+/**
+ * CRI-00 residual disposition honesty — machine evidence + IR-INT gates.
+ */
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
+import {
+  CRI_00_ENGINEERING_DISPOSITION_STATUS,
+  CRI_00_FINDING_IDS,
+  CRI_00_INDEPENDENT_REVIEW_TIP,
+  CRI_00_INDEPENDENT_VERDICT,
+  CRI_00_PACK_DOCUMENTS,
+  CRI_00_RESIDUAL_DISPOSITION_STATUS,
+  CRI_00_TRACKING_STATUS,
+  assertCri00DispositionEvidenceConsistent,
+  buildCri00ResidualDispositionEvidence,
+  cri00ResidualDispositionDigest,
+} from "../../../cri/cri-00-residual-disposition";
+import {
+  createCriStore,
+  elevateSourceTrust,
+  ingestResearchSource,
+  sourceHasBrokerCustody,
+} from "../../../cri";
+import { CriDomainError } from "../../../cri/errors";
+import { CvrCaseService, CvrCaseStore } from "../../../cvr";
+import { ingestResearchArtifact } from "../../../cvr/research";
+import { WebAuthnService, randomCredentialId } from "../../../cvr/identity";
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const FIX = "tests/fixtures/cvr-phase2";
+const ARTIFACT_DIR = path.join(REPO, ".cri-store", "cri00-honesty-artifacts");
+
+afterAll(() => {
+  if (existsSync(ARTIFACT_DIR)) {
+    rmSync(ARTIFACT_DIR, { recursive: true, force: true });
+  }
+});
+
+function readRepo(rel: string): string {
+  return readFileSync(path.join(REPO, rel), "utf8");
+}
+
+function writeArt(name: string, body: unknown): string {
+  mkdirSync(ARTIFACT_DIR, { recursive: true });
+  const rel = path.join(".cri-store", "cri00-honesty-artifacts", `${name}.json`);
+  writeFileSync(path.join(REPO, rel), JSON.stringify(body));
+  return rel;
+}
+
+describe("CRI-00 residual disposition honesty lock", () => {
+  it("keeps organizational disposition incomplete and zero acceptances", () => {
+    const evidence = buildCri00ResidualDispositionEvidence();
+    expect(evidence.residualDispositionStatus).toBe(
+      "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE",
+    );
+    expect(evidence.residualDispositionStatus).toBe(
+      CRI_00_RESIDUAL_DISPOSITION_STATUS,
+    );
+    expect(evidence.engineeringStatus).toBe(
+      "CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE",
+    );
+    expect(evidence.engineeringStatus).toBe(
+      CRI_00_ENGINEERING_DISPOSITION_STATUS,
+    );
+    expect(evidence.trackingStatus).toBe(CRI_00_TRACKING_STATUS);
+    expect(evidence.acceptedRiskCount).toBe(0);
+    expect(evidence.ownerVerifiedCount).toBe(0);
+    expect(evidence.findingsPendingAuthority).toEqual([...CRI_00_FINDING_IDS]);
+    expect(evidence.independentReviewTip).toBe(CRI_00_INDEPENDENT_REVIEW_TIP);
+    expect(evidence.independentVerdict).toBe(CRI_00_INDEPENDENT_VERDICT);
+    expect(evidence.nonClaims).toContain("not_organizational_disposition_complete");
+    expect(evidence.nonClaims).toContain("not_self_approved");
+  });
+
+  it("evidence JSON matches module exports and digest", () => {
+    const onDisk = assertCri00DispositionEvidenceConsistent(REPO);
+    expect(onDisk.digest).toBe(cri00ResidualDispositionDigest());
+    expect(onDisk.digest).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+  it("pack documents exist and preserve incomplete disposition + honesty status", () => {
+    for (const rel of CRI_00_PACK_DOCUMENTS) {
+      const full = path.join(REPO, rel);
+      expect(existsSync(full), rel).toBe(true);
+      const body = readRepo(rel);
+      expect(body).toContain("CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE");
+    }
+    const honesty = readRepo(
+      "docs/cvr-01/cri-00/engineering-disposition-honesty.md",
+    );
+    expect(honesty).toContain(CRI_00_ENGINEERING_DISPOSITION_STATUS);
+    expect(honesty).toContain("NOT APPROVED");
+    expect(honesty).not.toMatch(/ACCEPTED_RISK[^\\n]*recorded/i);
+  });
+
+  it("preserves historical Phase-2 IR verdict language", () => {
+    const findings = readRepo(
+      "docs/cvr-01/phase-2-trust-boundary-independent-review/findings-and-limitations.md",
+    );
+    expect(findings).toContain("F-TB-IR-01");
+    expect(findings).toContain("CVR_BROKER_REQUIRE=1");
+    const boundary = readRepo("docs/evidence/external/ASSURANCE-BOUNDARY.md");
+    expect(boundary).toMatch(/not third-party certification/i);
+  });
+});
+
+describe("CRI-00 IR-INT honesty controls", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) {
+      try {
+        rmSync(d, { recursive: true, force: true });
+      } catch {
+        /* ignore */
+      }
+    }
+  });
+
+  it("IR-INT-01: refuses INTEGRITY_VERIFIED without broker or lab override", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "cri00-ir01-"));
+    dirs.push(root);
+    const store = createCriStore(path.join(root, "store"), { seedCatalog: true });
+    const artifact = writeArt("ir-int-01", { probe: "cri00", n: 1 });
+    const { source } = ingestResearchSource(store, REPO, {
+      artifactPath: artifact,
+      title: "IR-INT-01 lab",
+      publishedAt: "2024-01-01",
+      seed: "cri00-ir01",
+    });
+    expect(sourceHasBrokerCustody(source)).toBe(false);
+
+    const envMut = process.env as NodeJS.ProcessEnv & {
+      NODE_ENV?: string;
+      CRI_IR_INT_01_LAB_OVERRIDE?: string;
+    };
+    const prevOverride = envMut.CRI_IR_INT_01_LAB_OVERRIDE;
+    const prevNode = envMut.NODE_ENV;
+    delete envMut.CRI_IR_INT_01_LAB_OVERRIDE;
+    envMut.NODE_ENV = "development";
+    try {
+      let code: string | undefined;
+      try {
+        elevateSourceTrust(store, {
+          sourceId: source.id,
+          trustClass: "INTEGRITY_VERIFIED",
+          rationale: "must refuse",
+          acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+        });
+      } catch (e) {
+        expect(e).toBeInstanceOf(CriDomainError);
+        code = (e as CriDomainError).code;
+      }
+      expect(code).toBe("PROMOTION_REFUSED");
+    } finally {
+      if (prevOverride === undefined) delete envMut.CRI_IR_INT_01_LAB_OVERRIDE;
+      else envMut.CRI_IR_INT_01_LAB_OVERRIDE = prevOverride;
+      if (prevNode === undefined) delete envMut.NODE_ENV;
+      else envMut.NODE_ENV = prevNode;
+    }
+  });
+
+  it("IR-INT-02: REQUIRE=1 alone blocks sync ingest", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "cri00-ir02-"));
+    dirs.push(root);
+    const store = new CvrCaseStore(path.join(root, "cvr"));
+    const service = new CvrCaseService(store);
+    const caseId = service.createCase({
+      label: "ir-int-02",
+      synthetic: true,
+      seed: "cri00-ir02",
+    }).case.caseId;
+
+    const prevReq = process.env.CVR_BROKER_REQUIRE;
+    const prevSock = process.env.CVR_EVIDENCE_BROKER_SOCK;
+    process.env.CVR_BROKER_REQUIRE = "1";
+    delete process.env.CVR_EVIDENCE_BROKER_SOCK;
+    try {
+      expect(() =>
+        ingestResearchArtifact(
+          service,
+          store,
+          caseId,
+          {
+            artifactPath: `${FIX}/sensational-pq-break.json`,
+            sourceId: "src-cvr-synthetic",
+            seed: "cri00-ir02-req",
+          },
+          { repoRoot: REPO },
+        ),
+      ).toThrow(/broker custody required/i);
+    } finally {
+      if (prevReq === undefined) delete process.env.CVR_BROKER_REQUIRE;
+      else process.env.CVR_BROKER_REQUIRE = prevReq;
+      if (prevSock === undefined) delete process.env.CVR_EVIDENCE_BROKER_SOCK;
+      else process.env.CVR_EVIDENCE_BROKER_SOCK = prevSock;
+    }
+  });
+
+  it("IR-INT-03: test helpers refuse under NODE_ENV=production", () => {
+    const wa = new WebAuthnService({
+      rpName: "test",
+      rpID: "localhost",
+      origin: "http://localhost",
+      requireUserVerification: false,
+      challengeTtlMs: 60_000,
+    });
+    const envMut = process.env as NodeJS.ProcessEnv & {
+      NODE_ENV?: string;
+      CVR_IDENTITY_TEST_MODE?: string;
+    };
+    const prevNode = envMut.NODE_ENV;
+    const prevTest = envMut.CVR_IDENTITY_TEST_MODE;
+    envMut.NODE_ENV = "production";
+    envMut.CVR_IDENTITY_TEST_MODE = "1";
+    try {
+      expect(() =>
+        wa.injectVerifiedCredentialForTest({
+          credentialId: randomCredentialId(),
+          identityKey: "issuer|sub",
+          publicKey: Buffer.alloc(32),
+          counter: 0,
+          transports: [],
+          createdAt: new Date().toISOString(),
+        }),
+      ).toThrow(/NODE_ENV=production/i);
+    } finally {
+      if (prevNode === undefined) delete envMut.NODE_ENV;
+      else envMut.NODE_ENV = prevNode;
+      if (prevTest === undefined) delete envMut.CVR_IDENTITY_TEST_MODE;
+      else envMut.CVR_IDENTITY_TEST_MODE = prevTest;
+    }
+  });
+});

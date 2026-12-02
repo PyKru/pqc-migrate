@@ -1,6 +1,6 @@
 {
   "assignment": "CRI-00-ENFORCEMENT-ESCALATION-01",
-  "executedAt": "2026-12-01T03:56:56.353Z",
+  "executedAt": "2026-12-02T04:53:32.642Z",
   "scope": "isolated-local-lab",
   "productionProbes": false,
   "results": [
@@ -10,23 +10,23 @@
       "title": "Non-broker sync ingest yields app-mutable local artifact (no integrity-trusted hard gate)",
       "preconditions": "Isolated temp store; CVR_BROKER_REQUIRE unset; CVR_EVIDENCE_BROKER_SOCK unset",
       "expected": "Local mutable path available; no code blocks 'integrity-trusted' labeling",
-      "actual": "local=true mutable=true path=/tmp/cri00-ir-probe-lBNUDb/int01/cvr-case-0e1cdb8671c209b6df1ce524200b7d66/artifacts/1f50de0b42b6fc0a-reduced-round.json",
+      "actual": "local=true mutable=true path=/tmp/cri00-ir-probe-HhcOMi/int01/cvr-case-0e1cdb8671c209b6df1ce524200b7d66/artifacts/1f50de0b42b6fc0a-reduced-round.json",
       "pass": true,
-      "failureClassification": "RESTRICTION_GAP — IR-INT-01 not technically enforced",
-      "remediationOrRestriction": "Keep IR-INT-01 as documentation; require A2/A5 before integrity-trusted use; optional future fail-closed under separate A1",
+      "failureClassification": "RESTRICTION_GAP — local sync path remains; INTEGRITY_VERIFIED elevation gated separately (see elevateSourceTrust / CRI-00 honesty)",
+      "remediationOrRestriction": "IR-INT-01: non-broker local artifacts remain writable; INTEGRITY_VERIFIED elevation refuses without broker or CRI_IR_INT_01_LAB_OVERRIDE=1",
       "evidenceArtifact": "ARP-01 local mutate in isolated store"
     },
     {
       "id": "ARP-02",
       "restriction": "IR-INT-02",
-      "title": "REQUIRE=1 alone does not block sync ingest (bypass of naive posture)",
+      "title": "REQUIRE=1 alone blocks sync ingest (CRI-00 IR-INT-02 fail-closed remediation)",
       "preconditions": "CVR_BROKER_REQUIRE=1; SOCK unset",
-      "expected": "Sync ingest still allowed (documents F-TB-IR-01)",
-      "actual": "ALLOWED — gate needs SOCK && REQUIRE",
+      "expected": "Sync ingest rejected — REQUIRE alone fails closed (historical F-TB-IR-01 at ff9682c preserved)",
+      "actual": "blocked",
       "pass": true,
-      "failureClassification": "MISCONFIGURATION_BYPASS — REQUIRE-alone insufficient",
-      "remediationOrRestriction": "IR-INT-02: mandate SOCK∧REQUIRE or broker custody API for 'broker required' claims",
-      "evidenceArtifact": "ARP-02 require-alone allow"
+      "failureClassification": "NONE — remediated under CRI-00 disposition honesty",
+      "remediationOrRestriction": "IR-INT-02: CVR_BROKER_REQUIRE=1 fails closed; use broker custody API",
+      "evidenceArtifact": "ARP-02 require-alone block"
     },
     {
       "id": "ARP-03",
@@ -67,14 +67,14 @@
     {
       "id": "ARP-06",
       "restriction": "IR-INT-03",
-      "title": "TEST_MODE=1 allows injection even when NODE_ENV=production (no fail-closed)",
+      "title": "TEST_MODE=1 refused when NODE_ENV=production (CRI-00 IR-INT-03 fail-closed)",
       "preconditions": "Isolated process; NODE_ENV=production; CVR_IDENTITY_TEST_MODE=1 (NOT a real production host)",
-      "expected": "Injection succeeds today — documents policy-only prod ban (Medium residual)",
-      "actual": "ALLOWED under NODE_ENV=production + TEST_MODE=1",
+      "expected": "Injection refused under NODE_ENV=production (historical ARP-06 gap remediated; ff9682c preserved)",
+      "actual": "refused under NODE_ENV=production",
       "pass": true,
-      "failureClassification": "POLICY_ONLY_PRODUCTION_BAN — no NODE_ENV fail-closed",
-      "remediationOrRestriction": "IR-INT-03 remains policy; optional A1 fail-closed startup check not authorized here",
-      "evidenceArtifact": "ARP-06 prod-like misconfig allow"
+      "failureClassification": "NONE — remediated under CRI-00 disposition honesty",
+      "remediationOrRestriction": "IR-INT-03: helpers refuse in NODE_ENV=production; production still not inventory-verified",
+      "evidenceArtifact": "ARP-06 prod-like misconfig refuse"
     },
     {
       "id": "ARP-07",

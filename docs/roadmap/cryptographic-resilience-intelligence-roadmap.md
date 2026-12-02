@@ -192,10 +192,10 @@ Do **not** represent as unrestricted PASS. Residuals are part of the verified-wi
 |---|---|
 | Tracking | **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`** |
 | Disposition | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
+| Engineering honesty | **`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`** (lab IR-INT-01…03 gates; not org complete) |
 | RPQM-77 | `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED` |
 | Owners | All **UNKNOWN** |
-| IR-INT-01 | Documentation-only |
-| IR-INT-02 / 03 | Partial **lab** technical evidence; production **unavailable** |
+| IR-INT-01…03 | Partial **lab** technical enforcement (honesty remediations); production **unavailable** |
 
 ### Checklist
 
