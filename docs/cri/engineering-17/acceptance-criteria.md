@@ -5,9 +5,10 @@
 | Pack | CRI-ENGINEERING-17 |
 | Assessment status | **`CRI_CONTROLLED_PILOT_OPERATIONAL_ACCEPTANCE_ASSESSMENT_COMPLETE`** |
 | Assessment verdict | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** |
-| Machine module | `cri/controlled-pilot-acceptance.ts` |
-| Evidence JSON | `docs/evidence/cri/controlled-pilot-acceptance.json` |
-| Tests | `tests/unit/cri/eng17-controlled-pilot-acceptance.test.ts` |
+| Machine module | `cri/controlled-pilot-acceptance.ts` · `cri/eng17-ir-limitations.ts` |
+| Evidence JSON | `docs/evidence/cri/controlled-pilot-acceptance.json` (assessment) · `docs/evidence/cri/eng17-ir-limitations.json` (L-IR17) |
+| Tests | `tests/unit/cri/eng17-controlled-pilot-acceptance.test.ts` · `tests/unit/cri/eng17-ir-limitations.test.ts` |
+| IR limitations honesty | **`CRI_ENG17_IR_LIMITATIONS_HONESTY_COMPLETE`** / **`CRI_ENG17_IR_LIMITATIONS_RETAINED`** |
 
 ## Human criteria
 
@@ -35,11 +36,15 @@
 | M8 | ASSURANCE-BOUNDARY disclaimer file still present with non-certification language |
 | M9 | Forbidden claim strings absent from ENG-17 pack (Phase-3-authorized token, unqualified enterprise-ready claim, continuous-ingestion-is-ready) |
 | M10 | ENG-15 ops status constant remains the implementation status (not overwritten by ENG-17) |
+| M11 | L-IR17-01: ownership §5 checklist rows remain `☐`; no invented owner names |
+| M12 | L-IR17-02: lock class `STRING_DIGEST_PACK_LOCK_NOT_OPS_REPROBE`; ENG-17 assessment digest frozen |
+| M13 | L-IR17-03: L-OPS-01…03 / L-MUT-01/02 retained under pilot constraints; productRemediationCount = 0 |
 
 ## Verify
 
 ```bash
 npm run test:cri -- tests/unit/cri/eng17-controlled-pilot-acceptance.test.ts
+npm run test:cri -- tests/unit/cri/eng17-ir-limitations.test.ts
 # or full CRI suite:
 npm run test:cri
 ```

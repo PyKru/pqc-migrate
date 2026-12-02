@@ -7,6 +7,8 @@
 
 **ENG-17 update:** Controlled-pilot / operational acceptance assessment complete — verdict **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`**. Schema unchanged. Does **not** authorize continuous ingest, scale, Phase 3, or BENCH-03/04.
 
+**ENG-17 IR limitations (L-IR17-01…03):** Engineering honesty **`CRI_ENG17_IR_LIMITATIONS_HONESTY_COMPLETE`**; limitations **`CRI_ENG17_IR_LIMITATIONS_RETAINED`** (blank sponsor checkboxes; string locks ≠ ops re-probe; ENG-16 Low residuals under pilot constraints). No invented owners; no Phase 3 / BENCH / ingest / scale expansion.
+
 **BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. BENCH-03 / BENCH-04 tracks remain **`NOT_AUTHORIZED`** (no workloads).
 
 **Phase 3 kickoff update:** CRI-01 readiness / Phase 3 kickoff gate complete — status **`PHASE_3_KICKOFF_READINESS_COMPLETE`**. Phase 3 implementation remains **`NOT_AUTHORIZED`** (do **not** emit `PHASE_3_AUTHORIZED`). CRI-01 readiness for Phase 3 auth: **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
@@ -338,6 +340,16 @@ Completion status: **`CRI_CONTROLLED_PILOT_OPERATIONAL_ACCEPTANCE_ASSESSMENT_COM
 
 Pack: `docs/cri/engineering-17/`
 
+#### ENG-17 IR limitations honesty (L-IR17-01…03)
+
+- Mode: minimum honest closure / docs / tests only (explicit coordinator grant).
+- Does **not** invent sponsor owners, re-probe ENG-16 ops, product-remediate L-OPS/L-MUT, or expand Phase 3 / BENCH / ingest / scale.
+- Assessment evidence digest frozen; companion evidence: `docs/evidence/cri/eng17-ir-limitations.json`.
+
+Honesty status: **`CRI_ENG17_IR_LIMITATIONS_HONESTY_COMPLETE`**
+
+Retention status: **`CRI_ENG17_IR_LIMITATIONS_RETAINED`**
+
 ---
 
 ## 3. Current position — December 2, 2026
@@ -416,6 +428,7 @@ This section distinguishes engineering permission from assurance approval and or
 | CRI-02 | Explicitly authorized under `CRI-ENGINEERING-01` | Engineering permitted |
 | ENG-16 | Independent review of authorized work — **complete** | Review-only; no new implementation authorization |
 | Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest |
+| ENG-17 IR limitations honesty (L-IR17-01…03) | **Explicitly authorized** (per-slice grant); honesty **complete** | Limitations **retained**; blank sponsor checkboxes; string locks ≠ ops re-probe; no product remediation; not self-approved |
 | CRI-00 | Org disposition pending; engineering honesty complete (lab) | No org risk acceptance; honesty remediations only under explicit grant |
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
 | Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Implementation `NOT_AUTHORIZED`; CRI-01 readiness `NOT_READY_FOR_PHASE3_AUTHORIZATION`; `ACCEPTED_RISK` = 0; not self-approved |
@@ -476,7 +489,8 @@ This section distinguishes engineering permission from assurance approval and or
 - [ ] Preserve all historical assurance verdicts *(ongoing)*.
 - [x] Assess operational pilot readiness using ENG-16 evidence *(ENG-17; explicit grant)*.
 - [x] Confirm operational ownership and reconciliation cadence before any pilot *(ENG-17 pack)*.
-- [ ] Independent review of ENG-17 assessment pack *(reviewer assignment)*.
+- [x] ENG-17 IR limitations honesty lock (L-IR17-01…03) *(docs/tests only; limitations retained)*.
+- [ ] Independent review of ENG-17 assessment pack + L-IR17 honesty *(reviewer assignment)*.
 - [ ] Revisit scale validation only after operational behavior is stable **and** separately authorized.
 - [ ] Reconsider continuous ingestion only after stale-state risk is controlled **and** separately authorized.
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.

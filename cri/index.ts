@@ -19,6 +19,7 @@ export * from "./claim-content";
 export * from "./operator-auth";
 export * from "./operational-reconciliation";
 export * from "./controlled-pilot-acceptance";
+export * from "./eng17-ir-limitations";
 export * from "./cri-00-residual-disposition";
 export { runModuleLweEndToEnd, MODULE_LWE_FIXTURE } from "./cases/module-lwe-e2e";
 export {

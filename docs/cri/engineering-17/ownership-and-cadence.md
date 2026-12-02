@@ -77,3 +77,5 @@ Absence of mutation traffic **never** proves currency (ENG-15/16). The daily flo
 | No continuous ingest enabled | ☐ |
 
 Human checkboxes are filled by the pilot sponsor — not by this engineering assessment alone.
+
+**Honesty lock (L-IR17-01):** while no sponsor has named owners, every row above **must** remain `☐`. Engineering **must not invent** reconcile/research owner names or treat blank boxes as satisfied operational ownership. See [`ir-limitations-honesty.md`](./ir-limitations-honesty.md).

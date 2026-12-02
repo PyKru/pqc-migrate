@@ -1,0 +1,97 @@
+{
+  "engineeringSlice": "CRI-ENGINEERING-17-IR-LIMITATIONS",
+  "honestyStatus": "CRI_ENG17_IR_LIMITATIONS_HONESTY_COMPLETE",
+  "retentionStatus": "CRI_ENG17_IR_LIMITATIONS_RETAINED",
+  "limitationIds": [
+    "L-IR17-01",
+    "L-IR17-02",
+    "L-IR17-03"
+  ],
+  "limitationPosture": {
+    "L-IR17-01": {
+      "title": "sponsor_ownership_checkboxes_unchecked",
+      "honestyClass": "SPONSOR_ACTION_REQUIRED",
+      "engineeringAction": "LOCK_BLANK_CHECKBOXES_NO_INVENTED_OWNERS",
+      "productRemediation": false
+    },
+    "L-IR17-02": {
+      "title": "string_digest_locks_not_ops_reprobe",
+      "honestyClass": "ASSESSMENT_HONESTY_LOCK",
+      "engineeringAction": "LOCK_STRING_DIGEST_GATES_EXPLICITLY",
+      "productRemediation": false
+    },
+    "L-IR17-03": {
+      "title": "eng16_low_residuals_retained_under_pilot",
+      "honestyClass": "PILOT_CONSTRAINT_ACCEPTANCE",
+      "engineeringAction": "RETAIN_L_OPS_L_MUT_UNDER_SINGLE_WRITER_CADENCE",
+      "productRemediation": false
+    }
+  },
+  "retainedEng16LowResiduals": {
+    "L-OPS-01": {
+      "summary": "no_scheduled_daemon",
+      "disposition": "ACCEPT_FOR_PILOT",
+      "constraint": "operator_invoked_cadence"
+    },
+    "L-OPS-02": {
+      "summary": "cooperative_lock_only",
+      "disposition": "ACCEPT_FOR_PILOT",
+      "constraint": "single_writer_host"
+    },
+    "L-OPS-03": {
+      "summary": "multi_writer_os_races_not_probed",
+      "disposition": "DEFER",
+      "constraint": "single_writer_host"
+    },
+    "L-MUT-01": {
+      "summary": "presentation_fields_not_science",
+      "disposition": "ACCEPT_FOR_PILOT",
+      "constraint": "consumer_ignore_presentation_authority"
+    },
+    "L-MUT-02": {
+      "summary": "oob_edits_stale_until_reconcile",
+      "disposition": "ACCEPT_FOR_PILOT",
+      "constraint": "post_edit_reconcile_and_cadence"
+    }
+  },
+  "sponsorChecklistItems": [
+    "Reconcile owner named",
+    "Research owner named",
+    "Sponsor accepts CONDITIONAL ACCEPT + ASSURANCE-BOUNDARY",
+    "Single-writer host confirmed",
+    "Cadence understood (bootstrap / post-edit / daily floor / pre-readout)",
+    "ENG-15 runbook linked in pilot runbook set",
+    "No continuous ingest enabled"
+  ],
+  "checkboxUncheckedMarker": "☐",
+  "stringLockClass": "STRING_DIGEST_PACK_LOCK_NOT_OPS_REPROBE",
+  "pinnedAssessment": {
+    "assessmentStatus": "CRI_CONTROLLED_PILOT_OPERATIONAL_ACCEPTANCE_ASSESSMENT_COMPLETE",
+    "assessmentVerdict": "CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS",
+    "eng16Verdict": "VERIFIED_WITH_LIMITATIONS",
+    "capabilityTip": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+    "schemaVersion": "cri-srm-1.6.0"
+  },
+  "ownersInventedCount": 0,
+  "productRemediationCount": 0,
+  "nonClaims": [
+    "not_sponsor_owners_named_by_engineering",
+    "not_ops_behavior_reprobed_in_this_slice",
+    "not_eng16_low_residuals_product_remediated",
+    "not_phase_3_authorized",
+    "not_bench_workloads_authorized",
+    "not_continuous_ingest_or_scale_authorized",
+    "not_rewrite_of_eng17_assessment_digest",
+    "not_independent_review_self_approval",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/cri/engineering-17/README.md",
+    "docs/cri/engineering-17/operational-acceptance-assessment.md",
+    "docs/cri/engineering-17/ownership-and-cadence.md",
+    "docs/cri/engineering-17/acceptance-criteria.md",
+    "docs/cri/engineering-17/ir-limitations-honesty.md"
+  ],
+  "evidencePath": "docs/evidence/cri/eng17-ir-limitations.json",
+  "digest": "14eea1b1d16bcda0f46657bc33b4ca0db4e5c9053c4aeb62a1e50780f10561cd"
+}

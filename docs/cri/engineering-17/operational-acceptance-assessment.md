@@ -89,6 +89,8 @@ Per master roadmap: remediate Low residuals **only if** they block a named pilot
 
 No Low residual requires product remediation to enter a **controlled** pilot under these constraints. Ops hardening / monitoring beyond this pack remains a **separate** gated activity.
 
+**L-IR17-03 honesty:** these ENG-16 Low residuals remain **retained** under pilot constraints — see [`ir-limitations-honesty.md`](./ir-limitations-honesty.md). This assessment does **not** product-remediate them.
+
 ---
 
 ## 6. Acceptance decision

@@ -15,7 +15,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | Discovery / inventory / intelligence foundation | Implemented; multiple assurance tracks closed with retained limitations |
 | CVR-01 Phase 1–2 (TBEAR) | Independently verified with limitations |
 | CRI-01 / CRI-02 through ENG-16 | Research-to-impact + operational reconciliation coherent; independently reviewed with limitations |
-| ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; independent review of ENG-17 pending |
+| ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; independent review pending |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
 | Phase 3 · CRI-03/04/05 | Kickoff readiness gate complete — Phase 3 implementation still **`NOT_AUTHORIZED`**; CRI-03/04/05 unauthorized |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
