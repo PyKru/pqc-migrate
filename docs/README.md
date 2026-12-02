@@ -4,7 +4,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 
 **Approach:** evidence-driven, auditable, security-conscious discovery of quantum-vulnerable cryptography; parameter-aware research-to-impact analysis; controlled migration support. Documentation ≠ implementation ≠ independent assurance ≠ third-party certification. Lab and synthetic results are never production accuracy claims.
 
-**Current baseline (CRI product tip for scientific/ops eval):** `944612e` · schema `cri-srm-1.6.0` · ENG-16 `VERIFIED_WITH_LIMITATIONS`.
+**Current baseline (CRI product tip for scientific/ops eval):** `944612e` · schema `cri-srm-1.6.0` · ENG-16 `VERIFIED_WITH_LIMITATIONS` · ENG-17 `CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`.
 
 ---
 
@@ -15,13 +15,14 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | Discovery / inventory / intelligence foundation | Implemented; multiple assurance tracks closed with retained limitations |
 | CVR-01 Phase 1–2 (TBEAR) | Independently verified with limitations |
 | CRI-01 / CRI-02 through ENG-16 | Research-to-impact + operational reconciliation coherent; independently reviewed with limitations |
+| ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; independent review of ENG-17 pending |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
 | Phase 3 · CRI-03/04/05 | **Not authorized** |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
 | BENCH-03 / BENCH-04 | Proposal only — both tracks `NOT_AUTHORIZED` |
 | Enterprise readiness | **Not claimed** |
 
-**Next authorized direction (when decided):** controlled-pilot / operational acceptance using ENG-16 evidence — not automatic continuous ingest, scale expansion, or unqualified enterprise claims.
+**Next gated directions (each needs its own grant):** ENG-17 independent review · ops hardening beyond cadence docs · scale validation · continuous ingest — **not** automatic feature expansion or unqualified enterprise claims.
 
 **App docs landing:** `npm run dev` → `/docs` (dashboard `/`).  
 **Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md).
@@ -33,7 +34,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | Folder / doc | Contents |
 |--------------|----------|
 | [`roadmap/`](./roadmap/) | **Authoritative roadmaps** (platform master + CRI execution) |
-| [`cri/`](./cri/) | CRI engineering packs ENG-01…16 + shared research model |
+| [`cri/`](./cri/) | CRI engineering packs ENG-01…17 + shared research model |
 | [`cri-01/`](./cri-01/) | CRI-01 architecture / taxonomy / semantics proposals |
 | [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold packs |
 | [`assurance/`](./assurance/) | E2E exposure-decision, INV-CUST, CVR exercise packs |
@@ -95,7 +96,8 @@ Shared parameter-aware research model → foundations → complexity → multi-a
 |------|------|
 | [`cri-01/`](./cri-01/) | Architecture proposal, foundation taxonomy, claim semantics, trust dependencies |
 | [`cri/shared-research-model/`](./cri/shared-research-model/) | Entity model, ERD, states, provenance |
-| [`cri/engineering-01/`](./cri/engineering-01/) … [`engineering-16/`](./cri/engineering-16/) | Authorized ENG slices (implementation + independent reviews) |
+| [`cri/engineering-01/`](./cri/engineering-01/) … [`engineering-17/`](./cri/engineering-17/) | Authorized ENG slices (implementation, reviews, ENG-17 pilot acceptance) |
+| [`cri/engineering-17/`](./cri/engineering-17/) | Controlled-pilot / ops acceptance assessment (conditional) |
 | [`cri/engineering-15/`](./cri/engineering-15/) | Operational reconciliation MVP (`cri-srm-1.6.0`) |
 | [`cri/engineering-16/independent-review.md`](./cri/engineering-16/independent-review.md) | ENG-16 verdict `VERIFIED_WITH_LIMITATIONS` |
 | [`cvr-01/cri-00/`](./cvr-01/cri-00/) | CRI-00 external decision hold, escalation, monitoring |

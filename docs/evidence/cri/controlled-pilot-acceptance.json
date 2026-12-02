@@ -1,0 +1,31 @@
+{
+  "engineeringSlice": "CRI-ENGINEERING-17",
+  "status": "CRI_CONTROLLED_PILOT_OPERATIONAL_ACCEPTANCE_ASSESSMENT_COMPLETE",
+  "assessmentVerdict": "CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS",
+  "eng16Verdict": "VERIFIED_WITH_LIMITATIONS",
+  "capabilityTip": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "schemaVersion": "cri-srm-1.6.0",
+  "constraints": [
+    "local_first",
+    "single_writer",
+    "operator_invoked_reconcile",
+    "named_ownership_and_cadence_required",
+    "no_scheduled_daemon_required_for_pilot"
+  ],
+  "nonClaims": [
+    "not_enterprise_ready",
+    "not_continuous_ingestion_ready",
+    "not_phase_3_authorized",
+    "not_cri_00_disposition",
+    "not_bench_03_04_authorized",
+    "not_independent_review_of_eng17"
+  ],
+  "packDocuments": [
+    "docs/cri/engineering-17/README.md",
+    "docs/cri/engineering-17/operational-acceptance-assessment.md",
+    "docs/cri/engineering-17/ownership-and-cadence.md",
+    "docs/cri/engineering-17/acceptance-criteria.md"
+  ],
+  "evidencePath": "docs/evidence/cri/controlled-pilot-acceptance.json",
+  "digest": "38a2ed03314dd697400dc9ca1ccccf6f4c436886c94fc20edeb4787b280f0299"
+}
