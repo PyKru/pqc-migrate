@@ -1,0 +1,78 @@
+/**
+ * CRI-Assurance capability façade (TX-P6-ASR first slice / CRI-TRANSFORM-01-B15).
+ *
+ * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text).
+ * Intentionally **not** a `export * from "../../cvr"` barrel.
+ *
+ * Preserves evidence-broker auth, reviewer identity/authorization surfaces, and
+ * case state-machine guards. Does **not** provide APIs to rewrite historical
+ * assurance verdicts or weaken CRI-00 / disclaimer text.
+ */
+
+export {
+  CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE,
+  CRI_ASSURANCE_CAPABILITY_ID,
+  CRI_ASSURANCE_EXTRACTION,
+  assuranceFacadeWeakensEvidenceIsolation,
+  assuranceFacadeWeakensIdentityAuth,
+  assuranceFacadeRewritesVerdicts,
+} from "./boundary";
+export type { CriAssuranceExtractionStatus } from "./boundary";
+
+/** Shared assurance-boundary SoT — byte-stable disclaimer (never weaken). */
+export {
+  ASSURANCE_BOUNDARY_CONTEXT,
+  ASSURANCE_BOUNDARY_DISCLAIMER,
+  ASSURANCE_BOUNDARY_FLAGS,
+} from "../../shared/domain/evidence/assurance-boundary";
+
+/** Evidence broker — auth + content-addressed store (isolation preserved). */
+export {
+  signBrokerRequest,
+  verifyBrokerRequest,
+  EvidenceBrokerClient,
+  EvidenceObjectStore,
+  sha256Hex,
+} from "../../cvr/evidence-broker";
+export type {
+  BrokerConfig,
+  BrokerOp,
+  BrokerRequest,
+  BrokerResponse,
+  EvidenceManifest,
+  VerifiedSnapshot,
+} from "../../cvr/evidence-broker";
+
+/** Reviewer identity / authorization — do not bypass these gates. */
+export {
+  AUTHORIZATION_POLICY_VERSION,
+  ReviewerAuthorizationService,
+  ReviewAttestationService,
+  buildReviewSubject,
+  subjectDigest,
+} from "../../cvr/identity";
+export type {
+  CaseAuthorization,
+  ReviewSubject,
+  ReviewerRole,
+  StableIdentity,
+} from "../../cvr/identity";
+
+/** Case state machine — transition guards only (not verdict rewriting). */
+export {
+  CVR_CASE_STATES,
+  canTransition,
+  assertTransition,
+  allowedTransitions,
+} from "../../cvr/state-machine";
+
+/**
+ * Honesty markers for CRI-00 / org-authoritative posture (blocked under EXTERNAL_HOLD).
+ * Does not reopen holds or invent ACCEPTED_RISK owners.
+ */
+export {
+  PHASE3_CRI00_TRACKING,
+  PHASE3_ACCEPTED_RISK_COUNT,
+  PHASE3_ORG_AUTHORITATIVE_CONFIRMED_STATE,
+  PHASE3_AUTHORIZED_TRUST_CLASS,
+} from "../../cvr/phase-3-authorization";

@@ -73,7 +73,7 @@ Root `AGENTS.md` is Next.js agent-rules stub only.
 ## Architectural snapshot (see dependency-map)
 
 - **352** cross-package import edges = **Phase 0 / pre-`shared` baseline** enforcer metric (`PHASE0_CROSS_PACKAGE_EDGE_COUNT`). An earlier draft figure of **666** is **withdrawn** (IR L-01).
-- Tip live counts: B02 **353**; B03 **355**; B04 **361**; B05 **365**; B06 **367**; B07 **369**; B08 **371**; B09 **373**; B10 **375**; B11 **378**; B12 **387**; B13 **394**; B14 **402** (capabilities/pqc_migration façade). Do not confuse Phase-0 **352** with tip live counts (IR L-03).
+- Tip live counts: B02 **353**; B03 **355**; B04 **361**; B05 **365**; B06 **367**; B07 **369**; B08 **371**; B09 **373**; B10 **375**; B11 **378**; B12 **387**; B13 **394**; B14 **402**; B15 **410** (capabilities/assurance façade). Do not confuse Phase-0 **352** with tip live counts (IR L-03).
 - **5** known package cycles involving `core` / `engines` / `migration` / `discovery` / `infrastructure`.
 - Dual inventory: Model A `migration/discovery/types.ts` vs Model B `discovery/types.ts` — labeled in `shared/domain/assets/` per ADR 0002; **not merged**.
 - Platform (`core`) imports capability (`migration`) — primary coupling debt for shared-domain work.

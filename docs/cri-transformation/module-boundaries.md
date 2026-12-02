@@ -92,6 +92,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-P5-PQM` / `TX-B14-001` — non-empty `capabilities/pqc_migration/` package boundary + curated façade over `migration/` SoT (**planning + assessment + Model A labels** only). Planning ≠ execution ≠ cutover; no production migrate auth. Execution APIs stay in `migration/execution`.
 
-## Next authorized slice (after B14 IR)
+## B15 follow-on (TX-P6-ASR first slice — Assurance boundary + façade)
 
-Prefer Assurance façade (`capabilities/assurance`) *or* next reversible single-module extraction under ri/discovery/pqm — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P6-ASR` / `TX-B15-001` — non-empty `capabilities/assurance/` package boundary + curated façade over `cvr/` SoT (disclaimer, evidence-broker auth, reviewer identity/authz, state-machine guards, CRI-00 honesty markers). Does **not** weaken evidence isolation / identity / auth; does **not** rewrite verdicts.
+
+## Next authorized slice (after B15 IR)
+
+Prefer next reversible single-module extraction under an existing capability façade *or* deepen shared-contract consumers — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
