@@ -63,6 +63,10 @@ Corpus **v1**, 5 fixtures, hand labels — precision/recall asserted ≥0.6 on t
 
 ## Final milestone decision
 
-### HARDENING COMPLETE — READY FOR INDEPENDENT VERIFICATION
+### HARDENING COMPLETE — INDEPENDENTLY VERIFIED WITH LIMITATIONS
 
-P0 closed with regressions; P1/P2 delivered scoped improvements and corpus. Next step: independent re-check of ADV-DISC-* against this tree — **not** a production-readiness declaration.
+Store Independent Review (`DISC-ACCURACY-IR`) disposition: **PASS_WITH_LIMITATIONS**. Tip-facing record: [`accuracy-hardening-independent-review-disposition.md`](./accuracy-hardening-independent-review-disposition.md) (reviewed tip `1c4012e`).
+
+P0 ADV-DISC-001..003 and P1 ADV-DISC-005/006 independently re-verified closed. L-DISC-IR-01…07 retained (follow-on Worker IDs for 004/007/008 tipped separately — do not conflate). Tip honesty land: **NOT APPROVED** (SoD). **Not** a production-accuracy or certification claim.
+
+Historical implementer handoff language was `HARDENING COMPLETE — READY FOR INDEPENDENT VERIFICATION` until store IR closed.

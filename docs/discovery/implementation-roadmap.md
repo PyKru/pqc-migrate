@@ -11,7 +11,8 @@
 
 ## Next
 
-- Independent discovery review / labeled corpus growth  
+- Accuracy hardening IR closed **PASS_WITH_LIMITATIONS** — tip disposition [`accuracy-hardening-independent-review-disposition.md`](./accuracy-hardening-independent-review-disposition.md) (not production accuracy)  
+- Labeled corpus growth beyond v1 floor (separate grant)  
 - Cloud collectors with explicit permission model  
 - Deeper language coverage with precision evaluation  
 - Wire inventory priorities into migration planning APIs without silent inference promotion  

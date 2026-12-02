@@ -6,6 +6,8 @@
 **Package:** `0.1.0`  
 **Date:** 2026-11-30
 
+> **Later update (additive — does not rewrite this frozen snapshot):** After Priority 0–1 hardening landed, store `DISC-ACCURACY-IR` recorded **PASS_WITH_LIMITATIONS** (reviewed tip `1c4012e`). Tip disposition: [`accuracy-hardening-independent-review-disposition.md`](./accuracy-hardening-independent-review-disposition.md). This document remains the **pre-hardening** adversarial baseline.
+
 ## Scope and methodology
 
 Independently reproduced baseline, traced `discovery/` pipeline through source, and adversarially probed TLS, certificates, source/deps, identity/dedupe, and CBOM. Claims in README/demo were treated as hypotheses until verified.

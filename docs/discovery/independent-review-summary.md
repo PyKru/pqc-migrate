@@ -5,6 +5,8 @@
 **Tests reproduced:** discovery 11/11 · full 254/254  
 **Production code changed during review:** **No**
 
+> **Later update (additive):** Store `DISC-ACCURACY-IR` later closed post-hardening re-verification with **PASS_WITH_LIMITATIONS** — tip disposition [`accuracy-hardening-independent-review-disposition.md`](./accuracy-hardening-independent-review-disposition.md). The decision below is the **frozen pre-hardening** summary only.
+
 ## Decision (exactly one)
 
 ### READY FOR DISCOVERY ACCURACY & INTELLIGENCE HARDENING

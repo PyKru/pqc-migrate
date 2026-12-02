@@ -1,16 +1,20 @@
 # Discovery known limitations
 
+Accuracy hardening Independent Review (`DISC-ACCURACY-IR`) closed **PASS_WITH_LIMITATIONS** — tip disposition [`accuracy-hardening-independent-review-disposition.md`](./accuracy-hardening-independent-review-disposition.md). Limitations below (incl. L-DISC-IR-*) **travel** with any accuracy citation. **Not** production accuracy.
+
 | Limitation | Detail |
 |------------|--------|
 | Synthetic lab ≠ enterprise | `examples/discovery-lab` is labeled synthetic |
-| Source patterns | Narrow JS/TS/Python/Go/Java heuristics — not universal SAST |
+| Source patterns | Narrow JS/TS/Python/Go/Java heuristics — not universal SAST (L-DISC-IR-04: no AST/reachability) |
 | Dependencies inferred | Manifest presence ≠ runtime use |
 | SSH config ≠ session | Declared algorithms only |
-| No cloud collectors | Load balancers / ACM / K8s not implemented |
-| Precision/recall | Fixture corpus is small; no production accuracy claim |
-| TLS advertise vs negotiate | Probe observes negotiated/accepted suites under budget — not full server capability matrix; probe-accepted flagged non-advertisement |
+| No cloud collectors | Load balancers / ACM / K8s not implemented (ADV-DISC-009) |
+| Precision/recall | Corpus v1 floor only (L-DISC-IR-05); no production accuracy claim |
+| TLS advertise vs negotiate | Probe observes negotiated/accepted suites under budget — not full server capability matrix; probe-accepted flagged non-advertisement (L-DISC-IR-01 residual class) |
 | TLS 1.3 KEX group | Node inventory probe does not expose selected named group; KEX may remain unknown while cert PK is recorded |
-| Confidence bands | Ordinal honesty scores from evidence class — not calibrated probabilities or production accuracy |
+| Confidence bands | Ordinal honesty scores from evidence class — not calibrated probabilities or production accuracy (L-DISC-IR-02) |
+| OpenSSL dependency | Cert signature extract uses host `openssl`; fail-closed omit when absent (L-DISC-IR-06) |
+| KeyUsage coarseness | Empty `keyUsage` defaults roles coarsely (L-DISC-IR-07) |
 | OpenSSL OQS | Not required for discovery engine |
 | Independent attestation | Inventory JSON is local evidence, not third-party attestation |
 

@@ -160,7 +160,7 @@ Honesty rules for this track: **no fabricated reviewers**, provisional labels â‰
 |------|------|
 | [`assurance/end-to-end-exposure-decision/`](./assurance/end-to-end-exposure-decision/) | E2E exposure-decision independent review + remediations |
 | [`assurance/inventory-custody/`](./assurance/inventory-custody/) | INV-CUST remediation + IR tip disposition **`PASS_WITH_LIMITATIONS`** (L-INV-CUST-IR retained; tip honesty NOT APPROVED) |
-| [`discovery/`](./discovery/) | Discovery architecture, passive network, SEM, accuracy |
+| [`discovery/`](./discovery/) | Discovery architecture, passive network, SEM, accuracy â€” hardening IR **`PASS_WITH_LIMITATIONS`** ([`discovery/accuracy-hardening-independent-review-disposition.md`](./discovery/accuracy-hardening-independent-review-disposition.md); not production accuracy; tip honesty land NOT APPROVED) |
 | [`intelligence/`](./intelligence/) | Knowledge model, exposure assessment, recommendations |
 
 ---

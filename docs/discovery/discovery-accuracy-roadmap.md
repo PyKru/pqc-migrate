@@ -1,6 +1,6 @@
 # Discovery accuracy & intelligence roadmap
 
-Derived from independent review at `1014174`. **Do not expand collectors until Priority 0–1 land.**
+Derived from independent review at `1014174`. Priority 0–1 hardening + store `DISC-ACCURACY-IR` **PASS_WITH_LIMITATIONS** are on tip (disposition: [`accuracy-hardening-independent-review-disposition.md`](./accuracy-hardening-independent-review-disposition.md)). **Do not** treat that as production accuracy or a grant to expand collectors without a new scope.
 
 ## Recommended execution order
 
@@ -8,7 +8,7 @@ Derived from independent review at `1014174`. **Do not expand collectors until P
 2. **Triage** — accept ADV-DISC-001..009; separate defects vs design limits.  
 3. **Approve hardening scope** — Priority 0–2 only for next milestone.  
 4. **Implement + regression tests** — no new cloud collectors.  
-5. **Independent re-verification** — re-run labeled corpus + CBOM authoritative validate.
+5. **Independent re-verification** — **Done** — store `DISC-ACCURACY-IR` **PASS_WITH_LIMITATIONS** (reviewed tip `1c4012e`; tip disposition above). L-DISC-IR residuals retained; **not** production accuracy.
 
 ## Priority 0 — Correctness (blockers)
 
