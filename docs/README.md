@@ -19,7 +19,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
 | Phase 3 · CRI-03/04/05 | **Not authorized** |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
-| BENCH-03 / BENCH-04 | Proposal only — both tracks `NOT_AUTHORIZED` |
+| BENCH-03 / BENCH-04 | Gate resolution complete — both tracks still `NOT_AUTHORIZED` |
 | Enterprise readiness | **Not claimed** |
 
 **Next gated directions (each needs its own grant):** ENG-17 independent review · ops hardening beyond cadence docs · scale validation · continuous ingest — **not** automatic feature expansion or unqualified enterprise claims.
@@ -45,7 +45,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`bench-02-r3-evaluation/`](./bench-02-r3-evaluation/) | Holdout custody / independent-gold blocker record |
 | [`bench-02-external-review/`](./bench-02-external-review/) | EXT-SCI-01 blinded engagement prep (unsent) |
 | [`ext-sci-02-review/`](./ext-sci-02-review/) | Reviewer identification strategy (0 contacts sent) |
-| [`bench-auth/`](./bench-auth/) | BENCH-03/04 authorization proposals + gate status |
+| [`bench-auth/`](./bench-auth/) | BENCH-03/04 authorization proposals + gate resolution (`NOT_AUTHORIZED`) |
 | [`intelligence/`](./intelligence/) | Vulnerability intelligence (research → exposure → recommend) |
 | [`discovery/`](./discovery/) | Cryptographic discovery engine |
 | [`design/`](./design/) | Architecture, threat model, product map, vision |
@@ -134,7 +134,7 @@ Honesty rules for this track: **no fabricated reviewers**, provisional labels �
 | [`bench-02-r3-evaluation/`](./bench-02-r3-evaluation/) | Independent-gold / holdout custody blocker record |
 | [`bench-02-external-review/`](./bench-02-external-review/) | EXT-SCI-01 blinded packet (preparation only) |
 | [`ext-sci-02-review/`](./ext-sci-02-review/) | Candidate ID + unsent outreach drafts |
-| [`bench-auth/`](./bench-auth/) | BENCH-03 scale + BENCH-04 CBOM proposals; gate = `NOT_AUTHORIZED` |
+| [`bench-auth/`](./bench-auth/) | BENCH-03 scale + BENCH-04 CBOM proposals; gate resolution complete; tracks = `NOT_AUTHORIZED` |
 
 ---
 

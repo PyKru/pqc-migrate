@@ -1,6 +1,8 @@
 # Track B — BENCH-04 CBOM and Ecosystem Interoperability (Proposal)
 
-**Implementation status:** **NOT AUTHORIZED** until Request B is approved  
+**Implementation status:** **`NOT_AUTHORIZED`** until Request B is approved  
+
+**Gate-resolution status:** `BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE` (enforcement only — not Request B APPROVED)  
 **Proposed product pin:** unmodified `944612e` / `cri-srm-1.6.0`  
 **Focus:** External-format compatibility and **semantic** preservation (not parse-success alone)
 

@@ -1,6 +1,8 @@
 # Track A — BENCH-03 Scale and Operational Reliability (Proposal)
 
-**Implementation status:** **NOT AUTHORIZED** until Request A is approved  
+**Implementation status:** **`NOT_AUTHORIZED`** until Request A is approved  
+
+**Gate-resolution status:** `BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE` (enforcement only — not Request A APPROVED)  
 **Proposed product pin:** unmodified `944612e` / `cri-srm-1.6.0`  
 **Nature of workloads:** Deterministic **synthetic** performance/reliability fixtures — explicitly separated from scientific accuracy corpora (BENCH-02*)
 

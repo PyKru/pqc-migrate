@@ -7,6 +7,8 @@
 
 **ENG-17 update:** Controlled-pilot / operational acceptance assessment complete — verdict **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`**. Schema unchanged. Does **not** authorize continuous ingest, scale, Phase 3, or BENCH-03/04.
 
+**BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. BENCH-03 / BENCH-04 tracks remain **`NOT_AUTHORIZED`** (no workloads).
+
 ---
 
 ## 1. Executive project status
@@ -413,6 +415,7 @@ This section distinguishes engineering permission from assurance approval and or
 | ENG-16 | Independent review of authorized work — **complete** | Review-only; no new implementation authorization |
 | Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest |
 | CRI-00 | Org disposition pending; engineering honesty complete (lab) | No org risk acceptance; honesty remediations only under explicit grant |
+| BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
 | Phase 3 | Not authorized | Must receive separate explicit authorization |
 | CRI-03 | Not authorized | Must receive separate explicit authorization |
 | CRI-04 | Not authorized | Must receive separate explicit authorization |
@@ -474,7 +477,9 @@ This section distinguishes engineering permission from assurance approval and or
 - [ ] Revisit scale validation only after operational behavior is stable **and** separately authorized.
 - [ ] Reconsider continuous ingestion only after stale-state risk is controlled **and** separately authorized.
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.
+- [x] Resolve BENCH-03/04 authorization-gate enforcement honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
 - [ ] Obtain explicit approval before Phase 3 or CRI-03/04/05 work.
+- [ ] Obtain explicit per-track APPROVED before BENCH-03 or BENCH-04 workloads.
 
 ## 9. Overall project conclusion
 

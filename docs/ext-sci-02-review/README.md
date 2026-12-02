@@ -6,7 +6,7 @@
 **Accepted engagements:** **None**  
 **Independent validation claimed:** **No**  
 **Holdout:** remains `NOT_SEALED`  
-**BENCH-03 / BENCH-04:** remain `NOT_AUTHORIZED` (`cf67d30`)
+**BENCH-03 / BENCH-04:** remain `NOT_AUTHORIZED` (gate resolution complete; tracks still gated)
 
 ## Deliverables
 

@@ -1,6 +1,9 @@
 {
-  "auditId": "bench-auth-gate-2026-12-01",
+  "auditId": "bench-auth-gate-resolution-2026-12-02",
+  "engineeringSlice": "BENCH-AUTH-GATE-RESOLUTION",
+  "gateResolutionStatus": "BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE",
   "proposalCommit": "912304297657cc8c279f0d10291aae989bbf76bb",
+  "priorGateAuditCommit": "cf67d302490bba959f3409821de6b9f4346bdda9",
   "controlsFile": "docs/bench-auth/authorization-request.md",
   "externalScientificEngagementPackage": "c55b6bc2c248c278c2fdc107dc23278480d17a7d",
   "scientificValidation": "BENCHMARK_REMEDIATION_REQUIRED",
@@ -11,11 +14,14 @@
       "state": "NOT_AUTHORIZED",
       "approvalEvidence": null,
       "implementationArtifactsCreated": false,
+      "executionTreeAbsent": true,
       "rejectedInferences": [
         "proposal-commit-alone",
         "combined-authorization",
         "ext-sci-01-package",
-        "scientific-remediation-status"
+        "scientific-remediation-status",
+        "gate-resolution-slice-as-track-approval",
+        "coordinator-gate-enforcement-as-approval"
       ]
     },
     "BENCH-04": {
@@ -23,14 +29,18 @@
       "state": "NOT_AUTHORIZED",
       "approvalEvidence": null,
       "implementationArtifactsCreated": false,
+      "executionTreeAbsent": true,
       "rejectedInferences": [
         "proposal-commit-alone",
         "combined-authorization",
         "ext-sci-01-package",
-        "scientific-remediation-status"
+        "scientific-remediation-status",
+        "gate-resolution-slice-as-track-approval",
+        "coordinator-gate-enforcement-as-approval"
       ]
     }
   },
   "enforcementAction": "STOP_NO_IMPLEMENTATION",
-  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b"
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "evidencePath": "docs/evidence/bench/authorization-gate.json"
 }

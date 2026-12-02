@@ -62,3 +62,16 @@ Even if A and/or B are approved:
 ## 4. Default if no response
 
 Treat both tracks as **not authorized**. Remain stopped at this boundary.
+
+## 5. Gate-resolution record (engineering — not track approval)
+
+| Field | Value |
+|---|---|
+| Slice | `BENCH-AUTH-GATE-RESOLUTION` |
+| Status | `BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE` |
+| Date | 2026-12-02 |
+| Effect on Request A / Request B | **None** — both tracks remain `NOT_AUTHORIZED`; APPROVED remains unchecked |
+| Narrative | [`gate-resolution.md`](./gate-resolution.md) |
+| Evidence | [`docs/evidence/bench/authorization-gate.json`](../evidence/bench/authorization-gate.json) |
+
+This section records that the **authorization gate** was machine-locked under an explicit per-slice grant. It is **not** human APPROVED evidence for BENCH-03 or BENCH-04 implementation.
