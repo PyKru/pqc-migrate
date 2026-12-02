@@ -1,0 +1,104 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeee0001",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-02T00:00:00.000Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "bench-04-synthetic-producer",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "bench-04-synthetic-estate",
+      "version": "1.0.0"
+    },
+    "properties": [
+      {
+        "name": "pqcmigrate:private-keys-included",
+        "value": "false"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench04:alg:rsa-2048",
+      "name": "RSA-2048",
+      "description": "Synthetic RSA algorithm asset",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "2048",
+          "cryptoFunctions": ["keygen", "encrypt"]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcmigrate:origin",
+          "value": "bench-04-synthetic"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench04:cert:example",
+      "name": "example.local",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=example.local",
+          "issuerName": "CN=Bench04 Test CA",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2027-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "bench04:alg:rsa-2048"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "medium"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench04:proto:tls13",
+      "name": "TLS",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:assessment-status",
+          "value": "assessed"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "bench04:cert:example",
+      "dependsOn": ["bench04:alg:rsa-2048"]
+    },
+    {
+      "ref": "bench04:proto:tls13",
+      "dependsOn": ["bench04:cert:example"]
+    }
+  ]
+}

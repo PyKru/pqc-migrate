@@ -1,7 +1,7 @@
 {
   "engineeringSlice": "BENCH-AUTH-GATE-RESOLUTION",
   "gateResolutionStatus": "BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE",
-  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "enforcementAction": "STOP_UNAUTHORIZED_TRACKS_ONLY",
   "controlsFile": "docs/bench-auth/authorization-request.md",
   "proposalCommit": "912304297657cc8c279f0d10291aae989bbf76bb",
   "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
@@ -26,10 +26,10 @@
     },
     "BENCH-04": {
       "name": "CBOM and Ecosystem Interoperability",
-      "state": "NOT_AUTHORIZED",
-      "approvalEvidence": null,
-      "implementationArtifactsCreated": false,
-      "executionTreeAbsent": true,
+      "state": "AUTHORIZED",
+      "approvalEvidence": "docs/bench-auth/authorization-request.md §2 Request B APPROVED (ENG-ORCH-01 BENCH-04-WL)",
+      "implementationArtifactsCreated": true,
+      "executionTreeAbsent": false,
       "rejectedInferences": [
         "proposal-commit-alone",
         "combined-authorization",
@@ -42,7 +42,6 @@
   },
   "nonClaims": [
     "not_bench_03_implementation_authorized",
-    "not_bench_04_implementation_authorized",
     "not_phase_3_authorized",
     "not_cri_01_05_product_authorized",
     "not_continuous_ingestion_ready",
@@ -51,7 +50,8 @@
     "not_independent_scientific_validation",
     "not_enterprise_ready",
     "not_org_accepted_risk",
-    "not_self_approved"
+    "not_self_approved",
+    "not_bench_04_self_approved"
   ],
   "packDocuments": [
     "docs/bench-auth/README.md",
@@ -64,5 +64,5 @@
     "docs/bench-auth/bench-04-cbom-interoperability-proposal.md"
   ],
   "evidencePath": "docs/evidence/bench/authorization-gate.json",
-  "digest": "f6cc2b8b1d9a21ae9ca447e5b4268800947803d069d6d4bf4c47adc07b7cd2cf"
+  "digest": "364eae91c2ced1afffd3dc71a8f71bc84fc6317092fbe5eeecda47eaa03d30d6"
 }

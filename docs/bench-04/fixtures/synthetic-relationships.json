@@ -1,0 +1,65 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeee0004",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-02T00:00:00.000Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "bench-04-relationship-producer",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench04:key:leaf",
+      "name": "ECDSA-P256",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "primitive": "sig",
+          "parameterSetIdentifier": "P-256"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "high"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench04:alg:ecdsa",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "sig",
+          "parameterSetIdentifier": "ECDSA-P256"
+        }
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "bench04:lib:non-crypto",
+      "name": "not-a-crypto-asset"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "bench04:key:leaf",
+      "dependsOn": ["bench04:alg:ecdsa"]
+    },
+    {
+      "ref": "bench04:alg:ecdsa",
+      "dependsOn": []
+    }
+  ]
+}

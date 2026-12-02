@@ -1,10 +1,10 @@
 /**
- * BENCH-03 / BENCH-04 authorization-gate resolution lock.
+ * BENCH-03 / BENCH-04 authorization-gate resolution lock + live per-track state.
  *
- * Completes the *gate-resolution* honesty pack under an explicit per-slice
- * grant. Does **not** authorize BENCH-03/04 workload implementation, product
- * changes, Phase 3, CRI-01…05 capability, continuous ingest/scale, or org
- * ACCEPTED_RISK inventing.
+ * Gate-resolution honesty (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`)
+ * remains complete. Live track state is per-track: BENCH-03 stays
+ * `NOT_AUTHORIZED`; BENCH-04 is `AUTHORIZED` after Request B APPROVED under
+ * ENG-ORCH-01 `BENCH-04-WL`.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -17,11 +17,17 @@ export const BENCH_AUTH_ENGINEERING_SLICE =
 export const BENCH_AUTH_GATE_RESOLUTION_STATUS =
   "BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE" as const;
 
-/** Per-track implementation authorization — still absent. */
+/** Default / BENCH-03 track state. */
 export const BENCH_AUTH_TRACK_STATE = "NOT_AUTHORIZED" as const;
 
+export const BENCH_AUTH_TRACK_STATE_AUTHORIZED = "AUTHORIZED" as const;
+
+/**
+ * Live enforcement: stop unauthorized tracks only.
+ * BENCH-04 workloads are permitted after Request B APPROVED.
+ */
 export const BENCH_AUTH_ENFORCEMENT_ACTION =
-  "STOP_NO_IMPLEMENTATION" as const;
+  "STOP_UNAUTHORIZED_TRACKS_ONLY" as const;
 
 export const BENCH_AUTH_PRODUCT_BASELINE =
   "944612e66ba69ae9fc86ec8150266f7699b35a7b" as const;
@@ -68,7 +74,6 @@ export const BENCH_AUTH_REJECTED_INFERENCES = [
 
 export const BENCH_AUTH_NON_CLAIMS = [
   "not_bench_03_implementation_authorized",
-  "not_bench_04_implementation_authorized",
   "not_phase_3_authorized",
   "not_cri_01_05_product_authorized",
   "not_continuous_ingestion_ready",
@@ -78,6 +83,7 @@ export const BENCH_AUTH_NON_CLAIMS = [
   "not_enterprise_ready",
   "not_org_accepted_risk",
   "not_self_approved",
+  "not_bench_04_self_approved",
 ] as const;
 
 export const BENCH_AUTH_PACK_DOCUMENTS = [
@@ -97,12 +103,16 @@ export const BENCH_AUTH_EVIDENCE_PATH =
 export const BENCH_AUTH_CONTROLS_FILE =
   "docs/bench-auth/authorization-request.md" as const;
 
+export type BenchAuthTrackState =
+  | typeof BENCH_AUTH_TRACK_STATE
+  | typeof BENCH_AUTH_TRACK_STATE_AUTHORIZED;
+
 export interface BenchAuthTrackEvidence {
   name: string;
-  state: typeof BENCH_AUTH_TRACK_STATE;
-  approvalEvidence: null;
-  implementationArtifactsCreated: false;
-  executionTreeAbsent: true;
+  state: BenchAuthTrackState;
+  approvalEvidence: string | null;
+  implementationArtifactsCreated: boolean;
+  executionTreeAbsent: boolean;
   rejectedInferences: typeof BENCH_AUTH_REJECTED_INFERENCES;
 }
 
@@ -123,6 +133,17 @@ export interface BenchAuthGateEvidence {
 }
 
 function buildTrackEvidence(track: BenchAuthTrackId): BenchAuthTrackEvidence {
+  if (track === "BENCH-04") {
+    return {
+      name: BENCH_AUTH_TRACK_META[track].name,
+      state: BENCH_AUTH_TRACK_STATE_AUTHORIZED,
+      approvalEvidence:
+        "docs/bench-auth/authorization-request.md §2 Request B APPROVED (ENG-ORCH-01 BENCH-04-WL)",
+      implementationArtifactsCreated: true,
+      executionTreeAbsent: false,
+      rejectedInferences: BENCH_AUTH_REJECTED_INFERENCES,
+    };
+  }
   return {
     name: BENCH_AUTH_TRACK_META[track].name,
     state: BENCH_AUTH_TRACK_STATE,
@@ -231,14 +252,25 @@ export function assertBenchAuthEvidenceConsistent(
   return onDisk;
 }
 
-/** True when a track execution tree must not exist under NOT_AUTHORIZED. */
+/**
+ * Unauthorized tracks must not have execution trees.
+ * Authorized tracks (BENCH-04) must have theirs present.
+ */
 export function assertBenchExecutionTreesAbsent(repoRoot: string): void {
+  const evidence = buildBenchAuthGateEvidence();
   for (const track of BENCH_AUTH_TRACKS) {
     const rel = BENCH_AUTH_TRACK_META[track].executionTree;
     const full = path.join(repoRoot, rel);
-    if (existsSync(full)) {
+    const present = existsSync(full);
+    if (evidence.tracks[track].state === BENCH_AUTH_TRACK_STATE) {
+      if (present) {
+        throw new Error(
+          `${track} execution tree unexpectedly present at ${rel} while state=${BENCH_AUTH_TRACK_STATE}`,
+        );
+      }
+    } else if (!present) {
       throw new Error(
-        `${track} execution tree unexpectedly present at ${rel} while state=${BENCH_AUTH_TRACK_STATE}`,
+        `${track} execution tree missing at ${rel} while state=${evidence.tracks[track].state}`,
       );
     }
   }
@@ -246,7 +278,6 @@ export function assertBenchExecutionTreesAbsent(repoRoot: string): void {
 
 /**
  * Parse human approval checkboxes from authorization-request.md.
- * APPROVED must remain unchecked for both tracks under this resolution.
  */
 export function parseBenchAuthApprovalCheckboxes(controlsMarkdown: string): {
   bench03Approved: boolean;

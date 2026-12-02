@@ -26,10 +26,10 @@
     },
     "BENCH-04": {
       "name": "CBOM and Ecosystem Interoperability",
-      "state": "NOT_AUTHORIZED",
-      "approvalEvidence": null,
-      "implementationArtifactsCreated": false,
-      "executionTreeAbsent": true,
+      "state": "AUTHORIZED",
+      "approvalEvidence": "docs/bench-auth/authorization-request.md §2 Request B APPROVED (ENG-ORCH-01 BENCH-04-WL)",
+      "implementationArtifactsCreated": true,
+      "executionTreeAbsent": false,
       "rejectedInferences": [
         "proposal-commit-alone",
         "combined-authorization",
@@ -40,7 +40,7 @@
       ]
     }
   },
-  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "enforcementAction": "STOP_UNAUTHORIZED_TRACKS_ONLY",
   "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
   "evidencePath": "docs/evidence/bench/authorization-gate.json"
 }

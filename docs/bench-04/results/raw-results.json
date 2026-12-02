@@ -1,0 +1,582 @@
+[
+  {
+    "fixtureId": "synthetic-1.6-valid",
+    "class": "synthetic",
+    "expectedOutcome": "accept",
+    "structuralValidationOk": true,
+    "ingestOk": true,
+    "importExportSuccess": true,
+    "errorTaxonomy": [],
+    "semanticChecks": [
+      {
+        "id": "structural-accept",
+        "passed": true,
+        "detail": "CycloneDX 1.6 structural validation passed"
+      },
+      {
+        "id": "ingest-ok",
+        "passed": true,
+        "detail": "ingested 3 assets"
+      },
+      {
+        "id": "bom-ref-round-trip",
+        "passed": true,
+        "detail": "all cryptographic-asset bom-refs preserved"
+      },
+      {
+        "id": "parameter-set:bench04:alg:rsa-2048",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (2048)"
+      },
+      {
+        "id": "asset-type:bench04:alg:rsa-2048",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:bench04:alg:rsa-2048",
+        "passed": true,
+        "detail": "name preserved (RSA-2048)"
+      },
+      {
+        "id": "asset-type:bench04:cert:example",
+        "passed": true,
+        "detail": "assetType preserved (certificate)"
+      },
+      {
+        "id": "algorithm-name:bench04:cert:example",
+        "passed": true,
+        "detail": "name preserved (example.local)"
+      },
+      {
+        "id": "cert-metadata:bench04:cert:example",
+        "passed": true,
+        "detail": "certificate metadata present on component; asset typed certificate"
+      },
+      {
+        "id": "asset-type:bench04:proto:tls13",
+        "passed": true,
+        "detail": "assetType preserved (protocol)"
+      },
+      {
+        "id": "algorithm-name:bench04:proto:tls13",
+        "passed": true,
+        "detail": "name preserved (TLS)"
+      },
+      {
+        "id": "dependency-ref:bench04:cert:example",
+        "passed": true,
+        "detail": "dependency ref retained (1 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:bench04:proto:tls13",
+        "passed": true,
+        "detail": "dependency ref retained (1 dependsOn)"
+      },
+      {
+        "id": "determinism-canonical-json",
+        "passed": true,
+        "detail": "canonical JSON digest stable across 3 parses"
+      }
+    ],
+    "semanticPreservationScore": 1,
+    "dataLossEvents": [],
+    "unsupportedFieldEvents": [],
+    "determinismOk": true,
+    "independentTooling": "NE",
+    "sha256": "9ab4696688360ae5f9f94a4b0d55cd9a97fe99993c87a43a6d851464ea1d4489"
+  },
+  {
+    "fixtureId": "synthetic-1.6-unknown-fields",
+    "class": "synthetic",
+    "expectedOutcome": "accept-with-unknown-fields",
+    "structuralValidationOk": true,
+    "ingestOk": true,
+    "importExportSuccess": true,
+    "errorTaxonomy": [],
+    "semanticChecks": [
+      {
+        "id": "structural-accept",
+        "passed": true,
+        "detail": "CycloneDX 1.6 structural validation passed"
+      },
+      {
+        "id": "ingest-ok",
+        "passed": true,
+        "detail": "ingested 1 assets"
+      },
+      {
+        "id": "bom-ref-round-trip",
+        "passed": true,
+        "detail": "all cryptographic-asset bom-refs preserved"
+      },
+      {
+        "id": "parameter-set:bench04:alg:ml-kem-768",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (ML-KEM-768)"
+      },
+      {
+        "id": "asset-type:bench04:alg:ml-kem-768",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:bench04:alg:ml-kem-768",
+        "passed": true,
+        "detail": "name preserved (ML-KEM-768)"
+      },
+      {
+        "id": "dependency-ref:bench04:alg:ml-kem-768",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "unknown-fields-non-corrupting",
+        "passed": true,
+        "detail": "unknown extension fields did not crash validation/ingest; preservation policy = tolerate-on-input / not re-exported by product mapper"
+      },
+      {
+        "id": "determinism-canonical-json",
+        "passed": true,
+        "detail": "canonical JSON digest stable across 3 parses"
+      }
+    ],
+    "semanticPreservationScore": 1,
+    "dataLossEvents": [],
+    "unsupportedFieldEvents": [
+      "unknown-extension-fields-observed"
+    ],
+    "determinismOk": true,
+    "independentTooling": "NE",
+    "sha256": "b01418efdfe499a38483a43447b3803bd3de539d8d76a13ce88a8fac36b17274"
+  },
+  {
+    "fixtureId": "synthetic-1.7-reject",
+    "class": "synthetic",
+    "expectedOutcome": "reject-unsupported-spec",
+    "structuralValidationOk": false,
+    "ingestOk": false,
+    "importExportSuccess": true,
+    "errorTaxonomy": [
+      "unsupported-spec-version"
+    ],
+    "semanticChecks": [
+      {
+        "id": "reject-closed",
+        "passed": true,
+        "detail": "rejected as expected (unsupported-spec-version)"
+      },
+      {
+        "id": "no-silent-ingest",
+        "passed": true,
+        "detail": "ingest fail-closed"
+      },
+      {
+        "id": "spec-version-taxonomy",
+        "passed": true,
+        "detail": "unsupported-spec-version recorded"
+      }
+    ],
+    "semanticPreservationScore": 1,
+    "dataLossEvents": [],
+    "unsupportedFieldEvents": [],
+    "determinismOk": null,
+    "independentTooling": "NE",
+    "sha256": "97b783bcfff7c1a26f58cbb85cb3127840dbce7efcbefd3ea845a0de0183c848"
+  },
+  {
+    "fixtureId": "synthetic-malformed",
+    "class": "synthetic",
+    "expectedOutcome": "reject-malformed",
+    "structuralValidationOk": false,
+    "ingestOk": false,
+    "importExportSuccess": true,
+    "errorTaxonomy": [
+      "invalid-serial"
+    ],
+    "semanticChecks": [
+      {
+        "id": "reject-closed",
+        "passed": true,
+        "detail": "rejected as expected (invalid-serial)"
+      },
+      {
+        "id": "no-silent-ingest",
+        "passed": true,
+        "detail": "ingest fail-closed"
+      }
+    ],
+    "semanticPreservationScore": 1,
+    "dataLossEvents": [],
+    "unsupportedFieldEvents": [],
+    "determinismOk": null,
+    "independentTooling": "NE",
+    "sha256": "29e04c25b440633ac10d77d2d6cadae7197d1cec39a8ca5a0195b3af3ad9a26b"
+  },
+  {
+    "fixtureId": "synthetic-relationships",
+    "class": "synthetic",
+    "expectedOutcome": "accept",
+    "structuralValidationOk": true,
+    "ingestOk": true,
+    "importExportSuccess": true,
+    "errorTaxonomy": [],
+    "semanticChecks": [
+      {
+        "id": "structural-accept",
+        "passed": true,
+        "detail": "CycloneDX 1.6 structural validation passed"
+      },
+      {
+        "id": "ingest-ok",
+        "passed": true,
+        "detail": "ingested 2 assets"
+      },
+      {
+        "id": "bom-ref-round-trip",
+        "passed": true,
+        "detail": "all cryptographic-asset bom-refs preserved"
+      },
+      {
+        "id": "parameter-set:bench04:key:leaf",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (P-256)"
+      },
+      {
+        "id": "asset-type:bench04:key:leaf",
+        "passed": true,
+        "detail": "assetType preserved (related-crypto-material)"
+      },
+      {
+        "id": "algorithm-name:bench04:key:leaf",
+        "passed": true,
+        "detail": "name preserved (ECDSA-P256)"
+      },
+      {
+        "id": "parameter-set:bench04:alg:ecdsa",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (ECDSA-P256)"
+      },
+      {
+        "id": "asset-type:bench04:alg:ecdsa",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:bench04:alg:ecdsa",
+        "passed": true,
+        "detail": "name preserved (ECDSA)"
+      },
+      {
+        "id": "dependency-ref:bench04:key:leaf",
+        "passed": true,
+        "detail": "dependency ref retained (1 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:bench04:alg:ecdsa",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "determinism-canonical-json",
+        "passed": true,
+        "detail": "canonical JSON digest stable across 3 parses"
+      }
+    ],
+    "semanticPreservationScore": 1,
+    "dataLossEvents": [],
+    "unsupportedFieldEvents": [
+      "unsupported-component:bench04:lib:non-crypto:Non-cryptographic component retained as unsupported (not discarded silently)"
+    ],
+    "determinismOk": true,
+    "independentTooling": "NE",
+    "sha256": "1a5664cc9d43b66e539281241084e35388d9787f26db37d10e8ed5e2f6e5722e"
+  },
+  {
+    "fixtureId": "real-discovery-cbom",
+    "class": "real",
+    "expectedOutcome": "accept",
+    "structuralValidationOk": true,
+    "ingestOk": true,
+    "importExportSuccess": true,
+    "errorTaxonomy": [],
+    "semanticChecks": [
+      {
+        "id": "structural-accept",
+        "passed": true,
+        "detail": "CycloneDX 1.6 structural validation passed"
+      },
+      {
+        "id": "ingest-ok",
+        "passed": true,
+        "detail": "ingested 12 assets"
+      },
+      {
+        "id": "bom-ref-round-trip",
+        "passed": true,
+        "detail": "all cryptographic-asset bom-refs preserved"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:014815cf4445e8f11e98f6da766cbf80",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (PQC-library:@noble/post-quantum)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:014815cf4445e8f11e98f6da766cbf80",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:014815cf4445e8f11e98f6da766cbf80",
+        "passed": true,
+        "detail": "name preserved (PQC-library:@noble/post-quantum)"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:287984e8792f1f92f307728429289388",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (JWT-crypto:jsonwebtoken)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:287984e8792f1f92f307728429289388",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:287984e8792f1f92f307728429289388",
+        "passed": true,
+        "detail": "name preserved (JWT-crypto:jsonwebtoken)"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:34107fe880bd2ffb6e23fb252aa78c02",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (RSA)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:34107fe880bd2ffb6e23fb252aa78c02",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:34107fe880bd2ffb6e23fb252aa78c02",
+        "passed": true,
+        "detail": "name preserved (RSA)"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:38b4d5ba490d87636912d43c0c5f4818",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (AES-256-GCM)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:38b4d5ba490d87636912d43c0c5f4818",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:38b4d5ba490d87636912d43c0c5f4818",
+        "passed": true,
+        "detail": "name preserved (AES-256-GCM)"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:397da1189f462f26e42f7c8aeec9a088",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (RSA)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:397da1189f462f26e42f7c8aeec9a088",
+        "passed": true,
+        "detail": "assetType preserved (certificate)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:397da1189f462f26e42f7c8aeec9a088",
+        "passed": true,
+        "detail": "name preserved (RSA)"
+      },
+      {
+        "id": "cert-metadata:pqcmigrate:discovery:397da1189f462f26e42f7c8aeec9a088",
+        "passed": true,
+        "detail": "certificate metadata present on component; asset typed certificate"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:60a4cc4d9040bc71d915496a08441a6b",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (Ed25519)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:60a4cc4d9040bc71d915496a08441a6b",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:60a4cc4d9040bc71d915496a08441a6b",
+        "passed": true,
+        "detail": "name preserved (Ed25519)"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:6727b4030795d6b36a89146088025d72",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (ML-KEM)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:6727b4030795d6b36a89146088025d72",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:6727b4030795d6b36a89146088025d72",
+        "passed": true,
+        "detail": "name preserved (ML-KEM)"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:9160bc34fa21895bf5b86d1c5b568a31",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (SHA-2)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:9160bc34fa21895bf5b86d1c5b568a31",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:9160bc34fa21895bf5b86d1c5b568a31",
+        "passed": true,
+        "detail": "name preserved (SHA-2)"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:9529060dd416a78d5680a2abc12c6f99",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (prime256v1)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:9529060dd416a78d5680a2abc12c6f99",
+        "passed": true,
+        "detail": "assetType preserved (certificate)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:9529060dd416a78d5680a2abc12c6f99",
+        "passed": true,
+        "detail": "name preserved (EC-prime256v1)"
+      },
+      {
+        "id": "cert-metadata:pqcmigrate:discovery:9529060dd416a78d5680a2abc12c6f99",
+        "passed": true,
+        "detail": "certificate metadata present on component; asset typed certificate"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:9cf96fcd516ff1cc48ba1eaa4cc38ac8",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (RSA)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:9cf96fcd516ff1cc48ba1eaa4cc38ac8",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:9cf96fcd516ff1cc48ba1eaa4cc38ac8",
+        "passed": true,
+        "detail": "name preserved (RSA)"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:ae15f62897c42b0d6ae35a7325c59e20",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (RSA-2048)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:ae15f62897c42b0d6ae35a7325c59e20",
+        "passed": true,
+        "detail": "assetType preserved (protocol)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:ae15f62897c42b0d6ae35a7325c59e20",
+        "passed": true,
+        "detail": "name preserved (RSA-2048)"
+      },
+      {
+        "id": "parameter-set:pqcmigrate:discovery:f5d2abdd5ac33b32330e0bea4ed6dfba",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (ssh-ed25519)"
+      },
+      {
+        "id": "asset-type:pqcmigrate:discovery:f5d2abdd5ac33b32330e0bea4ed6dfba",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:pqcmigrate:discovery:f5d2abdd5ac33b32330e0bea4ed6dfba",
+        "passed": true,
+        "detail": "name preserved (ssh-ed25519)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:014815cf4445e8f11e98f6da766cbf80",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:287984e8792f1f92f307728429289388",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:34107fe880bd2ffb6e23fb252aa78c02",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:38b4d5ba490d87636912d43c0c5f4818",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:397da1189f462f26e42f7c8aeec9a088",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:60a4cc4d9040bc71d915496a08441a6b",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:6727b4030795d6b36a89146088025d72",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:9160bc34fa21895bf5b86d1c5b568a31",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:9529060dd416a78d5680a2abc12c6f99",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:9cf96fcd516ff1cc48ba1eaa4cc38ac8",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:ae15f62897c42b0d6ae35a7325c59e20",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "dependency-ref:pqcmigrate:discovery:f5d2abdd5ac33b32330e0bea4ed6dfba",
+        "passed": true,
+        "detail": "dependency ref retained (0 dependsOn)"
+      },
+      {
+        "id": "determinism-canonical-json",
+        "passed": true,
+        "detail": "canonical JSON digest stable across 3 parses"
+      }
+    ],
+    "semanticPreservationScore": 1,
+    "dataLossEvents": [],
+    "unsupportedFieldEvents": [],
+    "determinismOk": true,
+    "independentTooling": "NE",
+    "sha256": "a75694e3d403df82be2ab6e58ac03879aa9527ca74385f08291065a3781f69b6"
+  }
+]

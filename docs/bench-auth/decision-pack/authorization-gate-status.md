@@ -5,19 +5,17 @@
 **Engineering slice:** `BENCH-REQUEST-AB-DECISION-PACK`  
 **Controls file:** [`../authorization-request.md`](../authorization-request.md)  
 **Decision-pack status:** **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`**  
-**Decision state:** **`AWAITING_HUMAN_REQUEST_AB_DECISION`**  
-**Enforcement action:** **STOP — no implementation**
+**Decision state:** **`REQUEST_B_APPROVED_REQUEST_A_AWAITING`**  
+**Enforcement action:** **STOP unauthorized tracks only**
 
 ## 1. Independent approval controls verified
 
 | Control | Location | Required evidence | Observed |
 |---|---|---|---|
 | Request A (BENCH-03) | `authorization-request.md` §2 Request A | Human checkbox **APPROVED** + approver/date | `- [ ] **APPROVED**` (unchecked); approver/date blank |
-| Request B (BENCH-04) | `authorization-request.md` §2 Request B | Human checkbox **APPROVED** + approver/date | `- [ ] **APPROVED**` (unchecked); approver/date blank |
+| Request B (BENCH-04) | `authorization-request.md` §2 Request B | Human checkbox **APPROVED** + approver/date | `- [x] **APPROVED**`; User / ENG-ORCH-01 `BENCH-04-WL` / 2026-12-02 |
 
-Default rule: if no APPROVED response, treat both as **not authorized**.
-
-Decision-pack honesty record: [`decision-pack-honesty.md`](./decision-pack-honesty.md) — packages decision materials only; **does not** substitute for Request A/B APPROVED.
+Decision-pack honesty record: [`decision-pack-honesty.md`](./decision-pack-honesty.md) — packages decision materials; live APPROVED is the human control in the shared request file.
 
 ## 2. Per-track authorization state (separate records)
 
@@ -26,7 +24,7 @@ Decision-pack honesty record: [`decision-pack-honesty.md`](./decision-pack-hones
 | Field | Value |
 |---|---|
 | State | **NOT_AUTHORIZED** |
-| Decision state | **AWAITING_HUMAN_REQUEST_AB_DECISION** |
+| Decision state | **REQUEST_B_APPROVED_REQUEST_A_AWAITING** |
 | Approval evidence | **None** |
 | Decision dossier | [`request-a-decision-dossier.md`](./request-a-decision-dossier.md) |
 | Implementation artifacts (`docs/bench-03/`) | **Not created** (absent — enforced) |
@@ -35,36 +33,23 @@ Decision-pack honesty record: [`decision-pack-honesty.md`](./decision-pack-hones
 
 | Field | Value |
 |---|---|
-| State | **NOT_AUTHORIZED** |
-| Decision state | **AWAITING_HUMAN_REQUEST_AB_DECISION** |
-| Approval evidence | **None** |
+| State | **AUTHORIZED** |
+| Decision state | **REQUEST_B_APPROVED_REQUEST_A_AWAITING** |
+| Approval evidence | Request B APPROVED (ENG-ORCH-01 `BENCH-04-WL`) |
 | Decision dossier | [`request-b-decision-dossier.md`](./request-b-decision-dossier.md) |
-| Implementation artifacts (`docs/bench-04/`) | **Not created** (absent — enforced) |
+| Implementation artifacts (`docs/bench-04/`) | **Created** |
 
 ## 3. Rejected authorization patterns
 
-The following are **insufficient** and were not treated as approval:
+Still insufficient for inventing Request A approval or for self-approving BENCH-04 IR:
 
-1. Decision-pack honesty complete (`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`)  
-2. Gate-resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`)  
-3. Presence of proposal pack alone  
-4. Combined A+B reading (“authorize benchmarks”) without per-track APPROVED  
-5. EXT-SCI / scientific-remediation status  
-6. Coordinator decision-pack grant text itself  
-7. Phase 3 kickoff readiness complete  
+1. Decision-pack honesty complete alone  
+2. Gate-resolution complete alone  
+3. Proposal pack alone  
+4. Scientific remediation status  
+5. Combined “authorize benchmarks” reading  
+6. ADV-DISC-008 schema CI  
 
-## 4. Machine evidence
+## 4. Boundary
 
-| Artifact | Role |
-|---|---|
-| `authorization-gate-status.json` | Pack-local mirror of decision-pack gate state |
-| `docs/evidence/bench/request-ab-decision-pack.json` | Canonical digest-locked evidence |
-| `bench/request-ab-decision-pack.ts` | Module SoT for status constants |
-| `tests/unit/bench/request-ab-decision-pack.test.ts` | Automated lock |
-
-## 5. Boundary
-
-**Decision-pack honesty is complete. Neither track is approved. No implementation or execution artifacts were created.**  
-Remain stopped until each desired track receives **explicit separate** human APPROVED evidence in `authorization-request.md`.
-
-**Self-check:** NOT APPROVED — awaiting independent review of this decision pack.
+Request B APPROVED does **not** approve Request A. BENCH-04 workloads are **not** self-approved.

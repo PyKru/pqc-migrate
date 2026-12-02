@@ -1,11 +1,8 @@
 /**
- * BENCH Request A/B decision-pack honesty lock.
+ * BENCH Request A/B decision-pack honesty lock + live decision state.
  *
- * Completes the *decision-pack honesty* slice under an explicit per-slice
- * grant. Packages human-facing Request A / Request B decision materials
- * without flipping APPROVED, without creating docs/bench-03 or docs/bench-04
- * trees, and without authorizing workloads, Phase 3, CRI product expansion,
- * continuous ingest/scale, or inventing ACCEPTED_RISK owners.
+ * Decision-pack honesty remains complete. Live decision: Request B APPROVED
+ * (BENCH-04-WL); Request A still awaiting human decision.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -18,9 +15,11 @@ import {
   BENCH_AUTH_SCIENTIFIC_STATUS,
   BENCH_AUTH_TRACK_META,
   BENCH_AUTH_TRACK_STATE,
+  BENCH_AUTH_TRACK_STATE_AUTHORIZED,
   BENCH_AUTH_TRACKS,
   parseBenchAuthApprovalCheckboxes,
   type BenchAuthTrackId,
+  type BenchAuthTrackState,
 } from "./authorization-gate";
 
 export const BENCH_REQUEST_AB_ENGINEERING_SLICE =
@@ -30,14 +29,12 @@ export const BENCH_REQUEST_AB_ENGINEERING_SLICE =
 export const BENCH_REQUEST_AB_DECISION_PACK_STATUS =
   "BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE" as const;
 
-/** Human decision outcome still absent for both tracks. */
+/** Live decision: Request B decided; Request A still open. */
 export const BENCH_REQUEST_AB_DECISION_STATE =
-  "AWAITING_HUMAN_REQUEST_AB_DECISION" as const;
-
-export const BENCH_REQUEST_AB_TRACK_STATE = BENCH_AUTH_TRACK_STATE;
+  "REQUEST_B_APPROVED_REQUEST_A_AWAITING" as const;
 
 export const BENCH_REQUEST_AB_ENFORCEMENT_ACTION =
-  "STOP_NO_IMPLEMENTATION" as const;
+  "STOP_UNAUTHORIZED_TRACKS_ONLY" as const;
 
 export const BENCH_REQUEST_AB_PRODUCT_BASELINE = BENCH_AUTH_PRODUCT_BASELINE;
 
@@ -47,7 +44,7 @@ export const BENCH_REQUEST_AB_SCIENTIFIC_STATUS = BENCH_AUTH_SCIENTIFIC_STATUS;
 
 export const BENCH_REQUEST_AB_HOLDOUT = BENCH_AUTH_HOLDOUT;
 
-/** Forbidden positive authorization tokens for this pack. */
+/** Forbidden positive authorization tokens for BENCH-03 / Phase 3. */
 export const BENCH_03_AUTHORIZED_FORBIDDEN = "BENCH_03_AUTHORIZED" as const;
 export const BENCH_04_AUTHORIZED_FORBIDDEN = "BENCH_04_AUTHORIZED" as const;
 
@@ -64,9 +61,7 @@ export const BENCH_REQUEST_AB_REJECTED_INFERENCES = [
 
 export const BENCH_REQUEST_AB_NON_CLAIMS = [
   "not_bench_03_implementation_authorized",
-  "not_bench_04_implementation_authorized",
   "not_request_a_approved",
-  "not_request_b_approved",
   "not_phase_3_authorized",
   "not_cri_01_05_product_authorized",
   "not_continuous_ingestion_ready",
@@ -76,6 +71,7 @@ export const BENCH_REQUEST_AB_NON_CLAIMS = [
   "not_enterprise_ready",
   "not_org_accepted_risk",
   "not_self_approved",
+  "not_bench_04_self_approved",
 ] as const;
 
 export const BENCH_REQUEST_AB_PACK_DOCUMENTS = [
@@ -101,11 +97,11 @@ export type BenchRequestAbTrackId = BenchAuthTrackId;
 export interface BenchRequestAbTrackEvidence {
   name: string;
   requestLabel: "Request A" | "Request B";
-  state: typeof BENCH_REQUEST_AB_TRACK_STATE;
+  state: BenchAuthTrackState;
   decisionState: typeof BENCH_REQUEST_AB_DECISION_STATE;
-  approvalEvidence: null;
-  implementationArtifactsCreated: false;
-  executionTreeAbsent: true;
+  approvalEvidence: string | null;
+  implementationArtifactsCreated: boolean;
+  executionTreeAbsent: boolean;
   proposal: string;
   executionTree: string;
   rejectedInferences: typeof BENCH_REQUEST_AB_REJECTED_INFERENCES;
@@ -126,9 +122,9 @@ export interface BenchRequestAbDecisionPackEvidence {
   nonClaims: typeof BENCH_REQUEST_AB_NON_CLAIMS;
   packDocuments: string[];
   evidencePath: typeof BENCH_REQUEST_AB_EVIDENCE_PATH;
-  approvalEvidence: null;
-  implementationArtifactsCreated: false;
-  executionTreesAbsent: true;
+  approvalEvidence: string;
+  implementationArtifactsCreated: boolean;
+  executionTreesAbsent: false;
 }
 
 const TRACK_REQUEST_LABEL: Record<
@@ -142,10 +138,25 @@ const TRACK_REQUEST_LABEL: Record<
 function buildTrackEvidence(
   track: BenchRequestAbTrackId,
 ): BenchRequestAbTrackEvidence {
+  if (track === "BENCH-04") {
+    return {
+      name: BENCH_AUTH_TRACK_META[track].name,
+      requestLabel: TRACK_REQUEST_LABEL[track],
+      state: BENCH_AUTH_TRACK_STATE_AUTHORIZED,
+      decisionState: BENCH_REQUEST_AB_DECISION_STATE,
+      approvalEvidence:
+        "docs/bench-auth/authorization-request.md §2 Request B APPROVED (ENG-ORCH-01 BENCH-04-WL)",
+      implementationArtifactsCreated: true,
+      executionTreeAbsent: false,
+      proposal: BENCH_AUTH_TRACK_META[track].proposal,
+      executionTree: BENCH_AUTH_TRACK_META[track].executionTree,
+      rejectedInferences: BENCH_REQUEST_AB_REJECTED_INFERENCES,
+    };
+  }
   return {
     name: BENCH_AUTH_TRACK_META[track].name,
     requestLabel: TRACK_REQUEST_LABEL[track],
-    state: BENCH_REQUEST_AB_TRACK_STATE,
+    state: BENCH_AUTH_TRACK_STATE,
     decisionState: BENCH_REQUEST_AB_DECISION_STATE,
     approvalEvidence: null,
     implementationArtifactsCreated: false,
@@ -175,9 +186,10 @@ export function buildBenchRequestAbDecisionPackEvidence(): BenchRequestAbDecisio
     nonClaims: BENCH_REQUEST_AB_NON_CLAIMS,
     packDocuments: [...BENCH_REQUEST_AB_PACK_DOCUMENTS],
     evidencePath: BENCH_REQUEST_AB_EVIDENCE_PATH,
-    approvalEvidence: null,
-    implementationArtifactsCreated: false,
-    executionTreesAbsent: true,
+    approvalEvidence:
+      "Request B APPROVED only — Request A still awaiting human decision",
+    implementationArtifactsCreated: true,
+    executionTreesAbsent: false,
   };
 }
 
@@ -267,16 +279,24 @@ export function assertBenchRequestAbEvidenceConsistent(
   return onDisk;
 }
 
-/** True when BENCH-03/04 execution trees must not exist under NOT_AUTHORIZED. */
+/** Unauthorized trees absent; authorized (BENCH-04) present. */
 export function assertBenchRequestAbExecutionTreesAbsent(
   repoRoot: string,
 ): void {
+  const evidence = buildBenchRequestAbDecisionPackEvidence();
   for (const track of BENCH_REQUEST_AB_TRACKS) {
     const rel = BENCH_AUTH_TRACK_META[track].executionTree;
     const full = path.join(repoRoot, rel);
-    if (existsSync(full)) {
+    const present = existsSync(full);
+    if (evidence.tracks[track].state === BENCH_AUTH_TRACK_STATE) {
+      if (present) {
+        throw new Error(
+          `${track} execution tree unexpectedly present at ${rel} while state=${BENCH_AUTH_TRACK_STATE}`,
+        );
+      }
+    } else if (!present) {
       throw new Error(
-        `${track} execution tree unexpectedly present at ${rel} while state=${BENCH_REQUEST_AB_TRACK_STATE}`,
+        `${track} execution tree missing at ${rel} while state=${evidence.tracks[track].state}`,
       );
     }
   }
@@ -284,7 +304,6 @@ export function assertBenchRequestAbExecutionTreesAbsent(
 
 /**
  * Parse human approval checkboxes from the shared controls file.
- * APPROVED must remain unchecked for both tracks under this honesty slice.
  */
 export function parseBenchRequestAbApprovalCheckboxes(
   controlsMarkdown: string,

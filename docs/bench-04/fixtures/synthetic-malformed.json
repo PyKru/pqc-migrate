@@ -1,0 +1,19 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "not-a-uuid",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-02T00:00:00.000Z"
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench04:broken",
+      "name": "BROKEN",
+      "cryptoProperties": {
+        "assetType": "algorithm"
+      }
+    }
+  ]
+}

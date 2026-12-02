@@ -1,0 +1,25 @@
+{
+  "track": "BENCH-04",
+  "engineeringSlice": "BENCH-04-WL",
+  "frozenAtUtc": "2026-12-02",
+  "productBaseline": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "schemaVersion": "cri-srm-1.6.0",
+  "packageVersion": "0.1.0",
+  "runtime": {
+    "node": ">=20.19 (engines field)",
+    "harness": "docs/bench-04/harness/run-workloads.ts",
+    "module": "bench/bench-04-workloads.ts"
+  },
+  "apisExercised": [
+    "core/interop/cbom/validate.ts#validateCbomDocument",
+    "core/interop/cbom/ingest.ts#ingestCbom",
+    "core/interop/cbom/ingest.ts#roundTripCbomRefs"
+  ],
+  "explicitlyNotExercisedAsThisTrack": [
+    "scripts/cbom-schema-validate.ts (ADV-DISC-008 schema CI)",
+    "core/interop/cbom/schema-validate.ts authoritative AJV path as primary metric"
+  ],
+  "productCodeModified": false,
+  "scientificValidation": "BENCHMARK_REMEDIATION_REQUIRED",
+  "holdout": "NOT_SEALED"
+}

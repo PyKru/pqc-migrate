@@ -1,0 +1,28 @@
+{
+  "fixturesAttempted": 6,
+  "schemaConformanceRate": 1,
+  "importExportSuccessRate": 1,
+  "meanSemanticPreservationScore": 1,
+  "dataLossEventCount": 0,
+  "unsupportedFieldEventCount": 2,
+  "determinismPassRate": 1,
+  "independentToolingCompatibility": "NE",
+  "byExpectedOutcome": {
+    "accept": {
+      "attempted": 3,
+      "matchedExpectation": 3
+    },
+    "accept-with-unknown-fields": {
+      "attempted": 1,
+      "matchedExpectation": 1
+    },
+    "reject-unsupported-spec": {
+      "attempted": 1,
+      "matchedExpectation": 1
+    },
+    "reject-malformed": {
+      "attempted": 1,
+      "matchedExpectation": 1
+    }
+  }
+}

@@ -9,7 +9,7 @@
 
 **ENG-17 IR limitations (L-IR17-01…03):** Engineering honesty **`CRI_ENG17_IR_LIMITATIONS_HONESTY_COMPLETE`**; limitations **`CRI_ENG17_IR_LIMITATIONS_RETAINED`** (blank sponsor checkboxes; string locks ≠ ops re-probe; ENG-16 Low residuals under pilot constraints). No invented owners; no Phase 3 / BENCH / ingest / scale expansion.
 
-**BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. Request A/B decision-pack honesty complete — status **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** / decision state **`AWAITING_HUMAN_REQUEST_AB_DECISION`**. BENCH-03 / BENCH-04 tracks remain **`NOT_AUTHORIZED`** (no workloads; APPROVED unchecked).
+**BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. Request A/B decision-pack honesty complete — status **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** / decision state **`REQUEST_B_APPROVED_REQUEST_A_AWAITING`**. BENCH-03 remains **`NOT_AUTHORIZED`**. BENCH-04 Request B **APPROVED** (ENG-ORCH-01 `BENCH-04-WL`); workloads **`BENCH_04_CBOM_INTEROPERABILITY_WORKLOADS_COMPLETE`** under `docs/bench-04/` — **not** self-approved; ≠ ADV-008 schema CI.
 
 **Phase 3 update:** Explicit user grant `PHASE3-IMPL` recorded — product status **`PHASE_3_AUTHORIZED`** under trust class **`LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`**. Implementation **`PHASE_3_IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`** (not self-approved). CRI-00 remains **`EXTERNAL_HOLD`** / incomplete; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`; org-authoritative CONFIRMED **blocked**. Kickoff readiness **`PHASE_3_KICKOFF_READINESS_COMPLETE`** and residual honesty **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** remain frozen historical SoTs (kickoff digest `fb6148a25b…` not rewritten). Integrity-trusted CRI-01 readiness remains **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
 
@@ -434,8 +434,9 @@ This section distinguishes engineering permission from assurance approval and or
 | ENG-17 IR limitations honesty (L-IR17-01…03) | **Explicitly authorized** (per-slice grant); honesty **complete** | Limitations **retained**; blank sponsor checkboxes; string locks ≠ ops re-probe; no product remediation; not self-approved |
 | OPS-HARDEN beyond cadence | **Explicitly authorized** (ENG-ORCH-01 grant); implementation **complete** pending IR | Cadence monitor + same-host process lock; **not** ingest daemon / scale; not self-approved |
 | CRI-00 | Org disposition pending; engineering honesty + scaffolding complete (lab) | No org risk acceptance; no invented owners; scaffolding ≠ disposition complete |
-| BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
-| BENCH Request A/B decision pack | Decision-pack honesty complete (`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`) | `AWAITING_HUMAN_REQUEST_AB_DECISION`; APPROVED unchecked; no `docs/bench-03/` / `docs/bench-04/`; not self-approved |
+| BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Live: BENCH-03 `NOT_AUTHORIZED`; BENCH-04 `AUTHORIZED` after Request B; not self-approved |
+| BENCH Request A/B decision pack | Decision-pack honesty complete (`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`) | `REQUEST_B_APPROVED_REQUEST_A_AWAITING`; no `docs/bench-03/`; `docs/bench-04/` present; not self-approved |
+| BENCH-04 workloads | Workloads complete (`BENCH_04_CBOM_INTEROPERABILITY_WORKLOADS_COMPLETE`) | Benchmark-only; ≠ ADV-008 schema CI; IR pending; not self-approved |
 | Continuous ingest / scale validation gate | Gate resolution complete (`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Request A/B APPROVED; tracks `IMPLEMENTATION_AUTHORIZED`; product trees present; readiness / production-scale **not** claimed; not self-approved |
 | Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Frozen historical SoT; digest `fb6148a25b…`; integrity-trusted readiness still `NOT_READY_FOR_PHASE3_AUTHORIZATION` |
 | Phase 3 residual disposition honesty (N-CRCR6-01…04) | Honesty complete (`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`) | Residuals **retained**; proposal status ≠ auth; no CI-green claim; no N-CRCR7/BENCH/ingest overlap; not self-approved |
@@ -513,7 +514,9 @@ This section distinguishes engineering permission from assurance approval and or
 - [x] Obtain explicit human APPROVED for Phase 3 **implementation** (`PHASE3-IMPL` / lab trust class; CRI-00 EXTERNAL_HOLD retained).
 - [ ] Independent review of Phase 3 product tip *(implementer NOT APPROVED)*.
 - [ ] Obtain explicit approval before CRI-03/04/05 work.
-- [ ] Obtain explicit per-track APPROVED before BENCH-03 or BENCH-04 workloads.
+- [x] Obtain explicit per-track APPROVED before BENCH-04 workloads (ENG-ORCH-01 `BENCH-04-WL`; IR pending).
+- [ ] Obtain explicit per-track APPROVED before BENCH-03 workloads.
+
 
 ## 9. Overall project conclusion
 

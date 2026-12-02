@@ -1,0 +1,56 @@
+{
+  "track": "BENCH-04",
+  "productBaseline": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "schemaVersion": "cri-srm-1.6.0",
+  "distinctFrom": "DISC-ADV-008-SCHEMA (CycloneDX JSON Schema CI)",
+  "fixtures": [
+    {
+      "id": "synthetic-1.6-valid",
+      "path": "docs/bench-04/fixtures/synthetic-1.6-valid.json",
+      "class": "synthetic",
+      "expectedOutcome": "accept",
+      "sha256": "9ab4696688360ae5f9f94a4b0d55cd9a97fe99993c87a43a6d851464ea1d4489",
+      "notes": "Canonical 1.6 algorithm/cert/protocol + dependencies"
+    },
+    {
+      "id": "synthetic-1.6-unknown-fields",
+      "path": "docs/bench-04/fixtures/synthetic-1.6-unknown-fields.json",
+      "class": "synthetic",
+      "expectedOutcome": "accept-with-unknown-fields",
+      "sha256": "b01418efdfe499a38483a43447b3803bd3de539d8d76a13ce88a8fac36b17274",
+      "notes": "Unknown top-level + property extensions"
+    },
+    {
+      "id": "synthetic-1.7-reject",
+      "path": "docs/bench-04/fixtures/synthetic-1.7-reject.json",
+      "class": "synthetic",
+      "expectedOutcome": "reject-unsupported-spec",
+      "sha256": "97b783bcfff7c1a26f58cbb85cb3127840dbce7efcbefd3ea845a0de0183c848",
+      "notes": "CycloneDX 1.7 must explicit-reject"
+    },
+    {
+      "id": "synthetic-malformed",
+      "path": "docs/bench-04/fixtures/synthetic-malformed.json",
+      "class": "synthetic",
+      "expectedOutcome": "reject-malformed",
+      "sha256": "29e04c25b440633ac10d77d2d6cadae7197d1cec39a8ca5a0195b3af3ad9a26b",
+      "notes": "Invalid serialNumber fail-closed"
+    },
+    {
+      "id": "synthetic-relationships",
+      "path": "docs/bench-04/fixtures/synthetic-relationships.json",
+      "class": "synthetic",
+      "expectedOutcome": "accept",
+      "sha256": "1a5664cc9d43b66e539281241084e35388d9787f26db37d10e8ed5e2f6e5722e",
+      "notes": "Relationship + unsupported non-crypto component"
+    },
+    {
+      "id": "real-discovery-cbom",
+      "path": "docs/bench-04/fixtures/real-discovery-cbom.json",
+      "class": "real",
+      "expectedOutcome": "accept",
+      "sha256": "a75694e3d403df82be2ab6e58ac03879aa9527ca74385f08291065a3781f69b6",
+      "notes": "Pinned copy of docs/evidence/discovery/discovery-cbom.json"
+    }
+  ]
+}

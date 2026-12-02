@@ -1,8 +1,8 @@
 {
   "engineeringSlice": "BENCH-REQUEST-AB-DECISION-PACK",
   "decisionPackStatus": "BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE",
-  "decisionState": "AWAITING_HUMAN_REQUEST_AB_DECISION",
-  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "decisionState": "REQUEST_B_APPROVED_REQUEST_A_AWAITING",
+  "enforcementAction": "STOP_UNAUTHORIZED_TRACKS_ONLY",
   "controlsFile": "docs/bench-auth/authorization-request.md",
   "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
   "schemaVersion": "cri-srm-1.6.0",
@@ -13,7 +13,7 @@
       "name": "Scale and Operational Reliability",
       "requestLabel": "Request A",
       "state": "NOT_AUTHORIZED",
-      "decisionState": "AWAITING_HUMAN_REQUEST_AB_DECISION",
+      "decisionState": "REQUEST_B_APPROVED_REQUEST_A_AWAITING",
       "approvalEvidence": null,
       "implementationArtifactsCreated": false,
       "executionTreeAbsent": true,
@@ -33,11 +33,11 @@
     "BENCH-04": {
       "name": "CBOM and Ecosystem Interoperability",
       "requestLabel": "Request B",
-      "state": "NOT_AUTHORIZED",
-      "decisionState": "AWAITING_HUMAN_REQUEST_AB_DECISION",
-      "approvalEvidence": null,
-      "implementationArtifactsCreated": false,
-      "executionTreeAbsent": true,
+      "state": "AUTHORIZED",
+      "decisionState": "REQUEST_B_APPROVED_REQUEST_A_AWAITING",
+      "approvalEvidence": "docs/bench-auth/authorization-request.md §2 Request B APPROVED (ENG-ORCH-01 BENCH-04-WL)",
+      "implementationArtifactsCreated": true,
+      "executionTreeAbsent": false,
       "proposal": "docs/bench-auth/bench-04-cbom-interoperability-proposal.md",
       "executionTree": "docs/bench-04",
       "rejectedInferences": [
@@ -64,9 +64,7 @@
   ],
   "nonClaims": [
     "not_bench_03_implementation_authorized",
-    "not_bench_04_implementation_authorized",
     "not_request_a_approved",
-    "not_request_b_approved",
     "not_phase_3_authorized",
     "not_cri_01_05_product_authorized",
     "not_continuous_ingestion_ready",
@@ -75,7 +73,8 @@
     "not_independent_scientific_validation",
     "not_enterprise_ready",
     "not_org_accepted_risk",
-    "not_self_approved"
+    "not_self_approved",
+    "not_bench_04_self_approved"
   ],
   "packDocuments": [
     "docs/bench-auth/decision-pack/README.md",
@@ -88,8 +87,8 @@
     "docs/bench-auth/authorization-request.md"
   ],
   "evidencePath": "docs/evidence/bench/request-ab-decision-pack.json",
-  "approvalEvidence": null,
-  "implementationArtifactsCreated": false,
-  "executionTreesAbsent": true,
-  "digest": "844f97a2f40947175729fe5476d69f6c77ca747d18f7ca3d87baf6cad4ce171d"
+  "approvalEvidence": "Request B APPROVED only — Request A still awaiting human decision",
+  "implementationArtifactsCreated": true,
+  "executionTreesAbsent": false,
+  "digest": "edd973f9bc87ee8234a7ba3661a060d05494f9deebcbda24e4317abf254073a9"
 }

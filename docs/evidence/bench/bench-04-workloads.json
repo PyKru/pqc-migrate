@@ -1,0 +1,73 @@
+{
+  "engineeringSlice": "BENCH-04-WL",
+  "workloadStatus": "BENCH_04_CBOM_INTEROPERABILITY_WORKLOADS_COMPLETE",
+  "trackState": "AUTHORIZED",
+  "requestLabel": "Request B",
+  "approvalSource": "ENG-ORCH-01 explicit grant BENCH-04-WL (user-authorized 2026-12-02)",
+  "controlsFile": "docs/bench-auth/authorization-request.md",
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "schemaVersion": "cri-srm-1.6.0",
+  "scientificValidation": "BENCHMARK_REMEDIATION_REQUIRED",
+  "holdout": "NOT_SEALED",
+  "executionTree": "docs/bench-04",
+  "implementationArtifactsCreated": true,
+  "distinctFromAdv008SchemaCi": true,
+  "productCodeModified": false,
+  "nonClaims": [
+    "not_bench_03_implementation_authorized",
+    "not_phase_3_authorized",
+    "not_cri_03_05_product_authorized",
+    "not_continuous_ingestion_ready",
+    "not_production_scale_established",
+    "not_holdout_sealed",
+    "not_independent_scientific_validation",
+    "not_enterprise_ready",
+    "not_industry_wide_cbom_ubiquity",
+    "not_adv_008_schema_ci_substitute",
+    "not_third_party_cyclonedx_cli_certified",
+    "not_product_code_modified",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/bench-04/README.md",
+    "docs/bench-04/environment.json",
+    "docs/bench-04/fixture-manifest.json",
+    "docs/bench-04/metrics.json",
+    "docs/bench-04/failure-analysis.md",
+    "docs/bench-04/limitations.md",
+    "docs/bench-04/executive-summary.md",
+    "docs/bench-04/reproducibility.md",
+    "docs/bench-auth/authorization-request.md",
+    "docs/bench-auth/bench-04-cbom-interoperability-proposal.md"
+  ],
+  "evidencePath": "docs/evidence/bench/bench-04-workloads.json",
+  "metrics": {
+    "fixturesAttempted": 6,
+    "schemaConformanceRate": 1,
+    "importExportSuccessRate": 1,
+    "meanSemanticPreservationScore": 1,
+    "dataLossEventCount": 0,
+    "unsupportedFieldEventCount": 2,
+    "determinismPassRate": 1,
+    "independentToolingCompatibility": "NE",
+    "byExpectedOutcome": {
+      "accept": {
+        "attempted": 3,
+        "matchedExpectation": 3
+      },
+      "accept-with-unknown-fields": {
+        "attempted": 1,
+        "matchedExpectation": 1
+      },
+      "reject-unsupported-spec": {
+        "attempted": 1,
+        "matchedExpectation": 1
+      },
+      "reject-malformed": {
+        "attempted": 1,
+        "matchedExpectation": 1
+      }
+    }
+  },
+  "digest": "08e5939b89ca3b964807aedb9c866e444a762037bb936c01827d7eb2a6f5005a"
+}

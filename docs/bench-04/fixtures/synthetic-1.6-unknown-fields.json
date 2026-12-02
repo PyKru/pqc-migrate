@@ -1,0 +1,51 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeee0002",
+  "version": 1,
+  "x-bench04-unknown": {
+    "note": "Top-level unknown extension; must not crash ingest"
+  },
+  "metadata": {
+    "timestamp": "2026-12-02T00:00:00.000Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "bench-04-unknown-field-producer",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench04:alg:ml-kem-768",
+      "name": "ML-KEM-768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-768"
+        }
+      },
+      "properties": [
+        {
+          "name": "x-unknown:vendor-extension",
+          "value": "preserve-or-tolerate"
+        },
+        {
+          "name": "pqcmigrate:confidence",
+          "value": "unverified"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "bench04:alg:ml-kem-768",
+      "dependsOn": []
+    }
+  ]
+}

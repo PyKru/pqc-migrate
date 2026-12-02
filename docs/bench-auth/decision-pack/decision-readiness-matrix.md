@@ -4,51 +4,41 @@
 |---|---|
 | Assignment | `BENCH-REQUEST-AB-DECISION-PACK` |
 | Decision-pack status | **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** |
-| Aggregate decision state | **`AWAITING_HUMAN_REQUEST_AB_DECISION`** |
+| Aggregate decision state | **`REQUEST_B_APPROVED_REQUEST_A_AWAITING`** |
 | Request A / BENCH-03 | **`NOT_AUTHORIZED`** |
-| Request B / BENCH-04 | **`NOT_AUTHORIZED`** |
-| Enforcement | **`STOP_NO_IMPLEMENTATION`** |
+| Request B / BENCH-04 | **`AUTHORIZED`** |
+| Enforcement | **`STOP_UNAUTHORIZED_TRACKS_ONLY`** |
 
 ## Clarifying “decision ready”
 
 | Meaning | State |
 |---|---|
-| Gate-resolution honesty locked | **Present** (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) |
-| Decision-facing dossiers for Request A and Request B | **Present** (this pack) |
-| Human APPROVED evidence for either track | **Absent** |
-| Workload / execution trees | **Absent** (`docs/bench-03/`, `docs/bench-04/`) |
-| Ready to **authorize** workloads without human APPROVED | **No** |
-
-This matrix addresses decision-pack honesty only — not track authorization.
+| Gate-resolution honesty locked | **Present** |
+| Decision-facing dossiers for Request A and Request B | **Present** |
+| Human APPROVED evidence for Request A | **Absent** |
+| Human APPROVED evidence for Request B | **Present** (ENG-ORCH-01 `BENCH-04-WL`) |
+| Workload / execution tree BENCH-03 | **Absent** |
+| Workload / execution tree BENCH-04 | **Present** (`docs/bench-04/`) |
+| Ready to authorize BENCH-03 without Request A APPROVED | **No** |
 
 ## Prerequisites vs authorization
 
 | Prerequisite | Status | Authorizes workloads? |
 |---|---|---|
-| Proposal pack published | Present | **No** |
-| Gate-resolution honesty complete | Present | **No** |
-| Decision-pack honesty complete | Present (this slice) | **No** |
+| Proposal pack published | Present | **No** alone |
+| Gate-resolution honesty complete | Present | **No** alone |
+| Decision-pack honesty complete | Present | **No** alone |
 | Request A human APPROVED + approver/date | Absent | Required for BENCH-03 only |
-| Request B human APPROVED + approver/date | Absent | Required for BENCH-04 only |
-| Scientific holdout sealed / independent validation | Not established | Independent; neither cures the other |
-| Phase 3 kickoff readiness | Separate pack; Phase 3 still NOT_AUTHORIZED | **No** for BENCH tracks |
+| Request B human APPROVED + approver/date | Present | Enables BENCH-04 only |
+| Scientific holdout sealed / independent validation | Not established | Independent |
+| Phase 3 kickoff readiness | Separate; still NOT_AUTHORIZED | **No** for BENCH tracks |
+| ADV-DISC-008 schema CI | Separate residual (closed on main) | **≠** BENCH-04 |
 
 ## Separate-track rule
 
 | Pattern | Allowed? |
 |---|---|
-| Approve Request A only | Yes (if human checks Request A APPROVED) |
-| Approve Request B only | Yes (if human checks Request B APPROVED) |
-| Approve A and B together via one “authorize benchmarks” reading | **Rejected** — still requires per-track APPROVED |
-| Infer approval from this decision pack | **Rejected** |
-
-## Verdict
-
-| Question | Answer |
-|---|---|
-| Is the decision pack honest and reviewable? | **Yes** — `BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE` |
-| Are Request A / Request B decided? | **No** — `AWAITING_HUMAN_REQUEST_AB_DECISION` |
-| May workloads begin? | **No** — both tracks `NOT_AUTHORIZED` |
-| May `docs/bench-03/` or `docs/bench-04/` be created under this slice? | **No** |
-
-**Do not check APPROVED in this pack. Do not emit `BENCH_03_AUTHORIZED`. Do not emit `BENCH_04_AUTHORIZED`. Do not invent org `ACCEPTED_RISK` owners.**
+| Approve Request A only | Yes |
+| Approve Request B only | Yes (current) |
+| Infer A from B or B from A | **No** |
+| Infer either from honesty packs | **No** |

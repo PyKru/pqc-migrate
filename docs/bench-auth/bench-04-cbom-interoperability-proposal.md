@@ -1,10 +1,13 @@
 # Track B — BENCH-04 CBOM and Ecosystem Interoperability (Proposal)
 
-**Implementation status:** **`NOT_AUTHORIZED`** until Request B is approved  
+**Implementation status:** **`AUTHORIZED`** — Request B APPROVED (2026-12-02, ENG-ORCH-01 `BENCH-04-WL`); workloads under `docs/bench-04/`  
 
-**Gate-resolution status:** `BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE` (enforcement only — not Request B APPROVED)  
+**Gate-resolution status:** `BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE` (historical — gate resolution itself did not approve Request B)  
+**Workload status:** `BENCH_04_CBOM_INTEROPERABILITY_WORKLOADS_COMPLETE` (implementation complete; **not** self-approved — awaits IR)  
 **Proposed product pin:** unmodified `944612e` / `cri-srm-1.6.0`  
-**Focus:** External-format compatibility and **semantic** preservation (not parse-success alone)
+**Focus:** External-format compatibility and **semantic** preservation (not parse-success alone)  
+**Distinct from:** ADV-DISC-008 authoritative CycloneDX schema CI  
+**Sibling track:** BENCH-03 remains **`NOT_AUTHORIZED`** (Request A unchecked) — Request B does not approve Request A
 
 ## 1. Objective
 
@@ -61,7 +64,7 @@ A successful schema parse is **insufficient**. Also measure:
 8. Explicit limitations  
 9. Executive summary  
 
-Under future `docs/bench-04/` — **not created until authorized**.
+Delivered under `docs/bench-04/` after Request B APPROVED.
 
 ## 7. Explicit non-claims
 
