@@ -9,7 +9,7 @@
 | B02 tip (IR) | `43a5fcde6c223cbb7602e8cbfd5b961f78caebc9` → **PASS_WITH_LIMITATIONS** |
 | B03 tip (IR) | `30be9a0b6183e4bfdde6ae26acc0d24c92dec9e7` → **PASS** |
 | B03 implementation | `66905db798a0acc5bd81840708202948f23195a1` |
-| B04 implementation | pending commit on this branch |
+| B04 implementation | `3d7488dfe378d72204e54ea13ed77d7ba9f44a48` |
 | Ledger opened | 2026-12-02 |
 | Status enums | `DISCOVERED` · `READY` · `IN_PROGRESS` · `IMPLEMENTED_PENDING_REVIEW` · `REMEDIATION_REQUIRED` · `VERIFIED` · `VERIFIED_WITH_LIMITATIONS` · `BLOCKED` · `NOT_AUTHORIZED` · `DEFERRED` |
 
@@ -51,7 +51,7 @@ Companion evidence:
 | TX-P2-001 | 2 | shared-candidate | evidence seed | `shared/domain/evidence/` | CRI-TRANSFORM-01 §7 | TX-B01-002 | Med | `d46e6e9` | B02 PASS_WITH_LIMITATIONS | evidence tests | `VERIFIED_WITH_LIMITATIONS` |
 | TX-B02-001 | 2 | CRI-Assurance | evidence + core shim | keep | CRI-TRANSFORM-01 §7 | TX-P2-001 | Low | `d46e6e9` | B02 PASS_WITH_LIMITATIONS | evidence tests | `VERIFIED_WITH_LIMITATIONS` |
 | TX-B03-001 | 2 | CRI-RI | parameter-identity | keep | CRI-TRANSFORM-01 §7 | TX-B02-001 | Low | `66905db` | B03 IR **PASS** (`30be9a0`) | parameter-identity tests | `VERIFIED` |
-| TX-B04-001 | 2 | CRI-Discovery / CRI-PQM | inventory-identity + ADR 0002 | keep labels; merge deferred | CRI-TRANSFORM-01 §7; ADR 0002 | TX-P0-003, TX-B03-001 | Med | B04 tip | pending IR | inventory-identity tests | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B04-001 | 2 | CRI-Discovery / CRI-PQM | inventory-identity + ADR 0002 | keep labels; merge deferred | CRI-TRANSFORM-01 §7; ADR 0002 | TX-P0-003, TX-B03-001 | Med | `3d7488d` | pending IR | inventory-identity tests | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-P3-RI…TX-P6-ASR | 3–6 | capabilities | current trees | capability packages | CRI-TRANSFORM-01 | TX-B04-001 | Med–High | — | — | — | `DISCOVERED` |
 | TX-HOLD-* / TX-RENAME | — | — | — | — | §17 / §19 | — | — | — | — | — | `NOT_AUTHORIZED` / `DEFERRED` |
 
