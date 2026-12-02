@@ -16,7 +16,8 @@ Machine checker: `npx tsx scripts/cri-module-boundaries.ts`.
 | `infrastructure/` | CRI-Discovery | PARTIALLY_IMPLEMENTED | TLS/SSH/cert/DB/cloud collectors |
 | `migration/` | CRI-PQM | PARTIALLY_IMPLEMENTED | Model A estate + plan/execute/assure |
 | `cvr/` | CRI-Assurance | PARTIALLY_IMPLEMENTED | Research CVR, identity, evidence broker |
-| `core/` | platform | PARTIALLY_IMPLEMENTED | Crypto/policy/RBAC/reporting/evidence; **couples into migration** |
+| `shared/` | shared-candidate | PARTIALLY_IMPLEMENTED | B02: evidence refs + assurance-boundary SoT |
+| `core/` | platform | PARTIALLY_IMPLEMENTED | Crypto/policy/RBAC/reporting/evidence; **couples into migration**; re-exports shared disclaimer |
 | `engines/` | platform | IMPLEMENTED | Thin façades |
 | `cli/`, `src/` | apps | IMPLEMENTED / PARTIALLY_IMPLEMENTED | CLI + Next dashboard/API |
 | `scripts/`, `bench/`, `benchmarks/` | tooling | mixed | BENCH-03/04 expansion **NOT_AUTHORIZED** |
@@ -69,7 +70,8 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | Discovery Model B asset | `discovery/types.ts` | `shared/domain/assets/` |
 | Research parameter model | `cri/types.ts` | `shared/domain/cryptography/` |
 | Evidence package | `core/evidence/package.ts` | `platform/evidence/` |
-| Assurance disclaimer | `core/interop/external/assurance-disclaimer.ts` | `platform/evidence/` |
+| Assurance disclaimer | `shared/domain/evidence/assurance-boundary.ts` (core shim re-exports) | `shared/domain/evidence/` |
+| Evidence reference contract | `shared/domain/evidence/references.ts` | `shared/domain/evidence/` |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
 
-**Honesty:** Model A and Model B remain dual SoTs until an explicit unification grant; B01 only *names* them.
+**Honesty:** Model A and Model B remain dual SoTs until an explicit unification grant; B01 named them, B02 does **not** merge them. Cross-package edge count (enforcer): **352** (see IR L-01 fix).

@@ -46,7 +46,18 @@ describe(CRI_TRANSFORM_BOUNDARY_SLICE, () => {
     expect(() => assertBoundaries(result)).not.toThrow();
   });
 
-  it("does not create empty shared/domain target tree in this slice", () => {
-    expect(fs.existsSync(path.join(process.cwd(), "shared/domain"))).toBe(false);
+  it("records real ownership evidence paths for discovery (L-02)", () => {
+    const discovery = PACKAGE_OWNERSHIP.find((p) => p.package === "discovery");
+    expect(discovery).toBeTruthy();
+    for (const ev of discovery!.evidence) {
+      expect(fs.existsSync(path.join(process.cwd(), ev)), ev).toBe(true);
+    }
+  });
+
+  it("keeps shared/domain non-empty after B02 (no empty placeholder tree)", () => {
+    const evidenceDir = path.join(process.cwd(), "shared/domain/evidence");
+    expect(fs.existsSync(evidenceDir)).toBe(true);
+    const files = fs.readdirSync(evidenceDir).filter((f) => f.endsWith(".ts"));
+    expect(files.length).toBeGreaterThanOrEqual(3);
   });
 });

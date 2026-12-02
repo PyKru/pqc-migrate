@@ -13,7 +13,8 @@ This batch:
 
 ## Non-goals (explicit)
 
-- No empty target directory tree (`apps/`, `capabilities/`, `shared/domain/`, …).
+- No empty placeholder packages (B02 seeds **non-empty** `shared/domain/evidence/` contracts only).
+- No full target tree (`apps/`, `capabilities/`, …) and no mass moves.
 - No README rewrite; no repository rename.
 - No dual-inventory merge; no core↔migration inversion yet.
 - No hold reopen (CRI-00, Phase 3, BENCH-03/04, prod crypto mutate, verdict rewrites, CVR weakening).
@@ -37,6 +38,10 @@ This batch:
 | APIs/CLI remain compatible | no runtime behavior changes in B01 |
 | Architecture decisions have concrete evidence | scanner output + baseline docs |
 
-## Next authorized slice (after IR)
+## B02 follow-on (shared domain seed)
 
-`TX-P2-001` — begin shared-domain foundation by extracting **one** non-inventory shared contract (likely research parameter types *or* evidence reference types) behind compatible re-exports — still no mass moves.
+`TX-P2-001` / `TX-B02-001` — evidence reference contract + assurance-boundary SoT under `shared/domain/evidence/`, with `core/interop/external/assurance-disclaimer.ts` as compatibility re-export. Inventory unification remains deferred.
+
+## Next authorized slice (after B02 IR)
+
+Prefer the next smallest shared-domain contract (research parameter façade *or* dual-inventory identity adapter types) behind compatible re-exports — still no mass moves; do not merge Model A/B without an explicit grant.

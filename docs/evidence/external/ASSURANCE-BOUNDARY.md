@@ -10,4 +10,6 @@ The evidence demonstrates that the recorded tests were executed and independentl
 
 ## Machine-readable source
 
-`core/interop/external/assurance-disclaimer.ts` exports `ASSURANCE_BOUNDARY_DISCLAIMER`. Every consolidated assurance summary embeds this exact string.
+**SoT (CRI-TRANSFORM-01-B02):** `shared/domain/evidence/assurance-boundary.ts` exports `ASSURANCE_BOUNDARY_DISCLAIMER`.
+
+**Compatibility shim:** `core/interop/external/assurance-disclaimer.ts` re-exports the same symbols without changing the disclaimer text. Every consolidated assurance summary embeds this exact string.

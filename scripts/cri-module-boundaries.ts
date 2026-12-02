@@ -1,9 +1,9 @@
 /**
- * CRI-TRANSFORM-01 Phase 1 — architectural boundary contracts.
+ * CRI-TRANSFORM-01 — architectural boundary contracts (B01+) + shared SoT registry.
  *
  * Machine-checkable ownership + import-direction rules for the current
- * monolithic layout. Does not create the target `shared/domain/` tree;
- * it names source-of-truth candidates and freezes known violations.
+ * monolithic layout. B02 seeds `shared/domain/evidence/` (non-empty contracts);
+ * inventory unification and mass moves remain deferred.
  *
  * Run via: `npx tsx scripts/cri-module-boundaries.ts`
  * Enforced by: `tests/unit/cri-transform/module-boundaries.test.ts`
@@ -15,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const CRI_TRANSFORM_BOUNDARY_SLICE = "CRI-TRANSFORM-01-B01" as const;
+export const CRI_TRANSFORM_SHARED_DOMAIN_SLICE = "CRI-TRANSFORM-01-B02" as const;
 
 /** Top-level packages considered for boundary enforcement. */
 export const BOUNDARY_PACKAGES = [
@@ -28,6 +29,7 @@ export const BOUNDARY_PACKAGES = [
   "integrations",
   "intelligence",
   "migration",
+  "shared",
   "src",
   "scripts",
   "bench",
@@ -107,7 +109,20 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "discovery/types.ts",
       "discovery/orchestrator.ts",
       "discovery/collectors/",
-      "tests/unit/discovery/",
+      "tests/unit/discovery.test.ts",
+      "tests/unit/discovery-engine/",
+    ],
+  },
+  {
+    package: "shared",
+    capability: "shared-candidate",
+    responsibility:
+      "Shared domain contracts (B02: evidence references + assurance-boundary SoT). Must not import capability packages.",
+    maturity: "PARTIALLY_IMPLEMENTED",
+    evidence: [
+      "shared/domain/evidence/assurance-boundary.ts",
+      "shared/domain/evidence/references.ts",
+      "tests/unit/cri-transform/shared-domain-evidence.test.ts",
     ],
   },
   {
@@ -239,10 +254,23 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
   },
   {
     concept: "assurance-boundary-disclaimer",
-    path: "core/interop/external/assurance-disclaimer.ts",
+    path: "shared/domain/evidence/assurance-boundary.ts",
     symbols: ["ASSURANCE_BOUNDARY_DISCLAIMER"],
-    notes: "CVR/assurance trust-boundary string; must not weaken.",
-    targetHint: "platform/evidence/",
+    notes:
+      "CVR/assurance trust-boundary string; must not weaken. core/interop/external/assurance-disclaimer.ts is a compatibility re-export.",
+    targetHint: "shared/domain/evidence/ (SoT as of B02)",
+  },
+  {
+    concept: "evidence-reference-contract",
+    path: "shared/domain/evidence/references.ts",
+    symbols: [
+      "EvidenceReference",
+      "createEvidenceReference",
+      "CRI_EVIDENCE_REF_SCHEMA_VERSION",
+      "isSha256Hex",
+    ],
+    notes: "Shared evidence pointer contract; does not rewrite historical verdicts.",
+    targetHint: "shared/domain/evidence/",
   },
   {
     concept: "migration-assurance-lock",
@@ -266,11 +294,12 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
     "infrastructure",
     "intelligence",
     "migration",
+    "shared",
     "bench",
     "benchmarks",
     "cli",
   ],
-  src: ["core", "engines", "infrastructure", "migration", "src"],
+  src: ["core", "engines", "infrastructure", "migration", "shared", "src"],
   scripts: [
     "core",
     "cri",
@@ -280,21 +309,23 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
     "infrastructure",
     "intelligence",
     "migration",
+    "shared",
     "bench",
     "benchmarks",
     "scripts",
   ],
-  engines: ["core", "discovery", "infrastructure", "migration", "engines"],
-  core: ["core", "infrastructure"],
-  infrastructure: ["core", "infrastructure"],
-  discovery: ["core", "infrastructure", "discovery"],
-  migration: ["core", "engines", "infrastructure", "migration"],
-  intelligence: ["discovery", "intelligence"],
-  cri: ["cri"],
-  cvr: ["cvr"],
-  integrations: ["integrations"],
-  bench: ["core", "bench"],
-  benchmarks: ["core", "migration", "benchmarks"],
+  engines: ["core", "discovery", "infrastructure", "migration", "shared", "engines"],
+  core: ["core", "infrastructure", "shared"],
+  infrastructure: ["core", "infrastructure", "shared"],
+  discovery: ["core", "infrastructure", "discovery", "shared"],
+  migration: ["core", "engines", "infrastructure", "migration", "shared"],
+  intelligence: ["discovery", "intelligence", "shared"],
+  cri: ["cri", "shared"],
+  cvr: ["cvr", "shared"],
+  shared: ["shared"],
+  integrations: ["integrations", "shared"],
+  bench: ["core", "bench", "shared"],
+  benchmarks: ["core", "migration", "benchmarks", "shared"],
 };
 
 /** Known Phase-0 violating edges (frozen). Growth = failure. */
@@ -389,6 +420,7 @@ function resolveImportTop(fromFile: string, spec: string): BoundaryPackage | nul
   if (spec.startsWith("@/")) return "src";
   if (spec.startsWith("@core/")) return "core";
   if (spec.startsWith("@migration/")) return "migration";
+  if (spec.startsWith("@shared/")) return "shared";
   if (!REL_RE.test(spec)) {
     const first = spec.split("/")[0];
     return (BOUNDARY_PACKAGES as readonly string[]).includes(first)

@@ -21,7 +21,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@core/*": ["./core/*"],
-      "@migration/*": ["./migration/*"]
+      "@migration/*": ["./migration/*"],
+      "@shared/*": ["./shared/*"]
     }
   },
   "include": [
