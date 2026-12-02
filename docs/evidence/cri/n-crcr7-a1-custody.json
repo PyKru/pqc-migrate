@@ -1,0 +1,25 @@
+{
+  "engineeringSlice": "N-CRCR7-A1-CUSTODY",
+  "status": "N_CRCR7_A1_LIVE_BROKER_VERIFY_ADVANCED_NOT_COMPLETE",
+  "cryptographicCustodyComplete": false,
+  "receiptVersion": "v1",
+  "nonClaims": [
+    "not_a1_cryptographic_custody_complete",
+    "not_production_verified",
+    "not_org_disposition_complete",
+    "not_accepted_risk",
+    "not_owners_verified",
+    "not_token_possession_eliminated",
+    "not_os_uid_isolation_proven_here",
+    "not_self_approved"
+  ],
+  "evidencePath": "docs/evidence/cri/n-crcr7-a1-custody.json",
+  "residuals": [
+    "broker_token_possession_can_forge_receipts_offline",
+    "same_uid_broker_deployments_remain_in_tcb",
+    "production_os_acl_uid_isolation_not_verified_here",
+    "organizational_a1_a5_owners_still_unknown"
+  ],
+  "selfCheck": "NOT_APPROVED",
+  "digest": "5596540314322bfa43b5c31519a1b614a82e00a077e0d475c605edfa3d709e0c"
+}

@@ -27,7 +27,7 @@ This slice **does not** authorize Phase 3, CRI-01…05 product capability expans
 
 | ID | Finding | Change | Runtime class after change |
 |---|---|---|---|
-| IR-INT-01 | F-TB-IR-04 | `elevateSourceTrust(…, INTEGRITY_VERIFIED)` refuses without structured broker custody markers unless `CRI_IR_INT_01_LAB_OVERRIDE=1` (`NODE_ENV=test` is **not** an automatic override) | **`PARTIALLY_TECHNICALLY_ENFORCED`** (not production-verified) |
+| IR-INT-01 | F-TB-IR-04 | `elevateSourceTrust(…, INTEGRITY_VERIFIED)` requires **live broker-verified custody receipt** (N-CRCR7-A1) or `CRI_IR_INT_01_LAB_OVERRIDE=1`; structured markers alone are insufficient (`NODE_ENV=test` is **not** an automatic override) | **`PARTIALLY_TECHNICALLY_ENFORCED`** (not production-verified; **A1 not complete**) |
 | IR-INT-02 | F-TB-IR-01 | Sync `ingestResearchArtifact` fails closed when `CVR_BROKER_REQUIRE=1` (SOCK no longer required for the sync gate; SOCK+token still required for broker API). Broker custody path uses **module-private** staging (not exported on `IngestResearchOptions`). | **`PARTIALLY_TECHNICALLY_ENFORCED`** |
 | IR-INT-03 | F-TB-IR-05 | WebAuthn test helpers refuse when `NODE_ENV=production` even if `CVR_IDENTITY_TEST_MODE=1` | **`PARTIALLY_TECHNICALLY_ENFORCED`** |
 
@@ -51,8 +51,18 @@ Soft notes after N-CRCR7-01 — broker custody residual + related pack re-run. *
 
 | ID | Soft-note residual | Hardening shipped | Remaining honest residual |
 |---|---|---|---|
-| N-CRCR7-02 | L-CRCR3-02 PARTIAL vs A1 — arbitrary structured markers / exported attach helper | Marker note must be broker-shaped `brokerEvidenceId=evd-[0-9a-f]{32}`; `attachBrokerCustodyProvenanceMarkers` requires `LAB_ONLY_NOT_CRYPTOGRAPHIC_CUSTODY` acknowledgment | In-process store mutation can still attach well-formed markers without live broker verify — **not** cryptographic custody / A1 complete |
+| N-CRCR7-02 | L-CRCR3-02 PARTIAL vs A1 — arbitrary structured markers / exported attach helper | Marker note must be broker-shaped `brokerEvidenceId=evd-[0-9a-f]{32}`; `attachBrokerCustodyProvenanceMarkers` requires `LAB_ONLY_NOT_CRYPTOGRAPHIC_CUSTODY` acknowledgment | Narrowed further by **N-CRCR7-A1** (below); lab markers alone no longer unlock elevation |
 | N-CRCR7-03 | Related CVR TBEAR + medium-hardening packs unre-run after prior honesty slices | Re-ran `phase2-trust-boundary-elimination` + `phase2-medium-residual-hardening` → **39 passed / 3 skipped** (`test:cvr:tbear` + medium file); locked in honesty docs/tests | Skips remain OS-user-gated TBEAR cases; not a rewrite of prior IR verdicts |
+
+## N-CRCR7-A1 live broker verification (this advance)
+
+Explicit grant `N-CRCR7-A1-CUSTODY` — live broker verification design. Status **`N_CRCR7_A1_LIVE_BROKER_VERIFY_ADVANCED_NOT_COMPLETE`**. Design pack: [`a1-custody-live-broker.md`](./a1-custody-live-broker.md). Evidence: [`docs/evidence/cri/n-crcr7-a1-custody.json`](../../evidence/cri/n-crcr7-a1-custody.json).
+
+| ID | Prior residual | Hardening shipped | Remaining honest residual |
+|---|---|---|---|
+| N-CRCR7-A1 | In-process well-formed markers unlocked `INTEGRITY_VERIFIED` without live broker verify | Live `verifyLiveBrokerCustody` + HMAC custody receipt notes; elevation requires token-verifiable receipt or lab override; preferred `elevateSourceTrustWithLiveBrokerVerify` | Token possession can forge receipts offline; same-UID broker TCB; production OS ACL / broker UID not verified here; **cryptographic custody A1 still not complete**; org A1–A5 owners still unknown |
+
+**Self-check:** **NOT APPROVED** — not self-approved; Independent Reviewer required. Do **not** treat this tip as A1 complete.
 
 ## Still incomplete (organizational)
 

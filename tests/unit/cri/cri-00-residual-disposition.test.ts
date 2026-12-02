@@ -323,22 +323,36 @@ describe("CRI-00 IR-INT honesty controls", () => {
     });
     expect(sourceHasBrokerCustody(store.get().sources[source.id])).toBe(true);
 
+    // N-CRCR7-A1: structured markers alone no longer unlock INTEGRITY_VERIFIED.
     const envMut = process.env as NodeJS.ProcessEnv & {
       CRI_IR_INT_01_LAB_OVERRIDE?: string;
+      CVR_BROKER_TOKEN?: string;
     };
     const prevOverride = envMut.CRI_IR_INT_01_LAB_OVERRIDE;
+    const prevToken = envMut.CVR_BROKER_TOKEN;
     delete envMut.CRI_IR_INT_01_LAB_OVERRIDE;
+    delete envMut.CVR_BROKER_TOKEN;
     try {
-      elevateSourceTrust(store, {
-        sourceId: source.id,
-        trustClass: "INTEGRITY_VERIFIED",
-        rationale: "structured markers allow elevation",
-        acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
-      });
-      expect(store.get().sources[source.id].trustClass).toBe("INTEGRITY_VERIFIED");
+      let code: string | undefined;
+      try {
+        elevateSourceTrust(store, {
+          sourceId: source.id,
+          trustClass: "INTEGRITY_VERIFIED",
+          rationale: "markers alone must refuse under A1",
+          acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+        });
+      } catch (e) {
+        code = (e as { code?: string }).code;
+      }
+      expect(code).toBe("PROMOTION_REFUSED");
+      expect(store.get().sources[source.id].trustClass).not.toBe(
+        "INTEGRITY_VERIFIED",
+      );
     } finally {
       if (prevOverride === undefined) delete envMut.CRI_IR_INT_01_LAB_OVERRIDE;
       else envMut.CRI_IR_INT_01_LAB_OVERRIDE = prevOverride;
+      if (prevToken === undefined) delete envMut.CVR_BROKER_TOKEN;
+      else envMut.CVR_BROKER_TOKEN = prevToken;
     }
   });
 

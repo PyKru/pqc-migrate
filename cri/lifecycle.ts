@@ -2,6 +2,7 @@
  * Evidence lifecycle — dependency tracking and invalidation.
  * Historical records are preserved (lifecycle flags; no silent deletion).
  */
+import { sourceHasLiveBrokerVerifiedCustody } from "./broker-custody-receipt";
 import { newSrmId } from "./ids";
 import { CriDomainError } from "./errors";
 import type { CriResearchStore } from "./store";
@@ -315,16 +316,19 @@ export const LAB_BROKER_MARKER_ACK =
   "LAB_ONLY_NOT_CRYPTOGRAPHIC_CUSTODY" as const;
 
 /**
- * Detect structured broker/custody provenance markers for IR-INT-01.
+ * Detect structured broker/custody provenance markers (shape only).
  *
  * L-CRCR3-02 harden: requires BOTH
  *   - `retrievalMethod === "evidence-broker-custody"` (exact; not `/broker/i`)
  *   - a note matching {@link BROKER_EVIDENCE_ID_NOTE_RE}
  *
- * N-CRCR7-02: note id must be broker-shaped (`evd-[hex32]`). Still **not**
- * cryptographic custody proof — in-process store mutation can attach these
- * structured markers without verifying against a live broker. Soft substring
+ * N-CRCR7-02: note id must be broker-shaped (`evd-[hex32]`). Soft substring
  * spoof and non-broker-shaped ids are refused.
+ *
+ * N-CRCR7-A1: shape alone is **not** sufficient for `INTEGRITY_VERIFIED`
+ * elevation — use live-broker-verified custody receipts
+ * (`sourceHasLiveBrokerVerifiedCustody` / `elevateSourceTrustWithLiveBrokerVerify`).
+ * Lab marker attach without live verify remains explicitly non-A1.
  */
 export function sourceHasBrokerCustody(source: {
   provenance?: { retrievalMethod?: string; notes?: string[] };
@@ -382,10 +386,14 @@ export function attachBrokerCustodyProvenanceMarkers(
  * Explicit trust elevation — never automatic from ingest or venue prestige.
  * Refused while integrityFailed. Does not revive INVALIDATED historical conclusions.
  *
- * CRI-00 IR-INT-01 honesty: `INTEGRITY_VERIFIED` requires structured broker
- * custody markers or explicit lab override `CRI_IR_INT_01_LAB_OVERRIDE=1`.
- * `NODE_ENV=test` is **not** an automatic override (L-CRCR3-04 suite hygiene).
+ * CRI-00 IR-INT-01 + N-CRCR7-A1: `INTEGRITY_VERIFIED` requires a **live
+ * broker-verified custody receipt** (MAC under `CVR_BROKER_TOKEN`) or explicit
+ * lab override `CRI_IR_INT_01_LAB_OVERRIDE=1`. Structured markers alone (lab
+ * attach / in-process mutation) are **not** sufficient. `NODE_ENV=test` is
+ * **not** an automatic override (L-CRCR3-04 suite hygiene).
  * `REVIEW_ATTESTED` remains separately constrained by IR-INT-03 / authn paths.
+ *
+ * Prefer `elevateSourceTrustWithLiveBrokerVerify` (a1-custody-live-broker) for the A1 path.
  */
 export function elevateSourceTrust(
   store: CriResearchStore,
@@ -412,11 +420,17 @@ export function elevateSourceTrust(
   }
   if (input.trustClass === "INTEGRITY_VERIFIED") {
     const labOverride = process.env.CRI_IR_INT_01_LAB_OVERRIDE === "1";
-    if (!sourceHasBrokerCustody(source) && !labOverride) {
+    const token = process.env.CVR_BROKER_TOKEN;
+    const liveOk = sourceHasLiveBrokerVerifiedCustody(source, token);
+    if (!liveOk && !labOverride) {
       throw new CriDomainError(
         "PROMOTION_REFUSED",
-        "INTEGRITY_VERIFIED refused without broker custody (CRI-00 IR-INT-01); set CRI_IR_INT_01_LAB_OVERRIDE=1 for explicit non-broker lab elevation only",
-        { sourceId: input.sourceId },
+        "INTEGRITY_VERIFIED refused without live broker-verified custody receipt (N-CRCR7-A1); use elevateSourceTrustWithLiveBrokerVerify or set CRI_IR_INT_01_LAB_OVERRIDE=1 for explicit non-A1 lab elevation only",
+        {
+          sourceId: input.sourceId,
+          hasStructuredMarkers: sourceHasBrokerCustody(source),
+          hasLiveReceipt: liveOk,
+        },
       );
     }
   }

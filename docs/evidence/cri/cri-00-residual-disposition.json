@@ -71,7 +71,7 @@
     "IR-INT-01": {
       "finding": "F-TB-IR-04",
       "enforcementClass": "PARTIALLY_TECHNICALLY_ENFORCED",
-      "honestyNote": "INTEGRITY_VERIFIED elevation refused without structured broker custody markers unless CRI_IR_INT_01_LAB_OVERRIDE=1 (NODE_ENV=test is not an automatic override)",
+      "honestyNote": "INTEGRITY_VERIFIED elevation requires live broker-verified custody receipt (N-CRCR7-A1) or CRI_IR_INT_01_LAB_OVERRIDE=1; structured markers alone are insufficient; NODE_ENV=test is not an automatic override; A1 cryptographic custody still not complete",
       "productionVerified": false
     },
     "IR-INT-02": {
@@ -111,5 +111,5 @@
     "docs/cvr-01/cri-00/engineering-disposition-honesty.md"
   ],
   "evidencePath": "docs/evidence/cri/cri-00-residual-disposition.json",
-  "digest": "b833c3a3e3fdc16ce169e8a16459d48d6f09746dd7ffdf135aa3c05bb3f1ce5c"
+  "digest": "6561c69027ed6738faf7cf9d903b9dfdcf363044d14b33e1cb0022b58c5518ba"
 }

@@ -221,9 +221,11 @@ export interface ResearchSource {
   evidenceClass: EvidenceClass;
   provenance: {
     /**
-     * `evidence-broker-custody` is the structured IR-INT-01 marker method
-     * (L-CRCR3-02 / N-CRCR7-02 harden). Soft `/broker/i` substrings are not
-     * accepted; paired note must be broker-shaped `brokerEvidenceId=evd-[hex32]`.
+     * `evidence-broker-custody` is the structured marker method
+     * (L-CRCR3-02 / N-CRCR7-02). Soft `/broker/i` substrings are not accepted;
+     * paired note must be broker-shaped `brokerEvidenceId=evd-[hex32]`.
+     * N-CRCR7-A1: INTEGRITY_VERIFIED also requires live-broker custody receipt
+     * notes (`brokerCustodyReceipt=v1:…`) verifiable under CVR_BROKER_TOKEN.
      */
     retrievalMethod:
       | "local-file"
