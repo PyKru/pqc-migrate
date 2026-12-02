@@ -84,6 +84,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-P3-RI` / `TX-B12-001` — non-empty `capabilities/ri/` package boundary + curated façade over existing `cri/` SoT. **No** file moves. Does not expand CRI-01/02 assurance claims; preserves quarantine/applicability/provenance via re-exports. Transform Phase 3 ≠ product Phase-3 hold.
 
-## Next authorized slice (after B12 IR)
+## B13 follow-on (TX-P4-DISC first slice — Discovery boundary + façade)
 
-Prefer next reversible RI module extraction (single coherent module) *or* discovery Model B inventory labeling on collector outputs — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P4-DISC` / `TX-B13-001` — non-empty `capabilities/discovery/` package boundary + curated façade over existing `discovery/` SoT. **No** file moves. **No** Model A/B merge (ADR 0002). Parallel pattern to B12 RI façade.
+
+## Next authorized slice (after B13 IR)
+
+Prefer PQM façade (`capabilities/pqc_migration`) *or* next reversible single-module RI/Discovery extraction — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
