@@ -48,6 +48,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-B03-001` — `shared/domain/cryptography/parameter-identity.ts` + `cri/parameter-identity.ts` façade. Full research records stay in `cri/types.ts`. No Model A/B merge.
 
-## Next authorized slice (after B03 IR)
+## B04 follow-on (inventory identity labels + ADR)
 
-Prefer dual-inventory **identity adapter labels** (explicit Model A vs B SoT pointers) *or* the next cryptography shared type — still no mass moves; do not merge Model A/B without an explicit grant.
+`TX-B04-001` — `shared/domain/assets/inventory-identity.ts`, discovery/migration façades, and `docs/adr/0002-dual-inventory-sot.md`. Labels only; **no** Model A/B type merge.
+
+## Next authorized slice (after B04 IR)
+
+Prefer next shared cryptography type *or* evidence/provenance helpers — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.

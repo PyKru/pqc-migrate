@@ -1,0 +1,34 @@
+# ADR 0002 — Dual inventory source-of-truth (interim)
+
+## Status
+
+Accepted (interim) — CRI-TRANSFORM-01-B04  
+Unification / type merge: **Not authorized** until an explicit grant updates this ADR.
+
+## Context
+
+The repository currently has two inventory representations:
+
+| Model | Path | Primary consumers |
+|---|---|---|
+| **Model A** (PQM / estate) | `migration/discovery/types.ts` (`DiscoveredDependency`, `DiscoveryReport`) | CRI-PQM assessment, planning, reporting |
+| **Model B** (collector / CBOM) | `discovery/types.ts` (`CryptographicAsset`, `DiscoveryRunResult`) | CRI-Discovery collectors, intelligence exposure, CBOM |
+
+CRI-TRANSFORM-01 Phase 2 wants shared asset identity, but a silent merge would:
+
+- Collapse distinct confidence / observation semantics
+- Risk rewriting historical inventory evidence interpretation
+- Create a third competing type without ownership clarity
+
+## Decision
+
+1. **Keep dual SoTs** for Model A and Model B until a dedicated unification grant.
+2. Publish machine-checkable **inventory identity labels** under `shared/domain/assets/` that name the model + SoT path + opaque id, with `crossModelEquivalence: "not_asserted"`.
+3. **Do not** introduce a third inventory schema, and **do not** treat Model A ids as equal to Model B ids.
+4. Future unification must amend this ADR with: mapping rules, migration of stored evidence, compatibility tests for old/new shapes, and an explicit authorization record.
+
+## Consequences
+
+- Positive: shared code can pass inventory pointers without inventing a merged type; honesty about duality is enforceable in tests.
+- Trade-off: callers must branch on `model` / `sotPath`; cross-capability joins stay explicit and deferred.
+- Related ledger: `TX-P0-003`, `TX-DEP-004`, `TX-B04-001`.

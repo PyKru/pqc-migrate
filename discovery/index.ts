@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./inventory-identity";
 export * from "./inventory-custody";
 export * from "./scope";
 export * from "./identity";

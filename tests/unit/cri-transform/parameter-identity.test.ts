@@ -55,9 +55,8 @@ describe(CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE, () => {
     const result = scanBoundaries();
     expect(result.phase0CrossPackageEdgeCount).toBe(PHASE0_CROSS_PACKAGE_EDGE_COUNT);
     expect(PHASE0_CROSS_PACKAGE_EDGE_COUNT).toBe(352);
-    // B02: core→shared (+1 → 353). B03: cri→shared (+2 import lines → 355).
-    expect(result.crossPackageEdgeCount).toBeGreaterThanOrEqual(353);
-    expect(result.crossPackageEdgeCount).toBe(355);
+    // Tip live count grows with later shared façades (B04+); pin Phase-0 baseline only.
+    expect(result.crossPackageEdgeCount).toBeGreaterThan(PHASE0_CROSS_PACKAGE_EDGE_COUNT);
     const criShared = result.edgeCounts.find((e) => e.from === "cri" && e.to === "shared");
     expect(criShared?.count).toBe(2);
   });

@@ -66,8 +66,9 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 
 | Concept | SoT path | Target hint |
 |---|---|---|
-| PQM Model A asset | `migration/discovery/types.ts` | `shared/domain/assets/` |
-| Discovery Model B asset | `discovery/types.ts` | `shared/domain/assets/` |
+| PQM Model A asset (full) | `migration/discovery/types.ts` | keep until unification grant |
+| Discovery Model B asset (full) | `discovery/types.ts` | keep until unification grant |
+| Inventory identity labels | `shared/domain/assets/inventory-identity.ts` (+ discovery/migration façades) | `shared/domain/assets/` |
 | Research parameter model | `cri/types.ts` | `shared/domain/cryptography/` |
 | Evidence package | `core/evidence/package.ts` | `platform/evidence/` |
 | Assurance disclaimer | `shared/domain/evidence/assurance-boundary.ts` (core shim re-exports) | `shared/domain/evidence/` |
@@ -76,7 +77,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
 
-**Honesty:** Model A and Model B remain dual SoTs until an explicit unification grant; B01 named them; B02/B03 do **not** merge them.
+**Honesty:** Model A and Model B remain dual SoTs until an explicit unification grant (ADR 0002). B04 adds identity **labels** only — no type merge.
 
 Cross-package edge counts (enforcer sum, `from !== to`):
 
@@ -84,4 +85,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 |---|---:|---|
 | Phase 0 / pre-`shared` | **352** | `PHASE0_CROSS_PACKAGE_EDGE_COUNT` (IR L-01) |
 | B02 tip (`43a5fcd`) | **353** | + `core→shared` (IR L-03) |
-| B03 tip (expected) | **355** | + `cri→shared` (+2 import lines) parameter-identity façade |
+| B03 tip (`30be9a0`) | **355** | + `cri→shared` (+2) parameter-identity façade |
+| B04 tip (expected) | **361** | + `discovery→shared` (+3) + `migration→shared` (+3) inventory façades |

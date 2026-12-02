@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 export const CRI_TRANSFORM_BOUNDARY_SLICE = "CRI-TRANSFORM-01-B01" as const;
 export const CRI_TRANSFORM_SHARED_DOMAIN_SLICE = "CRI-TRANSFORM-01-B02" as const;
 export const CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE = "CRI-TRANSFORM-01-B03" as const;
+export const CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE = "CRI-TRANSFORM-01-B04" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -133,8 +134,11 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "shared/domain/evidence/assurance-boundary.ts",
       "shared/domain/evidence/references.ts",
       "shared/domain/cryptography/parameter-identity.ts",
+      "shared/domain/assets/inventory-identity.ts",
+      "docs/adr/0002-dual-inventory-sot.md",
       "tests/unit/cri-transform/shared-domain-evidence.test.ts",
       "tests/unit/cri-transform/parameter-identity.test.ts",
+      "tests/unit/cri-transform/inventory-identity.test.ts",
     ],
   },
   {
@@ -297,6 +301,20 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     notes:
       "Thin parameter-aware identity refs; full research records remain in cri/types.ts. No inventory merge.",
     targetHint: "shared/domain/cryptography/",
+  },
+  {
+    concept: "inventory-identity-labels",
+    path: "shared/domain/assets/inventory-identity.ts",
+    symbols: [
+      "InventoryAssetRef",
+      "createModelAAssetRef",
+      "createModelBAssetRef",
+      "refuseCrossModelMerge",
+      "CRI_INVENTORY_IDENTITY_SCHEMA_VERSION",
+    ],
+    notes:
+      "Dual Model A/B labels only; ADR 0002 forbids merge without grant. SoT paths remain migration/discovery/types.ts and discovery/types.ts.",
+    targetHint: "shared/domain/assets/",
   },
   {
     concept: "migration-assurance-lock",
@@ -655,6 +673,7 @@ function main(): void {
       CRI_TRANSFORM_BOUNDARY_SLICE,
       CRI_TRANSFORM_SHARED_DOMAIN_SLICE,
       CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE,
+      CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -671,7 +690,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}: OK`,
   );
 }
 

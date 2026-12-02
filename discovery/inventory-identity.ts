@@ -1,0 +1,21 @@
+/**
+ * CRI-Discovery façade for dual-inventory identity labels (Model B home).
+ * Does not merge Model A estate types — see docs/adr/0002-dual-inventory-sot.md.
+ */
+export {
+  CRI_INVENTORY_IDENTITY_SCHEMA_VERSION,
+  INVENTORY_MODEL_B,
+  INVENTORY_SOT_MODEL_B,
+  createModelBAssetRef,
+  inventoryAssetIdsEqual,
+  isSameInventoryModel,
+  refuseCrossModelMerge,
+} from "../shared/domain/assets/inventory-identity";
+
+export type {
+  InventoryAssetRef,
+  InventoryModel,
+  InventorySotPath,
+} from "../shared/domain/assets/inventory-identity";
+
+export { createModelAAssetRef, INVENTORY_MODEL_A, INVENTORY_SOT_MODEL_A } from "../shared/domain/assets/inventory-identity";
