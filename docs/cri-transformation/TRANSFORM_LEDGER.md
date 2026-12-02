@@ -10,7 +10,7 @@
 | B02 tip (IR) | `43a5fcde6c223cbb7602e8cbfd5b961f78caebc9` |
 | B02 IR | **PASS_WITH_LIMITATIONS** — `internal/cri-transform-01-b02-independent-review.md` |
 | B02 implementation | `d46e6e9a3e10a5cc2e149e6b07c72c56ebc9408e` |
-| B03 implementation | pending commit on this branch |
+| B03 implementation | `66905db798a0acc5bd81840708202948f23195a1` |
 | Ledger opened | 2026-12-02 |
 | Status enums | `DISCOVERED` · `READY` · `IN_PROGRESS` · `IMPLEMENTED_PENDING_REVIEW` · `REMEDIATION_REQUIRED` · `VERIFIED` · `VERIFIED_WITH_LIMITATIONS` · `BLOCKED` · `NOT_AUTHORIZED` · `DEFERRED` |
 
@@ -48,7 +48,7 @@ Companion evidence:
 | TX-B01-002 | 1 | shared-candidate | SoT registry | `shared/domain/**` | CRI-TRANSFORM-01 §7 | TX-B01-001 | Low | `537e990` | **PASS_WITH_LIMITATIONS** | SoT checks | `VERIFIED_WITH_LIMITATIONS` |
 | TX-B01-L01 | 1 | platform | baseline edge doc | Phase-0 **352** | CRI-TRANSFORM-01 | TX-P0-002 | Low | `d46e6e9` | closed under B02 IR | phase-0-baseline + map | `VERIFIED` |
 | TX-B01-L02 | 1 | CRI-Discovery | ownership evidence | `discovery.test.ts` + `discovery-engine/` | CRI-TRANSFORM-01 | TX-B01-001 | Low | `d46e6e9` | closed under B02 IR | path existence test | `VERIFIED` |
-| TX-B02-L03 | 2 | platform | tip vs Phase-0 edge counts | docs pin **352** vs tip **353/354** | CRI-TRANSFORM-01 | TX-P0-002 | Low | B03 tip | remediates IR L-03 | phase-0-baseline + dependency-map + scanner fields | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B02-L03 | 2 | platform | tip vs Phase-0 edge counts | docs pin **352** vs tip **353/355** | CRI-TRANSFORM-01 | TX-P0-002 | Low | `66905db` | remediates IR L-03 | phase-0-baseline + dependency-map + scanner fields | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-DEP-001 | 1 | platform | `core` → `engines` | invert | CRI-TRANSFORM-01 | TX-B01-001 | Med | — | — | allowlisted | `DEFERRED` |
 | TX-DEP-002 | 1–2 | platform / CRI-PQM | `core` → `migration` | invert | CRI-TRANSFORM-01 | TX-B01-001 | High | — | — | allowlisted (14) | `DEFERRED` |
 | TX-DEP-003 | 1 | CRI-RI / CRI-Assurance | `cri` → `cvr` | shared broker contract | CRI-TRANSFORM-01 | TX-B01-001 | Med | — | — | allowlisted | `DEFERRED` |
@@ -58,7 +58,7 @@ Companion evidence:
 | TX-CYC-001 | 1 | platform | package cycles | acyclic facades | CRI-TRANSFORM-01 | TX-DEP-001/002 | High | — | — | frozen cycles | `DEFERRED` |
 | TX-P2-001 | 2 | shared-candidate | evidence seed | `shared/domain/evidence/` | CRI-TRANSFORM-01 §7 | TX-B01-002 | Med | `d46e6e9` | **PASS_WITH_LIMITATIONS** (B02 IR `43a5fcd`) | shared-domain evidence tests | `VERIFIED_WITH_LIMITATIONS` |
 | TX-B02-001 | 2 | shared-candidate / CRI-Assurance | evidence + core shim | keep | CRI-TRANSFORM-01 §7 | TX-P2-001 | Low | `d46e6e9` | **PASS_WITH_LIMITATIONS** | `shared-domain-evidence.test.ts` | `VERIFIED_WITH_LIMITATIONS` |
-| TX-B03-001 | 2 | shared-candidate / CRI-RI | `shared/domain/cryptography/parameter-identity.ts` + `cri/parameter-identity.ts` | keep; grow crypto shared types | CRI-TRANSFORM-01 §7 | TX-B02-001 | Low | B03 tip | pending IR | `parameter-identity.test.ts` | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B03-001 | 2 | shared-candidate / CRI-RI | `shared/domain/cryptography/parameter-identity.ts` + `cri/parameter-identity.ts` | keep; grow crypto shared types | CRI-TRANSFORM-01 §7 | TX-B02-001 | Low | `66905db` | pending IR | `parameter-identity.test.ts` | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-P3-RI | 3 | CRI-RI | `cri/`, `intelligence/` | `capabilities/research_intelligence/` | CRI-TRANSFORM-01 §8 | TX-B03-001 | Med | — | — | — | `DISCOVERED` |
 | TX-P4-DISC | 4 | CRI-Discovery | `discovery/`, `infrastructure/`, Model A | `capabilities/discovery/` | CRI-TRANSFORM-01 §9 | TX-P0-003 | High | — | — | dual inventory honesty | `DISCOVERED` |
 | TX-P5-PQM | 5 | CRI-PQM | `migration/` | `capabilities/pqc_migration/` | CRI-TRANSFORM-01 §10 | TX-P2-001 | High | — | — | no prod mutate | `DISCOVERED` |
