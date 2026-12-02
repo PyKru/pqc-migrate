@@ -32,6 +32,8 @@ export const CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE =
 export const CRI_TRANSFORM_PQM_EXTRACTION_SLICE = "CRI-TRANSFORM-01-B14" as const;
 export const CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE =
   "CRI-TRANSFORM-01-B15" as const;
+export const CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE =
+  "CRI-TRANSFORM-01-B16" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -108,7 +110,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "capabilities",
     capability: "CRI-RI",
     responsibility:
-      "Capability extraction façades: ri, discovery, pqc_migration, assurance. No mass moves; Assurance façade preserves evidence isolation/identity/auth and does not rewrite verdicts.",
+      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. No mass moves; resilience_posture curates existing assess/posture SoT only.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "capabilities/ri/boundary.ts",
@@ -119,10 +121,13 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "capabilities/pqc_migration/index.ts",
       "capabilities/assurance/boundary.ts",
       "capabilities/assurance/index.ts",
+      "capabilities/resilience_posture/boundary.ts",
+      "capabilities/resilience_posture/index.ts",
       "tests/unit/cri-transform/ri-capability-facade.test.ts",
       "tests/unit/cri-transform/discovery-capability-facade.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
+      "tests/unit/cri-transform/resilience-posture-facade.test.ts",
     ],
   },
   {
@@ -182,6 +187,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "capabilities/discovery/boundary.ts",
       "capabilities/pqc_migration/boundary.ts",
       "capabilities/assurance/boundary.ts",
+      "capabilities/resilience_posture/boundary.ts",
       "docs/adr/0002-dual-inventory-sot.md",
       "tests/unit/cri-transform/shared-domain-evidence.test.ts",
       "tests/unit/cri-transform/parameter-identity.test.ts",
@@ -197,6 +203,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/discovery-capability-facade.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
+      "tests/unit/cri-transform/resilience-posture-facade.test.ts",
     ],
   },
   {
@@ -541,6 +548,21 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
       "TX-P6-ASR first slice: façade over cvr/. Preserves evidence isolation/identity/auth; no verdict rewrite.",
     targetHint: "capabilities/assurance/",
   },
+  {
+    concept: "resilience-posture-capability-boundary",
+    path: "capabilities/resilience_posture/boundary.ts",
+    symbols: [
+      "CRI_RESILIENCE_POSTURE_EXTRACTION",
+      "CRI_RESILIENCE_POSTURE_CAPABILITY_ID",
+      "CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE",
+      "resiliencePostureImpliesCertification",
+      "resiliencePostureImpliesProductionCutover",
+      "resiliencePostureImpliesHoldReopen",
+    ],
+    notes:
+      "TX-P7-RES: façade over existing risk-posture + maturity + assessment SoT. Not certification; not cutover.",
+    targetHint: "capabilities/resilience_posture/",
+  },
 ] as const;
 
 /**
@@ -591,7 +613,15 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
    * Capability façades may reach their SoT packages + shared.
    * SoT packages must not import capabilities (cycle avoidance).
    */
-  capabilities: ["capabilities", "cri", "cvr", "discovery", "migration", "shared"],
+  capabilities: [
+    "capabilities",
+    "cri",
+    "cvr",
+    "discovery",
+    "engines",
+    "migration",
+    "shared",
+  ],
   shared: ["shared"],
   integrations: ["integrations", "shared"],
   bench: ["core", "bench", "shared"],
@@ -911,6 +941,7 @@ function main(): void {
       CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE,
       CRI_TRANSFORM_PQM_EXTRACTION_SLICE,
       CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE,
+      CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -927,7 +958,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}: OK`,
   );
 }
 

@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  CRI_RESILIENCE_POSTURE_EXTRACTION,
+  CRI_RESILIENCE_POSTURE_CAPABILITY_ID,
+  CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE,
+  resiliencePostureImpliesCertification,
+  resiliencePostureImpliesProductionCutover,
+  resiliencePostureImpliesHoldReopen,
+  createRiskPostureRef,
+  assessMaturity,
+  MATURITY_LABELS,
+  parseRiskPosture,
+  assessDiscovery,
+} from "../../../capabilities/resilience_posture";
+import { assessMaturity as fromEngines } from "../../../engines/risk/maturity";
+import { createRiskPostureRef as fromShared } from "../../../shared/domain/policy/risk-posture";
+import {
+  CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE as fromScanner,
+  scanBoundaries,
+} from "../../../scripts/cri-module-boundaries";
+
+describe(CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE, () => {
+  it("establishes a non-empty capabilities/resilience_posture boundary + façade", () => {
+    expect(
+      fs.existsSync(
+        path.join(process.cwd(), "capabilities/resilience_posture/boundary.ts"),
+      ),
+    ).toBe(true);
+    expect(
+      fs.existsSync(
+        path.join(process.cwd(), "capabilities/resilience_posture/index.ts"),
+      ),
+    ).toBe(true);
+    expect(CRI_RESILIENCE_POSTURE_CAPABILITY_ID).toBe("resilience_posture");
+    expect(CRI_RESILIENCE_POSTURE_EXTRACTION.ledgerTask).toBe("TX-P7-RES");
+    expect(CRI_RESILIENCE_POSTURE_EXTRACTION.movesPerformed).toBe(false);
+    expect(CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE).toBe(fromScanner);
+  });
+
+  it("never implies certification, cutover, or hold reopen", () => {
+    expect(resiliencePostureImpliesCertification()).toBe(false);
+    expect(resiliencePostureImpliesProductionCutover()).toBe(false);
+    expect(resiliencePostureImpliesHoldReopen()).toBe(false);
+  });
+
+  it("re-exports existing assess/posture SoT with same function identity", () => {
+    expect(createRiskPostureRef).toBe(fromShared);
+    expect(assessMaturity).toBe(fromEngines);
+    expect(MATURITY_LABELS[0]).toBe("Unknown");
+    expect(parseRiskPosture("elevated")).toBe("elevated");
+    expect(typeof assessDiscovery).toBe("function");
+    const assessment = assessMaturity({});
+    expect(assessment.level).toBe(0);
+    expect(assessment.disclaimer.toLowerCase()).toMatch(/not.*certif|proposed|never equate/i);
+  });
+
+  it("records capabilities→engines/migration/shared edges without unexpected violations", () => {
+    const result = scanBoundaries();
+    expect(result.phase0CrossPackageEdgeCount).toBe(352);
+    // B15 tip was 410; B16 tip is 416 (capabilities→engines + migration/shared).
+    expect(result.crossPackageEdgeCount).toBe(416);
+    const capEngines = result.edgeCounts.find(
+      (e) => e.from === "capabilities" && e.to === "engines",
+    );
+    expect(capEngines?.count).toBeGreaterThanOrEqual(1);
+    expect(result.unexpectedViolations).toEqual([]);
+    expect(result.unexpectedCycles).toEqual([]);
+  });
+});

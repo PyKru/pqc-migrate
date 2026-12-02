@@ -84,6 +84,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Discovery capability façade (TX-P4-DISC) | `capabilities/discovery/` → `discovery/` SoT (boundary + curated façade; no moves; no Model A/B merge) | `capabilities/discovery/` |
 | CRI-PQM capability façade (TX-P5-PQM) | `capabilities/pqc_migration/` → `migration/` SoT (planning/assessment only; planning≠execution≠cutover) | `capabilities/pqc_migration/` |
 | CRI-Assurance capability façade (TX-P6-ASR) | `capabilities/assurance/` → `cvr/` SoT (evidence isolation/identity/auth preserved; no verdict rewrite) | `capabilities/assurance/` |
+| CRI-Resilience / posture capability façade (TX-P7-RES) | `capabilities/resilience_posture/` → risk-posture + `engines/risk/maturity` + `migration/assessment` SoT (not certification) | `capabilities/resilience_posture/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -108,4 +109,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B12 tip (`71d0c8b`) | **387** | + `capabilities→cri` RI façade (TX-P3-RI first slice) |
 | B13 tip (`abd52e7`) | **394** | + `capabilities→discovery` Discovery façade (TX-P4-DISC) |
 | B14 tip (`2806136`) | **402** | + `capabilities→migration` PQM façade (TX-P5-PQM; planning/assessment only) |
-| B15 tip (expected) | **410** | + `capabilities→cvr` Assurance façade (TX-P6-ASR) |
+| B15 tip (`8976bca`) | **410** | + `capabilities→cvr` Assurance façade (TX-P6-ASR) |
+| B16 tip (expected) | **416** | + `capabilities→engines` (+ migration/shared) Resilience/posture façade (TX-P7-RES) |

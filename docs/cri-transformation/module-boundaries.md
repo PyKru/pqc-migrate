@@ -94,8 +94,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B15 follow-on (TX-P6-ASR first slice — Assurance boundary + façade)
 
-`TX-P6-ASR` / `TX-B15-001` — non-empty `capabilities/assurance/` package boundary + curated façade over `cvr/` SoT (disclaimer, evidence-broker auth, reviewer identity/authz, state-machine guards, CRI-00 honesty markers). Does **not** weaken evidence isolation / identity / auth; does **not** rewrite verdicts.
+`TX-P6-ASR` / `TX-B15-001` — non-empty `capabilities/assurance/` package boundary + curated façade over `cvr/` SoT (disclaimer, evidence-broker auth, reviewer identity/authz, state-machine guards, CRI-00 honesty markers). Does **not** weaken evidence isolation / identity / auth; does **not** rewrite verdicts. **IR PASS** on `8976bca`.
 
-## Next authorized slice (after B15 IR)
+## B16 follow-on (TX-P7-RES first slice — Resilience / posture boundary + façade)
+
+`TX-P7-RES` / `TX-B16-001` — non-empty `capabilities/resilience_posture/` package boundary + curated façade over existing assess/posture SoT (`shared/domain/policy/risk-posture`, `engines/risk/maturity`, `migration/assessment`). Maturity / posture labels ≠ certification; no production cutover / hold reopen. **No** file moves.
+
+## Next authorized slice (after B16 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade *or* deepen shared-contract consumers — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
