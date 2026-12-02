@@ -104,7 +104,7 @@ Missing any of the above ⇒ decision must not be recorded as complete.
 | Decision requested | Approve IR-INT-02 ops posture / acknowledge lab REMEDIATE; production verification; (discouraged) ACCEPT misconfig risk |
 | Decision evidence | **None** |
 | Interim restriction | **IR-INT-02** — `PARTIALLY_TECHNICALLY_ENFORCED` (REQUIRE fail-closed in lab; not production-verified) ([assurance](./interim-restriction-assurance.md)) |
-| Current residual exposure | REQUIRE unset → sync local ingest still allowed; in-process `allowDespiteBrokerRequire` bypass (L-CRCR3-03); prod config unverified |
+| Current residual exposure | REQUIRE unset → sync local ingest still allowed; module-private broker-staging bypass (L-CRCR3-03; not exported on public options); prod config unverified |
 | CRI-01 dependency | Integrity-trusted ingest needs REQUIRE/broker API + owner A5 |
 | Next action | Appoint A2/A3; produce approval package per § Minimum evidence |
 | Blocking org dependency | Named production + product-security owners |
@@ -155,7 +155,7 @@ Missing any of the above ⇒ decision must not be recorded as complete.
 | Decision requested | Approve IR-INT-01; reject integrity-trusted non-broker mode; acknowledge lab elevation gate |
 | Decision evidence | **None** |
 | Interim restriction | **IR-INT-01** — `PARTIALLY_TECHNICALLY_ENFORCED` (INTEGRITY_VERIFIED elevation gated; not production-verified) ([assurance](./interim-restriction-assurance.md)) |
-| Current residual exposure | Same-UID mutable local artifacts when REQUIRE unset; soft broker-marker spoof (L-CRCR3-02) |
+| Current residual exposure | Same-UID mutable local artifacts when REQUIRE unset; structured broker markers required but in-process store mutation can still attach them (L-CRCR3-02) |
 | CRI-01 dependency | **Blocks integrity-trusted CRI-01** without broker scope / A5 |
 | Next action | Appoint A2/A5; production verification of elevation gate / broker custody |
 | Blocking org dependency | Named evidence-custody + CRI program owners |

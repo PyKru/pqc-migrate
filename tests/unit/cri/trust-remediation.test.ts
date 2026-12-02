@@ -28,6 +28,7 @@ import {
   verifySourceIntegrity,
   addContradictionEvidence,
 } from "../../../cri";
+import { withLabIrInt01Override } from "./lab-ir-int-01-override";
 
 const REPO = path.resolve(__dirname, "../../..");
 const ARTIFACT_DIR = path.join(REPO, ".cri-store", "trust-remediation-artifacts");
@@ -80,11 +81,13 @@ function seedPracticalClaim(
     },
   ]);
   if (opts?.elevate) {
-    elevateSourceTrust(store, {
-      sourceId: source.id,
-      trustClass: "INTEGRITY_VERIFIED",
-      rationale: "test elevation",
-      acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+    withLabIrInt01Override(() => {
+      elevateSourceTrust(store, {
+        sourceId: source.id,
+        trustClass: "INTEGRITY_VERIFIED",
+        rationale: "test elevation",
+        acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+      });
     });
   }
   assessAttack(store, {

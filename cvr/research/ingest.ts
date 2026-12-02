@@ -52,10 +52,15 @@ export interface IngestResearchResult {
 
 export interface IngestResearchOptions {
   repoRoot?: string;
-  /**
-   * Internal: broker-custody path may stage bytes locally before broker commit
-   * even when CVR_BROKER_REQUIRE=1 (CRI-00 IR-INT-02 fail-closed remediation).
-   */
+}
+
+/**
+ * Module-private staging options (L-CRCR3-03 harden).
+ * Not exported on {@link IngestResearchOptions} — only
+ * {@link ingestResearchArtifactWithBrokerCustody} may stage while REQUIRE=1.
+ */
+interface BrokerStagingIngestOptions extends IngestResearchOptions {
+  /** @internal broker-custody staging only */
   allowDespiteBrokerRequire?: boolean;
 }
 
@@ -126,6 +131,17 @@ export function ingestResearchArtifact(
   caseId: CvrId,
   input: ResearchArtifactInput,
   options?: IngestResearchOptions,
+): IngestResearchResult {
+  // Public callers cannot pass allowDespiteBrokerRequire (L-CRCR3-03).
+  return ingestResearchArtifactInternal(service, store, caseId, input, options);
+}
+
+function ingestResearchArtifactInternal(
+  service: CvrCaseService,
+  store: CvrCaseStore,
+  caseId: CvrId,
+  input: ResearchArtifactInput,
+  options?: BrokerStagingIngestOptions,
 ): IngestResearchResult {
   const warnings: string[] = [];
   const repoRoot = path.resolve(options?.repoRoot ?? process.cwd());
@@ -335,8 +351,9 @@ export async function ingestResearchArtifactWithBrokerCustody(
     );
   }
 
-  // Stage via sync path while REQUIRE may be set — broker commit follows.
-  const base = ingestResearchArtifact(service, store, caseId, input, {
+  // Stage via module-private path while REQUIRE may be set — broker commit follows.
+  // L-CRCR3-03: public IngestResearchOptions no longer exposes this bypass.
+  const base = ingestResearchArtifactInternal(service, store, caseId, input, {
     repoRoot: options?.repoRoot,
     allowDespiteBrokerRequire: true,
   });

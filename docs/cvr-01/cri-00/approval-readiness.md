@@ -35,8 +35,9 @@ restrictions:
     rule: >
       No integrity-trusted CRI/CVR research workflows may treat sync
       non-broker case-local artifacts as authoritative evidence.
-      elevateSourceTrust(INTEGRITY_VERIFIED) refuses without broker custody
-      markers unless CRI_IR_INT_01_LAB_OVERRIDE=1.
+      elevateSourceTrust(INTEGRITY_VERIFIED) refuses without structured broker
+      custody markers (evidence-broker-custody + brokerEvidenceId) unless
+      CRI_IR_INT_01_LAB_OVERRIDE=1 (NODE_ENV=test is not automatic).
     require: broker_custody_or_explicit_untrusted_scope
   - id: IR-INT-02
     finding: F-TB-IR-01

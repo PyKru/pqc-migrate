@@ -26,6 +26,7 @@ import {
   resourceAssumptionsComparable,
   CriResearchStore,
 } from "../../../cri";
+import { withLabIrInt01Override } from "./lab-ir-int-01-override";
 
 const REPO = path.resolve(__dirname, "../../..");
 
@@ -64,11 +65,13 @@ describe("L-FA1 classification consistency", () => {
       title: "fa1",
       seed: "eng08-fa1-src",
     });
-    elevateSourceTrust(store, {
-      sourceId: source.id,
-      trustClass: "INTEGRITY_VERIFIED",
-      rationale: "test",
-      acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+    withLabIrInt01Override(() => {
+      elevateSourceTrust(store, {
+        sourceId: source.id,
+        trustClass: "INTEGRITY_VERIFIED",
+        rationale: "test",
+        acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+      });
     });
     const { claims } = extractClaims(store, source.id, [
       {

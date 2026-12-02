@@ -30,6 +30,7 @@ import {
   tamperStoredArtifact,
   verifySourceIntegrity,
 } from "../../../cri";
+import { withLabIrInt01Override } from "./lab-ir-int-01-override";
 
 const REPO = path.resolve(__dirname, "../../..");
 const ARTIFACT_DIR = path.join(REPO, ".cri-store", "test-artifacts");
@@ -232,11 +233,13 @@ describe("CRI adversarial — retraction after exposure-like conclusion", () => 
       },
     ]);
     // Eligible path required for APPLICABLE (quarantined SOURCE_ASSERTION alone is insufficient)
-    elevateSourceTrust(store, {
-      sourceId: source.id,
-      trustClass: "INTEGRITY_VERIFIED",
-      rationale: "test elevation for retraction fixture",
-      acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+    withLabIrInt01Override(() => {
+      elevateSourceTrust(store, {
+        sourceId: source.id,
+        trustClass: "INTEGRITY_VERIFIED",
+        rationale: "test elevation for retraction fixture",
+        acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+      });
     });
     assessAttack(store, {
       claimId: claims[0].id,

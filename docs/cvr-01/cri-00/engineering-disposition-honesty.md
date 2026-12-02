@@ -27,21 +27,23 @@ This slice **does not** authorize Phase 3, CRI-01…05 product capability expans
 
 | ID | Finding | Change | Runtime class after change |
 |---|---|---|---|
-| IR-INT-01 | F-TB-IR-04 | `elevateSourceTrust(…, INTEGRITY_VERIFIED)` refuses without broker custody markers unless `CRI_IR_INT_01_LAB_OVERRIDE=1` or `NODE_ENV=test` | **`PARTIALLY_TECHNICALLY_ENFORCED`** (not production-verified) |
-| IR-INT-02 | F-TB-IR-01 | Sync `ingestResearchArtifact` fails closed when `CVR_BROKER_REQUIRE=1` (SOCK no longer required for the sync gate; SOCK+token still required for broker API). Broker custody path uses `allowDespiteBrokerRequire` staging. | **`PARTIALLY_TECHNICALLY_ENFORCED`** |
+| IR-INT-01 | F-TB-IR-04 | `elevateSourceTrust(…, INTEGRITY_VERIFIED)` refuses without structured broker custody markers unless `CRI_IR_INT_01_LAB_OVERRIDE=1` (`NODE_ENV=test` is **not** an automatic override) | **`PARTIALLY_TECHNICALLY_ENFORCED`** (not production-verified) |
+| IR-INT-02 | F-TB-IR-01 | Sync `ingestResearchArtifact` fails closed when `CVR_BROKER_REQUIRE=1` (SOCK no longer required for the sync gate; SOCK+token still required for broker API). Broker custody path uses **module-private** staging (not exported on `IngestResearchOptions`). | **`PARTIALLY_TECHNICALLY_ENFORCED`** |
 | IR-INT-03 | F-TB-IR-05 | WebAuthn test helpers refuse when `NODE_ENV=production` even if `CVR_IDENTITY_TEST_MODE=1` | **`PARTIALLY_TECHNICALLY_ENFORCED`** |
 
 Historical independent-review findings and probe records at `ff9682c` are **preserved** as historical evidence of the pre-remediation posture. Do not rewrite that verdict.
 
 Decision-facing pack / escalation docs must use **current-tense** tip reality for technical assessments; original IR wording stays only under explicit **historical @ `ff9682c`** labels (F-CRCR3-01 remediation).
 
-## Known PARTIAL residuals (non-blocking L-CRCR3-02…04)
+## L-CRCR3-02…04 honesty hardenings (this slice)
 
-| ID | Limitation | Honest reading |
-|---|---|---|
-| L-CRCR3-02 | `sourceHasBrokerCustody` accepts soft provenance regex (`/broker/i`, note `brokerEvidenceId=` / custody phrases) | PARTIAL honesty gate — **not** cryptographic custody proof; in-process note spoof can satisfy the marker check |
-| L-CRCR3-03 | Public `IngestResearchOptions.allowDespiteBrokerRequire` bypasses REQUIRE fail-closed without calling broker API | Env fail-closed holds for normal callers; in-process opt-out exists (used by broker custody staging) |
-| L-CRCR3-04 | `package.json` sets `CRI_IR_INT_01_LAB_OVERRIDE=1` for `test` / `test:cri` / `test:coverage` | Suite compatibility; dedicated honesty test clears override to exercise refuse path |
+Minimum engineering hardenings under coordinator grant — **not** A1 cryptographic custody, Phase 3, BENCH, or org disposition:
+
+| ID | Pre-harden residual | Hardening shipped | Remaining honest residual |
+|---|---|---|---|
+| L-CRCR3-02 | Soft `/broker/i` + loose custody-phrase notes | Requires `retrievalMethod === "evidence-broker-custody"` **and** structured `brokerEvidenceId=<id>` note | Still **not** cryptographic custody proof; in-process store mutation can attach structured markers |
+| L-CRCR3-03 | Public `IngestResearchOptions.allowDespiteBrokerRequire` | Bypass removed from exported options; only module-private `ingestResearchArtifactInternal` staging used by broker custody API | In-module private path still exists (by design for staging) |
+| L-CRCR3-04 | Suite-wide `CRI_IR_INT_01_LAB_OVERRIDE=1` in `package.json` + `NODE_ENV=test` auto-allow | Suite-wide env removed; `NODE_ENV=test` no longer overrides; opt-in per test via `withLabIrInt01Override` | Explicit env override still exists for lab elevation without markers |
 
 ## Still incomplete (organizational)
 

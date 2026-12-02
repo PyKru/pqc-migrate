@@ -296,23 +296,72 @@ export function handleIntegrityFailure(
   return event;
 }
 
-/** Detect broker/custody provenance markers for IR-INT-01. */
+/**
+ * Structured broker-custody evidence id note (L-CRCR3-02 harden).
+ * Exact line form — casual "broker" / "broker custody" substrings do not match.
+ */
+export const BROKER_EVIDENCE_ID_NOTE_RE =
+  /^brokerEvidenceId=[A-Za-z0-9][A-Za-z0-9._:-]{7,}$/;
+
+/**
+ * Detect structured broker/custody provenance markers for IR-INT-01.
+ *
+ * L-CRCR3-02 harden: requires BOTH
+ *   - `retrievalMethod === "evidence-broker-custody"` (exact; not `/broker/i`)
+ *   - a note matching {@link BROKER_EVIDENCE_ID_NOTE_RE}
+ *
+ * Still **not** cryptographic custody proof — in-process store mutation can
+ * attach these structured markers. Soft substring spoof is refused.
+ */
 export function sourceHasBrokerCustody(source: {
   provenance?: { retrievalMethod?: string; notes?: string[] };
 }): boolean {
   const method = source.provenance?.retrievalMethod ?? "";
-  if (/broker/i.test(method)) return true;
+  if (method !== "evidence-broker-custody") return false;
   const notes = source.provenance?.notes ?? [];
-  return notes.some((n) => /brokerEvidenceId=|broker.?custody/i.test(n));
+  return notes.some((n) => BROKER_EVIDENCE_ID_NOTE_RE.test(n.trim()));
+}
+
+/**
+ * Attach structured broker-custody provenance markers (lab / custody path).
+ * Does not prove cryptographic custody; mutates in-process store only.
+ */
+export function attachBrokerCustodyProvenanceMarkers(
+  store: CriResearchStore,
+  input: { sourceId: string; evidenceId: string },
+): void {
+  const source = store.get().sources[input.sourceId];
+  if (!source) throw new CriDomainError("NOT_FOUND", `source ${input.sourceId}`);
+  const note = `brokerEvidenceId=${input.evidenceId}`;
+  if (!BROKER_EVIDENCE_ID_NOTE_RE.test(note)) {
+    throw new CriDomainError(
+      "INGEST_REJECTED",
+      "brokerEvidenceId must be ≥8 chars of [A-Za-z0-9._:-]",
+      { evidenceId: input.evidenceId },
+    );
+  }
+  store.mutate((s) => {
+    const cur = s.sources[input.sourceId];
+    const notes = [...(cur.provenance.notes ?? [])].filter(
+      (n) => !n.startsWith("brokerEvidenceId="),
+    );
+    notes.push(note);
+    cur.provenance = {
+      ...cur.provenance,
+      retrievalMethod: "evidence-broker-custody",
+      notes,
+    };
+  });
 }
 
 /**
  * Explicit trust elevation — never automatic from ingest or venue prestige.
  * Refused while integrityFailed. Does not revive INVALIDATED historical conclusions.
  *
- * CRI-00 IR-INT-01 honesty: `INTEGRITY_VERIFIED` requires broker custody markers
- * or explicit lab override `CRI_IR_INT_01_LAB_OVERRIDE=1`. `REVIEW_ATTESTED`
- * remains separately constrained by IR-INT-03 / authn paths.
+ * CRI-00 IR-INT-01 honesty: `INTEGRITY_VERIFIED` requires structured broker
+ * custody markers or explicit lab override `CRI_IR_INT_01_LAB_OVERRIDE=1`.
+ * `NODE_ENV=test` is **not** an automatic override (L-CRCR3-04 suite hygiene).
+ * `REVIEW_ATTESTED` remains separately constrained by IR-INT-03 / authn paths.
  */
 export function elevateSourceTrust(
   store: CriResearchStore,
@@ -338,9 +387,7 @@ export function elevateSourceTrust(
     );
   }
   if (input.trustClass === "INTEGRITY_VERIFIED") {
-    const labOverride =
-      process.env.CRI_IR_INT_01_LAB_OVERRIDE === "1" ||
-      process.env.NODE_ENV === "test";
+    const labOverride = process.env.CRI_IR_INT_01_LAB_OVERRIDE === "1";
     if (!sourceHasBrokerCustody(source) && !labOverride) {
       throw new CriDomainError(
         "PROMOTION_REFUSED",

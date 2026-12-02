@@ -65,7 +65,7 @@ Used for dependency analysis in each dossier:
 | Evidence | Detail |
 |---|---|
 | Sync gate (**current**) | `CVR_BROKER_REQUIRE=1` alone fails closed on sync `ingestResearchArtifact` |
-| Broker API | Still requires SOCK + token; custody path stages with `allowDespiteBrokerRequire` |
+| Broker API | Still requires SOCK + token; custody path stages via **module-private** ingest (public `IngestResearchOptions` no longer exposes `allowDespiteBrokerRequire`) |
 | Lab probe | ARP-02: REQUIRE-alone **blocked** (PASS under honesty remediation) |
 | Production | **Not verified** (ARP-10 UNAVAILABLE) |
 
@@ -77,7 +77,7 @@ Used for dependency analysis in each dossier:
 ## Threat actor and required capabilities
 
 - Actor: operator/misconfiguration, or attacker benefiting from weaker-than-intended custody
-- Capabilities (**current tip**): clear/omit REQUIRE and use sync local ingest; or call sync ingest with `allowDespiteBrokerRequire` (in-process bypass — L-CRCR3-03)
+- Capabilities (**current tip**): clear/omit REQUIRE and use sync local ingest; module-private staging path remains inside broker custody API (L-CRCR3-03 residual)
 
 ## Preconditions and exploitability
 
@@ -98,7 +98,7 @@ Used for dependency analysis in each dossier:
 
 ## Residual exposure
 
-REQUIRE unset → local mutable artifacts remain. Production config of REQUIRE **unverified**. In-process `allowDespiteBrokerRequire` bypass (PARTIAL).
+REQUIRE unset → local mutable artifacts remain. Production config of REQUIRE **unverified**. Module-private broker-staging bypass remains (L-CRCR3-03 PARTIAL; not exported on public options).
 
 ## Technical recommendation
 
@@ -367,7 +367,7 @@ Substitution/TOCTOU against local artifacts; integrity-trusted conclusions becom
 ## Existing mitigations
 
 - Broker custody path + **current tip** REQUIRE fail-closed on sync ingest
-- **Current tip:** `elevateSourceTrust(…, INTEGRITY_VERIFIED)` refuses without broker custody markers unless `CRI_IR_INT_01_LAB_OVERRIDE=1` / `NODE_ENV=test` (IR-INT-01 PARTIAL)
+- **Current tip:** `elevateSourceTrust(…, INTEGRITY_VERIFIED)` refuses without structured broker custody markers (`evidence-broker-custody` + `brokerEvidenceId=…`) unless `CRI_IR_INT_01_LAB_OVERRIDE=1` — `NODE_ENV=test` is **not** an automatic override (IR-INT-01 PARTIAL; L-CRCR3-02/04 hardened)
 - Integrity gate / digest checks on disclosed paths (still race-prone if bytes mutable under same UID — broker mode is the intended hardening)
 
 ## Current tip technical state (post–CRI-00 honesty)
@@ -381,7 +381,7 @@ Substitution/TOCTOU against local artifacts; integrity-trusted conclusions becom
 
 ## Residual exposure
 
-Same-UID mutation of local artifacts in non-broker deployments; soft broker provenance markers are spoofable in-process (L-CRCR3-02 — PARTIAL, not cryptographic custody proof).
+Same-UID mutation of local artifacts in non-broker deployments; structured broker markers required (soft `/broker/i` spoof refused) but in-process store mutation can still attach markers (L-CRCR3-02 — PARTIAL, not cryptographic custody proof).
 
 ## Technical recommendation
 

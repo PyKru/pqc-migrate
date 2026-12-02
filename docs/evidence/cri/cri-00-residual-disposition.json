@@ -71,7 +71,7 @@
     "IR-INT-01": {
       "finding": "F-TB-IR-04",
       "enforcementClass": "PARTIALLY_TECHNICALLY_ENFORCED",
-      "honestyNote": "INTEGRITY_VERIFIED elevation refused without broker custody unless CRI_IR_INT_01_LAB_OVERRIDE=1 or NODE_ENV=test",
+      "honestyNote": "INTEGRITY_VERIFIED elevation refused without structured broker custody markers unless CRI_IR_INT_01_LAB_OVERRIDE=1 (NODE_ENV=test is not an automatic override)",
       "productionVerified": false
     },
     "IR-INT-02": {
@@ -111,5 +111,5 @@
     "docs/cvr-01/cri-00/engineering-disposition-honesty.md"
   ],
   "evidencePath": "docs/evidence/cri/cri-00-residual-disposition.json",
-  "digest": "ebf4e3787fc816067485562adb99ab64eca05b9da32c3d491b95223ba1d55f9e"
+  "digest": "b833c3a3e3fdc16ce169e8a16459d48d6f09746dd7ffdf135aa3c05bb3f1ce5c"
 }

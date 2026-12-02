@@ -32,6 +32,7 @@ import {
   registerParameterSet,
   CriResearchStore,
 } from "../../../cri";
+import { withLabIrInt01Override } from "./lab-ir-int-01-override";
 
 const REPO = path.resolve(__dirname, "../../..");
 const ARTIFACT_DIR = path.join(REPO, ".cri-store", "eng10-artifacts");
@@ -340,11 +341,13 @@ describe("adversarial evidence / integrity", () => {
   it("tampered source evidence invalidates impact", () => {
     const { store } = tmpStore();
     const { claim, source } = seedModuleLweClaim(store, { seed: "tamper" });
-    elevateSourceTrust(store, {
-      sourceId: source.id,
-      trustClass: "INTEGRITY_VERIFIED",
-      rationale: "test",
-      acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+    withLabIrInt01Override(() => {
+      elevateSourceTrust(store, {
+        sourceId: source.id,
+        trustClass: "INTEGRITY_VERIFIED",
+        rationale: "test",
+        acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+      });
     });
     const first = analyzeResearchToAssetImpact(store, {
       claimIds: [claim.id],

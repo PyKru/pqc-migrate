@@ -99,7 +99,7 @@ export const CRI_00_INTERIM_RESTRICTIONS = {
     finding: "F-TB-IR-04",
     enforcementClass: "PARTIALLY_TECHNICALLY_ENFORCED",
       honestyNote:
-      "INTEGRITY_VERIFIED elevation refused without broker custody unless CRI_IR_INT_01_LAB_OVERRIDE=1 or NODE_ENV=test",
+      "INTEGRITY_VERIFIED elevation refused without structured broker custody markers unless CRI_IR_INT_01_LAB_OVERRIDE=1 (NODE_ENV=test is not an automatic override)",
     productionVerified: false,
   },
   "IR-INT-02": {

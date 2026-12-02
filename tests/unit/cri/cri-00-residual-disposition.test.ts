@@ -26,6 +26,7 @@ import {
   cri00ResidualDispositionDigest,
 } from "../../../cri/cri-00-residual-disposition";
 import {
+  attachBrokerCustodyProvenanceMarkers,
   createCriStore,
   elevateSourceTrust,
   ingestResearchSource,
@@ -104,6 +105,18 @@ describe("CRI-00 residual disposition honesty lock", () => {
     expect(honesty).toContain("L-CRCR3-02");
     expect(honesty).toContain("L-CRCR3-03");
     expect(honesty).toContain("L-CRCR3-04");
+    expect(honesty).toMatch(/evidence-broker-custody/);
+    expect(honesty).toMatch(/module-private|non-exported|not exported/i);
+    expect(honesty).toMatch(/not suite-wide|opt-in per test|file-local/i);
+  });
+
+  it("L-CRCR3-04: package.json does not suite-wide set LAB_OVERRIDE", () => {
+    const pkg = JSON.parse(readRepo("package.json")) as {
+      scripts: Record<string, string>;
+    };
+    for (const key of ["test", "test:coverage", "test:cri"] as const) {
+      expect(pkg.scripts[key], key).not.toMatch(/CRI_IR_INT_01_LAB_OVERRIDE/);
+    }
   });
 
   it("F-CRCR3-01: decision-facing pack current-tense matches post-remediation tip", () => {
@@ -216,7 +229,8 @@ describe("CRI-00 IR-INT honesty controls", () => {
     const prevOverride = envMut.CRI_IR_INT_01_LAB_OVERRIDE;
     const prevNode = envMut.NODE_ENV;
     delete envMut.CRI_IR_INT_01_LAB_OVERRIDE;
-    envMut.NODE_ENV = "development";
+    // L-CRCR3-04: NODE_ENV=test must NOT auto-allow elevation.
+    envMut.NODE_ENV = "test";
     try {
       let code: string | undefined;
       try {
@@ -237,6 +251,78 @@ describe("CRI-00 IR-INT honesty controls", () => {
       if (prevNode === undefined) delete envMut.NODE_ENV;
       else envMut.NODE_ENV = prevNode;
     }
+  });
+
+  it("L-CRCR3-02: soft broker substrings do not satisfy custody; structured markers do", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "cri00-l02-"));
+    dirs.push(root);
+    const store = createCriStore(path.join(root, "store"), { seedCatalog: true });
+    const artifact = writeArt("l-crcr3-02", { probe: "soft-broker", n: 2 });
+    const { source } = ingestResearchSource(store, REPO, {
+      artifactPath: artifact,
+      title: "L-CRCR3-02",
+      publishedAt: "2024-01-01",
+      seed: "cri00-l02",
+    });
+
+    // Soft substring spoof (historical L-CRCR3-02 weakness) must fail.
+    store.mutate((s) => {
+      s.sources[source.id].provenance = {
+        ...s.sources[source.id].provenance,
+        retrievalMethod: "local-file",
+        notes: [
+          "this looks like broker custody",
+          "brokerEvidenceId=", // empty / malformed
+        ],
+      };
+    });
+    expect(sourceHasBrokerCustody(store.get().sources[source.id])).toBe(false);
+
+    store.mutate((s) => {
+      s.sources[source.id].provenance = {
+        ...s.sources[source.id].provenance,
+        retrievalMethod: "local-file",
+        notes: ["brokerEvidenceId=spoofed12345678"],
+      };
+    });
+    // Method must be exact evidence-broker-custody — note alone insufficient.
+    expect(sourceHasBrokerCustody(store.get().sources[source.id])).toBe(false);
+
+    attachBrokerCustodyProvenanceMarkers(store, {
+      sourceId: source.id,
+      evidenceId: "labEvidence9abc",
+    });
+    expect(sourceHasBrokerCustody(store.get().sources[source.id])).toBe(true);
+
+    const envMut = process.env as NodeJS.ProcessEnv & {
+      CRI_IR_INT_01_LAB_OVERRIDE?: string;
+    };
+    const prevOverride = envMut.CRI_IR_INT_01_LAB_OVERRIDE;
+    delete envMut.CRI_IR_INT_01_LAB_OVERRIDE;
+    try {
+      elevateSourceTrust(store, {
+        sourceId: source.id,
+        trustClass: "INTEGRITY_VERIFIED",
+        rationale: "structured markers allow elevation",
+        acknowledgment: "EXPLICIT_TRUST_ELEVATION_NOT_AUTOMATIC_FROM_INGEST",
+      });
+      expect(store.get().sources[source.id].trustClass).toBe("INTEGRITY_VERIFIED");
+    } finally {
+      if (prevOverride === undefined) delete envMut.CRI_IR_INT_01_LAB_OVERRIDE;
+      else envMut.CRI_IR_INT_01_LAB_OVERRIDE = prevOverride;
+    }
+  });
+
+  it("L-CRCR3-03: public sync ingest options do not expose allowDespiteBrokerRequire", () => {
+    const ingestSrc = readRepo("cvr/research/ingest.ts");
+    expect(ingestSrc).toMatch(
+      /export interface IngestResearchOptions \{[^}]*repoRoot\?: string;[^}]*\}/s,
+    );
+    expect(ingestSrc).not.toMatch(
+      /export interface IngestResearchOptions \{[^}]*allowDespiteBrokerRequire/s,
+    );
+    expect(ingestSrc).toContain("ingestResearchArtifactInternal");
+    expect(ingestSrc).toContain("BrokerStagingIngestOptions");
   });
 
   it("IR-INT-02: REQUIRE=1 alone blocks sync ingest", () => {

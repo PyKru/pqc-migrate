@@ -220,7 +220,15 @@ export interface ResearchSource {
   trustClass: TrustClass;
   evidenceClass: EvidenceClass;
   provenance: {
-    retrievalMethod: "local-file" | "fixture" | "unavailable";
+    /**
+     * `evidence-broker-custody` is the structured IR-INT-01 marker method
+     * (L-CRCR3-02 harden). Soft `/broker/i` substrings are not accepted.
+     */
+    retrievalMethod:
+      | "local-file"
+      | "fixture"
+      | "unavailable"
+      | "evidence-broker-custody";
     ingestedAt: string;
     notes?: string[];
   };
