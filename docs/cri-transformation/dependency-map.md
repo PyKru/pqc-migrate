@@ -74,6 +74,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | Assurance disclaimer | `shared/domain/evidence/assurance-boundary.ts` (core shim re-exports) | `shared/domain/evidence/` |
 | Evidence reference contract | `shared/domain/evidence/references.ts` | `shared/domain/evidence/` |
 | Evidence provenance contract | `shared/domain/evidence/provenance.ts` (core façade) | `shared/domain/evidence/` |
+| Standards registry seed | `shared/domain/standards/registry.ts` (algorithm-registry façade) | `shared/domain/standards/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -88,4 +89,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B02 tip (`43a5fcd`) | **353** | + `core→shared` (IR L-03) |
 | B03 tip (`30be9a0`) | **355** | + `cri→shared` (+2) parameter-identity façade |
 | B04 tip (`c5c9f6a`) | **361** | + `discovery→shared` (+3) + `migration→shared` (+3) inventory façades |
-| B05 tip (expected) | **365** | + additional `core→shared` provenance façade imports |
+| B05 tip (`1cc7e3d`) | **365** | + additional `core→shared` provenance façade imports |
+| B06 tip (expected) | **367** | + `core→shared` standards registry façade |

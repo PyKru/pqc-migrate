@@ -56,6 +56,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-B05-001` — `shared/domain/evidence/provenance.ts` + `core/evidence/provenance.ts` façade. Does not rewrite historical verdicts or imply certification.
 
-## Next authorized slice (after B05 IR)
+## B06 follow-on (standards registry seed)
 
-Prefer next shared cryptography type *or* standards/policy registry seed — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.
+`TX-B06-001` — `shared/domain/standards/registry.ts` + `core/algorithm-registry/standards.ts` façade. Catalog seed only; algorithm records stay in `core/algorithm-registry`; no product certification claim.
+
+## Next authorized slice (after B06 IR)
+
+Prefer shared policy/authorization contract seed *or* deepen cryptography shared types — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.
