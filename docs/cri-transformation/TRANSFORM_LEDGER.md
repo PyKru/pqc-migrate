@@ -5,10 +5,10 @@
 | Mandate | **CRI-TRANSFORM-01** |
 | Repository | `pqc-migrate` (rename to `cri` = final milestone only) |
 | Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
-| B20 tip (IR) | `5dc0e8ac698ebb6cae572156e5c22ce2b3efa7fb` → **PASS** |
 | B21 tip (IR) | `d3c19f067ea6aeea5b5386e8eb6d2553264efc65` → **PASS** |
-| B21 implementation | `e8f7698984c811d76a4c8215237507c10bf2e853` |
+| B22 tip (IR) | `d45a3ac7a86aeff910da266f4f92c877b27e7e55` → **PASS** |
 | B22 implementation | `b996fcecf4a70278500fa764308dda51008a81c8` |
+| B23 implementation | *(pending commit)* |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
@@ -21,9 +21,9 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 
 ---
 
-## Milestone — B01–B21 verified
+## Milestone — B01–B22 verified
 
-Shared domain seeds + capability façades + `apps/cli` + RI leaves (`errors`, `ids`, `operator-auth`, `broker-custody-receipt`) are **VERIFIED**. Tip at B21 IR: `d3c19f0` (edges **429** / Phase-0 **352**).
+Shared domain seeds + capability façades + `apps/cli` + RI leaves through `classification-consistency` are **VERIFIED**. Tip at B22 IR: `d45a3ac` (edges **432** / Phase-0 **352**).
 
 ---
 
@@ -31,12 +31,12 @@ Shared domain seeds + capability façades + `apps/cli` + RI leaves (`errors`, `i
 
 | Task ID | Review / notes | Status |
 |---|---|---|
-| TX-P0-001…002 | Phase-0 **352**; tip B21 **429** / B22 **432** | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-001…002 | Phase-0 **352**; tip B22 **432** / B23 **434** | `VERIFIED_WITH_LIMITATIONS` |
 | TX-P0-003 | Dual inventory labels only (ADR 0002); merge deferred | `DISCOVERED` |
-| TX-B01-* … TX-B21-001 | Shared domain + façades + apps/cli + RI leaves through broker-custody | `VERIFIED` |
-| TX-P3-RI | `capabilities/ri` façade + leaves through classification-consistency | `IN_PROGRESS` |
+| TX-B01-* … TX-B22-001 | Shared domain + façades + apps/cli + RI leaves through classification | `VERIFIED` |
+| TX-P3-RI | `capabilities/ri` façade + leaves through controlled-pilot-acceptance | `IN_PROGRESS` |
 | TX-P4-DISC … TX-P8-APP | Discovery/PQM/Assurance/Resilience façades + apps/cli | `IN_PROGRESS` |
-| TX-B22-001 | Fifth reversible leaf extract: `cri/classification-consistency` → `capabilities/ri/classification-consistency` | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B23-001 | Sixth reversible leaf extract: `cri/controlled-pilot-acceptance` → `capabilities/ri/controlled-pilot-acceptance` | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
 
 ---
@@ -45,15 +45,15 @@ Shared domain seeds + capability façades + `apps/cli` + RI leaves (`errors`, `i
 
 | Batch | Tip | IR |
 |---|---|---|
-| B01–B20 | prior tips | PASS / PASS_WITH_LIMITATIONS |
-| B21 | `d3c19f0` | **PASS** |
+| B01–B21 | prior tips | PASS / PASS_WITH_LIMITATIONS |
+| B22 | `d45a3ac` | **PASS** |
 
-### B22 (this tip — pending IR)
+### B23 (this tip — pending IR)
 
 | Field | Value |
 |---|---|
-| Batch ID | **CRI-TRANSFORM-01-B22** |
-| Scope | TX-P3-RI **fifth reversible leaf module extract**: move `cri/classification-consistency.ts` SoT into `capabilities/ri/classification-consistency.ts`; leave compatibility re-export at `cri/classification-consistency.ts`. Same function identity before/after. Same pattern as B18–B21. No dual-inventory merge, no rename, no mass moves. Holds unchanged. |
-| Out of scope | Mass moves; dual-inventory merge; product rename; inventing structure equivalences. |
+| Batch ID | **CRI-TRANSFORM-01-B23** |
+| Scope | TX-P3-RI **sixth reversible leaf module extract**: move `cri/controlled-pilot-acceptance.ts` SoT into `capabilities/ri/controlled-pilot-acceptance.ts`; leave compatibility re-export at `cri/controlled-pilot-acceptance.ts`. Assessment-only (does not authorize Phase 3 / CRI-00 / BENCH). Same function identity before/after. Same pattern as B18–B22. No dual-inventory merge, no rename, no mass moves. Holds unchanged. |
+| Out of scope | Mass moves; dual-inventory merge; product rename; Phase-3 / hold reopen. |
 
-Update after Independent Review of B22.
+Update after Independent Review of B23.

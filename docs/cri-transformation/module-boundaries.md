@@ -122,8 +122,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B22 follow-on (TX-P3-RI fifth leaf extract — `classification-consistency`)
 
-`TX-P3-RI` / `TX-B22-001` — fifth reversible leaf extract (same pattern): SoT for ParameterSet↔AlgebraicStructure consistency (L-FA1) moves to `capabilities/ri/classification-consistency.ts`; `cri/classification-consistency.ts` becomes a compatibility re-export. Type-only dependency on `cri/types` retained.
+`TX-P3-RI` / `TX-B22-001` — fifth reversible leaf extract (same pattern): SoT for ParameterSet↔AlgebraicStructure consistency (L-FA1) moves to `capabilities/ri/classification-consistency.ts`; `cri/classification-consistency.ts` becomes a compatibility re-export. Type-only dependency on `cri/types` retained. **IR PASS** on `d45a3ac`.
 
-## Next authorized slice (after B22 IR)
+## B23 follow-on (TX-P3-RI sixth leaf extract — `controlled-pilot-acceptance`)
+
+`TX-P3-RI` / `TX-B23-001` — sixth reversible leaf extract (same pattern): SoT for controlled-pilot operational acceptance assessment lock (ENG-17) moves to `capabilities/ri/controlled-pilot-acceptance.ts`; `cri/controlled-pilot-acceptance.ts` becomes a compatibility re-export. Assessment-only; explicit non-claims keep Phase 3 / CRI-00 / BENCH unauthorized.
+
+## Next authorized slice (after B23 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

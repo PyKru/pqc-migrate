@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B22 leaves).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B23 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -13,6 +13,7 @@ export {
   CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE,
   CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE,
   CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE,
+  CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
@@ -20,6 +21,7 @@ export {
   CRI_RI_LEAF_EXTRACT_OPERATOR_AUTH,
   CRI_RI_LEAF_EXTRACT_BROKER_CUSTODY,
   CRI_RI_LEAF_EXTRACT_CLASSIFICATION,
+  CRI_RI_LEAF_EXTRACT_CONTROLLED_PILOT,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
@@ -28,6 +30,7 @@ export type {
   CriRiLeafExtractOperatorAuthStatus,
   CriRiLeafExtractBrokerCustodyStatus,
   CriRiLeafExtractClassificationStatus,
+  CriRiLeafExtractControlledPilotStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
@@ -74,6 +77,25 @@ export {
   consistencyBlocksTrusted,
 } from "./classification-consistency";
 export type { StructureConsistencyResult } from "./classification-consistency";
+
+/** B23 leaf extract — controlled-pilot acceptance assessment SoT now lives here. */
+export {
+  CONTROLLED_PILOT_CAPABILITY_TIP,
+  CONTROLLED_PILOT_SCHEMA_VERSION,
+  CONTROLLED_PILOT_ENG16_VERDICT,
+  CONTROLLED_PILOT_ASSESSMENT_VERDICT,
+  CONTROLLED_PILOT_ASSESSMENT_STATUS,
+  CONTROLLED_PILOT_ENGINEERING_SLICE,
+  CONTROLLED_PILOT_NON_CLAIMS,
+  CONTROLLED_PILOT_CONSTRAINTS,
+  CONTROLLED_PILOT_PACK_DOCUMENTS,
+  CONTROLLED_PILOT_EVIDENCE_PATH,
+  buildControlledPilotAcceptanceEvidence,
+  controlledPilotAcceptanceDigest,
+  readControlledPilotEvidenceFile,
+  assertControlledPilotEvidenceConsistent,
+} from "./controlled-pilot-acceptance";
+export type { ControlledPilotAcceptanceEvidence } from "./controlled-pilot-acceptance";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {
