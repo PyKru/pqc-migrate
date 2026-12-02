@@ -37,7 +37,7 @@ This document records baseline identity, historical assurance statuses, executed
 | TB-REV Round-1 | `READY_AFTER_REMEDIATION` (historical tip) | `.../trust-boundary-reverification/final-verdict.md` |
 | TB-REV Round-2 | `READY_AFTER_REMEDIATION` (historical) | `.../round-2/final-verdict.md` |
 | TB-REV-02-R2 / Round-3 | Finding closed; Round-3 `VERIFIED_WITH_LIMITATIONS` | `.../round-3/final-verdict.md` |
-| **INV-CUST** | **`IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`** (`6a09229` / `c25e660`) | `docs/assurance/inventory-custody/` |
+| **INV-CUST** | Store IR **`PASS_WITH_LIMITATIONS`** (`6a09229` / `c25e660`; tip disposition `docs/assurance/inventory-custody/independent-review.md`) | `docs/assurance/inventory-custody/` |
 
 Early Emergency CVR slice (`intelligence/cvr/`, commit `57aba0f`) is a **precursor integration**, not independent verification of CVR-01 and not an INV-CUST promotion.
 

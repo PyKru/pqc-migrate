@@ -1,12 +1,14 @@
 # INV-CUST Remediation Report — Inventory Custody
 
-**Status:** `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
+**Status (post INV-CUST-IR):** Store IR **`PASS_WITH_LIMITATIONS`** — tip disposition [`independent-review.md`](./independent-review.md). Historical handoff label was `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION` (frozen at impl land; do not re-emit as current lag).  
 **Track:** INV-CUST (inventory custody)  
 **Residuals addressed:** Round-2 / Round-3 Medium DIGFORGE (`R2-TB01-DIGFORGE`) and REPOINT-DIG (`R2-TB02-REPOINT-DIG`)  
 **Baseline tip before this track:** `f244f2e`  
 **Implementation commit:** `6a09229`  
+**IR reviewed tip:** `1c4012e6296fad99dc9568f6850b989e98015e0d`  
 **Package:** `0.1.0`  
 **Scope:** Inventory custody only — **not** a reopen of TB-REV-02-R2  
+**Tip honesty land:** **NOT APPROVED** (docs sync only)  
 
 Historical Round-1, Round-2, and Round-3 TB-REV-02-R2 verdict documents remain intact and are **not** rewritten by this track. DIGFORGE / REPOINT-DIG were recorded as Medium **inventory-custody** residuals, separate from the closed observation-kind integrity bypass.
 
@@ -118,12 +120,15 @@ Historical TB-REV Round-1/2/3 verdict markdown was not overwritten.
 
 ---
 
-## 9. Known limitations (still in scope for independent review)
+## 9. Known limitations (retained after INV-CUST-IR)
 
-- **Same-privilege process-local key:** An attacker who can call `mintInventoryCustodyReceiptForArtifact` (or discovery ingest) **and** write files can attest those files. INV-CUST closes **serialized/imported JSON forgery** without the process key — not OS-level same-user compromise of the minting process.
-- Key material: `PQC_INVENTORY_CUSTODY_KEY` (base64, ≥32 bytes) or ephemeral per-process key. Cross-process import of receipts requires a shared key.
-- Passive origin signals remain inventory fields (fail-closed when forged); they are not a separate crypto authenticity channel.
-- NAT/LB TB-REV-04 Medium unchanged.
+IR disposition retains these as **L-INV-CUST-IR-01…05** (see [`independent-review.md`](./independent-review.md)):
+
+- **Same-privilege process-local key (L-INV-CUST-IR-01):** An attacker who can call `mintInventoryCustodyReceiptForArtifact` (or discovery ingest) **and** write files can attest those files. INV-CUST closes **serialized/imported JSON forgery** without the process key — not OS-level same-user compromise of the minting process.
+- **Key material (L-INV-CUST-IR-02):** `PQC_INVENTORY_CUSTODY_KEY` (base64, ≥32 bytes) or ephemeral per-process key. Cross-process import of receipts requires a shared key.
+- **Passive origin (L-INV-CUST-IR-03):** Passive origin signals remain inventory fields (fail-closed when forged); they are not a separate crypto authenticity channel.
+- **NAT/LB (L-INV-CUST-IR-04):** TB-REV-04 Medium unchanged.
+- **Rematch note (L-INV-CUST-IR-05):** Reassess rematch strength ≠ custody failure.
 - No production-readiness or certification claim.
 
 ---
@@ -135,21 +140,16 @@ Historical TB-REV Round-1/2/3 verdict markdown was not overwritten.
 
 ---
 
-## 11. Status and independent review handoff
+## 11. Status and independent review disposition
 
 **Implementation commit:** `6a09229`  
-**Status:** `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`
+**Historical handoff status (impl land):** `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`  
+**Current tip disposition:** Store IR **`PASS_WITH_LIMITATIONS`** — [`independent-review.md`](./independent-review.md)  
+**IR reviewed tip:** `1c4012e6296fad99dc9568f6850b989e98015e0d`
 
-Independent reviewer must:
+Independent review (INV-CUST-IR) treated INV-CUST as a **separate** assurance track from TB-REV-02-R2, verified DIGFORGE / REPOINT-DIG fail-closed without receipts, confirmed mint-from-bytes (no caller authoritative digest), challenged forged MAC / wrong-digest / JSON import / reassess custody paths, retained same-privilege mint-authority and related limitations, and preserved historical Round-1/2/3 TB-REV documents.
 
-1. Treat INV-CUST as a **separate** assurance track from TB-REV-02-R2.
-2. Inspect `discovery/inventory-custody.ts` and the custody gate in `intelligence/evidence-trust.ts`.
-3. Reproduce DIGFORGE / REPOINT-DIG **without** a receipt — expect fail-closed.
-4. Confirm mint reads/hashes bytes and does not accept caller-supplied digests as authoritative.
-5. Challenge forged MAC, wrong-digest receipt, JSON import, reassessment with/without receipts.
-6. State remaining same-privilege mint-authority limitation explicitly.
-7. Preserve historical Round-1/2/3 TB-REV documents; record INV-CUST as its own verdict.
-8. Re-run:
+Reproduction commands used by IR (record only):
 
 ```bash
 npx vitest run tests/unit/intelligence/inv-cust-inventory-custody.test.ts
@@ -159,4 +159,5 @@ npm run review:e2e-trust-boundary
 npm test
 ```
 
-Pack: `docs/assurance/inventory-custody/`
+Pack: `docs/assurance/inventory-custody/`  
+Tip honesty land for this disposition sync: **NOT APPROVED** (SoD — assign Independent Reviewer).

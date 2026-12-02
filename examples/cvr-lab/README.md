@@ -25,5 +25,5 @@ Given uncertain disclosure materials, the platform can:
 
 | Boundary | Status |
 |---|---|
-| INV-CUST | `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION` (`6a09229` / `c25e660`) |
+| INV-CUST | Store IR **`PASS_WITH_LIMITATIONS`** (`6a09229` / `c25e660`; tip disposition `docs/assurance/inventory-custody/independent-review.md`; L-INV-CUST-IR retained; not A1/enterprise complete) |
 | E2E exposure-decision | `VERIFIED_WITH_LIMITATIONS` |

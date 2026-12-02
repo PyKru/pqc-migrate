@@ -77,7 +77,7 @@ CVR-01 **must consume** these interfaces. It must **not** create parallel trust,
 | CVR integration | Pass `inventoryCustodyReceipts` into assess/reassess; reject forged digests without receipt |
 | Modification | **Reuse unchanged** |
 | Security assumptions | HMAC authenticates process-minted path+digest; not source truthfulness |
-| **Status boundary** | `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION` — commits `6a09229` / `c25e660`. **CVR-01 must not promote this to VERIFIED.** |
+| **Status boundary** | Store IR **`PASS_WITH_LIMITATIONS`** — commits `6a09229` / `c25e660`; tip disposition `docs/assurance/inventory-custody/independent-review.md`. **CVR-01 must not promote this to unqualified VERIFIED / enterprise custody / A1 complete.** |
 
 ---
 

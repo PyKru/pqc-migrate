@@ -9,7 +9,7 @@
 - Exposure: confirmed=0, potential=2, expert=0, unknown=0, not-affected=1
 - Strategy[finding-hawk-prior-cryptanalysis]: role=signature kind=expert-review-before-change — Signature-scheme finding requires expert confirmation before trust-chain changes.
 - Strategy[finding-synth-mlkem-margin]: role=kem kind=hybrid-kem-while-investigating — For a post-quantum key-establishment weakness under investigation, a hybrid KEM (classical + alternate/stronger PQ) may be appropriate while research continues.
-- Qualification: INV-CUST awaiting independent verification; E2E exposure verdict remains VERIFIED_WITH_LIMITATIONS.
+- Qualification: INV-CUST store IR **PASS_WITH_LIMITATIONS** (L-INV-CUST-IR retained; not enterprise/A1 complete); E2E exposure verdict remains VERIFIED_WITH_LIMITATIONS.
 - Platform role: organizational response to cryptographic discovery — not proof of attack validity.
 
 ## Stages
@@ -45,7 +45,7 @@ Reassessment produced 0 transition(s); findings=2.
   - prohibition: Hybrid KEM is transition-only and algorithm-specific — not a blanket estate policy.
 
 ## Assurance boundaries (unchanged)
-- INV-CUST: `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION` (6a09229, c25e660)
+- INV-CUST: store IR **`PASS_WITH_LIMITATIONS`** (6a09229, c25e660; tip disposition `docs/assurance/inventory-custody/independent-review.md`)
 - E2E exposure-decision: `VERIFIED_WITH_LIMITATIONS`
 
 ## Limitations
@@ -54,6 +54,6 @@ Reassessment produced 0 transition(s); findings=2.
 - Secondary reporting / news / CIRG formation notices are preserved but cannot confirm a break.
 - Hybrid KEM is never a universal fix; signature findings require signature-path remediation.
 - Controlled migration intents are decision-support only — authorize-gated, never auto-executed.
-- INV-CUST remains IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION — not silently promoted.
+- INV-CUST remains **PASS_WITH_LIMITATIONS** (not unqualified VERIFIED / enterprise custody / A1 complete) — not silently promoted.
 - Broader E2E exposure-decision assurance remains VERIFIED_WITH_LIMITATIONS.
 - No FIPS validation, certification, or production-readiness claim is made.

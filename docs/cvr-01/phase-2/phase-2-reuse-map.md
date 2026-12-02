@@ -71,7 +71,7 @@
 | Tests | `tests/unit/intelligence/inv-cust-inventory-custody.test.ts` |
 | Phase 2 use | When Phase 2 binds artifacts that participate in custody gates, verify receipts — **reference only** |
 | Modification policy | **Reuse unchanged** |
-| Status | Remains `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION` (`6a09229` / `c25e660`) — **not** promoted |
+| Status | Store IR **`PASS_WITH_LIMITATIONS`** (`6a09229` / `c25e660`; tip disposition under `docs/assurance/inventory-custody/`) — **not** promoted to unqualified VERIFIED / A1 complete |
 
 ---
 

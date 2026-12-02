@@ -64,7 +64,7 @@ The following remain **separate** assurance tracks. CVR Phase 1 verification doe
 |---|---|
 | Migration-assurance P0 / P0.1 | Separate |
 | PASS-ADV-15 | Separate |
-| INV-CUST | Remains `IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION` (`6a09229` / `c25e660`) until its own independent closer |
+| INV-CUST | Store IR **`PASS_WITH_LIMITATIONS`** (`6a09229` / `c25e660`; tip disposition `docs/assurance/inventory-custody/independent-review.md`) — CVR still must not elevate to unqualified VERIFIED / A1 complete |
 | SEM | Separate |
 | E2E trust-boundary / TB-REV rounds | Separate (incl. any `VERIFIED_WITH_LIMITATIONS` on those tracks) |
 

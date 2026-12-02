@@ -11,6 +11,8 @@
 
 **ENG-17 IR limitations (L-IR17-01…03):** Engineering honesty **`CRI_ENG17_IR_LIMITATIONS_HONESTY_COMPLETE`**; limitations **`CRI_ENG17_IR_LIMITATIONS_RETAINED`** (blank sponsor checkboxes; string locks ≠ ops re-probe; ENG-16 Low residuals under pilot constraints). No invented owners; no Phase 3 / BENCH / ingest / scale expansion.
 
+**INV-CUST-IR:** Store independent review disposition **`PASS_WITH_LIMITATIONS`** — tip-facing record at `docs/assurance/inventory-custody/independent-review.md`. JSON-only DIGFORGE / REPOINT-DIG closed; L-INV-CUST-IR-01…05 retained. Does **not** invent CRI-00 owners / `ACCEPTED_RISK`; does **not** claim A1 / hybrid / agility **complete**; tip honesty land **NOT APPROVED** (SoD).
+
 **BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. Request A/B decision-pack honesty complete — status **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** / decision state **`REQUEST_A_AND_B_APPROVED`**. BENCH-03 Request A **APPROVED** (ENG-ORCH-01 `BENCH-03-WL`); workloads under `docs/bench-03/` — **not** self-approved. BENCH-04 Request B **APPROVED** (ENG-ORCH-01 `BENCH-04-WL`); workloads **`BENCH_04_CBOM_INTEROPERABILITY_WORKLOADS_COMPLETE`** under `docs/bench-04/` — **not** self-approved; ≠ ADV-008 schema CI.
 
 **Phase 3 update:** Explicit user grant `PHASE3-IMPL` recorded — product status **`PHASE_3_AUTHORIZED`** under trust class **`LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`**. Implementation **`PHASE_3_IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`** (not self-approved). CRI-00 remains **`EXTERNAL_HOLD`** / incomplete; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`; org-authoritative CONFIRMED **blocked**. Kickoff readiness **`PHASE_3_KICKOFF_READINESS_COMPLETE`** and residual honesty **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** remain frozen historical SoTs (kickoff digest `fb6148a25b…` not rewritten). Integrity-trusted CRI-01 readiness remains **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
@@ -27,7 +29,7 @@
 | SEM-01 / SEM-02 | Independently verified closed | Completed |
 | PASS-ADV-15 | Separate assurance track closed | Completed |
 | E2E trust-boundary remediation | Major findings remediated; limitations remain | Completed within existing scope |
-| INV-CUST | Implementation reported; independent verification status needs confirmation | Existing workstream |
+| INV-CUST | Store IR **`PASS_WITH_LIMITATIONS`** — tip disposition under `docs/assurance/inventory-custody/independent-review.md` | Existing workstream; L-INV-CUST-IR retained; tip honesty land NOT APPROVED |
 | CVR-01 Phase 0 | Complete | Approved baseline work |
 | CVR-01 Phase 1 | `PHASE_1_VERIFIED_WITH_LIMITATIONS` | Scope decision accepted |
 | CVR-01 Phase 2 | `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` | Explicitly authorized |
@@ -84,7 +86,7 @@ Important safety boundaries established:
 | SEM-01 / SEM-02 | Separated negotiated KEX, offered groups, and certificate algorithms across inventory, CBOM, and intelligence | Independently verified closed |
 | PASS-ADV-15 | Artifact hashing at ingest and verification with explicit integrity outcomes | Separate assurance track closed |
 | E2E trust boundary | Integrity gates, service identity separation, and immutable subject binding | Major remediation independently verified with limitations |
-| INV-CUST | HMAC custody receipts for JSON-only DIGFORGE/REPOINT-DIG issues | Implementation reported; confirm final independent-review disposition |
+| INV-CUST | HMAC custody receipts for JSON-only DIGFORGE/REPOINT-DIG issues | Independently verified **`PASS_WITH_LIMITATIONS`** (L-INV-CUST-IR-01…05 retained; tip honesty land NOT APPROVED) |
 
 PASS-ADV-15 integrity outcomes:
 
