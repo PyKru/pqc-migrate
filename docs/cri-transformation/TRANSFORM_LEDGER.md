@@ -35,7 +35,7 @@ CRI-00 EXTERNAL_HOLD · Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZED` · no pro
 | TX-B04-001 | Inventory-identity + ADR 0002 | `VERIFIED` |
 | TX-B05-001 | Evidence provenance | `VERIFIED` (IR PASS `1cc7e3d`) |
 | TX-B06-001 | Standards registry seed + core façade (`78f2014`) | `IMPLEMENTED_PENDING_REVIEW` |
-| TX-P3-RI…TX-P6-ASR | Capability extractionsctions | `DISCOVERED` |
+| TX-P3-RI…TX-P6-ASR | Capability phase rows | `DISCOVERED` |
 | TX-HOLD-* / TX-RENAME | Mandate §17 / §19 | `NOT_AUTHORIZED` / `DEFERRED` |
 
 ---
