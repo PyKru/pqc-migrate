@@ -8,7 +8,7 @@
 | B19 tip (IR) | `2faf54b75c1c855062c877a628d04851f113466c` → **PASS** |
 | B20 tip (IR) | `5dc0e8ac698ebb6cae572156e5c22ce2b3efa7fb` → **PASS** |
 | B20 implementation | `4125cfc169f219a72f698b34d3a10a5bd9ebc714` |
-| B21 implementation | *(pending commit)* |
+| B21 implementation | `e8f7698984c811d76a4c8215237507c10bf2e853` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
