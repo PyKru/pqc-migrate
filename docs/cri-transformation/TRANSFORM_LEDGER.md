@@ -8,7 +8,7 @@
 | B01–B10 tips | PASS / PASS_WITH_LIMITATIONS (see batch table) |
 | B11 tip (IR) | `43119fe290db79b1ae1d3c289753c78a986bf1aa` → **PASS** |
 | B11 implementation | `da180c865084d504efa6b5b2ef736259e84ea2fe` |
-| B12 implementation | pending commit on this branch |
+| B12 implementation | `50ac4fb66d5b1a58d88cf9f6f8da007ad405819a` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · [`../adr/0002-dual-inventory-sot.md`](../adr/0002-dual-inventory-sot.md) · `scripts/cri-module-boundaries.ts` · `tests/unit/cri-transform/` · `capabilities/ri/`
@@ -29,7 +29,7 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 | TX-P0-003 | Dual inventory labels only (ADR 0002); merge deferred | `DISCOVERED` |
 | TX-B01-* … TX-B11-001 | Shared domain + consumer batches | `VERIFIED` |
 | TX-P3-RI | First slice: `capabilities/ri` boundary + façade over `cri/` (no moves) | `IN_PROGRESS` |
-| TX-B12-001 | CRI-RI capability boundary/façade | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B12-001 | CRI-RI capability boundary/façade (`50ac4fb`) | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-P3-PQM…TX-P6-ASR | Other capability phase rows | `DISCOVERED` |
 | TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
 
