@@ -42,17 +42,17 @@
 
 | Element | Content | Source |
 |---|---|---|
-| Original finding | REQUIRE alone ≠ broker gate; need SOCK∧REQUIRE | IR findings @ `ff9682c` |
+| Original finding (**historical @ `ff9682c`**) | REQUIRE alone ≠ broker gate; need SOCK∧REQUIRE | IR findings @ `ff9682c` |
 | Original severity | Medium | same |
-| Technical assessment | Gate is `SOCK && REQUIRE`; REQUIRE-alone allows sync ingest | Dossier; BYPASS-02/03; ARP-02/03 |
-| Engineering recommendation | **RESTRICT** (IR-INT-02) — not an owner decision | Dossiers / approval-readiness |
+| Technical assessment (**current tip**) | `CVR_BROKER_REQUIRE=1` fails closed on sync ingest; SOCK+token still required for broker API (historical BYPASS-02 allow preserved @ `ff9682c`) | Honesty remediations; ARP-02/03; ingest.ts |
+| Engineering recommendation | **RESTRICT** (IR-INT-02) + engineering **REMEDIATE** (REQUIRE fail-closed) — not an owner decision | Dossiers / approval-readiness / honesty pack |
 | Authority mapping | A1–A5; actual owners `OWNER_UNKNOWN` | Authority matrix |
 | Decision execution record | `PENDING_AUTHORITY`; escalation via RPQM-77 | Execution register |
 | Interim restriction | IR-INT-02 — `PARTIALLY_TECHNICALLY_ENFORCED` (lab) | Enforcement assessment |
 | Adversarial probe evidence | ARP-02, ARP-03, ARP-04, ARP-09 | Probe JSON |
 | Production verification | **UNAVAILABLE** | ARP-10; env null |
-| Outstanding org decision | Approve IR-INT-02 posture; RESTRICT vs REMEDIATE | RPQM-77 package |
-| CRI-01 dependency | Integrity-trusted ingest needs correct broker gate | Execution register / readiness |
+| Outstanding org decision | Approve IR-INT-02 posture / acknowledge lab REMEDIATE; production verification | RPQM-77 package |
+| CRI-01 dependency | Integrity-trusted ingest needs REQUIRE/broker gate + owner A5 | Execution register / readiness |
 
 ### F-TB-IR-02
 
@@ -90,13 +90,13 @@
 
 | Element | Content | Source |
 |---|---|---|
-| Original finding | Default sync ingest → app-mutable local artifacts | IR findings @ `ff9682c` |
+| Original finding (**historical @ `ff9682c`**) | Default sync ingest → app-mutable local artifacts | IR findings @ `ff9682c` |
 | Original severity | Medium | same |
-| Technical assessment | Non-broker path remains default; no integrity-trusted hard gate | Dossier; BYPASS-01; ARP-01 |
-| Engineering recommendation | **RESTRICT** (IR-INT-01) | Approval-readiness |
+| Technical assessment (**current tip**) | Non-broker sync path remains; `INTEGRITY_VERIFIED` elevation gated without broker / lab override (PARTIAL lab) | Honesty pack; lifecycle.ts; ARP-01 |
+| Engineering recommendation | **RESTRICT** (IR-INT-01) + elevation **GATE** — not an owner decision | Approval-readiness / honesty pack |
 | Authority mapping | A1–A5 `OWNER_UNKNOWN` | Authority matrix |
 | Decision execution record | `PENDING_AUTHORITY` | Execution register |
-| Interim restriction | IR-INT-01 — `DOCUMENTED_ONLY` | Enforcement assessment |
+| Interim restriction | IR-INT-01 — `PARTIALLY_TECHNICALLY_ENFORCED` (lab; not prod-verified) | Enforcement assessment |
 | Adversarial probe evidence | ARP-01 | Probe JSON |
 | Production verification | **UNAVAILABLE** | ARP-10 |
 | Outstanding org decision | Approve IR-INT-01; reject integrity-trusted non-broker | RPQM-77 package |
@@ -106,10 +106,10 @@
 
 | Element | Content | Source |
 |---|---|---|
-| Original finding | WebAuthn CI/test-mode injection path | IR findings @ `ff9682c` |
+| Original finding (**historical @ `ff9682c`**) | WebAuthn CI/test-mode injection path | IR findings @ `ff9682c` |
 | Original severity | Medium | same |
-| Technical assessment | Helpers gated on TEST_MODE; no NODE_ENV fail-closed | Dossier; ARP-05/06 |
-| Engineering recommendation | **RESTRICT** (IR-INT-03) | Approval-readiness |
+| Technical assessment (**current tip**) | Helpers gated on TEST_MODE **and** refuse under `NODE_ENV=production` (historical ARP-06 allow preserved as pre-remediation) | Honesty pack; webauthn.ts; ARP-05/06 |
+| Engineering recommendation | **RESTRICT** (IR-INT-03) + engineering **REMEDIATE** (prod NODE_ENV refuse) | Approval-readiness / honesty pack |
 | Authority mapping | A1–A5 `OWNER_UNKNOWN` | Authority matrix |
 | Decision execution record | `PENDING_AUTHORITY` | Execution register |
 | Interim restriction | IR-INT-03 — `PARTIALLY_TECHNICALLY_ENFORCED` (lab) | Enforcement assessment |
@@ -172,8 +172,8 @@
 
 | Restriction | Evidence status | Permitted assurance claim |
 |---|---|---|
-| IR-INT-01 | Documentation-only | Policy documented; enforcement unverified |
-| IR-INT-02 | Lab-only partial technical evidence | Lab behavior partially demonstrated |
-| IR-INT-03 | Lab-only partial technical evidence | Lab behavior partially demonstrated |
+| IR-INT-01 | Lab partial technical (`PARTIALLY_TECHNICALLY_ENFORCED` — INTEGRITY_VERIFIED elevation gated) | Lab gate demonstrated; production unverified. Historical @ `ff9682c`: documentation-only |
+| IR-INT-02 | Lab partial technical (`PARTIALLY_TECHNICALLY_ENFORCED` — REQUIRE fail-closed) | Lab gate demonstrated; production unverified |
+| IR-INT-03 | Lab partial technical (`PARTIALLY_TECHNICALLY_ENFORCED` — NODE_ENV=production refuse) | Lab gate demonstrated; production unverified |
 
-Do **not** upgrade without new evidence. Lab ≠ production.
+Do **not** upgrade to production-verified without new evidence. Lab ≠ production.

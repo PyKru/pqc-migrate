@@ -33,6 +33,16 @@ This slice **does not** authorize Phase 3, CRI-01…05 product capability expans
 
 Historical independent-review findings and probe records at `ff9682c` are **preserved** as historical evidence of the pre-remediation posture. Do not rewrite that verdict.
 
+Decision-facing pack / escalation docs must use **current-tense** tip reality for technical assessments; original IR wording stays only under explicit **historical @ `ff9682c`** labels (F-CRCR3-01 remediation).
+
+## Known PARTIAL residuals (non-blocking L-CRCR3-02…04)
+
+| ID | Limitation | Honest reading |
+|---|---|---|
+| L-CRCR3-02 | `sourceHasBrokerCustody` accepts soft provenance regex (`/broker/i`, note `brokerEvidenceId=` / custody phrases) | PARTIAL honesty gate — **not** cryptographic custody proof; in-process note spoof can satisfy the marker check |
+| L-CRCR3-03 | Public `IngestResearchOptions.allowDespiteBrokerRequire` bypasses REQUIRE fail-closed without calling broker API | Env fail-closed holds for normal callers; in-process opt-out exists (used by broker custody staging) |
+| L-CRCR3-04 | `package.json` sets `CRI_IR_INT_01_LAB_OVERRIDE=1` for `test` / `test:cri` / `test:coverage` | Suite compatibility; dedicated honesty test clears override to exercise refuse path |
+
 ## Still incomplete (organizational)
 
 - Named A1–A5 appointments with mandate evidence

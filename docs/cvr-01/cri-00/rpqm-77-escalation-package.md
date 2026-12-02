@@ -62,9 +62,9 @@ Independent review @ `ff9682c` recorded residuals; it did **not** complete CRI-0
 
 | ID | Finding | Classification | Limitation |
 |---|---|---|---|
-| IR-INT-01 | F-TB-IR-04 | `DOCUMENTED_ONLY` | No runtime integrity-trusted gate |
-| IR-INT-02 | F-TB-IR-01 | `PARTIALLY_TECHNICALLY_ENFORCED` | Needs SOCK∧REQUIRE; not production-verified |
-| IR-INT-03 | F-TB-IR-05 | `PARTIALLY_TECHNICALLY_ENFORCED` | Helpers gated; prod ban policy-only; not production-verified |
+| IR-INT-01 | F-TB-IR-04 | `PARTIALLY_TECHNICALLY_ENFORCED` | `INTEGRITY_VERIFIED` elevation gated (lab); soft broker markers spoofable (L-CRCR3-02); not production-verified. Historical @ `ff9682c`: documentation-only |
+| IR-INT-02 | F-TB-IR-01 | `PARTIALLY_TECHNICALLY_ENFORCED` | `CVR_BROKER_REQUIRE=1` fails closed on sync ingest (lab); SOCK+token for broker API; `allowDespiteBrokerRequire` in-process bypass (L-CRCR3-03); not production-verified. Historical @ `ff9682c`: SOCK∧REQUIRE / REQUIRE-alone allow |
+| IR-INT-03 | F-TB-IR-05 | `PARTIALLY_TECHNICALLY_ENFORCED` | Helpers refuse under `NODE_ENV=production` (lab); prod inventory unverified. Historical ARP-06 allow preserved as pre-remediation |
 
 Probes: [`adversarial-restriction-probes.md`](./adversarial-restriction-probes.md).
 

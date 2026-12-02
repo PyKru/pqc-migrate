@@ -101,6 +101,76 @@ describe("CRI-00 residual disposition honesty lock", () => {
     expect(honesty).toContain(CRI_00_ENGINEERING_DISPOSITION_STATUS);
     expect(honesty).toContain("NOT APPROVED");
     expect(honesty).not.toMatch(/ACCEPTED_RISK[^\\n]*recorded/i);
+    expect(honesty).toContain("L-CRCR3-02");
+    expect(honesty).toContain("L-CRCR3-03");
+    expect(honesty).toContain("L-CRCR3-04");
+  });
+
+  it("F-CRCR3-01: decision-facing pack current-tense matches post-remediation tip", () => {
+    const decisionFacing = [
+      "docs/cvr-01/cri-00/canonical-evidence-index.md",
+      "docs/cvr-01/cri-00/decision-dossiers.md",
+      "docs/cvr-01/cri-00/decision-execution-register.md",
+      "docs/cvr-01/cri-00/organizational-decision-readiness.md",
+      "docs/cvr-01/cri-00/rpqm-77-escalation-package.md",
+      "docs/cvr-01/cri-00/approval-readiness.md",
+      "docs/cvr-01/cri-00/interim-restriction-assurance.md",
+      "docs/cvr-01/cri-00/executive-decision-sheet.md",
+      "docs/cvr-01/cri-00/external-handoff-record.md",
+      "docs/cvr-01/cri-00/external-decision-monitoring.md",
+      "docs/cvr-01/cri-00/engineering-disposition-honesty.md",
+    ];
+
+    // Stale *current-tense* assertions that must not reappear as tip reality.
+    // Historical @ ff9682c labels may still say documentation-only.
+    const staleCurrent = [
+      /IR-INT-01[^\n]*`DOCUMENTED_ONLY`/,
+      /IR-INT-01 — `DOCUMENTED_ONLY`/,
+      // Prose Documentation-only as IR-INT-01 *current* status (truth tables / status cells).
+      /\| IR-INT-01 \| Documentation-only \|/i,
+      /IR-INT-01\s*[|:—\-]\s*Documentation-only(?!\s+IR-INT-01 posture)/i,
+      /assurance:\s*\*\*documentation only\*\*/i,
+      /Gate is `SOCK && REQUIRE`; REQUIRE-alone allows sync ingest/,
+      /Probe-confirmed: REQUIRE alone allows local write/,
+      /ARP-06: TEST_MODE works under NODE_ENV=production/,
+      /No runtime integrity-trusted gate/,
+      /prod ban policy-only/,
+      /Helpers gated on TEST_MODE; no NODE_ENV fail-closed/,
+      /lines: SOCK && REQUIRE throw/,
+    ];
+
+    for (const rel of decisionFacing) {
+      const body = readRepo(rel);
+      // Strip historical-labeled segments so ff9682c documentation-only prose is allowed.
+      const currentTense = body
+        .split("\n")
+        .filter((line) => !/historical\s*@\s*`?ff9682c`?/i.test(line))
+        .join("\n");
+      for (const re of staleCurrent) {
+        expect(currentTense, `${rel} matches stale ${re}`).not.toMatch(re);
+      }
+    }
+
+    // Positive current-tip anchors.
+    const dossiers = readRepo("docs/cvr-01/cri-00/decision-dossiers.md");
+    expect(dossiers).toContain("Current tip technical state");
+    expect(dossiers).toMatch(/CVR_BROKER_REQUIRE=1`? alone fails closed|fails closed on sync/);
+    expect(dossiers).toMatch(/NODE_ENV=production/);
+
+    const index = readRepo("docs/cvr-01/cri-00/canonical-evidence-index.md");
+    expect(index).toContain("PARTIALLY_TECHNICALLY_ENFORCED");
+    expect(index).toMatch(/fails closed on sync ingest/);
+    expect(index).toMatch(/IR-INT-01 \| Lab partial/);
+
+    const monitoring = readRepo(
+      "docs/cvr-01/cri-00/external-decision-monitoring.md",
+    );
+    expect(monitoring).toMatch(/IR-INT-01 \| Lab partial/);
+    expect(monitoring).toContain("PARTIALLY_TECHNICALLY_ENFORCED");
+
+    const rpqm = readRepo("docs/cvr-01/cri-00/rpqm-77-escalation-package.md");
+    expect(rpqm).not.toMatch(/IR-INT-01 \| F-TB-IR-04 \| `DOCUMENTED_ONLY`/);
+    expect(rpqm).toMatch(/PARTIALLY_TECHNICALLY_ENFORCED/);
   });
 
   it("preserves historical Phase-2 IR verdict language", () => {

@@ -36,7 +36,7 @@
 | Technical class | **`CONDITIONALLY_ENFORCEABLE`** for INTEGRITY_VERIFIED elevation; local sync path remains available by default |
 | Responsible operational function (role type) | Production service owner + product security owner (A2) — **OWNER_UNKNOWN** |
 | Evidence enforcement is active | **Lab:** elevation gate in `cri/lifecycle.ts`. **Production env inventory:** unavailable. |
-| Bypass conditions | Set `CRI_IR_INT_01_LAB_OVERRIDE=1`; informally label local digests as trusted outside elevateSourceTrust; ignore governance docs |
+| Bypass conditions | Set `CRI_IR_INT_01_LAB_OVERRIDE=1` or run under `NODE_ENV=test`; spoof soft broker provenance notes (L-CRCR3-02); informally label local digests as trusted outside elevateSourceTrust; ignore governance docs |
 | Monitoring / violation detection | **None implemented** for lab-override misuse in deployments |
 | Consequences of violation | Same-UID mutable evidence may underpin false integrity conclusions (F-TB-IR-04) if elevation bypassed |
 | Reassessment / removal criteria | A2/A3 dated decision + A4 verification that integrity-trusted paths require broker custody **or** explicit untrusted scope |
@@ -48,18 +48,18 @@
 
 ---
 
-## IR-INT-02 — “Broker required” ⇒ SOCK ∧ REQUIRE (or broker custody API)
+## IR-INT-02 — “Broker required” ⇒ REQUIRE fail-closed (or broker custody API)
 
 | Field | Content |
 |---|---|
 | Finding | **F-TB-IR-01** |
-| Exact prohibited activity | Claiming or operating under a “broker required” posture while relying on `CVR_BROKER_REQUIRE=1` **alone** (without `CVR_EVIDENCE_BROKER_SOCK`) or otherwise using sync local ingest under that claim |
-| Affected workflows / components | `ingestResearchArtifact` gate in `cvr/research/ingest.ts` (lines: SOCK && REQUIRE throw); ops runbooks; deployment env |
+| Exact prohibited activity | Claiming or operating under a “broker required” posture while using sync local ingest (REQUIRE unset or bypassed) |
+| Affected workflows / components | `ingestResearchArtifact` gate in `cvr/research/ingest.ts` (throws when `CVR_BROKER_REQUIRE === "1"` unless `allowDespiteBrokerRequire`); ops runbooks; deployment env |
 | Enforcement mechanism | **Conditional technical (remediated):** `CVR_BROKER_REQUIRE=1` alone fails closed on sync ingest (CRI-00 honesty). Broker custody API still needs SOCK+token. Historical BYPASS-02 at `ff9682c` recorded pre-remediation REQUIRE-alone allow — preserved, not rewritten. |
 | Technical class | **`CONDITIONALLY_ENFORCEABLE`** |
 | Responsible operational function (role type) | Production service owner (configure REQUIRE / broker API) + product security (A2) — **OWNER_UNKNOWN** |
 | Evidence enforcement is active | **Lab code path** under CRI-00 honesty tests/probes. **Production env inventory:** unavailable. |
-| Bypass conditions | Clear REQUIRE; call sync ingest in non-broker mode |
+| Bypass conditions | Clear REQUIRE; call sync ingest in non-broker mode; pass `allowDespiteBrokerRequire: true` (L-CRCR3-03 — in-process escape hatch used by broker custody staging) |
 | Monitoring / violation detection | **None** in-repo for REQUIRE config drift |
 | Consequences of violation | Local mutable artifacts remain when REQUIRE unset (F-TB-IR-04 coupling) |
 | Reassessment / removal criteria | A2 approval of alternate gate design + A4 re-probe |

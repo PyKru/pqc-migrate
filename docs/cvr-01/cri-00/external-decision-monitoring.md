@@ -49,9 +49,9 @@ Advance only with criteria in [`external-handoff-record.md`](./external-handoff-
 
 | ID | Status | Permitted claim |
 |---|---|---|
-| IR-INT-01 | Documentation-only | Policy documented; enforcement unverified |
-| IR-INT-02 | Lab-only partial | Lab behavior partially demonstrated |
-| IR-INT-03 | Lab-only partial | Lab behavior partially demonstrated |
+| IR-INT-01 | Lab partial (`PARTIALLY_TECHNICALLY_ENFORCED` — elevation gated; not prod-verified) | Lab gate demonstrated; production unverified. Historical @ `ff9682c`: documentation-only |
+| IR-INT-02 | Lab partial (`PARTIALLY_TECHNICALLY_ENFORCED` — REQUIRE fail-closed) | Lab gate demonstrated; production unverified |
+| IR-INT-03 | Lab partial (`PARTIALLY_TECHNICALLY_ENFORCED` — NODE_ENV=production refuse) | Lab gate demonstrated; production unverified |
 
 Do **not** weaken or remove without authorized A2/A3 decision.
 

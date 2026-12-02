@@ -61,9 +61,9 @@ restrictions:
 
 | ID | Finding | Interim restriction |
 |---|---|---|
-| IR-INT-01 | F-TB-IR-04 | No integrity-trusted CRI workflows beyond demonstrated broker-custody assurance boundary |
-| IR-INT-02 | F-TB-IR-01 | Restrict “broker required” ops to SOCK∧REQUIRE (reviewed threat/docs boundary) |
-| IR-INT-03 | F-TB-IR-05 | Prohibit test-mode authentication in production reviewer workflows |
+| IR-INT-01 | F-TB-IR-04 | No integrity-trusted CRI workflows beyond broker-custody; `INTEGRITY_VERIFIED` elevation gated (lab PARTIAL) |
+| IR-INT-02 | F-TB-IR-01 | Restrict “broker required” ops to `CVR_BROKER_REQUIRE=1` fail-closed sync ingest or broker custody API (SOCK+token for API) |
+| IR-INT-03 | F-TB-IR-05 | Prohibit test-mode helpers in `NODE_ENV=production` reviewer workflows |
 
 No additional interim restrictions invented beyond these evidence-backed items.
 
@@ -77,16 +77,16 @@ No additional interim restrictions invented beyond these evidence-backed items.
 
 | Field | Content |
 |---|---|
-| Original finding / severity | REQUIRE alone does not block sync ingest; gate is SOCK∧REQUIRE. **Medium** |
-| Engineering recommendation | **RESTRICT** (ops); optional later REMEDIATE (doc/gate align) under separate auth |
-| Decision requested | Approve interim IR-INT-02; choose RESTRICT vs REMEDIATE vs (not recommended) ACCEPT misconfiguration risk |
+| Original finding / severity (**historical @ `ff9682c`**) | REQUIRE alone does not block sync ingest; gate is SOCK∧REQUIRE. **Medium** |
+| Engineering recommendation | **RESTRICT** (ops); lab **REMEDIATE** (REQUIRE fail-closed) shipped under CRI-00 honesty — not owner acceptance |
+| Decision requested | Approve interim IR-INT-02 / acknowledge lab REMEDIATE; production verification; (not recommended) ACCEPT misconfiguration risk |
 | Proposed decision owner role | A2: Production service owner + product security; A3 if accepting misconfig risk: product security owner |
 | Actual owner | **UNKNOWN** |
-| Evidence available | BYPASS-02/03; ingest gate code; IR pack |
+| Evidence available | Historical BYPASS-02/03 @ `ff9682c`; current ARP-02/03; ingest gate code; honesty pack |
 | Missing evidence | Production env inventory; named A2/A3 humans |
-| Impact if accept risk | Operators may believe broker is forced when it is not |
-| Impact if reject acceptance | Must enforce SOCK∧REQUIRE or remediate gate |
-| Compensating controls | SOCK∧REQUIRE; broker custody API; ops runbooks |
+| Impact if accept risk | Operators may clear REQUIRE and regain local mutable ingest |
+| Impact if reject acceptance | Keep REQUIRE fail-closed / broker API for broker-required workloads |
+| Compensating controls | REQUIRE fail-closed sync gate; broker custody API (SOCK+token); ops runbooks |
 | Reassessment triggers | Ingest gate code change; production incident involving local artifact trust |
 | CRI-01 consequences | Integrity-trusted ingest needs IR-INT-02 |
 | Approval / verification requirements | Dated A2 (and A3 if ACCEPT); A4 re-probe of gate |
@@ -152,7 +152,7 @@ No additional interim restrictions invented beyond these evidence-backed items.
 | Missing evidence | Deployment inventory of non-broker usage; named owners |
 | Impact if accept risk | Re-opens same-UID integrity failure mode for “trusted” conclusions |
 | Impact if reject acceptance | Mandate broker custody for integrity-trusted CRI/CVR |
-| Compensating controls | Broker custody; SOCK∧REQUIRE; label non-broker as untrusted |
+| Compensating controls | Broker custody; REQUIRE fail-closed; INTEGRITY_VERIFIED elevation gate; label non-broker as untrusted |
 | Reassessment triggers | Ingest architecture change; integrity incident |
 | CRI-01 consequences | **Blocks integrity-trusted CRI-01** without broker scope |
 | Approval / verification requirements | A2 restriction approval; A4 config/OS probes under CRI-01 scope |

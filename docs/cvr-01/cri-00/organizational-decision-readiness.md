@@ -83,8 +83,8 @@ Such a proposal would still require **explicit A5 authorization** and must keep 
 
 | Excluded capability | Reason (evidence-linked) |
 |---|---|
-| Integrity-trusted organizational evidence conclusions | F-TB-IR-04 / IR-INT-01 `DOCUMENTED_ONLY`; F-TB-IR-01 gate nuance |
-| Production-authenticated expert-review claims | F-TB-IR-05 / IR-INT-03; ARP-06; prod unverified |
+| Integrity-trusted organizational evidence conclusions | F-TB-IR-04 / IR-INT-01 `PARTIALLY_TECHNICALLY_ENFORCED` (lab elevation gate; not prod-verified); F-TB-IR-01 REQUIRE gate |
+| Production-authenticated expert-review claims | F-TB-IR-05 / IR-INT-03 lab NODE_ENV=production refuse; prod inventory still unverified |
 | Organizational risk acceptance | No A3 owners; 0 `ACCEPTED_RISK` |
 | Production-facing recommendations depending on unresolved trust | Prod evidence unavailable; owners unknown |
 

@@ -12,7 +12,8 @@
 | Probe evidence | `docs/cvr-01/phase-2-trust-boundary-independent-review/probes/` |
 | Disposition rollup | [`residual-risk-disposition.md`](./residual-risk-disposition.md) |
 | CRI-00 completion status | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
-| Implementation / Phase 3 | **Not authorized** |
+| Engineering honesty | **`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`** (lab IR-INT gates; not org complete) — [`engineering-disposition-honesty.md`](./engineering-disposition-honesty.md) |
+| Implementation / Phase 3 | **Not authorized** (honesty remediations for IR-INT-01…03 only) |
 
 ## Governance rules applied
 
@@ -22,6 +23,7 @@
 - IR pack labels such as “Accepted residual” mean residual visibility in the verified-with-limitations review — **not** CRI-00 formal `ACCEPTED_RISK`.
 - Allowed decision outcomes: `REMEDIATION_REQUIRED` · `CONDITIONALLY_ALLOWED` · `ACCEPTED_RISK` · `PENDING_EVIDENCE` · `PENDING_AUTHORITY`.
 - This document records **PENDING_AUTHORITY** for all eight findings until an authorized owner records approval evidence.
+- **Historical vs current:** “Exact wording” / original probes cite **`ff9682c`**. Current-tip runtime state is stated under **Current tip technical state** (REQUIRE fail-closed; INTEGRITY_VERIFIED elevation gated; WebAuthn helpers refuse under `NODE_ENV=production`).
 
 ## Common CRI-01 trust assumptions (evaluation lens)
 
@@ -48,15 +50,24 @@ Used for dependency analysis in each dossier:
 | IR pack status label | Accepted limitation |
 | Exact wording | `CVR_BROKER_REQUIRE=1` alone does not block sync local ingest; enforcement is `CVR_EVIDENCE_BROKER_SOCK && CVR_BROKER_REQUIRE=1`. Docs that imply REQUIRE alone can overstate the gate. Operators must set both. |
 
-## Original reproduction evidence
+## Original reproduction evidence (**historical @ `ff9682c`**)
 
 | Evidence | Detail |
 |---|---|
-| Probe | BYPASS-02 (`probe-results.json` / `.md`) |
-| Observed | `requireAloneBlocked: false`; actual `ALLOWED — code gates on SOCK && REQUIRE` |
+| Probe | BYPASS-02 (`probe-results.json` / `.md`) @ `ff9682c` |
+| Observed (**historical**) | `requireAloneBlocked: false`; actual `ALLOWED — code gates on SOCK && REQUIRE` |
 | Contrasting probe | BYPASS-03: SOCK + REQUIRE blocks sync ingest (`actual: blocked`) |
-| Code path (reference) | `cvr/research/ingest.ts` gate uses `CVR_EVIDENCE_BROKER_SOCK && CVR_BROKER_REQUIRE === "1"` |
-| Unavailable | Operator deployment configs in production environments — **unavailable** in this assignment; obtain via environment inventory / ops audit |
+| Code path (**historical**) | `cvr/research/ingest.ts` gated on `CVR_EVIDENCE_BROKER_SOCK && CVR_BROKER_REQUIRE === "1"` |
+| Unavailable | Operator deployment configs in production environments — **unavailable**; obtain via environment inventory / ops audit |
+
+## Current tip technical state (post–CRI-00 honesty)
+
+| Evidence | Detail |
+|---|---|
+| Sync gate (**current**) | `CVR_BROKER_REQUIRE=1` alone fails closed on sync `ingestResearchArtifact` |
+| Broker API | Still requires SOCK + token; custody path stages with `allowDespiteBrokerRequire` |
+| Lab probe | ARP-02: REQUIRE-alone **blocked** (PASS under honesty remediation) |
+| Production | **Not verified** (ARP-10 UNAVAILABLE) |
 
 ## Affected trust boundary and security property
 
@@ -66,46 +77,46 @@ Used for dependency analysis in each dossier:
 ## Threat actor and required capabilities
 
 - Actor: operator/misconfiguration, or attacker benefiting from weaker-than-intended custody
-- Capabilities: cause or exploit deployment with REQUIRE set without SOCK (or docs that imply REQUIRE alone is sufficient)
+- Capabilities (**current tip**): clear/omit REQUIRE and use sync local ingest; or call sync ingest with `allowDespiteBrokerRequire` (in-process bypass — L-CRCR3-03)
 
 ## Preconditions and exploitability
 
-- Precondition: sync ingest used; REQUIRE=1 without SOCK
-- Exploitability: **High for misconfiguration**; not a remote exploit by itself
-- Probe-confirmed: REQUIRE alone allows local write
+- Precondition (**historical @ `ff9682c`**): sync ingest used; REQUIRE=1 without SOCK → local write allowed
+- Precondition (**current tip**): REQUIRE=1 → sync ingest **blocked**; exploitability for REQUIRE-alone misconfig **reduced in lab**
+- Residual: REQUIRE unset → local mutable path remains (couples to F-TB-IR-04)
 
 ## Impact and realistic attack consequences
 
-- Operators believe broker custody is forced; local app-mutable artifacts remain
-- Integrity conclusions may be weaker than documented policy implies
+- Historical: operators believed broker was forced while REQUIRE-alone allowed local mutable artifacts
+- Current tip: REQUIRE posture fails closed on sync path; residual exposure is REQUIRE-unset / lab-override / in-process bypass
 
 ## Existing mitigations
 
-- Combined SOCK+REQUIRE gate works (BYPASS-03)
-- `ingestResearchArtifactWithBrokerCustody` exists for explicit broker path
-- Limitation documented in IR pack / TBEAR limitations
+- **Current tip:** REQUIRE fail-closed on sync ingest (CRI-00 honesty REMEDIATE)
+- `ingestResearchArtifactWithBrokerCustody` for explicit broker path
+- Historical SOCK∧REQUIRE gate recorded @ `ff9682c` (preserved; superseded for current-tense claims)
 
 ## Residual exposure
 
-Misconfigured “require broker” deployments still use local mutable artifacts.
+REQUIRE unset → local mutable artifacts remain. Production config of REQUIRE **unverified**. In-process `allowDespiteBrokerRequire` bypass (PARTIAL).
 
 ## Technical recommendation
 
-**RESTRICT** (ops) + optional later **REMEDIATE** (align docs/code so REQUIRE alone fails closed or docs match gate exactly).
+**RESTRICT** (ops) + engineering **REMEDIATE** (REQUIRE fail-closed) **shipped in lab** — owner must still approve ops posture / production verification. Not `ACCEPTED_RISK`.
 
-Proposed decision outcome if approved: `CONDITIONALLY_ALLOWED` only when ops mandate SOCK+REQUIRE (or equivalent) for integrity-trusted workloads; otherwise `REMEDIATION_REQUIRED` for doc/gate mismatch.
+Proposed decision outcome if approved: `CONDITIONALLY_ALLOWED` when ops keep REQUIRE (or broker custody API) for integrity-trusted workloads; A4 production verification still required for closure claims.
 
 ## Remediation or compensating-control requirements
 
-- Ops: forbid integrity-trusted ingest without SOCK+REQUIRE (or broker custody API)
-- Docs: state exact gate predicate
-- Optional code (needs separate authorization): fail closed on REQUIRE without SOCK
+- Ops: keep REQUIRE set (or broker custody API) for “broker required” / integrity-trusted workloads
+- Docs: state exact current gate predicate (REQUIRE fail-closed)
+- Lab code REMEDIATE: **done** under CRI-00 honesty; production inventory + A4 still outstanding
 
 ## Evidence required for closure
 
-- Documented ops policy matching code gate
-- Re-probe BYPASS-02/03 under target policy
-- If code change authorized: independent verification of new gate
+- Documented ops policy matching current code gate
+- Re-probe under target policy + **production** env evidence
+- A4 independent verification of honesty remediations
 
 ## Independent reverification requirements
 
@@ -115,8 +126,8 @@ Config/enforcement probe + doc consistency review (separate from implementer if 
 
 | Assessment | Rationale |
 |---|---|
-| **Requires documented operational restriction** for integrity-trusted CRI-01 | Misconfigured REQUIRE-only deployments undermine evidence integrity (#2) |
-| Does **not** block all CRI-01 work if broker custody is mandatory and verified | Provenance/integrity can hold under SOCK+REQUIRE |
+| **Requires documented operational restriction** for integrity-trusted CRI-01 | REQUIRE unset still allows local mutable ingest (#2) |
+| Does **not** block all CRI-01 work if broker custody / REQUIRE is mandatory and verified | Provenance/integrity can hold under REQUIRE + broker API |
 | Blocks “integrity-trusted” CRI-01 capability if non-broker sync ingest is relied upon | Same as F-TB-IR-04 coupling |
 
 ## Decision authority and approval state
@@ -355,22 +366,32 @@ Substitution/TOCTOU against local artifacts; integrity-trusted conclusions becom
 
 ## Existing mitigations
 
-- Broker custody path + SOCK+REQUIRE gate
-- Integrity gate / digest checks on disclosed paths (still race-prone if bytes mutable under same UID before/during consume — broker mode is the intended hardening)
+- Broker custody path + **current tip** REQUIRE fail-closed on sync ingest
+- **Current tip:** `elevateSourceTrust(…, INTEGRITY_VERIFIED)` refuses without broker custody markers unless `CRI_IR_INT_01_LAB_OVERRIDE=1` / `NODE_ENV=test` (IR-INT-01 PARTIAL)
+- Integrity gate / digest checks on disclosed paths (still race-prone if bytes mutable under same UID — broker mode is the intended hardening)
+
+## Current tip technical state (post–CRI-00 honesty)
+
+| Item | State |
+|---|---|
+| Local sync path | Still available when REQUIRE unset (ARP-01) |
+| INTEGRITY_VERIFIED elevation | **Gated** without broker / lab override |
+| Classification | `PARTIALLY_TECHNICALLY_ENFORCED` (lab; not production-verified) |
+| Historical @ `ff9682c` | Documentation-only IR-INT-01 posture — preserved as pre-remediation |
 
 ## Residual exposure
 
-Same-UID mutation of local artifacts in non-broker deployments.
+Same-UID mutation of local artifacts in non-broker deployments; soft broker provenance markers are spoofable in-process (L-CRCR3-02 — PARTIAL, not cryptographic custody proof).
 
 ## Technical recommendation
 
-**RESTRICT**: integrity-trusted CRI/research workloads **must** use broker custody. Non-broker mode only for explicitly untrusted/dev scopes.
+**RESTRICT**: integrity-trusted CRI/research workloads **must** use broker custody. Non-broker mode only for explicitly untrusted/dev scopes. Elevation **GATE** shipped in lab — owner must still approve.
 
 ## Remediation or compensating-control requirements
 
 - Mandate broker for integrity-trusted CRI-01
 - Document non-broker mode as non-authoritative for integrity
-- Optional future: remove/default-deny sync local path (separate authorization)
+- Lab elevation gate: **done** under CRI-00 honesty; optional future remove/default-deny sync local path (separate A1)
 
 ## Evidence required for closure
 
@@ -445,21 +466,31 @@ Forged `WEBAUTHN_VERIFIED` / false `AUTHENTICATED_HUMAN` attestations.
 ## Existing mitigations
 
 - Test helpers refuse outside test mode (code intent)
+- **Current tip:** helpers also refuse when `NODE_ENV=production` even if `CVR_IDENTITY_TEST_MODE=1` (CRI-00 honesty REMEDIATE; historical ARP-06 allow @ prior tip preserved as pre-remediation evidence)
 - IR/docs require production real authenticator path
 - Legacy claimed path remains distinct (ATT-01)
 
+## Current tip technical state (post–CRI-00 honesty)
+
+| Item | State |
+|---|---|
+| TEST_MODE unset | Helpers refuse (ARP-05) |
+| TEST_MODE=1 + `NODE_ENV=production` | Helpers **refuse** (ARP-06 remediated) |
+| Classification | `PARTIALLY_TECHNICALLY_ENFORCED` (lab; production inventory unverified) |
+| Residual bypass | Non-production NODE_ENV with TEST_MODE=1 |
+
 ## Residual exposure
 
-Test-mode misuse in production.
+Test-mode misuse when `NODE_ENV` is not `production`; production env inventory still **unavailable**.
 
 ## Technical recommendation
 
-**RESTRICT**: production must refuse test mode; authenticated-review claims require real WebAuthn verify path. Optional **REMEDIATE**: compile-time / startup fatal if test mode in production node env (separate authorization).
+**RESTRICT**: production must refuse test mode; authenticated-review claims require real WebAuthn verify path. Engineering **REMEDIATE** (NODE_ENV=production refuse) **shipped in lab** — owner must still approve ops posture / prod verification.
 
 ## Remediation or compensating-control requirements
 
-- Startup check / deployment policy
-- CI-only test mode
+- Lab NODE_ENV=production refuse: **done** under CRI-00 honesty
+- Deployment policy / CI-only test mode
 - Production WebAuthn e2e evidence before strong auth claims
 
 ## Evidence required for closure

@@ -20,13 +20,13 @@ Evidence links: [`canonical-evidence-index.md`](./canonical-evidence-index.md). 
 
 | | |
 |---|---|
-| Unresolved | Whether “broker required” ops must mandate SOCK∧REQUIRE (IR-INT-02) vs remediate gate vs accept misconfig risk |
-| Why it matters | Operators may believe broker custody is forced when REQUIRE-alone still allows local mutable ingest |
-| Engineering recommends | **RESTRICT** (IR-INT-02) |
-| Decision required | A2 restriction approval (and A3 only if accepting misconfig — discouraged) |
+| Unresolved | Whether ops formally approve IR-INT-02 REQUIRE fail-closed posture (lab REMEDIATE already shipped) vs accept misconfig risk; production verification outstanding |
+| Why it matters | Historical @ `ff9682c`: REQUIRE-alone allowed local mutable ingest. **Current tip:** REQUIRE fails closed on sync ingest; residual if REQUIRE unset / bypassed |
+| Engineering recommends | **RESTRICT** (IR-INT-02) + lab **REMEDIATE** (REQUIRE fail-closed) — not owner acceptance |
+| Decision required | A2 restriction approval / acknowledge lab REMEDIATE (and A3 only if accepting misconfig — discouraged) |
 | Role that must decide | Production service owner + product security (A2/A3) — **currently `OWNER_UNKNOWN`** |
-| If no decision | Keep IR-INT-02 documented; no integrity-trusted “broker required” claims; disposition stays incomplete |
-| Constrains CRI-01? | **Yes** for integrity-trusted ingest unless gate correctly configured / restricted |
+| If no decision | Keep IR-INT-02 REQUIRE fail-closed; no integrity-trusted claims without gate; disposition stays incomplete |
+| Constrains CRI-01? | **Yes** for integrity-trusted ingest unless REQUIRE/broker correctly configured / restricted |
 
 ## F-TB-IR-02 — Medium
 
@@ -56,24 +56,24 @@ Evidence links: [`canonical-evidence-index.md`](./canonical-evidence-index.md). 
 
 | | |
 |---|---|
-| Unresolved | Whether integrity-trusted workflows may use non-broker local artifacts |
-| Why it matters | Same-UID mutable evidence can underpin false integrity conclusions |
-| Engineering recommends | **RESTRICT** (IR-INT-01); broker custody for integrity-trusted paths |
+| Unresolved | Whether integrity-trusted workflows may use non-broker local artifacts; acknowledge lab elevation gate |
+| Why it matters | Same-UID mutable evidence can underpin false integrity conclusions if elevated without broker |
+| Engineering recommends | **RESTRICT** (IR-INT-01); broker custody; lab **GATE** on INTEGRITY_VERIFIED — not owner acceptance |
 | Decision required | A2/A5 reject integrity-trusted non-broker mode |
 | Role that must decide | Evidence custody + product security + CRI program — **`OWNER_UNKNOWN`** |
-| If no decision | IR-INT-01 remains documentation-only policy; **no** integrity-trusted CRI-01 |
+| If no decision | Keep elevation gate + **no** integrity-trusted CRI-01; disposition stays incomplete |
 | Constrains CRI-01? | **Yes — foundational** for integrity-trusted scope |
 
 ## F-TB-IR-05 — Medium
 
 | | |
 |---|---|
-| Unresolved | Production ban on `CVR_IDENTITY_TEST_MODE` / test injection |
-| Why it matters | Test mode can forge WEBAUTHN_VERIFIED assurance if enabled in prod-like configs (lab ARP-06) |
-| Engineering recommends | **RESTRICT** (IR-INT-03) |
+| Unresolved | Formal ops approval of production test-mode prohibition + env evidence (lab NODE_ENV=production refuse already shipped) |
+| Why it matters | Historical ARP-06: TEST_MODE worked under NODE_ENV=production. **Current tip:** helpers refuse under NODE_ENV=production; residual if NODE_ENV ≠ production |
+| Engineering recommends | **RESTRICT** (IR-INT-03) + lab **REMEDIATE** — not owner acceptance |
 | Decision required | A2 production prohibition + env evidence (A3 if accepting — discouraged) |
 | Role that must decide | IAM + production service owner — **`OWNER_UNKNOWN`** |
-| If no decision | No production authenticated-review assurance claims |
+| If no decision | No production authenticated-review assurance claims; disposition stays incomplete |
 | Constrains CRI-01? | **Yes** for production expert-review capabilities |
 
 ## F-TB-IR-06 — Low

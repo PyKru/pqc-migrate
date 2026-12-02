@@ -56,7 +56,7 @@ Sensitive implementation internals omitted. Full provenance: [`canonical-evidenc
 
 | ID | Sev | Requested organizational decision | Engineering recommendation (**not** a decision) |
 |---|---|---|---|
-| F-TB-IR-01 | Medium | Approve IR-INT-02 (“broker required” ⇒ SOCK∧REQUIRE) vs remediate vs (discouraged) accept misconfig | **RESTRICT** |
+| F-TB-IR-01 | Medium | Approve IR-INT-02 (“broker required” ⇒ REQUIRE fail-closed / broker API; lab REMEDIATE shipped) vs (discouraged) accept misconfig; prod verify | **RESTRICT** + lab REMEDIATE |
 | F-TB-IR-02 | Medium | Approve token-custody controls; peer-cred investment yes/no | **RESTRICT** / conditional ACCEPT w/ controls |
 | F-TB-IR-03 | Medium | Formal visible-TCB acceptance **or** defer platform program | **ACCEPT** visible TCB (**owner must still approve**) |
 | F-TB-IR-04 | Medium | Approve IR-INT-01; reject integrity-trusted non-broker mode | **RESTRICT** |
@@ -73,9 +73,9 @@ Each finding requires separate consideration of A1 (remediate), A2 (restrict), A
 
 | Restriction | Evidence status | Permitted assurance claim |
 |---|---|---|
-| IR-INT-01 | Documentation-only | Policy documented; enforcement unverified |
-| IR-INT-02 | Lab-only partial technical | Lab behavior partially demonstrated |
-| IR-INT-03 | Lab-only partial technical | Lab behavior partially demonstrated |
+| IR-INT-01 | Lab partial technical (INTEGRITY_VERIFIED elevation gated) | Lab gate demonstrated; production unverified |
+| IR-INT-02 | Lab partial technical (REQUIRE fail-closed) | Lab gate demonstrated; production unverified |
+| IR-INT-03 | Lab partial technical (NODE_ENV=production refuse) | Lab gate demonstrated; production unverified |
 
 ### Production verification limitations
 

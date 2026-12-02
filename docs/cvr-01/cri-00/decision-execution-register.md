@@ -96,16 +96,16 @@ Missing any of the above ⇒ decision must not be recorded as complete.
 
 | Field | Content |
 |---|---|
-| Original reviewer finding | REQUIRE alone ≠ broker gate; need SOCK∧REQUIRE. **Medium**. Source: IR pack @ `ff9682c` |
-| Engineering recommendation | **RESTRICT** (IR-INT-02); optional later REMEDIATE under A1 |
+| Original reviewer finding | REQUIRE alone ≠ broker gate; need SOCK∧REQUIRE. **Medium**. Source: IR pack @ `ff9682c` (**historical**) |
+| Engineering recommendation | **RESTRICT** (IR-INT-02); lab **REMEDIATE** (REQUIRE fail-closed) shipped under CRI-00 honesty — not owner acceptance |
 | Required decision authority | A1–A5 (ops/evidence custody; see matrix) |
 | Owner identification state | **`OWNER_UNKNOWN`** (all A1–A5) |
 | Contact / escalation state | A1–A5 not contacted (`OWNER_UNKNOWN`). Formal package: [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md); human ack **none** |
-| Decision requested | Approve IR-INT-02 ops posture; RESTRICT vs REMEDIATE vs (discouraged) ACCEPT misconfig risk |
+| Decision requested | Approve IR-INT-02 ops posture / acknowledge lab REMEDIATE; production verification; (discouraged) ACCEPT misconfig risk |
 | Decision evidence | **None** |
-| Interim restriction | **IR-INT-02** — assurance: conditionally enforceable, not production-verified ([assurance](./interim-restriction-assurance.md)) |
-| Current residual exposure | Misconfigured “broker required” deployments may still use sync local ingest |
-| CRI-01 dependency | Integrity-trusted ingest needs correct SOCK∧REQUIRE or broker API |
+| Interim restriction | **IR-INT-02** — `PARTIALLY_TECHNICALLY_ENFORCED` (REQUIRE fail-closed in lab; not production-verified) ([assurance](./interim-restriction-assurance.md)) |
+| Current residual exposure | REQUIRE unset → sync local ingest still allowed; in-process `allowDespiteBrokerRequire` bypass (L-CRCR3-03); prod config unverified |
+| CRI-01 dependency | Integrity-trusted ingest needs REQUIRE/broker API + owner A5 |
 | Next action | Appoint A2/A3; produce approval package per § Minimum evidence |
 | Blocking org dependency | Named production + product-security owners |
 
@@ -148,16 +148,16 @@ Missing any of the above ⇒ decision must not be recorded as complete.
 | Field | Content |
 |---|---|
 | Original reviewer finding | Default sync ingest → app-mutable local artifacts. **Medium** |
-| Engineering recommendation | **RESTRICT** — integrity-trusted paths require broker custody |
+| Engineering recommendation | **RESTRICT** — integrity-trusted paths require broker custody; lab elevation **GATE** shipped |
 | Required decision authority | A1–A5 (evidence integrity; high A3 bar) |
 | Owner identification state | **`OWNER_UNKNOWN`** |
 | Contact / escalation state | Not contacted. Escalation: RPQM-77 → A2/A5 for IR-INT-01 |
-| Decision requested | Approve IR-INT-01; reject integrity-trusted non-broker mode |
+| Decision requested | Approve IR-INT-01; reject integrity-trusted non-broker mode; acknowledge lab elevation gate |
 | Decision evidence | **None** |
-| Interim restriction | **IR-INT-01** — assurance: **documentation only** ([assurance](./interim-restriction-assurance.md)) |
-| Current residual exposure | Same-UID mutable evidence usable if consumers ignore policy |
+| Interim restriction | **IR-INT-01** — `PARTIALLY_TECHNICALLY_ENFORCED` (INTEGRITY_VERIFIED elevation gated; not production-verified) ([assurance](./interim-restriction-assurance.md)) |
+| Current residual exposure | Same-UID mutable local artifacts when REQUIRE unset; soft broker-marker spoof (L-CRCR3-02) |
 | CRI-01 dependency | **Blocks integrity-trusted CRI-01** without broker scope / A5 |
-| Next action | Appoint A2/A5; consider future fail-closed control under separate A1 (not this assignment) |
+| Next action | Appoint A2/A5; production verification of elevation gate / broker custody |
 | Blocking org dependency | Named evidence-custody + CRI program owners |
 
 ### F-TB-IR-05
@@ -165,16 +165,16 @@ Missing any of the above ⇒ decision must not be recorded as complete.
 | Field | Content |
 |---|---|
 | Original reviewer finding | WebAuthn CI/test-mode injection path. **Medium** |
-| Engineering recommendation | **RESTRICT** (IR-INT-03); optional REMEDIATE fail-closed under separate A1 |
+| Engineering recommendation | **RESTRICT** (IR-INT-03); lab **REMEDIATE** (NODE_ENV=production refuse) shipped — not owner acceptance |
 | Required decision authority | A1–A5 (IAM + production) |
 | Owner identification state | **`OWNER_UNKNOWN`** |
 | Contact / escalation state | Not contacted. Escalation: RPQM-77 → IAM + production |
-| Decision requested | Approve production test-mode prohibition |
+| Decision requested | Approve production test-mode prohibition / acknowledge lab REMEDIATE; env evidence |
 | Decision evidence | **None** |
-| Interim restriction | **IR-INT-03** — assurance: helper-gated + policy; not production-verified |
-| Current residual exposure | If `CVR_IDENTITY_TEST_MODE=1` in prod, forged verified reviews possible |
-| CRI-01 dependency | Blocks production authenticated-review capability if unrestricted |
-| Next action | Appoint A2; production env scan |
+| Interim restriction | **IR-INT-03** — `PARTIALLY_TECHNICALLY_ENFORCED` (helpers refuse under NODE_ENV=production; not production-inventory-verified) |
+| Current residual exposure | TEST_MODE=1 with non-production NODE_ENV; prod inventory unavailable |
+| CRI-01 dependency | Blocks production authenticated-review capability if unrestricted / unverified |
+| Next action | Appoint A2; production env scan + WebAuthn e2e before prod authn claims |
 | Blocking org dependency | Named IAM + production owners |
 
 ### F-TB-IR-06
@@ -253,16 +253,16 @@ Not an authorization. Separability judged against **actual** IR-INT classificati
 |---|---|---|---|---|
 | Research ingestion using **explicitly untrusted / quarantined** inputs | **Yes** (technically), if labeled non-authoritative | IR-INT-01 policy honesty | ARP-01 shows local path exists — must not claim integrity trust | Unauthorized; **could be proposed** under A5 later |
 | Provenance preservation on quarantined inputs | **Yes**, if no integrity-trusted upgrade | Docs / labeling | No prod verification of labeling controls | Unauthorized |
-| Mathematical analysis **without** trusted organizational conclusions | **Yes** (technically) on synthetic/local fixtures | Claim discipline | Independent of SOCK∧REQUIRE if no trusted ingest | Unauthorized; proposal-only |
-| Integrity-trusted evidence processing | **No** | Broker custody + IR-INT-01/02 | IR-INT-01 `DOCUMENTED_ONLY`; IR-INT-02 partial lab only | **Must remain disabled** |
-| Authenticated expert review (production) | **No** for prod claims | Real WebAuthn; IR-INT-03 | ARP-06: TEST_MODE works under NODE_ENV=production; prod ban unverified | **Must remain disabled** |
+| Mathematical analysis **without** trusted organizational conclusions | **Yes** (technically) on synthetic/local fixtures | Claim discipline | Independent of REQUIRE gate if no trusted ingest | Unauthorized; proposal-only |
+| Integrity-trusted evidence processing | **No** | Broker custody + IR-INT-01/02 | IR-INT-01/02 `PARTIALLY_TECHNICALLY_ENFORCED` (lab); not production-verified | **Must remain disabled** |
+| Authenticated expert review (production) | **No** for prod claims | Real WebAuthn; IR-INT-03 | ARP-06: helpers **refuse** under NODE_ENV=production (lab); prod inventory unverified | **Must remain disabled** |
 | Organizational risk determination | **No** | A3 decisions + A5 | Owners `OWNER_UNKNOWN` | **Disabled** |
 | Production-facing recommendations | **No** | Prod authz + verified restrictions | Production evidence **unavailable** | **Disabled** |
 | CRI-02…05 / Phase 3 | — | — | — | **Unauthorized** |
 
 ### Possible future limited authorization (separate decision)
 
-A narrowly scoped CRI-01 authorization **might** be considered later **without** accepting every residual **if** A2 decides IR-INT-01…03 posture with eyes open to DOCUMENTED_ONLY/partial enforcement, integrity-trusted paths require broker custody, production authn is out of scope or IR-INT-03 production-verified, residuals F-TB-IR-03/06/08 stay visible, and **A5 explicitly approves** that narrow scope.
+A narrowly scoped CRI-01 authorization **might** be considered later **without** accepting every residual **if** A2 decides IR-INT-01…03 posture with eyes open to **lab-only PARTIAL** enforcement (not production-verified), integrity-trusted paths require broker custody, production authn is out of scope or IR-INT-03 production-verified, residuals F-TB-IR-03/06/08 stay visible, and **A5 explicitly approves** that narrow scope.
 
 **This assignment does not grant that authorization.**
 
@@ -276,7 +276,8 @@ A narrowly scoped CRI-01 authorization **might** be considered later **without**
 | Actual owners verified | **No** — all `OWNER_UNKNOWN` |
 | RPQM-77 formal package authored | **Yes** |
 | RPQM-77 human acknowledgment / decisions | **No** |
-| IR-INT classifications explicit | **Yes** (DOCUMENTED_ONLY / PARTIALLY_TECHNICALLY_ENFORCED) |
+| IR-INT classifications explicit | **Yes** (all three `PARTIALLY_TECHNICALLY_ENFORCED` in lab; none production-verified) |
+| Engineering honesty status | **`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`** (pack current-tense reconciled; not self-approved) |
 | Adversarial probes recorded | **Yes** (ARP-01…10; lab only) |
 | Production verification | **Unavailable** |
 | CRI-01 dependencies mapped to enforcement evidence | **Yes** |
