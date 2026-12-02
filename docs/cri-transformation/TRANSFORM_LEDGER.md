@@ -10,9 +10,10 @@
 | B03 tip (IR) | `30be9a0` → **PASS** |
 | B04 tip (IR) | `c5c9f6a` → **PASS** |
 | B05 tip (IR) | `1cc7e3d` → **PASS** |
-| B06 tip (IR) | `53519622e76685d4d8ac9399840060afc9e668a5` → **PASS** |
-| B06 implementation | `78f201422d63e827feb5ddef72f33c1978b6e488` |
+| B06 tip (IR) | `5351962` → **PASS** |
+| B07 tip (IR) | `d27fdc8937a84d23fd61d87119be751d5a6027aa` → **PASS** |
 | B07 implementation | `f75536ea7898acbd100b46f9b22fee0512b60dd5` |
+| B08 implementation | pending commit on this branch |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · [`../adr/0002-dual-inventory-sot.md`](../adr/0002-dual-inventory-sot.md) · `scripts/cri-module-boundaries.ts` · `tests/unit/cri-transform/`
@@ -27,7 +28,7 @@ CRI-00 EXTERNAL_HOLD · Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZED` · no pro
 
 | Task ID | Review / notes | Status |
 |---|---|---|
-| TX-P0-001…002 | Phase-0 **352**; tip B06 **367** / B07 **369** | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-001…002 | Phase-0 **352**; tip B07 **369** / B08 **371** | `VERIFIED_WITH_LIMITATIONS` |
 | TX-P0-003 | Dual inventory labels only (ADR 0002); merge deferred | `DISCOVERED` |
 | TX-B01-* / L01–L03 | Boundaries + remediations | `VERIFIED` / `VERIFIED_WITH_LIMITATIONS` |
 | TX-DEP-* / TX-CYC-001 | Allowlisted couplings | `DEFERRED` |
@@ -35,8 +36,9 @@ CRI-00 EXTERNAL_HOLD · Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZED` · no pro
 | TX-B03-001 | Parameter-identity | `VERIFIED` |
 | TX-B04-001 | Inventory-identity + ADR 0002 | `VERIFIED` |
 | TX-B05-001 | Evidence provenance | `VERIFIED` |
-| TX-B06-001 | Standards registry seed | `VERIFIED` (IR PASS `5351962`) |
-| TX-B07-001 | Authorization decision contract + core façade (`f75536e`) | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B06-001 | Standards registry seed | `VERIFIED` |
+| TX-B07-001 | Authorization decision contract | `VERIFIED` (IR PASS `d27fdc8`) |
+| TX-B08-001 | Risk-posture labels + core façade | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-P3-RI…TX-P6-ASR | Capability phase rows | `DISCOVERED` |
 | TX-HOLD-* / TX-RENAME | Mandate §17 / §19 | `NOT_AUTHORIZED` / `DEFERRED` |
 
@@ -51,14 +53,15 @@ CRI-00 EXTERNAL_HOLD · Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZED` · no pro
 | B03 | `30be9a0` | PASS |
 | B04 | `c5c9f6a` | PASS |
 | B05 | `1cc7e3d` | PASS |
-| B06 | `5351962` | **PASS** |
+| B06 | `5351962` | PASS |
+| B07 | `d27fdc8` | **PASS** |
 
-### B07 (this tip — pending IR)
+### B08 (this tip — pending IR)
 
 | Field | Value |
 |---|---|
-| Batch ID | **CRI-TRANSFORM-01-B07** |
-| Scope | Shared `AuthorizationDecision` contract + `core/policy-engine` façade. Bridges to legacy `AuthorizationGate`. **Never** implies production cutover. Full phase/downgrade policy stays in core. **No** dual-inventory merge, mass moves, or rename. |
+| Batch ID | **CRI-TRANSFORM-01-B08** |
+| Scope | Shared `RiskPostureRef` labels (`baseline`/`elevated`/`emergency`) + `core/policy-engine` façade. Aligns with legacy `PolicyRiskPosture`. **Never** reopens holds or implies production cutover. **No** dual-inventory merge, mass moves, or rename. |
 | Out of scope | Full policy-engine move; Model A/B unification; hold reopen. |
 
-Update after Independent Review of B07.
+Update after Independent Review of B08.

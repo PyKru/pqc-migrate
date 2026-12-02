@@ -21,6 +21,7 @@ export const CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE = "CRI-TRANSFORM-01-B04" as 
 export const CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE = "CRI-TRANSFORM-01-B05" as const;
 export const CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE = "CRI-TRANSFORM-01-B06" as const;
 export const CRI_TRANSFORM_AUTHORIZATION_SLICE = "CRI-TRANSFORM-01-B07" as const;
+export const CRI_TRANSFORM_RISK_POSTURE_SLICE = "CRI-TRANSFORM-01-B08" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -141,6 +142,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "shared/domain/evidence/provenance.ts",
       "shared/domain/standards/registry.ts",
       "shared/domain/policy/authorization.ts",
+      "shared/domain/policy/risk-posture.ts",
       "docs/adr/0002-dual-inventory-sot.md",
       "tests/unit/cri-transform/shared-domain-evidence.test.ts",
       "tests/unit/cri-transform/parameter-identity.test.ts",
@@ -148,6 +150,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/evidence-provenance.test.ts",
       "tests/unit/cri-transform/standards-registry.test.ts",
       "tests/unit/cri-transform/authorization-decision.test.ts",
+      "tests/unit/cri-transform/risk-posture.test.ts",
     ],
   },
   {
@@ -367,6 +370,22 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     ],
     notes:
       "Explicit authorization gate contract; never implies production cutover. Full policy engine stays in core/policy-engine.",
+    targetHint: "shared/domain/policy/",
+  },
+  {
+    concept: "risk-posture-labels",
+    path: "shared/domain/policy/risk-posture.ts",
+    symbols: [
+      "RiskPostureRef",
+      "RiskPostureLevel",
+      "createRiskPostureRef",
+      "mapLegacyPolicyRiskPosture",
+      "riskPostureImpliesHoldReopen",
+      "riskPostureImpliesProductionCutover",
+      "CRI_RISK_POSTURE_SCHEMA_VERSION",
+    ],
+    notes:
+      "Shared baseline/elevated/emergency labels; never reopen holds or authorize cutover. Negotiation logic stays in core/policy-engine.",
     targetHint: "shared/domain/policy/",
   },
   {
@@ -730,6 +749,7 @@ function main(): void {
       CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE,
       CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE,
       CRI_TRANSFORM_AUTHORIZATION_SLICE,
+      CRI_TRANSFORM_RISK_POSTURE_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -746,7 +766,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}: OK`,
   );
 }
 

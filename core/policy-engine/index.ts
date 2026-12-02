@@ -85,6 +85,19 @@ export type {
   AuthorizationScope,
 } from "./authorization";
 
+/** Shared risk-posture labels façade (CRI-TRANSFORM-01-B08). */
+export {
+  CRI_RISK_POSTURE_SCHEMA_VERSION,
+  RISK_POSTURE_LEVELS,
+  isRiskPostureLevel,
+  createRiskPostureRef,
+  compareRiskPosture,
+  mapLegacyPolicyRiskPosture,
+  riskPostureImpliesHoldReopen,
+  riskPostureImpliesProductionCutover,
+} from "./risk-posture";
+export type { RiskPostureLevel, RiskPostureRef } from "./risk-posture";
+
 
 /** Strength ranking used for downgrade detection (higher = stronger negotiated posture). */
 export const ALGORITHM_STRENGTH: Record<string, number> = {
@@ -136,6 +149,11 @@ export function createDefaultPolicy(): CryptographicPolicy {
 /**
  * Posture-aware policy (Wave 2). Silent downgrades remain forbidden under every posture.
  * Emergency tightens messaging and still requires allowlist + audited reason for any explicit downgrade.
+ */
+/**
+ * Legacy posture union — values align with shared `RiskPostureLevel`
+ * (CRI-TRANSFORM-01-B08). Prefer `createRiskPostureRef` / shared façade for
+ * new cross-capability contracts; this alias remains for existing callers.
  */
 export type PolicyRiskPosture = "baseline" | "elevated" | "emergency";
 

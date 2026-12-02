@@ -64,6 +64,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-B07-001` — `shared/domain/policy/authorization.ts` + `core/policy-engine/authorization.ts` façade. Explicit gate contract only; full phase/downgrade policy stays in `core/policy-engine`; never implies production cutover.
 
-## Next authorized slice (after B07 IR)
+## B08 follow-on (risk-posture labels)
 
-Prefer deepen cryptography shared types *or* shared risk/posture labels — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.
+`TX-B08-001` — `shared/domain/policy/risk-posture.ts` + `core/policy-engine/risk-posture.ts` façade. Labels only (`baseline`/`elevated`/`emergency`); never reopen holds or imply cutover. Negotiation logic stays in `core/policy-engine`.
+
+## Next authorized slice (after B08 IR)
+
+Prefer deepen cryptography shared types (e.g. hybrid/classical-component labels) — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.

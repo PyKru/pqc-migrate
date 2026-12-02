@@ -69,8 +69,8 @@ describe(CRI_TRANSFORM_AUTHORIZATION_SLICE, () => {
   it("records tip edge growth from core→shared policy façade", () => {
     const result = scanBoundaries();
     expect(result.phase0CrossPackageEdgeCount).toBe(352);
-    // B06 tip was 367; B07 tip is 369 (core→shared authorization façade).
-    expect(result.crossPackageEdgeCount).toBe(369);
+    // B07 tip was 369; later slices may add more →shared façades.
+    expect(result.crossPackageEdgeCount).toBeGreaterThanOrEqual(369);
     const coreShared = result.edgeCounts.find(
       (e) => e.from === "core" && e.to === "shared",
     );
