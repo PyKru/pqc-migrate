@@ -13,6 +13,8 @@
 
 **Phase 3 kickoff update:** CRI-01 readiness / Phase 3 kickoff gate complete — status **`PHASE_3_KICKOFF_READINESS_COMPLETE`**. N-CRCR6 residual disposition honesty complete — status **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** (residuals retained). Phase 3 implementation remains **`NOT_AUTHORIZED`** (do **not** emit `PHASE_3_AUTHORIZED`). CRI-01 readiness for Phase 3 auth: **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
 
+**Ingest/scale auth update:** Authorization-gate resolution complete — status **`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. SCALE-VALIDATION and CONTINUOUS-INGEST tracks remain **`NOT_AUTHORIZED`** (no product trees; do **not** emit `CONTINUOUS_INGESTION_READY` / `SCALE_VALIDATION_AUTHORIZED`).
+
 ---
 
 ## 1. Executive project status
@@ -431,6 +433,7 @@ This section distinguishes engineering permission from assurance approval and or
 | ENG-17 IR limitations honesty (L-IR17-01…03) | **Explicitly authorized** (per-slice grant); honesty **complete** | Limitations **retained**; blank sponsor checkboxes; string locks ≠ ops re-probe; no product remediation; not self-approved |
 | CRI-00 | Org disposition pending; engineering honesty complete (lab) | No org risk acceptance; honesty remediations only under explicit grant |
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
+| Continuous ingest / scale validation gate | Gate resolution complete (`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | SCALE-VALIDATION and CONTINUOUS-INGEST remain `NOT_AUTHORIZED`; no product trees; not self-approved |
 | Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Implementation `NOT_AUTHORIZED`; CRI-01 readiness `NOT_READY_FOR_PHASE3_AUTHORIZATION`; `ACCEPTED_RISK` = 0; not self-approved |
 | Phase 3 residual disposition honesty (N-CRCR6-01…04) | Honesty complete (`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`) | Residuals **retained**; proposal status ≠ auth; no CI-green claim; no N-CRCR7/BENCH/ingest overlap; not self-approved |
 | Phase 3 implementation | Not authorized | Must receive human APPROVED + separate start; do not emit `PHASE_3_AUTHORIZED` |
@@ -492,8 +495,9 @@ This section distinguishes engineering permission from assurance approval and or
 - [x] Confirm operational ownership and reconciliation cadence before any pilot *(ENG-17 pack)*.
 - [x] ENG-17 IR limitations honesty lock (L-IR17-01…03) *(docs/tests only; limitations retained)*.
 - [ ] Independent review of ENG-17 assessment pack + L-IR17 honesty *(reviewer assignment)*.
-- [ ] Revisit scale validation only after operational behavior is stable **and** separately authorized.
-- [ ] Reconsider continuous ingestion only after stale-state risk is controlled **and** separately authorized.
+- [x] Resolve continuous ingest / scale validation authorization-gate honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
+- [ ] Revisit scale validation product work only after operational behavior is stable **and** per-track APPROVED.
+- [ ] Reconsider continuous ingestion product work only after stale-state risk is controlled **and** per-track APPROVED.
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.
 - [x] Resolve BENCH-03/04 authorization-gate enforcement honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
 - [x] Establish Phase 3 kickoff / CRI-01 readiness authorization gate *(readiness complete; Phase 3 still NOT_AUTHORIZED)*.

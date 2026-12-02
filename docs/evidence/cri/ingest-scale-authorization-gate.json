@@ -1,0 +1,71 @@
+{
+  "engineeringSlice": "INGEST-SCALE-AUTH-GATE-RESOLUTION",
+  "gateResolutionStatus": "INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE",
+  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "controlsFile": "docs/ops-auth/authorization-request.md",
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "schemaVersion": "cri-srm-1.6.0",
+  "eng17VerdictPreserved": "CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS",
+  "cri00Disposition": "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE",
+  "tracks": {
+    "SCALE-VALIDATION": {
+      "name": "Scale Validation Program",
+      "state": "NOT_AUTHORIZED",
+      "approvalEvidence": null,
+      "implementationArtifactsCreated": false,
+      "executionTreeAbsent": true,
+      "entryCondition": "Operational behavior stable + representative workloads defined + separately authorized",
+      "rejectedInferences": [
+        "eng17-conditional-accept-as-ingest-scale-auth",
+        "eng15-reconcile-mvp-as-continuous-ingest-auth",
+        "bench-03-proposal-as-product-scale-auth",
+        "master-roadmap-named-next-as-authorization",
+        "gate-resolution-slice-as-track-approval",
+        "coordinator-gate-honesty-grant-as-product-auth",
+        "combined-ingest-and-scale-authorization"
+      ]
+    },
+    "CONTINUOUS-INGEST": {
+      "name": "Continuous Research Ingestion",
+      "state": "NOT_AUTHORIZED",
+      "approvalEvidence": null,
+      "implementationArtifactsCreated": false,
+      "executionTreeAbsent": true,
+      "entryCondition": "Reconciliation and stale-state handling sufficiently reliable + separately authorized",
+      "rejectedInferences": [
+        "eng17-conditional-accept-as-ingest-scale-auth",
+        "eng15-reconcile-mvp-as-continuous-ingest-auth",
+        "bench-03-proposal-as-product-scale-auth",
+        "master-roadmap-named-next-as-authorization",
+        "gate-resolution-slice-as-track-approval",
+        "coordinator-gate-honesty-grant-as-product-auth",
+        "combined-ingest-and-scale-authorization"
+      ]
+    }
+  },
+  "nonClaims": [
+    "not_scale_validation_authorized",
+    "not_continuous_ingestion_authorized",
+    "not_continuous_ingestion_ready",
+    "not_production_scale_established",
+    "not_phase_3_authorized",
+    "not_bench_03_04_workloads_authorized",
+    "not_cri_03_05_product_authorized",
+    "not_enterprise_ready",
+    "not_org_accepted_risk",
+    "not_owners_invented",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/ops-auth/README.md",
+    "docs/ops-auth/gate-resolution.md",
+    "docs/ops-auth/authorization-request.md",
+    "docs/ops-auth/authorization-gate-status.md",
+    "docs/ops-auth/authorization-gate-status.json",
+    "docs/ops-auth/shared-constraints.md",
+    "docs/ops-auth/scale-validation-boundary-proposal.md",
+    "docs/ops-auth/continuous-ingest-boundary-proposal.md"
+  ],
+  "evidencePath": "docs/evidence/cri/ingest-scale-authorization-gate.json",
+  "digest": "cbf10f0f0ae8280389b2285c4d5b45d4c3b39eee76ab13b894953eca91b919e1"
+}

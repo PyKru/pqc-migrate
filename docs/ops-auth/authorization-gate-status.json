@@ -1,0 +1,28 @@
+{
+  "auditId": "ingest-scale-auth-gate-resolution-2026-12-02",
+  "engineeringSlice": "INGEST-SCALE-AUTH-GATE-RESOLUTION",
+  "gateResolutionStatus": "INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE",
+  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "schemaVersion": "cri-srm-1.6.0",
+  "eng17VerdictPreserved": "CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS",
+  "cri00Disposition": "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE",
+  "tracks": {
+    "SCALE-VALIDATION": {
+      "name": "Scale Validation Program",
+      "state": "NOT_AUTHORIZED",
+      "approvalEvidence": null,
+      "implementationArtifactsCreated": false,
+      "executionTree": "docs/ops-scale",
+      "executionTreeAbsent": true
+    },
+    "CONTINUOUS-INGEST": {
+      "name": "Continuous Research Ingestion",
+      "state": "NOT_AUTHORIZED",
+      "approvalEvidence": null,
+      "implementationArtifactsCreated": false,
+      "executionTree": "docs/ops-ingest",
+      "executionTreeAbsent": true
+    }
+  }
+}
