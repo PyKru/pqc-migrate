@@ -8,7 +8,7 @@
 | B14 tip (IR) | `28061363d5352956d5f948aa34182383bb4d1a02` → **PASS** |
 | B15 tip (IR) | `8976bca8d06bdad83ee34fde47ff47d203c3c344` → **PASS** |
 | B15 implementation | `cdc3fda0a8ab58d9ff5cd293cc3d8e02f472161b` |
-| B16 implementation |  |
+| B16 implementation | `960e552ffbb733093841f1da9c584fd198747d3c` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/`
