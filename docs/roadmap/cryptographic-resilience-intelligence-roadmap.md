@@ -7,15 +7,16 @@
 | Roadmap status | **`CRI_EXECUTION_ROADMAP_ESTABLISHED`** |
 | Document type | Authoritative execution strategy (single file) |
 | Implementation authorization | Per-track (see § auth register / master roadmap) |
-| CRI-01…02 implementation | Authorized historically under `CRI-ENGINEERING-01` |
-| CRI-03 implementation | **`CRI_03_AUTHORIZED`** epic slice (IR pending; not self-approved) |
-| CRI-04 implementation | **`CRI_04_AUTHORIZED`** epic slice (IR pending; hybrid ≠ complete; not self-approved) |
-| CRI-05 implementation | **`CRI_05_AUTHORIZED`** epic slice (IR pending; agile ≠ complete; not self-approved) |
+| CRI-01…02 implementation | Authorized under `CRI-ENGINEERING-01`; core through ENG-15 (`CRI_01_02_CAPABILITY_COHERENT_WITH_LIMITATIONS`) |
+| CRI-03 implementation | **`CRI_03_AUTHORIZED`** epic slice; store IR **`PASS_WITH_LIMITATIONS`**; tip honesty land NOT APPROVED |
+| CRI-04 implementation | **`CRI_04_AUTHORIZED`** epic slice; store IR **`PASS_WITH_LIMITATIONS`**; hybrid ≠ complete; tip honesty land NOT APPROVED |
+| CRI-05 implementation | **`CRI_05_AUTHORIZED`** epic slice; store IR **`PASS_WITH_LIMITATIONS`**; agile ≠ complete; tip honesty land NOT APPROVED |
 | CVR-01 Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic; store IR **`PASS`**; tip honesty land NOT APPROVED; CRI-00 EXTERNAL_HOLD retained) |
 | Package version | `0.1.0` |
 | Branch / HEAD at establishment | `main` / `a4b8e38` (ancestor; tip updates after this commit) |
+| Honesty sync | `CRI-ROADMAP-HONESTY-SYNC` — tip narrative aligned to master + pack IRs; **NOT APPROVED** (SoD) |
 
-**This status means the execution roadmap exists and is validated. It does not mean any proposed CRI capability is implemented or authorized.**
+**This status means the execution roadmap exists and is validated.** Per-track authorization and tip evidence still govern what is implemented, reviewed, or held. Broader surface, migration execution, and enterprise readiness remain separately gated.
 
 Competing roadmaps (`docs/design/roadmap.md`, discovery/migration docs) are **not** replaced; this file remains the sole CRI execution authority.
 
@@ -49,37 +50,40 @@ Progress is tracked **separately** across: Architecture · Implementation · Aut
 | CVR-01 Phase 1 | Implemented + independently reviewed with limitations |
 | CVR-01 Phase 2 TBEAR | Implemented (`6d236ce`) + independently verified with limitations (`ff9682c`, 43/43) |
 | Residuals F-TB-IR-01…08 | Open for CRI-00 disposition; not silently accepted |
-| CRI-00 | Tracking **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`**; disposition **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
+| CRI-00 | Tracking **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`**; disposition **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`**; **`EXTERNAL_HOLD`** |
 | RPQM-77 | `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED` |
-| Decision owners | All **UNKNOWN** |
-| CRI-01 architecture proposal | Docs complete (`a4b8e38`); **implementation unauthorized** |
-| CRI-02…05 | Proposal placeholders only |
-| Phase 3 | **`PHASE_3_AUTHORIZED`** (lab class; CRI-00 hold retained) |
+| Decision owners | All **UNKNOWN** (`OWNER_UNKNOWN`); `ACCEPTED_RISK=0` |
+| CRI-01 | Architecture proposal @ `a4b8e38`; **core implemented** through ENG-15 under `CRI-ENGINEERING-01` (`CRI_01_02_CAPABILITY_COHERENT_WITH_LIMITATIONS`) |
+| CRI-02 | **Core implemented** through ENG-15 (multi-asset research-to-impact); broader surface still open |
+| CRI-03 | Epic slice tipped; store IR **`PASS_WITH_LIMITATIONS`** (`docs/cri/cri-03/independent-review.md`); A1 **`ADVANCED_NOT_COMPLETE`** |
+| CRI-04 | Epic slice tipped; store IR **`PASS_WITH_LIMITATIONS`**; hybrid ≠ complete |
+| CRI-05 | Epic slice tipped; store IR **`PASS_WITH_LIMITATIONS`**; agile ≠ complete |
+| Phase 3 | **`PHASE_3_AUTHORIZED`** (lab class; store IR **`PASS`**; CRI-00 EXTERNAL_HOLD retained) |
 | Enterprise readiness | **Not claimed** |
 
 ### Dashboard (by track — not a rolled-up %)
 
 | Track | Summary |
 |---|---|
-| Architecture / design | CRI-01 proposal pack present; CRI-02…05 design incomplete |
-| Implementation (CRI) | **0** authorized CRI feature implementations |
-| Automated testing (Phase 2) | Unit + independent probe suites recorded for TBEAR |
-| Adversarial testing | Phase 2 IR probes 43/43; CRI restriction ARP lab-only |
-| Independent verification | Phase 2 TBEAR `VERIFIED_WITH_LIMITATIONS` @ `ff9682c` |
+| Architecture / design | Shared parameter-aware research model + CRI-01/02 core design complete through ENG; CRI-03/04/05 packs present |
+| Implementation (CRI) | CRI-01/02 core through ENG-15; CRI-03/04/05 epic slices tipped; broader surface / criticality / interop / migration-assurance still open |
+| Automated testing (Phase 2 + CRI) | TBEAR probes + `npm run test:cri` / epic suites |
+| Adversarial testing | Phase 2 IR probes 43/43; CRI ADV-SRM / epic unit suites; §17 enterprise adversarial gates still open |
+| Independent verification | Phase 2 TBEAR @ `ff9682c`; ENG-05…17 lineage; CRI-03/04/05 store IR **`PASS_WITH_LIMITATIONS`**; tip honesty lands **NOT APPROVED** |
 | Production validation | **Unavailable** for IR-INT and CRI |
-| Authorization / governance | CRI-00 awaiting external org decision |
+| Authorization / governance | CRI-00 EXTERNAL_HOLD; further product needs **new** grants |
 
-### Immediate state (unchanged)
+### Immediate state
 
-**CRI-00 remains awaiting external organizational decisions.** This roadmap may describe future engineering, but **future work is not current authorization.** No CRI-01…05 implementation, Phase 3, exposure scoring, or migration execution is authorized by this document.
+**CRI-00 remains `EXTERNAL_HOLD` / awaiting external organizational decisions.** Authorized CRI-01…05 epic/core work is tipped with independent dispositions as cited above. **Migration execution, org-authoritative CONFIRMED alerts, hybrid/agility/A1 complete, and enterprise readiness remain unauthorized or incomplete.** Broader CRI surface needs further explicit grants — this file does not invent them.
 
 ### Next authorized action
 
 **Organizational (immediate):** advance RPQM-77 to evidenced human ack → owner assignment → decisions (engineering cannot invent these).
 
-**Engineering (authorized now):** maintain CRI-00 hold; docs-only roadmap/governance; **no** CRI feature implementation.
+**Engineering (authorized now):** maintain CRI-00 EXTERNAL_HOLD honesty; docs/governance sync; **no** self-upgrade of incomplete / EXTERNAL_HOLD claims; further product only under **new** explicit grants.
 
-**Not next:** CRI-01…05 coding, Phase 3, exposure scoring, migration execution.
+**Not next without new grant:** broader CRI-01/02 surface, CRI-03 criticality, CRI-04 interop/perf, CRI-05 migration-validation / continuous-reassess, migration execution, org-authoritative Phase 3 CONFIRMED.
 
 ---
 
@@ -219,11 +223,11 @@ Do **not** represent as unrestricted PASS. Residuals are part of the verified-wi
 - [ ] Required risk decisions received — **blocker:** intake empty
 - [ ] Required remediation independently verified — **blocker:** no owner decisions / A4
 - [ ] Eight findings formally dispositioned — **blocker:** disposition incomplete
-- [ ] CRI-01 **implementation** trust-dependency gate satisfied for chosen scope — **blocker:** CRI-00 + separate A5; architecture proposal exists but does not authorize impl
+- [ ] Integrity-trusted / org-authoritative CRI scope trust-dependency gate satisfied — **blocker:** CRI-00 EXTERNAL_HOLD + separate A5 for integrity-trusted readiness (`NOT_READY_FOR_PHASE3_AUTHORIZATION` for integrity-trusted class)
 
 Authoritative pack: `docs/cvr-01/cri-00/` (dossiers, disposition, matrix, handoff, intake, scaffolding, monitoring).
 
-**Capability-by-capability:** unresolved findings do not automatically block all research; evaluate trust dependencies per capability ([`docs/cri-01/trust-dependency-analysis.md`](../cri-01/trust-dependency-analysis.md)). **This roadmap does not authorize CRI-01 implementation.**
+**Capability-by-capability:** unresolved findings do not automatically block all research; evaluate trust dependencies per capability ([`docs/cri-01/trust-dependency-analysis.md`](../cri-01/trust-dependency-analysis.md)). **Lab/untrusted CRI-01/02 core was authorized under `CRI-ENGINEERING-01` and tipped through ENG-15.** Integrity-trusted and broader surface remain separately gated; this roadmap does not invent owners or `ACCEPTED_RISK`.
 
 ---
 
@@ -277,10 +281,11 @@ Do **not** claim independent verification of unpublished underlying math without
 - [x] Adversarial consistency suite plan (ADV-SRM-*) — *design complete*
 - [x] First runtime vertical slice (`CRI-ENGINEERING-01`) — *ingest → assess → apply → lifecycle + CLI + tests*
 - [x] Automated ADV-SRM-style adversarial suite execution — *`npm run test:cri`*
-- [ ] Broader CRI-01/02 product surface beyond vertical slice — *requires further A5*
-- [ ] Independent review of engineering slice — *optional next*
+- [x] Multi-asset research-to-impact + mutation invalidation through ENG-15 — *`CRI_01_02_CAPABILITY_COHERENT_WITH_LIMITATIONS`*
+- [x] Independent review lineage for CRI-01/02 core — *ENG-05…13 / ENG-16 / ENG-17 store IRs (`VERIFIED_WITH_LIMITATIONS` / conditional accept); tip honesty lands NOT APPROVED*
+- [ ] Broader CRI-01/02 product surface beyond ENG-15 core — *requires further A5 / explicit grant*
 
-**Further CRI capability work still needs per-slice authorization.** CRI-00 residual disposition remains on external hold; Phase 3 lab-class product is separately authorized (`PHASE3-IMPL`) with org-authoritative CONFIRMED still blocked.
+**Further CRI capability work still needs per-slice authorization.** CRI-00 residual disposition remains **`EXTERNAL_HOLD`**; Phase 3 lab-class product is separately authorized (`PHASE3-IMPL`; store IR **`PASS`**) with org-authoritative CONFIRMED still blocked.
 
 ---
 
@@ -288,33 +293,35 @@ Do **not** claim independent verification of unpublished underlying math without
 
 | Field | Value |
 |---|---|
-| Authorization | **Not granted** |
-| Architecture proposal | **`CRI_01_ARCHITECTURE_PROPOSAL_COMPLETE_PENDING_AUTHORIZATION`** @ `a4b8e38` |
-| Pack | [`docs/cri-01/architecture-proposal.md`](../cri-01/architecture-proposal.md) |
+| Authorization | **Granted** under `CRI-ENGINEERING-01` (core through ENG-15) |
+| Architecture proposal | **`CRI_01_ARCHITECTURE_PROPOSAL_COMPLETE_PENDING_AUTHORIZATION`** @ `a4b8e38` (historical proposal token; impl later authorized) |
+| Capability tip | **`CRI_01_02_CAPABILITY_COHERENT_WITH_LIMITATIONS`** (ENG-14) + ENG-15 ops reconcile |
+| Pack | [`docs/cri-01/architecture-proposal.md`](../cri-01/architecture-proposal.md) · [`docs/cri/`](../cri/) ENG packs |
 | Design coupling | **Joint with CRI-02** via shared parameter-aware research model (§8) |
 
-### Engineering tasks (future — unauthorized)
+### Engineering tasks (core delivered via ENG-02…15)
 
-- [ ] Mathematical foundation taxonomy **runtime** — *prereq: shared model + A5; design seed in docs*
-- [ ] Algorithm-to-foundation relationships — *prereq: shared model + A5*
-- [ ] Mathematical problem / security-assumption entities — *prereq: shared model + A5*
-- [ ] Parameter-aware domain model **implementation** — *prereq: shared model freeze + A5*
-- [ ] Parameter-set identity and versioning — *prereq: shared model + A5*
-- [ ] Structured vs unstructured lattice representation — *prereq: A5*
-- [ ] Ring-LWE / Module-LWE / LWE distinctions — *prereq: A5*
-- [ ] Mathematical structure relationship graph — *prereq: A5*
-- [ ] Research provenance integration — *prereq: A5; reuse CVR ingest*
-- [ ] Parameter-specific applicability engine — *prereq: shared model + A5*
-- [ ] Contradictory claim / retraction handling — *prereq: A5; reuse CVR corrections*
-- [ ] API and CLI integration — *prereq: A5*
-- [ ] Adversarial parameter-substitution testing — *prereq: impl*
-- [ ] Independent verification — *prereq: impl + IR authorization*
+- [x] Mathematical foundation taxonomy **runtime** — *ENG-06/08; `cri/` SRM*
+- [x] Algorithm-to-foundation relationships — *ENG-06+*
+- [x] Mathematical problem / security-assumption entities — *ENG-06+*
+- [x] Parameter-aware domain model **implementation** — *shared model + ENG vertical*
+- [x] Parameter-set identity and versioning — *`ParameterSet` / tuple hash*
+- [x] Structured vs unstructured lattice representation — *foundation taxonomy*
+- [x] Ring-LWE / Module-LWE / LWE distinctions — *ENG foundation analysis*
+- [x] Mathematical structure relationship graph — *`AlgebraicStructure` / foundation edges (core)*
+- [x] Research provenance integration — *CRI ingest + CVR reuse*
+- [x] Parameter-specific applicability engine — *ENG applicability + impact outcomes*
+- [x] Contradictory claim / retraction handling — *lifecycle + ENG-12 mutation invalidation*
+- [x] API and CLI integration — *`npm run test:cri` / `demo:cri*`*
+- [x] Independent verification (core lineage) — *ENG-05…13 `VERIFIED_WITH_LIMITATIONS`*
+- [ ] Broader CRI-01 surface beyond ENG-15 core — *prereq: further A5 / explicit grant*
+- [ ] Adversarial parameter-substitution as §17 enterprise gate — *partial `test:cri` coverage ≠ closing §17*
 
-Design-only (docs) seed delivered under proposal pack — **not** marked `[x]` as engineering completion. Joint CRI-02 design extension still required before implementation staging.
+Design proposal seed @ `a4b8e38` remains historical. **Core runtime is tipped;** broader surface and enterprise adversarial gates remain open.
 
-**Acceptance:** Evaluator can identify mathematical assumptions underlying a portfolio and trace every classification to evidence.
+**Acceptance (core):** Evaluator can identify mathematical assumptions underlying a portfolio and trace every classification to evidence under lab/analyst conditions.
 
-**Trust:** Integrity-trusted scope blocked on F-TB-IR-04/01 until CRI-00; prod authn-review blocked on F-TB-IR-05. Narrow untrusted-input scope still needs **separate A5**.
+**Trust:** Integrity-trusted scope blocked on F-TB-IR-04/01 until CRI-00; prod authn-review blocked on F-TB-IR-05. Broader / integrity-trusted expansion needs **separate A5**.
 
 ---
 
@@ -322,38 +329,41 @@ Design-only (docs) seed delivered under proposal pack — **not** marked `[x]` a
 
 | Field | Value |
 |---|---|
-| Authorization | **Not granted** |
-| Design coupling | **Joint with CRI-01** via shared parameter-aware research model (§8); impl may stage after shared model exists |
+| Authorization | **Granted** under `CRI-ENGINEERING-01` (core through ENG-15) |
+| Design coupling | **Joint with CRI-01** via shared parameter-aware research model (§8); staged impl delivered against that model |
+| Capability tip | **`CRI_01_02_CAPABILITY_COHERENT_WITH_LIMITATIONS`** (ENG-14) + ENG-15 ops reconcile |
 
-- [ ] Mathematical result representation — *prereq: shared model + A5*
-- [ ] Asymptotic complexity representation — *prereq: shared model + A5*
-- [ ] Concrete resource estimation — *prereq: A5*
-- [ ] Classical vs quantum attack models — *prereq: A5*
-- [ ] Time / memory requirements — *prereq: A5*
-- [ ] Quantum resource assumptions — *prereq: A5*
-- [ ] Hardware / circuit assumptions — *prereq: A5*
-- [ ] Parallelization assumptions — *prereq: A5*
-- [ ] Parameter-specific impact — *prereq: shared ParameterSet identity + A5*
-- [ ] Experimental demonstration tracking — *prereq: A5*
-- [ ] Practical exploitability assessment — *prereq: A5*
-- [ ] Organizational applicability — *prereq: Phase 3 / separate auth — not CRI-02 alone*
-- [ ] Cross-paper attack comparison — *prereq: A5*
-- [ ] Adversarial scientific-claim validation — *prereq: impl*
-- [ ] Independent verification — *prereq: impl + IR*
+- [x] Mathematical result representation — *shared model + ENG*
+- [x] Asymptotic complexity representation — *AttackAssessment dimensions*
+- [x] Concrete resource estimation — *ENG-06/08 resource fields*
+- [x] Classical vs quantum attack models — *ENG attack models*
+- [x] Time / memory requirements — *ENG-08 L-CX1 remediation*
+- [x] Quantum resource assumptions — *ENG resource assumptions*
+- [x] Hardware / circuit assumptions — *ENG-08 first-class fields*
+- [x] Parallelization assumptions — *ENG-08*
+- [x] Parameter-specific impact — *ENG-10 multi-asset impact outcomes*
+- [x] Experimental demonstration tracking — *evidence categories / experiment records*
+- [x] Practical exploitability assessment — *gated; theory never auto-promotes to practical*
+- [x] Independent verification (core lineage) — *ENG-05…13 `VERIFIED_WITH_LIMITATIONS`*
+- [ ] Organizational applicability as CRI-02 alone — *prereq: Phase 3 / separate org-context auth*
+- [ ] Cross-paper attack comparison — *prereq: further A5*
+- [ ] Adversarial scientific-claim validation as §17 enterprise gate — *partial `test:cri` ≠ closing §17*
+- [ ] Broader CRI-02 surface beyond ENG-15 core — *prereq: further A5 / explicit grant*
 
 Evidence categories (not a severity ladder): `THEORETICAL` · `ASYMPTOTIC` · `CONCRETE_ESTIMATE` · `EXPERIMENTALLY_DEMONSTRATED` · `PRACTICALLY_EXPLOITABLE`.
 
-**Acceptance:** Practical-impact conclusion traces to math result, exact parameter scope, resource assumptions, and evidence.
+**Acceptance (core):** Practical-impact conclusion traces to math result, exact parameter scope, resource assumptions, and evidence under lab/analyst conditions.
 
-**Do not** implement CRI-02 against a disconnected model from CRI-01. **Do not** start impl without shared-model design freeze + A5.
+**Do not** build CRI-02 against a disconnected model from CRI-01. **Do not** invent broader-surface completion or org-applicability from the ENG-15 core tip.
 
 ---
 
 ## 11. CRI-03 — Cryptographic Diversity Intelligence (`CRYPTO-DIVERSITY-INTEL`)
 
 | Authorization | **`CRI_03_AUTHORIZED`** (ENG-ORCH-01 grant `CRI-03`, 2026-12-02) |
-| Implementation | Epic slice **implemented** — pending Independent Review; **not** self-approved |
-| Honesty | A1 custody **ADVANCED_NOT_COMPLETE**; CRI-00 **EXTERNAL_HOLD** |
+| Implementation | Epic slice **implemented** (historical machine token `…READY_FOR_INDEPENDENT_VERIFICATION`) |
+| Store IR | **`PASS_WITH_LIMITATIONS`** — tip [`docs/cri/cri-03/independent-review.md`](../cri/cri-03/independent-review.md); tip honesty land **NOT APPROVED** |
+| Honesty | A1 custody **ADVANCED_NOT_COMPLETE**; CRI-00 **EXTERNAL_HOLD**; not self-approved |
 
 - [x] Foundation concentration analysis — *epic slice under existing CRI SRM*
 - [x] Algorithm / parameter-set dependency graph — *epic slice*
@@ -365,7 +375,7 @@ Evidence categories (not a severity ladder): `THEORETICAL` · `ASYMPTOTIC` · `C
 - [x] Alternative-family assessment — *recommended foundation class presence/absence*
 - [x] Diversity evidence and explanations — *epic slice*
 - [x] Adversarial diversity validation — *unit suite*
-- [ ] Independent verification — *prereq: IR assignment*
+- [x] Independent verification (epic slice) — *store IR **`PASS_WITH_LIMITATIONS`**; tip honesty land NOT APPROVED*
 
 **Acceptance:** Meaningful concentration risk identified with evidence. Different algorithm names ≠ mathematical independence.
 
@@ -376,8 +386,9 @@ Evidence categories (not a severity ladder): `THEORETICAL` · `ASYMPTOTIC` · `C
 ## 12. CRI-04 — Hybrid Security Assurance (`HYBRID-ASSURANCE`)
 
 | Authorization | **`CRI_04_AUTHORIZED`** (ENG-ORCH-01 grant `CRI-04`, 2026-12-02) |
-| Implementation | Epic slice **implemented** — pending Independent Review; **not** self-approved |
-| Honesty | A1 custody **ADVANCED_NOT_COMPLETE**; CRI-00 **EXTERNAL_HOLD**; hybrid labeling **≠** hybrid assurance complete |
+| Implementation | Epic slice **implemented** (historical machine token `…READY_FOR_INDEPENDENT_VERIFICATION`) |
+| Store IR | **`PASS_WITH_LIMITATIONS`** — tip [`docs/cri/cri-04/independent-review.md`](../cri/cri-04/independent-review.md); tip honesty land **NOT APPROVED** |
+| Honesty | A1 custody **ADVANCED_NOT_COMPLETE**; CRI-00 **EXTERNAL_HOLD**; hybrid labeling **≠** hybrid assurance complete; not self-approved |
 
 - [x] Hybrid construction inventory — *epic slice demo + caller constructions*
 - [x] Component security assumptions — *role / foundation / quantum-vulnerable notes*
@@ -391,7 +402,7 @@ Evidence categories (not a severity ladder): `THEORETICAL` · `ASYMPTOTIC` · `C
 - [x] Provider compatibility — *notes only; interop not proven*
 - [ ] Independent implementation interoperability — *prereq: separate interop evidence*
 - [ ] Performance / operational testing — *prereq: separate ops evidence*
-- [ ] Independent hybrid-security verification — *prereq: IR assignment*
+- [x] Independent hybrid-security verification (epic slice) — *store IR **`PASS_WITH_LIMITATIONS`**; tip honesty land NOT APPROVED; ≠ hybrid assurance complete*
 
 **Acceptance (epic slice):** Composition risk identified with evidence. **Hybrid labeling ≠ hybrid security assurance.** Assurance levels remain distinct: unit → protocol → provider interop → independent impl interop → production validation → third-party certification — this slice reaches **UNIT/PROTOCOL structuring only**.
 
@@ -402,8 +413,9 @@ Assurance levels (distinct): unit → protocol → provider interop → independ
 ## 13. CRI-05 — Cryptographic Agility (`CRYPTO-AGILITY`)
 
 | Authorization | **`CRI_05_AUTHORIZED`** (ENG-ORCH-01 grant `CRI-05`, 2026-12-02) |
-| Implementation | Epic slice **implemented** — pending Independent Review; **not** self-approved |
-| Honesty | A1 custody **ADVANCED_NOT_COMPLETE**; CRI-00 **EXTERNAL_HOLD**; agile labeling **≠** cryptographic agility complete; CRI-03/04 honesty preserved |
+| Implementation | Epic slice **implemented** (historical machine token `…READY_FOR_INDEPENDENT_VERIFICATION`) |
+| Store IR | **`PASS_WITH_LIMITATIONS`** — tip [`docs/cri/cri-05/independent-review.md`](../cri/cri-05/independent-review.md); tip honesty land **NOT APPROVED** |
+| Honesty | A1 custody **ADVANCED_NOT_COMPLETE**; CRI-00 **EXTERNAL_HOLD**; agile labeling **≠** cryptographic agility complete; CRI-03/04 honesty preserved; not self-approved |
 
 - [x] Cryptographic dependency mapping — *epic slice demo + caller dependencies*
 - [x] Algorithm / parameter usage mapping — *structuring*
@@ -417,7 +429,7 @@ Assurance levels (distinct): unit → protocol → provider interop → independ
 - [x] Rollback / recovery — *structuring*
 - [ ] Migration validation evidence — *prereq: separate migration assurance + IR*
 - [ ] Continuous reassessment — *prereq: separate ops evidence*
-- [ ] Independent migration assurance — *prereq: IR assignment*
+- [x] Independent migration-assurance review (epic slice) — *store IR **`PASS_WITH_LIMITATIONS`**; tip honesty land NOT APPROVED; ≠ cryptographic agility complete / migration execution*
 
 **Acceptance (epic slice):** Swap readiness and path friction identified with evidence. **Agile labeling ≠ cryptographic agility complete.** Do not auto-pick highest security level ignoring ops constraints. **Migration execution remains separately unauthorized.**
 
@@ -425,29 +437,29 @@ Assurance levels (distinct): unit → protocol → provider interop → independ
 
 ## 14. Dependency graph and sequencing
 
-**Immediate:** CRI-00 hold (external org decisions). Nothing below is authorized by appearing on this graph.
+**Immediate hold:** CRI-00 **`EXTERNAL_HOLD`** (external org decisions). Appearing on this graph is **not** new authorization. Further broader-surface / complete claims need **new** grants.
 
-**Future design sequence (unauthorized):** shared parameter-aware research model → staged CRI-01 and/or CRI-02 implementation against that model → CRI-03 → CRI-04 → CRI-05.
+**Delivered sequence (tip):** shared parameter-aware research model → staged CRI-01/02 core (ENG-02…15) → CRI-03/04/05 epic slices (store IR **`PASS_WITH_LIMITATIONS`** each).
 
-CRI-01 tells what mathematical problem/structure a construction relies on; CRI-02 tells what research changes about that problem. They are **designed together**; implementation may be staged **only after** the shared model is fixed.
+CRI-01 tells what mathematical problem/structure a construction relies on; CRI-02 tells what research changes about that problem. They were **designed together**; core implementation staged against the shared model.
 
-Arrows are **dependencies**, not authorization.
+Arrows are **dependencies**, not new authorization.
 
 ```mermaid
 flowchart TD
   P2I["Phase 2 TBEAR impl 6d236ce"]
   P2V["Independent IR ff9682c\nVERIFIED_WITH_LIMITATIONS"]
-  C00["CRI-00 IMMEDIATE HOLD\nAWAITING_EXTERNAL_DECISION"]
+  C00["CRI-00 EXTERNAL_HOLD\nAWAITING_EXTERNAL_DECISION"]
   R77["RPQM-77\nPACKAGE_AUTHORED / SUBMISSION_UNVERIFIED"]
-  A5["Separate A5 authorization gate"]
-  C01P["CRI-01 architecture proposal seed\na4b8e38 docs only"]
-  SHARED["Shared parameter-aware research model\nCRI-01 ∥ CRI-02 DESIGN — UNAUTHORIZED"]
-  C01["CRI-01 MATH-FOUNDATION-INTEL\nimpl UNAUTHORIZED"]
-  C02["CRI-02 ATTACK-COMPLEXITY\nimpl UNAUTHORIZED"]
-  C03["CRI-03 CRYPTO-DIVERSITY\nCRI_03_AUTHORIZED\nIR pending"]
-  C04["CRI-04 HYBRID-ASSURANCE\nCRI_04_AUTHORIZED\nIR pending"]
-  C05["CRI-05 CRYPTO-AGILITY\nCRI_05_AUTHORIZED\nIR pending"]
-  P3["CVR-01 Phase 3\nLAB AUTHORIZED\nCRI-00 HOLD"]
+  A5["Further A5 / new-grant gate\nbroader surface"]
+  C01P["CRI-01 architecture proposal seed\na4b8e38 docs"]
+  SHARED["Shared parameter-aware research model\nCRI-01 ∥ CRI-02 DESIGN COMPLETE"]
+  C01["CRI-01 MATH-FOUNDATION-INTEL\ncore via ENG-15"]
+  C02["CRI-02 ATTACK-COMPLEXITY\ncore via ENG-15"]
+  C03["CRI-03 CRYPTO-DIVERSITY\nCRI_03_AUTHORIZED\nPASS_WITH_LIMITATIONS"]
+  C04["CRI-04 HYBRID-ASSURANCE\nCRI_04_AUTHORIZED\nPASS_WITH_LIMITATIONS\nhybrid ≠ complete"]
+  C05["CRI-05 CRYPTO-AGILITY\nCRI_05_AUTHORIZED\nPASS_WITH_LIMITATIONS\nagile ≠ complete"]
+  P3["CVR-01 Phase 3\nLAB AUTHORIZED + PASS\nCRI-00 HOLD"]
   REM["Remediation loop\nowner decisions / A4"]
 
   P2I --> P2V
@@ -457,7 +469,6 @@ flowchart TD
   REM --> C00
   C00 --> A5
   C01P --> SHARED
-  A5 --> SHARED
   SHARED --> C01
   SHARED --> C02
   C01 --> C03
@@ -466,10 +477,12 @@ flowchart TD
   C01 --> C04
   C04 --> C05
   C03 --> C05
+  A5 -.->|broader surface| C01
+  A5 -.->|broader surface| C02
   C00 -.->|exposure/org risk| P3
 ```
 
-Legend: completed foundation → **immediate** CRI-00 hold → dashed human path; shared model then staged impls — all unauthorized until A5.
+Legend: completed foundation → **immediate** CRI-00 EXTERNAL_HOLD → dashed human path; tipped shared model + staged core/epics; broader surface still gated by further A5.
 
 ---
 
@@ -491,21 +504,22 @@ No parallel evidence store without separate architecture authorization.
 
 ## 16. Checkbox-driven implementation plan (meta)
 
-### Now (authorized: docs/governance only)
+### Now (governance + tipped authorized engineering)
 
 - [x] Establish this execution roadmap
 - [x] Freeze CRI-00 evidence + monitoring hold
-- [x] Publish CRI-01 architecture proposal seed (pending authorization)
-- [ ] Obtain RPQM-77 human path outcomes — *external blocker; IMMEDIATE state*
+- [x] Publish CRI-01 architecture proposal seed (later authorized under `CRI-ENGINEERING-01`)
+- [ ] Obtain RPQM-77 human path outcomes — *external blocker; CRI-00 EXTERNAL_HOLD*
 
-### After CRI-00 + joint design auth + A5 (still requires separate proposals)
+### Authorized / tipped (do not invent complete seals)
 
-- [ ] Shared parameter-aware research model design freeze (CRI-01 ∥ CRI-02) — *unauthorized*
-- [ ] Staged CRI-01 and/or CRI-02 implementation against shared model — *unauthorized*
-- [x] Authorized CRI-03 epic — *`CRI_03_AUTHORIZED` (IR pending; not self-approved)*
-- [x] Authorized CRI-04 epic — *`CRI_04_AUTHORIZED` (IR pending; hybrid ≠ complete; not self-approved)*
-- [x] Authorized CRI-05 epic — *`CRI_05_AUTHORIZED` (IR pending; agile ≠ complete; not self-approved)*
+- [x] Shared parameter-aware research model design freeze (CRI-01 ∥ CRI-02) — *`CRI_RESEARCH_MODEL_DESIGN_COMPLETE`*
+- [x] Staged CRI-01 and/or CRI-02 core against shared model — *through ENG-15; `CRI_01_02_CAPABILITY_COHERENT_WITH_LIMITATIONS`*
+- [x] Authorized CRI-03 epic — *`CRI_03_AUTHORIZED`; store IR **`PASS_WITH_LIMITATIONS`**; tip honesty land NOT APPROVED*
+- [x] Authorized CRI-04 epic — *`CRI_04_AUTHORIZED`; store IR **`PASS_WITH_LIMITATIONS`**; hybrid ≠ complete; tip honesty land NOT APPROVED*
+- [x] Authorized CRI-05 epic — *`CRI_05_AUTHORIZED`; store IR **`PASS_WITH_LIMITATIONS`**; agile ≠ complete; tip honesty land NOT APPROVED*
 - [x] Phase 3 — *`PHASE_3_AUTHORIZED` (lab class; store IR **`PASS`**; tip honesty land NOT APPROVED; CRI-00 EXTERNAL_HOLD)*
+- [ ] Broader CRI-01/02 surface / CRI-03 criticality / CRI-04 interop·perf / CRI-05 mig-validation·continuous-reassess — *needs **new** grants*
 
 Do **not** create implementation tickets for unauthorized work from this document alone.
 
@@ -517,10 +531,10 @@ Do **not** create implementation tickets for unauthorized work from this documen
 |---|---|
 | Phase 2 TBEAR adversarial suite | [x] 43/43 @ `ff9682c` |
 | CRI IR-INT lab probes | [x] ARP-01…10 lab @ `4be4893` — **not** production |
-| CRI scientific-claim suite | [ ] *prereq: CRI-01/02 impl* |
-| Parameter-substitution adversarial | [ ] *prereq: CRI-01 impl* |
-| Attack-complexity validation | [ ] *prereq: CRI-02 impl* |
-| Independent CRI verification | [ ] *prereq: impl + IR auth* |
+| CRI scientific-claim suite | [ ] *prereq: enterprise-gate auth; partial `test:cri` ≠ closing this box* |
+| Parameter-substitution adversarial | [ ] *prereq: enterprise-gate auth; partial coverage ≠ closing this box* |
+| Attack-complexity validation | [ ] *prereq: enterprise-gate auth; ENG complexity ≠ closing this box* |
+| Independent CRI verification (broader / enterprise) | [ ] *prereq: further IR auth beyond tipped epic/core dispositions* |
 | Production validation | [ ] *prereq: prod access + auth* |
 
 ---
@@ -598,12 +612,11 @@ Separate tracks — never merge into one PASS or retroactively upgrade:
 
 ## 21. Explicit authorization boundaries
 
-This roadmap **does not** grant implementation authorization. Describing future CRI-01∥CRI-02 shared-model design or staged implementation **does not** authorize that work. **Immediate state remains CRI-00 awaiting external organizational decisions.**
+This roadmap **does not** grant new implementation authorization. Describing tipped capabilities **does not** upgrade incomplete / EXTERNAL_HOLD / ADVANCED_NOT_COMPLETE claims. **Immediate organizational state remains CRI-00 `EXTERNAL_HOLD`.**
 
 Prohibited unless separately proposed, reviewed, and approved:
 
-- Cryptographic-agility-complete / migration-execution claims (CRI-03/04/05 epic slices separately granted; IR pending; agile ≠ complete; not self-approved)  
-
+- Cryptographic-agility-complete / hybrid-assurance-complete / migration-execution claims (CRI-03/04/05 epic slices granted + store IR **`PASS_WITH_LIMITATIONS`**; agile/hybrid ≠ complete; tip honesty land NOT APPROVED; A1 **`ADVANCED_NOT_COMPLETE`**)  
 - Org-authoritative CONFIRMED exposure alerts (blocked by CRI-00 EXTERNAL_HOLD)  
 - Production integrations beyond lab/synthetic Phase 3 class  
 - Automated cryptographic replacement  
@@ -612,6 +625,8 @@ Prohibited unless separately proposed, reviewed, and approved:
 - Certification claims without evidence  
 - Creating implementation tickets for unauthorized work as a side effect  
 - Inventing CRI-00 owners / `ACCEPTED_RISK`  
+- Self-approving tip honesty lands (SoD)  
+
 
 **Phase 3 product authorization:** explicit user grant `PHASE3-IMPL` → **`PHASE_3_AUTHORIZED`** under trust class `LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`. Org-authoritative CONFIRMED remains blocked while CRI-00 is `EXTERNAL_HOLD`. See `docs/cvr-01/phase-3/` and `cvr/phase-3-authorization.ts`.
 
@@ -625,6 +640,7 @@ Residual disposition honesty (N-CRCR6-01…04): status `PHASE_3_RESIDUAL_DISPOSI
 
 | Date (UTC) | Decision | Reference |
 |---|---|---|
+| 2026-12-02 | CRI execution roadmap honesty sync to tip (`CRI-ROADMAP-HONESTY-SYNC`); clear stale IR-pending / unauthorized CRI-01/02 narrative; retain EXTERNAL_HOLD / ADVANCED_NOT_COMPLETE / non-complete; tip honesty land **NOT APPROVED** | this file; master + `docs/cri/cri-0{3,4,5}/independent-review.md` |
 | 2026-12-02 | Phase 3 product implementation authorized (`PHASE3-IMPL`; lab trust class; CRI-00 EXTERNAL_HOLD retained) | `docs/cvr-01/phase-3/`; `PHASE_3_AUTHORIZED` |
 | 2026-12-02 | CRI-00 org disposition scaffolding (verified handoff + org must-fill; disposition still incomplete; no invented owners / ACCEPTED_RISK) | `docs/cvr-01/cri-00/org-disposition-scaffolding.md`; `CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE` |
 | 2026-12-02 | External-hold / FORBIDDEN honesty scaffolding (ranks 6–9, 11; holds unresolved; auto prod cert replace FORBIDDEN) | `docs/external-holds/`; `EXTERNAL_HOLD_HONESTY_SCAFFOLDING_COMPLETE` |
@@ -664,14 +680,16 @@ Residual disposition honesty (N-CRCR6-01…04): status `PHASE_3_RESIDUAL_DISPOSI
 | Single authoritative roadmap path | Yes — this file |
 | Milestone commits ancestral / present | Yes (verified) |
 | Eight residuals referenced | Yes |
-| CRI-00 hold preserved | Yes |
+| CRI-00 EXTERNAL_HOLD preserved | Yes |
 | Phase 2 verdict preserved exactly | Yes |
 | Five workstreams present | Yes |
 | Dependency graph distinguishes auth gates | Yes |
 | Checkbox semantics defined | Yes |
-| No proposed capability marked authorized | Yes |
+| Tip narrative matches master + pack IRs (no stale IR-pending / unauthorized CRI-01/02 core) | Yes — `CRI-ROADMAP-HONESTY-SYNC` |
+| EXTERNAL_HOLD / ADVANCED_NOT_COMPLETE / hybrid·agile ≠ complete retained | Yes |
 | Phase 3 lab-class authorized; org-authoritative CONFIRMED blocked by CRI-00 | Yes |
-| CRI-01 proposal ≠ implementation | Yes |
+| CRI-01 proposal seed ≠ broader-surface complete | Yes |
+| Tip honesty land self-approved | **No** — NOT APPROVED (SoD) |
 | No implementation code in this assignment | Required at commit |
 
 ---
