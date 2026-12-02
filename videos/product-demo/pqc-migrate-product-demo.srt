@@ -1,0 +1,63 @@
+1
+00:00:00,000 --> 00:01:46,487
+CRI platform vision
+
+2
+00:01:46,487 --> 00:03:29,424
+CRI-RI inside CRI
+
+3
+00:03:29,424 --> 00:05:00,648
+Why resilience matters
+
+4
+00:05:00,648 --> 00:05:57,408
+Install and version pin
+
+5
+00:05:57,408 --> 00:07:02,016
+Discover the sample estate
+
+6
+00:07:02,016 --> 00:08:03,504
+Assess migration priority
+
+7
+00:08:03,504 --> 00:09:06,072
+Plan and HTML report
+
+8
+00:09:06,072 --> 00:09:58,871
+CBOM and discovery engine
+
+9
+00:09:58,871 --> 00:11:46,031
+Research intelligence to exposure to decisions
+
+10
+00:11:46,031 --> 00:12:39,959
+Migration readiness (26/26)
+
+11
+00:12:39,959 --> 00:13:39,527
+Assurance fail-closed (5/5)
+
+12
+00:13:39,527 --> 00:14:09,239
+P0.1 containment (19/19)
+
+13
+00:14:09,239 --> 00:15:41,639
+Honesty close and EXTERNAL_HOLD
+
+14
+00:15:41,639 --> 00:16:40,223
+Try it locally
+
+15
+00:16:40,223 --> 00:17:40,343
+Reproduction checklist (spoken)
+
+16
+00:17:40,343 --> 00:18:58,823
+Limitations you must carry

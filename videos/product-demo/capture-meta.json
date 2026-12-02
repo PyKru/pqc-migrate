@@ -1,0 +1,71 @@
+{
+  "duration_seconds": 1138.893,
+  "size_bytes": 21967474,
+  "chapters": [
+    {
+      "id": "00",
+      "title": "CRI platform vision"
+    },
+    {
+      "id": "01",
+      "title": "CRI-RI inside CRI"
+    },
+    {
+      "id": "02",
+      "title": "Why resilience matters"
+    },
+    {
+      "id": "03",
+      "title": "Install and version pin"
+    },
+    {
+      "id": "04",
+      "title": "Discover the sample estate"
+    },
+    {
+      "id": "05",
+      "title": "Assess migration priority"
+    },
+    {
+      "id": "06",
+      "title": "Plan and HTML report"
+    },
+    {
+      "id": "07",
+      "title": "CBOM and discovery engine"
+    },
+    {
+      "id": "08",
+      "title": "Research intelligence to exposure to decisions"
+    },
+    {
+      "id": "09",
+      "title": "Migration readiness (26/26)"
+    },
+    {
+      "id": "10",
+      "title": "Assurance fail-closed (5/5)"
+    },
+    {
+      "id": "11",
+      "title": "P0.1 containment (19/19)"
+    },
+    {
+      "id": "12",
+      "title": "Honesty close and EXTERNAL_HOLD"
+    },
+    {
+      "id": "13",
+      "title": "Try it locally"
+    },
+    {
+      "id": "14",
+      "title": "Reproduction checklist (spoken)"
+    },
+    {
+      "id": "15",
+      "title": "Limitations you must carry"
+    }
+  ],
+  "self_approved": false
+}

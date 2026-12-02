@@ -19,6 +19,7 @@ Assets used in the root [`README.md`](../../README.md) to explain the product wo
 | [`design-partner-demo-narration.md`](./design-partner-demo-narration.md) | Spoken script for the design-partner demo |
 | [`rsa-ecdh-pqc-migration-architecture.png`](./rsa-ecdh-pqc-migration-architecture.png) | Architecture diagram used in README / readiness docs |
 | [`try-it-locally.jpg`](./try-it-locally.jpg) | Closing CTA slide (npm ci → discover → assess) |
+| [`product-demo-preview.gif`](./product-demo-preview.gif) | Preview GIF for narrated product demo (full MP4 under `videos/product-demo/`) |
 | [`social-preview.jpg`](./social-preview.jpg) | Social / Open Graph image (copied to `public/og.jpg`) |
 
 ### Why the narrated MP4 does not autoplay on the GitHub README

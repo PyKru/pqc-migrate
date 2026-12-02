@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">PQC Migrate architecture overview</title>
+  <desc id="desc">Inputs into core engines into migration assurance outputs</desc>
+  <rect width="1200" height="640" fill="#0b1220"/>
+  <text x="600" y="40" text-anchor="middle" fill="#ecfeff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Architecture — local-first intelligence &amp; assurance</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="80" width="340" height="220" rx="12" fill="#111827" stroke="#334155"/>
+    <text x="210" y="112" text-anchor="middle" fill="#2dd4bf" font-size="16" font-weight="700">Inputs</text>
+    <text x="60" y="150" fill="#e2e8f0" font-size="14">• Local estate paths (synthetic labs)</text>
+    <text x="60" y="178" fill="#e2e8f0" font-size="14">• CycloneDX CBOM 1.6</text>
+    <text x="60" y="206" fill="#e2e8f0" font-size="14">• Optional adapters (detect / parse)</text>
+    <text x="60" y="234" fill="#94a3b8" font-size="13">No silent upload · no private-key collection</text>
+    <text x="60" y="262" fill="#94a3b8" font-size="13">TLS / runtime probes require explicit authorize</text>
+
+    <rect x="430" y="80" width="340" height="220" rx="12" fill="#111827" stroke="#334155"/>
+    <text x="600" y="112" text-anchor="middle" fill="#2dd4bf" font-size="16" font-weight="700">Core</text>
+    <text x="450" y="150" fill="#e2e8f0" font-size="14">• Discovery / inventory</text>
+    <text x="450" y="178" fill="#e2e8f0" font-size="14">• Risk / maturity scoring</text>
+    <text x="450" y="206" fill="#e2e8f0" font-size="14">• Migration planning</text>
+    <text x="450" y="234" fill="#e2e8f0" font-size="14">• Policy (refuse silent downgrade)</text>
+    <text x="450" y="262" fill="#e2e8f0" font-size="14">• Providers (noble default ML-KEM/ML-DSA)</text>
+
+    <rect x="820" y="80" width="340" height="220" rx="12" fill="#111827" stroke="#334155"/>
+    <text x="990" y="112" text-anchor="middle" fill="#2dd4bf" font-size="16" font-weight="700">Assurance</text>
+    <text x="840" y="150" fill="#e2e8f0" font-size="14">• Durable run stages</text>
+    <text x="840" y="178" fill="#e2e8f0" font-size="14">• Operation-bound evidence</text>
+    <text x="840" y="206" fill="#e2e8f0" font-size="14">• Store-local HMAC trust receipts</text>
+    <text x="840" y="234" fill="#e2e8f0" font-size="14">• Independent verifier</text>
+    <text x="840" y="262" fill="#e2e8f0" font-size="14">• Process-crash resume / rollback</text>
+  </g>
+
+  <rect x="40" y="340" width="1120" height="240" rx="12" fill="#111827" stroke="#334155"/>
+  <text x="600" y="380" text-anchor="middle" fill="#2dd4bf" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">What this diagram does not claim</text>
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#cbd5e1">
+    <text x="70" y="420">• Not production fleet orchestration across real estates</text>
+    <text x="70" y="450">• Not third-party attestation or FIPS 140-3 product validation</text>
+    <text x="70" y="480">• SoftHSM fixture ≠ physical HSM · cloud-kms-mock ≠ live cloud</text>
+    <text x="70" y="510">• P0.1 containment IR is PASS_WITH_LIMITATIONS only</text>
+    <text x="70" y="540">• Optional dashboard under src/ holds no private keys</text>
+  </g>
+</svg>

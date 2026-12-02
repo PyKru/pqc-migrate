@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-labelledby="title desc">
+  <title id="title">PQC Migrate product workflow</title>
+  <desc id="desc">Discover, assess, plan, execute locally, verify evidence, recover</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#152033"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="280" fill="url(#bg)"/>
+  <text x="600" y="36" text-anchor="middle" fill="#ecfeff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">PQC Migrate — usable product path (v0.1.0)</text>
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#e2e8f0">
+    <rect x="40" y="80" width="160" height="88" rx="10" fill="#1e3a4c" stroke="#2dd4bf"/>
+    <text x="120" y="118" text-anchor="middle" font-weight="700">1. Discover</text>
+    <text x="120" y="142" text-anchor="middle" fill="#94a3b8" font-size="12">Local estate / CBOM</text>
+
+    <rect x="230" y="80" width="160" height="88" rx="10" fill="#1e3a4c" stroke="#2dd4bf"/>
+    <text x="310" y="118" text-anchor="middle" font-weight="700">2. Assess</text>
+    <text x="310" y="142" text-anchor="middle" fill="#94a3b8" font-size="12">Explainable scores</text>
+
+    <rect x="420" y="80" width="160" height="88" rx="10" fill="#1e3a4c" stroke="#2dd4bf"/>
+    <text x="500" y="118" text-anchor="middle" font-weight="700">3. Plan</text>
+    <text x="500" y="142" text-anchor="middle" fill="#94a3b8" font-size="12">Hybrid → pure PQ</text>
+
+    <rect x="610" y="80" width="160" height="88" rx="10" fill="#1e3a4c" stroke="#2dd4bf"/>
+    <text x="690" y="118" text-anchor="middle" font-weight="700">4. Demonstrate</text>
+    <text x="690" y="142" text-anchor="middle" fill="#94a3b8" font-size="12">Local readiness</text>
+
+    <rect x="800" y="80" width="160" height="88" rx="10" fill="#1e3a4c" stroke="#2dd4bf"/>
+    <text x="880" y="118" text-anchor="middle" font-weight="700">5. Assure</text>
+    <text x="880" y="142" text-anchor="middle" fill="#94a3b8" font-size="12">Evidence + verify</text>
+
+    <rect x="990" y="80" width="160" height="88" rx="10" fill="#1e3a4c" stroke="#2dd4bf"/>
+    <text x="1070" y="118" text-anchor="middle" font-weight="700">6. Recover</text>
+    <text x="1070" y="142" text-anchor="middle" fill="#94a3b8" font-size="12">Crash rollback</text>
+  </g>
+  <text x="600" y="220" text-anchor="middle" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">Synthetic lab fixtures by default · non-destructive · not FIPS · not fleet orchestration</text>
+  <text x="600" y="248" text-anchor="middle" fill="#64748b" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">SoftHSM ≠ physical HSM · cloud-kms-mock ≠ live cloud · KATs ≠ FIPS 140-3</text>
+</svg>

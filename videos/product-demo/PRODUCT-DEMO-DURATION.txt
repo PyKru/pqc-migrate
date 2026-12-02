@@ -1,0 +1,10 @@
+duration_seconds=1138.893
+duration_hms=00:18:58
+size_bytes=21967474
+size_mib=20.95
+file=videos/product-demo/pqc-migrate-product-demo.mp4
+srt=videos/product-demo/pqc-migrate-product-demo.srt
+thumbnail=videos/product-demo/thumbnail.jpg
+preview_gif=docs/media/product-demo-preview.gif
+playable=true
+self_approved=false

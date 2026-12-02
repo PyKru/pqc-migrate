@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">PQC Migrate honesty invariants</title>
+  <desc id="desc">Non-negotiable non-claims for docs and demos</desc>
+  <rect width="1200" height="420" fill="#0b1220"/>
+  <text x="600" y="42" text-anchor="middle" fill="#fbbf24" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">Honesty invariants — never blur in docs or demos</text>
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" fill="#e2e8f0">
+    <rect x="60" y="80" width="520" height="70" rx="10" fill="#1f2937" stroke="#f59e0b"/>
+    <text x="80" y="122">SoftHSM ≠ physical HSM</text>
+    <rect x="620" y="80" width="520" height="70" rx="10" fill="#1f2937" stroke="#f59e0b"/>
+    <text x="640" y="122">cloud-kms-mock ≠ live cloud KMS</text>
+    <rect x="60" y="170" width="520" height="70" rx="10" fill="#1f2937" stroke="#f59e0b"/>
+    <text x="80" y="212">KATs / self-tests ≠ FIPS 140-3</text>
+    <rect x="620" y="170" width="520" height="70" rx="10" fill="#1f2937" stroke="#f59e0b"/>
+    <text x="640" y="212">HMAC trust receipts ≠ third-party attestation</text>
+    <rect x="60" y="260" width="520" height="70" rx="10" fill="#1f2937" stroke="#f59e0b"/>
+    <text x="80" y="302">Process-crash tests ≠ power-loss certification</text>
+    <rect x="620" y="260" width="520" height="70" rx="10" fill="#1f2937" stroke="#f59e0b"/>
+    <text x="640" y="302">Synthetic estates ≠ production deployment</text>
+  </g>
+  <text x="600" y="380" text-anchor="middle" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">Also forbidden: auto production cert/key replace · “RSA cracked today” · unqualified enterprise certification</text>
+</svg>

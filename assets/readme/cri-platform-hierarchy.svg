@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">CRI platform hierarchy</title>
+  <desc id="desc">Cryptographic Resilience Intelligence platform containing CRI-RI and usable PQC Migrate engines</desc>
+  <rect width="1200" height="520" fill="#0b1220"/>
+  <text x="600" y="40" text-anchor="middle" fill="#ecfeff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700">CRI — Cryptographic Resilience Intelligence (platform)</text>
+  <text x="600" y="68" text-anchor="middle" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">Vision for cryptographic resilience across discovery → research → exposure → migration assurance. Vision ≠ everything available today.</text>
+
+  <rect x="80" y="100" width="1040" height="120" rx="14" fill="#111827" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="600" y="145" text-anchor="middle" fill="#2dd4bf" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700">CRI-RI — Cryptographic Research Intelligence</text>
+  <text x="600" y="175" text-anchor="middle" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">Core capability inside CRI: parameter-aware research → applicability → asset exposure signals (lab/synthetic defaults)</text>
+  <text x="600" y="200" text-anchor="middle" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">CRI-00 EXTERNAL_HOLD — org-authoritative CONFIRMED alerts blocked</text>
+
+  <rect x="80" y="250" width="320" height="150" rx="12" fill="#1e293b" stroke="#64748b"/>
+  <text x="240" y="290" text-anchor="middle" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Discovery / inventory</text>
+  <text x="240" y="320" text-anchor="middle" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">CLI + CBOM + labs</text>
+  <text x="240" y="350" text-anchor="middle" fill="#2dd4bf" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">implemented (local)</text>
+
+  <rect x="440" y="250" width="320" height="150" rx="12" fill="#1e293b" stroke="#64748b"/>
+  <text x="600" y="290" text-anchor="middle" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Migration engines</text>
+  <text x="600" y="320" text-anchor="middle" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">assess · plan · hybrid/PQ demos</text>
+  <text x="600" y="350" text-anchor="middle" fill="#2dd4bf" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">implemented (synthetic)</text>
+
+  <rect x="800" y="250" width="320" height="150" rx="12" fill="#1e293b" stroke="#64748b"/>
+  <text x="960" y="290" text-anchor="middle" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Assurance</text>
+  <text x="960" y="320" text-anchor="middle" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">evidence · verify · rollback</text>
+  <text x="960" y="350" text-anchor="middle" fill="#fbbf24" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">implemented · P0.1 PASS_WITH_LIMITATIONS</text>
+
+  <text x="600" y="460" text-anchor="middle" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">Package entry: pqc-migrate 0.1.0 — usable engines contribute to CRI domains; they do not complete the whole CRI vision.</text>
+  <text x="600" y="490" text-anchor="middle" fill="#64748b" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Not FIPS · not enterprise certified · SoftHSM ≠ HSM · mock ≠ live · no auto prod cert replace</text>
+</svg>
