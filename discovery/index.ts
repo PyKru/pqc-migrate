@@ -4,6 +4,8 @@ export * from "./scope";
 export * from "./identity";
 export { computeCertificateAssetId } from "./identity";
 export * from "./classify";
+export * from "./confidence";
+export * from "./tls-semantics";
 export * from "./orchestrator";
 export * from "./cbom-bridge";
 export { listCollectors, runDiscovery } from "./orchestrator";

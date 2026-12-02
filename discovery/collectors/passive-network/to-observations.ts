@@ -8,6 +8,7 @@
 
 import { createHash } from "node:crypto";
 import { applyClassification, familyOf } from "../../classify";
+import { calibrateConfidence, confidenceNotes } from "../../confidence";
 import { computeCertificateAssetId } from "../../identity";
 import type { DiscoveryEvidence, DiscoveryObservation } from "../../types";
 import { isGreaseTlsIdentifier } from "./adapters/common";
@@ -109,6 +110,12 @@ export function correlatedToObservations(
     const postureAlgorithm = negotiatedKeyExchange ?? certPk ?? "UNKNOWN";
     const parameterSet = negotiatedKeyExchange ? kex.parameterSet : undefined;
 
+    const primaryCal = calibrateConfidence({
+      collectorId: "passive-network",
+      observationKind: "PARSED_FROM_TELEMETRY",
+      method: `${ev.provider}:tls-handshake`,
+      handshakeCompleteness: tls.handshakeStatus,
+    });
     const evidence: DiscoveryEvidence[] = [
       {
         collectorId: "passive-network",
@@ -120,8 +127,11 @@ export function correlatedToObservations(
         observationKind: "PARSED_FROM_TELEMETRY",
         sourceReference: ev.source.sourcePath,
         contentFingerprint: ev.source.sourceArtifactHash,
-        confidence: handshakeComplete ? 0.85 : 0.55,
+        confidence: primaryCal.confidence,
+        confidenceBand: primaryCal.band,
+        confidenceBasis: primaryCal.basis,
         notes: [
+          ...confidenceNotes(primaryCal),
           `provider=${ev.provider}`,
           `record=${ev.source.sourceRecordId ?? ev.eventId}`,
           `sensors=${corr.sensorIds.join(",") || "unspecified"}`,
@@ -135,6 +145,11 @@ export function correlatedToObservations(
     ];
 
     for (const s of corr.supporting) {
+      const supportCal = calibrateConfidence({
+        collectorId: "passive-network",
+        observationKind: "PARSED_FROM_TELEMETRY",
+        method: `${s.provider}:supporting-sensor`,
+      });
       evidence.push({
         collectorId: "passive-network",
         collectorVersion: "0.1.0",
@@ -145,8 +160,13 @@ export function correlatedToObservations(
         observationKind: "PARSED_FROM_TELEMETRY",
         sourceReference: s.source.sourcePath,
         contentFingerprint: s.source.sourceArtifactHash,
-        confidence: 0.7,
-        notes: [`Distinct sensor evidence for same correlation ${corr.correlationId}`],
+        confidence: supportCal.confidence,
+        confidenceBand: supportCal.band,
+        confidenceBasis: supportCal.basis,
+        notes: [
+          ...confidenceNotes(supportCal),
+          `Distinct sensor evidence for same correlation ${corr.correlationId}`,
+        ],
       });
     }
 

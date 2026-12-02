@@ -41,6 +41,9 @@ export interface TlsEndpointAssessment {
       issuer: string;
       validTo: string;
       publicKeyAlgorithm: string;
+      fingerprintSha256?: string;
+      /** DER bytes for optional signature-algorithm extraction by callers. */
+      rawDerBase64?: string;
     };
     hybridKexObserved: boolean;
     defaultNegotiation?: {
@@ -49,6 +52,12 @@ export interface TlsEndpointAssessment {
       authorizedPeer: boolean;
       alpn?: string | false;
       sni?: string;
+      /** Present for TLS 1.2 ECDHE/DHE when the platform stack exposes it; often empty on TLS 1.3. */
+      ephemeralKeyInfo?: {
+        type?: string;
+        name?: string;
+        size?: number;
+      };
     };
   };
   configured: "not-applicable";
@@ -140,6 +149,7 @@ function connectOnce(options: {
   peer: tls.DetailedPeerCertificate;
   alpn: string | false;
   sni?: string;
+  ephemeralKeyInfo?: { type?: string; name?: string; size?: number };
 }> {
   return new Promise((resolve, reject) => {
     // Cipher/protocol inventory for authorized probes must observe lab and
@@ -151,6 +161,24 @@ function connectOnce(options: {
     const probeTlsOptions = buildInventoryProbeTlsOptions(options);
     const socket = tls.connect(probeTlsOptions, () => {
       const peer = socket.getPeerCertificate(true);
+      const eph = socket.getEphemeralKeyInfo?.() as
+        | { type?: string; name?: string; size?: number }
+        | object
+        | undefined;
+      const ephemeralKeyInfo =
+        eph && typeof eph === "object" && "type" in eph && (eph as { type?: string }).type
+          ? {
+              type: String((eph as { type?: string }).type),
+              name:
+                "name" in eph && typeof (eph as { name?: string }).name === "string"
+                  ? (eph as { name: string }).name
+                  : undefined,
+              size:
+                "size" in eph && typeof (eph as { size?: number }).size === "number"
+                  ? (eph as { size: number }).size
+                  : undefined,
+            }
+          : undefined;
       resolve({
         protocol: socket.getProtocol() ?? undefined,
         cipher: socket.getCipher()?.name,
@@ -159,6 +187,7 @@ function connectOnce(options: {
         peer,
         alpn: socket.alpnProtocol ?? false,
         sni: options.servername ?? options.host,
+        ephemeralKeyInfo,
       });
       socket.end();
     });
@@ -185,6 +214,8 @@ function describeCert(
       issuer: string;
       validTo: string;
       publicKeyAlgorithm: string;
+      fingerprintSha256?: string;
+      rawDerBase64?: string;
     }
   | undefined {
   if (raw) {
@@ -201,6 +232,8 @@ function describeCert(
             : pub.asymmetricKeyType === "ec"
               ? `EC-${pub.asymmetricKeyDetails?.namedCurve ?? "unknown"}`
               : String(pub.asymmetricKeyType),
+        fingerprintSha256: x.fingerprint256?.replace(/:/g, "").toLowerCase(),
+        rawDerBase64: raw.toString("base64"),
       };
     } catch {
       /* fall through */
@@ -292,6 +325,7 @@ export async function assessTlsEndpoint(options: {
         authorizedPeer: def.authorized,
         alpn: def.alpn,
         sni: def.sni,
+        ephemeralKeyInfo: def.ephemeralKeyInfo,
       };
       certificate = describeCert(def.certRaw, def.peer);
       if (def.protocol) protocolsAccepted.push(def.protocol);

@@ -91,7 +91,16 @@ export interface DiscoveryEvidence {
   observationKind: ObservationKind;
   sourceReference: string;
   contentFingerprint?: string;
-  confidence: number; // 0..1
+  /**
+   * Ordinal evidence-band score in [0, 1] from `discovery/confidence.ts`.
+   * NOT a calibrated probability, risk score, or production-accuracy metric
+   * (ADV-DISC-007).
+   */
+  confidence: number;
+  /** Stable band id from the confidence calibrator (when emitted). */
+  confidenceBand?: string;
+  /** Short basis lines explaining the band (when emitted). */
+  confidenceBasis?: string[];
   notes?: string[];
 }
 
@@ -100,10 +109,10 @@ export interface CryptographicAsset {
   assetType: AssetType;
   /**
    * Primary migration-posture algorithm.
-   * For passive TLS endpoints: negotiated key-exchange mechanism when handshake
-   * evidence establishes it; otherwise certificate public-key algorithm when that
-   * is all that is known; otherwise unknown.
-   * Never a substitute for certificate signature.
+   * For TLS endpoints (active probe or passive telemetry): negotiated
+   * key-exchange mechanism when handshake evidence establishes it; otherwise
+   * certificate public-key algorithm when that is all that is known; otherwise
+   * unknown. Never a substitute for certificate signature.
    * Certificate public key (when both KEX and cert are known) lives in
    * `certificatePublicKeyAlgorithm` — never overwrites negotiated KEX here.
    * @deprecated Ambiguous for TLS when both KEX and cert PK exist — prefer

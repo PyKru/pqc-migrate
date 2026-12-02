@@ -6,8 +6,8 @@
 |---------|--------|
 | ADV-DISC-005 | `observationId` per finding; `observationIds[]` on assets; scalar **conflicts** preserved |
 | ADV-DISC-006 | Dependency collector walks nested manifests (skips node_modules) |
-| ADV-DISC-007 | Confidence remains evidence-field based; comment/string categories force low confidence; not a risk score |
-| ADV-DISC-004 (partial) | TLS records `negotiatedCipher`; notes clarify PK vs negotiation vs probe-accepted |
+| ADV-DISC-007 | Ordinal evidence-band calibrator (`discovery/confidence.ts`); comment/string categories force low bands; **not** a risk score or Bayesian calibration |
+| ADV-DISC-004 | TLS first-class `negotiatedKeyExchange` / `certificatePublicKeyAlgorithm` / `negotiatedCipher`; probe-accepted explicitly not advertisements |
 
 ## Model
 
@@ -28,4 +28,5 @@ Unchanged contract: collector failures listed; other collectors continue; invent
 
 - Cross-run historical store not implemented
 - relatedAssetIds still not auto-linked cert↔endpoint
-- Confidence calibration still coarse (not Bayesian)
+- Confidence remains ordinal bands (not Bayesian / not production-calibrated)
+- TLS 1.3 selected named group still unavailable from Node inventory probe

@@ -74,6 +74,20 @@ function assetToComponent(
         asset.evidence.reduce((m, e) => Math.max(m, e.confidence), 0),
       ),
     },
+    ...(asset.evidence.some((e) => e.confidenceBand)
+      ? [
+          {
+            name: "pqcmigrate:confidenceBand",
+            value: [
+              ...new Set(
+                asset.evidence
+                  .map((e) => e.confidenceBand)
+                  .filter((b): b is string => Boolean(b)),
+              ),
+            ].join(","),
+          },
+        ]
+      : []),
     {
       name: "pqcmigrate:observationIds",
       value: (asset.observationIds ?? []).join(","),

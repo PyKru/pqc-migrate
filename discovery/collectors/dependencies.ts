@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
+import { calibrateConfidence, confidenceNotes } from "../confidence";
 import { fingerprintBytes } from "../identity";
 import { DiscoveryFsError, readFileNoFollow } from "../safe-fs";
 import { assertPathInScope } from "../scope";
@@ -154,6 +155,11 @@ export const dependenciesCollector: DiscoveryCollector = {
           for (const name of names) {
             for (const hint of HINTS) {
               if (!hint.pattern.test(name)) continue;
+              const depCal = calibrateConfidence({
+                collectorId: "dependencies",
+                observationKind: "INFERRED",
+                method: "manifest-parse",
+              });
               const draft = applyClassification({
                 assetType: "dependency" as const,
                 algorithm: `${hint.algorithm}:${name}`,
@@ -176,8 +182,10 @@ export const dependenciesCollector: DiscoveryCollector = {
                     observationKind: "INFERRED",
                     sourceReference: `${file}#${name}`,
                     contentFingerprint: fingerprintBytes(`${file}:${name}`),
-                    confidence: 0.4,
-                    notes: [hint.note],
+                    confidence: depCal.confidence,
+                    confidenceBand: depCal.band,
+                    confidenceBasis: depCal.basis,
+                    notes: [...confidenceNotes(depCal), hint.note],
                   } satisfies DiscoveryEvidence,
                 ],
                 metadata: { packageName: name },

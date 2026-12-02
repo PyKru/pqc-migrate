@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
+import { calibrateConfidence, confidenceNotes } from "../confidence";
 import { fingerprintBytes } from "../identity";
 import { DiscoveryFsError, readFileNoFollow } from "../safe-fs";
 import { assertPathInScope } from "../scope";
@@ -124,6 +125,11 @@ function parseCert(
       .digest("hex");
     const keyUsage = [...(cert.keyUsage ?? [])];
     const roles = rolesFromKeyUsage(keyUsage);
+    const cal = calibrateConfidence({
+      collectorId: "certificates",
+      observationKind: "DIRECTLY_OBSERVED",
+      method: "x509-parse",
+    });
 
     const draft = applyClassification({
       assetType: "certificate" as const,
@@ -161,8 +167,11 @@ function parseCert(
           observationKind: "DIRECTLY_OBSERVED",
           sourceReference: sourcePath,
           contentFingerprint: fingerprintBytes(raw),
-          confidence: 0.95,
+          confidence: cal.confidence,
+          confidenceBand: cal.band,
+          confidenceBasis: cal.basis,
           notes: [
+            ...confidenceNotes(cal),
             "Parsed X.509 certificate bytes; private keys never read",
             `subjectPublicKeyAlgorithm=${publicKeyAlgorithm}`,
             `certificateSignatureAlgorithm=${signatureAlgorithm}`,

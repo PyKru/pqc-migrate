@@ -34,7 +34,7 @@ Gaps: no global wall-clock for full run; source loads full file into string up t
 
 - Per-observation metadata with runId/scopeId.  
 - Local integrity only — not independent attestation.  
-- Confidence not evidence-calibrated (ADV-DISC-007).  
+- Confidence uses ordinal evidence bands (ADV-DISC-007 residual hardening) — still not Bayesian / production-calibrated.  
 - CBOM can **corrupt** meaning (ADV-DISC-001).
 
 ## Cross-cutting probe results

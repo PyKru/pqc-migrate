@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
+import { calibrateConfidence, confidenceNotes } from "../confidence";
 import { fingerprintBytes } from "../identity";
 import { DiscoveryFsError, readFileNoFollow } from "../safe-fs";
 import { assertPathInScope } from "../scope";
@@ -126,22 +127,32 @@ export const sshCollector: DiscoveryCollector = {
                 migrationPriority: 0,
                 classificationReasons: [] as string[],
                 evidence: [
-                  {
-                    collectorId: "ssh",
-                    collectorVersion: COLLECTOR_VERSION,
-                    runId: ctx.runId,
-                    observedAt: ctx.nowIso,
-                    scopeId: ctx.scope.scopeId,
-                    method: "ssh-config-parse",
-                    observationKind: "PARSED_FROM_CONFIGURATION",
-                    sourceReference: file,
-                    contentFingerprint: fingerprintBytes(text),
-                    confidence: 0.7,
-                    notes: [
-                      "SSH config declares algorithms; not a negotiated session",
-                      kex ? `KexAlgorithms=${kex}` : "",
-                    ].filter(Boolean),
-                  } satisfies DiscoveryEvidence,
+                  (() => {
+                    const cal = calibrateConfidence({
+                      collectorId: "ssh",
+                      observationKind: "PARSED_FROM_CONFIGURATION",
+                      method: "ssh-config-parse",
+                    });
+                    return {
+                      collectorId: "ssh",
+                      collectorVersion: COLLECTOR_VERSION,
+                      runId: ctx.runId,
+                      observedAt: ctx.nowIso,
+                      scopeId: ctx.scope.scopeId,
+                      method: "ssh-config-parse",
+                      observationKind: "PARSED_FROM_CONFIGURATION" as const,
+                      sourceReference: file,
+                      contentFingerprint: fingerprintBytes(text),
+                      confidence: cal.confidence,
+                      confidenceBand: cal.band,
+                      confidenceBasis: cal.basis,
+                      notes: [
+                        ...confidenceNotes(cal),
+                        "SSH config declares algorithms; not a negotiated session",
+                        kex ? `KexAlgorithms=${kex}` : "",
+                      ].filter(Boolean),
+                    } satisfies DiscoveryEvidence;
+                  })(),
                 ],
                 metadata: {},
               });
@@ -193,21 +204,31 @@ export const sshCollector: DiscoveryCollector = {
               migrationPriority: 0,
               classificationReasons: [] as string[],
               evidence: [
-                {
-                  collectorId: "ssh",
-                  collectorVersion: COLLECTOR_VERSION,
-                  runId: ctx.runId,
-                  observedAt: ctx.nowIso,
-                  scopeId: ctx.scope.scopeId,
-                  method: "ssh-public-key-parse",
-                  observationKind: "PARSED_FROM_CONFIGURATION",
-                  sourceReference: file,
-                  contentFingerprint: fingerprintBytes(keyData),
-                  confidence: 0.85,
-                  notes: [
-                    "Public key material only — private keys never collected",
-                  ],
-                } satisfies DiscoveryEvidence,
+                (() => {
+                  const cal = calibrateConfidence({
+                    collectorId: "ssh",
+                    observationKind: "PARSED_FROM_CONFIGURATION",
+                    method: "ssh-host-key-parse",
+                  });
+                  return {
+                    collectorId: "ssh",
+                    collectorVersion: COLLECTOR_VERSION,
+                    runId: ctx.runId,
+                    observedAt: ctx.nowIso,
+                    scopeId: ctx.scope.scopeId,
+                    method: "ssh-public-key-parse",
+                    observationKind: "PARSED_FROM_CONFIGURATION" as const,
+                    sourceReference: file,
+                    contentFingerprint: fingerprintBytes(keyData),
+                    confidence: cal.confidence,
+                    confidenceBand: cal.band,
+                    confidenceBasis: cal.basis,
+                    notes: [
+                      ...confidenceNotes(cal),
+                      "Public key material only — private keys never collected",
+                    ],
+                  } satisfies DiscoveryEvidence;
+                })(),
               ],
               metadata: { sshKeyType: sshType },
             });

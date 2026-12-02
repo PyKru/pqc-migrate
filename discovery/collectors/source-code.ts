@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
+import { calibrateConfidence, confidenceNotes } from "../confidence";
 import { fingerprintBytes } from "../identity";
 import { DiscoveryFsError, readFileNoFollow } from "../safe-fs";
 import { assertPathInScope } from "../scope";
@@ -283,14 +284,12 @@ function emitFinding(
   category: SourceDetectionCategory,
 ): DiscoveryObservation {
   const observationKind = kindForCategory(category);
-  const confidence =
-    category === "COMMENT_MATCH"
-      ? 0.1
-      : category === "STRING_LITERAL_MATCH"
-        ? 0.2
-        : category === "API_CALL_DETECTED"
-          ? 0.6
-          : 0.45;
+  const cal = calibrateConfidence({
+    collectorId: "source-code",
+    observationKind,
+    method: "static-partitioned-pattern",
+    detectionCategory: category,
+  });
   const draft = applyClassification({
     assetType: "source-reference" as const,
     algorithm: rule.algorithm,
@@ -314,8 +313,14 @@ function emitFinding(
         observationKind,
         sourceReference: file,
         contentFingerprint: fingerprintBytes(text.slice(0, 64_000)),
-        confidence,
-        notes: [rule.note, `detectionCategory=${category}`],
+        confidence: cal.confidence,
+        confidenceBand: cal.band,
+        confidenceBasis: cal.basis,
+        notes: [
+          ...confidenceNotes(cal),
+          rule.note,
+          `detectionCategory=${category}`,
+        ],
       } satisfies DiscoveryEvidence,
     ],
     metadata: {

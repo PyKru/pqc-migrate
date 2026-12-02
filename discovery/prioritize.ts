@@ -1,6 +1,9 @@
 /**
  * Explainable migration prioritization (P2).
  * Separates observation → classification → confidence → priority → action.
+ *
+ * ADV-DISC-007: confidence is an ordinal evidence band from
+ * `discovery/confidence.ts`, not a calibrated probability or risk score.
  */
 import type { CryptographicAsset } from "./types";
 
@@ -27,23 +30,41 @@ export function explainMigrationPriority(
   if (asset.algorithm) observed.push(`publicKeyOrPrimaryAlgorithm=${asset.algorithm}`);
   if (asset.signatureAlgorithm)
     observed.push(`certificateSignatureAlgorithm=${asset.signatureAlgorithm}`);
+  if (asset.negotiatedKeyExchange)
+    observed.push(`negotiatedKeyExchange=${asset.negotiatedKeyExchange}`);
+  if (asset.certificatePublicKeyAlgorithm)
+    observed.push(
+      `certificatePublicKeyAlgorithm=${asset.certificatePublicKeyAlgorithm}`,
+    );
   if (asset.negotiatedCipher)
     observed.push(`negotiatedCipher=${asset.negotiatedCipher}`);
   if (asset.protocolVersion)
     observed.push(`protocolVersion=${asset.protocolVersion}`);
   if (asset.detectionCategory)
     observed.push(`detectionCategory=${asset.detectionCategory}`);
+  if (asset.metadata?.algorithmMeaning)
+    observed.push(`algorithmMeaning=${asset.metadata.algorithmMeaning}`);
   if (asset.endpoint) observed.push(`endpoint=${asset.endpoint}`);
   if (asset.sourceLocation) observed.push(`sourceLocation=${asset.sourceLocation}`);
 
   for (const e of asset.evidence) {
+    const band = e.confidenceBand ? ` band=${e.confidenceBand}` : "";
     evidence.push(
-      `${e.collectorId}@${e.method} kind=${e.observationKind} conf=${e.confidence} ref=${e.sourceReference}`,
+      `${e.collectorId}@${e.method} kind=${e.observationKind} conf=${e.confidence}${band} ref=${e.sourceReference}`,
     );
   }
 
   if (!asset.signatureAlgorithm && asset.assetType === "certificate") {
     unknowns.push("certificate signature algorithm unavailable");
+  }
+  if (
+    asset.assetType === "tls-endpoint" &&
+    !asset.negotiatedKeyExchange &&
+    asset.certificatePublicKeyAlgorithm
+  ) {
+    unknowns.push(
+      "negotiated key exchange unknown — posture may reflect certificate public key only",
+    );
   }
   if (asset.observationKind === "INFERRED") {
     unknowns.push("runtime usage not confirmed");
@@ -60,6 +81,13 @@ export function explainMigrationPriority(
   if (!asset.environment) unknowns.push("environment not specified");
 
   const maxConf = asset.evidence.reduce((m, e) => Math.max(m, e.confidence), 0);
+  const bands = [
+    ...new Set(
+      asset.evidence
+        .map((e) => e.confidenceBand)
+        .filter((b): b is string => Boolean(b)),
+    ),
+  ];
   let action: MigrationRecommendation["action"] = "monitor";
   if (
     asset.detectionCategory === "COMMENT_MATCH" ||
@@ -76,7 +104,8 @@ export function explainMigrationPriority(
   }
 
   whyPriority.push(`observationKind=${asset.observationKind}`);
-  whyPriority.push(`confidenceMax=${maxConf}`);
+  whyPriority.push(`confidenceMax=${maxConf} (ordinal evidence band — not calibrated probability)`);
+  if (bands.length) whyPriority.push(`confidenceBands=${bands.join(",")}`);
   whyPriority.push(`quantumClassification=${asset.quantumClassification}`);
 
   return {

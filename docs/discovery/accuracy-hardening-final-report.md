@@ -19,10 +19,10 @@
 | ADV-DISC-001 | **Fixed** — CBOM signatureAlgorithmRef |
 | ADV-DISC-002 | **Fixed** — cert signature algorithm + keyUsage roles |
 | ADV-DISC-003 | **Fixed** — comment/string demotion + categories |
-| ADV-DISC-004 | **Partial** — negotiatedCipher + clarifying notes |
+| ADV-DISC-004 | **Hardened (residual)** — first-class negotiated KEX / cert PK / cipher; TLS 1.3 group still unavailable from Node |
 | ADV-DISC-005 | **Fixed** — observationIds + conflicts |
 | ADV-DISC-006 | **Fixed** — nested manifests |
-| ADV-DISC-007 | **Partial** — category-based confidence; not fully calibrated |
+| ADV-DISC-007 | **Hardened (residual)** — ordinal evidence-band calibrator; **not** Bayesian / production-calibrated |
 | ADV-DISC-008 | **Closed for schema CI residual** — deterministic serial from runId; official CycloneDX 1.6 JSON Schema pinned + CI (`DISC-ADV-008-SCHEMA`). Third-party tool IV still unverified (≠ BENCH-04) |
 | ADV-DISC-009 | Accepted limitation (cloud absent) |
 
@@ -57,8 +57,9 @@ Corpus **v1**, 5 fixtures, hand labels — precision/recall asserted ≥0.6 on t
 - No full AST / reachability
 - No certificate chain trust evaluation
 - No independent CycloneDX tool interoperability proof
-- Confidence still coarse
-- TLS asset.algorithm still peer cert PK (documented)
+- Confidence bands are ordinal honesty scores — not calibrated probabilities
+- TLS 1.3 selected named group still unavailable from Node inventory probe
+- Probe-accepted suites remain budgeted client offers — not advertisements
 
 ## Final milestone decision
 

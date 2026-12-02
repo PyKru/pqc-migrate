@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { assessTlsEndpoint } from "../../infrastructure/tls/endpoint";
 import { applyClassification, familyOf } from "../classify";
+import { calibrateConfidence, confidenceNotes } from "../confidence";
+import { extractSignatureAlgorithm } from "./certificates";
+import { deriveActiveTlsSemantics } from "../tls-semantics";
 import type {
   CryptographicRole,
   DiscoveryEvidence,
@@ -54,22 +57,62 @@ export const tlsEndpointCollector: DiscoveryCollector = {
 
         const endpoint = `${target.host}:${target.port}`;
         const cert = result.observed.certificate;
-        const alg = cert?.publicKeyAlgorithm ?? "unknown";
         const negotiated = result.observed.defaultNegotiation;
+        const certPk = cert?.publicKeyAlgorithm;
+
+        let signatureAlgorithm: string | undefined;
+        if (cert?.rawDerBase64) {
+          try {
+            const der = Buffer.from(cert.rawDerBase64, "base64");
+            const sig = extractSignatureAlgorithm(der);
+            if (sig && sig !== "unknown") signatureAlgorithm = sig;
+          } catch {
+            /* fail-closed: omit signature when openssl unavailable */
+          }
+        }
+
+        const semantics = deriveActiveTlsSemantics({
+          protocol: negotiated?.protocol,
+          cipher: negotiated?.cipher,
+          certificatePublicKeyAlgorithm: certPk,
+          ephemeralKeyType: negotiated?.ephemeralKeyInfo?.type,
+          ephemeralKeyName: negotiated?.ephemeralKeyInfo?.name,
+          ephemeralKeySize: negotiated?.ephemeralKeyInfo?.size,
+          probeAcceptedCiphers: result.observed.ciphersAccepted,
+        });
+
+        const cal = calibrateConfidence({
+          collectorId: "tls-endpoint",
+          observationKind: "DIRECTLY_OBSERVED",
+          method: "authorized-tls-probe",
+          extraBasis: [
+            `defaultNegotiatedProtocol=${negotiated?.protocol ?? "unknown"}`,
+            `defaultNegotiatedCipher=${negotiated?.cipher ?? "unknown"}`,
+            `algorithmMeaning=${semantics.algorithmMeaning}`,
+          ],
+        });
 
         const endpointObs = applyClassification({
           assetType: "tls-endpoint" as const,
-          algorithm: alg,
-          algorithmFamily: familyOf(alg),
+          algorithm: semantics.postureAlgorithm,
+          algorithmFamily: familyOf(
+            semantics.negotiatedKeyExchange ?? semantics.postureAlgorithm,
+          ),
+          signatureAlgorithm,
+          negotiatedKeyExchange: semantics.negotiatedKeyExchange,
+          selectedKeyExchangeGroup: semantics.selectedKeyExchangeGroup,
+          certificatePublicKeyAlgorithm: semantics.certificatePublicKeyAlgorithm,
+          handshakeCompleteness: semantics.handshakeCompleteness,
           protocol: "TLS",
           protocolVersion: negotiated?.protocol,
-          negotiatedCipher: negotiated?.cipher,
+          negotiatedCipher: semantics.negotiatedCipher,
           roles: ["tls", "certificate-authentication"] satisfies CryptographicRole[],
           subject: cert?.subject,
           issuer: cert?.issuer,
           validTo: cert?.validTo
             ? new Date(cert.validTo).toISOString()
             : undefined,
+          fingerprintSha256: cert?.fingerprintSha256,
           endpoint,
           discoverySources: ["tls-endpoint"],
           observationKind: "DIRECTLY_OBSERVED" as const,
@@ -86,25 +129,27 @@ export const tlsEndpointCollector: DiscoveryCollector = {
               method: "authorized-tls-probe",
               observationKind: "DIRECTLY_OBSERVED",
               sourceReference: endpoint,
-              confidence: 0.9,
+              confidence: cal.confidence,
+              confidenceBand: cal.band,
+              confidenceBasis: cal.basis,
               notes: [
-                `subjectPublicKeyAlgorithm=${alg} (certificate property, not key exchange)`,
-                `negotiatedProtocol=${negotiated?.protocol ?? "unknown"}`,
-                `negotiatedCipher=${negotiated?.cipher ?? "unknown"}`,
-                `probeAcceptedCiphers=${result.observed.ciphersAccepted.length} (budgeted negotiations, not advertisement)`,
+                ...confidenceNotes(cal),
+                ...semantics.notes,
                 `peerAuthorized=${negotiated?.authorizedPeer ?? false}`,
                 ...result.inferred.map((i) => `inferred:${i}`),
               ],
             } satisfies DiscoveryEvidence,
           ],
           metadata: {
+            ...semantics.metadata,
             ciphersAccepted: result.observed.ciphersAccepted.slice(0, 8).join(","),
-            algorithmMeaning: "peer-certificate-public-key",
           },
         });
 
         const observationId = createHash("sha256")
-          .update(`tls-endpoint|${endpoint}|${negotiated?.cipher ?? ""}`)
+          .update(
+            `tls-endpoint|${endpoint}|${negotiated?.cipher ?? ""}|${semantics.negotiatedKeyExchange ?? ""}|${semantics.certificatePublicKeyAlgorithm ?? ""}`,
+          )
           .digest("hex")
           .slice(0, 32);
 
