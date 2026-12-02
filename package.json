@@ -75,6 +75,8 @@
     "test:phase3-auth": "vitest run tests/unit/cvr/phase3-authorization.test.ts",
     "test:cvr:phase3": "vitest run tests/unit/cvr/phase3-",
     "test:ingest-scale-auth": "vitest run tests/unit/cri/ingest-scale-authorization-gate.test.ts",
+    "test:ops-ingest": "vitest run tests/unit/cri/continuous-ingest.test.ts",
+    "test:ops-scale": "vitest run tests/unit/cri/scale-validation.test.ts",
     "demo:e2e-exposure-trust-boundary": "tsx scripts/e2e-exposure-trust-boundary-demo.ts",
     "cbom:schema-validate": "tsx scripts/cbom-schema-validate.ts",
     "test:cbom-schema": "vitest run tests/unit/interop/cbom-schema.test.ts",

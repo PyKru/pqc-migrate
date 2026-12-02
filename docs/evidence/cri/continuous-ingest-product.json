@@ -1,0 +1,33 @@
+{
+  "engineeringSlice": "CONTINUOUS-INGEST-PRODUCT",
+  "productStatus": "CONTINUOUS_INGEST_PRODUCT_SLICE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+  "trackState": "IMPLEMENTATION_AUTHORIZED",
+  "readinessClaim": null,
+  "forbiddenReadyToken": "CONTINUOUS_INGESTION_READY",
+  "nonClaims": [
+    "not_continuous_ingestion_ready",
+    "not_auto_trust_elevation",
+    "not_phase_3_authorized",
+    "not_bench_03_04_workloads_authorized",
+    "not_cri_03_05_product_authorized",
+    "not_enterprise_ready",
+    "not_org_accepted_risk",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/ops-ingest/README.md",
+    "docs/ops-ingest/design.md",
+    "docs/ops-ingest/runbook.md",
+    "docs/ops-ingest/authorization-status.md",
+    "docs/ops-ingest/authorization-status.json"
+  ],
+  "evidencePath": "docs/evidence/cri/continuous-ingest-product.json",
+  "adapters": [
+    "scheduled-poll",
+    "webhook-batch",
+    "manual-feed"
+  ],
+  "mandatoryReconcileCoupling": true,
+  "autoTrustElevation": false,
+  "digest": "cb6ceefe8ba75dafd3f08574bc21274fb5d31ea301ea551d6de7d1c437bf2cbd"
+}

@@ -1,0 +1,15 @@
+{
+  "track": "SCALE-VALIDATION",
+  "state": "IMPLEMENTATION_AUTHORIZED",
+  "productStatus": "SCALE_VALIDATION_PRODUCT_SLICE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+  "requestApproved": true,
+  "approver": "Project user via ENG-ORCH-01 explicit grant",
+  "approvedDate": "2026-12-02",
+  "enforcementAction": "IMPLEMENTATION_PERMITTED",
+  "executionTree": "docs/ops-scale",
+  "executionTreePresent": true,
+  "productionScaleClaim": null,
+  "distinctFromBench03": true,
+  "selfApproved": false,
+  "evidencePath": "docs/evidence/cri/scale-validation-product.json"
+}

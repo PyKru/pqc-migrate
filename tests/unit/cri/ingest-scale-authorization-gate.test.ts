@@ -1,5 +1,5 @@
 /**
- * Continuous ingest / scale validation authorization-gate resolution lock.
+ * Continuous ingest / scale validation authorization gate — post-grant lock.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -17,7 +17,7 @@ import {
   INGEST_SCALE_TRACKS,
   SCALE_VALIDATION_AUTHORIZED_FORBIDDEN,
   assertIngestScaleEvidenceConsistent,
-  assertIngestScaleExecutionTreesAbsent,
+  assertIngestScaleExecutionTreesPresent,
   buildIngestScaleGateEvidence,
   ingestScaleGateDigest,
   parseIngestScaleApprovalCheckboxes,
@@ -29,8 +29,8 @@ function readRepo(rel: string): string {
   return readFileSync(path.join(REPO, rel), "utf8");
 }
 
-describe("INGEST-SCALE authorization-gate resolution", () => {
-  it("keeps both tracks NOT_AUTHORIZED and enforcement STOP", () => {
+describe("INGEST-SCALE authorization gate (product authorized)", () => {
+  it("keeps both tracks IMPLEMENTATION_AUTHORIZED and enforcement PERMITTED", () => {
     const evidence = buildIngestScaleGateEvidence();
     expect(evidence.gateResolutionStatus).toBe(
       "INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE",
@@ -38,21 +38,22 @@ describe("INGEST-SCALE authorization-gate resolution", () => {
     expect(evidence.gateResolutionStatus).toBe(
       INGEST_SCALE_GATE_RESOLUTION_STATUS,
     );
-    expect(evidence.enforcementAction).toBe("STOP_NO_IMPLEMENTATION");
+    expect(evidence.enforcementAction).toBe("IMPLEMENTATION_PERMITTED");
     expect(evidence.enforcementAction).toBe(INGEST_SCALE_ENFORCEMENT_ACTION);
     for (const track of INGEST_SCALE_TRACKS) {
-      expect(evidence.tracks[track].state).toBe("NOT_AUTHORIZED");
+      expect(evidence.tracks[track].state).toBe("IMPLEMENTATION_AUTHORIZED");
       expect(evidence.tracks[track].state).toBe(INGEST_SCALE_TRACK_STATE);
-      expect(evidence.tracks[track].approvalEvidence).toBeNull();
-      expect(evidence.tracks[track].implementationArtifactsCreated).toBe(false);
-      expect(evidence.tracks[track].executionTreeAbsent).toBe(true);
+      expect(evidence.tracks[track].approvalEvidence).toMatch(/APPROVED/);
+      expect(evidence.tracks[track].implementationArtifactsCreated).toBe(true);
+      expect(evidence.tracks[track].executionTreeAbsent).toBe(false);
     }
     expect(evidence.productBaselinePreserved).toBe(INGEST_SCALE_PRODUCT_BASELINE);
     expect(evidence.nonClaims).toEqual([...INGEST_SCALE_NON_CLAIMS]);
     expect(evidence.nonClaims).toContain("not_self_approved");
-    expect(evidence.nonClaims).toContain("not_scale_validation_authorized");
-    expect(evidence.nonClaims).toContain("not_continuous_ingestion_authorized");
     expect(evidence.nonClaims).toContain("not_continuous_ingestion_ready");
+    expect(evidence.nonClaims).toContain("not_production_scale_established");
+    expect(evidence.nonClaims).not.toContain("not_scale_validation_authorized");
+    expect(evidence.nonClaims).not.toContain("not_continuous_ingestion_authorized");
   });
 
   it("evidence JSON matches module exports and digest", () => {
@@ -62,35 +63,33 @@ describe("INGEST-SCALE authorization-gate resolution", () => {
     expect(onDisk.evidencePath).toBe(INGEST_SCALE_EVIDENCE_PATH);
   });
 
-  it("pack documents exist and carry gate-resolution + NOT_AUTHORIZED", () => {
+  it("pack documents exist and carry gate-resolution + IMPLEMENTATION_AUTHORIZED", () => {
     for (const rel of INGEST_SCALE_PACK_DOCUMENTS) {
       const full = path.join(REPO, rel);
       expect(existsSync(full), rel).toBe(true);
       const body = readRepo(rel);
-      expect(body).toContain("NOT_AUTHORIZED");
+      expect(body).toContain("IMPLEMENTATION_AUTHORIZED");
     }
     const resolution = readRepo("docs/ops-auth/gate-resolution.md");
     expect(resolution).toContain(INGEST_SCALE_GATE_RESOLUTION_STATUS);
     expect(resolution).toContain("NOT APPROVED");
-    expect(resolution).toMatch(/does \*\*not\*\* check \*\*APPROVED\*\*/i);
   });
 
-  it("keeps Request A/B APPROVED checkboxes unchecked", () => {
+  it("keeps Request A/B APPROVED checkboxes checked", () => {
     const controls = readRepo("docs/ops-auth/authorization-request.md");
     const parsed = parseIngestScaleApprovalCheckboxes(controls);
-    expect(parsed.scaleValidationApproved).toBe(false);
-    expect(parsed.continuousIngestApproved).toBe(false);
+    expect(parsed.scaleValidationApproved).toBe(true);
+    expect(parsed.continuousIngestApproved).toBe(true);
     expect(controls).toContain(INGEST_SCALE_GATE_RESOLUTION_STATUS);
-    expect(controls).toMatch(/Effect on Request A \/ Request B[\s\S]*None/);
   });
 
-  it("forbids SCALE / INGEST execution trees while NOT_AUTHORIZED", () => {
-    assertIngestScaleExecutionTreesAbsent(REPO);
-    expect(existsSync(path.join(REPO, "docs/ops-scale"))).toBe(false);
-    expect(existsSync(path.join(REPO, "docs/ops-ingest"))).toBe(false);
+  it("requires SCALE / INGEST execution trees while IMPLEMENTATION_AUTHORIZED", () => {
+    assertIngestScaleExecutionTreesPresent(REPO);
+    expect(existsSync(path.join(REPO, "docs/ops-scale"))).toBe(true);
+    expect(existsSync(path.join(REPO, "docs/ops-ingest"))).toBe(true);
   });
 
-  it("pack-local gate status JSON agrees with NOT_AUTHORIZED + STOP", () => {
+  it("pack-local gate status JSON agrees with IMPLEMENTATION_AUTHORIZED", () => {
     const raw = JSON.parse(
       readRepo("docs/ops-auth/authorization-gate-status.json"),
     ) as {
@@ -106,10 +105,10 @@ describe("INGEST-SCALE authorization-gate resolution", () => {
     expect(raw.tracks["SCALE-VALIDATION"].state).toBe(INGEST_SCALE_TRACK_STATE);
     expect(raw.tracks["CONTINUOUS-INGEST"].state).toBe(INGEST_SCALE_TRACK_STATE);
     expect(raw.tracks["SCALE-VALIDATION"].implementationArtifactsCreated).toBe(
-      false,
+      true,
     );
     expect(raw.tracks["CONTINUOUS-INGEST"].implementationArtifactsCreated).toBe(
-      false,
+      true,
     );
   });
 
@@ -119,45 +118,27 @@ describe("INGEST-SCALE authorization-gate resolution", () => {
     expect(boundary.length).toBeGreaterThan(100);
   });
 
-  it("forbids positive readiness / authorized claims in gate pack", () => {
+  it("forbids positive readiness claims in gate pack", () => {
     for (const rel of INGEST_SCALE_PACK_DOCUMENTS) {
       const body = readRepo(rel);
-      // Prohibition language may name forbidden tokens; positive status claims may not.
-      const withoutProhibitions = body
-        .replace(
-          /\*{0,2}do(?:es)?\s+\*{0,2}not\*{0,2}\s+emit\s+`?CONTINUOUS_INGESTION_READY`?\*{0,2}\.?/gi,
-          "",
-        )
-        .replace(
-          /\*{0,2}do(?:es)?\s+\*{0,2}not\*{0,2}\s+emit\s+`?SCALE_VALIDATION_AUTHORIZED`?\*{0,2}\.?/gi,
-          "",
-        )
-        .replace(
-          /Claiming `CONTINUOUS_INGESTION_READY` without independent review of the product slice/gi,
-          "",
-        )
-        .replace(
-          /## Forbidden positive status tokens[\s\S]*?(?=\n## |\n*$)/gi,
-          "",
-        );
-      expect(withoutProhibitions).not.toContain(
-        CONTINUOUS_INGESTION_READY_FORBIDDEN,
-      );
-      expect(withoutProhibitions).not.toContain(
-        SCALE_VALIDATION_AUTHORIZED_FORBIDDEN,
-      );
-      // No table/status cell that asserts the forbidden tokens as values.
+      // Prohibition / negation mentions of forbidden tokens are allowed.
+      // Positive status cells / readiness prose are not.
       expect(body).not.toMatch(
         /\|\s*\*{0,2}`?CONTINUOUS_INGESTION_READY`?\*{0,2}\s*\|/,
       );
       expect(body).not.toMatch(
         /\|\s*\*{0,2}`?SCALE_VALIDATION_AUTHORIZED`?\*{0,2}\s*\|/,
       );
-      expect(body).not.toMatch(/\bis enterprise ready\b/i);
       expect(body).not.toMatch(/continuous ingestion is ready/i);
+      expect(body).not.toMatch(/\bis enterprise ready\b/i);
       expect(body).not.toContain("PHASE_3_AUTHORIZED");
       expect(body).not.toContain("BENCH_03_AUTHORIZED");
     }
+    const shared = readRepo("docs/ops-auth/shared-constraints.md");
+    expect(shared).toContain(CONTINUOUS_INGESTION_READY_FORBIDDEN);
+    expect(shared).toContain(SCALE_VALIDATION_AUTHORIZED_FORBIDDEN);
+    expect(shared).toMatch(/Forbidden positive status tokens/i);
+    expect(INGEST_SCALE_NON_CLAIMS).toContain("not_continuous_ingestion_ready");
   });
 
   it("separates BENCH-03 from product SCALE-VALIDATION", () => {

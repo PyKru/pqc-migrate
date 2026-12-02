@@ -1,10 +1,13 @@
 /**
- * Continuous research ingestion / scale validation authorization-gate lock.
+ * Continuous research ingestion / scale validation authorization gate.
  *
- * Completes the *gate-resolution* honesty pack under an explicit per-slice
- * grant. Does **not** authorize continuous-ingest product work, scale
- * validation product programs, Phase 3, BENCH workloads, CRI-03…05, invent
- * ACCEPTED_RISK owners, or claim ingestion/scale readiness.
+ * Gate-resolution honesty remains COMPLETE. After explicit ENG-ORCH-01 product
+ * grant + per-track APPROVED checkboxes, tracks are IMPLEMENTATION_AUTHORIZED
+ * and product execution trees are present.
+ *
+ * Does **not** emit CONTINUOUS_INGESTION_READY (readiness requires IR evidence).
+ * Does **not** authorize Phase 3, BENCH workloads, CRI-03…05, or invent
+ * ACCEPTED_RISK owners. Not self-approved.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -13,15 +16,15 @@ import path from "node:path";
 export const INGEST_SCALE_ENGINEERING_SLICE =
   "INGEST-SCALE-AUTH-GATE-RESOLUTION" as const;
 
-/** Gate-resolution honesty package — complete for this authorized slice. */
+/** Gate-resolution honesty package — historically complete. */
 export const INGEST_SCALE_GATE_RESOLUTION_STATUS =
   "INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE" as const;
 
-/** Per-track implementation authorization — still absent. */
-export const INGEST_SCALE_TRACK_STATE = "NOT_AUTHORIZED" as const;
+/** Per-track implementation authorization after Request A/B APPROVED. */
+export const INGEST_SCALE_TRACK_STATE = "IMPLEMENTATION_AUTHORIZED" as const;
 
 export const INGEST_SCALE_ENFORCEMENT_ACTION =
-  "STOP_NO_IMPLEMENTATION" as const;
+  "IMPLEMENTATION_PERMITTED" as const;
 
 export const INGEST_SCALE_PRODUCT_BASELINE =
   "944612e66ba69ae9fc86ec8150266f7699b35a7b" as const;
@@ -34,10 +37,14 @@ export const INGEST_SCALE_ENG17_VERDICT =
 export const INGEST_SCALE_CRI00_DISPOSITION =
   "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE" as const;
 
-/** Forbidden positive readiness tokens — must never appear as status claims. */
+/** Forbidden positive readiness token — must never appear as a status claim. */
 export const CONTINUOUS_INGESTION_READY_FORBIDDEN =
   "CONTINUOUS_INGESTION_READY" as const;
 
+/**
+ * Legacy overloaded token — prefer track state IMPLEMENTATION_AUTHORIZED.
+ * Must not appear as a production-readiness / SLA status claim.
+ */
 export const SCALE_VALIDATION_AUTHORIZED_FORBIDDEN =
   "SCALE_VALIDATION_AUTHORIZED" as const;
 
@@ -55,6 +62,8 @@ export const INGEST_SCALE_TRACK_META = {
     executionTree: "docs/ops-scale",
     entryCondition:
       "Operational behavior stable + representative workloads defined + separately authorized",
+    approvalEvidence:
+      "docs/ops-auth/authorization-request.md Request A APPROVED + ENG-ORCH-01 explicit grant 2026-12-02",
   },
   "CONTINUOUS-INGEST": {
     name: "Continuous Research Ingestion",
@@ -62,6 +71,8 @@ export const INGEST_SCALE_TRACK_META = {
     executionTree: "docs/ops-ingest",
     entryCondition:
       "Reconciliation and stale-state handling sufficiently reliable + separately authorized",
+    approvalEvidence:
+      "docs/ops-auth/authorization-request.md Request B APPROVED + ENG-ORCH-01 explicit grant 2026-12-02",
   },
 } as const;
 
@@ -72,12 +83,12 @@ export const INGEST_SCALE_REJECTED_INFERENCES = [
   "master-roadmap-named-next-as-authorization",
   "gate-resolution-slice-as-track-approval",
   "coordinator-gate-honesty-grant-as-product-auth",
-  "combined-ingest-and-scale-authorization",
+  "product-slice-implemented-as-continuous-ingestion-ready",
+  "product-slice-implemented-as-production-scale-established",
+  "implementation-authorized-as-self-approved",
 ] as const;
 
 export const INGEST_SCALE_NON_CLAIMS = [
-  "not_scale_validation_authorized",
-  "not_continuous_ingestion_authorized",
   "not_continuous_ingestion_ready",
   "not_production_scale_established",
   "not_phase_3_authorized",
@@ -109,9 +120,9 @@ export const INGEST_SCALE_CONTROLS_FILE =
 export interface IngestScaleTrackEvidence {
   name: string;
   state: typeof INGEST_SCALE_TRACK_STATE;
-  approvalEvidence: null;
-  implementationArtifactsCreated: false;
-  executionTreeAbsent: true;
+  approvalEvidence: string;
+  implementationArtifactsCreated: true;
+  executionTreeAbsent: false;
   entryCondition: string;
   rejectedInferences: typeof INGEST_SCALE_REJECTED_INFERENCES;
 }
@@ -137,9 +148,9 @@ function buildTrackEvidence(
   return {
     name: INGEST_SCALE_TRACK_META[track].name,
     state: INGEST_SCALE_TRACK_STATE,
-    approvalEvidence: null,
-    implementationArtifactsCreated: false,
-    executionTreeAbsent: true,
+    approvalEvidence: INGEST_SCALE_TRACK_META[track].approvalEvidence,
+    implementationArtifactsCreated: true,
+    executionTreeAbsent: false,
     entryCondition: INGEST_SCALE_TRACK_META[track].entryCondition,
     rejectedInferences: INGEST_SCALE_REJECTED_INFERENCES,
   };
@@ -240,22 +251,28 @@ export function assertIngestScaleEvidenceConsistent(
   return onDisk;
 }
 
-/** True when track execution trees must not exist under NOT_AUTHORIZED. */
-export function assertIngestScaleExecutionTreesAbsent(repoRoot: string): void {
+/** True when track execution trees must exist under IMPLEMENTATION_AUTHORIZED. */
+export function assertIngestScaleExecutionTreesPresent(repoRoot: string): void {
   for (const track of INGEST_SCALE_TRACKS) {
     const rel = INGEST_SCALE_TRACK_META[track].executionTree;
     const full = path.join(repoRoot, rel);
-    if (existsSync(full)) {
+    if (!existsSync(full)) {
       throw new Error(
-        `${track} execution tree unexpectedly present at ${rel} while state=${INGEST_SCALE_TRACK_STATE}`,
+        `${track} execution tree missing at ${rel} while state=${INGEST_SCALE_TRACK_STATE}`,
       );
     }
   }
 }
 
+/** @deprecated Use assertIngestScaleExecutionTreesPresent after APPROVED. */
+export function assertIngestScaleExecutionTreesAbsent(repoRoot: string): void {
+  // Kept for import stability; under IMPLEMENTATION_AUTHORIZED trees must exist.
+  assertIngestScaleExecutionTreesPresent(repoRoot);
+}
+
 /**
  * Parse human approval checkboxes from authorization-request.md.
- * APPROVED must remain unchecked for both tracks under this resolution.
+ * Both tracks must be APPROVED under the ENG-ORCH-01 product grant.
  */
 export function parseIngestScaleApprovalCheckboxes(controlsMarkdown: string): {
   scaleValidationApproved: boolean;

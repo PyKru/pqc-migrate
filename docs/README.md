@@ -21,10 +21,10 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | Phase 3 · CRI-03/04/05 | Kickoff readiness + N-CRCR6 residual honesty complete — Phase 3 implementation still **`NOT_AUTHORIZED`**; CRI-03/04/05 unauthorized |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
 | BENCH-03 / BENCH-04 | Gate resolution + Request A/B decision-pack honesty complete — both tracks still `NOT_AUTHORIZED` (`AWAITING_HUMAN_REQUEST_AB_DECISION`) |
-| Continuous ingest / scale validation | Gate resolution complete — both tracks still `NOT_AUTHORIZED` |
+| Continuous ingest / scale validation | Gate resolution complete; Request A/B **APPROVED** under ENG-ORCH-01 — tracks `IMPLEMENTATION_AUTHORIZED`; product slices pending IR; **do not** emit `CONTINUOUS_INGESTION_READY` |
 | Enterprise readiness | **Not claimed** |
 
-**Next gated directions (each needs its own grant):** ENG-17 independent review · OPS-HARDEN independent review · Phase 3 human APPROVED (only after CRI-01 readiness) · scale validation / continuous ingest **per-track APPROVED** — **not** automatic feature expansion or unqualified enterprise claims.
+**Next gated directions:** ENG-17 independent review · OPS-HARDEN independent review · Independent review of continuous-ingest / scale-validation product slices · Phase 3 independent review (lab tip; CRI-00 hold retained) · BENCH-03/04 per-track APPROVED — **not** automatic feature expansion or unqualified enterprise claims.
 
 **App docs landing:** `npm run dev` → `/docs` (dashboard `/`).  
 **Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md).
@@ -49,7 +49,9 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`bench-02-external-review/`](./bench-02-external-review/) | EXT-SCI-01 blinded engagement prep (unsent) |
 | [`ext-sci-02-review/`](./ext-sci-02-review/) | Reviewer identification strategy (0 contacts sent) |
 | [`bench-auth/`](./bench-auth/) | BENCH-03/04 authorization proposals + gate resolution + Request A/B decision pack (`NOT_AUTHORIZED`) |
-| [`ops-auth/`](./ops-auth/) | Continuous ingest / scale validation auth gate (`NOT_AUTHORIZED`) |
+| [`ops-auth/`](./ops-auth/) | Continuous ingest / scale validation auth gate (`IMPLEMENTATION_AUTHORIZED`) |
+| [`ops-ingest/`](./ops-ingest/) | CONTINUOUS-INGEST product pack (pending IR; not `CONTINUOUS_INGESTION_READY`) |
+| [`ops-scale/`](./ops-scale/) | SCALE-VALIDATION product pack (≠ BENCH-03; production scale not established) |
 | [`intelligence/`](./intelligence/) | Vulnerability intelligence (research → exposure → recommend) |
 | [`discovery/`](./discovery/) | Cryptographic discovery engine |
 | [`design/`](./design/) | Architecture, threat model, product map, vision |

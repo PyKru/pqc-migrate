@@ -1,7 +1,7 @@
 {
   "engineeringSlice": "INGEST-SCALE-AUTH-GATE-RESOLUTION",
   "gateResolutionStatus": "INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE",
-  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "enforcementAction": "IMPLEMENTATION_PERMITTED",
   "controlsFile": "docs/ops-auth/authorization-request.md",
   "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
   "schemaVersion": "cri-srm-1.6.0",
@@ -10,10 +10,10 @@
   "tracks": {
     "SCALE-VALIDATION": {
       "name": "Scale Validation Program",
-      "state": "NOT_AUTHORIZED",
-      "approvalEvidence": null,
-      "implementationArtifactsCreated": false,
-      "executionTreeAbsent": true,
+      "state": "IMPLEMENTATION_AUTHORIZED",
+      "approvalEvidence": "docs/ops-auth/authorization-request.md Request A APPROVED + ENG-ORCH-01 explicit grant 2026-12-02",
+      "implementationArtifactsCreated": true,
+      "executionTreeAbsent": false,
       "entryCondition": "Operational behavior stable + representative workloads defined + separately authorized",
       "rejectedInferences": [
         "eng17-conditional-accept-as-ingest-scale-auth",
@@ -22,15 +22,17 @@
         "master-roadmap-named-next-as-authorization",
         "gate-resolution-slice-as-track-approval",
         "coordinator-gate-honesty-grant-as-product-auth",
-        "combined-ingest-and-scale-authorization"
+        "product-slice-implemented-as-continuous-ingestion-ready",
+        "product-slice-implemented-as-production-scale-established",
+        "implementation-authorized-as-self-approved"
       ]
     },
     "CONTINUOUS-INGEST": {
       "name": "Continuous Research Ingestion",
-      "state": "NOT_AUTHORIZED",
-      "approvalEvidence": null,
-      "implementationArtifactsCreated": false,
-      "executionTreeAbsent": true,
+      "state": "IMPLEMENTATION_AUTHORIZED",
+      "approvalEvidence": "docs/ops-auth/authorization-request.md Request B APPROVED + ENG-ORCH-01 explicit grant 2026-12-02",
+      "implementationArtifactsCreated": true,
+      "executionTreeAbsent": false,
       "entryCondition": "Reconciliation and stale-state handling sufficiently reliable + separately authorized",
       "rejectedInferences": [
         "eng17-conditional-accept-as-ingest-scale-auth",
@@ -39,13 +41,13 @@
         "master-roadmap-named-next-as-authorization",
         "gate-resolution-slice-as-track-approval",
         "coordinator-gate-honesty-grant-as-product-auth",
-        "combined-ingest-and-scale-authorization"
+        "product-slice-implemented-as-continuous-ingestion-ready",
+        "product-slice-implemented-as-production-scale-established",
+        "implementation-authorized-as-self-approved"
       ]
     }
   },
   "nonClaims": [
-    "not_scale_validation_authorized",
-    "not_continuous_ingestion_authorized",
     "not_continuous_ingestion_ready",
     "not_production_scale_established",
     "not_phase_3_authorized",
@@ -67,5 +69,5 @@
     "docs/ops-auth/continuous-ingest-boundary-proposal.md"
   ],
   "evidencePath": "docs/evidence/cri/ingest-scale-authorization-gate.json",
-  "digest": "cbf10f0f0ae8280389b2285c4d5b45d4c3b39eee76ab13b894953eca91b919e1"
+  "digest": "1d21451b13cd2757e5e0f24852f9606ffc2dc7e4d495ab03f717e8c92d67412b"
 }

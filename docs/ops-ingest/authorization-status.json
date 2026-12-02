@@ -1,0 +1,15 @@
+{
+  "track": "CONTINUOUS-INGEST",
+  "state": "IMPLEMENTATION_AUTHORIZED",
+  "productStatus": "CONTINUOUS_INGEST_PRODUCT_SLICE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+  "requestApproved": true,
+  "approver": "Project user via ENG-ORCH-01 explicit grant",
+  "approvedDate": "2026-12-02",
+  "enforcementAction": "IMPLEMENTATION_PERMITTED",
+  "executionTree": "docs/ops-ingest",
+  "executionTreePresent": true,
+  "readinessClaim": null,
+  "forbiddenReadyToken": "CONTINUOUS_INGESTION_READY",
+  "selfApproved": false,
+  "evidencePath": "docs/evidence/cri/continuous-ingest-product.json"
+}

@@ -1,0 +1,32 @@
+{
+  "engineeringSlice": "SCALE-VALIDATION-PRODUCT",
+  "productStatus": "SCALE_VALIDATION_PRODUCT_SLICE_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+  "trackState": "IMPLEMENTATION_AUTHORIZED",
+  "productionScaleClaim": null,
+  "forbiddenAuthorizedToken": "SCALE_VALIDATION_AUTHORIZED",
+  "nonClaims": [
+    "not_production_scale_established",
+    "not_enterprise_ready",
+    "not_sla_certified",
+    "not_bench_03_workload",
+    "not_phase_3_authorized",
+    "not_continuous_ingestion_ready",
+    "not_org_accepted_risk",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/ops-scale/README.md",
+    "docs/ops-scale/workload-tiers.md",
+    "docs/ops-scale/report-schema.md",
+    "docs/ops-scale/authorization-status.md",
+    "docs/ops-scale/authorization-status.json"
+  ],
+  "evidencePath": "docs/evidence/cri/scale-validation-product.json",
+  "tiers": [
+    "T0-smoke",
+    "T1-small",
+    "T2-medium"
+  ],
+  "distinctFromBench03": true,
+  "digest": "03f0e58255476fd6f20a954e6315f2a621fced3811fd2e182a55bcaa3bc46d09"
+}

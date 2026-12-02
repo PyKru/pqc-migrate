@@ -13,7 +13,7 @@
 
 **Phase 3 update:** Explicit user grant `PHASE3-IMPL` recorded — product status **`PHASE_3_AUTHORIZED`** under trust class **`LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`**. Implementation **`PHASE_3_IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`** (not self-approved). CRI-00 remains **`EXTERNAL_HOLD`** / incomplete; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`; org-authoritative CONFIRMED **blocked**. Kickoff readiness **`PHASE_3_KICKOFF_READINESS_COMPLETE`** and residual honesty **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** remain frozen historical SoTs (kickoff digest `fb6148a25b…` not rewritten). Integrity-trusted CRI-01 readiness remains **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
 
-**Ingest/scale auth update:** Authorization-gate resolution complete — status **`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. SCALE-VALIDATION and CONTINUOUS-INGEST tracks remain **`NOT_AUTHORIZED`** (no product trees; do **not** emit `CONTINUOUS_INGESTION_READY` / `SCALE_VALIDATION_AUTHORIZED`).
+**Ingest/scale auth update:** Authorization-gate resolution complete — status **`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. ENG-ORCH-01 explicit grant + Request A/B **APPROVED** — tracks **`IMPLEMENTATION_AUTHORIZED`** with product trees `docs/ops-scale/` / `docs/ops-ingest/`. Product statuses pending independent review. Do **not** emit `CONTINUOUS_INGESTION_READY`; production scale **not** established.
 
 ---
 
@@ -436,7 +436,7 @@ This section distinguishes engineering permission from assurance approval and or
 | CRI-00 | Org disposition pending; engineering honesty + scaffolding complete (lab) | No org risk acceptance; no invented owners; scaffolding ≠ disposition complete |
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
 | BENCH Request A/B decision pack | Decision-pack honesty complete (`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`) | `AWAITING_HUMAN_REQUEST_AB_DECISION`; APPROVED unchecked; no `docs/bench-03/` / `docs/bench-04/`; not self-approved |
-| Continuous ingest / scale validation gate | Gate resolution complete (`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | SCALE-VALIDATION and CONTINUOUS-INGEST remain `NOT_AUTHORIZED`; no product trees; not self-approved |
+| Continuous ingest / scale validation gate | Gate resolution complete (`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Request A/B APPROVED; tracks `IMPLEMENTATION_AUTHORIZED`; product trees present; readiness / production-scale **not** claimed; not self-approved |
 | Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Frozen historical SoT; digest `fb6148a25b…`; integrity-trusted readiness still `NOT_READY_FOR_PHASE3_AUTHORIZATION` |
 | Phase 3 residual disposition honesty (N-CRCR6-01…04) | Honesty complete (`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`) | Residuals **retained**; proposal status ≠ auth; no CI-green claim; no N-CRCR7/BENCH/ingest overlap; not self-approved |
 | Phase 3 implementation | **`PHASE_3_AUTHORIZED`** (lab class) | Explicit user grant `PHASE3-IMPL`; CRI-00 EXTERNAL_HOLD; owners unknown; `ACCEPTED_RISK`=0; IR pending; not self-approved |
@@ -500,9 +500,10 @@ This section distinguishes engineering permission from assurance approval and or
 - [ ] Independent review of ENG-17 assessment pack + L-IR17 honesty *(reviewer assignment)*.
 - [x] Operational monitoring / hardening beyond ENG-17 cadence docs *(OPS-HARDEN; explicit grant; IR pending)*.
 - [ ] Independent review of OPS-HARDEN pack *(reviewer assignment)*.
-- [x] Resolve continuous ingest / scale validation authorization-gate honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
-- [ ] Revisit scale validation product work only after operational behavior is stable **and** per-track APPROVED.
-- [ ] Reconsider continuous ingestion product work only after stale-state risk is controlled **and** per-track APPROVED.
+- [x] Resolve continuous ingest / scale validation authorization-gate honesty *(gate resolution)*.
+- [x] Scale validation product slice under per-track APPROVED *(docs/ops-scale + cri/scale-validation; pending IR; production scale not established)*.
+- [x] Continuous ingestion product slice under per-track APPROVED *(docs/ops-ingest + cri/continuous-ingest; pending IR; do not emit CONTINUOUS_INGESTION_READY)*.
+- [ ] Independent review of continuous-ingest / scale-validation product slices.
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.
 - [x] CRI-00 org disposition scaffolding / verified handoff fields *(docs/machine lock only; disposition still incomplete; no invented owners / ACCEPTED_RISK)*.
 - [x] Resolve BENCH-03/04 authorization-gate enforcement honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
