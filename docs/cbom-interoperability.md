@@ -44,9 +44,16 @@ Private keys and credentials are **never** exported (`pqcmigrate:private-keys-in
 
 ## Validation
 
-Structural validation enforces CycloneDX 1.6 CBOM subset requirements (bomFormat, specVersion, serialNumber `urn:uuid:`, metadata.timestamp, component shape, cryptoProperties for cryptographic-asset). Malformed or unsupported `specVersion` values fail with actionable `path: message` errors.
+Two layers:
 
-Full upstream JSON Schema suite coverage is not claimed; `$schema` points at `http://cyclonedx.org/schema/bom-1.6.schema.json` for external validators.
+| Layer | Command / API | Coverage |
+|-------|---------------|----------|
+| **Structural (local subset)** | `npm run pqc -- cbom validate --file <cbom.json>` · `validateCbomDocument` | bomFormat, specVersion, serialNumber `urn:uuid:`, metadata.timestamp, component shape, cryptoProperties for cryptographic-asset |
+| **Authoritative (official JSON Schema)** | `npm run pqc -- cbom validate --file <cbom.json> --schema` · `validateCbomAgainstOfficialSchema` · `npm run cbom:schema-validate` | Pinned CycloneDX **1.6** schema (`core/interop/cbom/schemas/`) via AJV — ADV-DISC-008 |
+
+Malformed or unsupported `specVersion` values fail with actionable `path: message` errors. CI job `cbom-schema` runs the authoritative harness on every PR (≠ BENCH-04 workloads).
+
+`$schema` on exports points at `http://cyclonedx.org/schema/bom-1.6.schema.json`. Certificate `signatureAlgorithmRef` values are **bom-refs** to companion algorithm components; the human-readable algorithm name is retained under `pqcmigrate:certificateSignatureAlgorithm`.
 
 ---
 

@@ -19,6 +19,9 @@ docs/evidence/migration-readiness/assurance/
 examples/intelligence-lab/research-wave1/
 examples/intelligence-lab/research-wave2/
 
+# CBOM schema harness output (CI artifact; regenerate via npm run cbom:schema-validate)
+docs/evidence/cbom-schema/latest-schema-validate.json
+
 # testing
 /coverage
 

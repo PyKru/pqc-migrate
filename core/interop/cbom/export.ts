@@ -15,6 +15,12 @@ import {
   type CbomProperty,
   type CbomUnmappedField,
 } from "./types";
+import {
+  algorithmBomRef,
+  mapCbomCryptoFunctions,
+  mapCbomPrimitive,
+  mapCbomProtocolType,
+} from "./schema-map";
 import { validateCbomDocument } from "./validate";
 
 function packageVersion(): string {
@@ -38,19 +44,36 @@ function props(...items: Array<CbomProperty | null>): CbomProperty[] {
 }
 
 function primitiveForAlgorithm(algorithm: string): string | undefined {
-  const a = algorithm.toUpperCase();
-  if (a.includes("RSA") && (a.includes("SIGN") || a.includes("PSS") || a.includes("SHA"))) {
-    return "sig";
+  return mapCbomPrimitive(algorithm);
+}
+
+/** Ensure a cryptographic-asset algorithm component exists for signatureAlgorithmRef. */
+function ensureAlgorithmComponent(
+  algorithmName: string,
+  byRef: Map<string, CbomComponent>,
+): string {
+  const ref = algorithmBomRef(algorithmName);
+  if (!byRef.has(ref)) {
+    byRef.set(ref, {
+      type: "cryptographic-asset",
+      "bom-ref": ref,
+      name: algorithmName,
+      cryptoProperties: {
+        assetType: "algorithm",
+        algorithmProperties: {
+          primitive: mapCbomPrimitive(algorithmName),
+          parameterSetIdentifier: algorithmName,
+          executionEnvironment: "other",
+          cryptoFunctions: mapCbomCryptoFunctions(["sign"]),
+        },
+      },
+      properties: props(
+        prop("pqcmigrate:algorithm-name", algorithmName),
+        prop("pqcmigrate:origin", "signature-algorithm-ref"),
+      ),
+    });
   }
-  if (a.includes("RSA") || a.includes("OAEP") || a.includes("KEM") || a.includes("ECDH")) {
-    return "kem";
-  }
-  if (a.includes("ECDSA") || a.includes("ED25519") || a.includes("DSA") || a.includes("ML-DSA")) {
-    return "sig";
-  }
-  if (a.includes("AES") || a.includes("CHACHA")) return "ae";
-  if (a.includes("SHA") || a.includes("HASH")) return "hash";
-  return undefined;
+  return ref;
 }
 
 function mapDiscoveryComponent(dep: DiscoveredDependency): {
@@ -75,6 +98,9 @@ function mapDiscoveryComponent(dep: DiscoveredDependency): {
     dep.parameterSet ??
     (dep.keySize !== undefined ? String(dep.keySize) : undefined);
 
+  const cryptoFunctions = mapCbomCryptoFunctions(
+    dep.purpose ? [dep.purpose] : undefined,
+  );
   const component: CbomComponent = {
     type: "cryptographic-asset",
     "bom-ref": bomRef,
@@ -86,7 +112,7 @@ function mapDiscoveryComponent(dep: DiscoveredDependency): {
         primitive: primitiveForAlgorithm(dep.algorithm),
         parameterSetIdentifier: parameterSet,
         executionEnvironment: "other",
-        cryptoFunctions: [dep.purpose],
+        ...(cryptoFunctions ? { cryptoFunctions } : {}),
       },
     },
     properties: props(
@@ -114,7 +140,14 @@ function mapDiscoveryComponent(dep: DiscoveredDependency): {
   return { component, unmapped };
 }
 
-function mapCertificateComponent(cert: CertificateInventoryReport["certificates"][number]): CbomComponent {
+function mapCertificateComponent(
+  cert: CertificateInventoryReport["certificates"][number],
+  algorithmComponents: Map<string, CbomComponent>,
+): CbomComponent {
+  const signatureAlgorithmRef =
+    cert.signatureAlgorithm && cert.signatureAlgorithm !== "unknown"
+      ? ensureAlgorithmComponent(cert.signatureAlgorithm, algorithmComponents)
+      : undefined;
   return {
     type: "cryptographic-asset",
     "bom-ref": `pqcmigrate:cert:${cert.id}`,
@@ -127,7 +160,7 @@ function mapCertificateComponent(cert: CertificateInventoryReport["certificates"
         issuerName: cert.issuer,
         notValidBefore: cert.validFrom,
         notValidAfter: cert.validTo,
-        signatureAlgorithmRef: cert.signatureAlgorithm,
+        ...(signatureAlgorithmRef ? { signatureAlgorithmRef } : {}),
       },
       algorithmProperties: {
         primitive: primitiveForAlgorithm(cert.publicKeyAlgorithm),
@@ -142,6 +175,7 @@ function mapCertificateComponent(cert: CertificateInventoryReport["certificates"
       prop("pqcmigrate:source-path", cert.sourcePath),
       prop("pqcmigrate:fingerprint-sha256", cert.fingerprintSha256),
       prop("pqcmigrate:serial-number", cert.serialNumber),
+      prop("pqcmigrate:certificateSignatureAlgorithm", cert.signatureAlgorithm),
       prop("pqcmigrate:origin", "local-discovery"),
     ),
     externalReferences: [
@@ -167,7 +201,7 @@ function mapTlsComponent(finding: TlsAssessmentReport["findings"][number], index
     cryptoProperties: {
       assetType: "protocol",
       protocolProperties: {
-        type: "tls",
+        type: mapCbomProtocolType("tls"),
         version: finding.protocols.join(",") || "unknown",
       },
     },
@@ -200,7 +234,7 @@ function mapSshComponent(finding: SshFinding, index: number): CbomComponent {
     cryptoProperties: {
       assetType: "protocol",
       protocolProperties: {
-        type: "ssh",
+        type: mapCbomProtocolType("ssh"),
         version: "unknown",
       },
     },
@@ -240,6 +274,7 @@ export interface CbomExportInput {
  */
 export function exportCbom(input: CbomExportInput): CbomExportResult {
   const components: CbomComponent[] = [];
+  const algorithmComponents = new Map<string, CbomComponent>();
   const dependencies: CbomDependency[] = [];
   const unmapped: CbomUnmappedField[] = [];
   const version = packageVersion();
@@ -257,7 +292,7 @@ export function exportCbom(input: CbomExportInput): CbomExportResult {
   }
 
   for (const cert of input.certificates?.certificates ?? []) {
-    components.push(mapCertificateComponent(cert));
+    components.push(mapCertificateComponent(cert, algorithmComponents));
   }
 
   (input.tls?.findings ?? []).forEach((f, i) => {
@@ -267,6 +302,11 @@ export function exportCbom(input: CbomExportInput): CbomExportResult {
   (input.ssh?.findings ?? []).forEach((f, i) => {
     components.push(mapSshComponent(f, i));
   });
+
+  // Companion algorithm components for certificate signatureAlgorithmRef targets
+  for (const alg of algorithmComponents.values()) {
+    components.push(alg);
+  }
 
   const document: CbomDocument = {
     $schema:

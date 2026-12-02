@@ -23,7 +23,7 @@
 | ADV-DISC-005 | **Fixed** — observationIds + conflicts |
 | ADV-DISC-006 | **Fixed** — nested manifests |
 | ADV-DISC-007 | **Partial** — category-based confidence; not fully calibrated |
-| ADV-DISC-008 | **Partial** — deterministic serial from runId; external schema still pending |
+| ADV-DISC-008 | **Closed for schema CI residual** — deterministic serial from runId; official CycloneDX 1.6 JSON Schema pinned + CI (`DISC-ADV-008-SCHEMA`). Third-party tool IV still unverified (≠ BENCH-04) |
 | ADV-DISC-009 | Accepted limitation (cloud absent) |
 
 ## Changed sources (primary)

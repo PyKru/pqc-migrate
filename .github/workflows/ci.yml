@@ -29,6 +29,27 @@ jobs:
       - name: Build
         run: npm run build
 
+  # ADV-DISC-008 — authoritative CycloneDX 1.6 JSON Schema (≠ BENCH-04)
+  cbom-schema:
+    name: CycloneDX CBOM schema validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Unit coverage for official schema validator
+        run: npm run test:cbom-schema
+      - name: Authoritative CBOM schema harness (pinned schemas)
+        run: npm run cbom:schema-validate
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cbom-schema-validate-latest
+          path: docs/evidence/cbom-schema/latest-schema-validate.json
+          if-no-files-found: error
+
   # Track 1 — release-blocking
   gate-pqc-correctness:
     runs-on: ubuntu-latest

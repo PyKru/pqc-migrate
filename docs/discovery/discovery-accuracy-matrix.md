@@ -11,4 +11,4 @@ HEAD after hardening · Package `0.1.0` · Corpus **v1** (synthetic)
 | SSH | Pubs + config | PARSED_FROM_CONFIGURATION | Medium | Config ≠ session | Live SSH | Private keys refused |
 | Cloud | — | — | N/A | — | All | Not in scope |
 
-ADV-DISC-001..003: **closed with regressions**. ADV-DISC-004..008: partially addressed or residual.
+ADV-DISC-001..003: **closed with regressions**. ADV-DISC-008 schema-CI residual: **closed** by `DISC-ADV-008-SCHEMA` (pinned official JSON Schema + CI). ADV-DISC-004..007: partially addressed or residual. Third-party CBOM tool IV still unverified (≠ BENCH-04).

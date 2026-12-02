@@ -29,6 +29,9 @@ function isSupportedSpecVersion(specVersion: string): boolean {
  * Structural CycloneDX 1.6 CBOM validator for the cryptographic-asset subset.
  * Does not claim full JSON-Schema suite coverage; rejects malformed / unsupported
  * documents safely with actionable paths.
+ *
+ * For authoritative upstream schema validation use
+ * `validateCbomAgainstOfficialSchema` (ADV-DISC-008; pinned schemas in ./schemas).
  */
 export function validateCbomDocument(input: unknown): CbomValidationResult {
   const issues: CbomValidationIssue[] = [];

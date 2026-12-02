@@ -22,9 +22,11 @@ export interface CbomProperty {
 }
 
 export interface CbomAlgorithmProperties {
+  /** CycloneDX 1.6 algorithmProperties.primitive enum (see schema-map). */
   primitive?: string;
   parameterSetIdentifier?: string;
   executionEnvironment?: string;
+  /** CycloneDX 1.6 cryptoFunctions enum values only. */
   cryptoFunctions?: string[];
 }
 

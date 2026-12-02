@@ -38,16 +38,27 @@ describe("P0 ADV-DISC-001/002 CBOM + certificate signature", () => {
     expect(validateCbomDocument(cbom).ok).toBe(true);
     for (const comp of cbom.components) {
       if (comp.cryptoProperties?.assetType !== "certificate") continue;
-      const sig =
+      const sigRef =
         comp.cryptoProperties.certificateProperties?.signatureAlgorithmRef;
       const pk = comp.properties?.find(
         (p) => p.name === "pqcmigrate:publicKeyAlgorithm",
       )?.value;
-      expect(sig).toBeTruthy();
+      const sigName = comp.properties?.find(
+        (p) => p.name === "pqcmigrate:certificateSignatureAlgorithm",
+      )?.value;
+      expect(sigRef).toBeTruthy();
       expect(pk).toBeTruthy();
-      expect(sig).not.toBe(pk);
-      expect(sig!.toLowerCase()).not.toBe("rsa");
-      expect(sig).not.toMatch(/^EC-/);
+      expect(sigName).toBeTruthy();
+      // ADV-DISC-008: signatureAlgorithmRef is a bom-ref to an algorithm component
+      expect(sigRef).toMatch(/^pqcmigrate:alg:/);
+      const algComp = cbom.components.find((c) => c["bom-ref"] === sigRef);
+      expect(algComp).toBeTruthy();
+      expect(algComp!.cryptoProperties?.assetType).toBe("algorithm");
+      expect(algComp!.name).toBe(sigName);
+      expect(sigName).not.toBe(pk);
+      expect(sigName!.toLowerCase()).not.toBe("rsa");
+      expect(sigName).not.toMatch(/^EC-/);
+      expect(sigRef).not.toBe(pk);
     }
   });
 

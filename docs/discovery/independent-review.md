@@ -22,7 +22,7 @@ Independently reproduced baseline, traced `discovery/` pipeline through source, 
 | `npm run test:discovery` | **11/11** pass, exit 0 |
 | `npm test` | **254/254** pass, exit 0, 0 skipped |
 | Demo 12 assets + live TLS | **Yes** (`npm run demo:discovery`) |
-| CBOM “CycloneDX 1.6 validated” | **Structurally** yes via project `validateCbomDocument` only — **not** authoritative JSON Schema |
+| CBOM “CycloneDX 1.6 validated” | Historically **structural** only at review HEAD; **DISC-ADV-008-SCHEMA** later pins official JSON Schema + CI (this document is a frozen review snapshot) |
 
 Working tree was **not** clean: unrelated dirty files under `docs/evidence/external/` and `docs/evidence/migration-readiness/` (not part of discovery engine).
 

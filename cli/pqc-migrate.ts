@@ -115,7 +115,7 @@ Discovery & assessment (first product):
 Interop (compose external intelligence — do not rebuild scanners):
   cbom export --path <dir> [--out <file.json>]
   cbom import --file <cbom.json>
-  cbom validate --file <cbom.json>
+  cbom validate --file <cbom.json> [--schema]
   adapter pqcscan parse --file <scan.json>
   adapter oqs probe
   evidence package --path <dir> [--out <dir>] [--posture baseline|elevated|emergency]
@@ -298,9 +298,8 @@ async function main() {
         process.exitCode = 3;
         return;
       }
-      const { validateCbomDocument, ingestCbom } = await import(
-        "../core/interop/cbom"
-      );
+      const { validateCbomDocument, validateCbomAgainstOfficialSchema, ingestCbom } =
+        await import("../core/interop/cbom");
       let parsed: unknown;
       try {
         parsed = JSON.parse(readFileSync(file, "utf8"));
@@ -312,7 +311,13 @@ async function main() {
         return;
       }
       if (sub === "validate") {
-        const validation = validateCbomDocument(parsed);
+        const useSchema =
+          args.includes("--schema") ||
+          args.includes("--authoritative") ||
+          process.env.PQC_CBOM_SCHEMA === "1";
+        const validation = useSchema
+          ? validateCbomAgainstOfficialSchema(parsed)
+          : validateCbomDocument(parsed);
         print(validation, format);
         if (!validation.ok) process.exitCode = 3;
         return;

@@ -1,0 +1,11 @@
+{
+  "source": "https://github.com/CycloneDX/specification/tree/1.6/schema",
+  "specVersion": "1.6",
+  "files": [
+    "bom-1.6.schema.json",
+    "spdx.schema.json",
+    "jsf-0.82.schema.json"
+  ],
+  "license": "Apache-2.0",
+  "note": "Pinned for offline authoritative CBOM JSON Schema validation (ADV-DISC-008). Not BENCH-04."
+}

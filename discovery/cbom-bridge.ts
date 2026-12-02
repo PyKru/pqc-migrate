@@ -1,6 +1,8 @@
 /**
  * Map discovery inventory → CycloneDX 1.6 CBOM subset via existing types.
  * ADV-DISC-001: never substitute subject public-key for signatureAlgorithmRef.
+ * ADV-DISC-008: emit schema-enum-safe primitives/functions/protocol types +
+ * signatureAlgorithmRef as bom-ref to companion algorithm components.
  */
 import { createHash } from "node:crypto";
 import type {
@@ -11,22 +13,46 @@ import {
   CBOM_BOM_FORMAT,
   CBOM_SPEC_VERSION,
 } from "../core/interop/cbom/types";
+import {
+  algorithmBomRef,
+  mapCbomCryptoFunctions,
+  mapCbomPrimitive,
+  mapCbomProtocolType,
+} from "../core/interop/cbom/schema-map";
+import { CBOM_OFFICIAL_SCHEMA_ID } from "../core/interop/cbom/schema-validate";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-function familyOfSafe(
-  family: CryptographicAsset["algorithmFamily"],
-  fallbackAlg: string,
-): string | undefined {
-  if (family && family !== "UNKNOWN") return family.toLowerCase();
-  const a = fallbackAlg.toUpperCase();
-  if (a.includes("ML-KEM") || a.includes("KYBER")) return "ml-kem";
-  if (a.includes("ML-DSA")) return "ml-dsa";
-  if (a.includes("RSA")) return "rsa";
-  if (a.includes("X25519") || a.includes("ECDSA") || a.includes("ECDH")) return "ecc";
-  return undefined;
+function ensureAlgorithmComponent(
+  algorithmName: string,
+  byRef: Map<string, CbomComponent>,
+): string {
+  const ref = algorithmBomRef(algorithmName);
+  if (!byRef.has(ref)) {
+    byRef.set(ref, {
+      type: "cryptographic-asset",
+      "bom-ref": ref,
+      name: algorithmName,
+      cryptoProperties: {
+        assetType: "algorithm",
+        algorithmProperties: {
+          primitive: mapCbomPrimitive(algorithmName),
+          parameterSetIdentifier: algorithmName,
+          cryptoFunctions: mapCbomCryptoFunctions(["sign"]),
+        },
+      },
+      properties: [
+        { name: "pqcmigrate:algorithm-name", value: algorithmName },
+        { name: "pqcmigrate:origin", value: "signature-algorithm-ref" },
+      ],
+    });
+  }
+  return ref;
 }
 
-function assetToComponent(asset: CryptographicAsset): CbomComponent {
+function assetToComponent(
+  asset: CryptographicAsset,
+  algorithmComponents: Map<string, CbomComponent>,
+): CbomComponent {
   const bomRef = `pqcmigrate:discovery:${asset.assetId}`;
   const props = [
     { name: "pqcmigrate:observationKind", value: asset.observationKind },
@@ -51,6 +77,10 @@ function assetToComponent(asset: CryptographicAsset): CbomComponent {
     {
       name: "pqcmigrate:observationIds",
       value: (asset.observationIds ?? []).join(","),
+    },
+    {
+      name: "pqcmigrate:roles",
+      value: asset.roles.join(","),
     },
   ];
   if (asset.detectionCategory) {
@@ -159,27 +189,34 @@ function assetToComponent(asset: CryptographicAsset): CbomComponent {
   // CycloneDX algorithmProperties reflect negotiated KEX when known; otherwise cert/primary.
   const algoPropSource = asset.negotiatedKeyExchange ?? asset.algorithm;
   if (algoPropSource) {
+    const familyHint =
+      asset.algorithmFamily && asset.algorithmFamily !== "UNKNOWN"
+        ? asset.algorithmFamily
+        : algoPropSource;
+    const cryptoFunctions = mapCbomCryptoFunctions(asset.roles);
     cryptoProperties.algorithmProperties = {
-      primitive: familyOfSafe(asset.algorithmFamily, algoPropSource),
+      primitive: mapCbomPrimitive(familyHint),
       parameterSetIdentifier: asset.parameterSet ?? algoPropSource,
-      cryptoFunctions: asset.roles,
+      ...(cryptoFunctions ? { cryptoFunctions } : {}),
     };
   }
   if (asset.assetType === "certificate") {
-    // signatureAlgorithmRef only when signature algorithm was independently observed
+    // signatureAlgorithmRef is a bom-ref to an algorithm component (ADV-DISC-001 + 008)
+    const signatureAlgorithmRef =
+      asset.signatureAlgorithm && asset.signatureAlgorithm !== "unknown"
+        ? ensureAlgorithmComponent(asset.signatureAlgorithm, algorithmComponents)
+        : undefined;
     cryptoProperties.certificateProperties = {
       subjectName: asset.subject,
       issuerName: asset.issuer,
       notValidBefore: asset.validFrom,
       notValidAfter: asset.validTo,
-      ...(asset.signatureAlgorithm && asset.signatureAlgorithm !== "unknown"
-        ? { signatureAlgorithmRef: asset.signatureAlgorithm }
-        : {}),
+      ...(signatureAlgorithmRef ? { signatureAlgorithmRef } : {}),
     };
   }
   if (asset.protocol) {
     cryptoProperties.protocolProperties = {
-      type: asset.protocol,
+      type: mapCbomProtocolType(asset.protocol),
       version: asset.protocolVersion,
     };
   }
@@ -211,10 +248,18 @@ function uuidFromSeed(seed: string): string {
 export function discoveryInventoryToCbom(
   inventory: DiscoveryRunResult,
 ): CbomDocument {
-  const components = inventory.assets.map((a) => assetToComponent(a));
+  const algorithmComponents = new Map<string, CbomComponent>();
+  const assetComponents = inventory.assets.map((a) =>
+    assetToComponent(a, algorithmComponents),
+  );
+  const components = [
+    ...assetComponents,
+    ...algorithmComponents.values(),
+  ];
   const serialNumber = `urn:uuid:${uuidFromSeed(inventory.runId)}`;
 
   return {
+    $schema: CBOM_OFFICIAL_SCHEMA_ID,
     bomFormat: CBOM_BOM_FORMAT,
     specVersion: CBOM_SPEC_VERSION,
     serialNumber,

@@ -39,9 +39,10 @@ Derived from independent review at `1014174`. **Do not expand collectors until P
 
 ## Priority 4 — CBOM fidelity
 
-- Authoritative schema validation in CI  
+- Authoritative schema validation in CI — **done** (`DISC-ADV-008-SCHEMA`; pinned schemas + `cbom-schema` CI job)  
 - Extension documentation  
-- Deterministic serial numbers when desired  
+- Deterministic serial numbers when desired — **done** (runId-derived)  
+- Residual: third-party CycloneDX tool interoperability proof (≠ BENCH-04 track execution)  
 
 ## Priority 5 — Risk explainability
 

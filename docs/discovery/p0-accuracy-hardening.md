@@ -12,7 +12,7 @@
 | **Regression** | `tests/unit/discovery-engine/p0-accuracy.test.ts` |
 | **Before** | `sigRef: "RSA"` for RSA leaf |
 | **After** | `sigRef: sha256WithRSAEncryption` (or openssl spelling); PK remains separate |
-| **Remaining** | Authoritative external CycloneDX JSON-Schema suite not yet in CI |
+| **Remaining (closed by DISC-ADV-008-SCHEMA)** | Authoritative CycloneDX 1.6 JSON Schema now pinned under `core/interop/cbom/schemas/` and enforced in CI (`npm run cbom:schema-validate`). Third-party CycloneDX CLI IV still out of scope (≠ BENCH-04) |
 
 ## ADV-DISC-002 — Certificate signature algorithm
 
