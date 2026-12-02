@@ -68,6 +68,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-B08-001` — `shared/domain/policy/risk-posture.ts` + `core/policy-engine/risk-posture.ts` façade. Labels only (`baseline`/`elevated`/`emergency`); never reopen holds or imply cutover. Negotiation logic stays in `core/policy-engine`.
 
-## Next authorized slice (after B08 IR)
+## B09 follow-on (hybrid/classical-component labels)
 
-Prefer deepen cryptography shared types (e.g. hybrid/classical-component labels) — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.
+`TX-B09-001` — `shared/domain/cryptography/hybrid-composition.ts` + `cri/hybrid-composition.ts` façade. Labels only; **hybrid labeling ≠ assurance** (CRI-04). Full hybrid-assurance analysis stays in `cri/hybrid-assurance-analysis.ts`.
+
+## Next authorized slice (after B09 IR)
+
+Prefer shared migration-phase labels *or* evidence trust-classification helpers — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.

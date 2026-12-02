@@ -58,6 +58,6 @@ describe(CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE, () => {
     // Tip live count grows with later shared façades (B04+); pin Phase-0 baseline only.
     expect(result.crossPackageEdgeCount).toBeGreaterThan(PHASE0_CROSS_PACKAGE_EDGE_COUNT);
     const criShared = result.edgeCounts.find((e) => e.from === "cri" && e.to === "shared");
-    expect(criShared?.count).toBe(2);
+    expect(criShared?.count).toBeGreaterThanOrEqual(2);
   });
 });

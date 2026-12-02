@@ -22,6 +22,7 @@ export const CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE = "CRI-TRANSFORM-01-B05" as
 export const CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE = "CRI-TRANSFORM-01-B06" as const;
 export const CRI_TRANSFORM_AUTHORIZATION_SLICE = "CRI-TRANSFORM-01-B07" as const;
 export const CRI_TRANSFORM_RISK_POSTURE_SLICE = "CRI-TRANSFORM-01-B08" as const;
+export const CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE = "CRI-TRANSFORM-01-B09" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -143,6 +144,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "shared/domain/standards/registry.ts",
       "shared/domain/policy/authorization.ts",
       "shared/domain/policy/risk-posture.ts",
+      "shared/domain/cryptography/hybrid-composition.ts",
       "docs/adr/0002-dual-inventory-sot.md",
       "tests/unit/cri-transform/shared-domain-evidence.test.ts",
       "tests/unit/cri-transform/parameter-identity.test.ts",
@@ -151,6 +153,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/standards-registry.test.ts",
       "tests/unit/cri-transform/authorization-decision.test.ts",
       "tests/unit/cri-transform/risk-posture.test.ts",
+      "tests/unit/cri-transform/hybrid-composition.test.ts",
     ],
   },
   {
@@ -387,6 +390,21 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     notes:
       "Shared baseline/elevated/emergency labels; never reopen holds or authorize cutover. Negotiation logic stays in core/policy-engine.",
     targetHint: "shared/domain/policy/",
+  },
+  {
+    concept: "hybrid-composition-labels",
+    path: "shared/domain/cryptography/hybrid-composition.ts",
+    symbols: [
+      "HybridCompositionRef",
+      "HybridComponentRef",
+      "createHybridCompositionRef",
+      "hybridLabelingImpliesAssurance",
+      "hybridComponentsImplyIndependence",
+      "CRI_HYBRID_COMPOSITION_SCHEMA_VERSION",
+    ],
+    notes:
+      "Hybrid/classical-component labels; labeling ≠ assurance (CRI-04). Full hybrid-assurance analysis stays in cri/.",
+    targetHint: "shared/domain/cryptography/",
   },
   {
     concept: "migration-assurance-lock",
@@ -750,6 +768,7 @@ function main(): void {
       CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE,
       CRI_TRANSFORM_AUTHORIZATION_SLICE,
       CRI_TRANSFORM_RISK_POSTURE_SLICE,
+      CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -766,7 +785,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}: OK`,
   );
 }
 

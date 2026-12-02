@@ -3,6 +3,7 @@
  */
 export * from "./types";
 export * from "./parameter-identity";
+export * from "./hybrid-composition";
 export * from "./ids";
 export * from "./errors";
 export * from "./store";
