@@ -32,7 +32,7 @@
 - [ ] No secrets, home paths with usernames, or API keys on screen
 - [ ] Show **failures** (downgrade / outage) as well as success
 - [ ] Label synthetic data verbally and on-screen
-- [ ] Do not claim independent P0.1 closure or production orchestration
+- [ ] Do not claim production readiness / unqualified P0.1 PASS / production orchestration (P0.1 IR is PASS_WITH_LIMITATIONS only)
 - [ ] Export MP4 (H.264) + optional GIF; place under `docs/media/`
 - [ ] If uploading to GitHub `user-attachments`, update README embed URL
 - [ ] Keep design-partner estate video linked as discovery walkthrough

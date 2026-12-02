@@ -152,4 +152,4 @@ This matches the remediation author’s three-layer model and is an **accepted a
 2. **Must:** Fail-closed parse of `durable-commit.json` (no uncaught `SyntaxError`).
 3. **Should:** Keep documenting that HMAC authenticity ≠ defense against same-UID `private/` writers; optional external trust-key path for stronger models.
 
-Do **not** equate this review with production readiness or certification. Do **not** begin Competitive Benchmark v4 promoting authenticity as a differentiator until ADV-P0-001 is closed and independently retested.
+Do **not** equate this review with production readiness or certification. Historical gate: do **not** begin Competitive Benchmark v4 promoting authenticity as a differentiator until ADV-P0-001 is closed and independently retested. **Later update:** ASSURE-P01-IR closed ADV-P0-001 with **PASS_WITH_LIMITATIONS** — see [`p0-1-independent-reverification-disposition.md`](./p0-1-independent-reverification-disposition.md) and [`next-assurance-milestone.md`](./next-assurance-milestone.md); Bench v4 remains not started and still needs Coordinator re-cut.

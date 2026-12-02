@@ -13,7 +13,7 @@ Follow-ups:
 
 1. **Independent adversarial assurance review** — [`adversarial-assurance-review.md`](./adversarial-assurance-review.md).  
 2. **P0 security remediation** — [`p0-security-remediation.md`](./p0-security-remediation.md): ADV-001/002/003 closed (path containment, trust receipt, independent policy).  
-3. Competitive benchmark **v4** — reassess position vs enterprise migration platforms after independent reverification.
+3. Competitive benchmark **v4** — P0.1 IR no longer blocks planning/citation (**PASS_WITH_LIMITATIONS**); v4 itself remains **not started** and still needs Coordinator re-cut before execution.
 
 ## What this is (and is not)
 
@@ -94,7 +94,7 @@ npm run demo:migration-assurance
 npm run demo:migration-readiness    # also nests a local-first assurance bind (MIG-ASSURE-READINESS-BIND)
 ```
 
-**Readiness bind note:** `demo:migration-readiness` writes a durable assurance run under `<outDir>/assurance/` and surfaces `assuranceBinding` on the readiness report. That is **single-op / local-first** wiring — not fleet orchestration. It does **not** close `ASSURE-P01-IR` (P0.1 independent reverification).
+**Readiness bind note:** `demo:migration-readiness` writes a durable assurance run under `<outDir>/assurance/` and surfaces `assuranceBinding` on the readiness report. That is **single-op / local-first** wiring — not fleet orchestration. ASSURE-P01-IR closed P0.1 containment with **PASS_WITH_LIMITATIONS** (see [`p0-1-independent-reverification-disposition.md`](./p0-1-independent-reverification-disposition.md)); this bind still must **not** be read as production readiness, host-compromise-resistant HMAC, or Bench v4 completion.
 
 ## API surface
 

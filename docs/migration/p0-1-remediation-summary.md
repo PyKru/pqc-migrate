@@ -1,19 +1,20 @@
 # P0.1 Remediation Summary
 
 **Mission:** Close ADV-P0-001 (symlink escape) and torn durable-commit `SyntaxError`; preserve prior P0 remediations; prepare for independent reverification.  
-**Package version:** `0.1.0` (unchanged)
+**Package version:** `0.1.0` (unchanged)  
+**Independent disposition (post-IR):** [`p0-1-independent-reverification-disposition.md`](./p0-1-independent-reverification-disposition.md) — store IR **PASS_WITH_LIMITATIONS** (reviewed tip `1c4012e`). Tip honesty land does **not** self-approve production readiness.
 
 ---
 
-## Findings closed (implementation — not yet independently re-verified)
+## Findings closed
 
-| Finding | Status |
-|---------|--------|
-| ADV-P0-001 symlink escape | **Remediated in code** + adversarial regressions |
-| Torn durable-commit SyntaxError | **Remediated in code** + fail-closed structured errors |
-| Prior ADV-001 string traversal / ADV-002 / ADV-003 | **Preserved** (suites green) |
+| Finding | Implementation | Independent review |
+|---------|----------------|--------------------|
+| ADV-P0-001 symlink escape | **Remediated in code** + adversarial regressions | **Verified closed** (PASS_WITH_LIMITATIONS) |
+| Torn durable-commit SyntaxError | **Remediated in code** + fail-closed structured errors | **Verified closed** (PASS_WITH_LIMITATIONS) |
+| Prior ADV-001 string traversal / ADV-002 / ADV-003 | **Preserved** (suites green) | **Still closed** under re-verify |
 
-Independent closure requires the next milestone reviewer.
+Historical note: this summary originally shipped as implementer remediation evidence awaiting IR. ASSURE-P01-IR later recorded **PASS_WITH_LIMITATIONS** in the Project store; tip milestone / Bench v4 gate language now mirrors that disposition (limitations retained).
 
 ---
 
@@ -58,6 +59,7 @@ No public API break intended: existing exports retained; new helpers/error `reas
 3. **Crash consistency** — process-crash + marker; not power-loss certification.
 4. **Platform** — `O_NOFOLLOW` assumed (Linux/macOS); Windows not claimed.
 5. **Privileged remount / bind-mount races** — user-space cannot fully eliminate.
+6. **IR-P01-01 (Low)** — raw `atomicWrite` may `mkdir` through a symlink intermediate before reject (accepted limitation; optional follow-on hardening).
 
 ---
 
@@ -77,4 +79,5 @@ For **P0.1 — Independent Filesystem Containment and Durable Recovery Reverific
 7. Run: `npm run test:assurance && npm run test:assurance:adversarial && npm run test:assurance:p0 && npm run test:assurance:p0-1 && npm test`
 8. Do **not** declare production readiness; only independent closure of P0.1 blockers.
 
-Release recommendation from implementer: **Ready for independent reverification.**
+Historical implementer recommendation (pre-IR): **Ready for independent reverification.**  
+Post-IR tip status: independently verified with limitations — see disposition doc. Implementer honesty land self-check: **NOT APPROVED**.

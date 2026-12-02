@@ -23,8 +23,8 @@ Classification: **IMPLEMENTED AND TESTED** · **IMPLEMENTED, PARTIALLY TESTED** 
 | Trust receipts = third-party attestation | NOT SUPPORTED | same-UID `private/` writer can replace key |
 | Independent live policy verification | IMPLEMENTED AND TESTED | rejects RSA rewrite |
 | Path string traversal rejection | IMPLEMENTED AND TESTED | p0 + p0-1 |
-| Symlink store escape rejection | IMPLEMENTED AND TESTED | p0-1 suite; **independent reverify pending** |
-| Durable commit fail-closed parse | IMPLEMENTED AND TESTED | p0-1; **independent reverify pending** |
+| Symlink store escape rejection | IMPLEMENTED AND TESTED | p0-1 suite; later ASSURE-P01-IR **PASS_WITH_LIMITATIONS** (see `docs/migration/p0-1-independent-reverification-disposition.md`) |
+| Durable commit fail-closed parse | IMPLEMENTED AND TESTED | p0-1; later ASSURE-P01-IR **PASS_WITH_LIMITATIONS** (same disposition) |
 | Process-crash rollback (child exit 77) | IMPLEMENTED AND TESTED | assurance demo + suite |
 | Power-loss / OS-crash durability | NOT SUPPORTED as proven | process-crash only |
 | Production orchestration / fleet mutator | PLANNED / gap | `production-orchestration-gap-analysis.md` |
@@ -43,5 +43,5 @@ Classification: **IMPLEMENTED AND TESTED** · **IMPLEMENTED, PARTIALLY TESTED** 
 - OpenSSL OQS live PQ execution as a verified differentiator  
 - Independent hybrid-provider interoperability as fully proven  
 - Production orchestration readiness  
-- Independent closure of P0.1 (implemented; separate reviewer required)  
+- Unqualified / certification-grade P0.1 closure (IR is **PASS_WITH_LIMITATIONS** only; limitations must travel)  
 - Enterprise adoption headcount / fake badges  

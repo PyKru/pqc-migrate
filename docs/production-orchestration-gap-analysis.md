@@ -89,7 +89,7 @@ Classifications used below:
 
 **Update (Production-Grade Migration Assurance):** `migration/assurance/*` now produces durable, operation-bound evidence with independent on-disk verification (tamper/stale/mismatch/secret checks). The readiness demo path remains separate; assurance is a focused milestone — **not** full production orchestration.
 
-**Update (MIG-ASSURE-READINESS-BIND):** `npm run demo:migration-readiness` now nests a durable assurance run under `<outDir>/assurance/` and records `assuranceBinding` (operationId, contentSha256, policy fingerprint, `verifyAssuranceStore` outcome) on the readiness report. Fail-closed negatives for wrong content pin / wrong operationId / weaker negotiation are exercised in-demo. This closes the **demo ↔ assurance wiring** gap for **local-first single-op** evidence — it does **not** claim fleet orchestration, auto production replace, or independently verified P0.1 containment (`ASSURE-P01-IR` still open).
+**Update (MIG-ASSURE-READINESS-BIND):** `npm run demo:migration-readiness` now nests a durable assurance run under `<outDir>/assurance/` and records `assuranceBinding` (operationId, contentSha256, policy fingerprint, `verifyAssuranceStore` outcome) on the readiness report. Fail-closed negatives for wrong content pin / wrong operationId / weaker negotiation are exercised in-demo. This closes the **demo ↔ assurance wiring** gap for **local-first single-op** evidence — it does **not** claim fleet orchestration or auto production replace. **Update (ASSURE-P01 tip honesty):** P0.1 containment IR disposition is **PASS_WITH_LIMITATIONS** (tip: `docs/migration/p0-1-independent-reverification-disposition.md`); limitations travel with any citation; Bench v4 remains not started / not complete.
 
 ---
 

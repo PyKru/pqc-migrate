@@ -29,7 +29,7 @@ export interface MigrationArchitectureLayer {
 
 /**
  * Durable assurance bind produced by the readiness demo (local-first single-op).
- * Not fleet orchestration; not a claim of independently verified P0.1 containment.
+ * Not fleet orchestration; not production readiness. P0.1 IR is PASS_WITH_LIMITATIONS only.
  */
 export interface ReadinessAssuranceBinding {
   enabled: true;

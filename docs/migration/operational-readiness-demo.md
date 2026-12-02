@@ -57,7 +57,7 @@ The report’s `assuranceBinding` field records `operationId`, `evidenceContentS
 | Local-first **single-operation** durable evidence under the demo outDir | Fleet / multi-tenant orchestration |
 | Independently verifiable via existing `verifyAssuranceStore` APIs | Third-party certification / FIPS 140-3 |
 | Fail-closed on wrong content pin, wrong operationId, weaker negotiation | Auto production cert/key replace |
-| Honest limitation that **ASSURE-P01-IR** (P0.1 containment IR) remains open | A claim that P0.1 filesystem containment is independently verified |
+| Honest limitation that ASSURE-P01-IR closed **PASS_WITH_LIMITATIONS** only (IR-P01-01 + store-local HMAC / process-crash bounds) — bind stays local-first single-op | An unqualified claim that P0.1 is production-ready, host-compromise-resistant, or Bench v4 complete |
 
 ## Independent verification
 

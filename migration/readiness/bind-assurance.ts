@@ -2,8 +2,9 @@
  * Bind the operational readiness demo to durable migration/assurance evidence.
  *
  * Local-first, single-operation path only — not fleet orchestration and not
- * automatic production cert/key replacement. P0.1 independent reverification
- * of filesystem containment remains a separate reviewer gate.
+ * automatic production cert/key replacement. ASSURE-P01-IR closed P0.1
+ * containment with PASS_WITH_LIMITATIONS — this bind must not be read as
+ * production readiness or an unqualified PASS.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
@@ -82,7 +83,7 @@ export function bindReadinessToAssurance(
   const limitations = [
     "Local-first single-operation assurance bind — not fleet orchestration.",
     "Does not auto-replace production certificates or keys.",
-    "ASSURE-P01-IR (P0.1 filesystem containment independent reverification) remains open — this bind does not claim independently verified containment.",
+    "ASSURE-P01-IR closed P0.1 filesystem containment PASS_WITH_LIMITATIONS only — this bind remains local-first single-op and is not production readiness, host-compromise-resistant HMAC, or Bench v4 completion.",
     "Synthetic subjectBinding (demo estate) — not an organizational assessment grant.",
   ];
 
