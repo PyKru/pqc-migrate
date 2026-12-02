@@ -1,3 +1,9 @@
+/**
+ * Legacy migration-phase union — values align with shared `MigrationPhaseLevel`
+ * (CRI-TRANSFORM-01-B10). Prefer `createMigrationPhaseRef` / shared façade for
+ * new cross-capability contracts; this alias remains for existing callers.
+ * Labels alone never authorize production cutover.
+ */
 export type MigrationPhase =
   | "rsa-legacy"
   | "hybrid-dual"
@@ -98,6 +104,18 @@ export {
 } from "./risk-posture";
 export type { RiskPostureLevel, RiskPostureRef } from "./risk-posture";
 
+/** Shared migration-phase labels façade (CRI-TRANSFORM-01-B10). */
+export {
+  CRI_MIGRATION_PHASE_SCHEMA_VERSION,
+  MIGRATION_PHASE_LEVELS,
+  isMigrationPhaseLevel,
+  createMigrationPhaseRef,
+  compareMigrationPhase,
+  mapLegacyMigrationPhase,
+  migrationPhaseImpliesProductionCutover,
+  migrationPhaseImpliesAutomaticKeyRotation,
+} from "./migration-phase";
+export type { MigrationPhaseLevel, MigrationPhaseRef } from "./migration-phase";
 
 /** Strength ranking used for downgrade detection (higher = stronger negotiated posture). */
 export const ALGORITHM_STRENGTH: Record<string, number> = {

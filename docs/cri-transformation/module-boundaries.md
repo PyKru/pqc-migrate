@@ -72,6 +72,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-B09-001` — `shared/domain/cryptography/hybrid-composition.ts` + `cri/hybrid-composition.ts` façade. Labels only; **hybrid labeling ≠ assurance** (CRI-04). Full hybrid-assurance analysis stays in `cri/hybrid-assurance-analysis.ts`.
 
-## Next authorized slice (after B09 IR)
+## B10 follow-on (migration-phase labels)
 
-Prefer shared migration-phase labels *or* evidence trust-classification helpers — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.
+`TX-B10-001` — `shared/domain/policy/migration-phase.ts` + `core/policy-engine/migration-phase.ts` façade. Labels only (`rsa-legacy`→`pq-only`); never authorize cutover or auto key rotation. `PHASE_META` stays in `core/policy-engine`.
+
+## Next authorized slice (after B10 IR)
+
+Prefer evidence trust-classification helpers *or* shared discovery/collector capability labels — still no mass moves; Model A/B unification still requires ADR 0002 amendment + explicit grant.

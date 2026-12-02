@@ -20,3 +20,16 @@ export {
 } from "./risk-posture";
 
 export type { RiskPostureLevel, RiskPostureRef } from "./risk-posture";
+
+export {
+  CRI_MIGRATION_PHASE_SCHEMA_VERSION,
+  MIGRATION_PHASE_LEVELS,
+  isMigrationPhaseLevel,
+  createMigrationPhaseRef,
+  compareMigrationPhase,
+  mapLegacyMigrationPhase,
+  migrationPhaseImpliesProductionCutover,
+  migrationPhaseImpliesAutomaticKeyRotation,
+} from "./migration-phase";
+
+export type { MigrationPhaseLevel, MigrationPhaseRef } from "./migration-phase";
