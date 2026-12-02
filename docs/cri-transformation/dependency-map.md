@@ -82,6 +82,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | Evidence trust-class helpers + consumers | `shared/domain/evidence/trust-class.ts`; wired via `core/evidence/operation-evidence.ts`, `core/algorithm-registry/hybrid.ts` | `shared/domain/evidence/` |
 | CRI-RI capability façade (TX-P3-RI) | `capabilities/ri/` → `cri/` SoT (boundary + curated façade; no moves) | `capabilities/ri/` |
 | CRI-Discovery capability façade (TX-P4-DISC) | `capabilities/discovery/` → `discovery/` SoT (boundary + curated façade; no moves; no Model A/B merge) | `capabilities/discovery/` |
+| CRI-PQM capability façade (TX-P5-PQM) | `capabilities/pqc_migration/` → `migration/` SoT (planning/assessment only; planning≠execution≠cutover) | `capabilities/pqc_migration/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -104,4 +105,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B10 tip (`b728684`) | **375** | + `core→shared` migration-phase façade |
 | B11 tip (`43119fe`) | **378** | + trust-class helpers + operation-evidence / hybrid-registry consumer edges |
 | B12 tip (`71d0c8b`) | **387** | + `capabilities→cri` RI façade (TX-P3-RI first slice) |
-| B13 tip (expected) | **394** | + `capabilities→discovery` Discovery façade (TX-P4-DISC) |
+| B13 tip (`abd52e7`) | **394** | + `capabilities→discovery` Discovery façade (TX-P4-DISC) |
+| B14 tip (expected) | **402** | + `capabilities→migration` PQM façade (TX-P5-PQM; planning/assessment only) |

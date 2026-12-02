@@ -5,19 +5,19 @@
 | Mandate | **CRI-TRANSFORM-01** |
 | Repository | `pqc-migrate` (rename to `cri` = final milestone only) |
 | Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
-| B11 tip (IR) | `43119fe` → **PASS** |
-| B12 tip (IR) | `71d0c8b8e2cca3ce03d37ad719c54c730a20dc5f` → **PASS** |
-| B12 implementation | `50ac4fb66d5b1a58d88cf9f6f8da007ad405819a` |
+| B12 tip (IR) | `71d0c8b` → **PASS** |
+| B13 tip (IR) | `abd52e72e7cd2fa2515616fee417fc7add758fc1` → **PASS** |
 | B13 implementation | `b5e28d9330c79aba3ccb1ea8882f8876a37563c1` |
+| B14 implementation | pending commit on this branch |
 | Ledger opened | 2026-12-02 |
 
-Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/ri/` · `capabilities/discovery/` · `scripts/cri-module-boundaries.ts`
+Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration}/`
 
 ## Holds (unchanged)
 
 CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZED` · no prod crypto migrate · no verdict rewrites · no CVR weaken · rename deferred.
 
-> Transform TX-P3-RI / TX-P4-DISC capability façades ≠ product Phase-3 hold.
+> Transform capability façades (TX-P3-RI / TX-P4-DISC / TX-P5-PQM) ≠ product Phase-3 hold.
 
 ---
 
@@ -25,13 +25,14 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 
 | Task ID | Review / notes | Status |
 |---|---|---|
-| TX-P0-001…002 | Phase-0 **352**; tip B12 **387** / B13 **394** | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-001…002 | Phase-0 **352**; tip B13 **394** / B14 **402** | `VERIFIED_WITH_LIMITATIONS` |
 | TX-P0-003 | Dual inventory labels only (ADR 0002); merge deferred | `DISCOVERED` |
-| TX-B01-* … TX-B12-001 | Shared domain + RI façade | `VERIFIED` |
-| TX-P3-RI | `capabilities/ri` boundary + façade (no moves) | `IN_PROGRESS` |
-| TX-P4-DISC | `capabilities/discovery` boundary + façade (no moves) | `IN_PROGRESS` |
-| TX-B13-001 | Discovery capability boundary/façade (`b5e28d9`) | `IMPLEMENTED_PENDING_REVIEW` |
-| TX-P3-PQM…TX-P6-ASR | Other capability phase rows | `DISCOVERED` |
+| TX-B01-* … TX-B13-001 | Shared domain + RI/Discovery façades | `VERIFIED` |
+| TX-P3-RI | `capabilities/ri` boundary + façade | `IN_PROGRESS` |
+| TX-P4-DISC | `capabilities/discovery` boundary + façade | `IN_PROGRESS` |
+| TX-P5-PQM | `capabilities/pqc_migration` planning/assessment façade | `IN_PROGRESS` |
+| TX-B14-001 | PQM capability boundary/façade | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-P6-ASR | Assurance capability extraction | `DISCOVERED` |
 | TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
 
 ---
@@ -40,15 +41,15 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 
 | Batch | Tip | IR |
 |---|---|---|
-| B01–B11 | prior tips | PASS / PASS_WITH_LIMITATIONS |
-| B12 | `71d0c8b` | **PASS** |
+| B01–B12 | prior tips | PASS / PASS_WITH_LIMITATIONS |
+| B13 | `abd52e7` | **PASS** |
 
-### B13 (this tip — pending IR)
+### B14 (this tip — pending IR)
 
 | Field | Value |
 |---|---|
-| Batch ID | **CRI-TRANSFORM-01-B13** |
-| Scope | TX-P4-DISC **small reversible first slice**: non-empty `capabilities/discovery/` package boundary + curated façade over `discovery/` SoT (orchestrator, Model B inventory labels, classify, prioritize). **No** file moves, **no** dual-inventory merge, **no** rename, **no** mass moves. Holds unchanged. |
-| Out of scope | Moving `discovery/*`; Model A/B unification; PQM façade (next); hold reopen. |
+| Batch ID | **CRI-TRANSFORM-01-B14** |
+| Scope | TX-P5-PQM **small reversible first slice**: non-empty `capabilities/pqc_migration/` boundary + curated façade over `migration/` (**planning + assessment + Model A labels**). Planning ≠ execution ≠ cutover; **no** production migrate auth; execution APIs **not** re-exported. No file moves / dual-inventory merge / rename. Holds unchanged. |
+| Out of scope | Moving `migration/*`; re-exporting `migration/execution`; Assurance façade; hold reopen. |
 
-Update after Independent Review of B13.
+Update after Independent Review of B14.

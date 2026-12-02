@@ -88,6 +88,10 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-P4-DISC` / `TX-B13-001` — non-empty `capabilities/discovery/` package boundary + curated façade over existing `discovery/` SoT. **No** file moves. **No** Model A/B merge (ADR 0002). Parallel pattern to B12 RI façade.
 
-## Next authorized slice (after B13 IR)
+## B14 follow-on (TX-P5-PQM first slice — PQM boundary + façade)
 
-Prefer PQM façade (`capabilities/pqc_migration`) *or* next reversible single-module RI/Discovery extraction — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B14-001` — non-empty `capabilities/pqc_migration/` package boundary + curated façade over `migration/` SoT (**planning + assessment + Model A labels** only). Planning ≠ execution ≠ cutover; no production migrate auth. Execution APIs stay in `migration/execution`.
+
+## Next authorized slice (after B14 IR)
+
+Prefer Assurance façade (`capabilities/assurance`) *or* next reversible single-module extraction under ri/discovery/pqm — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
