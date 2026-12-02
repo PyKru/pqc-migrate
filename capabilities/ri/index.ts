@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B23 leaves).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B24 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -14,6 +14,7 @@ export {
   CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE,
   CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE,
   CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE,
+  CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
@@ -22,6 +23,7 @@ export {
   CRI_RI_LEAF_EXTRACT_BROKER_CUSTODY,
   CRI_RI_LEAF_EXTRACT_CLASSIFICATION,
   CRI_RI_LEAF_EXTRACT_CONTROLLED_PILOT,
+  CRI_RI_LEAF_EXTRACT_ENG17_IR_LIMITATIONS,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
@@ -31,6 +33,7 @@ export type {
   CriRiLeafExtractBrokerCustodyStatus,
   CriRiLeafExtractClassificationStatus,
   CriRiLeafExtractControlledPilotStatus,
+  CriRiLeafExtractEng17IrLimitationsStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
@@ -96,6 +99,31 @@ export {
   assertControlledPilotEvidenceConsistent,
 } from "./controlled-pilot-acceptance";
 export type { ControlledPilotAcceptanceEvidence } from "./controlled-pilot-acceptance";
+
+/** B24 leaf extract — ENG-17 IR limitations honesty SoT now lives here. */
+export {
+  ENG17_IR_LIMITATIONS_SLICE,
+  ENG17_IR_LIMITATIONS_HONESTY_STATUS,
+  ENG17_IR_LIMITATIONS_RETENTION_STATUS,
+  ENG17_IR_LIMITATION_IDS,
+  ENG17_IR_LIMITATION_POSTURE,
+  ENG17_RETAINED_ENG16_LOW_RESIDUALS,
+  ENG17_IR_SPONSOR_CHECKLIST_ITEMS,
+  ENG17_IR_CHECKBOX_UNCHECKED,
+  ENG17_IR_STRING_LOCK_CLASS,
+  ENG17_IR_NON_CLAIMS,
+  ENG17_IR_PACK_DOCUMENTS,
+  ENG17_IR_EVIDENCE_PATH,
+  ENG17_IR_PINNED_ASSESSMENT,
+  buildEng17IrLimitationsEvidence,
+  eng17IrLimitationsDigest,
+  readEng17IrLimitationsEvidenceFile,
+  assertEng17IrLimitationsEvidenceConsistent,
+} from "./eng17-ir-limitations";
+export type {
+  Eng17IrLimitationId,
+  Eng17IrLimitationsEvidence,
+} from "./eng17-ir-limitations";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {

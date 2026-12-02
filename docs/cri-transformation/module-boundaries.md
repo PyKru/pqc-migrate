@@ -126,8 +126,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B23 follow-on (TX-P3-RI sixth leaf extract — `controlled-pilot-acceptance`)
 
-`TX-P3-RI` / `TX-B23-001` — sixth reversible leaf extract (same pattern): SoT for controlled-pilot operational acceptance assessment lock (ENG-17) moves to `capabilities/ri/controlled-pilot-acceptance.ts`; `cri/controlled-pilot-acceptance.ts` becomes a compatibility re-export. Assessment-only; explicit non-claims keep Phase 3 / CRI-00 / BENCH unauthorized.
+`TX-P3-RI` / `TX-B23-001` — sixth reversible leaf extract (same pattern): SoT for controlled-pilot operational acceptance assessment lock (ENG-17) moves to `capabilities/ri/controlled-pilot-acceptance.ts`; `cri/controlled-pilot-acceptance.ts` becomes a compatibility re-export. Assessment-only; explicit non-claims keep Phase 3 / CRI-00 / BENCH unauthorized. **IR PASS** on `60f6672`.
 
-## Next authorized slice (after B23 IR)
+## B24 follow-on (TX-P3-RI seventh leaf extract — `eng17-ir-limitations`)
+
+`TX-P3-RI` / `TX-B24-001` — seventh reversible leaf extract (same pattern): SoT for ENG-17 IR limitations honesty lock (L-IR17-01…03) moves to `capabilities/ri/eng17-ir-limitations.ts`; `cri/eng17-ir-limitations.ts` becomes a compatibility re-export. Sibling dependency on B23 `controlled-pilot-acceptance` leaf retained. Assessment-only; does not invent owners or authorize Phase 3 / BENCH.
+
+## Next authorized slice (after B24 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

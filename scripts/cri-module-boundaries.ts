@@ -46,6 +46,8 @@ export const CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE =
   "CRI-TRANSFORM-01-B22" as const;
 export const CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE =
   "CRI-TRANSFORM-01-B23" as const;
+export const CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE =
+  "CRI-TRANSFORM-01-B24" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -109,7 +111,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "cri",
     capability: "CRI-RI",
     responsibility:
-      "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates. Primary TX-P3-RI SoT; B18–B23 extracted leaves (errors, ids, operator-auth, broker-custody-receipt, classification-consistency, controlled-pilot-acceptance) → capabilities/ri with compat re-exports here.",
+      "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates. Primary TX-P3-RI SoT; B18–B24 extracted leaves (errors, ids, operator-auth, broker-custody-receipt, classification-consistency, controlled-pilot-acceptance, eng17-ir-limitations) → capabilities/ri with compat re-exports here.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "cri/types.ts",
@@ -126,8 +128,10 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "capabilities/ri/broker-custody-receipt.ts",
       "capabilities/ri/classification-consistency.ts",
       "capabilities/ri/controlled-pilot-acceptance.ts",
+      "capabilities/ri/eng17-ir-limitations.ts",
       "cri/classification-consistency.ts",
       "cri/controlled-pilot-acceptance.ts",
+      "cri/eng17-ir-limitations.ts",
       "tests/unit/cri/",
     ],
   },
@@ -135,7 +139,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "capabilities",
     capability: "CRI-RI",
     responsibility:
-      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18–B23: reversible leaves under capabilities/ri with cri/ compat re-exports; no mass moves.",
+      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18–B24: reversible leaves under capabilities/ri with cri/ compat re-exports; no mass moves.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "capabilities/ri/boundary.ts",
@@ -146,12 +150,14 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "capabilities/ri/broker-custody-receipt.ts",
       "capabilities/ri/classification-consistency.ts",
       "capabilities/ri/controlled-pilot-acceptance.ts",
+      "capabilities/ri/eng17-ir-limitations.ts",
       "cri/errors.ts",
       "cri/ids.ts",
       "cri/operator-auth.ts",
       "cri/broker-custody-receipt.ts",
       "cri/classification-consistency.ts",
       "cri/controlled-pilot-acceptance.ts",
+      "cri/eng17-ir-limitations.ts",
       "capabilities/discovery/boundary.ts",
       "capabilities/discovery/index.ts",
       "capabilities/pqc_migration/boundary.ts",
@@ -167,6 +173,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/ri-leaf-broker-custody-extract.test.ts",
       "tests/unit/cri-transform/ri-leaf-classification-extract.test.ts",
       "tests/unit/cri-transform/ri-leaf-controlled-pilot-extract.test.ts",
+      "tests/unit/cri-transform/ri-leaf-eng17-ir-limitations-extract.test.ts",
       "tests/unit/cri-transform/discovery-capability-facade.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
@@ -233,6 +240,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "capabilities/ri/broker-custody-receipt.ts",
       "capabilities/ri/classification-consistency.ts",
       "capabilities/ri/controlled-pilot-acceptance.ts",
+      "capabilities/ri/eng17-ir-limitations.ts",
       "capabilities/discovery/boundary.ts",
       "capabilities/pqc_migration/boundary.ts",
       "capabilities/assurance/boundary.ts",
@@ -255,6 +263,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/ri-leaf-broker-custody-extract.test.ts",
       "tests/unit/cri-transform/ri-leaf-classification-extract.test.ts",
       "tests/unit/cri-transform/ri-leaf-controlled-pilot-extract.test.ts",
+      "tests/unit/cri-transform/ri-leaf-eng17-ir-limitations-extract.test.ts",
       "tests/unit/cri-transform/discovery-capability-facade.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
@@ -581,9 +590,11 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
       "CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE",
       "CRI_RI_LEAF_EXTRACT_CONTROLLED_PILOT",
       "CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE",
+      "CRI_RI_LEAF_EXTRACT_ENG17_IR_LIMITATIONS",
+      "CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE",
     ],
     notes:
-      "TX-P3-RI: boundary + façade over cri/; B18–B23 leaf extracts with cri/ compat re-exports. No mass moves; no CRI-01/02 assurance expansion.",
+      "TX-P3-RI: boundary + façade over cri/; B18–B24 leaf extracts with cri/ compat re-exports. No mass moves; no CRI-01/02 assurance expansion.",
     targetHint: "capabilities/ri/",
   },
   {
@@ -667,6 +678,21 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     ],
     notes:
       "B23 leaf SoT for controlled-pilot acceptance assessment lock; cri/controlled-pilot-acceptance.ts is compatibility re-export only. Assessment-only; does not authorize Phase 3.",
+    targetHint: "capabilities/ri/",
+  },
+  {
+    concept: "cri-ri-eng17-ir-limitations-leaf",
+    path: "capabilities/ri/eng17-ir-limitations.ts",
+    symbols: [
+      "buildEng17IrLimitationsEvidence",
+      "eng17IrLimitationsDigest",
+      "assertEng17IrLimitationsEvidenceConsistent",
+      "ENG17_IR_LIMITATIONS_HONESTY_STATUS",
+      "ENG17_IR_NON_CLAIMS",
+      "Eng17IrLimitationsEvidence",
+    ],
+    notes:
+      "B24 leaf SoT for ENG-17 IR limitations honesty lock; cri/eng17-ir-limitations.ts is compatibility re-export only. Assessment-only; does not authorize Phase 3.",
     targetHint: "capabilities/ri/",
   },
   {
@@ -1147,6 +1173,7 @@ function main(): void {
       CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE,
       CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE,
       CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE,
+      CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -1163,7 +1190,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}+${CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE}+${CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}+${CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE}+${CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE}+${CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE}: OK`,
   );
 }
 
