@@ -33,9 +33,11 @@ Set (Cursor secrets use the `PQC_CLOUD_KMS_*` names):
 | `PQC_PRODUCTION` | `1` to enforce go/no-go |
 
 ```bash
-npm run cloud-kms:mock-evidence   # always
-npm run cloud-kms:soak-evidence   # requires AWS or LocalStack
-npm run custody:production-check  # with PQC_PRODUCTION=1
+npm run cloud-kms:mock-evidence              # always (live: false)
+npm run test:cloud-kms-soak                  # endurance harness unit tests
+npm run cloud-kms:soak-endurance-fixture     # account-less fixture self-check (does not write soak evidence)
+npm run cloud-kms:soak-evidence              # requires AWS or LocalStack; PQC_CLOUD_KMS_SOAK_ITERATIONS (default 5)
+npm run custody:production-check             # with PQC_PRODUCTION=1
 ```
 
 ## Configure vendor PKCS#11 (hardware)
@@ -51,9 +53,10 @@ SoftHSM remains the CI **fixture**. For production mode SoftHSM is rejected unle
 ## Promote GATE `0.2.0-cloud`
 
 1. Mock evidence on disk  
-2. Soak evidence with `live: true` and `roundTripOk: true`  
+2. Soak evidence from the endurance harness with `live: true` and `roundTripOk: true` (fixture-mock reports are ineligible)  
 3. Update `gates/hsm-kms/GATE.md` product version to `0.2.0-cloud` in the same change as the soak artifact  
 4. Keep `certifiedClaimAllowed: false` / FIPS not claimed  
+5. SoftHSM remains a software fixture — soak promotion is cloud-KMS only  
 
 ## Honesty
 

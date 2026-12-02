@@ -76,7 +76,7 @@ Statuses are updated only when the named **gate** passes its exit criteria (or e
 | ID | Limitation | Metric | Gate | Status | Next |
 |----|------------|--------|------|--------|------|
 | L-HSM-01 | Sealed software HSM remains; SoftHSM PKCS#11 is a **software fixture** for classical RSA — not hardware validated | capability matrix + `hardwareBacked:false` + integration test | `gates/hsm-kms` | **partial** | Vendor hardware PKCS#11 still open; SoftHSM stays fixture-only |
-| L-HSM-02 | Cloud path: mock + **AWS KMS live adapter**; soak may be LocalStack/AWS | Mock `live:false`; soak JSON `live:true` + roundTrip; production check with `PQC_PRODUCTION=1` | `gates/hsm-kms` | **partial** | Record soak (`npm run cloud-kms:soak-evidence`); promote GATE to `0.2.0-cloud` when soak on disk; real AWS for customer prod |
+| L-HSM-02 | Cloud path: mock + **AWS KMS live adapter**; soak may be LocalStack/AWS | Mock `live:false`; soak JSON `live:true` + roundTrip; endurance harness iterations; production check with `PQC_PRODUCTION=1` | `gates/hsm-kms` | **partial** | Endurance harness landed (`npm run test:cloud-kms-soak`); record live soak (`npm run cloud-kms:soak-evidence`) and promote GATE to `0.2.0-cloud` only when soak on disk; real AWS for customer prod; SoftHSM stays fixture |
 | L-HSM-03 | Secrets must never appear in describe/public APIs | Non-export asserts in gate | `gates/hsm-kms` | **mitigated** | Retain asserts across vendor adapters |
 | L-HSM-04 | SoftHSM/PKCS#11 may be absent in some CI images | `gate-hsm-kms` installs SoftHSM2; `PQC_REQUIRE_SOFTHSM=1` fails if missing | `gates/hsm-kms` | **mitigated** | Keep apt packages documented; local/dev may still soft-skip without SoftHSM |
 

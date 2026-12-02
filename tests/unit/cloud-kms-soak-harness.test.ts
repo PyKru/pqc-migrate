@@ -1,0 +1,125 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import {
+  computeLatencyStats,
+  isSoakPromotionCandidate,
+  runCloudKmsSoakHarness,
+} from "../../core/providers/cloud-kms-soak-harness";
+
+describe("cloud-kms soak endurance harness (L-HSM-SOAK)", () => {
+  const prev: Record<string, string | undefined> = {};
+
+  beforeEach(() => {
+    for (const k of [
+      "PQC_CLOUD_KMS_PROVIDER",
+      "PQC_CLOUD_KMS_KEY_ID",
+      "PQC_CLOUD_KMS_ENDPOINT",
+      "PQC_CLOUD_KMS_SOAK_ITERATIONS",
+      "PQC_KMS_STORE_DIR",
+      "PQC_CLOUD_KMS_STORE_DIR",
+    ]) {
+      prev[k] = process.env[k];
+    }
+    process.env.PQC_KMS_STORE_DIR = mkdtempSync(
+      path.join(tmpdir(), "soak-harness-"),
+    );
+  });
+
+  afterEach(() => {
+    for (const [k, v] of Object.entries(prev)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  });
+
+  it("computeLatencyStats returns stable percentiles", () => {
+    const stats = computeLatencyStats([10, 20, 30, 40, 50]);
+    expect(stats.samples).toBe(5);
+    expect(stats.min).toBe(10);
+    expect(stats.max).toBe(50);
+    expect(stats.p50).toBeGreaterThan(0);
+    expect(stats.p95).toBeGreaterThanOrEqual(stats.p50);
+  });
+
+  it("fixture-mock endurance never claims live or GATE promotion", async () => {
+    const report = await runCloudKmsSoakHarness({
+      fixtureMock: true,
+      iterations: 5,
+      aliasPrefix: "unit-fixture",
+    });
+
+    expect(report.schemaVersion).toBe(1);
+    expect(report.mode).toBe("fixture-mock");
+    expect(report.live).toBe(false);
+    expect(report.backend).toBe("mock");
+    expect(report.iterationsRequested).toBe(5);
+    expect(report.iterationsCompleted).toBe(5);
+    expect(report.iterationsPassed).toBe(5);
+    expect(report.iterationsFailed).toBe(0);
+    expect(report.roundTripOk).toBe(true);
+    expect(report.promotionEligible).toBe(false);
+    expect(isSoakPromotionCandidate(report)).toBe(false);
+    expect(report.latencyMs.total.samples).toBe(5);
+    expect(report.honesty).toMatch(/live: false/i);
+    expect(report.honesty).toMatch(/SoftHSM/i);
+    for (const iter of report.iterations) {
+      expect(iter.ok).toBe(true);
+      expect(iter.provider).toBe("cloud-kms-mock");
+      expect(iter.secretsInDescribe).toBe(false);
+    }
+  });
+
+  it("respects PQC_CLOUD_KMS_SOAK_ITERATIONS for fixture runs", async () => {
+    process.env.PQC_CLOUD_KMS_SOAK_ITERATIONS = "3";
+    const report = await runCloudKmsSoakHarness({ fixtureMock: true });
+    expect(report.iterationsRequested).toBe(3);
+    expect(report.iterationsCompleted).toBe(3);
+  });
+
+  it("maxDurationMs can stop early without inventing live promotion", async () => {
+    const report = await runCloudKmsSoakHarness({
+      fixtureMock: true,
+      iterations: 50,
+      maxDurationMs: 1,
+      aliasPrefix: "budget",
+    });
+    expect(report.live).toBe(false);
+    expect(report.promotionEligible).toBe(false);
+    expect(report.iterationsCompleted).toBeLessThanOrEqual(50);
+    // Early stop ⇒ not all requested iterations completed ⇒ not promotion-eligible path
+    if (report.iterationsCompleted < report.iterationsRequested) {
+      expect(report.promotionEligible).toBe(false);
+    }
+  });
+
+  it("isSoakPromotionCandidate is fail-closed on mock-shaped evidence", () => {
+    expect(
+      isSoakPromotionCandidate({
+        live: false,
+        roundTripOk: true,
+        promotionEligible: false,
+      }),
+    ).toBe(false);
+    expect(
+      isSoakPromotionCandidate({
+        live: true,
+        roundTripOk: false,
+      }),
+    ).toBe(false);
+    expect(
+      isSoakPromotionCandidate({
+        live: true,
+        roundTripOk: true,
+        promotionEligible: false,
+      }),
+    ).toBe(false);
+    expect(
+      isSoakPromotionCandidate({
+        live: true,
+        roundTripOk: true,
+      }),
+    ).toBe(true);
+  });
+});

@@ -50,7 +50,8 @@ Evidence ID · product version · git SHA · UTC timestamp · OS · Node.js · c
 | EV-ESTATE | Enterprise estate assessment (elevated) | `npm run estate:assess -- --posture elevated` | 0 | synthetic estate | `docs/evidence/enterprise-estate-latest.json` | Scores ≠ security guarantee; posture ≠ break proof |
 | EV-ACCEPT | Pilot acceptance snapshot | `npm run pilot:acceptance-snapshot -- --posture elevated` | 0 | synthetic | `docs/evidence/pilot-acceptance-snapshot.json` · [`enterprise-pilot-acceptance.md`](../pilot/enterprise-pilot-acceptance.md) | CONDITIONAL ACCEPT |
 | EV-CLOUD-MOCK | Account-less cloud KMS mock | `npm run cloud-kms:mock-evidence` | 0 | `cloud-kms-mock` SIMULATED | `docs/evidence/cloud-kms-mock-latest.json` | `live: false` — not AWS |
-| EV-CLOUD-SOAK | Live AWS/LocalStack soak | `npm run cloud-kms:soak-evidence` | **SKIPPED** (no credentials / no artifact) | `aws-kms` | `docs/evidence/cloud-kms-soak-latest.json` **absent** | Not LIVE-SERVICE-VERIFIED |
+| EV-CLOUD-SOAK-HARNESS | Soak/endurance harness unit + fixture | `npm run test:cloud-kms-soak` · `npm run cloud-kms:soak-endurance-fixture` | 0 | harness fixture | (no soak artifact written) | Fixture ≠ live; SoftHSM fixture-only |
+| EV-CLOUD-SOAK | Live AWS/LocalStack soak | `npm run cloud-kms:soak-evidence` | **SKIPPED** (no credentials / no artifact) | `aws-kms` | `docs/evidence/cloud-kms-soak-latest.json` **absent** | Not LIVE-SERVICE-VERIFIED; harness ready |
 | EV-FUZZ | Security fuzz / corpus | `npm run test:fuzz` | 0 | n/a | `tests/security/` | Lab corpus |
 | EV-LINT | ESLint | `npm run lint` | 0 (warnings only) | n/a | stdout | 5 unused-var warnings |
 | EV-BUILD | Next.js production build | `npm run build` | 0 | n/a | `.next/` | n/a |
@@ -66,7 +67,7 @@ Evidence ID · product version · git SHA · UTC timestamp · OS · Node.js · c
 | `enterprise-estate-latest.json` | 2026-11-30T05:26:32.564Z (`assessedAt`) | discoveryTotal **45** · org score **64** · maturity **3** · posture **elevated** |
 | `pilot-acceptance-snapshot.json` | 2026-11-30T05:26:35.334Z | baseline org 54 → elevated 64 |
 | `cloud-kms-mock-latest.json` | 2026-11-30T05:26:36.667Z | `live: false` |
-| `cloud-kms-soak-latest.json` | — | **Not present** — soak skipped |
+| `cloud-kms-soak-latest.json` | — | **Not present** — live soak skipped (endurance harness available; fixture self-check does not write this file) |
 
 ---
 

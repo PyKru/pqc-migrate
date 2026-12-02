@@ -1,23 +1,21 @@
 #!/usr/bin/env tsx
 /**
- * Live cloud KMS soak evidence (AWS or LocalStack).
+ * Live cloud KMS soak / endurance evidence (AWS or LocalStack).
  * Requires PQC_CLOUD_KMS_KEY_ID + credentials (or LocalStack endpoint).
+ *
+ * Endurance: set PQC_CLOUD_KMS_SOAK_ITERATIONS (default 5). Fixture-mock is
+ * refused here — use unit tests / `cloud-kms:mock-evidence` for simulated paths.
+ * SoftHSM remains a software fixture and is not exercised by this script.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import {
-  CLOUD_KMS_TRACK,
-  cloudKmsAssertDescribeHasNoSecrets,
-  cloudKmsCreateKey,
-  cloudKmsDecapsulate,
-  cloudKmsDescribeKey,
-  cloudKmsEncapsulate,
-  cloudKmsTrackStatus,
-  resolveCloudKmsBackend,
-} from "../core/providers/cloud-kms-adapter";
 import { awsKmsConfigFromEnv, awsKmsProbe, createAwsKmsClient } from "../core/providers/aws-kms-live";
+import {
+  isSoakPromotionCandidate,
+  runCloudKmsSoakHarness,
+} from "../core/providers/cloud-kms-soak-harness";
 import { CreateKeyCommand } from "@aws-sdk/client-kms";
 
 async function ensureKeyId(): Promise<string> {
@@ -62,39 +60,43 @@ async function main() {
     process.exit(2);
   }
 
-  const alias = `soak-${Date.now()}`;
-  const created = await cloudKmsCreateKey(alias);
-  const described = cloudKmsDescribeKey(alias);
-  cloudKmsAssertDescribeHasNoSecrets(alias);
-  const { cipherText, sharedSecret } = await cloudKmsEncapsulate(alias);
-  const roundTrip = await cloudKmsDecapsulate(alias, cipherText);
-  const ok = Buffer.from(roundTrip).equals(Buffer.from(sharedSecret));
+  const report = await runCloudKmsSoakHarness({
+    aliasPrefix: "soak",
+  });
+
+  if (report.mode !== "live" || report.live !== true) {
+    console.error(
+      JSON.stringify(
+        {
+          ok: false,
+          error:
+            "cloud-kms:soak-evidence refused non-live / fixture-mock result — configure AWS or LocalStack",
+          reportMode: report.mode,
+          live: report.live,
+        },
+        null,
+        2,
+      ),
+    );
+    process.exit(3);
+  }
 
   const evidence = {
-    productVersion: "0.1.0",
-    custodyTrack: CLOUD_KMS_TRACK,
-    generatedAt: new Date().toISOString(),
-    live: true,
-    backend: resolveCloudKmsBackend(),
-    endpoint: process.env.PQC_CLOUD_KMS_ENDPOINT || null,
-    localStack: Boolean(process.env.PQC_CLOUD_KMS_ENDPOINT),
+    ...report,
     keyId,
     probe,
-    alias,
-    created: {
-      kemId: created.kemId,
-      exportable: created.exportable,
-      provider: created.provider,
-      live: created.live,
+    /** Backward-compatible single-shot summary fields for custody-status / GATE. */
+    generatedAt: report.finishedAt,
+    endurance: {
+      schemaVersion: report.schemaVersion,
+      iterationsRequested: report.iterationsRequested,
+      iterationsPassed: report.iterationsPassed,
+      iterationsFailed: report.iterationsFailed,
+      latencyMs: report.latencyMs,
     },
-    describeProvider: described.provider,
-    describeLive: described.live,
-    secretsInDescribe: false,
-    roundTripOk: ok,
-    trackStatus: await cloudKmsTrackStatus(),
-    honesty: process.env.PQC_CLOUD_KMS_ENDPOINT
-      ? "Live soak against LocalStack KMS API — proves adapter wiring. Attach a real AWS account soak for customer production cutover."
-      : "Live soak against AWS KMS — still not a FIPS whole-product claim.",
+    gatePromotionCandidate: isSoakPromotionCandidate(report),
+    note:
+      "Commit this artifact only from a live AWS/LocalStack run. Promote GATE 0.2.0-cloud in the same change when gatePromotionCandidate is true. SoftHSM ≠ hardware.",
   };
 
   const outDir = path.join(__dirname, "../docs/evidence");
@@ -108,7 +110,7 @@ async function main() {
       2,
     ),
   );
-  if (!ok) process.exit(1);
+  if (!report.roundTripOk || report.iterationsFailed > 0) process.exit(1);
 }
 
 main().catch((err) => {

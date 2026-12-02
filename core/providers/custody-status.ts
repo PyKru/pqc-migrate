@@ -51,8 +51,17 @@ function soakRecorded(): boolean {
   try {
     const p = path.resolve(process.cwd(), "docs/evidence/cloud-kms-soak-latest.json");
     if (!existsSync(p)) return false;
-    const j = JSON.parse(readFileSync(p, "utf8")) as { live?: boolean; roundTripOk?: boolean };
-    return j.live === true && j.roundTripOk === true;
+    const j = JSON.parse(readFileSync(p, "utf8")) as {
+      live?: boolean;
+      roundTripOk?: boolean;
+      mode?: string;
+      promotionEligible?: boolean;
+    };
+    // Fixture-mock / non-live artifacts never count as soak-recorded.
+    if (j.live !== true || j.roundTripOk !== true) return false;
+    if (j.mode === "fixture-mock") return false;
+    if (j.promotionEligible === false) return false;
+    return true;
   } catch {
     return false;
   }

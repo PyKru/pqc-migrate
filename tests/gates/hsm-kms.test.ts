@@ -120,5 +120,20 @@ describe("gate:hsm-kms (independent product enterprise-key-custody)", () => {
     expect(body).toMatch(/aws-kms|LocalStack/i);
     expect(body).toContain("cloud-kms-soak");
     expect(body).toContain("production-custody");
+    expect(body).toMatch(/endurance|soak harness/i);
+    expect(body).toContain("PQC_CLOUD_KMS_SOAK_ITERATIONS");
+  });
+
+  it("does not promote product version to 0.2.0-cloud without soak artifact on disk", () => {
+    const body = readFileSync(
+      path.resolve(__dirname, "../../gates/hsm-kms/GATE.md"),
+      "utf8",
+    );
+    expect(body).toContain(
+      "0.1.0-software-sealed+pkcs11-softhsm+cloud-kms",
+    );
+    expect(body).not.toMatch(
+      /\*\*Product version:\*\* `0\.2\.0-cloud`/,
+    );
   });
 });

@@ -31,6 +31,8 @@
     "pilot:acceptance-snapshot": "tsx scripts/pilot-acceptance-snapshot.ts",
     "cloud-kms:mock-evidence": "tsx scripts/cloud-kms-mock-evidence.ts",
     "cloud-kms:soak-evidence": "tsx scripts/cloud-kms-soak-evidence.ts",
+    "cloud-kms:soak-endurance-fixture": "tsx scripts/cloud-kms-soak-endurance-fixture.ts",
+    "test:cloud-kms-soak": "vitest run tests/unit/cloud-kms-soak-harness.test.ts",
     "custody:production-check": "tsx scripts/custody-production-check.ts",
     "test:estate": "vitest run tests/integration/enterprise-estate.test.ts",
     "limitations:status": "tsx scripts/limitations-status.ts",

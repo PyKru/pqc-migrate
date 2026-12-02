@@ -1,0 +1,330 @@
+/**
+ * Cloud KMS soak / endurance harness (L-HSM-SOAK).
+ *
+ * Runs N create → describe → encapsulate → decapsulate iterations against the
+ * active cloud-KMS backend (live AWS/LocalStack or explicit fixture-mock).
+ *
+ * Honesty:
+ * - Fixture-mock mode never sets `live: true` and is never promotion-eligible.
+ * - SoftHSM is unrelated — remains a software PKCS#11 fixture only.
+ * - GATE `0.2.0-cloud` still requires a recorded soak artifact with
+ *   `live: true` + `roundTripOk: true` (and, for endurance, all iterations pass).
+ */
+import {
+  CLOUD_KMS_TRACK,
+  cloudKmsAssertDescribeHasNoSecrets,
+  cloudKmsCreateKey,
+  cloudKmsDecapsulate,
+  cloudKmsDescribeKey,
+  cloudKmsEncapsulate,
+  cloudKmsTrackStatus,
+  resolveCloudKmsBackend,
+  type CloudKmsBackend,
+} from "./cloud-kms-adapter";
+
+export const CLOUD_KMS_SOAK_SCHEMA_VERSION = 1 as const;
+
+export type SoakHarnessMode = "live" | "fixture-mock";
+
+export interface SoakLatencyStats {
+  min: number;
+  max: number;
+  mean: number;
+  p50: number;
+  p95: number;
+  samples: number;
+}
+
+export interface SoakIterationResult {
+  index: number;
+  alias: string;
+  ok: boolean;
+  roundTripOk: boolean;
+  secretsInDescribe: boolean;
+  createMs: number;
+  encapsulateMs: number;
+  decapsulateMs: number;
+  totalMs: number;
+  provider: string;
+  error?: string;
+}
+
+export interface CloudKmsSoakEnduranceReport {
+  schemaVersion: typeof CLOUD_KMS_SOAK_SCHEMA_VERSION;
+  productVersion: "0.1.0";
+  custodyTrack: typeof CLOUD_KMS_TRACK;
+  mode: SoakHarnessMode;
+  live: boolean;
+  backend: CloudKmsBackend;
+  endpoint: string | null;
+  localStack: boolean;
+  keyId: string | null;
+  iterationsRequested: number;
+  iterationsCompleted: number;
+  iterationsPassed: number;
+  iterationsFailed: number;
+  /** True when every completed iteration round-tripped and none failed. */
+  roundTripOk: boolean;
+  /** Live + all iterations passed — necessary (not sufficient alone) for GATE promotion. */
+  promotionEligible: boolean;
+  latencyMs: {
+    create: SoakLatencyStats;
+    encapsulate: SoakLatencyStats;
+    decapsulate: SoakLatencyStats;
+    total: SoakLatencyStats;
+  };
+  iterations: SoakIterationResult[];
+  startedAt: string;
+  finishedAt: string;
+  trackStatus: Awaited<ReturnType<typeof cloudKmsTrackStatus>>;
+  honesty: string;
+}
+
+export interface RunCloudKmsSoakHarnessOptions {
+  /** Default: env `PQC_CLOUD_KMS_SOAK_ITERATIONS` or 5. */
+  iterations?: number;
+  aliasPrefix?: string;
+  /**
+   * Force account-less mock path. Never claims live / never promotion-eligible.
+   * Used by unit tests and dry harness self-checks.
+   */
+  fixtureMock?: boolean;
+  /** Optional pause between iterations (ms). Default 0. */
+  pauseMsBetween?: number;
+  /** Wall-clock budget; stops early if exceeded (still reports partial). */
+  maxDurationMs?: number;
+}
+
+function percentile(sorted: number[], p: number): number {
+  if (sorted.length === 0) return 0;
+  if (sorted.length === 1) return sorted[0]!;
+  const idx = Math.min(
+    sorted.length - 1,
+    Math.max(0, Math.ceil((p / 100) * sorted.length) - 1),
+  );
+  return sorted[idx]!;
+}
+
+export function computeLatencyStats(samples: number[]): SoakLatencyStats {
+  if (samples.length === 0) {
+    return { min: 0, max: 0, mean: 0, p50: 0, p95: 0, samples: 0 };
+  }
+  const sorted = [...samples].sort((a, b) => a - b);
+  const sum = samples.reduce((a, b) => a + b, 0);
+  return {
+    min: sorted[0]!,
+    max: sorted[sorted.length - 1]!,
+    mean: Math.round((sum / samples.length) * 1000) / 1000,
+    p50: percentile(sorted, 50),
+    p95: percentile(sorted, 95),
+    samples: samples.length,
+  };
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function resolveIterations(explicit?: number): number {
+  if (typeof explicit === "number" && Number.isFinite(explicit) && explicit >= 1) {
+    return Math.floor(explicit);
+  }
+  const raw = process.env.PQC_CLOUD_KMS_SOAK_ITERATIONS;
+  if (raw) {
+    const n = Number.parseInt(raw, 10);
+    if (Number.isFinite(n) && n >= 1) return n;
+  }
+  return 5;
+}
+
+function honestyFor(mode: SoakHarnessMode, localStack: boolean): string {
+  if (mode === "fixture-mock") {
+    return (
+      "Fixture-mock endurance only (`live: false`). Not LIVE-SERVICE-VERIFIED. " +
+      "Do not promote gates/hsm-kms to 0.2.0-cloud from this report. SoftHSM remains a software fixture."
+    );
+  }
+  if (localStack) {
+    return (
+      "Live endurance soak against LocalStack KMS API — proves adapter wiring under iteration load. " +
+      "LocalStack ≠ customer AWS compliance. SoftHSM remains a software fixture. Not a FIPS whole-product claim."
+    );
+  }
+  return (
+    "Live endurance soak against AWS KMS — still not a FIPS whole-product claim. " +
+    "SoftHSM remains a software fixture."
+  );
+}
+
+/**
+ * Run create/encapsulate/decapsulate endurance against the configured backend.
+ */
+export async function runCloudKmsSoakHarness(
+  opts: RunCloudKmsSoakHarnessOptions = {},
+): Promise<CloudKmsSoakEnduranceReport> {
+  const iterationsRequested = resolveIterations(opts.iterations);
+  const aliasPrefix = opts.aliasPrefix ?? "soak";
+  const pauseMsBetween = Math.max(0, opts.pauseMsBetween ?? 0);
+  const maxDurationMs = opts.maxDurationMs;
+  const fixtureMock = Boolean(opts.fixtureMock);
+
+  const prevProvider = process.env.PQC_CLOUD_KMS_PROVIDER;
+  if (fixtureMock) {
+    process.env.PQC_CLOUD_KMS_PROVIDER = "mock";
+  }
+
+  const startedAt = new Date().toISOString();
+  const t0 = Date.now();
+  const iterations: SoakIterationResult[] = [];
+
+  try {
+    for (let i = 0; i < iterationsRequested; i++) {
+      if (
+        typeof maxDurationMs === "number" &&
+        maxDurationMs > 0 &&
+        Date.now() - t0 >= maxDurationMs
+      ) {
+        break;
+      }
+
+      const alias = `${aliasPrefix}-${Date.now()}-${i}`;
+      const iterStart = Date.now();
+      let createMs = 0;
+      let encapsulateMs = 0;
+      let decapsulateMs = 0;
+      let roundTripOk = false;
+      let secretsInDescribe = false;
+      let provider = "unknown";
+      let error: string | undefined;
+
+      try {
+        const tCreate = Date.now();
+        const created = await cloudKmsCreateKey(alias);
+        createMs = Date.now() - tCreate;
+        provider = created.provider;
+
+        cloudKmsAssertDescribeHasNoSecrets(alias);
+        const described = cloudKmsDescribeKey(alias);
+        const describeJson = JSON.stringify({
+          ...described,
+          publicKey: "redacted",
+        });
+        secretsInDescribe = /secretKey|privateKey|sealedSecret|BEGIN .*PRIVATE/i.test(
+          describeJson,
+        );
+        if (secretsInDescribe) {
+          throw new Error("Describe leaked secrets during soak iteration");
+        }
+
+        const tEnc = Date.now();
+        const { cipherText, sharedSecret } = await cloudKmsEncapsulate(alias);
+        encapsulateMs = Date.now() - tEnc;
+
+        const tDec = Date.now();
+        const roundTrip = await cloudKmsDecapsulate(alias, cipherText);
+        decapsulateMs = Date.now() - tDec;
+
+        roundTripOk = Buffer.from(roundTrip).equals(Buffer.from(sharedSecret));
+        if (!roundTripOk) {
+          throw new Error("Encapsulate/decapsulate shared-secret mismatch");
+        }
+
+        iterations.push({
+          index: i,
+          alias,
+          ok: true,
+          roundTripOk: true,
+          secretsInDescribe: false,
+          createMs,
+          encapsulateMs,
+          decapsulateMs,
+          totalMs: Date.now() - iterStart,
+          provider,
+        });
+      } catch (err) {
+        error = err instanceof Error ? err.message : String(err);
+        iterations.push({
+          index: i,
+          alias,
+          ok: false,
+          roundTripOk,
+          secretsInDescribe,
+          createMs,
+          encapsulateMs,
+          decapsulateMs,
+          totalMs: Date.now() - iterStart,
+          provider,
+          error,
+        });
+      }
+
+      if (pauseMsBetween > 0 && i < iterationsRequested - 1) {
+        await sleep(pauseMsBetween);
+      }
+    }
+
+    const backend = resolveCloudKmsBackend();
+    const endpoint = process.env.PQC_CLOUD_KMS_ENDPOINT || null;
+    const localStack = Boolean(endpoint);
+    const mode: SoakHarnessMode =
+      fixtureMock || backend === "mock" ? "fixture-mock" : "live";
+    const live = mode === "live";
+
+    const iterationsCompleted = iterations.length;
+    const iterationsPassed = iterations.filter((x) => x.ok).length;
+    const iterationsFailed = iterationsCompleted - iterationsPassed;
+    const roundTripOk =
+      iterationsCompleted > 0 &&
+      iterationsFailed === 0 &&
+      iterations.every((x) => x.roundTripOk);
+    const promotionEligible =
+      live && roundTripOk && iterationsPassed === iterationsRequested;
+
+    const finishedAt = new Date().toISOString();
+
+    return {
+      schemaVersion: CLOUD_KMS_SOAK_SCHEMA_VERSION,
+      productVersion: "0.1.0",
+      custodyTrack: CLOUD_KMS_TRACK,
+      mode,
+      live,
+      backend,
+      endpoint,
+      localStack,
+      keyId: process.env.PQC_CLOUD_KMS_KEY_ID || null,
+      iterationsRequested,
+      iterationsCompleted,
+      iterationsPassed,
+      iterationsFailed,
+      roundTripOk,
+      promotionEligible,
+      latencyMs: {
+        create: computeLatencyStats(iterations.map((x) => x.createMs)),
+        encapsulate: computeLatencyStats(iterations.map((x) => x.encapsulateMs)),
+        decapsulate: computeLatencyStats(iterations.map((x) => x.decapsulateMs)),
+        total: computeLatencyStats(iterations.map((x) => x.totalMs)),
+      },
+      iterations,
+      startedAt,
+      finishedAt,
+      trackStatus: await cloudKmsTrackStatus(),
+      honesty: honestyFor(mode, localStack),
+    };
+  } finally {
+    if (fixtureMock) {
+      if (prevProvider === undefined) delete process.env.PQC_CLOUD_KMS_PROVIDER;
+      else process.env.PQC_CLOUD_KMS_PROVIDER = prevProvider;
+    }
+  }
+}
+
+/** True when a soak evidence object satisfies GATE 0.2.0-cloud necessary fields. */
+export function isSoakPromotionCandidate(evidence: {
+  live?: boolean;
+  roundTripOk?: boolean;
+  promotionEligible?: boolean;
+}): boolean {
+  if (evidence.live !== true || evidence.roundTripOk !== true) return false;
+  if (evidence.promotionEligible === false) return false;
+  return true;
+}

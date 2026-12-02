@@ -151,6 +151,8 @@ jobs:
           echo "LocalStack did not become ready"
           docker logs pqc-localstack || true
           exit 1
+      - name: Soak endurance harness fixture (account-less)
+        run: npm run test:cloud-kms-soak && npm run cloud-kms:soak-endurance-fixture
       - name: Soak evidence against LocalStack KMS
         env:
           PQC_CLOUD_KMS_PROVIDER: aws
@@ -158,6 +160,7 @@ jobs:
           PQC_CLOUD_KMS_REGION: us-east-1
           PQC_CLOUD_KMS_ACCESS_KEY_ID: test
           PQC_CLOUD_KMS_SECRET_ACCESS_KEY: test
+          PQC_CLOUD_KMS_SOAK_ITERATIONS: "10"
         run: npm run cloud-kms:soak-evidence
       - name: LocalStack logs (always)
         if: always()

@@ -67,8 +67,9 @@ Mark **LIVE-SERVICE-VERIFIED** only when evidence artifacts prove it.
 | Error handling + audit events | IMPLEMENTED |
 | Mock execution (`cloud-kms-mock`) | SIMULATED · evidence `docs/evidence/cloud-kms-mock-latest.json` (`live: false`) |
 | LocalStack execution | Supported when `PQC_CLOUD_KMS_ENDPOINT` set — still not production AWS |
+| Soak / endurance harness | IMPLEMENTED · UNIT-TESTED (`core/providers/cloud-kms-soak-harness.ts`; fixture ≠ live) |
 | Live AWS / LocalStack soak recorded here | **No** — `docs/evidence/cloud-kms-soak-latest.json` **absent** → **not** LIVE-SERVICE-VERIFIED |
-| GATE `0.2.0-cloud` promotion | Blocked until soak evidence with `live: true` + `roundTripOk: true` |
+| GATE `0.2.0-cloud` promotion | Blocked until live soak evidence with `live: true` + `roundTripOk: true` (fixture-mock endurance is not enough) |
 
 ### Do not blur
 
@@ -99,8 +100,10 @@ Mark **LIVE-SERVICE-VERIFIED** only when evidence artifacts prove it.
 npm run test:gate:pqc
 npm run test:pkcs11
 npm run cloud-kms:mock-evidence
+npm run test:cloud-kms-soak
+npm run cloud-kms:soak-endurance-fixture
 # optional, partner/lab credentials only — skipped on this evidence host:
-# npm run cloud-kms:soak-evidence
+# PQC_CLOUD_KMS_SOAK_ITERATIONS=10 npm run cloud-kms:soak-evidence
 npm run pqc -- hsm probe
 npm run pqc -- openssl probe
 npm run custody:production-check
