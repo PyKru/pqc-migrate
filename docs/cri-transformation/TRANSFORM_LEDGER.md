@@ -8,7 +8,7 @@
 | B13 tip (IR) | `abd52e7` → **PASS** |
 | B14 tip (IR) | `28061363d5352956d5f948aa34182383bb4d1a02` → **PASS** |
 | B14 implementation | `3c486ef183be641ab5ceba4cac5c0208d9cb07f7` |
-| B15 implementation | pending commit on this branch |
+| B15 implementation | `cdc3fda0a8ab58d9ff5cd293cc3d8e02f472161b` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance}/`
@@ -32,7 +32,7 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 | TX-P4-DISC | `capabilities/discovery` boundary + façade | `IN_PROGRESS` |
 | TX-P5-PQM | `capabilities/pqc_migration` planning/assessment façade | `IN_PROGRESS` |
 | TX-P6-ASR | `capabilities/assurance` façade over cvr/ | `IN_PROGRESS` |
-| TX-B15-001 | Assurance capability boundary/façade | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B15-001 | Assurance capability boundary/façade (`cdc3fda`) | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
 
 ---
