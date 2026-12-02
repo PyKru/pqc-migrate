@@ -7,7 +7,7 @@
 | Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
 | B01 tip (IR) | `537e990a2fe9acac315dbbe7acb7d73db43b7e50` |
 | B01 IR | **PASS_WITH_LIMITATIONS** — `/cursor/stores/bc-bd076739-f4ef-4374-9b14-c29d9ade6a85/internal/cri-transform-01-b01-independent-review.md` |
-| B02 tip (pending IR) | `d46e6e9a3e10a5cc2e149e6b07c72c56ebc9408e` |
+| B02 implementation | `d46e6e9a3e10a5cc2e149e6b07c72c56ebc9408e` (+ ledger pin commits on same branch) |
 | Ledger opened | 2026-12-02 |
 | Status enums | `DISCOVERED` · `READY` · `IN_PROGRESS` · `IMPLEMENTED_PENDING_REVIEW` · `REMEDIATION_REQUIRED` · `VERIFIED` · `VERIFIED_WITH_LIMITATIONS` · `BLOCKED` · `NOT_AUTHORIZED` · `DEFERRED` |
 
