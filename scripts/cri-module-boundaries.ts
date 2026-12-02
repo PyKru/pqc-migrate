@@ -38,6 +38,8 @@ export const CRI_TRANSFORM_APPS_CLI_SLICE = "CRI-TRANSFORM-01-B17" as const;
 export const CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE =
   "CRI-TRANSFORM-01-B18" as const;
 export const CRI_TRANSFORM_RI_LEAF_IDS_SLICE = "CRI-TRANSFORM-01-B19" as const;
+export const CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE =
+  "CRI-TRANSFORM-01-B20" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -101,7 +103,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "cri",
     capability: "CRI-RI",
     responsibility:
-      "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates. Primary TX-P3-RI SoT; B18/B19 extracted leaves errors+ids → capabilities/ri with compat re-exports here.",
+      "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates. Primary TX-P3-RI SoT; B18–B20 extracted leaves errors+ids+operator-auth → capabilities/ri with compat re-exports here.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "cri/types.ts",
@@ -110,8 +112,10 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "cri/applicability.ts",
       "cri/errors.ts",
       "cri/ids.ts",
+      "cri/operator-auth.ts",
       "capabilities/ri/errors.ts",
       "capabilities/ri/ids.ts",
+      "capabilities/ri/operator-auth.ts",
       "tests/unit/cri/",
     ],
   },
@@ -119,15 +123,17 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "capabilities",
     capability: "CRI-RI",
     responsibility:
-      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18/B19: reversible leaves (`errors`, `ids`) under capabilities/ri with cri/ compat re-exports; no mass moves.",
+      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18–B20: reversible leaves (`errors`, `ids`, `operator-auth`) under capabilities/ri with cri/ compat re-exports; no mass moves.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "capabilities/ri/boundary.ts",
       "capabilities/ri/index.ts",
       "capabilities/ri/errors.ts",
       "capabilities/ri/ids.ts",
+      "capabilities/ri/operator-auth.ts",
       "cri/errors.ts",
       "cri/ids.ts",
+      "cri/operator-auth.ts",
       "capabilities/discovery/boundary.ts",
       "capabilities/discovery/index.ts",
       "capabilities/pqc_migration/boundary.ts",
@@ -139,6 +145,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/ri-capability-facade.test.ts",
       "tests/unit/cri-transform/ri-leaf-errors-extract.test.ts",
       "tests/unit/cri-transform/ri-leaf-ids-extract.test.ts",
+      "tests/unit/cri-transform/ri-leaf-operator-auth-extract.test.ts",
       "tests/unit/cri-transform/discovery-capability-facade.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
@@ -201,6 +208,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "capabilities/ri/boundary.ts",
       "capabilities/ri/errors.ts",
       "capabilities/ri/ids.ts",
+      "capabilities/ri/operator-auth.ts",
       "capabilities/discovery/boundary.ts",
       "capabilities/pqc_migration/boundary.ts",
       "capabilities/assurance/boundary.ts",
@@ -219,6 +227,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/ri-capability-facade.test.ts",
       "tests/unit/cri-transform/ri-leaf-errors-extract.test.ts",
       "tests/unit/cri-transform/ri-leaf-ids-extract.test.ts",
+      "tests/unit/cri-transform/ri-leaf-operator-auth-extract.test.ts",
       "tests/unit/cri-transform/discovery-capability-facade.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
@@ -537,9 +546,11 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
       "CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE",
       "CRI_RI_LEAF_EXTRACT_IDS",
       "CRI_TRANSFORM_RI_LEAF_IDS_SLICE",
+      "CRI_RI_LEAF_EXTRACT_OPERATOR_AUTH",
+      "CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE",
     ],
     notes:
-      "TX-P3-RI: boundary + façade over cri/; B18/B19 leaf extracts (errors, ids) with cri/ compat re-exports. No mass moves; no CRI-01/02 assurance expansion.",
+      "TX-P3-RI: boundary + façade over cri/; B18–B20 leaf extracts (errors, ids, operator-auth) with cri/ compat re-exports. No mass moves; no CRI-01/02 assurance expansion.",
     targetHint: "capabilities/ri/",
   },
   {
@@ -564,6 +575,22 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     ],
     notes:
       "B19 leaf SoT for SRM identifiers; cri/ids.ts is compatibility re-export only.",
+    targetHint: "capabilities/ri/",
+  },
+  {
+    concept: "cri-ri-operator-auth-leaf",
+    path: "capabilities/ri/operator-auth.ts",
+    symbols: [
+      "AUTHORIZE_RESEARCH_MUTATION",
+      "actorLabel",
+      "requireReconcileOperator",
+      "requireResearchReviewer",
+      "requireHistoryRewriteAuthority",
+      "CriOperatorRole",
+      "CriAuthContext",
+    ],
+    notes:
+      "B20 leaf SoT for operator auth boundaries; cri/operator-auth.ts is compatibility re-export only.",
     targetHint: "capabilities/ri/",
   },
   {
@@ -1040,6 +1067,7 @@ function main(): void {
       CRI_TRANSFORM_APPS_CLI_SLICE,
       CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE,
       CRI_TRANSFORM_RI_LEAF_IDS_SLICE,
+      CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -1056,7 +1084,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}+${CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE}: OK`,
   );
 }
 

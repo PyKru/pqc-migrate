@@ -110,8 +110,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B19 follow-on (TX-P3-RI second leaf extract — `ids`)
 
-`TX-P3-RI` / `TX-B19-001` — second reversible leaf extract (same pattern as B18): SoT for SRM identifier helpers (`newSrmId`, `deterministicToken`, digests, `parameterTupleHash`) moves to `capabilities/ri/ids.ts`; `cri/ids.ts` becomes a compatibility re-export. Same function identity across old path / leaf / façade.
+`TX-P3-RI` / `TX-B19-001` — second reversible leaf extract (same pattern as B18): SoT for SRM identifier helpers (`newSrmId`, `deterministicToken`, digests, `parameterTupleHash`) moves to `capabilities/ri/ids.ts`; `cri/ids.ts` becomes a compatibility re-export. Same function identity across old path / leaf / façade. **IR PASS** on `2faf54b`.
 
-## Next authorized slice (after B19 IR)
+## B20 follow-on (TX-P3-RI third leaf extract — `operator-auth`)
+
+`TX-P3-RI` / `TX-B20-001` — third reversible leaf extract (same pattern): SoT for operator auth boundaries (`actorLabel`, `requireReconcileOperator`, `requireResearchReviewer`, `requireHistoryRewriteAuthority`) moves to `capabilities/ri/operator-auth.ts`; `cri/operator-auth.ts` becomes a compatibility re-export. Depends on already-extracted `errors` leaf in-package.
+
+## Next authorized slice (after B20 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
