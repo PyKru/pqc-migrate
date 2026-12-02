@@ -10,7 +10,7 @@
 | B03 tip (IR) | `30be9a0` → **PASS** |
 | B04 tip (IR) | `c5c9f6aeff069e3a7f77b962367af3dc57695a30` → **PASS** |
 | B04 implementation | `3d7488dfe378d72204e54ea13ed77d7ba9f44a48` |
-| B05 implementation | pending commit on this branch |
+| B05 implementation | `c2e4166a84980103ca4d400e9384db2b11241f35` |
 | Ledger opened | 2026-12-02 |
 | Status enums | `DISCOVERED` · `READY` · `IN_PROGRESS` · `IMPLEMENTED_PENDING_REVIEW` · `REMEDIATION_REQUIRED` · `VERIFIED` · `VERIFIED_WITH_LIMITATIONS` · `BLOCKED` · `NOT_AUTHORIZED` · `DEFERRED` |
 
@@ -49,7 +49,7 @@ Companion evidence:
 | TX-P2-001 / TX-B02-001 | 2 | evidence | `shared/domain/evidence/` | keep | §7 | TX-B01-002 | Low–Med | `d46e6e9` | PASS_WITH_LIMITATIONS | evidence tests | `VERIFIED_WITH_LIMITATIONS` |
 | TX-B03-001 | 2 | CRI-RI | parameter-identity | keep | §7 | TX-B02-001 | Low | `66905db` | **PASS** | parameter-identity tests | `VERIFIED` |
 | TX-B04-001 | 2 | Discovery/PQM | inventory-identity + ADR 0002 | keep labels | §7; ADR 0002 | TX-P0-003 | Med | `3d7488d` | **PASS** (`c5c9f6a`) | inventory-identity tests | `VERIFIED` |
-| TX-B05-001 | 2 | shared / Assurance | evidence provenance + core façade | keep | §7 | TX-B02-001 | Low | B05 tip | pending IR | evidence-provenance tests | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B05-001 | 2 | shared / Assurance | evidence provenance + core façade | keep | §7 | TX-B02-001 | Low | `c2e4166` | pending IR | evidence-provenance tests | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-P3-RI…TX-P6-ASR | 3–6 | capabilities | current trees | capability pkgs | CRI-TRANSFORM-01 | TX-B05-001 | Med–High | — | — | — | `DISCOVERED` |
 | TX-HOLD-* / TX-RENAME | — | — | — | — | §17 / §19 | — | — | — | — | — | `NOT_AUTHORIZED` / `DEFERRED` |
 
