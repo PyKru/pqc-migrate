@@ -8,7 +8,7 @@
 | B11 tip (IR) | `43119fe` → **PASS** |
 | B12 tip (IR) | `71d0c8b8e2cca3ce03d37ad719c54c730a20dc5f` → **PASS** |
 | B12 implementation | `50ac4fb66d5b1a58d88cf9f6f8da007ad405819a` |
-| B13 implementation | pending commit on this branch |
+| B13 implementation | `b5e28d9330c79aba3ccb1ea8882f8876a37563c1` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/ri/` · `capabilities/discovery/` · `scripts/cri-module-boundaries.ts`
@@ -30,7 +30,7 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 | TX-B01-* … TX-B12-001 | Shared domain + RI façade | `VERIFIED` |
 | TX-P3-RI | `capabilities/ri` boundary + façade (no moves) | `IN_PROGRESS` |
 | TX-P4-DISC | `capabilities/discovery` boundary + façade (no moves) | `IN_PROGRESS` |
-| TX-B13-001 | Discovery capability boundary/façade | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B13-001 | Discovery capability boundary/façade (`b5e28d9`) | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-P3-PQM…TX-P6-ASR | Other capability phase rows | `DISCOVERED` |
 | TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
 
