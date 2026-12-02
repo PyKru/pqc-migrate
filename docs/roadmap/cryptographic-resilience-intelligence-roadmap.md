@@ -627,6 +627,7 @@ Residual disposition honesty (N-CRCR6-01…04): status `PHASE_3_RESIDUAL_DISPOSI
 |---|---|---|
 | 2026-12-02 | Phase 3 product implementation authorized (`PHASE3-IMPL`; lab trust class; CRI-00 EXTERNAL_HOLD retained) | `docs/cvr-01/phase-3/`; `PHASE_3_AUTHORIZED` |
 | 2026-12-02 | CRI-00 org disposition scaffolding (verified handoff + org must-fill; disposition still incomplete; no invented owners / ACCEPTED_RISK) | `docs/cvr-01/cri-00/org-disposition-scaffolding.md`; `CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE` |
+| 2026-12-02 | External-hold / FORBIDDEN honesty scaffolding (ranks 6–9, 11; holds unresolved; auto prod cert replace FORBIDDEN) | `docs/external-holds/`; `EXTERNAL_HOLD_HONESTY_SCAFFOLDING_COMPLETE` |
 | 2026-12-02 | Phase 3 residual disposition honesty (N-CRCR6-01…04 retained; historical) | `docs/cvr-01/phase-3-kickoff/residual-disposition-honesty.md`; `PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE` |
 | 2026-12-02 | Phase 3 kickoff / CRI-01 readiness gate established (historical) | `docs/cvr-01/phase-3-kickoff/`; `PHASE_3_KICKOFF_READINESS_COMPLETE` |
 | 2026-12-01 | TBEAR feature | `6d236ce` |

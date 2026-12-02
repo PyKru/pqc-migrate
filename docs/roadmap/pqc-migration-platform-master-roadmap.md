@@ -19,6 +19,8 @@
 
 **Ingest/scale auth update:** Authorization-gate resolution complete — status **`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. ENG-ORCH-01 explicit grant + Request A/B **APPROVED** — tracks **`IMPLEMENTATION_AUTHORIZED`** with product trees `docs/ops-scale/` / `docs/ops-ingest/`. Product statuses pending independent review. Do **not** emit `CONTINUOUS_INGESTION_READY`; production scale **not** established.
 
+**External-hold honesty update:** Residual ranks 6–9, 11 locked under `docs/external-holds/` — status **`EXTERNAL_HOLD_HONESTY_SCAFFOLDING_COMPLETE`**. CRI-00 owners / `ACCEPTED_RISK`, BENCH-02 seal / `NON_HOLDOUT_QUALIFIED`, A1 complete, hybrid/agility complete remain **`EXTERNAL_HOLD`** (require external authority); auto production cert/key replace remains **`FORBIDDEN`**. Scaffolding ≠ holds resolved; no invented owners; tip honesty land **NOT APPROVED** (SoD).
+
 ---
 
 ## 1. Executive project status
@@ -38,6 +40,7 @@
 | ENG-16 | **`VERIFIED_WITH_LIMITATIONS`** — review complete @ `6d8c042` | Review-only; no new product authorization required |
 | ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete; pack IR **`PASS_WITH_LIMITATIONS`** | Explicit per-slice grant; assessment only (no schema bump); L-IR17 retained; tip honesty land NOT APPROVED |
 | CRI-00 | Org disposition incomplete; engineering honesty + scaffolding complete | External authority still pending; no invented owners / `ACCEPTED_RISK`; not self-approved |
+| External holds (6–9, 11) | **`EXTERNAL_HOLD_HONESTY_SCAFFOLDING_COMPLETE`** | Tip lock at `docs/external-holds/`; holds unresolved; auto prod cert replace **FORBIDDEN**; not self-approved |
 | Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic trust class) | CRI-00 EXTERNAL_HOLD retained; org-authoritative CONFIRMED blocked; IR pending |
 | CRI-03 | **`CRI_03_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-03`; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
 | CRI-04 | **`CRI_04_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-04`; hybrid ≠ complete; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
@@ -514,6 +517,8 @@ This section distinguishes engineering permission from assurance approval and or
 - [ ] Independent review of continuous-ingest / scale-validation product slices.
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.
 - [x] CRI-00 org disposition scaffolding / verified handoff fields *(docs/machine lock only; disposition still incomplete; no invented owners / ACCEPTED_RISK)*.
+- [x] External-hold / FORBIDDEN honesty scaffolding for residual ranks 6–9, 11 *(docs/external-holds + machine lock; holds unresolved; auto prod cert replace FORBIDDEN; NOT APPROVED)*.
+- [ ] Keep CRI-00 / BENCH-02 seal / A1·hybrid·agility complete on external authority *(do not Worker-invent)*.
 - [x] Resolve BENCH-03/04 authorization-gate enforcement honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
 - [x] Publish BENCH Request A/B decision-pack honesty *(dossiers + lock; APPROVED still unchecked; no workloads)*.
 - [x] Establish Phase 3 kickoff / CRI-01 readiness authorization gate *(readiness complete; historical SoT frozen)*.

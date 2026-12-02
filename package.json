@@ -71,6 +71,7 @@
     "demo:cri:hybrid": "tsx cli/pqc-migrate.ts cri hybrid",
     "demo:cri:agility": "tsx cli/pqc-migrate.ts cri agility",
     "test:cri": "vitest run tests/unit/cri/",
+    "test:external-hold": "vitest run tests/unit/cri/external-hold-scaffolding.test.ts",
     "test:a1-custody": "vitest run tests/unit/cri/n-crcr7-a1-custody-live-broker.test.ts",
     "test:cri-03": "vitest run tests/unit/cri/cri-03-diversity.test.ts",
     "test:cri-04": "vitest run tests/unit/cri/cri-04-hybrid-assurance.test.ts",

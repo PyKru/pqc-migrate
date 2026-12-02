@@ -17,7 +17,8 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | CRI-01 / CRI-02 through ENG-16 | Research-to-impact + operational reconciliation coherent; independently reviewed with limitations |
 | ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; pack IR **`PASS_WITH_LIMITATIONS`** (tip disposition under `cri/engineering-17/independent-review.md`; tip honesty land NOT APPROVED) |
 | OPS-HARDEN beyond cadence | **Implemented (pending IR)** — cadence monitor + same-host process lock; not ingest daemon / not scale / not enterprise |
-| CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
+| CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0` |
+| External holds (ranks 6–9, 11) | Honesty scaffolding **`EXTERNAL_HOLD_HONESTY_SCAFFOLDING_COMPLETE`** under [`external-holds/`](./external-holds/) — CRI-00 / BENCH-02 seal / A1 complete / hybrid·agility complete remain **`EXTERNAL_HOLD`**; auto prod cert replace **`FORBIDDEN`**; not self-approved; holds **not** resolved |
 | Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; IR pending) — CRI-00 **`EXTERNAL_HOLD`** retained (owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`); CRI-03 **`CRI_03_AUTHORIZED`** under `docs/cri/cri-03/` (IR pending); CRI-04 **`CRI_04_AUTHORIZED`** hybrid assurance epic slice under `docs/cri/cri-04/` (IR pending; A1 **ADVANCED_NOT_COMPLETE**; hybrid ≠ complete; not self-approved); CRI-05 **`CRI_05_AUTHORIZED`** crypto-agility epic slice under `docs/cri/cri-05/` (IR pending; agile ≠ complete; A1 **ADVANCED_NOT_COMPLETE**; not self-approved) |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; remediation scaffolding under `bench-02-holdout-remediation/` (no fake humans; IR pending) |
 | BENCH-03 / BENCH-04 | Request A **APPROVED** (`BENCH_03_AUTHORIZED`) under [`bench-03/`](./bench-03/) (IR pending; not self-approved); Request B **APPROVED** (`BENCH_04_AUTHORIZED`) under [`bench-04/`](./bench-04/) (IR pending; not self-approved); holdout still `NOT_SEALED` |
@@ -112,9 +113,10 @@ Shared parameter-aware research model → foundations → complexity → multi-a
 | [`cri/engineering-15/`](./cri/engineering-15/) | Operational reconciliation MVP (`cri-srm-1.6.0`) |
 | [`cri/engineering-16/independent-review.md`](./cri/engineering-16/independent-review.md) | ENG-16 verdict `VERIFIED_WITH_LIMITATIONS` |
 | [`cvr-01/cri-00/`](./cvr-01/cri-00/) | CRI-00 external decision hold, escalation, monitoring |
+| [`external-holds/`](./external-holds/) | Residual ranks 6–9, 11 honesty lock — **`EXTERNAL_HOLD`** / **`FORBIDDEN`** (scaffolding ≠ holds resolved) |
 
 **Authorized now (CRI-01/02 lineage + Phase 3 lab):** maintain and operate the reviewed tip; docs/governance; Phase 3 lab/synthetic product under `PHASE_3_AUTHORIZED` (`docs/cvr-01/phase-3/`; CRI-00 EXTERNAL_HOLD retained).  
-**Not authorized:** org-authoritative CONFIRMED alerts while CRI-00 incomplete, automatic production cert/key replace, enterprise-ready claims, cryptographic-agility-complete / migration-execution claims. CRI-03/04/05 are **`CRI_03_AUTHORIZED` / `CRI_04_AUTHORIZED` / `CRI_05_AUTHORIZED`** epic slices (IR pending; A1 ADVANCED_NOT_COMPLETE; hybrid ≠ complete; agile ≠ complete; not self-approved). Kickoff readiness `PHASE_3_KICKOFF_READINESS_COMPLETE` remains a frozen historical SoT (≠ current product auth).
+**Not authorized:** org-authoritative CONFIRMED alerts while CRI-00 incomplete, automatic production cert/key replace (**FORBIDDEN**), enterprise-ready claims, cryptographic-agility-complete / migration-execution claims. CRI-03/04/05 are **`CRI_03_AUTHORIZED` / `CRI_04_AUTHORIZED` / `CRI_05_AUTHORIZED`** epic slices (IR pending; A1 ADVANCED_NOT_COMPLETE; hybrid ≠ complete; agile ≠ complete; not self-approved). See [`external-holds/`](./external-holds/) for the tip lock. Kickoff readiness `PHASE_3_KICKOFF_READINESS_COMPLETE` remains a frozen historical SoT (≠ current product auth).
 
 ---
 

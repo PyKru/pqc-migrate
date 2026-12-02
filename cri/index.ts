@@ -35,6 +35,7 @@ export * from "./cri-04-authorization";
 export * from "./hybrid-assurance-analysis";
 export * from "./cri-05-authorization";
 export * from "./agility-analysis";
+export * from "./external-hold-scaffolding";
 export { runModuleLweEndToEnd, MODULE_LWE_FIXTURE } from "./cases/module-lwe-e2e";
 export {
   runCirgAnthropicEndToEnd,
