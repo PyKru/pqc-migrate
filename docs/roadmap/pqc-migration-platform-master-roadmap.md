@@ -37,7 +37,7 @@
 | Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic trust class) | CRI-00 EXTERNAL_HOLD retained; org-authoritative CONFIRMED blocked; IR pending |
 | CRI-03 | **`CRI_03_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-03`; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
 | CRI-04 | **`CRI_04_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-04`; hybrid ≠ complete; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
-| CRI-05 | Not authorized | Separate explicit authorization required; sequential after CRI-04 |
+| CRI-05 | **`CRI_05_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-05`; agile ≠ complete; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
 
 **Overall assessment:** The research-to-impact core is coherent and independently reviewed through ENG-13. Operational reconciliation is implemented (**ENG-15**) and independently verified with limitations (**ENG-16**). Controlled-pilot operational acceptance is **conditionally** assessed (**ENG-17**). Broader enterprise readiness has **not** been established.
 
@@ -446,7 +446,7 @@ This section distinguishes engineering permission from assurance approval and or
 | Phase 3 implementation | **`PHASE_3_AUTHORIZED`** (lab class) | Explicit user grant `PHASE3-IMPL`; CRI-00 EXTERNAL_HOLD; owners unknown; `ACCEPTED_RISK`=0; IR pending; not self-approved |
 | CRI-03 | **`CRI_03_AUTHORIZED`** (epic slice; IR pending) | Explicit grant `CRI-03`; diversity intel under existing SRM; A1 not complete; CRI-00 EXTERNAL_HOLD; not self-approved |
 | CRI-04 | **`CRI_04_AUTHORIZED`** (epic slice; IR pending) | Explicit grant `CRI-04`; hybrid composition risk under existing SRM; hybrid ≠ complete; A1 not complete; CRI-00 EXTERNAL_HOLD; not self-approved |
-| CRI-05 | Not authorized | Must receive separate explicit authorization after CRI-04 |
+| CRI-05 | **`CRI_05_AUTHORIZED`** (epic slice; IR pending) | Explicit grant `CRI-05`; swap readiness / path friction under existing SRM; agile ≠ complete; A1 not complete; CRI-00 EXTERNAL_HOLD; not self-approved |
 
 **Important:** Approval of a phase, acceptance of an assurance verdict, and authorization to begin new engineering are separate decisions. One must not be inferred from another.
 
@@ -518,9 +518,10 @@ This section distinguishes engineering permission from assurance approval and or
 - [ ] Independent review of Phase 3 product tip *(implementer NOT APPROVED)*.
 - [x] Obtain explicit approval for CRI-03 epic slice (`CRI-03`; IR pending; A1 ADVANCED_NOT_COMPLETE honesty retained).
 - [x] Obtain explicit approval for CRI-04 epic slice (`CRI-04`; IR pending; hybrid ≠ complete; A1 ADVANCED_NOT_COMPLETE honesty retained).
-- [ ] Obtain explicit approval before CRI-05 work.
+- [x] Obtain explicit approval for CRI-05 epic slice (`CRI-05`; IR pending; agile ≠ complete; A1 ADVANCED_NOT_COMPLETE honesty retained).
 - [ ] Independent review of CRI-03 diversity tip *(implementer NOT APPROVED)*.
 - [ ] Independent review of CRI-04 hybrid tip *(implementer NOT APPROVED)*.
+- [ ] Independent review of CRI-05 agility tip *(implementer NOT APPROVED)*.
 - [x] Obtain explicit per-track APPROVED before BENCH-04 workloads (ENG-ORCH-01 `BENCH-04-WL`; IR pending).
 - [x] Obtain explicit per-track APPROVED before BENCH-03 workloads (ENG-ORCH-01 `BENCH-03-WL`; IR pending).
 

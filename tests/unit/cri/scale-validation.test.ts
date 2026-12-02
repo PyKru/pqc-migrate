@@ -64,9 +64,11 @@ describe("SCALE-VALIDATION product slice", () => {
     expect(SCALE_VALIDATION_AUTHORIZED_FORBIDDEN).toBe("SCALE_VALIDATION_AUTHORIZED");
   });
 
-  it("execution tree docs/ops-scale is present; bench-03 absent", () => {
+  it("execution tree docs/ops-scale is present; remains distinct when docs/bench-03 exists", () => {
     expect(existsSync(path.join(REPO, "docs/ops-scale"))).toBe(true);
-    expect(existsSync(path.join(REPO, "docs/bench-03"))).toBe(false);
+    // BENCH-03-WL may now land docs/bench-03 on main; SCALE-VALIDATION stays a separate product.
+    expect(existsSync(path.join(REPO, "docs/bench-03"))).toBe(true);
+    expect(buildScaleValidationProductEvidence().distinctFromBench03).toBe(true);
   });
 
   it("T0-smoke PASS with productionScaleClaim null", () => {

@@ -8,6 +8,7 @@ import {
   CriDomainError,
   CriResearchStore,
   analyzeAttackComplexity,
+  analyzeCryptographicAgility,
   analyzeCryptographicDiversity,
   analyzeHybridAssurance,
   analyzeMathematicalFoundation,
@@ -110,6 +111,7 @@ export async function dispatchCriCommand(
           "cri foundation --store <dir> (--parameter-set <id>|--family <id>|--claim <id>) [--claimed-family <hint>]",
           "cri diversity [--store <dir>] [--with-hash-alt] [--persist]  # CRI-03 concentration / shared-assumption analysis",
           "cri hybrid [--store <dir>] [--persist]  # CRI-04 hybrid classical+PQ composition / combiner risk",
+          "cri agility [--store <dir>] [--persist]  # CRI-05 cryptographic agility / swap readiness + path friction",
           "cri complexity --store <dir> --claim <id>",
           "cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>",
           "cri catalog --store <dir>",
@@ -125,6 +127,7 @@ export async function dispatchCriCommand(
           "Foundation/complexity analysis is taxonomy + evidence structuring — not math validation",
           "CRI-03 diversity: different algorithm names ≠ mathematical independence",
           "CRI-04 hybrid: hybrid labeling ≠ hybrid security assurance (composition risk)",
+          "CRI-05 agility: agile labeling ≠ cryptographic agility complete (swap/path friction)",
           "Impact POTENTIAL_APPLICABILITY ≠ confirmed vulnerability",
           "Unreconciled impacts are never presented as authoritative-current (ENG-15)",
           "OPS-HARDEN: cadence monitor is operator-invoked — not a continuous ingest daemon",
@@ -216,6 +219,56 @@ export async function dispatchCriCommand(
           claimedAssuranceLevel: c.claimedAssuranceLevel,
           reachedAssuranceLevels: c.reachedAssuranceLevels,
         })),
+        explanations: analysis.explanations,
+        gaps: analysis.gaps,
+        warnings: analysis.warnings,
+        a1CustodyStatus: analysis.a1CustodyStatus,
+        a1CryptographicCustodyComplete: analysis.a1CryptographicCustodyComplete,
+        nonClaims: analysis.nonClaims,
+        storeRoot,
+      };
+    }
+
+    if (action === "agility") {
+      const repoRoot = path.resolve(argValue(args, "--repo") || process.cwd());
+      const storeRoot =
+        argValue(args, "--store") ||
+        path.join(repoRoot, ".cri-store", "agility");
+      const store = createCriStore(storeRoot);
+      const analysis = analyzeCryptographicAgility(store, {
+        persist: args.includes("--persist"),
+        seed: argValue(args, "--seed") || "cli-agility",
+      });
+      return {
+        ok: true,
+        command: "cri agility",
+        engineeringSlice: analysis.engineeringSlice,
+        capability: analysis.capability,
+        analysisId: analysis.id,
+        agilityFallacyDetected: analysis.agilityFallacyDetected,
+        independenceFallacyPreservedFromCri03:
+          analysis.independenceFallacyPreservedFromCri03,
+        hybridLabelingHonestyPreservedFromCri04:
+          analysis.hybridLabelingHonestyPreservedFromCri04,
+        metrics: analysis.metrics,
+        dependencies: analysis.dependencies.map((d) => ({
+          dependencyId: d.dependencyId,
+          name: d.name,
+          currentAlgorithm: d.currentAlgorithm,
+          swapReadiness: d.swapReadiness,
+          pathFriction: d.pathFriction,
+          frictionReasons: d.frictionReasons,
+          alternativeCount: d.alternativeCount,
+          independenceFallacyAmongAlternatives:
+            d.independenceFallacyAmongAlternatives,
+          hybridBridge: d.hybridBridge,
+          hybridAssuranceFallacyPreservedFromCri04:
+            d.hybridAssuranceFallacyPreservedFromCri04,
+          agilityFallacySignals: d.agilityFallacySignals,
+          claimExceedsEvidence: d.claimExceedsEvidence,
+          claimedAgileComplete: d.claimedAgileComplete,
+        })),
+        usageMappings: analysis.usageMappings,
         explanations: analysis.explanations,
         gaps: analysis.gaps,
         warnings: analysis.warnings,

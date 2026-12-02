@@ -166,11 +166,12 @@ CVR research intelligence (Phase 2):
 CVR Phase 3 organizational exposure (lab/non-authoritative; CRI-00 EXTERNAL_HOLD):
   cvr phase3 demo [--store <dir>] [--repo <dir>]
 
-CRI shared research intelligence (CRI-ENGINEERING-08 + CRI-03 diversity + CRI-04 hybrid):
+CRI shared research intelligence (CRI-ENGINEERING-08 + CRI-03 diversity + CRI-04 hybrid + CRI-05 agility):
   cri cirg [--store <dir>] [--repo <dir>]
   cri foundation --store <dir> (--parameter-set|--family|--claim) <id>
   cri diversity [--store <dir>] [--with-hash-alt] [--persist]
   cri hybrid [--store <dir>] [--persist]
+  cri agility [--store <dir>] [--persist]
   cri complexity --store <dir> --claim <id>
   cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>
   cri demo [--store <dir>] [--repo <dir>]

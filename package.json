@@ -2,7 +2,7 @@
   "name": "pqc-migrate",
   "version": "0.1.0",
   "private": true,
-  "description": "PQC Migrate \u2014 local-first infrastructure visibility and migration-planning for a safe transition to NIST PQC",
+  "description": "PQC Migrate — local-first infrastructure visibility and migration-planning for a safe transition to NIST PQC",
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
   },
@@ -69,10 +69,12 @@
     "demo:cri:impact": "tsx cli/pqc-migrate.ts cri impact",
     "demo:cri:diversity": "tsx cli/pqc-migrate.ts cri diversity",
     "demo:cri:hybrid": "tsx cli/pqc-migrate.ts cri hybrid",
+    "demo:cri:agility": "tsx cli/pqc-migrate.ts cri agility",
     "test:cri": "vitest run tests/unit/cri/",
     "test:a1-custody": "vitest run tests/unit/cri/n-crcr7-a1-custody-live-broker.test.ts",
     "test:cri-03": "vitest run tests/unit/cri/cri-03-diversity.test.ts",
     "test:cri-04": "vitest run tests/unit/cri/cri-04-hybrid-assurance.test.ts",
+    "test:cri-05": "vitest run tests/unit/cri/cri-05-crypto-agility.test.ts",
     "test:bench-auth": "vitest run tests/unit/bench/authorization-gate.test.ts tests/unit/bench/request-ab-decision-pack.test.ts tests/unit/bench/bench-03-workloads.test.ts tests/unit/bench/bench-04-workloads.test.ts",
     "test:bench-request-ab": "vitest run tests/unit/bench/request-ab-decision-pack.test.ts",
     "bench:02-holdout": "tsx docs/bench-02-holdout-remediation/harness/run-remediation-check.ts",

@@ -18,7 +18,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; independent review pending |
 | OPS-HARDEN beyond cadence | **Implemented (pending IR)** — cadence monitor + same-host process lock; not ingest daemon / not scale / not enterprise |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
-| Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; IR pending) — CRI-00 **`EXTERNAL_HOLD`** retained (owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`); CRI-03 **`CRI_03_AUTHORIZED`** under `docs/cri/cri-03/` (IR pending); CRI-04 **`CRI_04_AUTHORIZED`** hybrid assurance epic slice under `docs/cri/cri-04/` (IR pending; A1 **ADVANCED_NOT_COMPLETE**; hybrid ≠ complete; not self-approved); CRI-05 unauthorized |
+| Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; IR pending) — CRI-00 **`EXTERNAL_HOLD`** retained (owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`); CRI-03 **`CRI_03_AUTHORIZED`** under `docs/cri/cri-03/` (IR pending); CRI-04 **`CRI_04_AUTHORIZED`** hybrid assurance epic slice under `docs/cri/cri-04/` (IR pending; A1 **ADVANCED_NOT_COMPLETE**; hybrid ≠ complete; not self-approved); CRI-05 **`CRI_05_AUTHORIZED`** crypto-agility epic slice under `docs/cri/cri-05/` (IR pending; agile ≠ complete; A1 **ADVANCED_NOT_COMPLETE**; not self-approved) |
 | BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; remediation scaffolding under `bench-02-holdout-remediation/` (no fake humans; IR pending) |
 | BENCH-03 / BENCH-04 | Request A **APPROVED** (`BENCH_03_AUTHORIZED`) under [`bench-03/`](./bench-03/) (IR pending; not self-approved); Request B **APPROVED** (`BENCH_04_AUTHORIZED`) under [`bench-04/`](./bench-04/) (IR pending; not self-approved); holdout still `NOT_SEALED` |
 | Continuous ingest / scale validation | Gate resolution complete; Request A/B **APPROVED** under ENG-ORCH-01 — tracks `IMPLEMENTATION_AUTHORIZED`; product slices pending IR; **do not** emit `CONTINUOUS_INGESTION_READY` |
@@ -39,6 +39,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`cri/`](./cri/) | CRI engineering packs ENG-01…17 + shared research model |
 | [`cri/cri-03/`](./cri/cri-03/) | CRI-03 Cryptographic Diversity Intelligence epic slice (IR pending) |
 | [`cri/cri-04/`](./cri/cri-04/) | CRI-04 Hybrid Security Assurance epic slice (IR pending; hybrid ≠ complete) |
+| [`cri/cri-05/`](./cri/cri-05/) | CRI-05 Cryptographic Agility epic slice (IR pending; agile ≠ complete) |
 | [`cri/ops-hardening/`](./cri/ops-hardening/) | OPS-HARDEN beyond ENG-17 cadence (monitor + process lock; IR pending)
 | [`cri-01/`](./cri-01/) | CRI-01 architecture / taxonomy / semantics proposals |
 | [`cvr-01/`](./cvr-01/) | CVR-01 phases, TBEAR, remediation, CRI-00 hold, Phase 3 lab product + historical kickoff/residual honesty gates |
@@ -113,7 +114,7 @@ Shared parameter-aware research model → foundations → complexity → multi-a
 | [`cvr-01/cri-00/`](./cvr-01/cri-00/) | CRI-00 external decision hold, escalation, monitoring |
 
 **Authorized now (CRI-01/02 lineage + Phase 3 lab):** maintain and operate the reviewed tip; docs/governance; Phase 3 lab/synthetic product under `PHASE_3_AUTHORIZED` (`docs/cvr-01/phase-3/`; CRI-00 EXTERNAL_HOLD retained).  
-**Not authorized:** org-authoritative CONFIRMED alerts while CRI-00 incomplete, CRI-05, automatic production cert/key replace, enterprise-ready claims. CRI-03/04 are **`CRI_03_AUTHORIZED` / `CRI_04_AUTHORIZED`** epic slices (IR pending; A1 ADVANCED_NOT_COMPLETE; hybrid ≠ complete; not self-approved). Kickoff readiness `PHASE_3_KICKOFF_READINESS_COMPLETE` remains a frozen historical SoT (≠ current product auth).
+**Not authorized:** org-authoritative CONFIRMED alerts while CRI-00 incomplete, automatic production cert/key replace, enterprise-ready claims, cryptographic-agility-complete / migration-execution claims. CRI-03/04/05 are **`CRI_03_AUTHORIZED` / `CRI_04_AUTHORIZED` / `CRI_05_AUTHORIZED`** epic slices (IR pending; A1 ADVANCED_NOT_COMPLETE; hybrid ≠ complete; agile ≠ complete; not self-approved). Kickoff readiness `PHASE_3_KICKOFF_READINESS_COMPLETE` remains a frozen historical SoT (≠ current product auth).
 
 ---
 

@@ -10,7 +10,7 @@
 | CRI-01…02 implementation | Authorized historically under `CRI-ENGINEERING-01` |
 | CRI-03 implementation | **`CRI_03_AUTHORIZED`** epic slice (IR pending; not self-approved) |
 | CRI-04 implementation | **`CRI_04_AUTHORIZED`** epic slice (IR pending; hybrid ≠ complete; not self-approved) |
-| CRI-05 implementation | **NONE** (unauthorized) |
+| CRI-05 implementation | **`CRI_05_AUTHORIZED`** epic slice (IR pending; agile ≠ complete; not self-approved) |
 | CVR-01 Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic; CRI-00 EXTERNAL_HOLD retained) |
 | Package version | `0.1.0` |
 | Branch / HEAD at establishment | `main` / `a4b8e38` (ancestor; tip updates after this commit) |
@@ -401,23 +401,25 @@ Assurance levels (distinct): unit → protocol → provider interop → independ
 
 ## 13. CRI-05 — Cryptographic Agility (`CRYPTO-AGILITY`)
 
-| Authorization | **Not granted** |
+| Authorization | **`CRI_05_AUTHORIZED`** (ENG-ORCH-01 grant `CRI-05`, 2026-12-02) |
+| Implementation | Epic slice **implemented** — pending Independent Review; **not** self-approved |
+| Honesty | A1 custody **ADVANCED_NOT_COMPLETE**; CRI-00 **EXTERNAL_HOLD**; agile labeling **≠** cryptographic agility complete; CRI-03/04 honesty preserved |
 
-- [ ] Cryptographic dependency mapping — *prereq: inventory + A5*
-- [ ] Algorithm / parameter usage mapping — *prereq: A5*
-- [ ] Provider / platform compatibility — *prereq: A5*
-- [ ] Alternative discovery — *prereq: CRI-01/03 + A5*
-- [ ] Mathematical diversity evaluation — *prereq: CRI-03*
-- [ ] Hybrid options — *prereq: CRI-04*
-- [ ] Migration constraints — *prereq: A5*
-- [ ] Performance / capacity analysis — *prereq: A5*
-- [ ] Protocol compatibility — *prereq: A5*
-- [ ] Rollback / recovery — *prereq: A5*
-- [ ] Migration validation evidence — *prereq: migration assurance reuse + A5*
-- [ ] Continuous reassessment — *prereq: A5*
-- [ ] Independent migration assurance — *prereq: impl + IR*
+- [x] Cryptographic dependency mapping — *epic slice demo + caller dependencies*
+- [x] Algorithm / parameter usage mapping — *structuring*
+- [x] Provider / platform compatibility — *structuring (neutral / coupled / hard-coded)*
+- [x] Alternative discovery — *structuring; not auto-selection*
+- [x] Mathematical diversity evaluation — *CRI-03 independence preserved among alternatives*
+- [x] Hybrid options — *bridge notes only; CRI-04 hybrid ≠ assurance preserved*
+- [x] Migration constraints — *structuring notes*
+- [x] Performance / capacity analysis — *notes only; not load-test evidence*
+- [x] Protocol compatibility — *negotiable / static / hard-wired friction*
+- [x] Rollback / recovery — *structuring*
+- [ ] Migration validation evidence — *prereq: separate migration assurance + IR*
+- [ ] Continuous reassessment — *prereq: separate ops evidence*
+- [ ] Independent migration assurance — *prereq: IR assignment*
 
-**Acceptance:** Validated research → evidence-backed, reviewable replacement plan with lineage. Do not auto-pick highest security level ignoring ops constraints. **Migration execution remains separately unauthorized.**
+**Acceptance (epic slice):** Swap readiness and path friction identified with evidence. **Agile labeling ≠ cryptographic agility complete.** Do not auto-pick highest security level ignoring ops constraints. **Migration execution remains separately unauthorized.**
 
 ---
 
@@ -444,7 +446,7 @@ flowchart TD
   C02["CRI-02 ATTACK-COMPLEXITY\nimpl UNAUTHORIZED"]
   C03["CRI-03 CRYPTO-DIVERSITY\nCRI_03_AUTHORIZED\nIR pending"]
   C04["CRI-04 HYBRID-ASSURANCE\nCRI_04_AUTHORIZED\nIR pending"]
-  C05["CRI-05 CRYPTO-AGILITY\nUNAUTHORIZED"]
+  C05["CRI-05 CRYPTO-AGILITY\nCRI_05_AUTHORIZED\nIR pending"]
   P3["CVR-01 Phase 3\nLAB AUTHORIZED\nCRI-00 HOLD"]
   REM["Remediation loop\nowner decisions / A4"]
 
@@ -502,7 +504,7 @@ No parallel evidence store without separate architecture authorization.
 - [ ] Staged CRI-01 and/or CRI-02 implementation against shared model — *unauthorized*
 - [x] Authorized CRI-03 epic — *`CRI_03_AUTHORIZED` (IR pending; not self-approved)*
 - [x] Authorized CRI-04 epic — *`CRI_04_AUTHORIZED` (IR pending; hybrid ≠ complete; not self-approved)*
-- [ ] Authorized CRI-05 epic — *unauthorized*
+- [x] Authorized CRI-05 epic — *`CRI_05_AUTHORIZED` (IR pending; agile ≠ complete; not self-approved)*
 - [x] Phase 3 — *`PHASE_3_AUTHORIZED` (lab class; IR pending; CRI-00 EXTERNAL_HOLD)*
 
 Do **not** create implementation tickets for unauthorized work from this document alone.
@@ -600,7 +602,7 @@ This roadmap **does not** grant implementation authorization. Describing future 
 
 Prohibited unless separately proposed, reviewed, and approved:
 
-- CRI-05 implementation (CRI-03/04 epic slices separately granted; IR pending; not self-approved)  
+- Cryptographic-agility-complete / migration-execution claims (CRI-03/04/05 epic slices separately granted; IR pending; agile ≠ complete; not self-approved)  
 
 - Org-authoritative CONFIRMED exposure alerts (blocked by CRI-00 EXTERNAL_HOLD)  
 - Production integrations beyond lab/synthetic Phase 3 class  
