@@ -9,6 +9,7 @@ import {
   CriResearchStore,
   analyzeAttackComplexity,
   analyzeCryptographicDiversity,
+  analyzeHybridAssurance,
   analyzeMathematicalFoundation,
   analyzeResearchToAssetImpact,
   ensureDiversityCatalogExtensions,
@@ -108,6 +109,7 @@ export async function dispatchCriCommand(
           "cri cadence-ack --store <dir> --role reconcile_operator|research_reviewer [--actor <id>] [--note <text>]",
           "cri foundation --store <dir> (--parameter-set <id>|--family <id>|--claim <id>) [--claimed-family <hint>]",
           "cri diversity [--store <dir>] [--with-hash-alt] [--persist]  # CRI-03 concentration / shared-assumption analysis",
+          "cri hybrid [--store <dir>] [--persist]  # CRI-04 hybrid classical+PQ composition / combiner risk",
           "cri complexity --store <dir> --claim <id>",
           "cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>",
           "cri catalog --store <dir>",
@@ -122,6 +124,7 @@ export async function dispatchCriCommand(
           "CIRG fixture = what CIRG reports, not independent math verification",
           "Foundation/complexity analysis is taxonomy + evidence structuring — not math validation",
           "CRI-03 diversity: different algorithm names ≠ mathematical independence",
+          "CRI-04 hybrid: hybrid labeling ≠ hybrid security assurance (composition risk)",
           "Impact POTENTIAL_APPLICABILITY ≠ confirmed vulnerability",
           "Unreconciled impacts are never presented as authoritative-current (ENG-15)",
           "OPS-HARDEN: cadence monitor is operator-invoked — not a continuous ingest daemon",
@@ -175,6 +178,50 @@ export async function dispatchCriCommand(
           nodeCount: analysis.graph.nodes.length,
           edgeCount: analysis.graph.edges.length,
         },
+        storeRoot,
+      };
+    }
+
+    if (action === "hybrid") {
+      const repoRoot = path.resolve(argValue(args, "--repo") || process.cwd());
+      const storeRoot =
+        argValue(args, "--store") ||
+        path.join(repoRoot, ".cri-store", "hybrid");
+      const store = createCriStore(storeRoot);
+      const analysis = analyzeHybridAssurance(store, {
+        persist: args.includes("--persist"),
+        seed: argValue(args, "--seed") || "cli-hybrid",
+      });
+      return {
+        ok: true,
+        command: "cri hybrid",
+        engineeringSlice: analysis.engineeringSlice,
+        capability: analysis.capability,
+        analysisId: analysis.id,
+        hybridFallacyDetected: analysis.hybridFallacyDetected,
+        independenceFallacyPreservedFromCri03:
+          analysis.independenceFallacyPreservedFromCri03,
+        reachedAssuranceCeiling: analysis.reachedAssuranceCeiling,
+        metrics: analysis.metrics,
+        constructions: analysis.constructions.map((c) => ({
+          constructionId: c.constructionId,
+          name: c.name,
+          combiner: c.combiner,
+          compositionRisk: c.compositionRisk,
+          compositionReasons: c.compositionReasons,
+          crossFoundationClassicalPq: c.crossFoundationClassicalPq,
+          independenceFallacyAmongPq: c.independenceFallacyAmongPq,
+          hybridFallacySignals: c.hybridFallacySignals,
+          claimExceedsReached: c.claimExceedsReached,
+          claimedAssuranceLevel: c.claimedAssuranceLevel,
+          reachedAssuranceLevels: c.reachedAssuranceLevels,
+        })),
+        explanations: analysis.explanations,
+        gaps: analysis.gaps,
+        warnings: analysis.warnings,
+        a1CustodyStatus: analysis.a1CustodyStatus,
+        a1CryptographicCustodyComplete: analysis.a1CryptographicCustodyComplete,
+        nonClaims: analysis.nonClaims,
         storeRoot,
       };
     }

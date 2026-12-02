@@ -1,5 +1,5 @@
 /**
- * CRI shared research intelligence — CRI-ENGINEERING-01…15 + A1 advance + CRI-03 diversity slice.
+ * CRI shared research intelligence — CRI-ENGINEERING-01…15 + A1 advance + CRI-03 diversity + CRI-04 hybrid assurance.
  */
 export * from "./types";
 export * from "./ids";
@@ -31,6 +31,8 @@ export * from "./broker-custody-receipt";
 export * from "./a1-custody-live-broker";
 export * from "./cri-03-authorization";
 export * from "./diversity-analysis";
+export * from "./cri-04-authorization";
+export * from "./hybrid-assurance-analysis";
 export { runModuleLweEndToEnd, MODULE_LWE_FIXTURE } from "./cases/module-lwe-e2e";
 export {
   runCirgAnthropicEndToEnd,

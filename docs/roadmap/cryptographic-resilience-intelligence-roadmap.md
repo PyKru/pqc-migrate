@@ -9,7 +9,8 @@
 | Implementation authorization | Per-track (see § auth register / master roadmap) |
 | CRI-01…02 implementation | Authorized historically under `CRI-ENGINEERING-01` |
 | CRI-03 implementation | **`CRI_03_AUTHORIZED`** epic slice (IR pending; not self-approved) |
-| CRI-04…05 implementation | **NONE** (unauthorized) |
+| CRI-04 implementation | **`CRI_04_AUTHORIZED`** epic slice (IR pending; hybrid ≠ complete; not self-approved) |
+| CRI-05 implementation | **NONE** (unauthorized) |
 | CVR-01 Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic; CRI-00 EXTERNAL_HOLD retained) |
 | Package version | `0.1.0` |
 | Branch / HEAD at establishment | `main` / `a4b8e38` (ancestor; tip updates after this commit) |
@@ -374,21 +375,25 @@ Evidence categories (not a severity ladder): `THEORETICAL` · `ASYMPTOTIC` · `C
 
 ## 12. CRI-04 — Hybrid Security Assurance (`HYBRID-ASSURANCE`)
 
-| Authorization | **Not granted** |
+| Authorization | **`CRI_04_AUTHORIZED`** (ENG-ORCH-01 grant `CRI-04`, 2026-12-02) |
+| Implementation | Epic slice **implemented** — pending Independent Review; **not** self-approved |
+| Honesty | A1 custody **ADVANCED_NOT_COMPLETE**; CRI-00 **EXTERNAL_HOLD**; hybrid labeling **≠** hybrid assurance complete |
 
-- [ ] Hybrid construction inventory — *prereq: A5*
-- [ ] Component security assumptions — *prereq: CRI-01 + A5*
-- [ ] Mathematical diversity evaluation — *prereq: CRI-03 + A5*
-- [ ] Combiner security properties — *prereq: A5*
-- [ ] Downgrade resistance — *prereq: A5*
-- [ ] Authentication / binding analysis — *prereq: A5*
-- [ ] Transcript / context binding — *prereq: A5*
-- [ ] Failure behavior — *prereq: A5*
-- [ ] Key lifecycle / rotation — *prereq: A5*
-- [ ] Provider compatibility — *prereq: A5*
-- [ ] Independent implementation interoperability — *prereq: A5*
-- [ ] Performance / operational testing — *prereq: A5*
-- [ ] Independent hybrid-security verification — *prereq: impl + IR*
+- [x] Hybrid construction inventory — *epic slice demo + caller constructions*
+- [x] Component security assumptions — *role / foundation / quantum-vulnerable notes*
+- [x] Mathematical diversity evaluation — *cross-foundation classical+PQ; CRI-03 independence preserved*
+- [x] Combiner security properties — *structuring only (CONCAT / HKDF / …); not a proof*
+- [x] Downgrade resistance — *structuring*
+- [x] Authentication / binding analysis — *structuring*
+- [x] Transcript / context binding — *structuring*
+- [x] Failure behavior — *structuring*
+- [x] Key lifecycle / rotation — *notes only*
+- [x] Provider compatibility — *notes only; interop not proven*
+- [ ] Independent implementation interoperability — *prereq: separate interop evidence*
+- [ ] Performance / operational testing — *prereq: separate ops evidence*
+- [ ] Independent hybrid-security verification — *prereq: IR assignment*
+
+**Acceptance (epic slice):** Composition risk identified with evidence. **Hybrid labeling ≠ hybrid security assurance.** Assurance levels remain distinct: unit → protocol → provider interop → independent impl interop → production validation → third-party certification — this slice reaches **UNIT/PROTOCOL structuring only**.
 
 Assurance levels (distinct): unit → protocol → provider interop → independent impl interop → production validation → third-party certification.
 
@@ -437,8 +442,8 @@ flowchart TD
   SHARED["Shared parameter-aware research model\nCRI-01 ∥ CRI-02 DESIGN — UNAUTHORIZED"]
   C01["CRI-01 MATH-FOUNDATION-INTEL\nimpl UNAUTHORIZED"]
   C02["CRI-02 ATTACK-COMPLEXITY\nimpl UNAUTHORIZED"]
-  C03["CRI-03 CRYPTO-DIVERSITY\nUNAUTHORIZED"]
-  C04["CRI-04 HYBRID-ASSURANCE\nUNAUTHORIZED"]
+  C03["CRI-03 CRYPTO-DIVERSITY\nCRI_03_AUTHORIZED\nIR pending"]
+  C04["CRI-04 HYBRID-ASSURANCE\nCRI_04_AUTHORIZED\nIR pending"]
   C05["CRI-05 CRYPTO-AGILITY\nUNAUTHORIZED"]
   P3["CVR-01 Phase 3\nLAB AUTHORIZED\nCRI-00 HOLD"]
   REM["Remediation loop\nowner decisions / A4"]
@@ -495,7 +500,9 @@ No parallel evidence store without separate architecture authorization.
 
 - [ ] Shared parameter-aware research model design freeze (CRI-01 ∥ CRI-02) — *unauthorized*
 - [ ] Staged CRI-01 and/or CRI-02 implementation against shared model — *unauthorized*
-- [ ] Authorized CRI-03…05 epics — *unauthorized*
+- [x] Authorized CRI-03 epic — *`CRI_03_AUTHORIZED` (IR pending; not self-approved)*
+- [x] Authorized CRI-04 epic — *`CRI_04_AUTHORIZED` (IR pending; hybrid ≠ complete; not self-approved)*
+- [ ] Authorized CRI-05 epic — *unauthorized*
 - [x] Phase 3 — *`PHASE_3_AUTHORIZED` (lab class; IR pending; CRI-00 EXTERNAL_HOLD)*
 
 Do **not** create implementation tickets for unauthorized work from this document alone.
@@ -593,7 +600,8 @@ This roadmap **does not** grant implementation authorization. Describing future 
 
 Prohibited unless separately proposed, reviewed, and approved:
 
-- CRI-03…05 implementation  
+- CRI-05 implementation (CRI-03/04 epic slices separately granted; IR pending; not self-approved)  
+
 - Org-authoritative CONFIRMED exposure alerts (blocked by CRI-00 EXTERNAL_HOLD)  
 - Production integrations beyond lab/synthetic Phase 3 class  
 - Automated cryptographic replacement  
