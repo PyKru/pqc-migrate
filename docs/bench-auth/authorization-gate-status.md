@@ -18,7 +18,8 @@
 
 Default rule (§4): if no APPROVED response, treat both as **not authorized**.
 
-Gate-resolution record: [`gate-resolution.md`](./gate-resolution.md) — resolves enforcement honesty only; **does not** substitute for Request A/B APPROVED.
+Gate-resolution record: [`gate-resolution.md`](./gate-resolution.md) — resolves enforcement honesty only; **does not** substitute for Request A/B APPROVED.  
+Decision-pack record: [`decision-pack/`](./decision-pack/) — decision-facing honesty only; status `BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`; **does not** substitute for Request A/B APPROVED.
 
 ## 2. Per-track authorization state (separate records)
 

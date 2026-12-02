@@ -75,3 +75,18 @@ Treat both tracks as **not authorized**. Remain stopped at this boundary.
 | Evidence | [`docs/evidence/bench/authorization-gate.json`](../evidence/bench/authorization-gate.json) |
 
 This section records that the **authorization gate** was machine-locked under an explicit per-slice grant. It is **not** human APPROVED evidence for BENCH-03 or BENCH-04 implementation.
+
+## 6. Decision-pack honesty record (engineering — not track approval)
+
+| Field | Value |
+|---|---|
+| Slice | `BENCH-REQUEST-AB-DECISION-PACK` |
+| Status | `BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE` |
+| Decision state | `AWAITING_HUMAN_REQUEST_AB_DECISION` |
+| Date | 2026-12-02 |
+| Effect on Request A / Request B | **None** — both tracks remain `NOT_AUTHORIZED`; APPROVED remains unchecked; decision-pack honesty ≠ approval |
+| Narrative | [`decision-pack/decision-pack-honesty.md`](./decision-pack/decision-pack-honesty.md) |
+| Dossiers | [`decision-pack/request-a-decision-dossier.md`](./decision-pack/request-a-decision-dossier.md) · [`decision-pack/request-b-decision-dossier.md`](./decision-pack/request-b-decision-dossier.md) |
+| Evidence | [`docs/evidence/bench/request-ab-decision-pack.json`](../evidence/bench/request-ab-decision-pack.json) |
+
+This section records that the **Request A/B decision pack** was machine-locked under an explicit per-slice grant. It is **not** human APPROVED evidence for BENCH-03 or BENCH-04 implementation.

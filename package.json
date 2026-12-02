@@ -65,6 +65,7 @@
     "demo:cri:impact": "tsx cli/pqc-migrate.ts cri impact",
     "test:cri": "vitest run tests/unit/cri/",
     "test:bench-auth": "vitest run tests/unit/bench/authorization-gate.test.ts",
+    "test:bench-request-ab": "vitest run tests/unit/bench/request-ab-decision-pack.test.ts",
     "test:phase3-kickoff": "vitest run tests/unit/cvr/phase-3-kickoff-gate.test.ts",
     "test:phase3-residual": "vitest run tests/unit/cvr/phase-3-residual-disposition.test.ts",
     "test:ingest-scale-auth": "vitest run tests/unit/cri/ingest-scale-authorization-gate.test.ts",

@@ -37,3 +37,5 @@ This proposal pack (`docs/bench-auth/`) **stops** before implementation.
 Creating `docs/bench-03/` or `docs/bench-04/` execution trees requires the matching approval checkbox in `authorization-request.md`.
 
 Gate-resolution honesty (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) locks that stop condition in machine evidence. Both tracks remain `NOT_AUTHORIZED`. It does **not** create execution trees and does **not** count as Request A/B APPROVED.
+
+Request A/B decision-pack honesty (`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`) packages decision dossiers while remaining `AWAITING_HUMAN_REQUEST_AB_DECISION`. It likewise does **not** create execution trees and does **not** count as Request A/B APPROVED.

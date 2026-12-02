@@ -1,0 +1,32 @@
+{
+  "auditId": "bench-request-ab-decision-pack-2026-12-02",
+  "engineeringSlice": "BENCH-REQUEST-AB-DECISION-PACK",
+  "decisionPackStatus": "BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE",
+  "decisionState": "AWAITING_HUMAN_REQUEST_AB_DECISION",
+  "controlsFile": "docs/bench-auth/authorization-request.md",
+  "scientificValidation": "BENCHMARK_REMEDIATION_REQUIRED",
+  "holdout": "NOT_SEALED",
+  "tracks": {
+    "BENCH-03": {
+      "name": "Scale and Operational Reliability",
+      "requestLabel": "Request A",
+      "state": "NOT_AUTHORIZED",
+      "decisionState": "AWAITING_HUMAN_REQUEST_AB_DECISION",
+      "approvalEvidence": null,
+      "implementationArtifactsCreated": false,
+      "executionTreeAbsent": true
+    },
+    "BENCH-04": {
+      "name": "CBOM and Ecosystem Interoperability",
+      "requestLabel": "Request B",
+      "state": "NOT_AUTHORIZED",
+      "decisionState": "AWAITING_HUMAN_REQUEST_AB_DECISION",
+      "approvalEvidence": null,
+      "implementationArtifactsCreated": false,
+      "executionTreeAbsent": true
+    }
+  },
+  "enforcementAction": "STOP_NO_IMPLEMENTATION",
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "evidencePath": "docs/evidence/bench/request-ab-decision-pack.json"
+}
