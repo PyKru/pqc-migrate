@@ -1,6 +1,6 @@
 # PQC Migration Platform — Master Roadmap
 
-**As of:** December 1, 2026  
+**As of:** December 2, 2026  
 **Overall direction:** Build an evidence-driven, auditable, security-conscious platform for discovering quantum-vulnerable cryptography, assessing post-quantum migration exposure, evaluating cryptographic research, and supporting controlled migration decisions.
 
 **ENG-16 update:** Independent review of ENG-15 operational reconciliation published at `6d8c042` — verdict **`VERIFIED_WITH_LIMITATIONS`**. Capability tip remains **`944612e`** / **`cri-srm-1.6.0`**.
@@ -15,9 +15,11 @@
 
 **BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. Request A/B decision-pack honesty complete — status **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** / decision state **`REQUEST_A_AND_B_APPROVED`**. BENCH-03 Request A **APPROVED** (ENG-ORCH-01 `BENCH-03-WL`); workloads under `docs/bench-03/` — **not** self-approved. BENCH-04 Request B **APPROVED** (ENG-ORCH-01 `BENCH-04-WL`); workloads **`BENCH_04_CBOM_INTEROPERABILITY_WORKLOADS_COMPLETE`** under `docs/bench-04/` — **not** self-approved; ≠ ADV-008 schema CI.
 
-**Phase 3 update:** Explicit user grant `PHASE3-IMPL` recorded — product status **`PHASE_3_AUTHORIZED`** under trust class **`LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`**. Implementation **`PHASE_3_IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`** (not self-approved). CRI-00 remains **`EXTERNAL_HOLD`** / incomplete; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`; org-authoritative CONFIRMED **blocked**. Kickoff readiness **`PHASE_3_KICKOFF_READINESS_COMPLETE`** and residual honesty **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** remain frozen historical SoTs (kickoff digest `fb6148a25b…` not rewritten). Integrity-trusted CRI-01 readiness remains **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
+**OPS-HARDEN update:** ENG-ORCH-01 grant `OPS-HARDEN-BEYOND-CADENCE` — cadence monitor + same-host process lock **implemented** on tip. Store independent review disposition **`PASS_WITH_LIMITATIONS`**. Tip honesty land **NOT APPROVED** (SoD). Does **not** authorize ingest daemon / production scale / enterprise readiness.
 
-**Ingest/scale auth update:** Authorization-gate resolution complete — status **`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. ENG-ORCH-01 explicit grant + Request A/B **APPROVED** — tracks **`IMPLEMENTATION_AUTHORIZED`** with product trees `docs/ops-scale/` / `docs/ops-ingest/`. Product statuses pending independent review. Do **not** emit `CONTINUOUS_INGESTION_READY`; production scale **not** established.
+**Phase 3 update:** Explicit user grant `PHASE3-IMPL` recorded — product status **`PHASE_3_AUTHORIZED`** under trust class **`LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`**. Lab product tipped under `docs/cvr-01/phase-3/`. Store independent review disposition **`PASS`**. Tip honesty land **NOT APPROVED** (SoD). CRI-00 remains **`EXTERNAL_HOLD`** / incomplete; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`; org-authoritative CONFIRMED **blocked**. Kickoff readiness **`PHASE_3_KICKOFF_READINESS_COMPLETE`** and residual honesty **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** remain frozen historical SoTs (kickoff digest `fb6148a25b…` not rewritten). Integrity-trusted CRI-01 readiness remains **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
+
+**Ingest/scale auth update:** Authorization-gate resolution complete — status **`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. ENG-ORCH-01 explicit grant + Request A/B **APPROVED** — tracks **`IMPLEMENTATION_AUTHORIZED`** with product trees `docs/ops-scale/` / `docs/ops-ingest/`. Store independent review disposition **`PASS`** for the continuous-ingest + scale-validation product slices. Tip honesty land **NOT APPROVED** (SoD). Do **not** emit `CONTINUOUS_INGESTION_READY`; production scale **not** established.
 
 **External-hold honesty update:** Residual ranks 6–9, 11 locked under `docs/external-holds/` — status **`EXTERNAL_HOLD_HONESTY_SCAFFOLDING_COMPLETE`**. CRI-00 owners / `ACCEPTED_RISK`, BENCH-02 seal / `NON_HOLDOUT_QUALIFIED`, A1 complete, hybrid/agility complete remain **`EXTERNAL_HOLD`** (require external authority); auto production cert/key replace remains **`FORBIDDEN`**. Scaffolding ≠ holds resolved; no invented owners; tip honesty land **NOT APPROVED** (SoD).
 
@@ -39,9 +41,11 @@
 | CRI-02 | Multi-asset research-to-impact capability implemented through ENG-15 | Explicitly authorized |
 | ENG-16 | **`VERIFIED_WITH_LIMITATIONS`** — review complete @ `6d8c042` | Review-only; no new product authorization required |
 | ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete; pack IR **`PASS_WITH_LIMITATIONS`** | Explicit per-slice grant; assessment only (no schema bump); L-IR17 retained; tip honesty land NOT APPROVED |
+| OPS-HARDEN | Cadence monitor + same-host process lock implemented; store IR **`PASS_WITH_LIMITATIONS`** | Explicit ENG-ORCH-01 grant; tip honesty land NOT APPROVED; not ingest daemon / enterprise |
+| Continuous ingest / scale validation | Tracks **`IMPLEMENTATION_AUTHORIZED`**; product trees tipped; store IR **`PASS`** | Explicit ENG-ORCH-01 grant; tip honesty land NOT APPROVED; no `CONTINUOUS_INGESTION_READY`; production scale not established |
 | CRI-00 | Org disposition incomplete; engineering honesty + scaffolding complete | External authority still pending; no invented owners / `ACCEPTED_RISK`; not self-approved |
 | External holds (6–9, 11) | **`EXTERNAL_HOLD_HONESTY_SCAFFOLDING_COMPLETE`** | Tip lock at `docs/external-holds/`; holds unresolved; auto prod cert replace **FORBIDDEN**; not self-approved |
-| Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic trust class) | CRI-00 EXTERNAL_HOLD retained; org-authoritative CONFIRMED blocked; IR pending |
+| Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic trust class); store IR **`PASS`** | CRI-00 EXTERNAL_HOLD retained; org-authoritative CONFIRMED blocked; tip honesty land NOT APPROVED |
 | CRI-03 | **`CRI_03_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-03`; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
 | CRI-04 | **`CRI_04_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-04`; hybrid ≠ complete; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
 | CRI-05 | **`CRI_05_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-05`; agile ≠ complete; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
@@ -378,7 +382,7 @@ The project has moved through four major capability layers:
 
 **The current technical baseline is `cri-srm-1.6.0` at `944612e`.**
 
-The research-to-asset core is established. Operational freshness guarantees are independently verified with documented limitations. Controlled-pilot operational acceptance is **conditionally** complete under ENG-17 constraints. OPS-HARDEN (cadence monitor + same-host process lock) is **implemented pending independent review**. Next gated work is **not** automatic: scale validation, continuous ingestion, and Phase 3 each still need separate authorization (and OPS-HARDEN IR).
+The research-to-asset core is established. Operational freshness guarantees are independently verified with documented limitations. Controlled-pilot operational acceptance is **conditionally** complete under ENG-17 constraints. OPS-HARDEN (cadence monitor + same-host process lock) is **implemented**; store IR **`PASS_WITH_LIMITATIONS`** (tip honesty land **NOT APPROVED**). Scale validation, continuous ingestion, and Phase 3 lab product are **already explicitly authorized** and tipped (ENG-ORCH-01 / `PHASE3-IMPL`); store IRs **`PASS`** / **`PASS_WITH_LIMITATIONS`** as applicable — tip honesty land **NOT APPROVED**. Do **not** emit `CONTINUOUS_INGESTION_READY`; production scale **not** established; CRI-00 **`EXTERNAL_HOLD`** retained. Further expansion remains gated and is **not** automatic.
 
 ---
 
@@ -392,12 +396,12 @@ No High/Critical ENG-16 findings. ENG-17 assessment complete under explicit gran
 |---|---|---|
 | 1 | ~~Operational acceptance / controlled-pilot assessment~~ | **Done (ENG-17)** — conditional accept with limitations |
 | 2 | ~~Independent review of ENG-17 assessment pack~~ | **Done** — store IR **`PASS_WITH_LIMITATIONS`** (L-IR17 retained; tip honesty land NOT APPROVED) |
-| 3 | ~~Operational monitoring / hardening beyond documented cadence~~ | **Implemented (OPS-HARDEN)** — pending independent review; not ingest/scale/enterprise |
-| 4 | Scale validation | Operational behavior is stable and representative workloads are defined **and** separately authorized |
-| 5 | Continuous research ingestion | Reconciliation and stale-state handling are sufficiently reliable **and** separately authorized |
+| 3 | ~~Operational monitoring / hardening beyond documented cadence~~ | **Done (OPS-HARDEN)** — store IR **`PASS_WITH_LIMITATIONS`**; tip honesty land NOT APPROVED; not ingest daemon / enterprise |
+| 4 | ~~Scale validation~~ | **Authorized + tipped** (ENG-ORCH-01 `SCALE-VALIDATION`) — store IR **`PASS`**; tip honesty land NOT APPROVED; production scale **not** established |
+| 5 | ~~Continuous research ingestion~~ | **Authorized + tipped** (ENG-ORCH-01 `CONTINUOUS-INGEST`) — store IR **`PASS`**; tip honesty land NOT APPROVED; do **not** emit `CONTINUOUS_INGESTION_READY` |
 | 6 | Remediate ENG-16 Low residuals only if they block a named pilot requirement | Pilot criteria require it (ENG-17: none block constrained pilot); OPS-HARDEN partially addresses L-OPS-01/02 without closing L-OPS-03 |
 
-Continuous ingestion remains deliberately deferred. It is not the next automatic feature.
+Continuous-ingestion **readiness** remains deliberately unclaimed. Authorized product slices are not automatic enterprise features.
 
 ### Separate governance and approval track
 
@@ -441,16 +445,16 @@ This section distinguishes engineering permission from assurance approval and or
 | ENG-16 | Independent review of authorized work — **complete** | Review-only; no new implementation authorization |
 | Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete**; pack IR **`PASS_WITH_LIMITATIONS`** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest; not unqualified PASS |
 | ENG-17 IR limitations honesty (L-IR17-01…03) | **Explicitly authorized** (per-slice grant); honesty **complete**; IR **`PASS_WITH_LIMITATIONS`** | Limitations **retained**; blank sponsor checkboxes; string locks ≠ ops re-probe; no product remediation; tip honesty land not self-approved |
-| OPS-HARDEN beyond cadence | **Explicitly authorized** (ENG-ORCH-01 grant); implementation **complete** pending IR | Cadence monitor + same-host process lock; **not** ingest daemon / scale; not self-approved |
+| OPS-HARDEN beyond cadence | **Explicitly authorized** (ENG-ORCH-01 grant); implementation **complete**; store IR **`PASS_WITH_LIMITATIONS`** | Cadence monitor + same-host process lock; **not** ingest daemon / scale; tip honesty land NOT APPROVED |
 | CRI-00 | Org disposition pending; engineering honesty + scaffolding complete (lab) | No org risk acceptance; no invented owners; scaffolding ≠ disposition complete |
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Live: BENCH-03 `AUTHORIZED` + BENCH-04 `AUTHORIZED` after separate Request A/B grants; not self-approved |
 | BENCH Request A/B decision pack | Decision-pack honesty complete (`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`) | `REQUEST_A_AND_B_APPROVED`; `docs/bench-03/` + `docs/bench-04/` present; not self-approved |
 | BENCH-03 workloads | Workloads implemented pending IR (`BENCH_03_SCALE_RELIABILITY_WORKLOADS_IMPLEMENTED_PENDING_INDEPENDENT_REVIEW`) | LAB scale/reliability; holdout still `NOT_SEALED`; not self-approved |
 | BENCH-04 workloads | Workloads complete (`BENCH_04_CBOM_INTEROPERABILITY_WORKLOADS_COMPLETE`) | Benchmark-only; ≠ ADV-008 schema CI; IR pending; not self-approved |
-| Continuous ingest / scale validation gate | Gate resolution complete (`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Request A/B APPROVED; tracks `IMPLEMENTATION_AUTHORIZED`; product trees present; readiness / production-scale **not** claimed; not self-approved |
+| Continuous ingest / scale validation gate | Gate resolution complete (`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Request A/B APPROVED; tracks `IMPLEMENTATION_AUTHORIZED`; product trees present; store IR **`PASS`**; tip honesty land NOT APPROVED; readiness / production-scale **not** claimed |
 | Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Frozen historical SoT; digest `fb6148a25b…`; integrity-trusted readiness still `NOT_READY_FOR_PHASE3_AUTHORIZATION` |
 | Phase 3 residual disposition honesty (N-CRCR6-01…04) | Honesty complete (`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`) | Residuals **retained**; proposal status ≠ auth; no CI-green claim; no N-CRCR7/BENCH/ingest overlap; not self-approved |
-| Phase 3 implementation | **`PHASE_3_AUTHORIZED`** (lab class) | Explicit user grant `PHASE3-IMPL`; CRI-00 EXTERNAL_HOLD; owners unknown; `ACCEPTED_RISK`=0; IR pending; not self-approved |
+| Phase 3 implementation | **`PHASE_3_AUTHORIZED`** (lab class); store IR **`PASS`** | Explicit user grant `PHASE3-IMPL`; CRI-00 EXTERNAL_HOLD; owners unknown; `ACCEPTED_RISK`=0; tip honesty land NOT APPROVED |
 | CRI-03 | **`CRI_03_AUTHORIZED`** (epic slice; IR pending) | Explicit grant `CRI-03`; diversity intel under existing SRM; A1 not complete; CRI-00 EXTERNAL_HOLD; not self-approved |
 | CRI-04 | **`CRI_04_AUTHORIZED`** (epic slice; IR pending) | Explicit grant `CRI-04`; hybrid composition risk under existing SRM; hybrid ≠ complete; A1 not complete; CRI-00 EXTERNAL_HOLD; not self-approved |
 | CRI-05 | **`CRI_05_AUTHORIZED`** (epic slice; IR pending) | Explicit grant `CRI-05`; swap readiness / path friction under existing SRM; agile ≠ complete; A1 not complete; CRI-00 EXTERNAL_HOLD; not self-approved |
@@ -494,9 +498,9 @@ This section distinguishes engineering permission from assurance approval and or
 8. **Operational reconciliation MVP** — implemented through ENG-15.
 9. **Independent operational verification** — **completed through ENG-16** (`VERIFIED_WITH_LIMITATIONS`).
 10. **Controlled-pilot readiness assessment** — **completed through ENG-17** (`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`); assessment-pack IR **`PASS_WITH_LIMITATIONS`** (L-IR17-01…03 retained; not unqualified PASS).
-11. **Operational hardening and representative scale validation** — only where evidence and pilot requirements justify it **and** separately authorized.
-12. **Continuous ingestion** — deferred until operational freshness controls are proven **and** authorized.
-13. **Broader CRI expansion / Phase 3** — requires separate authorization.
+11. **Operational hardening (OPS-HARDEN)** — **authorized + implemented**; store IR **`PASS_WITH_LIMITATIONS`** (tip honesty land NOT APPROVED); not ingest daemon / enterprise.
+12. **Representative scale validation + continuous-ingest product slices** — **authorized + tipped** under ENG-ORCH-01; store IR **`PASS`**; tip honesty land NOT APPROVED; do **not** emit `CONTINUOUS_INGESTION_READY`; production scale **not** established.
+13. **Phase 3 lab product** — **authorized** (`PHASE3-IMPL` / lab trust class); store IR **`PASS`**; tip honesty land NOT APPROVED; CRI-00 **`EXTERNAL_HOLD`** retained; org-authoritative CONFIRMED blocked. Broader integrity-trusted / org expansion still requires separate authority.
 
 ---
 
@@ -509,12 +513,12 @@ This section distinguishes engineering permission from assurance approval and or
 - [x] Confirm operational ownership and reconciliation cadence before any pilot *(ENG-17 pack)*.
 - [x] ENG-17 IR limitations honesty lock (L-IR17-01…03) *(docs/tests only; limitations retained)*.
 - [x] Independent review of ENG-17 assessment pack + L-IR17 honesty *(store IR **`PASS_WITH_LIMITATIONS`**; tip disposition `docs/cri/engineering-17/independent-review.md`; L-IR17 retained; tip honesty land NOT APPROVED)*.
-- [x] Operational monitoring / hardening beyond ENG-17 cadence docs *(OPS-HARDEN; explicit grant; IR pending)*.
-- [ ] Independent review of OPS-HARDEN pack *(reviewer assignment)*.
+- [x] Operational monitoring / hardening beyond ENG-17 cadence docs *(OPS-HARDEN; explicit grant)*.
+- [x] Independent review of OPS-HARDEN pack *(store IR **`PASS_WITH_LIMITATIONS`**; tip honesty land NOT APPROVED)*.
 - [x] Resolve continuous ingest / scale validation authorization-gate honesty *(gate resolution)*.
-- [x] Scale validation product slice under per-track APPROVED *(docs/ops-scale + cri/scale-validation; pending IR; production scale not established)*.
-- [x] Continuous ingestion product slice under per-track APPROVED *(docs/ops-ingest + cri/continuous-ingest; pending IR; do not emit CONTINUOUS_INGESTION_READY)*.
-- [ ] Independent review of continuous-ingest / scale-validation product slices.
+- [x] Scale validation product slice under per-track APPROVED *(docs/ops-scale + cri/scale-validation; production scale not established)*.
+- [x] Continuous ingestion product slice under per-track APPROVED *(docs/ops-ingest + cri/continuous-ingest; do not emit CONTINUOUS_INGESTION_READY)*.
+- [x] Independent review of continuous-ingest / scale-validation product slices *(store IR **`PASS`**; tip honesty land NOT APPROVED; readiness / production-scale not claimed)*.
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.
 - [x] CRI-00 org disposition scaffolding / verified handoff fields *(docs/machine lock only; disposition still incomplete; no invented owners / ACCEPTED_RISK)*.
 - [x] External-hold / FORBIDDEN honesty scaffolding for residual ranks 6–9, 11 *(docs/external-holds + machine lock; holds unresolved; auto prod cert replace FORBIDDEN; NOT APPROVED)*.
@@ -524,7 +528,7 @@ This section distinguishes engineering permission from assurance approval and or
 - [x] Establish Phase 3 kickoff / CRI-01 readiness authorization gate *(readiness complete; historical SoT frozen)*.
 - [x] Phase 3 residual disposition honesty lock (N-CRCR6-01…04) *(docs/gates only; residuals retained)*.
 - [x] Obtain explicit human APPROVED for Phase 3 **implementation** (`PHASE3-IMPL` / lab trust class; CRI-00 EXTERNAL_HOLD retained).
-- [ ] Independent review of Phase 3 product tip *(implementer NOT APPROVED)*.
+- [x] Independent review of Phase 3 product tip *(store IR **`PASS`**; tip honesty land NOT APPROVED; CRI-00 EXTERNAL_HOLD retained)*.
 - [x] Obtain explicit approval for CRI-03 epic slice (`CRI-03`; IR pending; A1 ADVANCED_NOT_COMPLETE honesty retained).
 - [x] Obtain explicit approval for CRI-04 epic slice (`CRI-04`; IR pending; hybrid ≠ complete; A1 ADVANCED_NOT_COMPLETE honesty retained).
 - [x] Obtain explicit approval for CRI-05 epic slice (`CRI-05`; IR pending; agile ≠ complete; A1 ADVANCED_NOT_COMPLETE honesty retained).

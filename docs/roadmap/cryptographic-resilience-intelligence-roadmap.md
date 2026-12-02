@@ -11,7 +11,7 @@
 | CRI-03 implementation | **`CRI_03_AUTHORIZED`** epic slice (IR pending; not self-approved) |
 | CRI-04 implementation | **`CRI_04_AUTHORIZED`** epic slice (IR pending; hybrid ≠ complete; not self-approved) |
 | CRI-05 implementation | **`CRI_05_AUTHORIZED`** epic slice (IR pending; agile ≠ complete; not self-approved) |
-| CVR-01 Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic; CRI-00 EXTERNAL_HOLD retained) |
+| CVR-01 Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic; store IR **`PASS`**; tip honesty land NOT APPROVED; CRI-00 EXTERNAL_HOLD retained) |
 | Package version | `0.1.0` |
 | Branch / HEAD at establishment | `main` / `a4b8e38` (ancestor; tip updates after this commit) |
 
@@ -505,7 +505,7 @@ No parallel evidence store without separate architecture authorization.
 - [x] Authorized CRI-03 epic — *`CRI_03_AUTHORIZED` (IR pending; not self-approved)*
 - [x] Authorized CRI-04 epic — *`CRI_04_AUTHORIZED` (IR pending; hybrid ≠ complete; not self-approved)*
 - [x] Authorized CRI-05 epic — *`CRI_05_AUTHORIZED` (IR pending; agile ≠ complete; not self-approved)*
-- [x] Phase 3 — *`PHASE_3_AUTHORIZED` (lab class; IR pending; CRI-00 EXTERNAL_HOLD)*
+- [x] Phase 3 — *`PHASE_3_AUTHORIZED` (lab class; store IR **`PASS`**; tip honesty land NOT APPROVED; CRI-00 EXTERNAL_HOLD)*
 
 Do **not** create implementation tickets for unauthorized work from this document alone.
 
