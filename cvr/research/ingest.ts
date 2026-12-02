@@ -132,8 +132,20 @@ export function ingestResearchArtifact(
   input: ResearchArtifactInput,
   options?: IngestResearchOptions,
 ): IngestResearchResult {
-  // Public callers cannot pass allowDespiteBrokerRequire (L-CRCR3-03).
-  return ingestResearchArtifactInternal(service, store, caseId, input, options);
+  // N-CRCR7-01 / L-CRCR3-03: TypeScript excess-property checks are not a JS
+  // runtime boundary. Rebuild an allowlist of public fields so a smuggled
+  // `allowDespiteBrokerRequire` (e.g. via `as any`) is ignored.
+  const publicOptions: IngestResearchOptions | undefined =
+    options === undefined
+      ? undefined
+      : { repoRoot: options.repoRoot };
+  return ingestResearchArtifactInternal(
+    service,
+    store,
+    caseId,
+    input,
+    publicOptions,
+  );
 }
 
 function ingestResearchArtifactInternal(

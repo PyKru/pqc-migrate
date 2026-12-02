@@ -104,7 +104,7 @@ Missing any of the above ⇒ decision must not be recorded as complete.
 | Decision requested | Approve IR-INT-02 ops posture / acknowledge lab REMEDIATE; production verification; (discouraged) ACCEPT misconfig risk |
 | Decision evidence | **None** |
 | Interim restriction | **IR-INT-02** — `PARTIALLY_TECHNICALLY_ENFORCED` (REQUIRE fail-closed in lab; not production-verified) ([assurance](./interim-restriction-assurance.md)) |
-| Current residual exposure | REQUIRE unset → sync local ingest still allowed; module-private broker-staging bypass (L-CRCR3-03; not exported on public options); prod config unverified |
+| Current residual exposure | REQUIRE unset → sync local ingest still allowed; module-private broker-staging bypass (L-CRCR3-03; not exported on public options; public ingest strips smuggled bypass at runtime — N-CRCR7-01); prod config unverified |
 | CRI-01 dependency | Integrity-trusted ingest needs REQUIRE/broker API + owner A5 |
 | Next action | Appoint A2/A3; produce approval package per § Minimum evidence |
 | Blocking org dependency | Named production + product-security owners |

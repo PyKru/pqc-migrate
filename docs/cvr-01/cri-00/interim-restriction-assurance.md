@@ -59,7 +59,7 @@
 | Technical class | **`CONDITIONALLY_ENFORCEABLE`** |
 | Responsible operational function (role type) | Production service owner (configure REQUIRE / broker API) + product security (A2) — **OWNER_UNKNOWN** |
 | Evidence enforcement is active | **Lab code path** under CRI-00 honesty tests/probes. **Production env inventory:** unavailable. |
-| Bypass conditions | Clear REQUIRE; call sync ingest in non-broker mode; module-private staging inside `ingestResearchArtifactWithBrokerCustody` (L-CRCR3-03 residual — not exported on public options) |
+| Bypass conditions | Clear REQUIRE; call sync ingest in non-broker mode; module-private staging inside `ingestResearchArtifactWithBrokerCustody` (L-CRCR3-03 residual — not exported on public options; public ingest strips smuggled `allowDespiteBrokerRequire` at runtime — N-CRCR7-01) |
 | Monitoring / violation detection | **None** in-repo for REQUIRE config drift |
 | Consequences of violation | Local mutable artifacts remain when REQUIRE unset (F-TB-IR-04 coupling) |
 | Reassessment / removal criteria | A2 approval of alternate gate design + A4 re-probe |

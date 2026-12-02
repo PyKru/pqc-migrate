@@ -65,7 +65,7 @@ Used for dependency analysis in each dossier:
 | Evidence | Detail |
 |---|---|
 | Sync gate (**current**) | `CVR_BROKER_REQUIRE=1` alone fails closed on sync `ingestResearchArtifact` |
-| Broker API | Still requires SOCK + token; custody path stages via **module-private** ingest (public `IngestResearchOptions` no longer exposes `allowDespiteBrokerRequire`) |
+| Broker API | Still requires SOCK + token; custody path stages via **module-private** ingest (public `IngestResearchOptions` no longer exposes `allowDespiteBrokerRequire`; public ingest strips smuggled bypass at runtime — N-CRCR7-01) |
 | Lab probe | ARP-02: REQUIRE-alone **blocked** (PASS under honesty remediation) |
 | Production | **Not verified** (ARP-10 UNAVAILABLE) |
 

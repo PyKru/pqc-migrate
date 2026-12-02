@@ -42,7 +42,7 @@ Minimum engineering hardenings under coordinator grant — **not** A1 cryptograp
 | ID | Pre-harden residual | Hardening shipped | Remaining honest residual |
 |---|---|---|---|
 | L-CRCR3-02 | Soft `/broker/i` + loose custody-phrase notes | Requires `retrievalMethod === "evidence-broker-custody"` **and** structured `brokerEvidenceId=<id>` note | Still **not** cryptographic custody proof; in-process store mutation can attach structured markers |
-| L-CRCR3-03 | Public `IngestResearchOptions.allowDespiteBrokerRequire` | Bypass removed from exported options; only module-private `ingestResearchArtifactInternal` staging used by broker custody API | In-module private path still exists (by design for staging) |
+| L-CRCR3-03 | Public `IngestResearchOptions.allowDespiteBrokerRequire` | Bypass removed from exported options; public `ingestResearchArtifact` **strips/ignores** smuggled `allowDespiteBrokerRequire` at runtime (N-CRCR7-01); only module-private `ingestResearchArtifactInternal` staging used by broker custody API | In-module private path still exists (by design for staging) |
 | L-CRCR3-04 | Suite-wide `CRI_IR_INT_01_LAB_OVERRIDE=1` in `package.json` + `NODE_ENV=test` auto-allow | Suite-wide env removed; `NODE_ENV=test` no longer overrides; opt-in per test via `withLabIrInt01Override` | Explicit env override still exists for lab elevation without markers |
 
 ## Still incomplete (organizational)

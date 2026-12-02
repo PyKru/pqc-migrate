@@ -323,6 +323,51 @@ describe("CRI-00 IR-INT honesty controls", () => {
     );
     expect(ingestSrc).toContain("ingestResearchArtifactInternal");
     expect(ingestSrc).toContain("BrokerStagingIngestOptions");
+    // N-CRCR7-01: public path must rebuild an allowlisted options object.
+    expect(ingestSrc).toMatch(
+      /repoRoot:\s*options\.repoRoot/,
+    );
+  });
+
+  it("N-CRCR7-01: smuggled allowDespiteBrokerRequire is ignored on public ingest", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "cri00-n-crcr7-01-"));
+    dirs.push(root);
+    const store = new CvrCaseStore(path.join(root, "cvr"));
+    const service = new CvrCaseService(store);
+    const caseId = service.createCase({
+      label: "n-crcr7-01",
+      synthetic: true,
+      seed: "cri00-n-crcr7-01",
+    }).case.caseId;
+
+    const prevReq = process.env.CVR_BROKER_REQUIRE;
+    const prevSock = process.env.CVR_EVIDENCE_BROKER_SOCK;
+    process.env.CVR_BROKER_REQUIRE = "1";
+    delete process.env.CVR_EVIDENCE_BROKER_SOCK;
+    try {
+      const smuggled = {
+        repoRoot: REPO,
+        allowDespiteBrokerRequire: true,
+      } as unknown as { repoRoot?: string };
+      expect(() =>
+        ingestResearchArtifact(
+          service,
+          store,
+          caseId,
+          {
+            artifactPath: `${FIX}/sensational-pq-break.json`,
+            sourceId: "src-cvr-synthetic",
+            seed: "cri00-n-crcr7-01-smuggle",
+          },
+          smuggled,
+        ),
+      ).toThrow(/broker custody required/i);
+    } finally {
+      if (prevReq === undefined) delete process.env.CVR_BROKER_REQUIRE;
+      else process.env.CVR_BROKER_REQUIRE = prevReq;
+      if (prevSock === undefined) delete process.env.CVR_EVIDENCE_BROKER_SOCK;
+      else process.env.CVR_EVIDENCE_BROKER_SOCK = prevSock;
+    }
   });
 
   it("IR-INT-02: REQUIRE=1 alone blocks sync ingest", () => {
