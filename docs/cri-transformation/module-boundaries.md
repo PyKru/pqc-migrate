@@ -106,8 +106,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B18 follow-on (TX-P3-RI first leaf extract — `errors`)
 
-`TX-P3-RI` / `TX-B18-001` — first reversible **leaf module extract**: SoT for `CriDomainError` / `CriErrorCode` moves to `capabilities/ri/errors.ts`; `cri/errors.ts` becomes a compatibility re-export. Same class identity across old path / leaf / façade. Transitional `cri↔capabilities` package cycle recorded as known. **No** mass moves / dual-inventory merge / rename.
+`TX-P3-RI` / `TX-B18-001` — first reversible **leaf module extract**: SoT for `CriDomainError` / `CriErrorCode` moves to `capabilities/ri/errors.ts`; `cri/errors.ts` becomes a compatibility re-export. Same class identity across old path / leaf / façade. Transitional `cri↔capabilities` package cycle recorded as known. **No** mass moves / dual-inventory merge / rename. **IR PASS** on `fde6d69`.
 
-## Next authorized slice (after B18 IR)
+## B19 follow-on (TX-P3-RI second leaf extract — `ids`)
+
+`TX-P3-RI` / `TX-B19-001` — second reversible leaf extract (same pattern as B18): SoT for SRM identifier helpers (`newSrmId`, `deterministicToken`, digests, `parameterTupleHash`) moves to `capabilities/ri/ids.ts`; `cri/ids.ts` becomes a compatibility re-export. Same function identity across old path / leaf / façade.
+
+## Next authorized slice (after B19 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

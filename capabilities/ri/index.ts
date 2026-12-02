@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18 leaf).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18/B19 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -9,18 +9,32 @@
 export {
   CRI_TRANSFORM_RI_EXTRACTION_SLICE,
   CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE,
+  CRI_TRANSFORM_RI_LEAF_IDS_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
+  CRI_RI_LEAF_EXTRACT_IDS,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
   CriRiLeafExtractStatus,
+  CriRiLeafExtractIdsStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
 export { CriDomainError } from "./errors";
 export type { CriErrorCode } from "./errors";
+
+/** B19 leaf extract — SRM identifier helpers SoT now lives here. */
+export {
+  deterministicToken,
+  newSrmId,
+  contentSha256,
+  canonicalJson,
+  digestCanonical,
+  parameterTupleHash,
+} from "./ids";
+export type { SrmIdKind } from "./ids";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {
