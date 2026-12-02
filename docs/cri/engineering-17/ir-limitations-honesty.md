@@ -11,7 +11,8 @@
 | Product remediations in this slice | **0** |
 | Machine evidence | [`docs/evidence/cri/eng17-ir-limitations.json`](../../evidence/cri/eng17-ir-limitations.json) |
 | Module | `cri/eng17-ir-limitations.ts` |
-| Self-check | **NOT APPROVED** — awaiting independent review |
+| Store IR disposition | **`PASS_WITH_LIMITATIONS`** — tip record [`independent-review.md`](./independent-review.md) |
+| Tip honesty land self-check | **NOT APPROVED** — docs sync only; not self-approval of IR |
 
 ## Purpose
 

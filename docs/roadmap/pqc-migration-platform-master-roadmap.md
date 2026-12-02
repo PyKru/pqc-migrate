@@ -7,6 +7,8 @@
 
 **ENG-17 update:** Controlled-pilot / operational acceptance assessment complete — verdict **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`**. Schema unchanged. Does **not** authorize continuous ingest, scale, Phase 3, or BENCH-03/04.
 
+**ENG-17 IR (assessment pack + L-IR17 honesty):** Store independent review disposition **`PASS_WITH_LIMITATIONS`** — tip-facing record at `docs/cri/engineering-17/independent-review.md`. Does **not** upgrade to unqualified PASS; does **not** invent CRI-00 owners / `ACCEPTED_RISK`; tip honesty land **NOT APPROVED** (SoD).
+
 **ENG-17 IR limitations (L-IR17-01…03):** Engineering honesty **`CRI_ENG17_IR_LIMITATIONS_HONESTY_COMPLETE`**; limitations **`CRI_ENG17_IR_LIMITATIONS_RETAINED`** (blank sponsor checkboxes; string locks ≠ ops re-probe; ENG-16 Low residuals under pilot constraints). No invented owners; no Phase 3 / BENCH / ingest / scale expansion.
 
 **BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. Request A/B decision-pack honesty complete — status **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** / decision state **`REQUEST_A_AND_B_APPROVED`**. BENCH-03 Request A **APPROVED** (ENG-ORCH-01 `BENCH-03-WL`); workloads under `docs/bench-03/` — **not** self-approved. BENCH-04 Request B **APPROVED** (ENG-ORCH-01 `BENCH-04-WL`); workloads **`BENCH_04_CBOM_INTEROPERABILITY_WORKLOADS_COMPLETE`** under `docs/bench-04/` — **not** self-approved; ≠ ADV-008 schema CI.
@@ -32,7 +34,7 @@
 | CRI-01 | Shared research and analysis core implemented through ENG-15 | Explicitly authorized |
 | CRI-02 | Multi-asset research-to-impact capability implemented through ENG-15 | Explicitly authorized |
 | ENG-16 | **`VERIFIED_WITH_LIMITATIONS`** — review complete @ `6d8c042` | Review-only; no new product authorization required |
-| ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete | Explicit per-slice grant; assessment only (no schema bump) |
+| ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete; pack IR **`PASS_WITH_LIMITATIONS`** | Explicit per-slice grant; assessment only (no schema bump); L-IR17 retained; tip honesty land NOT APPROVED |
 | CRI-00 | Org disposition incomplete; engineering honesty + scaffolding complete | External authority still pending; no invented owners / `ACCEPTED_RISK`; not self-approved |
 | Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic trust class) | CRI-00 EXTERNAL_HOLD retained; org-authoritative CONFIRMED blocked; IR pending |
 | CRI-03 | **`CRI_03_AUTHORIZED`** epic slice implemented (pending IR) | Explicit ENG-ORCH-01 grant `CRI-03`; A1 ADVANCED_NOT_COMPLETE; CRI-00 EXTERNAL_HOLD; not self-approved |
@@ -384,7 +386,7 @@ No High/Critical ENG-16 findings. ENG-17 assessment complete under explicit gran
 | Priority | Potential activity | Entry condition |
 |---|---|---|
 | 1 | ~~Operational acceptance / controlled-pilot assessment~~ | **Done (ENG-17)** — conditional accept with limitations |
-| 2 | Independent review of ENG-17 assessment pack | Reviewer assignment after implementer tip freeze |
+| 2 | ~~Independent review of ENG-17 assessment pack~~ | **Done** — store IR **`PASS_WITH_LIMITATIONS`** (L-IR17 retained; tip honesty land NOT APPROVED) |
 | 3 | ~~Operational monitoring / hardening beyond documented cadence~~ | **Implemented (OPS-HARDEN)** — pending independent review; not ingest/scale/enterprise |
 | 4 | Scale validation | Operational behavior is stable and representative workloads are defined **and** separately authorized |
 | 5 | Continuous research ingestion | Reconciliation and stale-state handling are sufficiently reliable **and** separately authorized |
@@ -432,8 +434,8 @@ This section distinguishes engineering permission from assurance approval and or
 | CRI-01 | Explicitly authorized under `CRI-ENGINEERING-01` | Engineering permitted |
 | CRI-02 | Explicitly authorized under `CRI-ENGINEERING-01` | Engineering permitted |
 | ENG-16 | Independent review of authorized work — **complete** | Review-only; no new implementation authorization |
-| Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest |
-| ENG-17 IR limitations honesty (L-IR17-01…03) | **Explicitly authorized** (per-slice grant); honesty **complete** | Limitations **retained**; blank sponsor checkboxes; string locks ≠ ops re-probe; no product remediation; not self-approved |
+| Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete**; pack IR **`PASS_WITH_LIMITATIONS`** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest; not unqualified PASS |
+| ENG-17 IR limitations honesty (L-IR17-01…03) | **Explicitly authorized** (per-slice grant); honesty **complete**; IR **`PASS_WITH_LIMITATIONS`** | Limitations **retained**; blank sponsor checkboxes; string locks ≠ ops re-probe; no product remediation; tip honesty land not self-approved |
 | OPS-HARDEN beyond cadence | **Explicitly authorized** (ENG-ORCH-01 grant); implementation **complete** pending IR | Cadence monitor + same-host process lock; **not** ingest daemon / scale; not self-approved |
 | CRI-00 | Org disposition pending; engineering honesty + scaffolding complete (lab) | No org risk acceptance; no invented owners; scaffolding ≠ disposition complete |
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Live: BENCH-03 `AUTHORIZED` + BENCH-04 `AUTHORIZED` after separate Request A/B grants; not self-approved |
@@ -464,7 +466,7 @@ This section distinguishes engineering permission from assurance approval and or
 | Claim mutation invalidation is independently verified | Supported; M-IMPACT-01 closed |
 | Operational reconciliation is implemented | Supported by ENG-15 |
 | Operational reconciliation is independently verified | **Supported with limitations** (ENG-16) |
-| Controlled-pilot ops acceptance (conditional) | **Supported with limitations** (ENG-17 assessment; independent review of ENG-17 pending) |
+| Controlled-pilot ops acceptance (conditional) | **Supported with limitations** (ENG-17 assessment; pack IR **`PASS_WITH_LIMITATIONS`**; L-IR17-01…03 retained) |
 | Continuous ingestion is ready | Not established |
 | Production-scale performance is established | Not established |
 | Unqualified enterprise readiness | Not supported |
@@ -486,7 +488,7 @@ This section distinguishes engineering permission from assurance approval and or
 7. **Capability closure assessment** — completed through ENG-14.
 8. **Operational reconciliation MVP** — implemented through ENG-15.
 9. **Independent operational verification** — **completed through ENG-16** (`VERIFIED_WITH_LIMITATIONS`).
-10. **Controlled-pilot readiness assessment** — **completed through ENG-17** (`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`); independent review of the assessment pack still pending.
+10. **Controlled-pilot readiness assessment** — **completed through ENG-17** (`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`); assessment-pack IR **`PASS_WITH_LIMITATIONS`** (L-IR17-01…03 retained; not unqualified PASS).
 11. **Operational hardening and representative scale validation** — only where evidence and pilot requirements justify it **and** separately authorized.
 12. **Continuous ingestion** — deferred until operational freshness controls are proven **and** authorized.
 13. **Broader CRI expansion / Phase 3** — requires separate authorization.
@@ -501,7 +503,7 @@ This section distinguishes engineering permission from assurance approval and or
 - [x] Assess operational pilot readiness using ENG-16 evidence *(ENG-17; explicit grant)*.
 - [x] Confirm operational ownership and reconciliation cadence before any pilot *(ENG-17 pack)*.
 - [x] ENG-17 IR limitations honesty lock (L-IR17-01…03) *(docs/tests only; limitations retained)*.
-- [ ] Independent review of ENG-17 assessment pack + L-IR17 honesty *(reviewer assignment)*.
+- [x] Independent review of ENG-17 assessment pack + L-IR17 honesty *(store IR **`PASS_WITH_LIMITATIONS`**; tip disposition `docs/cri/engineering-17/independent-review.md`; L-IR17 retained; tip honesty land NOT APPROVED)*.
 - [x] Operational monitoring / hardening beyond ENG-17 cadence docs *(OPS-HARDEN; explicit grant; IR pending)*.
 - [ ] Independent review of OPS-HARDEN pack *(reviewer assignment)*.
 - [x] Resolve continuous ingest / scale validation authorization-gate honesty *(gate resolution)*.

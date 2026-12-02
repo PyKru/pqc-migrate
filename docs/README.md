@@ -15,7 +15,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | Discovery / inventory / intelligence foundation | Implemented; multiple assurance tracks closed with retained limitations |
 | CVR-01 Phase 1–2 (TBEAR) | Independently verified with limitations |
 | CRI-01 / CRI-02 through ENG-16 | Research-to-impact + operational reconciliation coherent; independently reviewed with limitations |
-| ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; independent review pending |
+| ENG-17 controlled-pilot ops acceptance | **Conditional accept with limitations** — ownership/cadence locked; L-IR17-01…03 honesty complete / limitations retained; pack IR **`PASS_WITH_LIMITATIONS`** (tip disposition under `cri/engineering-17/independent-review.md`; tip honesty land NOT APPROVED) |
 | OPS-HARDEN beyond cadence | **Implemented (pending IR)** — cadence monitor + same-host process lock; not ingest daemon / not scale / not enterprise |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
 | Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; IR pending) — CRI-00 **`EXTERNAL_HOLD`** retained (owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`); CRI-03 **`CRI_03_AUTHORIZED`** under `docs/cri/cri-03/` (IR pending); CRI-04 **`CRI_04_AUTHORIZED`** hybrid assurance epic slice under `docs/cri/cri-04/` (IR pending; A1 **ADVANCED_NOT_COMPLETE**; hybrid ≠ complete; not self-approved); CRI-05 **`CRI_05_AUTHORIZED`** crypto-agility epic slice under `docs/cri/cri-05/` (IR pending; agile ≠ complete; A1 **ADVANCED_NOT_COMPLETE**; not self-approved) |
@@ -24,7 +24,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | Continuous ingest / scale validation | Gate resolution complete; Request A/B **APPROVED** under ENG-ORCH-01 — tracks `IMPLEMENTATION_AUTHORIZED`; product slices pending IR; **do not** emit `CONTINUOUS_INGESTION_READY` |
 | Enterprise readiness | **Not claimed** |
 
-**Next gated directions:** ENG-17 independent review · OPS-HARDEN independent review · Independent review of continuous-ingest / scale-validation product slices · Phase 3 independent review (lab tip; CRI-00 hold retained) · BENCH-03/04 per-track APPROVED — **not** automatic feature expansion or unqualified enterprise claims.
+**Next gated directions:** OPS-HARDEN independent review · Independent review of continuous-ingest / scale-validation product slices · Phase 3 independent review (lab tip; CRI-00 hold retained) · CRI-03/04/05 tip IRs · BENCH-03/04 tip IRs — **not** automatic feature expansion or unqualified enterprise claims. ENG-17 assessment-pack IR is **`PASS_WITH_LIMITATIONS`** (L-IR17 retained).
 
 **App docs landing:** `npm run dev` → `/docs` (dashboard `/`).  
 **Design partner:** [`pilot/design-partner-invite.md`](./pilot/design-partner-invite.md).

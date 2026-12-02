@@ -136,4 +136,4 @@ This assessment **does not** authorize:
 
 **`CRI_CONTROLLED_PILOT_OPERATIONAL_ACCEPTANCE_ASSESSMENT_COMPLETE`**
 
-Implementer self-check: **NOT APPROVED** — awaiting independent reviewer. Stop without expanding into ungated tracks.
+Historical implementer self-check remained **NOT APPROVED** until store ENG17-IR. Tip disposition: **`PASS_WITH_LIMITATIONS`** ([`independent-review.md`](./independent-review.md); L-IR17-01…03 retained). Tip honesty land: **NOT APPROVED**. Stop without expanding into ungated tracks.
