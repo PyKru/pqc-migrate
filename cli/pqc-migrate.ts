@@ -154,7 +154,7 @@ Migration:
   migration rollback --authorize YES
   migration target --kind database-tde|backup-kek|cloud-kms|certificate|tls-terminator|application-envelope
 
-CVR research intelligence (Phase 2 — no exposure/risk/migration):
+CVR research intelligence (Phase 2):
   cvr case create [--label <s>] [--seed <s>] --store <dir>
   cvr research ingest --case <id>|--create-case --artifact <path> [--source <id>] --store <dir>
   cvr research list|show --case <id> [--disclosure <id>] --store <dir>
@@ -163,7 +163,10 @@ CVR research intelligence (Phase 2 — no exposure/risk/migration):
   cvr claims list|show|extract|assess|verify-evidence --case <id> …
   cvr scope show --case <id> [--scope <id>|--claim <id>] --store <dir>
 
-CRI shared research intelligence (CRI-ENGINEERING-08 — no Phase 3):
+CVR Phase 3 organizational exposure (lab/non-authoritative; CRI-00 EXTERNAL_HOLD):
+  cvr phase3 demo [--store <dir>] [--repo <dir>]
+
+CRI shared research intelligence (CRI-ENGINEERING-08):
   cri cirg [--store <dir>] [--repo <dir>]
   cri foundation --store <dir> (--parameter-set|--family|--claim) <id>
   cri complexity --store <dir> --claim <id>
@@ -1079,6 +1082,13 @@ async function main() {
   }
 
   if (cmd === "cvr") {
+    if (args[1] === "phase3") {
+      const { dispatchCvrPhase3Command } = await import("./cvr-phase3");
+      const result = await dispatchCvrPhase3Command(args);
+      print(result, format);
+      if (result.ok === false) process.exitCode = 1;
+      return;
+    }
     const { dispatchCvrCommand } = await import("./cvr-research");
     const result = await dispatchCvrCommand(args);
     print(result, format);

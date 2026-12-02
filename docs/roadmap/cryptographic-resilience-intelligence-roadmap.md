@@ -8,7 +8,7 @@
 | Document type | Authoritative execution strategy (single file) |
 | Implementation authorization | **NONE** |
 | CRI-01…05 implementation | **NONE** |
-| CVR-01 Phase 3 | **EXPLICITLY NOT GRANTED** |
+| CVR-01 Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic; CRI-00 EXTERNAL_HOLD retained) |
 | Package version | `0.1.0` |
 | Branch / HEAD at establishment | `main` / `a4b8e38` (ancestor; tip updates after this commit) |
 
@@ -51,7 +51,7 @@ Progress is tracked **separately** across: Architecture · Implementation · Aut
 | Decision owners | All **UNKNOWN** |
 | CRI-01 architecture proposal | Docs complete (`a4b8e38`); **implementation unauthorized** |
 | CRI-02…05 | Proposal placeholders only |
-| Phase 3 | Unauthorized |
+| Phase 3 | **`PHASE_3_AUTHORIZED`** (lab class; CRI-00 hold retained) |
 | Enterprise readiness | **Not claimed** |
 
 ### Dashboard (by track — not a rolled-up %)
@@ -277,7 +277,7 @@ Do **not** claim independent verification of unpublished underlying math without
 - [ ] Broader CRI-01/02 product surface beyond vertical slice — *requires further A5*
 - [ ] Independent review of engineering slice — *optional next*
 
-**Further CRI capability work still needs per-slice authorization.** CRI-00 residual disposition remains on external hold; Phase 3 remains unauthorized.
+**Further CRI capability work still needs per-slice authorization.** CRI-00 residual disposition remains on external hold; Phase 3 lab-class product is separately authorized (`PHASE3-IMPL`) with org-authoritative CONFIRMED still blocked.
 
 ---
 
@@ -434,7 +434,7 @@ flowchart TD
   C03["CRI-03 CRYPTO-DIVERSITY\nUNAUTHORIZED"]
   C04["CRI-04 HYBRID-ASSURANCE\nUNAUTHORIZED"]
   C05["CRI-05 CRYPTO-AGILITY\nUNAUTHORIZED"]
-  P3["CVR-01 Phase 3\nUNAUTHORIZED"]
+  P3["CVR-01 Phase 3\nLAB AUTHORIZED\nCRI-00 HOLD"]
   REM["Remediation loop\nowner decisions / A4"]
 
   P2I --> P2V
@@ -490,7 +490,7 @@ No parallel evidence store without separate architecture authorization.
 - [ ] Shared parameter-aware research model design freeze (CRI-01 ∥ CRI-02) — *unauthorized*
 - [ ] Staged CRI-01 and/or CRI-02 implementation against shared model — *unauthorized*
 - [ ] Authorized CRI-03…05 epics — *unauthorized*
-- [ ] Phase 3 — *unauthorized*
+- [x] Phase 3 — *`PHASE_3_AUTHORIZED` (lab class; IR pending; CRI-00 EXTERNAL_HOLD)*
 
 Do **not** create implementation tickets for unauthorized work from this document alone.
 
@@ -587,21 +587,21 @@ This roadmap **does not** grant implementation authorization. Describing future 
 
 Prohibited unless separately proposed, reviewed, and approved:
 
-- CVR-01 Phase 3  
-- CRI-01…05 implementation  
-- New exposure / organizational risk scoring  
-- Production integrations  
+- CRI-03…05 implementation  
+- Org-authoritative CONFIRMED exposure alerts (blocked by CRI-00 EXTERNAL_HOLD)  
+- Production integrations beyond lab/synthetic Phase 3 class  
 - Automated cryptographic replacement  
 - Migration execution  
 - Trust-boundary changes outside separately authorized work  
 - Certification claims without evidence  
 - Creating implementation tickets for unauthorized work as a side effect  
+- Inventing CRI-00 owners / `ACCEPTED_RISK`  
 
-**Phase 3 remains unauthorized. Do not emit `PHASE_3_AUTHORIZED`.**
+**Phase 3 product authorization:** explicit user grant `PHASE3-IMPL` → **`PHASE_3_AUTHORIZED`** under trust class `LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`. Org-authoritative CONFIRMED remains blocked while CRI-00 is `EXTERNAL_HOLD`. See `docs/cvr-01/phase-3/` and `cvr/phase-3-authorization.ts`.
 
-Kickoff readiness gate pack (docs/machine lock only): `docs/cvr-01/phase-3-kickoff/` — status `PHASE_3_KICKOFF_READINESS_COMPLETE` records that the authorization control surface exists; it does **not** authorize Phase 3 implementation.
+Kickoff readiness gate pack (frozen historical): `docs/cvr-01/phase-3-kickoff/` — status `PHASE_3_KICKOFF_READINESS_COMPLETE`; kickoff digest `fb6148a25b…` not rewritten.
 
-Residual disposition honesty (N-CRCR6-01…04): status `PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE` / `PHASE_3_KICKOFF_RESIDUALS_RETAINED` — soft IR notes locked without product close or Phase 3 authorization.
+Residual disposition honesty (N-CRCR6-01…04): status `PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE` / `PHASE_3_KICKOFF_RESIDUALS_RETAINED` — soft IR notes retained; superseded for product auth by Phase 3 authorization record.
 
 ---
 
@@ -609,9 +609,10 @@ Residual disposition honesty (N-CRCR6-01…04): status `PHASE_3_RESIDUAL_DISPOSI
 
 | Date (UTC) | Decision | Reference |
 |---|---|---|
+| 2026-12-02 | Phase 3 product implementation authorized (`PHASE3-IMPL`; lab trust class; CRI-00 EXTERNAL_HOLD retained) | `docs/cvr-01/phase-3/`; `PHASE_3_AUTHORIZED` |
 | 2026-12-02 | CRI-00 org disposition scaffolding (verified handoff + org must-fill; disposition still incomplete; no invented owners / ACCEPTED_RISK) | `docs/cvr-01/cri-00/org-disposition-scaffolding.md`; `CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE` |
-| 2026-12-02 | Phase 3 residual disposition honesty (N-CRCR6-01…04 retained; implementation still NOT_AUTHORIZED) | `docs/cvr-01/phase-3-kickoff/residual-disposition-honesty.md`; `PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE` |
-| 2026-12-02 | Phase 3 kickoff / CRI-01 readiness gate established (implementation still NOT_AUTHORIZED) | `docs/cvr-01/phase-3-kickoff/`; `PHASE_3_KICKOFF_READINESS_COMPLETE` |
+| 2026-12-02 | Phase 3 residual disposition honesty (N-CRCR6-01…04 retained; historical) | `docs/cvr-01/phase-3-kickoff/residual-disposition-honesty.md`; `PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE` |
+| 2026-12-02 | Phase 3 kickoff / CRI-01 readiness gate established (historical) | `docs/cvr-01/phase-3-kickoff/`; `PHASE_3_KICKOFF_READINESS_COMPLETE` |
 | 2026-12-01 | TBEAR feature | `6d236ce` |
 | 2026-12-01 | TBEAR independent review | `ff9682c` |
 | 2026-12-01 | CRI roadmap + CRI-00 gate introduced | `308c315` / `96394a4` |
@@ -652,7 +653,7 @@ Residual disposition honesty (N-CRCR6-01…04): status `PHASE_3_RESIDUAL_DISPOSI
 | Dependency graph distinguishes auth gates | Yes |
 | Checkbox semantics defined | Yes |
 | No proposed capability marked authorized | Yes |
-| Phase 3 unauthorized | Yes |
+| Phase 3 lab-class authorized; org-authoritative CONFIRMED blocked by CRI-00 | Yes |
 | CRI-01 proposal ≠ implementation | Yes |
 | No implementation code in this assignment | Required at commit |
 

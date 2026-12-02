@@ -11,7 +11,7 @@
 
 **BENCH-auth update:** Authorization-gate resolution complete — status **`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. Request A/B decision-pack honesty complete — status **`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`** / decision state **`AWAITING_HUMAN_REQUEST_AB_DECISION`**. BENCH-03 / BENCH-04 tracks remain **`NOT_AUTHORIZED`** (no workloads; APPROVED unchecked).
 
-**Phase 3 kickoff update:** CRI-01 readiness / Phase 3 kickoff gate complete — status **`PHASE_3_KICKOFF_READINESS_COMPLETE`**. N-CRCR6 residual disposition honesty complete — status **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** (residuals retained). Phase 3 implementation remains **`NOT_AUTHORIZED`** (do **not** emit `PHASE_3_AUTHORIZED`). CRI-01 readiness for Phase 3 auth: **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
+**Phase 3 update:** Explicit user grant `PHASE3-IMPL` recorded — product status **`PHASE_3_AUTHORIZED`** under trust class **`LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`**. Implementation **`PHASE_3_IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION`** (not self-approved). CRI-00 remains **`EXTERNAL_HOLD`** / incomplete; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`; org-authoritative CONFIRMED **blocked**. Kickoff readiness **`PHASE_3_KICKOFF_READINESS_COMPLETE`** and residual honesty **`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`** remain frozen historical SoTs (kickoff digest `fb6148a25b…` not rewritten). Integrity-trusted CRI-01 readiness remains **`NOT_READY_FOR_PHASE3_AUTHORIZATION`**.
 
 **Ingest/scale auth update:** Authorization-gate resolution complete — status **`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`**. SCALE-VALIDATION and CONTINUOUS-INGEST tracks remain **`NOT_AUTHORIZED`** (no product trees; do **not** emit `CONTINUOUS_INGESTION_READY` / `SCALE_VALIDATION_AUTHORIZED`).
 
@@ -34,7 +34,7 @@
 | ENG-16 | **`VERIFIED_WITH_LIMITATIONS`** — review complete @ `6d8c042` | Review-only; no new product authorization required |
 | ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete | Explicit per-slice grant; assessment only (no schema bump) |
 | CRI-00 | Org disposition incomplete; engineering honesty + scaffolding complete | External authority still pending; no invented owners / `ACCEPTED_RISK`; not self-approved |
-| Phase 3 | Kickoff readiness complete; implementation **not authorized** | Human APPROVED + CRI-01 readiness still required; do not emit `PHASE_3_AUTHORIZED` |
+| Phase 3 | **`PHASE_3_AUTHORIZED`** (lab/synthetic trust class) | CRI-00 EXTERNAL_HOLD retained; org-authoritative CONFIRMED blocked; IR pending |
 | CRI-03 / CRI-04 / CRI-05 | Not authorized | Separate explicit authorization required |
 
 **Overall assessment:** The research-to-impact core is coherent and independently reviewed through ENG-13. Operational reconciliation is implemented (**ENG-15**) and independently verified with limitations (**ENG-16**). Controlled-pilot operational acceptance is **conditionally** assessed (**ENG-17**). Broader enterprise readiness has **not** been established.
@@ -436,9 +436,9 @@ This section distinguishes engineering permission from assurance approval and or
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
 | BENCH Request A/B decision pack | Decision-pack honesty complete (`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`) | `AWAITING_HUMAN_REQUEST_AB_DECISION`; APPROVED unchecked; no `docs/bench-03/` / `docs/bench-04/`; not self-approved |
 | Continuous ingest / scale validation gate | Gate resolution complete (`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | SCALE-VALIDATION and CONTINUOUS-INGEST remain `NOT_AUTHORIZED`; no product trees; not self-approved |
-| Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Implementation `NOT_AUTHORIZED`; CRI-01 readiness `NOT_READY_FOR_PHASE3_AUTHORIZATION`; `ACCEPTED_RISK` = 0; not self-approved |
+| Phase 3 kickoff / CRI-01 readiness gate | Gate complete (`PHASE_3_KICKOFF_READINESS_COMPLETE`) | Frozen historical SoT; digest `fb6148a25b…`; integrity-trusted readiness still `NOT_READY_FOR_PHASE3_AUTHORIZATION` |
 | Phase 3 residual disposition honesty (N-CRCR6-01…04) | Honesty complete (`PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE`) | Residuals **retained**; proposal status ≠ auth; no CI-green claim; no N-CRCR7/BENCH/ingest overlap; not self-approved |
-| Phase 3 implementation | Not authorized | Must receive human APPROVED + separate start; do not emit `PHASE_3_AUTHORIZED` |
+| Phase 3 implementation | **`PHASE_3_AUTHORIZED`** (lab class) | Explicit user grant `PHASE3-IMPL`; CRI-00 EXTERNAL_HOLD; owners unknown; `ACCEPTED_RISK`=0; IR pending; not self-approved |
 | CRI-03 | Not authorized | Must receive separate explicit authorization |
 | CRI-04 | Not authorized | Must receive separate explicit authorization |
 | CRI-05 | Not authorized | Must receive separate explicit authorization |
@@ -504,9 +504,10 @@ This section distinguishes engineering permission from assurance approval and or
 - [x] CRI-00 org disposition scaffolding / verified handoff fields *(docs/machine lock only; disposition still incomplete; no invented owners / ACCEPTED_RISK)*.
 - [x] Resolve BENCH-03/04 authorization-gate enforcement honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
 - [x] Publish BENCH Request A/B decision-pack honesty *(dossiers + lock; APPROVED still unchecked; no workloads)*.
-- [x] Establish Phase 3 kickoff / CRI-01 readiness authorization gate *(readiness complete; Phase 3 still NOT_AUTHORIZED)*.
-- [x] Phase 3 residual disposition honesty lock (N-CRCR6-01…04) *(docs/gates only; residuals retained; Phase 3 still NOT_AUTHORIZED)*.
-- [ ] Obtain explicit human APPROVED before Phase 3 **implementation** (and only after CRI-01 readiness reassessment).
+- [x] Establish Phase 3 kickoff / CRI-01 readiness authorization gate *(readiness complete; historical SoT frozen)*.
+- [x] Phase 3 residual disposition honesty lock (N-CRCR6-01…04) *(docs/gates only; residuals retained)*.
+- [x] Obtain explicit human APPROVED for Phase 3 **implementation** (`PHASE3-IMPL` / lab trust class; CRI-00 EXTERNAL_HOLD retained).
+- [ ] Independent review of Phase 3 product tip *(implementer NOT APPROVED)*.
 - [ ] Obtain explicit approval before CRI-03/04/05 work.
 - [ ] Obtain explicit per-track APPROVED before BENCH-03 or BENCH-04 workloads.
 

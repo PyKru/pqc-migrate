@@ -8,3 +8,6 @@ export * from "./invariants";
 export * from "./store";
 export * from "./service";
 export * as research from "./research";
+export * as organizationalExposure from "./organizational-exposure";
+export * as exposure from "./exposure";
+export * from "./phase-3-authorization";

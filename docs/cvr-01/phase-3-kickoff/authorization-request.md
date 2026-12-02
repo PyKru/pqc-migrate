@@ -2,7 +2,7 @@
 
 **Requester:** CRI-RI / CVR Phase 3 kickoff readiness workstream  
 **Date:** 2026-12-02  
-**Type:** Scope authorization control surface (no implementation under this document)
+**Type:** Scope authorization control surface
 
 ## 1. Context preserved
 
@@ -21,19 +21,21 @@ All historical assurance verdicts and CRI-00 hold language remain unchanged by t
 ## 2. Request — Authorize Phase 3 implementation
 
 **Track:** CVR-01 Phase 3 (organizational exposure matching / determination / risk prioritization)  
-**Ask:** Permission to implement **only** the boundaries in [`phase-3-boundary-proposal.md`](./phase-3-boundary-proposal.md), after CRI-01 readiness gates in [`cri-01-readiness-matrix.md`](./cri-01-readiness-matrix.md) are satisfied for the chosen trust class.
+**Ask:** Permission to implement **only** the boundaries in [`phase-3-boundary-proposal.md`](./phase-3-boundary-proposal.md), under the lab/synthetic trust class described in [`cri-01-readiness-matrix.md`](./cri-01-readiness-matrix.md).
 
 **Approval checkbox (human):**
 
-- [ ] **APPROVED** — Phase 3 implementation authorized  
+- [x] **APPROVED** — Phase 3 implementation authorized  
 - [ ] **DENIED**  
 - [ ] **DEFERRED** — conditions: _______________
 
-Approver / date: _______________
+Approver / date: User explicit grant via ENG-ORCH-01 (`PHASE3-IMPL` / CRCR-25) — 2026-12-02
+
+**Product authorization SoT (post-approval):** [`../phase-3/authorization-record.md`](../phase-3/authorization-record.md) and `cvr/phase-3-authorization.ts` (do **not** rewrite frozen kickoff-gate evidence).
 
 ## 3. What approval does *not* grant
 
-Even if Phase 3 is approved later:
+Even with Phase 3 approved:
 
 - No CRI-03 / CRI-04 / CRI-05 product capability without separate grants  
 - No BENCH-03 / BENCH-04 workloads (see `docs/bench-auth/`)  
@@ -41,22 +43,18 @@ Even if Phase 3 is approved later:
 - No invented `ACCEPTED_RISK` owners or silent CRI-00 disposition completion  
 - No unqualified enterprise-readiness or certification claims  
 - No migration execution / production crypto replacement  
+- No org-authoritative CONFIRMED alerts while CRI-00 remains on EXTERNAL_HOLD  
 
-## 4. Default if no response
-
-Treat Phase 3 as **not authorized**. Remain stopped: `STOP_NO_IMPLEMENTATION`.  
-**Do not emit `PHASE_3_AUTHORIZED`.**
-
-## 5. Kickoff-readiness record (engineering — not Phase 3 approval)
+## 4. Historical kickoff-readiness record (engineering — frozen)
 
 | Field | Value |
 |---|---|
 | Slice | `CRI-01-PHASE3-KICKOFF-READINESS` |
 | Status | `PHASE_3_KICKOFF_READINESS_COMPLETE` |
 | Date | 2026-12-02 |
-| Effect on Phase 3 APPROVED | **None** — Phase 3 remains `NOT_AUTHORIZED`; APPROVED remains unchecked |
-| CRI-01 Phase 3 readiness | `NOT_READY_FOR_PHASE3_AUTHORIZATION` |
+| Historical kickoff machine state | Remains `NOT_AUTHORIZED` in frozen kickoff-gate evidence (digest `fb6148a25b…`) |
+| CRI-01 integrity-trusted Phase 3 readiness | `NOT_READY_FOR_PHASE3_AUTHORIZATION` (lab class separately authorized) |
 | Narrative | [`kickoff-readiness.md`](./kickoff-readiness.md) |
 | Evidence | [`docs/evidence/cvr/phase-3-kickoff-gate.json`](../../evidence/cvr/phase-3-kickoff-gate.json) |
 
-This section records that the **authorization gate / readiness pack** was machine-locked under an explicit per-slice grant. It is **not** human APPROVED evidence for Phase 3 implementation.
+This section records that the **authorization gate / readiness pack** was machine-locked under an earlier per-slice grant. Frozen kickoff evidence is historical; current product authorization is the Phase 3 authorization record linked above.

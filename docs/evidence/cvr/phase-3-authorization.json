@@ -1,0 +1,80 @@
+{
+  "engineeringSlice": "CVR-01-PHASE3-IMPL",
+  "authorizationStatus": "PHASE_3_AUTHORIZED",
+  "implementationStatus": "PHASE_3_IMPLEMENTATION_COMPLETE_READY_FOR_INDEPENDENT_VERIFICATION",
+  "authorizedTrustClass": "LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED",
+  "orgAuthoritativeConfirmedState": "BLOCKED_BY_CRI_00_EXTERNAL_HOLD",
+  "grantSource": "ENG-ORCH-01 explicit user grant PHASE3-IMPL (CRCR-25)",
+  "grantRecordedAt": "2026-12-02",
+  "controlsFile": "docs/cvr-01/phase-3-kickoff/authorization-request.md",
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "schemaVersion": "cri-srm-1.6.0",
+  "cri00Disposition": "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE",
+  "cri00Tracking": "EXTERNAL_HOLD",
+  "acceptedRiskCount": 0,
+  "ownerState": "OWNER_UNKNOWN",
+  "cri01IntegrityTrustedReadiness": "NOT_READY_FOR_PHASE3_AUTHORIZATION",
+  "authorizedCapabilities": [
+    "organizational-asset-matching-applicability",
+    "exposure-determination-confirmed-alerts",
+    "risk-scoring-prioritization"
+  ],
+  "explicitlyExcluded": [
+    "migration-execution-orchestration",
+    "cri-03-crypto-diversity-product",
+    "cri-04-hybrid-assurance-product",
+    "cri-05-crypto-agility-product",
+    "bench-03-scale-workloads",
+    "bench-04-cbom-workloads",
+    "continuous-research-ingestion",
+    "invented-accepted-risk-owners"
+  ],
+  "rejectedInferences": [
+    "phase3-auth-as-cri-00-disposition-complete",
+    "phase3-auth-as-owners-invented",
+    "phase3-auth-as-accepted-risk",
+    "phase3-lab-confirmed-as-org-authoritative",
+    "phase3-auth-as-cri-03-05",
+    "phase3-auth-as-bench-03-04",
+    "phase3-auth-as-continuous-ingest-or-scale",
+    "phase3-impl-as-independent-verification",
+    "kickoff-frozen-not-authorized-as-current-product-state"
+  ],
+  "nonClaims": [
+    "not_cri_00_disposition_complete",
+    "not_org_accepted_risk",
+    "not_owners_invented",
+    "not_integrity_trusted_org_authoritative_confirmed",
+    "not_cri_03_04_05_product_authorized",
+    "not_bench_03_04_workloads_authorized",
+    "not_continuous_ingestion_ready",
+    "not_production_scale_established",
+    "not_enterprise_ready",
+    "not_migration_execution",
+    "not_auto_production_cert_replace",
+    "not_rewrite_of_phase3_kickoff_gate_digest",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/cvr-01/phase-3/README.md",
+    "docs/cvr-01/phase-3/authorization-record.md",
+    "docs/cvr-01/phase-3/implementation-report.md",
+    "docs/cvr-01/phase-3/architecture.md",
+    "docs/cvr-01/phase-3/limitations.md",
+    "docs/cvr-01/phase-3/independent-review-handoff.md"
+  ],
+  "executionTrees": [
+    "docs/cvr-01/phase-3",
+    "cvr/exposure",
+    "cvr/organizational-exposure"
+  ],
+  "evidencePath": "docs/evidence/cvr/phase-3-authorization.json",
+  "historicalKickoff": {
+    "kickoffReadinessStatus": "PHASE_3_KICKOFF_READINESS_COMPLETE",
+    "residualHonestyStatus": "PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE",
+    "evidencePath": "docs/evidence/cvr/phase-3-kickoff-gate.json",
+    "evidenceDigest": "fb6148a25b86d23bc562dedc6fd25d2ba4d2d8bb4ba5aae017a71cf73929f45f"
+  },
+  "selfApproved": false,
+  "digest": "681ca77321f0842815ebd939e8a408816887259e56a65bf52e3cd8fd8603569a"
+}

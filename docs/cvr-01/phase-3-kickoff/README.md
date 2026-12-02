@@ -25,10 +25,10 @@
 | [`residual-disposition-honesty.md`](./residual-disposition-honesty.md) | N-CRCR6-01…04 residual disposition honesty lock |
 | [`phase-3-boundary-proposal.md`](./phase-3-boundary-proposal.md) | In-repo Phase 3 capability boundaries (proposal only) |
 | [`cri-01-readiness-matrix.md`](./cri-01-readiness-matrix.md) | CRI-01 trust-dependency readiness vs Phase 3 |
-| [`authorization-request.md`](./authorization-request.md) | Human APPROVED control (unchecked) |
-| [`authorization-gate-status.md`](./authorization-gate-status.md) | Human-readable gate audit |
-| [`authorization-gate-status.json`](./authorization-gate-status.json) | Machine-readable gate audit |
+| [`authorization-request.md`](./authorization-request.md) | Human APPROVED control surface (may be checked by a later product grant; this pack remains historical) |
+| [`authorization-gate-status.md`](./authorization-gate-status.md) | Human-readable gate audit (frozen historical) |
+| [`authorization-gate-status.json`](./authorization-gate-status.json) | Machine-readable gate audit (frozen historical) |
 
 ## Boundary
 
-This pack establishes **readiness artifacts, residual honesty locks, and authorization gates only**. It does **not** implement organizational exposure matching, risk scoring, migration recommendations, CRI-03…05 product capability, BENCH workloads, or continuous ingest/scale.
+This pack establishes **readiness artifacts, residual honesty locks, and authorization gates only**. Product implementation trees and current authorization SoT live under `docs/cvr-01/phase-3/` when separately granted — this kickoff pack does **not** itself implement organizational exposure matching, risk scoring, migration recommendations, CRI-03…05 product capability, BENCH workloads, or continuous ingest/scale.

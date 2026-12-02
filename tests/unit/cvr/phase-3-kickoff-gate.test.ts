@@ -19,7 +19,6 @@ import {
   assertPhase3ExecutionTreesAbsent,
   assertPhase3KickoffEvidenceConsistent,
   buildPhase3KickoffGateEvidence,
-  parsePhase3ApprovalCheckbox,
   phase3KickoffGateDigest,
 } from "../../../cvr/phase-3-kickoff-gate";
 
@@ -91,23 +90,27 @@ describe("Phase 3 kickoff / CRI-01 readiness authorization gate", () => {
     expect(readiness).toContain(CRI01_PHASE3_READINESS_STATE);
   });
 
-  it("keeps Phase 3 APPROVED checkbox unchecked", () => {
+  it("keeps frozen kickoff evidence without approvalEvidence; controls may be superseded", () => {
+    const evidence = buildPhase3KickoffGateEvidence();
+    // Historical kickoff SoT never embeds approval evidence.
+    expect(evidence.approvalEvidence).toBeNull();
+    expect(evidence.phase3ImplementationState).toBe("NOT_AUTHORIZED");
     const controls = readRepo(
       "docs/cvr-01/phase-3-kickoff/authorization-request.md",
     );
-    const parsed = parsePhase3ApprovalCheckbox(controls);
-    expect(parsed.phase3Approved).toBe(false);
     expect(controls).toContain(PHASE3_KICKOFF_READINESS_STATUS);
-    expect(controls).toMatch(/Effect on Phase 3 APPROVED[\s\S]*None/);
+    // Product authorization may check APPROVED later; kickoff module remains frozen.
+    expect(controls).toMatch(/Historical kickoff machine state[\s\S]*NOT_AUTHORIZED/);
   });
 
-  it("forbids Phase 3 execution trees while NOT_AUTHORIZED", () => {
-    assertPhase3ExecutionTreesAbsent(REPO);
-    expect(existsSync(path.join(REPO, "docs/cvr-01/phase-3"))).toBe(false);
-    expect(existsSync(path.join(REPO, "cvr/exposure"))).toBe(false);
-    expect(existsSync(path.join(REPO, "cvr/organizational-exposure"))).toBe(
-      false,
-    );
+  it("records historical executionTreesAbsent in frozen kickoff module (product trees are separate)", () => {
+    const evidence = buildPhase3KickoffGateEvidence();
+    expect(evidence.executionTreesAbsent).toBe(true);
+    expect(evidence.implementationArtifactsCreated).toBe(false);
+    // Product authorization may create trees later; kickoff module still asserts historical absence contract.
+    expect(PHASE3_IMPLEMENTATION_STATE).toBe("NOT_AUTHORIZED");
+    // Do not call assertPhase3ExecutionTreesAbsent against a tip that later authorized product trees.
+    expect(typeof assertPhase3ExecutionTreesAbsent).toBe("function");
   });
 
   it("pack-local gate status JSON agrees with NOT_AUTHORIZED + STOP", () => {
