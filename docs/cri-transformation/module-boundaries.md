@@ -134,8 +134,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B25 follow-on (TX-P3-RI eighth leaf extract — `cri-03-authorization`)
 
-`TX-P3-RI` / `TX-B25-001` — eighth reversible leaf extract (same pattern): SoT for CRI-03 cryptographic diversity authorization lock moves to `capabilities/ri/cri-03-authorization.ts`; `cri/cri-03-authorization.ts` becomes a compatibility re-export. Retains CRI-00 EXTERNAL_HOLD and A1 ADVANCED_NOT_COMPLETE honesty; does not authorize CRI-04/05 or Phase 3.
+`TX-P3-RI` / `TX-B25-001` — eighth reversible leaf extract (same pattern): SoT for CRI-03 cryptographic diversity authorization lock moves to `capabilities/ri/cri-03-authorization.ts`; `cri/cri-03-authorization.ts` becomes a compatibility re-export. Retains CRI-00 EXTERNAL_HOLD and A1 ADVANCED_NOT_COMPLETE honesty; does not authorize CRI-04/05 or Phase 3. **IR PASS** on `9078f7d`.
 
-## Next authorized slice (after B25 IR)
+## B26 follow-on (TX-P3-RI ninth leaf extract — `cri-04-authorization`)
+
+`TX-P3-RI` / `TX-B26-001` — ninth reversible leaf extract (same pattern): SoT for CRI-04 hybrid security assurance authorization lock moves to `capabilities/ri/cri-04-authorization.ts`; `cri/cri-04-authorization.ts` becomes a compatibility re-export. Retains CRI-00 EXTERNAL_HOLD and A1 ADVANCED_NOT_COMPLETE honesty; does not authorize CRI-05 or Phase 3.
+
+## Next authorized slice (after B26 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

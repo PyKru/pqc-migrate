@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B25 leaves).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B26 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -16,6 +16,7 @@ export {
   CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE,
   CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE,
   CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE,
+  CRI_TRANSFORM_RI_LEAF_CRI04_AUTH_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
@@ -26,6 +27,7 @@ export {
   CRI_RI_LEAF_EXTRACT_CONTROLLED_PILOT,
   CRI_RI_LEAF_EXTRACT_ENG17_IR_LIMITATIONS,
   CRI_RI_LEAF_EXTRACT_CRI03_AUTH,
+  CRI_RI_LEAF_EXTRACT_CRI04_AUTH,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
@@ -37,6 +39,7 @@ export type {
   CriRiLeafExtractControlledPilotStatus,
   CriRiLeafExtractEng17IrLimitationsStatus,
   CriRiLeafExtractCri03AuthStatus,
+  CriRiLeafExtractCri04AuthStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
@@ -158,6 +161,37 @@ export {
   assertCri03ExecutionTreesPresent,
 } from "./cri-03-authorization";
 export type { Cri03AuthorizationEvidence } from "./cri-03-authorization";
+
+/** B26 leaf extract — CRI-04 authorization lock SoT now lives here. */
+export {
+  CRI04_ENGINEERING_SLICE,
+  CRI04_AUTHORIZATION_STATUS,
+  CRI04_IMPLEMENTATION_STATUS,
+  CRI04_CAPABILITY,
+  CRI04_GRANT_SOURCE,
+  CRI04_GRANT_RECORDED_AT,
+  CRI04_SCHEMA_VERSION,
+  CRI04_A1_CUSTODY_STATUS,
+  CRI04_A1_CRYPTOGRAPHIC_CUSTODY_COMPLETE,
+  CRI04_CRI00_DISPOSITION,
+  CRI04_CRI00_TRACKING,
+  CRI04_OWNER_STATE,
+  CRI04_ACCEPTED_RISK_COUNT,
+  CRI04_CONTROLS_FILE,
+  CRI04_EVIDENCE_PATH,
+  CRI04_PACK_DOCUMENTS,
+  CRI04_EXECUTION_TREES,
+  CRI04_AUTHORIZED_CAPABILITIES,
+  CRI04_EXPLICITLY_EXCLUDED,
+  CRI04_NON_CLAIMS,
+  CRI04_REJECTED_INFERENCES,
+  buildCri04AuthorizationEvidence,
+  cri04AuthorizationDigest,
+  readCri04AuthorizationEvidenceFile,
+  assertCri04AuthorizationEvidenceConsistent,
+  assertCri04ExecutionTreesPresent,
+} from "./cri-04-authorization";
+export type { Cri04AuthorizationEvidence } from "./cri-04-authorization";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {
