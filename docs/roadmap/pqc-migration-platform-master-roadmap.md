@@ -5,6 +5,8 @@
 
 **ENG-16 update:** Independent review of ENG-15 operational reconciliation published at `6d8c042` — verdict **`VERIFIED_WITH_LIMITATIONS`**. Capability tip remains **`944612e`** / **`cri-srm-1.6.0`**.
 
+**ENG-17 update:** Controlled-pilot / operational acceptance assessment complete — verdict **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`**. Schema unchanged. Does **not** authorize continuous ingest, scale, Phase 3, or BENCH-03/04.
+
 ---
 
 ## 1. Executive project status
@@ -22,11 +24,12 @@
 | CRI-01 | Shared research and analysis core implemented through ENG-15 | Explicitly authorized |
 | CRI-02 | Multi-asset research-to-impact capability implemented through ENG-15 | Explicitly authorized |
 | ENG-16 | **`VERIFIED_WITH_LIMITATIONS`** — review complete @ `6d8c042` | Review-only; no new product authorization required |
+| ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete | Explicit per-slice grant; assessment only (no schema bump) |
 | CRI-00 | External organizational decision hold | Pending external authority |
 | Phase 3 | Not authorized | Separate explicit authorization required |
 | CRI-03 / CRI-04 / CRI-05 | Not authorized | Separate explicit authorization required |
 
-**Overall assessment:** The research-to-impact core is coherent and independently reviewed through ENG-13. Operational reconciliation is implemented (**ENG-15**) and independently verified with limitations (**ENG-16**). Broader enterprise readiness has **not** been established.
+**Overall assessment:** The research-to-impact core is coherent and independently reviewed through ENG-13. Operational reconciliation is implemented (**ENG-15**) and independently verified with limitations (**ENG-16**). Controlled-pilot operational acceptance is **conditionally** assessed (**ENG-17**). Broader enterprise readiness has **not** been established.
 
 ---
 
@@ -316,11 +319,26 @@ Residuals (non-blocking): L-OPS-01 (no scheduled daemon), L-OPS-02 (cooperative 
 
 Report: `docs/cri/engineering-16/independent-review.md`
 
+#### ENG-17 — Controlled-pilot / operational acceptance assessment
+
+- Mode: assessment + acceptance-criteria lock (explicit coordinator grant).
+- Capability tip unchanged: `944612e` / `cri-srm-1.6.0`.
+- ENG-16 evidence reused (not re-litigated): `VERIFIED_WITH_LIMITATIONS`.
+- Ownership + reconciliation cadence documented for single-writer, operator-invoked pilot.
+- Low residuals (L-OPS-01…03, L-MUT-01/02) dispositioned as **acceptable under pilot constraints** — no product remediation in this slice.
+- Machine evidence: `docs/evidence/cri/controlled-pilot-acceptance.json`.
+
+Verdict: **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`**
+
+Completion status: **`CRI_CONTROLLED_PILOT_OPERATIONAL_ACCEPTANCE_ASSESSMENT_COMPLETE`**
+
+Pack: `docs/cri/engineering-17/`
+
 ---
 
-## 3. Current position — December 1, 2026
+## 3. Current position — December 2, 2026
 
-**Research-to-impact core coherent** · **Operational reconciliation independently verified with limitations** · **Enterprise readiness not established**
+**Research-to-impact core coherent** · **Operational reconciliation independently verified with limitations** · **Controlled-pilot ops acceptance conditional** · **Enterprise readiness not established**
 
 The project has moved through four major capability layers:
 
@@ -329,27 +347,28 @@ The project has moved through four major capability layers:
 | Discovery | Cryptographic asset discovery and inventory | Implemented with assurance limitations |
 | Validation | Evidence, trust boundaries, review, and decision history | Phase 1/2 independently verified with limitations |
 | Intelligence | Parameter-aware research, mathematical foundations, complexity, and multi-asset impact | Independently reviewed through ENG-13 |
-| Operations | Freshness watermarks, reconciliation, stale-impact visibility, operator workflows | Implemented (ENG-15); independently verified with limitations (ENG-16) |
+| Operations | Freshness watermarks, reconciliation, stale-impact visibility, operator workflows | Implemented (ENG-15); independently verified with limitations (ENG-16); controlled-pilot acceptance assessed (ENG-17) |
 
 **The current technical baseline is `cri-srm-1.6.0` at `944612e`.**
 
-The research-to-asset core is established. Operational freshness guarantees are independently verified with documented limitations. The next question is **controlled-pilot / operational acceptance** — not feature expansion, continuous ingestion, or unqualified enterprise readiness.
+The research-to-asset core is established. Operational freshness guarantees are independently verified with documented limitations. Controlled-pilot operational acceptance is **conditionally** complete under ENG-17 constraints. Next gated work is **not** automatic: ops hardening beyond cadence docs, scale validation, continuous ingestion, and Phase 3 each still need separate authorization.
 
 ---
 
 ## 4. Pending work and review gates
 
-### Immediate priority (post–ENG-16)
+### Immediate priority (post–ENG-17)
 
-No High/Critical ENG-16 findings. Blocking remediation is **not** required for the reviewed tip.
+No High/Critical ENG-16 findings. ENG-17 assessment complete under explicit grant. Blocking remediation is **not** required for a constrained controlled pilot.
 
 | Priority | Potential activity | Entry condition |
 |---|---|---|
-| 1 | Operational acceptance / controlled-pilot assessment | Explicit decision to evaluate pilot readiness using ENG-16 evidence |
-| 2 | Operational runbook, monitoring, ownership, and reconciliation cadence hardening | Pilot or operational deployment is being considered |
-| 3 | Scale validation | Operational behavior is stable and representative workloads are defined |
-| 4 | Continuous research ingestion | Reconciliation and stale-state handling are sufficiently reliable **and** separately authorized |
-| 5 | Remediate ENG-16 Low residuals only if they block a named pilot requirement | Pilot criteria require it |
+| 1 | ~~Operational acceptance / controlled-pilot assessment~~ | **Done (ENG-17)** — conditional accept with limitations |
+| 2 | Independent review of ENG-17 assessment pack | Reviewer assignment after implementer tip freeze |
+| 3 | Operational monitoring / hardening beyond documented cadence | Separate grant if product changes required; pilot may proceed under ownership-and-cadence constraints |
+| 4 | Scale validation | Operational behavior is stable and representative workloads are defined **and** separately authorized |
+| 5 | Continuous research ingestion | Reconciliation and stale-state handling are sufficiently reliable **and** separately authorized |
+| 6 | Remediate ENG-16 Low residuals only if they block a named pilot requirement | Pilot criteria require it (ENG-17: none block constrained pilot) |
 
 Continuous ingestion remains deliberately deferred. It is not the next automatic feature.
 
@@ -390,7 +409,7 @@ This section distinguishes engineering permission from assurance approval and or
 | CRI-01 | Explicitly authorized under `CRI-ENGINEERING-01` | Engineering permitted |
 | CRI-02 | Explicitly authorized under `CRI-ENGINEERING-01` | Engineering permitted |
 | ENG-16 | Independent review of authorized work — **complete** | Review-only; no new implementation authorization |
-| Controlled pilot / ops acceptance | **Not automatically authorized** by ENG-16 | Requires explicit decision |
+| Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest |
 | CRI-00 | External organizational decision pending | No engineering action that changes its hold |
 | Phase 3 | Not authorized | Must receive separate explicit authorization |
 | CRI-03 | Not authorized | Must receive separate explicit authorization |
@@ -413,6 +432,7 @@ This section distinguishes engineering permission from assurance approval and or
 | Claim mutation invalidation is independently verified | Supported; M-IMPACT-01 closed |
 | Operational reconciliation is implemented | Supported by ENG-15 |
 | Operational reconciliation is independently verified | **Supported with limitations** (ENG-16) |
+| Controlled-pilot ops acceptance (conditional) | **Supported with limitations** (ENG-17 assessment; independent review of ENG-17 pending) |
 | Continuous ingestion is ready | Not established |
 | Production-scale performance is established | Not established |
 | Unqualified enterprise readiness | Not supported |
@@ -434,8 +454,8 @@ This section distinguishes engineering permission from assurance approval and or
 7. **Capability closure assessment** — completed through ENG-14.
 8. **Operational reconciliation MVP** — implemented through ENG-15.
 9. **Independent operational verification** — **completed through ENG-16** (`VERIFIED_WITH_LIMITATIONS`).
-10. **Controlled-pilot readiness assessment** — next conditional gate (requires explicit decision).
-11. **Operational hardening and representative scale validation** — only where evidence and pilot requirements justify it.
+10. **Controlled-pilot readiness assessment** — **completed through ENG-17** (`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`); independent review of the assessment pack still pending.
+11. **Operational hardening and representative scale validation** — only where evidence and pilot requirements justify it **and** separately authorized.
 12. **Continuous ingestion** — deferred until operational freshness controls are proven **and** authorized.
 13. **Broader CRI expansion / Phase 3** — requires separate authorization.
 
@@ -446,10 +466,11 @@ This section distinguishes engineering permission from assurance approval and or
 - [x] Complete ENG-16 independent adversarial review.
 - [x] Resolve any blocking findings from ENG-16 *(none opened)*.
 - [ ] Preserve all historical assurance verdicts *(ongoing)*.
-- [ ] Assess operational pilot readiness using ENG-16 evidence *(requires explicit decision)*.
-- [ ] Confirm operational ownership and reconciliation cadence before any pilot.
-- [ ] Revisit scale validation only after operational behavior is stable.
-- [ ] Reconsider continuous ingestion only after stale-state risk is controlled.
+- [x] Assess operational pilot readiness using ENG-16 evidence *(ENG-17; explicit grant)*.
+- [x] Confirm operational ownership and reconciliation cadence before any pilot *(ENG-17 pack)*.
+- [ ] Independent review of ENG-17 assessment pack *(reviewer assignment)*.
+- [ ] Revisit scale validation only after operational behavior is stable **and** separately authorized.
+- [ ] Reconsider continuous ingestion only after stale-state risk is controlled **and** separately authorized.
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.
 - [ ] Obtain explicit approval before Phase 3 or CRI-03/04/05 work.
 
@@ -465,8 +486,8 @@ The project has achieved a substantial engineering foundation:
 - Claim mutation invalidation.
 - An operational reconciliation and freshness layer, **independently verified with limitations**.
 
-The immediate technical gate for operational reconciliation is **closed**. The project should now prioritize **assurance, operational reliability, and controlled acceptance over feature count**.
+The immediate technical gate for operational reconciliation is **closed**. Controlled-pilot operational acceptance is **conditionally** assessed (ENG-17). The project should continue to prioritize **assurance, operational reliability, and gated acceptance over feature count**.
 
 The appropriate current description is:
 
-**A coherent, independently reviewed PQC discovery, validation, and research-to-impact platform with an independently verified operational reconciliation MVP (limitations retained)—not yet an unqualified enterprise-ready product.**
+**A coherent, independently reviewed PQC discovery, validation, and research-to-impact platform with an independently verified operational reconciliation MVP and conditional controlled-pilot acceptance (limitations retained)—not yet an unqualified enterprise-ready product.**
