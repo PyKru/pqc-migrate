@@ -1,0 +1,19 @@
+{
+  "registerId": "bench-02-holdout-custody-roles-v1.0.0",
+  "fabricatedReviewersForbidden": true,
+  "holdoutIntegrity": "NOT_SEALED",
+  "enrolledHumans": [],
+  "dualControlCustodians": [],
+  "labelers": [],
+  "scoringOperators": [],
+  "adjudicators": [],
+  "notes": [
+    "Empty by design for BENCH-02-HOLDOUT scaffolding.",
+    "Do not invent names, affiliations, or acceptances.",
+    "EXT-SCI-02 candidate register remains identification-only (0 contacts sent)."
+  ],
+  "relatedRegisters": [
+    "docs/ext-sci-02-review/reviewer-response-and-commitment-register.json",
+    "docs/bench-02-r3-evaluation/reviewer-qualification-and-conflicts.md"
+  ]
+}

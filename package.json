@@ -70,6 +70,8 @@
     "test:cri": "vitest run tests/unit/cri/",
     "test:bench-auth": "vitest run tests/unit/bench/authorization-gate.test.ts",
     "test:bench-request-ab": "vitest run tests/unit/bench/request-ab-decision-pack.test.ts",
+    "bench:02-holdout": "tsx docs/bench-02-holdout-remediation/harness/run-remediation-check.ts",
+    "test:bench-02-holdout": "vitest run tests/unit/bench/bench-02-holdout-remediation.test.ts",
     "bench:04": "tsx docs/bench-04/harness/run-workloads.ts",
     "test:bench-04": "vitest run tests/unit/bench/bench-04-workloads.test.ts",
     "test:phase3-kickoff": "vitest run tests/unit/cvr/phase-3-kickoff-gate.test.ts",

@@ -19,7 +19,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | OPS-HARDEN beyond cadence | **Implemented (pending IR)** — cadence monitor + same-host process lock; not ingest daemon / not scale / not enterprise |
 | CRI-00 | Awaiting **external organizational** decision — not an engineering self-approve |
 | Phase 3 · CRI-03/04/05 | Phase 3 lab product **`PHASE_3_AUTHORIZED`** (`PHASE3-IMPL`; trust class `LAB_SYNTHETIC_EXPLICITLY_UNTRUSTED`; IR pending; not self-approved) — CRI-00 **`EXTERNAL_HOLD`** / incomplete retained; org-authoritative CONFIRMED blocked; owners `OWNER_UNKNOWN`; `ACCEPTED_RISK=0`; CRI-03/04/05 unauthorized |
-| BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; no fake independent humans |
+| BENCH-02 scientific track | `BENCHMARK_REMEDIATION_REQUIRED` — holdout `NOT_SEALED`; remediation scaffolding under `bench-02-holdout-remediation/` (no fake humans; IR pending) |
 | BENCH-03 / BENCH-04 | Gate + decision-pack honesty complete — BENCH-03 `NOT_AUTHORIZED`; BENCH-04 Request B **APPROVED** / workloads under `bench-04/` (`REQUEST_B_APPROVED_REQUEST_A_AWAITING`; not self-approved) |
 | Continuous ingest / scale validation | Gate resolution complete; Request A/B **APPROVED** under ENG-ORCH-01 — tracks `IMPLEMENTATION_AUTHORIZED`; product slices pending IR; **do not** emit `CONTINUOUS_INGESTION_READY` |
 | Enterprise readiness | **Not claimed** |
@@ -47,6 +47,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`bench-02-r2-evaluation/`](./bench-02-r2-evaluation/) | Primary-source remediation corpus (provisional labels) |
 | [`bench-02-r3-evaluation/`](./bench-02-r3-evaluation/) | Holdout custody / independent-gold blocker record |
 | [`bench-02-external-review/`](./bench-02-external-review/) | EXT-SCI-01 blinded engagement prep (unsent) |
+| [`bench-02-holdout-remediation/`](./bench-02-holdout-remediation/) | BENCH-02-HOLDOUT scientific remediation scaffolding (still `NOT_SEALED`; IR pending) |
 | [`ext-sci-02-review/`](./ext-sci-02-review/) | Reviewer identification strategy (0 contacts sent) |
 | [`bench-auth/`](./bench-auth/) | BENCH-03/04 authorization proposals + gate resolution + Request A/B decision pack (BENCH-03 `NOT_AUTHORIZED`; BENCH-04 APPROVED) |
 | [`bench-04/`](./bench-04/) | BENCH-04 CBOM interoperability workloads (benchmark-only; ≠ ADV-008 schema CI; IR pending) |
@@ -142,6 +143,7 @@ Honesty rules for this track: **no fabricated reviewers**, provisional labels �
 | [`bench-02-r2-evaluation/`](./bench-02-r2-evaluation/) | Primary-source corpus + provisional protocol labels |
 | [`bench-02-r3-evaluation/`](./bench-02-r3-evaluation/) | Independent-gold / holdout custody blocker record |
 | [`bench-02-external-review/`](./bench-02-external-review/) | EXT-SCI-01 blinded packet (preparation only) |
+| [`bench-02-holdout-remediation/`](./bench-02-holdout-remediation/) | Holdout remediation scaffolding — still `NOT_SEALED`; no fake humans |
 | [`ext-sci-02-review/`](./ext-sci-02-review/) | Candidate ID + unsent outreach drafts |
 | [`bench-auth/`](./bench-auth/) | BENCH-03/04 proposals; gate resolution + Request A/B decision-pack honesty; BENCH-03 `NOT_AUTHORIZED`; BENCH-04 APPROVED |
 | [`bench-auth/decision-pack/`](./bench-auth/decision-pack/) | Request A/B decision dossiers + readiness (`REQUEST_B_APPROVED_REQUEST_A_AWAITING`) |

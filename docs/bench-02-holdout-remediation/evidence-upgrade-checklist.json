@@ -1,0 +1,73 @@
+{
+  "protocolId": "bench-02-holdout-remediation-checklist-v1.0.0",
+  "upgradeEligible": false,
+  "items": [
+    {
+      "id": "E1_NAMED_REVIEWERS",
+      "description": "Named human reviewers with qualifications and COI disclosures",
+      "status": "BLOCKED_EXTERNAL_HUMANS",
+      "notes": "Roster empty; no fabricated reviewers"
+    },
+    {
+      "id": "E2_INDEPENDENT_INITIAL_LABELS",
+      "description": "Independent initial labels for the review population",
+      "status": "BLOCKED_EXTERNAL_HUMANS",
+      "notes": "Provisional R2 labels are not independent gold"
+    },
+    {
+      "id": "E3_ADJUDICATION_RECORDS",
+      "description": "Adjudication records for disagreements",
+      "status": "BLOCKED_EXTERNAL_HUMANS",
+      "notes": "Empty by blocker, not false unanimity"
+    },
+    {
+      "id": "E4_BLINDNESS_ATTESTATION",
+      "description": "Blindness attestation (platform outputs unseen before labels)",
+      "status": "BLOCKED_EXTERNAL_HUMANS",
+      "notes": "Process documented; no enrolled attestors"
+    },
+    {
+      "id": "E5_FROZEN_INDEPENDENT_GOLD",
+      "description": "Frozen independent gold + SHA-256 manifest",
+      "status": "UNMET",
+      "notes": "independent-gold-labels remain BLOCKED_NO_INDEPENDENT_REVIEWERS"
+    },
+    {
+      "id": "E6A_DUAL_CONTROL_SEALED_HOLDOUT",
+      "description": "New dual-control SEALED holdout with access logs",
+      "status": "UNMET",
+      "notes": "Protocol scaffolding present; custody not executed; R2 holdout stays NOT_SEALED"
+    },
+    {
+      "id": "E6B_NON_HOLDOUT_QUALIFIED",
+      "description": "Explicit NON_HOLDOUT_QUALIFIED evaluation mode approved in writing",
+      "status": "SCAFFOLD_ONLY",
+      "notes": "Protocol drafted; steward written approval not recorded"
+    },
+    {
+      "id": "E7_FROZEN_PROTOCOL_BASELINE",
+      "description": "Frozen evaluation protocol + product baseline before scoring",
+      "status": "SCAFFOLD_ONLY",
+      "notes": "R3 deferred protocol preserved; R4 remediation protocol frozen for scaffolding only"
+    },
+    {
+      "id": "E8_CASE_LEVEL_METRICS",
+      "description": "Case-level metrics recomputed from independent run",
+      "status": "UNMET",
+      "notes": "No independent scoring executed in this slice"
+    },
+    {
+      "id": "E9_INDEPENDENT_METHODOLOGY_REVIEW",
+      "description": "Independent methodology review accepting the executed study",
+      "status": "UNMET",
+      "notes": "Implementer self-check NOT APPROVED; IR required"
+    }
+  ],
+  "summary": {
+    "met": 0,
+    "unmet": 4,
+    "scaffoldOnly": 2,
+    "blockedExternalHumans": 4,
+    "upgradeEligible": false
+  }
+}

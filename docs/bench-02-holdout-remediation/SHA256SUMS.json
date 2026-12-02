@@ -1,0 +1,24 @@
+{
+  "assignment": "BENCH-02-HOLDOUT",
+  "createdAt": "2026-12-02T08:00:00.000Z",
+  "verdict": "BENCHMARK_REMEDIATION_REQUIRED",
+  "holdout": "NOT_SEALED",
+  "remediationStatus": "BENCH_02_HOLDOUT_REMEDIATION_SCAFFOLDING_COMPLETE",
+  "selfCheck": "NOT APPROVED",
+  "files": {
+    "README.md": "5f172bf04c0f0a0ec1bc8404e91212d02ffe5cda1ddce93dfe050520ade6677f",
+    "access-log.md": "2b70faa602e9df9aae1adabdd95e1ecffbda04d1d25343902fbcd4f45f6ead51",
+    "custody-roles-register.json": "83c859bf48e5f4a4aa47d744d60139a037b2a4bbc1e1535e45af7bbaf248e0d3",
+    "dual-control-holdout-protocol.md": "0b37379f4f1e03fdd03f6102fa58f2944f969b9951ec66a3b09f706347e733c4",
+    "evidence-upgrade-checklist.json": "69ffc86b2c5c4aac0449acd44886fad38457ebef56f8ed538a1a58dbcebb47ce",
+    "evidence-upgrade-checklist.md": "65d6ef5a010a055192a474c547b1b745d8608a4ba64133b6a1f2698163cd41dd",
+    "executive-findings.md": "c981a3a15ad3b953d0ca2628e5caf994269d2e1c2a9b3b6bf6194ed3cac40b9b",
+    "harness/run-remediation-check.ts": "7c7d5117a4a981d1ed646994c32ea0eb7cdea10a81d6cbf37fea5df31a3cd074",
+    "holdout-candidate-redesign.md": "04723efff9875f5fdeeb6d409624df388fac9fedc9100192b5db57842f1adf03",
+    "legacy-holdout-integrity.json": "752423f1d952db2415cd8836164de36ba09dc2795d2add5c554ad496ae6b4685",
+    "limitations.md": "67ebca2f37800b43a8f067402dfe81536cb794360c36645496b5f0d1670e649e",
+    "non-holdout-qualified-protocol.md": "d7e7422e049e9578b51262fee5a0283efd3331d8d5041070b102a76dce2f6a2e",
+    "remediation-status.json": "3dc7a77ed3feec5ffda148b046fea7ab2ebd0fecd53965ea157d0dd4c242534f",
+    "reproducibility.md": "63d9d44472093c087226ef906bd9aa8205aea1b41b448549b2fad028bed8083c"
+  }
+}

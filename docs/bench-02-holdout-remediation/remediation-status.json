@@ -1,0 +1,15 @@
+{
+  "engineeringSlice": "BENCH-02-HOLDOUT",
+  "remediationStatus": "BENCH_02_HOLDOUT_REMEDIATION_SCAFFOLDING_COMPLETE",
+  "scientificValidation": "BENCHMARK_REMEDIATION_REQUIRED",
+  "holdout": "NOT_SEALED",
+  "selfCheck": "NOT APPROVED",
+  "productBaselinePreserved": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
+  "schemaVersion": "cri-srm-1.6.0",
+  "dualControlProtocolPresent": true,
+  "nonHoldoutQualifiedProtocolPresent": true,
+  "newSealedHoldoutCreated": false,
+  "independentHumansFabricated": false,
+  "upgradeEligible": false,
+  "evidenceDigest": "01948c6a1aeba00f1cc910451fa5e5deab8edede33da5ee25346457f37f2667a"
+}

@@ -46,3 +46,7 @@ Only then may a later pack consider `BENCHMARK_VALIDATED_WITH_LIMITATIONS` or `B
 ## 4. Suggested next human step
 
 Steward issues a real invitation (email/contract) attaching this folder, collects COI + acceptance, assigns `reviewerId`s, and opens a labeling window. That engagement must be documented **separately** from EXT-SCI-01 preparation.
+
+## 5. Related remediation scaffolding (BENCH-02-HOLDOUT)
+
+Dual-control H-SEAL-01 and NON_HOLDOUT_QUALIFIED protocol scaffolding now lives in [`docs/bench-02-holdout-remediation/`](../bench-02-holdout-remediation/). That pack **does not** seal the holdout, enroll reviewers, or upgrade the verdict.

@@ -1,0 +1,27 @@
+{
+  "integrityStatus": "NOT_SEALED",
+  "legacyHoldoutPromotedToSealed": false,
+  "r3Sha256SumsDriftNoted": true,
+  "r3Sha256SumsExpectedForManifest": "9955cc10dd7cfed46a6ac38e672fab25933537c069ef953bac2565a8360785ac",
+  "results": [
+    {
+      "artifact": "docs/bench-02-r2-evaluation/holdout/sealed-holdout-labels.json",
+      "expectedSha256": "bb50e25dd3e8742c826fec93d2b4c148cb5e65973b86c541998570549baf3d5c",
+      "actualSha256": "bb50e25dd3e8742c826fec93d2b4c148cb5e65973b86c541998570549baf3d5c",
+      "match": true
+    },
+    {
+      "artifact": "docs/bench-02-r2-evaluation/corpus/primary-cases.json",
+      "expectedSha256": "f731b2c29f8f4baee7544053495eea65435f342403a5e98f08a43e2753d38b6a",
+      "actualSha256": "f731b2c29f8f4baee7544053495eea65435f342403a5e98f08a43e2753d38b6a",
+      "match": true
+    },
+    {
+      "artifact": "docs/bench-02-r3-evaluation/holdout-integrity-manifest.json",
+      "expectedSha256": "98e72c4e424738acdbc437c82b3d889d3246e3425a326808ef29f38496e8879a",
+      "actualSha256": "98e72c4e424738acdbc437c82b3d889d3246e3425a326808ef29f38496e8879a",
+      "match": true
+    }
+  ],
+  "verifiedAt": "2026-12-02T08:00:00.000Z"
+}
