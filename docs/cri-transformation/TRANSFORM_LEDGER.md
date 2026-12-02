@@ -13,7 +13,7 @@
 | B06 tip (IR) | `5351962` → **PASS** |
 | B07 tip (IR) | `d27fdc8937a84d23fd61d87119be751d5a6027aa` → **PASS** |
 | B07 implementation | `f75536ea7898acbd100b46f9b22fee0512b60dd5` |
-| B08 implementation | pending commit on this branch |
+| B08 implementation | `04e05b56b4a34251687c1d4f177a574b86713458` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · [`../adr/0002-dual-inventory-sot.md`](../adr/0002-dual-inventory-sot.md) · `scripts/cri-module-boundaries.ts` · `tests/unit/cri-transform/`
@@ -38,7 +38,7 @@ CRI-00 EXTERNAL_HOLD · Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZED` · no pro
 | TX-B05-001 | Evidence provenance | `VERIFIED` |
 | TX-B06-001 | Standards registry seed | `VERIFIED` |
 | TX-B07-001 | Authorization decision contract | `VERIFIED` (IR PASS `d27fdc8`) |
-| TX-B08-001 | Risk-posture labels + core façade | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B08-001 | Risk-posture labels + core façade (`04e05b5`) | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-P3-RI…TX-P6-ASR | Capability phase rows | `DISCOVERED` |
 | TX-HOLD-* / TX-RENAME | Mandate §17 / §19 | `NOT_AUTHORIZED` / `DEFERRED` |
 
