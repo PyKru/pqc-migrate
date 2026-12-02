@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B24 leaves).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B25 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -15,6 +15,7 @@ export {
   CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE,
   CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE,
   CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE,
+  CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
@@ -24,6 +25,7 @@ export {
   CRI_RI_LEAF_EXTRACT_CLASSIFICATION,
   CRI_RI_LEAF_EXTRACT_CONTROLLED_PILOT,
   CRI_RI_LEAF_EXTRACT_ENG17_IR_LIMITATIONS,
+  CRI_RI_LEAF_EXTRACT_CRI03_AUTH,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
@@ -34,6 +36,7 @@ export type {
   CriRiLeafExtractClassificationStatus,
   CriRiLeafExtractControlledPilotStatus,
   CriRiLeafExtractEng17IrLimitationsStatus,
+  CriRiLeafExtractCri03AuthStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
@@ -124,6 +127,37 @@ export type {
   Eng17IrLimitationId,
   Eng17IrLimitationsEvidence,
 } from "./eng17-ir-limitations";
+
+/** B25 leaf extract — CRI-03 authorization lock SoT now lives here. */
+export {
+  CRI03_ENGINEERING_SLICE,
+  CRI03_AUTHORIZATION_STATUS,
+  CRI03_IMPLEMENTATION_STATUS,
+  CRI03_CAPABILITY,
+  CRI03_GRANT_SOURCE,
+  CRI03_GRANT_RECORDED_AT,
+  CRI03_SCHEMA_VERSION,
+  CRI03_A1_CUSTODY_STATUS,
+  CRI03_A1_CRYPTOGRAPHIC_CUSTODY_COMPLETE,
+  CRI03_CRI00_DISPOSITION,
+  CRI03_CRI00_TRACKING,
+  CRI03_OWNER_STATE,
+  CRI03_ACCEPTED_RISK_COUNT,
+  CRI03_CONTROLS_FILE,
+  CRI03_EVIDENCE_PATH,
+  CRI03_PACK_DOCUMENTS,
+  CRI03_EXECUTION_TREES,
+  CRI03_AUTHORIZED_CAPABILITIES,
+  CRI03_EXPLICITLY_EXCLUDED,
+  CRI03_NON_CLAIMS,
+  CRI03_REJECTED_INFERENCES,
+  buildCri03AuthorizationEvidence,
+  cri03AuthorizationDigest,
+  readCri03AuthorizationEvidenceFile,
+  assertCri03AuthorizationEvidenceConsistent,
+  assertCri03ExecutionTreesPresent,
+} from "./cri-03-authorization";
+export type { Cri03AuthorizationEvidence } from "./cri-03-authorization";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {

@@ -2,11 +2,11 @@
  * CRI-RI capability package boundary (CRI-TRANSFORM-01-B12 / TX-P3-RI first slice).
  *
  * Transform Phase 3 (mandate Phase 8) — **not** the product Phase-3 hold.
- * B12 established the package boundary + façade. B18–B24 perform reversible
+ * B12 established the package boundary + façade. B18–B25 perform reversible
  * leaf extracts (`errors`, `ids`, `operator-auth`, `broker-custody-receipt`,
  * `classification-consistency`, `controlled-pilot-acceptance`,
- * `eng17-ir-limitations`) into this package with compatibility re-exports at
- * the old `cri/` paths.
+ * `eng17-ir-limitations`, `cri-03-authorization`) into this package with
+ * compatibility re-exports at the old `cri/` paths.
  *
  * Does not expand CRI-01/02 assurance claims. Quarantine, applicability, and
  * provenance semantics stay owned by `cri/` modules re-exported through the
@@ -27,6 +27,8 @@ export const CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE =
   "CRI-TRANSFORM-01-B23" as const;
 export const CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE =
   "CRI-TRANSFORM-01-B24" as const;
+export const CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE =
+  "CRI-TRANSFORM-01-B25" as const;
 
 export const CRI_RI_CAPABILITY_ID = "CRI-RI" as const;
 
@@ -39,7 +41,7 @@ export const CRI_RI_EXTRACTION = {
   /** Extraction home for the capability façade + extracted leaves. */
   targetPackage: "capabilities/ri",
   status: "BOUNDARY_FACADE" as const,
-  /** B18–B24: leaf extracts; not a mass move. */
+  /** B18–B25: leaf extracts; not a mass move. */
   movesPerformed: true,
   expandsCri0102AssuranceClaims: false,
   preservesQuarantineApplicabilityProvenance: true,
@@ -157,6 +159,22 @@ export const CRI_RI_LEAF_EXTRACT_ENG17_IR_LIMITATIONS = {
   reversible: true,
 } as const;
 
+export const CRI_RI_LEAF_EXTRACT_CRI03_AUTH = {
+  slice: CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE,
+  ledgerTask: "TX-P3-RI",
+  batchId: "TX-B25-001",
+  capabilityId: CRI_RI_CAPABILITY_ID,
+  moduleId: "cri-03-authorization",
+  fromPath: "cri/cri-03-authorization.ts",
+  toPath: "capabilities/ri/cri-03-authorization.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  expandsCri0102AssuranceClaims: false,
+  reversible: true,
+} as const;
+
 export type CriRiExtractionStatus = typeof CRI_RI_EXTRACTION.status;
 export type CriRiLeafExtractStatus = typeof CRI_RI_LEAF_EXTRACT.status;
 export type CriRiLeafExtractIdsStatus = typeof CRI_RI_LEAF_EXTRACT_IDS.status;
@@ -170,3 +188,5 @@ export type CriRiLeafExtractControlledPilotStatus =
   typeof CRI_RI_LEAF_EXTRACT_CONTROLLED_PILOT.status;
 export type CriRiLeafExtractEng17IrLimitationsStatus =
   typeof CRI_RI_LEAF_EXTRACT_ENG17_IR_LIMITATIONS.status;
+export type CriRiLeafExtractCri03AuthStatus =
+  typeof CRI_RI_LEAF_EXTRACT_CRI03_AUTH.status;

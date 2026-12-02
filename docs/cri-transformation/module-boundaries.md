@@ -130,8 +130,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B24 follow-on (TX-P3-RI seventh leaf extract — `eng17-ir-limitations`)
 
-`TX-P3-RI` / `TX-B24-001` — seventh reversible leaf extract (same pattern): SoT for ENG-17 IR limitations honesty lock (L-IR17-01…03) moves to `capabilities/ri/eng17-ir-limitations.ts`; `cri/eng17-ir-limitations.ts` becomes a compatibility re-export. Sibling dependency on B23 `controlled-pilot-acceptance` leaf retained. Assessment-only; does not invent owners or authorize Phase 3 / BENCH.
+`TX-P3-RI` / `TX-B24-001` — seventh reversible leaf extract (same pattern): SoT for ENG-17 IR limitations honesty lock (L-IR17-01…03) moves to `capabilities/ri/eng17-ir-limitations.ts`; `cri/eng17-ir-limitations.ts` becomes a compatibility re-export. Sibling dependency on B23 `controlled-pilot-acceptance` leaf retained. Assessment-only; does not invent owners or authorize Phase 3 / BENCH. **IR PASS** on `08ae1ac`.
 
-## Next authorized slice (after B24 IR)
+## B25 follow-on (TX-P3-RI eighth leaf extract — `cri-03-authorization`)
+
+`TX-P3-RI` / `TX-B25-001` — eighth reversible leaf extract (same pattern): SoT for CRI-03 cryptographic diversity authorization lock moves to `capabilities/ri/cri-03-authorization.ts`; `cri/cri-03-authorization.ts` becomes a compatibility re-export. Retains CRI-00 EXTERNAL_HOLD and A1 ADVANCED_NOT_COMPLETE honesty; does not authorize CRI-04/05 or Phase 3.
+
+## Next authorized slice (after B25 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
