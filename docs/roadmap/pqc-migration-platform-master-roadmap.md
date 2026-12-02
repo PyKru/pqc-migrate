@@ -33,7 +33,7 @@
 | CRI-02 | Multi-asset research-to-impact capability implemented through ENG-15 | Explicitly authorized |
 | ENG-16 | **`VERIFIED_WITH_LIMITATIONS`** — review complete @ `6d8c042` | Review-only; no new product authorization required |
 | ENG-17 | **`CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`** — assessment complete | Explicit per-slice grant; assessment only (no schema bump) |
-| CRI-00 | Org disposition incomplete; engineering honesty complete (lab IR-INT gates) | External authority still pending; honesty slice not self-approved |
+| CRI-00 | Org disposition incomplete; engineering honesty + scaffolding complete | External authority still pending; no invented owners / `ACCEPTED_RISK`; not self-approved |
 | Phase 3 | Kickoff readiness complete; implementation **not authorized** | Human APPROVED + CRI-01 readiness still required; do not emit `PHASE_3_AUTHORIZED` |
 | CRI-03 / CRI-04 / CRI-05 | Not authorized | Separate explicit authorization required |
 
@@ -398,6 +398,7 @@ Current state:
 - `CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`
 - Residual disposition incomplete.
 - Engineering disposition honesty complete (`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`) — lab IR-INT-01…03 fail-closed / elevation gates; **not** org disposition complete; **not** self-approved.
+- Org disposition scaffolding complete (`CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE`) — verified handoff fields + org-authority must-fill schema machine-locked; **still not** disposition complete; **not** self-approved; **no** invented owners / `ACCEPTED_RISK`.
 - Eight findings assessed with engineering recommendations.
 - All eight decisions remain `PENDING_AUTHORITY`.
 - Zero accepted-risk decisions.
@@ -410,7 +411,7 @@ Pending:
 - Acknowledgment.
 - Authorized owner assignment.
 - Formal disposition by the appropriate organizational authority.
-- Independent review of the honesty slice.
+- Independent review of the scaffolding / honesty slices.
 
 CRI-00 is not an engineering blocker for authorized CRI-01/02 work. Do not treat technical remediation as organizational risk acceptance.
 
@@ -431,7 +432,7 @@ This section distinguishes engineering permission from assurance approval and or
 | ENG-16 | Independent review of authorized work — **complete** | Review-only; no new implementation authorization |
 | Controlled pilot / ops acceptance (ENG-17) | **Explicitly authorized** (per-slice grant); assessment **complete** | Conditional accept with limitations; does **not** authorize hardening/scale/ingest |
 | ENG-17 IR limitations honesty (L-IR17-01…03) | **Explicitly authorized** (per-slice grant); honesty **complete** | Limitations **retained**; blank sponsor checkboxes; string locks ≠ ops re-probe; no product remediation; not self-approved |
-| CRI-00 | Org disposition pending; engineering honesty complete (lab) | No org risk acceptance; honesty remediations only under explicit grant |
+| CRI-00 | Org disposition pending; engineering honesty + scaffolding complete (lab) | No org risk acceptance; no invented owners; scaffolding ≠ disposition complete |
 | BENCH-03 / BENCH-04 gate | Gate resolution complete (`BENCH_AUTH_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | Tracks remain `NOT_AUTHORIZED`; no workloads; not self-approved |
 | BENCH Request A/B decision pack | Decision-pack honesty complete (`BENCH_REQUEST_AB_DECISION_PACK_HONESTY_COMPLETE`) | `AWAITING_HUMAN_REQUEST_AB_DECISION`; APPROVED unchecked; no `docs/bench-03/` / `docs/bench-04/`; not self-approved |
 | Continuous ingest / scale validation gate | Gate resolution complete (`INGEST_SCALE_AUTHORIZATION_GATE_RESOLUTION_COMPLETE`) | SCALE-VALIDATION and CONTINUOUS-INGEST remain `NOT_AUTHORIZED`; no product trees; not self-approved |
@@ -500,6 +501,7 @@ This section distinguishes engineering permission from assurance approval and or
 - [ ] Revisit scale validation product work only after operational behavior is stable **and** per-track APPROVED.
 - [ ] Reconsider continuous ingestion product work only after stale-state risk is controlled **and** per-track APPROVED.
 - [ ] Keep CRI-00 on external organizational hold until authorized disposition.
+- [x] CRI-00 org disposition scaffolding / verified handoff fields *(docs/machine lock only; disposition still incomplete; no invented owners / ACCEPTED_RISK)*.
 - [x] Resolve BENCH-03/04 authorization-gate enforcement honesty *(gate resolution; tracks still NOT_AUTHORIZED)*.
 - [x] Publish BENCH Request A/B decision-pack honesty *(dossiers + lock; APPROVED still unchecked; no workloads)*.
 - [x] Establish Phase 3 kickoff / CRI-01 readiness authorization gate *(readiness complete; Phase 3 still NOT_AUTHORIZED)*.

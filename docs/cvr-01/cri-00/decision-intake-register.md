@@ -2,12 +2,14 @@
 
 | Field | Value |
 |---|---|
-| Assignment | `CRI-00-EXTERNAL-HANDOFF-01` |
+| Assignment | `CRI-00-EXTERNAL-HANDOFF-01` (+ `CRI-00-ORG-DISP` scaffolding) |
 | Companion handoff | [`external-handoff-record.md`](./external-handoff-record.md) |
+| Org must-fill schema | [`org-disposition-scaffolding.md`](./org-disposition-scaffolding.md) · machine `orgAuthorityMustFill` |
 | Freeze | `d6a9e96` |
 | Disposition | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
 | Decisions received | **0** |
 | Acknowledgments of receipt (human) | **0** |
+| Engineering may fill decision rows? | **No** — `filledByEngineering: false` until org authority acts |
 
 ## Purpose
 

@@ -10,6 +10,7 @@
 | Decision execution | `52623ba` |
 | Enforcement assessment | this commit / [`interim-restriction-enforcement-assessment.md`](./interim-restriction-enforcement-assessment.md) |
 | Disposition status | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
+| Org disposition scaffolding | **`CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE`** — [`org-disposition-scaffolding.md`](./org-disposition-scaffolding.md) |
 | Risk acceptances | **0** |
 | CRI-01 / Phase 3 | **Not authorized** |
 

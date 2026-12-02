@@ -193,6 +193,7 @@ Do **not** represent as unrestricted PASS. Residuals are part of the verified-wi
 | Tracking | **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`** |
 | Disposition | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
 | Engineering honesty | **`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`** (lab IR-INT-01…03 gates; not org complete) |
+| Org disposition scaffolding | **`CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE`** (verified handoff + org must-fill; not disposition complete) |
 | RPQM-77 | `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED` |
 | Owners | All **UNKNOWN** |
 | IR-INT-01…03 | Partial **lab** technical enforcement (honesty remediations); production **unavailable** |
@@ -208,6 +209,7 @@ Do **not** represent as unrestricted PASS. Residuals are part of the verified-wi
 - [x] Organizational decision-readiness evidence frozen — `d6a9e96`
 - [x] External handoff and intake prepared — `202c2e6`
 - [x] Monitoring hold established — `e37de8f`
+- [x] Org disposition scaffolding / verified handoff fields wired — [`org-disposition-scaffolding.md`](../cvr-01/cri-00/org-disposition-scaffolding.md)
 - [ ] RPQM-77 submission verified — **blocker:** no durable human delivery receipt
 - [ ] Human acknowledgment received — **blocker:** none recorded
 - [ ] Authorized decision owners identified — **blocker:** all `OWNER_UNKNOWN`
@@ -216,7 +218,7 @@ Do **not** represent as unrestricted PASS. Residuals are part of the verified-wi
 - [ ] Eight findings formally dispositioned — **blocker:** disposition incomplete
 - [ ] CRI-01 **implementation** trust-dependency gate satisfied for chosen scope — **blocker:** CRI-00 + separate A5; architecture proposal exists but does not authorize impl
 
-Authoritative pack: `docs/cvr-01/cri-00/` (dossiers, disposition, matrix, handoff, intake, monitoring).
+Authoritative pack: `docs/cvr-01/cri-00/` (dossiers, disposition, matrix, handoff, intake, scaffolding, monitoring).
 
 **Capability-by-capability:** unresolved findings do not automatically block all research; evaluate trust dependencies per capability ([`docs/cri-01/trust-dependency-analysis.md`](../cri-01/trust-dependency-analysis.md)). **This roadmap does not authorize CRI-01 implementation.**
 
@@ -607,6 +609,7 @@ Residual disposition honesty (N-CRCR6-01…04): status `PHASE_3_RESIDUAL_DISPOSI
 
 | Date (UTC) | Decision | Reference |
 |---|---|---|
+| 2026-12-02 | CRI-00 org disposition scaffolding (verified handoff + org must-fill; disposition still incomplete; no invented owners / ACCEPTED_RISK) | `docs/cvr-01/cri-00/org-disposition-scaffolding.md`; `CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE` |
 | 2026-12-02 | Phase 3 residual disposition honesty (N-CRCR6-01…04 retained; implementation still NOT_AUTHORIZED) | `docs/cvr-01/phase-3-kickoff/residual-disposition-honesty.md`; `PHASE_3_RESIDUAL_DISPOSITION_HONESTY_COMPLETE` |
 | 2026-12-02 | Phase 3 kickoff / CRI-01 readiness gate established (implementation still NOT_AUTHORIZED) | `docs/cvr-01/phase-3-kickoff/`; `PHASE_3_KICKOFF_READINESS_COMPLETE` |
 | 2026-12-01 | TBEAR feature | `6d236ce` |

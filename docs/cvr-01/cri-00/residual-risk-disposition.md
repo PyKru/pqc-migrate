@@ -5,6 +5,7 @@
 | Assignment | CRI-00 formal disposition → authority → execution → enforcement → **org decision readiness** → **engineering honesty** |
 | Disposition status | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
 | Engineering honesty status | **`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`** — [`engineering-disposition-honesty.md`](./engineering-disposition-honesty.md) |
+| Org disposition scaffolding | **`CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE`** — [`org-disposition-scaffolding.md`](./org-disposition-scaffolding.md) (does **not** complete disposition) |
 | Authority mapping status | **`CRI_00_AUTHORITY_MAPPING_COMPLETE`** |
 | Org decision readiness | **`CRI_00_ORGANIZATIONAL_DECISION_READINESS_COMPLETE`** (does **not** complete disposition) |
 | Decision execution | Paths documented; owners still `OWNER_UNKNOWN`; no decisions received |
@@ -12,13 +13,13 @@
 | Enforcement assessment | [`interim-restriction-enforcement-assessment.md`](./interim-restriction-enforcement-assessment.md) |
 | Escalation package | [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md) — `PACKAGE_AUTHORED` / `SUBMISSION_UNVERIFIED` |
 | Org readiness pack | [`organizational-decision-readiness.md`](./organizational-decision-readiness.md) · [`canonical-evidence-index.md`](./canonical-evidence-index.md) · [`executive-decision-sheet.md`](./executive-decision-sheet.md) |
-| External handoff | [`external-handoff-record.md`](./external-handoff-record.md) — still `SUBMISSION_UNVERIFIED`; no human ack |
-| Decision intake | [`decision-intake-register.md`](./decision-intake-register.md) — **0** decisions received |
+| External handoff | [`external-handoff-record.md`](./external-handoff-record.md) — still `SUBMISSION_UNVERIFIED`; no human ack; verified fields machine-wired |
+| Decision intake | [`decision-intake-register.md`](./decision-intake-register.md) — **0** decisions received; org-authority fill schema locked |
 | Tracking (not disposition) | **`CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION`** — [`external-decision-monitoring.md`](./external-decision-monitoring.md) |
 | Independent review event | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` (**preserved**) |
 | Disposition dossiers baseline | `68597c2` |
 | Authority mapping commits | `a204ef5`, `7c6b589` |
-| Machine evidence | [`docs/evidence/cri/cri-00-residual-disposition.json`](../../evidence/cri/cri-00-residual-disposition.json) |
+| Machine evidence | [`docs/evidence/cri/cri-00-residual-disposition.json`](../../evidence/cri/cri-00-residual-disposition.json) · [`docs/evidence/cri/cri-00-org-disposition-scaffolding.json`](../../evidence/cri/cri-00-org-disposition-scaffolding.json) |
 | Decision dossiers | [`decision-dossiers.md`](./decision-dossiers.md) |
 | Decision authority matrix | [`decision-authority-matrix.md`](./decision-authority-matrix.md) |
 | Approval readiness | [`approval-readiness.md`](./approval-readiness.md) |
@@ -60,6 +61,7 @@ Organizational completion still requires all of:
 - [x] Authority **requirements** mapped (A1–A5) — [`decision-authority-matrix.md`](./decision-authority-matrix.md)
 - [x] Decision-execution paths + escalation documented — [`decision-execution-register.md`](./decision-execution-register.md)
 - [x] Engineering honesty remediations for IR-INT-01…03 (lab) — [`engineering-disposition-honesty.md`](./engineering-disposition-honesty.md)
+- [x] Org disposition scaffolding + verified handoff fields + org-authority fill schema — [`org-disposition-scaffolding.md`](./org-disposition-scaffolding.md)
 - [ ] Every decision assigned to an **identifiable authorized owner** (still `OWNER_UNKNOWN`)
 - [ ] Every required owner decision recorded
 - [ ] Every closure supported by evidence and verification
@@ -67,7 +69,7 @@ Organizational completion still requires all of:
 - [x] CRI-01 trust dependencies evaluated
 - [x] Interim restrictions visible + enforcement **assessed** (IR-INT-01…03)
 
-Therefore: **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** (engineering honesty ≠ disposition complete).
+Therefore: **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** (scaffolding / engineering honesty ≠ disposition complete).
 
 ## Interim restrictions (operator-visible)
 

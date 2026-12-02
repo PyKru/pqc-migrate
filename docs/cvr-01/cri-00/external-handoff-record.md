@@ -2,11 +2,13 @@
 
 | Field | Value |
 |---|---|
-| Assignment | `CRI-00-EXTERNAL-HANDOFF-01` |
+| Assignment | `CRI-00-EXTERNAL-HANDOFF-01` (+ `CRI-00-ORG-DISP` scaffolding wire) |
 | Evidence-freeze commit | **`d6a9e96`** |
 | Org readiness | **`CRI_00_ORGANIZATIONAL_DECISION_READINESS_COMPLETE`** |
+| Org disposition scaffolding | **`CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE`** — [`org-disposition-scaffolding.md`](./org-disposition-scaffolding.md) |
 | Disposition | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
 | Independent review (preserved) | **`ff9682c`** — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` |
+| Verified handoff (machine) | [`docs/evidence/cri/cri-00-org-disposition-scaffolding.json`](../../evidence/cri/cri-00-org-disposition-scaffolding.json) → `verifiedHandoff` |
 | Engineering agent role | Prepare bundle + intake; **must not** impersonate a human decision-maker |
 
 ## Current handoff lifecycle (evidence-backed)

@@ -22,6 +22,7 @@ export * from "./controlled-pilot-acceptance";
 export * from "./eng17-ir-limitations";
 export * from "./ingest-scale-authorization-gate";
 export * from "./cri-00-residual-disposition";
+export * from "./cri-00-org-disposition-scaffolding";
 export { runModuleLweEndToEnd, MODULE_LWE_FIXTURE } from "./cases/module-lwe-e2e";
 export {
   runCirgAnthropicEndToEnd,

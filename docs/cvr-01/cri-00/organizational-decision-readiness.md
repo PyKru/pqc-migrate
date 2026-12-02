@@ -20,6 +20,7 @@ Entry points:
 3. [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md) — formal escalation body  
 4. [`external-handoff-record.md`](./external-handoff-record.md) — handoff lifecycle + bundle  
 5. [`decision-intake-register.md`](./decision-intake-register.md) — controlled intake (empty until attributable decisions)  
+6. [`org-disposition-scaffolding.md`](./org-disposition-scaffolding.md) — verified handoff fields + **org-authority must-fill** schema (scaffolding complete ≠ disposition complete)  
 
 ---
 

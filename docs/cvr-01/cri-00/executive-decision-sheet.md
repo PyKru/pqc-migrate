@@ -7,12 +7,13 @@
 | Independent review | `ff9682c` — `PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS` (**preserved**) |
 | Disposition | **`CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE`** |
 | Engineering honesty | **`CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE`** — [`engineering-disposition-honesty.md`](./engineering-disposition-honesty.md) |
+| Org disposition scaffolding | **`CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE`** — [`org-disposition-scaffolding.md`](./org-disposition-scaffolding.md) |
 | Authorized decisions recorded | **0** |
 | Engineering recommendations | Not owner decisions |
 
-**How to use:** Each row states what remains unresolved and what decision is required. Recommendations are engineering input only. Silence must not be treated as `ACCEPTED_RISK`.
+**How to use:** Each row states what remains unresolved and what decision is required. Recommendations are engineering input only. Silence must not be treated as `ACCEPTED_RISK`. Required fill fields for org authority are locked in the scaffolding pack — engineering must not invent owners or `ACCEPTED_RISK`.
 
-Evidence links: [`canonical-evidence-index.md`](./canonical-evidence-index.md). Escalation body: [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md).
+Evidence links: [`canonical-evidence-index.md`](./canonical-evidence-index.md). Escalation body: [`rpqm-77-escalation-package.md`](./rpqm-77-escalation-package.md). Org fill schema: [`org-disposition-scaffolding.md`](./org-disposition-scaffolding.md).
 
 ---
 

@@ -1,0 +1,169 @@
+{
+  "engineeringSlice": "CRI-00-ORG-DISP",
+  "scaffoldingStatus": "CRI_00_ORG_DISPOSITION_SCAFFOLDING_COMPLETE",
+  "residualDispositionStatus": "CRI_00_RESIDUAL_DISPOSITION_INCOMPLETE",
+  "engineeringHonestyStatus": "CRI_00_ENGINEERING_DISPOSITION_HONESTY_COMPLETE",
+  "trackingStatus": "CRI_00_AWAITING_EXTERNAL_ORGANIZATIONAL_DECISION",
+  "independentReviewTip": "ff9682c",
+  "independentVerdict": "PHASE_2_TRUST_BOUNDARY_VERIFIED_WITH_LIMITATIONS",
+  "pinnedEngineeringHonesty": {
+    "evidencePath": "docs/evidence/cri/cri-00-residual-disposition.json",
+    "digest": "b833c3a3e3fdc16ce169e8a16459d48d6f09746dd7ffdf135aa3c05bb3f1ce5c"
+  },
+  "verifiedHandoff": {
+    "packageAuthored": true,
+    "submissionStatus": "SUBMISSION_UNVERIFIED",
+    "lifecycleHighestEvidenced": "PACKAGE_AUTHORED",
+    "submittedEvidenced": false,
+    "deliveredEvidenced": false,
+    "humanAcknowledgedEvidenced": false,
+    "ownerAssignedEvidenced": false,
+    "decisionReceivedEvidenced": false,
+    "acknowledgmentsRecorded": 0,
+    "ownerAssignmentsRecorded": 0,
+    "decisionsReceivedCount": 0,
+    "trackerAppointmentRouteOnly": true,
+    "silenceIsNotAcceptedRisk": true
+  },
+  "orgAuthorityMustFill": {
+    "findings": [
+      "F-TB-IR-01",
+      "F-TB-IR-02",
+      "F-TB-IR-03",
+      "F-TB-IR-04",
+      "F-TB-IR-05",
+      "F-TB-IR-06",
+      "F-TB-IR-07",
+      "F-TB-IR-08"
+    ],
+    "perFindingDecisionFields": [
+      "findingId",
+      "respondingIndividual",
+      "verifiedOrganizationalRole",
+      "authorityBasis",
+      "exactDecision",
+      "decisionScope",
+      "rationale",
+      "conditions",
+      "effectiveDate",
+      "reassessmentTriggers",
+      "evidenceReference"
+    ],
+    "ownerAssignmentFields": [
+      "assignmentId",
+      "timestamp",
+      "findingsCovered",
+      "individualOrCommittee",
+      "a1ToA5ScopesAccepted",
+      "mandateEvidence"
+    ],
+    "acknowledgmentFields": [
+      "ackId",
+      "timestamp",
+      "individual",
+      "roleVerified",
+      "authorityBasis",
+      "packageReferenced",
+      "evidence"
+    ],
+    "transmissionFields": [
+      "authorizedChannelRecord",
+      "intendedRecipientRole",
+      "packagePathsOrCommitsNamed",
+      "durableDeliveryReceipt"
+    ],
+    "openFindingPlaceholders": {
+      "F-TB-IR-01": {
+        "status": "OPEN_AWAITING_ORG_AUTHORITY",
+        "ownerState": "OWNER_UNKNOWN",
+        "decisionStatus": "PENDING_AUTHORITY",
+        "exactDecision": null,
+        "acceptedRisk": false,
+        "filledByEngineering": false
+      },
+      "F-TB-IR-02": {
+        "status": "OPEN_AWAITING_ORG_AUTHORITY",
+        "ownerState": "OWNER_UNKNOWN",
+        "decisionStatus": "PENDING_AUTHORITY",
+        "exactDecision": null,
+        "acceptedRisk": false,
+        "filledByEngineering": false
+      },
+      "F-TB-IR-03": {
+        "status": "OPEN_AWAITING_ORG_AUTHORITY",
+        "ownerState": "OWNER_UNKNOWN",
+        "decisionStatus": "PENDING_AUTHORITY",
+        "exactDecision": null,
+        "acceptedRisk": false,
+        "filledByEngineering": false
+      },
+      "F-TB-IR-04": {
+        "status": "OPEN_AWAITING_ORG_AUTHORITY",
+        "ownerState": "OWNER_UNKNOWN",
+        "decisionStatus": "PENDING_AUTHORITY",
+        "exactDecision": null,
+        "acceptedRisk": false,
+        "filledByEngineering": false
+      },
+      "F-TB-IR-05": {
+        "status": "OPEN_AWAITING_ORG_AUTHORITY",
+        "ownerState": "OWNER_UNKNOWN",
+        "decisionStatus": "PENDING_AUTHORITY",
+        "exactDecision": null,
+        "acceptedRisk": false,
+        "filledByEngineering": false
+      },
+      "F-TB-IR-06": {
+        "status": "OPEN_AWAITING_ORG_AUTHORITY",
+        "ownerState": "OWNER_UNKNOWN",
+        "decisionStatus": "PENDING_AUTHORITY",
+        "exactDecision": null,
+        "acceptedRisk": false,
+        "filledByEngineering": false
+      },
+      "F-TB-IR-07": {
+        "status": "OPEN_AWAITING_ORG_AUTHORITY",
+        "ownerState": "OWNER_UNKNOWN",
+        "decisionStatus": "PENDING_AUTHORITY",
+        "exactDecision": null,
+        "acceptedRisk": false,
+        "filledByEngineering": false
+      },
+      "F-TB-IR-08": {
+        "status": "OPEN_AWAITING_ORG_AUTHORITY",
+        "ownerState": "OWNER_UNKNOWN",
+        "decisionStatus": "PENDING_AUTHORITY",
+        "exactDecision": null,
+        "acceptedRisk": false,
+        "filledByEngineering": false
+      }
+    }
+  },
+  "acceptedRiskCount": 0,
+  "ownerVerifiedCount": 0,
+  "nonClaims": [
+    "not_organizational_disposition_complete",
+    "not_accepted_risk",
+    "not_owners_invented",
+    "not_owners_verified",
+    "not_handoff_submitted_invented",
+    "not_human_acknowledged_invented",
+    "not_phase_3_authorized_by_scaffolding",
+    "not_cri_01_05_capability_authorized_by_scaffolding",
+    "not_rewrite_of_ff9682c_verdict",
+    "not_rewrite_of_engineering_honesty_digest",
+    "not_self_approved"
+  ],
+  "packDocuments": [
+    "docs/cvr-01/cri-00/org-disposition-scaffolding.md",
+    "docs/cvr-01/cri-00/external-handoff-record.md",
+    "docs/cvr-01/cri-00/decision-intake-register.md",
+    "docs/cvr-01/cri-00/organizational-decision-readiness.md",
+    "docs/cvr-01/cri-00/residual-risk-disposition.md",
+    "docs/cvr-01/cri-00/decision-authority-matrix.md",
+    "docs/cvr-01/cri-00/executive-decision-sheet.md",
+    "docs/cvr-01/cri-00/rpqm-77-escalation-package.md"
+  ],
+  "evidencePath": "docs/evidence/cri/cri-00-org-disposition-scaffolding.json",
+  "digest": "1ef6f612af73f92b078935325bda029777e196e417dce562e6904017b42a9fc9"
+}
