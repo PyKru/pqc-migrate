@@ -35,6 +35,7 @@ describe(CRI_TRANSFORM_BOUNDARY_SLICE, () => {
       "core>engines>discovery>infrastructure>core",
       "core>engines>migration>core",
       "engines>migration>engines",
+      "cri>capabilities>cri",
     ]);
   });
 

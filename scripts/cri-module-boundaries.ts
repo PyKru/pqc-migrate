@@ -35,6 +35,8 @@ export const CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE =
 export const CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE =
   "CRI-TRANSFORM-01-B16" as const;
 export const CRI_TRANSFORM_APPS_CLI_SLICE = "CRI-TRANSFORM-01-B17" as const;
+export const CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE =
+  "CRI-TRANSFORM-01-B18" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -98,13 +100,15 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "cri",
     capability: "CRI-RI",
     responsibility:
-      "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates. Remains TX-P3-RI implementation SoT during B12 boundary/façade slice.",
+      "Parameter-aware shared research model, applicability, impact, diversity/hybrid/agility analyses, CRI authorization gates. Primary TX-P3-RI SoT; B18 extracted leaf errors → capabilities/ri with compat re-export here.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "cri/types.ts",
       "cri/parameter-identity.ts",
       "cri/pipeline.ts",
       "cri/applicability.ts",
+      "cri/errors.ts",
+      "capabilities/ri/errors.ts",
       "tests/unit/cri/",
     ],
   },
@@ -112,11 +116,13 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "capabilities",
     capability: "CRI-RI",
     responsibility:
-      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. No mass moves; resilience_posture curates existing assess/posture SoT only.",
+      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18: first reversible leaf (`errors`) under capabilities/ri with cri/ compat re-export; no mass moves.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "capabilities/ri/boundary.ts",
       "capabilities/ri/index.ts",
+      "capabilities/ri/errors.ts",
+      "cri/errors.ts",
       "capabilities/discovery/boundary.ts",
       "capabilities/discovery/index.ts",
       "capabilities/pqc_migration/boundary.ts",
@@ -126,6 +132,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "capabilities/resilience_posture/boundary.ts",
       "capabilities/resilience_posture/index.ts",
       "tests/unit/cri-transform/ri-capability-facade.test.ts",
+      "tests/unit/cri-transform/ri-leaf-errors-extract.test.ts",
       "tests/unit/cri-transform/discovery-capability-facade.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
@@ -186,6 +193,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "shared/domain/policy/migration-phase.ts",
       "shared/domain/evidence/trust-class.ts",
       "capabilities/ri/boundary.ts",
+      "capabilities/ri/errors.ts",
       "capabilities/discovery/boundary.ts",
       "capabilities/pqc_migration/boundary.ts",
       "capabilities/assurance/boundary.ts",
@@ -202,6 +210,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/migration-phase.test.ts",
       "tests/unit/cri-transform/trust-class-consumers.test.ts",
       "tests/unit/cri-transform/ri-capability-facade.test.ts",
+      "tests/unit/cri-transform/ri-leaf-errors-extract.test.ts",
       "tests/unit/cri-transform/discovery-capability-facade.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
@@ -516,9 +525,19 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
       "CRI_RI_EXTRACTION",
       "CRI_RI_CAPABILITY_ID",
       "CRI_TRANSFORM_RI_EXTRACTION_SLICE",
+      "CRI_RI_LEAF_EXTRACT",
+      "CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE",
     ],
     notes:
-      "TX-P3-RI first slice: package boundary + façade over cri/. No mass moves; no CRI-01/02 assurance expansion.",
+      "TX-P3-RI: boundary + façade over cri/; B18 first leaf extract (errors) with cri/ compat re-export. No mass moves; no CRI-01/02 assurance expansion.",
+    targetHint: "capabilities/ri/",
+  },
+  {
+    concept: "cri-ri-errors-leaf",
+    path: "capabilities/ri/errors.ts",
+    symbols: ["CriDomainError", "CriErrorCode"],
+    notes:
+      "B18 leaf SoT for CriDomainError; cri/errors.ts is compatibility re-export only.",
     targetHint: "capabilities/ri/",
   },
   {
@@ -642,8 +661,12 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
   discovery: ["core", "infrastructure", "discovery", "shared"],
   migration: ["core", "engines", "infrastructure", "migration", "shared"],
   intelligence: ["discovery", "intelligence", "shared"],
-  /** cri remains SoT; must not depend on the extraction façade (avoids cycles). */
-  cri: ["cri", "shared"],
+  /**
+   * cri remains primary SoT for non-extracted modules. B18 allows cri→capabilities
+   * for compatibility re-exports of extracted leaves (transitional strangler cycle
+   * with capabilities→cri façade imports — listed in KNOWN_PACKAGE_CYCLES).
+   */
+  cri: ["cri", "shared", "capabilities"],
   cvr: ["cvr", "shared"],
   /**
    * Capability façades may reach their SoT packages + shared.
@@ -709,13 +732,15 @@ export const ALLOWLISTED_VIOLATING_EDGES: readonly {
   },
 ];
 
-/** Known package-level cycles observed at Phase 0 baseline HEAD. */
+/** Known package-level cycles observed at Phase 0 baseline HEAD (+ B18 transitional). */
 export const KNOWN_PACKAGE_CYCLES: readonly string[] = [
   "core>engines>core",
   "core>engines>discovery>core",
   "core>engines>discovery>infrastructure>core",
   "core>engines>migration>core",
   "engines>migration>engines",
+  /** B18: cri compat re-export of extracted leaf ↔ capabilities façade imports from cri. */
+  "cri>capabilities>cri",
 ];
 
 const IMPORT_RE = /(?:from\s+|import\s*\(|require\s*\()\s*['"]([^'"]+)['"]/g;
@@ -987,6 +1012,7 @@ function main(): void {
       CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE,
       CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE,
       CRI_TRANSFORM_APPS_CLI_SLICE,
+      CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -1003,7 +1029,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}: OK`,
   );
 }
 

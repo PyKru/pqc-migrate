@@ -86,6 +86,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Assurance capability façade (TX-P6-ASR) | `capabilities/assurance/` → `cvr/` SoT (evidence isolation/identity/auth preserved; no verdict rewrite) | `capabilities/assurance/` |
 | CRI-Resilience / posture capability façade (TX-P7-RES) | `capabilities/resilience_posture/` → risk-posture + `engines/risk/maturity` + `migration/assessment` SoT (not certification) | `capabilities/resilience_posture/` |
 | Apps CLI thin entry (TX-P8-APP) | `apps/cli/` → capability façades; legacy `cli/pqc-migrate.ts` remains working CLI SoT (no rewrite) | `apps/cli/` |
+| CRI-RI errors leaf (B18) | `capabilities/ri/errors.ts` SoT; `cri/errors.ts` compatibility re-export | `capabilities/ri/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -112,4 +113,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B14 tip (`2806136`) | **402** | + `capabilities→migration` PQM façade (TX-P5-PQM; planning/assessment only) |
 | B15 tip (`8976bca`) | **410** | + `capabilities→cvr` Assurance façade (TX-P6-ASR) |
 | B16 tip (`f3de2ac`) | **416** | + `capabilities→engines` (+ migration/shared) Resilience/posture façade (TX-P7-RES) |
-| B17 tip (expected) | **421** | + `apps→capabilities` Apps CLI thin entry (TX-P8-APP) |
+| B17 tip (`3b2dede`) | **421** | + `apps→capabilities` Apps CLI thin entry (TX-P8-APP) |
+| B18 tip (expected) | **423** | + `cri→capabilities` errors leaf compat re-export (TX-P3-RI leaf) |

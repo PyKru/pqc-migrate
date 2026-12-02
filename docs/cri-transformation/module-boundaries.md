@@ -102,8 +102,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B17 follow-on (TX-P8-APP first slice — Apps CLI thin entry)
 
-`TX-P8-APP` / `TX-B17-001` — non-empty `apps/cli/` thin entry that routes capability discovery through existing façades and documents that working CLI SoT remains `cli/pqc-migrate.ts`. Does **not** rewrite the working CLI. No empty `apps/api` / `apps/web` theater. Boundary package `apps` registered; cycle matching is rotation-invariant so package-list growth does not invent “new” known cycles.
+`TX-P8-APP` / `TX-B17-001` — non-empty `apps/cli/` thin entry that routes capability discovery through existing façades and documents that working CLI SoT remains `cli/pqc-migrate.ts`. Does **not** rewrite the working CLI. No empty `apps/api` / `apps/web` theater. Boundary package `apps` registered; cycle matching is rotation-invariant so package-list growth does not invent “new” known cycles. **IR PASS** on `3b2dede`.
 
-## Next authorized slice (after B17 IR)
+## B18 follow-on (TX-P3-RI first leaf extract — `errors`)
 
-Prefer next reversible single-module extraction under an existing capability façade *or* deepen apps/cli routing without rewriting `cli/` — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P3-RI` / `TX-B18-001` — first reversible **leaf module extract**: SoT for `CriDomainError` / `CriErrorCode` moves to `capabilities/ri/errors.ts`; `cri/errors.ts` becomes a compatibility re-export. Same class identity across old path / leaf / façade. Transitional `cri↔capabilities` package cycle recorded as known. **No** mass moves / dual-inventory merge / rename.
+
+## Next authorized slice (after B18 IR)
+
+Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

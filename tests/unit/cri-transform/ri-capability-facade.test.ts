@@ -30,7 +30,8 @@ describe(CRI_TRANSFORM_RI_EXTRACTION_SLICE, () => {
     ).toBe(true);
     expect(CRI_RI_CAPABILITY_ID).toBe("CRI-RI");
     expect(CRI_RI_EXTRACTION.ledgerTask).toBe("TX-P3-RI");
-    expect(CRI_RI_EXTRACTION.movesPerformed).toBe(false);
+    // B18 performed the first reversible leaf extract (`errors`).
+    expect(CRI_RI_EXTRACTION.movesPerformed).toBe(true);
     expect(CRI_RI_EXTRACTION.expandsCri0102AssuranceClaims).toBe(false);
     expect(CRI_RI_EXTRACTION.preservesQuarantineApplicabilityProvenance).toBe(
       true,
