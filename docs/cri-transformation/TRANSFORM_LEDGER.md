@@ -8,7 +8,7 @@
 | B42 tip (IR) | `440788bf2ee114e98f9363fea2a2fcf4682787fb` → **PASS** |
 | B43 tip (IR) | `8f8d08384d880b5306239748806cfbc2233bc7ea` → **PASS** |
 | B43 implementation | `815d9fcbe2871e4735244c4dec16754b439518b3` |
-| B44 implementation | PLACEHOLDER_B44_FEAT |
+| B44 implementation | `f6cd7c4472330382c429edf0b445bccca4e1be06` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
