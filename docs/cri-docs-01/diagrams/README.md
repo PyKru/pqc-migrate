@@ -9,4 +9,4 @@ Mermaid sources for CRI-DOCS-01. Render in any Mermaid-capable viewer.
 | Discovery → assurance loop | [`discovery-to-assurance.md`](./discovery-to-assurance.md) |
 | Certificates provenance | [`certificates-provenance.md`](./certificates-provenance.md) |
 
-SVG companions for the root README live under [`../../assets/readme/`](../../assets/readme/).
+SVG companions for the root README live under [`../../../assets/readme/`](../../../assets/readme/).
