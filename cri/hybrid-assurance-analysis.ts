@@ -20,6 +20,7 @@ import {
 } from "./cri-04-authorization";
 import { CATALOG_SEEDS, ensureFoundationTaxonomy } from "./catalog";
 import type { CriResearchStore } from "./store";
+import type { HybridComponentRole } from "./hybrid-composition";
 import type { FoundationClassCode, RecordLifecycle } from "./types";
 
 export type CombinerKind =
@@ -62,8 +63,6 @@ export type CompositionRiskLevel =
   | "HIGH"
   | "CRITICAL"
   | "INSUFFICIENT_DATA";
-
-export type HybridComponentRole = "CLASSICAL" | "POST_QUANTUM" | "OTHER";
 
 export interface HybridComponent {
   role: HybridComponentRole;
@@ -665,20 +664,8 @@ export function analyzeHybridAssurance(
 
   if (input.persist) {
     store.mutate((s) => {
-      const bag = (
-        s as { hybridAssuranceAnalyses?: Record<string, HybridAssuranceAnalysis> }
-      ).hybridAssuranceAnalyses;
-      if (!bag) {
-        (
-          s as {
-            hybridAssuranceAnalyses?: Record<string, HybridAssuranceAnalysis>;
-          }
-        ).hybridAssuranceAnalyses = {};
-      }
-      const target = (
-        s as { hybridAssuranceAnalyses: Record<string, HybridAssuranceAnalysis> }
-      ).hybridAssuranceAnalyses;
-      target[analysis.id] = analysis;
+      if (!s.hybridAssuranceAnalyses) s.hybridAssuranceAnalyses = {};
+      s.hybridAssuranceAnalyses[analysis.id] = analysis;
       store.appendHistory(s, {
         at: createdAt,
         kind: "HYBRID_ASSURANCE_ANALYZED",

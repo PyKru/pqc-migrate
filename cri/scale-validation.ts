@@ -172,7 +172,7 @@ function runOneTier(
   auth: CriAuthContext,
   seedBase: string,
 ): ScaleTierResult {
-  const runId = newSrmId("scale-tier", { seed: `${seedBase}:${spec.id}` });
+  const runId = newSrmId("scaleTier", { seed: `${seedBase}:${spec.id}` });
   const started = Date.now();
   let created = 0;
   try {
@@ -242,7 +242,7 @@ export function runScaleValidation(
 ): ScaleValidationReport {
   requireReconcileOperator(input.auth);
   const tiers = resolveTiers(input.tierIds);
-  const reportId = newSrmId("scale-report", {
+  const reportId = newSrmId("scaleReport", {
     seed: input.seed ?? `scale:${Date.now()}`,
   });
   const workRoot =
@@ -264,7 +264,7 @@ export function runScaleValidation(
           tierId: spec.id,
           outcome: "NE",
           neReason: `store create failed: ${msg}`,
-          runId: newSrmId("scale-tier", { seed: `${reportId}:${spec.id}:ne` }),
+          runId: newSrmId("scaleTier", { seed: `${reportId}:${spec.id}:ne` }),
         });
         continue;
       }

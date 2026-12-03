@@ -705,7 +705,6 @@ export async function dispatchCriCommand(
       return {
         ok: true,
         command: "cri ops-monitor",
-        status: OPS_HARDEN_STATUS,
         ...report,
         note: "Operator-invoked monitoring beyond ENG-17 cadence docs — not continuous ingest, not scale certification",
       };

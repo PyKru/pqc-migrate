@@ -40,6 +40,9 @@ const PREFIX = {
   diversityAnalysis: "srm-da",
   hybridAssuranceAnalysis: "srm-ha",
   agilityAnalysis: "srm-ag",
+  ingestCycle: "srm-ic",
+  scaleTier: "srm-st",
+  scaleReport: "srm-sr",
 } as const;
 
 export type SrmIdKind = keyof typeof PREFIX;

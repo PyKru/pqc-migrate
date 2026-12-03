@@ -90,6 +90,7 @@ describe(CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE, () => {
 
     const applied = applyClassification({
       algorithm: "ML-DSA-65",
+      algorithmFamily: undefined,
       roles: ["digital-signature"],
       observationKind: "DIRECTLY_OBSERVED",
       quantumClassification: "UNKNOWN",

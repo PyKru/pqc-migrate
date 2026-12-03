@@ -650,17 +650,8 @@ export function analyzeCryptographicAgility(
 
   if (input.persist) {
     store.mutate((s) => {
-      const bag = (
-        s as { agilityAnalyses?: Record<string, AgilityAnalysis> }
-      ).agilityAnalyses;
-      if (!bag) {
-        (s as { agilityAnalyses?: Record<string, AgilityAnalysis> }).agilityAnalyses =
-          {};
-      }
-      const target = (
-        s as { agilityAnalyses: Record<string, AgilityAnalysis> }
-      ).agilityAnalyses;
-      target[analysis.id] = analysis;
+      if (!s.agilityAnalyses) s.agilityAnalyses = {};
+      s.agilityAnalyses[analysis.id] = analysis;
       store.appendHistory(s, {
         at: createdAt,
         kind: "AGILITY_ANALYZED",

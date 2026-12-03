@@ -140,7 +140,7 @@ export function runContinuousIngestCycle(
 
   const warnings: string[] = [];
   const ingested: ContinuousIngestItemResult[] = [];
-  const cycleId = newSrmId("ingest-cycle", {
+  const cycleId = newSrmId("ingestCycle", {
     seed: input.seed ?? `${input.adapter}:${Date.now()}`,
   });
 

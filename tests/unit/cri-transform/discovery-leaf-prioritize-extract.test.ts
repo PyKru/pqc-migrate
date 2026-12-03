@@ -21,7 +21,7 @@ function sampleAsset(
     assetId: "asset-1",
     assetType: "certificate",
     algorithm: "RSA",
-    roles: ["key-encryption"],
+    roles: ["key-encapsulation"],
     discoverySources: ["certificates"],
     firstObservedAt: "t0",
     lastObservedAt: "t1",
