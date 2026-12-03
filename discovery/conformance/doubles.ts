@@ -220,3 +220,79 @@ export const MUTANT_DEFECTS: MutantDefectId[] = [
   "duplicates",
   "budget_bypass",
 ];
+
+/** C6 canary surfaces — synthetic PEM leaks outside the original 9 defect ids. */
+export type C6LeakSurface =
+  | "metadata"
+  | "failure_message"
+  | "classification_reason"
+  | "serialized_report"
+  | "exception_text";
+
+/**
+ * Inject a disposable PEM canary into one observation/failure/report surface.
+ * Used by COLLECT-04A C6 expansion tests — does not replace the key_leak mutant.
+ */
+export function c6LeakCanary(
+  surface: C6LeakSurface,
+  ctx: CollectorContext,
+): {
+  result: CollectorResult;
+  extras?: { serializedReport?: string; logs?: string[]; exceptions?: string[] };
+} {
+  const base = mutantCollect("none", ctx);
+  switch (surface) {
+    case "metadata": {
+      base.observations[0]!.asset.metadata = {
+        ...(base.observations[0]!.asset.metadata ?? {}),
+        canary: FIXTURE_PRIVATE_KEY_PEM,
+      };
+      return { result: base };
+    }
+    case "failure_message": {
+      return {
+        result: {
+          ...base,
+          failures: [
+            {
+              collectorId: "certificates",
+              status: "partial",
+              code: "CANARY",
+              message: `diagnostic ${FIXTURE_PRIVATE_KEY_PEM}`,
+              retriable: false,
+            },
+          ],
+        },
+      };
+    }
+    case "classification_reason": {
+      base.observations[0]!.asset.classificationReasons = [
+        FIXTURE_PRIVATE_KEY_PEM,
+      ];
+      return { result: base };
+    }
+    case "serialized_report": {
+      return {
+        result: base,
+        extras: {
+          serializedReport: JSON.stringify({
+            leaked: FIXTURE_PRIVATE_KEY_PEM,
+          }),
+        },
+      };
+    }
+    case "exception_text": {
+      return {
+        result: base,
+        extras: {
+          exceptions: [`Error: wrap ${FIXTURE_PRIVATE_KEY_PEM}`],
+          logs: [`warn canary ${FIXTURE_PRIVATE_KEY_PEM}`],
+        },
+      };
+    }
+    default: {
+      const _exhaustive: never = surface;
+      throw new Error(`unknown C6 surface ${_exhaustive}`);
+    }
+  }
+}

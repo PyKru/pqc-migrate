@@ -1,11 +1,12 @@
 /**
- * CRI-COLLECT-04 — Conformance harness runner.
+ * CRI-COLLECT-04 / 04A — Conformance harness runner.
  *
  * Offline only: no network, cloud APIs, credentials, or privileged ops.
+ * Temp fixture roots are cleaned in try/finally (R5); only safe tmp prefixes.
  */
 
 import { randomUUID } from "node:crypto";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { certificatesCollector } from "../collectors/certificates";
@@ -49,6 +50,30 @@ const COLLECTOR_BY_ID: Record<string, DiscoveryCollector> = {
   "tls-config": tlsConfigCollector,
   "passive-network": passiveNetworkCollector,
 };
+
+const TMP_PREFIX = "cri-collect-04-";
+
+/** Only delete harness temp roots under os.tmpdir() with our prefix (R5). */
+export function assertSafeTempRoot(tmpRoot: string): void {
+  const resolved = path.resolve(tmpRoot);
+  const base = path.resolve(tmpdir());
+  const rel = path.relative(base, resolved);
+  if (
+    !resolved.startsWith(base + path.sep) ||
+    rel.startsWith("..") ||
+    path.isAbsolute(rel) ||
+    !path.basename(resolved).startsWith(TMP_PREFIX)
+  ) {
+    throw new Error(
+      `refusing to delete non-harness temp root: ${resolved} (safe base=${base})`,
+    );
+  }
+}
+
+function cleanupTempRoot(tmpRoot: string): void {
+  assertSafeTempRoot(tmpRoot);
+  rmSync(tmpRoot, { recursive: true, force: false });
+}
 
 function makeCtx(
   fixture: AdapterFixture,
@@ -147,69 +172,92 @@ async function invokeOversized(
 export async function runCollectorConformance(
   adapter: CollectorConformanceAdapter,
 ): Promise<ConformanceRunReport> {
-  const tmpRoot = mkdtempSync(path.join(tmpdir(), `cri-collect-04-${adapter.collectorId}-`));
-  const fixture = await adapter.prepareFixture(tmpRoot);
-  const findings: CheckFinding[] = [];
-
-  const ctxA = makeCtx(fixture, { maxFileBytes: 2_000_000 });
-  if (adapter.collectorId === "passive-network") {
-    ctxA.scope.filesystemRoots = [];
-    ctxA.scope.passiveTelemetryRoots = fixture.passiveTelemetryRoots ?? [];
-  }
-  const resultA = await invoke(adapter, ctxA);
-  const ctxB = makeCtx(fixture, { maxFileBytes: 2_000_000 });
-  ctxB.scope.filesystemRoots = [...ctxA.scope.filesystemRoots];
-  ctxB.scope.passiveTelemetryRoots = [...ctxA.scope.passiveTelemetryRoots];
-  // Stable clock + distinct runId (observation ids must not include runId).
-  ctxB.runId = randomUUID();
-  const resultB = await invoke(adapter, ctxB);
-
-  findings.push(checkC1Determinism(adapter, resultA, resultB));
-  findings.push(checkC2Provenance(adapter, resultA));
-  findings.push(checkC3EvidenceIntegrity(adapter, resultA, fixture));
-  findings.push(checkC4EvidenceState(adapter, resultA));
-  findings.push(checkC5Confidence(adapter, resultA));
-  findings.push(checkC6SecretSafety(adapter, resultA));
-
-  const oversized = await invokeOversized(adapter, fixture);
-  findings.push(checkC7ResourceSafety(adapter, oversized));
-
-  findings.push(checkC8Idempotency(adapter, resultA, resultB));
-
-  const emptyResult = await invokeEmptyOrNoTargets(adapter, fixture);
-  const expectCode =
-    adapter.collectorId === "tls-endpoint"
-      ? "NO_TARGETS"
-      : adapter.collectorId === "certificates"
-        ? undefined
-        : undefined;
-  findings.push(
-    checkC9FailurePartial(adapter, emptyResult, {
-      expectPartialCode: expectCode,
-    }),
+  const tmpRoot = mkdtempSync(
+    path.join(tmpdir(), `${TMP_PREFIX}${adapter.collectorId}-`),
   );
+  let report: ConformanceRunReport | undefined;
+  let cleanupError: string | undefined;
+  try {
+    const fixture = await adapter.prepareFixture(tmpRoot);
+    const findings: CheckFinding[] = [];
 
-  // Additional private-key refuse check when fixture provides one (fold into C6 surface).
-  if (fixture.privateKeyPath && adapter.mode === "offline-live") {
-    const secretOk = findings.find((f) => f.checkId === "C6_secret_safety");
-    if (secretOk && !PRIVATE_KEY_IN_RESULT(resultA)) {
-      // already covered
+    const ctxA = makeCtx(fixture, { maxFileBytes: 2_000_000 });
+    if (adapter.collectorId === "passive-network") {
+      ctxA.scope.filesystemRoots = [];
+      ctxA.scope.passiveTelemetryRoots = fixture.passiveTelemetryRoots ?? [];
+    }
+    const resultA = await invoke(adapter, ctxA);
+    const ctxB = makeCtx(fixture, { maxFileBytes: 2_000_000 });
+    ctxB.scope.filesystemRoots = [...ctxA.scope.filesystemRoots];
+    ctxB.scope.passiveTelemetryRoots = [...ctxA.scope.passiveTelemetryRoots];
+    // Stable clock + distinct runId (observation ids must not include runId).
+    ctxB.runId = randomUUID();
+    const resultB = await invoke(adapter, ctxB);
+
+    findings.push(checkC1Determinism(adapter, resultA, resultB));
+    findings.push(checkC2Provenance(adapter, resultA));
+    findings.push(checkC3EvidenceIntegrity(adapter, resultA, fixture));
+    findings.push(checkC4EvidenceState(adapter, resultA));
+    findings.push(checkC5Confidence(adapter, resultA));
+
+    const reportDraft = {
+      collectorId: adapter.collectorId,
+      mode: adapter.mode,
+      findings: [] as CheckFinding[],
+      observationCount: resultA.observations.length,
+      failureCount: resultA.failures.length,
+      passed: false,
+    };
+    findings.push(
+      checkC6SecretSafety(adapter, resultA, {
+        serializedReport: JSON.stringify(reportDraft),
+      }),
+    );
+
+    const oversized = await invokeOversized(adapter, fixture);
+    findings.push(checkC7ResourceSafety(adapter, oversized));
+
+    findings.push(checkC8Idempotency(adapter, resultA, resultB));
+
+    const emptyResult = await invokeEmptyOrNoTargets(adapter, fixture);
+    const expectCode =
+      adapter.collectorId === "tls-endpoint" ? "NO_TARGETS" : undefined;
+    findings.push(
+      checkC9FailurePartial(adapter, emptyResult, {
+        expectPartialCode: expectCode,
+      }),
+    );
+
+    report = {
+      collectorId: adapter.collectorId,
+      mode: adapter.mode,
+      findings,
+      observationCount: resultA.observations.length,
+      failureCount: resultA.failures.length,
+      passed: findings.every((f) => f.ok),
+    };
+  } finally {
+    try {
+      cleanupTempRoot(tmpRoot);
+    } catch (err) {
+      cleanupError =
+        err instanceof Error ? err.message : `temp cleanup failed: ${String(err)}`;
     }
   }
 
-  const passed = findings.every((f) => f.ok);
-  return {
-    collectorId: adapter.collectorId,
-    mode: adapter.mode,
-    findings,
-    observationCount: resultA.observations.length,
-    failureCount: resultA.failures.length,
-    passed,
-  };
-}
-
-function PRIVATE_KEY_IN_RESULT(result: CollectorResult): boolean {
-  return JSON.stringify(result).includes("BEGIN ") && JSON.stringify(result).includes("PRIVATE KEY");
+  if (!report) {
+    throw new Error(
+      `conformance run aborted for ${adapter.collectorId}${
+        cleanupError ? `; cleanup also failed: ${cleanupError}` : ""
+      }`,
+    );
+  }
+  if (cleanupError) {
+    // Cleanup failures are visible on the report and fail the run (R5).
+    report.cleanupError = cleanupError;
+    report.passed = false;
+  }
+  return report;
 }
 
 export async function runAllCollectorConformance(): Promise<ConformanceRunReport[]> {

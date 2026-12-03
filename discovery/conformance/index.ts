@@ -24,15 +24,18 @@ export {
 } from "./adapters/registry";
 
 export {
+  assertSafeTempRoot,
   runAllCollectorConformance,
   runCollectorConformance,
   requireAdapter,
 } from "./run";
 
 export {
+  c6LeakCanary,
   mutantCollect,
   MUTANT_DEFECTS,
 } from "./doubles";
+export type { C6LeakSurface } from "./doubles";
 
 export {
   checkC1Determinism,
@@ -44,6 +47,7 @@ export {
   checkC7ResourceSafety,
   checkC8Idempotency,
   checkC9FailurePartial,
+  collectC6ScanBlobs,
   independentSha256,
 } from "./checks";
 
