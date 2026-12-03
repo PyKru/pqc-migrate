@@ -5,10 +5,10 @@
 | Mandate | **CRI-TRANSFORM-01** |
 | Repository | `pqc-migrate` (rename to `cri` = final milestone only) |
 | Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
-| B66 tip (IR) | `773d746547b0858f8a01b7142a7c0c728b60e35e` → **PASS** |
 | B67 tip (IR) | `2242c07e1398cca88ee76e1439f77177b5c3e3fd` → **PASS** |
-| B67 implementation | `f6dd856c43c102c05882390739855baa2016ff9a` |
+| B68 tip (IR) | `b7fe847a8dae428929b3a53d3c5b0f706c0cce7d` → **PASS** |
 | B68 implementation | `93dfdfaae46ea0fa49215d7302ebb983057d25ae` |
+| B69 | **NO_READY_LEAF** — TX-P7-RES clean reversible leaves exhausted |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
@@ -21,11 +21,21 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 
 ---
 
-## Milestone — B01–B67 verified
+## Milestone — B01–B68 verified
 
-Shared domain seeds + capability façades + `apps/cli` + RI leaves + discovery leaves through `cbom-bridge` + PQM leaves through `validation-suite` + Assurance leaves through `phase-3-authorization` + Resilience maturity leaf are **VERIFIED**. Tip at B67 IR: `2242c07` (edges **516** / Phase-0 **352**). L-TX-B41-01 remains **CLOSED**. **TX-DEP-006** remains **CLOSED**.
+Shared domain seeds + capability façades + `apps/cli` + RI leaves + discovery leaves through `cbom-bridge` + PQM leaves through `validation-suite` + Assurance leaves through `phase-3-authorization` + Resilience maturity + risk-engine leaves are **VERIFIED**. Tip at B68 IR: `b7fe847` (edges **516** / Phase-0 **352**). L-TX-B41-01 remains **CLOSED**. **TX-DEP-006** remains **CLOSED**.
 
-B68 continues **TX-P7-RES** with the next reversible Resilience leaf (`risk-engine` — engines Risk Assessment Engine façade). Shared `risk-posture` remains shared-domain SoT. Multi-file ASR packages (`identity/`, `evidence-broker/`) stay deferred. Remaining PQM heavy-dep modules and discovery collectors/ stay deferred.
+**TX-P7-RES clean reversible leaves exhausted** after B68. Remaining Resilience surface is shared-domain `risk-posture` SoT (`shared/domain/policy/risk-posture.ts`) — must **not** move under capabilities (ideal `shared` edges are `shared`-only; shared→capabilities forbidden). `engines/risk/*` are thin compat re-exports only.
+
+### B69 status — NO_READY_LEAF (TX-P7-RES)
+
+No further single-file reversible RES leaf is READY. Preferred next READY work (coordinator authorize before extract):
+
+1. **Preferred:** deferred **multi-file ASR** under TX-P6-ASR — start with smallest reversible package (`cvr/organizational-exposure/` ≈3 files / 283 LOC), then named deferred `evidence-broker/` / `identity/`, then `exposure/` / `research/` (larger). Pattern expansion: directory extract + compat re-export barrel at old path (not a mass move of unrelated modules).
+2. **Alt:** remaining **heavy-dep PQM** (`bind-assurance` / estate / pilot / orchestration / execution) — only if a reversible leaf can be isolated without dual-inventory merge.
+3. **Alt:** **apps/platform** (TX-P8-APP follow-on) — thin apps surfaces only; do not rewrite working `cli/pqc-migrate.ts` SoT; no empty `apps/api` / `apps/web` theater.
+
+Discovery collectors/ remain deferred. Holds unchanged.
 
 ### Limitations
 
@@ -39,14 +49,14 @@ B68 continues **TX-P7-RES** with the next reversible Resilience leaf (`risk-engi
 
 | Task ID | Review / notes | Status |
 |---|---|---|
-| TX-P0-001…002 | Phase-0 **352**; tip B67 **516** / B68 **516** (net 0) | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-001…002 | Phase-0 **352**; tip B68 **516** (RES clean leaves exhausted) | `VERIFIED_WITH_LIMITATIONS` |
 | TX-P0-003 | Dual inventory labels only (ADR 0002); merge deferred | `DISCOVERED` |
-| TX-B01-* … TX-B67-001 | Shared domain + façades + apps/cli + RI + discovery + PQM + Assurance + Resilience maturity | `VERIFIED` |
+| TX-B01-* … TX-B68-001 | Shared domain + façades + apps/cli + RI + discovery + PQM + Assurance + Resilience maturity + risk-engine | `VERIFIED` |
 | TX-P3-RI | `capabilities/ri` façade + leaves through external-hold-scaffolding | `IN_PROGRESS` |
 | TX-P4-DISC | Discovery façade + leaves through cbom-bridge; collectors remain | `IN_PROGRESS` |
-| TX-P5-PQM … TX-P6-ASR | PQM leaves through validation-suite; Assurance façade + leaves through phase-3-authorization | `IN_PROGRESS` |
-| TX-P7-RES | Resilience façade + maturity + risk-engine leaves | `IN_PROGRESS` |
-| TX-B68-001 | Second reversible Resilience leaf extract: `engines/risk/index` → `capabilities/resilience_posture/risk-engine` | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-P5-PQM … TX-P6-ASR | PQM leaves through validation-suite; Assurance façade + leaves through phase-3-authorization; multi-file ASR deferred | `IN_PROGRESS` |
+| TX-P7-RES | Resilience façade + maturity + risk-engine; **clean reversible leaves exhausted** (shared risk-posture stays shared SoT) | `VERIFIED_WITH_LIMITATIONS` |
+| TX-B69-001 | No READY TX-P7-RES leaf — shared risk-posture relocation forbidden; awaiting coordinator route to multi-file ASR / heavy-dep PQM / apps | `NO_READY_LEAF` |
 | TX-DEP-006 | `cvr→migration` cleared by B62 — **CLOSED** | `CLOSED` |
 | TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
 
@@ -56,15 +66,16 @@ B68 continues **TX-P7-RES** with the next reversible Resilience leaf (`risk-engi
 
 | Batch | Tip | IR |
 |---|---|---|
-| B01–B66 | prior tips | PASS / PASS_WITH_LIMITATIONS |
-| B67 | `2242c07` | **PASS** |
+| B01–B67 | prior tips | PASS / PASS_WITH_LIMITATIONS |
+| B68 | `b7fe847` | **PASS** |
 
-### B68 (this tip — pending IR)
+### B69 (status tip — NO_READY_LEAF)
 
 | Field | Value |
 |---|---|
-| Batch ID | **CRI-TRANSFORM-01-B68** |
-| Scope | TX-P7-RES **second reversible leaf module extract**: move `engines/risk/index.ts` SoT into `capabilities/resilience_posture/risk-engine.ts`; leave compatibility re-export at `engines/risk/index.ts`. Curated Risk Assessment Engine façade (estate assessment surface over PQM `migration/assessment` SoT + local B67 maturity) only — never equate with quantum security or NIST / product certification; does not reopen holds or authorize production cutover. Same symbol identity before/after. Same reversible leaf pattern as B18–B67. No dual-inventory merge, no rename, no mass moves. Holds unchanged. |
-| Out of scope | Mass moves; dual-inventory merge; product rename; Phase-3 / hold reopen; resolving EXTERNAL_HOLD; inventing ACCEPTED_RISK owners; verdict rewrite / CVR weaken; heavy-dep PQM modules; discovery collectors/; multi-file ASR packages; moving shared `risk-posture` SoT out of shared/. |
+| Batch ID | **CRI-TRANSFORM-01-B69** |
+| Scope | **No extract.** TX-P7-RES clean reversible leaves exhausted after B68 (`maturity`, `risk-engine`). Remaining Resilience-related SoT is shared-domain `risk-posture` — relocation into capabilities would open forbidden `shared→capabilities`. Status-only ledger/docs update; holds unchanged. |
+| Out of scope | Any code move; shared SoT relocation; multi-file ASR / heavy-dep PQM / apps extracts without coordinator authorization; mass moves; dual-inventory merge; rename; Phase-3 / hold reopen; CVR weaken / verdict rewrite. |
+| Preferred next (authorize) | (1) multi-file ASR package extract — prefer smallest `organizational-exposure/`, then `evidence-broker/` / `identity/`; (2) isolatable heavy-dep PQM leaf; (3) TX-P8-APP thin apps follow-on. |
 
-Update after Independent Review of B68.
+Update after Independent Review of B69 status tip (or coordinator route authorization).

@@ -310,8 +310,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B68 follow-on (TX-P7-RES second leaf extract — `risk-engine`)
 
-`TX-P7-RES` / `TX-B68-001` — second reversible Resilience leaf extract: SoT for Risk Assessment Engine façade moves to `capabilities/resilience_posture/risk-engine.ts`; `engines/risk/index.ts` becomes a compatibility re-export. Curated estate risk-assessment + maturity surface only — not certification / cutover / hold reopen. Assessment symbols remain PQM SoT via `migration/assessment`; maturity via local B67 leaf. Shared `risk-posture` remains shared-domain SoT.
+`TX-P7-RES` / `TX-B68-001` — second reversible Resilience leaf extract: SoT for Risk Assessment Engine façade moves to `capabilities/resilience_posture/risk-engine.ts`; `engines/risk/index.ts` becomes a compatibility re-export. Curated estate risk-assessment + maturity surface only — not certification / cutover / hold reopen. Assessment symbols remain PQM SoT via `migration/assessment`; maturity via local B67 leaf. Shared `risk-posture` remains shared-domain SoT. **IR PASS** on `b7fe847`.
 
-## Next authorized slice (after B68 IR)
+## B69 status (TX-P7-RES clean leaves exhausted — NO_READY_LEAF)
 
-Prefer next clean TX-P7-RES leaf if READY (shared `risk-posture` remains shared-domain SoT). Multi-file ASR (`identity/`, `evidence-broker/`) remain deferred. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-B69-001` — **no extract**. After B68, `engines/risk/*` are thin compat only. Remaining Resilience-related SoT is shared-domain `risk-posture` (`shared/domain/policy/risk-posture.ts`); relocating it under capabilities would open forbidden `shared→capabilities` (ideal `shared` edges are `shared`-only). TX-P7-RES clean reversible single-file leaves are **exhausted**.
+
+## Next authorized slice (after B69 status IR / coordinator route)
+
+**Preferred:** deferred multi-file ASR under TX-P6-ASR — start with smallest reversible package (`cvr/organizational-exposure/`), then named deferred `evidence-broker/` / `identity/`, then larger `exposure/` / `research/` (directory extract + compat barrel; not a mass move). **Alt:** isolatable heavy-dep PQM leaf; or TX-P8-APP thin apps follow-on (no working-CLI rewrite; no empty sibling theater). Discovery collectors/ remain deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
