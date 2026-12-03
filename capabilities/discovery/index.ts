@@ -1,5 +1,5 @@
 /**
- * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32–B37 leaves).
+ * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32–B38 leaves).
  *
  * Curated re-exports from existing `discovery/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -15,6 +15,7 @@ export {
   CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE,
   CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE,
   CRI_TRANSFORM_DISCOVERY_LEAF_IDENTITY_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE,
   CRI_DISCOVERY_CAPABILITY_ID,
   CRI_DISCOVERY_EXTRACTION,
   CRI_DISCOVERY_LEAF_EXTRACT_SAFE_FS,
@@ -23,6 +24,7 @@ export {
   CRI_DISCOVERY_LEAF_EXTRACT_CLASSIFY,
   CRI_DISCOVERY_LEAF_EXTRACT_SCOPE,
   CRI_DISCOVERY_LEAF_EXTRACT_IDENTITY,
+  CRI_DISCOVERY_LEAF_EXTRACT_TLS_SEMANTICS,
 } from "./boundary";
 export type {
   CriDiscoveryExtractionStatus,
@@ -32,6 +34,7 @@ export type {
   CriDiscoveryLeafExtractClassifyStatus,
   CriDiscoveryLeafExtractScopeStatus,
   CriDiscoveryLeafExtractIdentityStatus,
+  CriDiscoveryLeafExtractTlsSemanticsStatus,
 } from "./boundary";
 
 /** B32 leaf extract — TOCTOU-safe filesystem helpers SoT now lives here. */
@@ -96,4 +99,11 @@ export {
   fingerprintBytes,
   deduplicateAssets,
 } from "./identity";
+
+/** B38 leaf extract — ADV-DISC-004 active TLS negotiated semantics helpers. */
+export type {
+  ActiveTlsSemanticsInput,
+  ActiveTlsSemantics,
+} from "./tls-semantics";
+export { deriveActiveTlsSemantics } from "./tls-semantics";
 

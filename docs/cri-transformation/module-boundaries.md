@@ -186,8 +186,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B37 follow-on (TX-P4-DISC sixth leaf extract — `identity`)
 
-`TX-P4-DISC` / `TX-B37-001` — sixth reversible discovery leaf extract: SoT for stable asset identity / dedup helpers moves to `capabilities/discovery/identity.ts`; `discovery/identity.ts` becomes a compatibility re-export. E2E-EXP-02 honesty retained: certificate fingerprint ≠ TLS service identity; associations via relatedAssetIds.
+`TX-P4-DISC` / `TX-B37-001` — sixth reversible discovery leaf extract: SoT for stable asset identity / dedup helpers moves to `capabilities/discovery/identity.ts`; `discovery/identity.ts` becomes a compatibility re-export. E2E-EXP-02 honesty retained: certificate fingerprint ≠ TLS service identity; associations via relatedAssetIds. **IR PASS** on `4837852`.
 
-## Next authorized slice (after B37 IR)
+## B38 follow-on (TX-P4-DISC seventh leaf extract — `tls-semantics`)
+
+`TX-P4-DISC` / `TX-B38-001` — seventh reversible discovery leaf extract: SoT for ADV-DISC-004 active TLS negotiated semantics moves to `capabilities/discovery/tls-semantics.ts`; `discovery/tls-semantics.ts` becomes a compatibility re-export. SEM-02 field separation retained; does not authorize TLS probes or cutover.
+
+## Next authorized slice (after B38 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade (discovery or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

@@ -1,6 +1,6 @@
 /**
  * CRI-Discovery capability package boundary (CRI-TRANSFORM-01-B13 / TX-P4-DISC
- * first slice + B32–B37 reversible leaves).
+ * first slice + B32–B38 reversible leaves).
  *
  * B13 established the package boundary + façade. B32+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `discovery/`
@@ -23,6 +23,8 @@ export const CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE =
   "CRI-TRANSFORM-01-B36" as const;
 export const CRI_TRANSFORM_DISCOVERY_LEAF_IDENTITY_SLICE =
   "CRI-TRANSFORM-01-B37" as const;
+export const CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE =
+  "CRI-TRANSFORM-01-B38" as const;
 
 export const CRI_DISCOVERY_CAPABILITY_ID = "CRI-Discovery" as const;
 
@@ -137,6 +139,22 @@ export const CRI_DISCOVERY_LEAF_EXTRACT_IDENTITY = {
   reversible: true,
 } as const;
 
+export const CRI_DISCOVERY_LEAF_EXTRACT_TLS_SEMANTICS = {
+  slice: CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE,
+  ledgerTask: "TX-P4-DISC",
+  batchId: "TX-B38-001",
+  capabilityId: CRI_DISCOVERY_CAPABILITY_ID,
+  moduleId: "tls-semantics",
+  fromPath: "discovery/tls-semantics.ts",
+  toPath: "capabilities/discovery/tls-semantics.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+} as const;
+
 export type CriDiscoveryExtractionStatus =
   typeof CRI_DISCOVERY_EXTRACTION.status;
 export type CriDiscoveryLeafExtractSafeFsStatus =
@@ -151,3 +169,5 @@ export type CriDiscoveryLeafExtractScopeStatus =
   typeof CRI_DISCOVERY_LEAF_EXTRACT_SCOPE.status;
 export type CriDiscoveryLeafExtractIdentityStatus =
   typeof CRI_DISCOVERY_LEAF_EXTRACT_IDENTITY.status;
+export type CriDiscoveryLeafExtractTlsSemanticsStatus =
+  typeof CRI_DISCOVERY_LEAF_EXTRACT_TLS_SEMANTICS.status;
