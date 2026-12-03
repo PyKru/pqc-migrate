@@ -1,5 +1,5 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B47 leaves).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B48 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -17,6 +17,7 @@ export {
   CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE,
   CRI_TRANSFORM_PQM_LEAF_PLANNING_SLICE,
   CRI_TRANSFORM_PQM_LEAF_DEPENDENCY_MAP_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_INVENTORY_IDENTITY_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
@@ -24,6 +25,7 @@ export {
   CRI_PQM_LEAF_EXTRACT_HISTORICAL_PLAYBOOK,
   CRI_PQM_LEAF_EXTRACT_PLANNING,
   CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP,
+  CRI_PQM_LEAF_EXTRACT_INVENTORY_IDENTITY,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -35,9 +37,10 @@ export type {
   CriPqmLeafExtractHistoricalPlaybookStatus,
   CriPqmLeafExtractPlanningStatus,
   CriPqmLeafExtractDependencyMapStatus,
+  CriPqmLeafExtractInventoryIdentityStatus,
 } from "./boundary";
 
-/** Dual-inventory Model A labels (PQM estate SoT). */
+/** B48 leaf extract — dual-inventory Model A labels (no Model B merge; ADR 0002). */
 export {
   CRI_INVENTORY_IDENTITY_SCHEMA_VERSION,
   INVENTORY_MODEL_A,
@@ -46,12 +49,12 @@ export {
   inventoryAssetIdsEqual,
   isSameInventoryModel,
   refuseCrossModelMerge,
-} from "../../migration/discovery/inventory-identity";
+} from "./inventory-identity";
 export type {
   InventoryAssetRef,
   InventoryModel,
   InventorySotPath,
-} from "../../migration/discovery/inventory-identity";
+} from "./inventory-identity";
 
 /** B43 leaf extract — assessment (risk posture / estate scoring; not a cutover grant). */
 export {

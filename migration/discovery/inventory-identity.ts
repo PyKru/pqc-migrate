@@ -1,6 +1,9 @@
 /**
- * CRI-PQM façade for dual-inventory identity labels (Model A home).
- * Does not merge Model B collector types — see docs/adr/0002-dual-inventory-sot.md.
+ * Compatibility re-export (CRI-TRANSFORM-01-B48).
+ *
+ * SoT moved to `capabilities/pqc_migration/inventory-identity.ts`. This path
+ * remains for existing importers; do not add new logic here. Model A labels
+ * only — no Model B merge (ADR 0002).
  */
 export {
   CRI_INVENTORY_IDENTITY_SCHEMA_VERSION,
@@ -10,16 +13,12 @@ export {
   inventoryAssetIdsEqual,
   isSameInventoryModel,
   refuseCrossModelMerge,
-} from "../../shared/domain/assets/inventory-identity";
-
+  createModelBAssetRef,
+  INVENTORY_MODEL_B,
+  INVENTORY_SOT_MODEL_B,
+} from "../../capabilities/pqc_migration/inventory-identity";
 export type {
   InventoryAssetRef,
   InventoryModel,
   InventorySotPath,
-} from "../../shared/domain/assets/inventory-identity";
-
-export {
-  createModelBAssetRef,
-  INVENTORY_MODEL_B,
-  INVENTORY_SOT_MODEL_B,
-} from "../../shared/domain/assets/inventory-identity";
+} from "../../capabilities/pqc_migration/inventory-identity";

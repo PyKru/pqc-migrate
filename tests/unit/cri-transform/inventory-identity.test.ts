@@ -55,10 +55,17 @@ describe(CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE, () => {
     const discShared = result.edgeCounts.find(
       (e) => e.from === "discovery" && e.to === "shared",
     );
-    const migShared = result.edgeCounts.find(
-      (e) => e.from === "migration" && e.to === "shared",
+    // B48+: Model A labels reach shared via PQM inventory-identity leaf
+    // (migration→capabilities compat + capabilities→shared SoT), not a direct
+    // migration→shared edge.
+    const migCap = result.edgeCounts.find(
+      (e) => e.from === "migration" && e.to === "capabilities",
+    );
+    const capShared = result.edgeCounts.find(
+      (e) => e.from === "capabilities" && e.to === "shared",
     );
     expect(discShared?.count).toBeGreaterThanOrEqual(1);
-    expect(migShared?.count).toBeGreaterThanOrEqual(1);
+    expect(migCap?.count).toBeGreaterThanOrEqual(1);
+    expect(capShared?.count).toBeGreaterThanOrEqual(1);
   });
 });

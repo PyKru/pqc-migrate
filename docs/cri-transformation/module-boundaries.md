@@ -226,8 +226,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B47 follow-on (TX-P5-PQM fifth leaf extract — `dependency-map`)
 
-`TX-P5-PQM` / `TX-B47-001` — fifth reversible PQM leaf extract: SoT for dependency-map / sequencing moves to `capabilities/pqc_migration/dependency-map.ts`; `migration/planning/dependency-map.ts` becomes a compatibility re-export. Never auto-replace certs; intentional `capabilities→infrastructure` allowlist for cert/TLS inventory types.
+`TX-P5-PQM` / `TX-B47-001` — fifth reversible PQM leaf extract: SoT for dependency-map / sequencing moves to `capabilities/pqc_migration/dependency-map.ts`; `migration/planning/dependency-map.ts` becomes a compatibility re-export. Never auto-replace certs; intentional `capabilities→infrastructure` allowlist for cert/TLS inventory types. **IR PASS** on `21f670d`.
 
-## Next authorized slice (after B47 IR)
+## B48 follow-on (TX-P5-PQM sixth leaf extract — `inventory-identity`)
 
-Prefer next reversible single-module extraction under PQM (inventory-identity shim / rollback guidance) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B48-001` — sixth reversible PQM leaf extract: SoT for Model A inventory identity labels moves to `capabilities/pqc_migration/inventory-identity.ts`; `migration/discovery/inventory-identity.ts` becomes a compatibility re-export. Labels only — no Model B merge (ADR 0002).
+
+## Next authorized slice (after B48 IR)
+
+Prefer next reversible single-module extraction under PQM (rollback guidance) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
