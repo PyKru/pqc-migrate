@@ -52,7 +52,7 @@ Soft notes after N-CRCR7-01 — broker custody residual + related pack re-run. *
 | ID | Soft-note residual | Hardening shipped | Remaining honest residual |
 |---|---|---|---|
 | N-CRCR7-02 | L-CRCR3-02 PARTIAL vs A1 — arbitrary structured markers / exported attach helper | Marker note must be broker-shaped `brokerEvidenceId=evd-[0-9a-f]{32}`; `attachBrokerCustodyProvenanceMarkers` requires `LAB_ONLY_NOT_CRYPTOGRAPHIC_CUSTODY` acknowledgment | Narrowed further by **N-CRCR7-A1** (below); lab markers alone no longer unlock elevation |
-| N-CRCR7-03 | Related CVR TBEAR + medium-hardening packs unre-run after prior honesty slices | Re-ran `phase2-trust-boundary-elimination` + `phase2-medium-residual-hardening` → **39 passed / 3 skipped** (`test:cvr:tbear` + medium file); locked in honesty docs/tests | Skips remain OS-user-gated TBEAR cases; not a rewrite of prior IR verdicts |
+| N-CRCR7-03 | Related CVR TBEAR + medium-hardening packs unre-run after prior honesty slices | Re-ran `phase2-trust-boundary-elimination` + `phase2-medium-residual-hardening` → historically **39 passed / 3 skipped**; OS-isolation `skipIf` later removed via sudo-backed fixture so tip TBEAR+medium is **42 passed / 0 skipped** (`test:cvr:tbear` + medium file); locked in honesty docs/tests | Fixture ≠ production `/var/lib/cvr-evidence` host ACL verification; not a rewrite of prior IR verdicts; CRI-00 EXTERNAL_HOLD unchanged |
 
 ## N-CRCR7-A1 live broker verification (this advance)
 

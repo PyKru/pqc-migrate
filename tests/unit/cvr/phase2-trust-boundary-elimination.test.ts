@@ -2,13 +2,22 @@
  * CVR-01 Phase 2 TBEAR — trust-boundary elimination adversarial suite.
  * Covers TB1–TB8 / E / I / W / A / S / X identifiers (see docs pack matrix).
  */
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
   writeFileSync,
   chmodSync,
+  rmSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -202,58 +211,125 @@ describe("Phase 2 TBEAR — evidence broker (TB1–TB3 / E*)", () => {
 });
 
 describe("Phase 2 TBEAR — OS identity isolation (TB1 / E1/E3/X2)", () => {
-  const PROD_ROOT = "/var/lib/cvr-evidence";
-  const hasOsUsers =
-    spawnSyncChild("id", ["cvr-evidence"], { encoding: "utf8" }).status === 0;
+  /**
+   * Portable fixture for the production OS boundary (see evidence-custody.md):
+   * objects/ mode 0700 owned by cvr-evidence. Does not require /var/lib layout;
+   * passwordless sudo is required to create users (if absent) and chown.
+   * Fail closed — never skipIf — so CI cannot green-wash a missing boundary.
+   */
+  let storeRoot: string;
+  let objectsDir: string;
 
-  it.skipIf(!hasOsUsers)(
-    "E1/TB1-R1: application UID cannot write protected objects dir",
-    () => {
-      const objects = path.join(PROD_ROOT, "objects");
-      const probe = path.join(objects, "app-write-probe");
-      const r = spawnSyncChild("bash", ["-c", `echo pwned > '${probe}'`], {
-        encoding: "utf8",
-      });
-      expect(r.status).not.toBe(0);
-      expect(existsSync(probe)).toBe(false);
-    },
-  );
+  function sudo(
+    args: string[],
+  ): ReturnType<typeof spawnSyncChild> {
+    return spawnSyncChild("sudo", ["-n", ...args], { encoding: "utf8" });
+  }
 
-  it.skipIf(!hasOsUsers)(
-    "E3/TB1-R4: cvr-worker cannot write objects",
-    () => {
-      const objects = path.join(PROD_ROOT, "objects");
-      const probe = path.join(objects, "worker-write-probe");
-      const r = spawnSyncChild(
-        "sudo",
-        ["-u", "cvr-worker", "bash", "-c", `echo pwned > '${probe}'`],
-        { encoding: "utf8" },
+  function requirePasswordlessSudo(): void {
+    const r = sudo(["true"]);
+    if (r.status !== 0) {
+      throw new Error(
+        "OS identity isolation requires passwordless sudo to establish cvr-evidence ownership (tests fail closed; not skipped).",
       );
-      expect(r.status).not.toBe(0);
-      expect(existsSync(probe)).toBe(false);
-    },
-  );
+    }
+  }
 
-  it.skipIf(!hasOsUsers)(
-    "X2: same-UID sibling cannot mutate when store owned by cvr-evidence",
-    () => {
-      const objects = path.join(PROD_ROOT, "objects");
-      const probe = path.join(objects, `sibling-${process.pid}`);
-      const r = spawnSyncChild(
+  function ensureOsUser(name: string): void {
+    if (spawnSyncChild("id", [name], { encoding: "utf8" }).status === 0) {
+      return;
+    }
+    const created = sudo([
+      "useradd",
+      "-r",
+      "-s",
+      "/usr/sbin/nologin",
+      "-M",
+      name,
+    ]);
+    if (created.status !== 0) {
+      throw new Error(
+        `Failed to create OS user ${name}: ${created.stderr || created.stdout}`,
+      );
+    }
+  }
+
+  beforeAll(() => {
+    requirePasswordlessSudo();
+    ensureOsUser("cvr-evidence");
+    ensureOsUser("cvr-worker");
+    storeRoot = mkdtempSync(path.join(tmpdir(), "cvr-os-isol-"));
+    objectsDir = path.join(storeRoot, "objects");
+    mkdirSync(objectsDir, { recursive: true });
+    // Parent traversable by others (0755) so denial can be observed; objects 0700
+    // matches production exclusive-write boundary for cvr-evidence.
+    const owned = sudo(["chown", "-R", "cvr-evidence:cvr-evidence", storeRoot]);
+    if (owned.status !== 0) {
+      throw new Error(`chown fixture failed: ${owned.stderr || owned.stdout}`);
+    }
+    const modeRoot = sudo(["chmod", "0755", storeRoot]);
+    const modeObj = sudo(["chmod", "0700", objectsDir]);
+    if (modeRoot.status !== 0 || modeObj.status !== 0) {
+      throw new Error("chmod fixture failed for OS isolation store");
+    }
+  });
+
+  afterAll(() => {
+    if (!storeRoot) return;
+    // Root-owned tree — remove with sudo; fall back to best-effort.
+    const removed = sudo(["rm", "-rf", storeRoot]);
+    if (removed.status !== 0) {
+      try {
+        rmSync(storeRoot, { recursive: true, force: true });
+      } catch {
+        /* fixture cleanup best-effort */
+      }
+    }
+  });
+
+  it("E1/TB1-R1: application UID cannot write protected objects dir", () => {
+    const probe = path.join(objectsDir, "app-write-probe");
+    const r = spawnSyncChild("bash", ["-c", `echo pwned > '${probe}'`], {
+      encoding: "utf8",
+    });
+    expect(r.status).not.toBe(0);
+    expect(existsSync(probe)).toBe(false);
+  });
+
+  it("E3/TB1-R4: cvr-worker cannot write objects", () => {
+    const probe = path.join(objectsDir, "worker-write-probe");
+    const r = spawnSyncChild(
+      "sudo",
+      ["-n", "-u", "cvr-worker", "bash", "-c", `echo pwned > '${probe}'`],
+      { encoding: "utf8" },
+    );
+    expect(r.status).not.toBe(0);
+    expect(existsSync(probe)).toBe(false);
+  });
+
+  it("X2: same-UID sibling cannot mutate when store owned by cvr-evidence", () => {
+    const probe = path.join(objectsDir, `sibling-${process.pid}`);
+    const r = spawnSyncChild(
+      "bash",
+      ["-c", `echo sibling > '${probe}'`],
+      { encoding: "utf8" },
+    );
+    expect(r.status).not.toBe(0);
+    // cvr-evidence (TCB owner) can create — expected residual, not a bypass
+    const ok = spawnSyncChild(
+      "sudo",
+      [
+        "-n",
+        "-u",
+        "cvr-evidence",
         "bash",
-        ["-c", `echo sibling > '${probe}'`],
-        { encoding: "utf8" },
-      );
-      expect(r.status).not.toBe(0);
-      // cvr-evidence can create
-      const ok = spawnSyncChild(
-        "sudo",
-        ["-u", "cvr-evidence", "bash", "-c", `echo ok > '${probe}' && rm -f '${probe}'`],
-        { encoding: "utf8" },
-      );
-      expect(ok.status).toBe(0);
-    },
-  );
+        "-c",
+        `echo ok > '${probe}' && rm -f '${probe}'`,
+      ],
+      { encoding: "utf8" },
+    );
+    expect(ok.status).toBe(0);
+  });
 });
 
 describe("Phase 2 TBEAR — OIDC (I*)", () => {
