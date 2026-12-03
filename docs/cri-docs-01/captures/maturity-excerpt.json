@@ -1,0 +1,10 @@
+{
+  "label": "Prepared",
+  "disclaimer": "PQC Migrate maturity levels are a proposed operational framework, not an official NIST certification or guarantee of quantum security.",
+  "gaps": [
+    "Hybrid phase not yet active in controlled pilot."
+  ],
+  "nextActions": [
+    "Pilot hybrid-dual envelopes with compatibility validation."
+  ]
+}

@@ -1,0 +1,7 @@
+Wrote /tmp/cri-docs-01-captures/cbom.json
+{
+  "ok": true,
+  "componentCount": 24,
+  "unmappedCount": 38,
+  "out": "/tmp/cri-docs-01-captures/cbom.json"
+}

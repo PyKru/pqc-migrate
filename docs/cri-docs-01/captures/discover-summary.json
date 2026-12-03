@@ -1,0 +1,13 @@
+{
+  "summary": {
+    "total": 19,
+    "rsaCount": 16,
+    "eccCount": 1,
+    "tlsHints": 2,
+    "highPriority": 15,
+    "codeSigning": 2,
+    "apiAuth": 1,
+    "database": 1,
+    "caInfrastructure": 0
+  }
+}

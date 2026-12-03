@@ -1,0 +1,33 @@
+{
+  "executionState": "COMPLETED",
+  "summary": {
+    "totalAssets": 2,
+    "byType": {
+      "certificate": 2
+    },
+    "quantumVulnerable": 2,
+    "quantumResistant": 0,
+    "inferredOnly": 0,
+    "collectorFailures": 0
+  },
+  "evidence0": {
+    "collectionSourceKind": "filesystem_x509",
+    "observationKind": "DIRECTLY_OBSERVED",
+    "method": "x509-parse",
+    "sharedProvenance": {
+      "sourceKind": "automated_harness",
+      "trustClass": "locally_reproducible",
+      "producedBy": "certificates@0.1.0"
+    }
+  },
+  "receiptsCount": 2,
+  "limitations": [
+    "Local-first discovery; no silent upload",
+    "Source and dependency findings are not runtime proof",
+    "TLS probes require explicit allowlist + authorizeTls",
+    "Private keys are never collected",
+    "Cloud/infrastructure collectors are not implemented in this milestone",
+    "Symlinks are not followed",
+    "Inventory custody receipts authenticate path+digest bindings for exposure decisions (INV-CUST)"
+  ]
+}

@@ -4,7 +4,8 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 
 **Approach:** evidence-driven, auditable, security-conscious discovery of quantum-vulnerable cryptography; parameter-aware research-to-impact analysis; controlled migration support. Documentation ≠ implementation ≠ independent assurance ≠ third-party certification. Lab and synthetic results are never production accuracy claims.
 
-**Current baseline (CRI product tip for scientific/ops eval):** `944612e` · schema `cri-srm-1.6.0` · ENG-16 `VERIFIED_WITH_LIMITATIONS` · ENG-17 `CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`.
+**Current baseline (CRI product tip for scientific/ops eval):** `d5a04f9` (PR #46 certificates vertical on transform tip) · schema `cri-srm-1.6.0` · ENG-16 `VERIFIED_WITH_LIMITATIONS` · ENG-17 `CRI_CONTROLLED_PILOT_CONDITIONAL_ACCEPT_WITH_LIMITATIONS`.  
+**Operator / onboarding docs suite:** [`cri-docs-01/`](./cri-docs-01/) (CRI-DOCS-01; packaging not self-approved IR). Tip `npm test` probe: **1186** passed / **3** skipped.
 
 ---
 

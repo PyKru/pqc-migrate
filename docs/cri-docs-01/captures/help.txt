@@ -1,0 +1,103 @@
+pqc-migrate — PQC Migrate (Post-Quantum Cryptographic Migration Platform)
+
+Discovery & assessment (first product):
+  discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
+  discovery run --path <dir> [--collectors certificates[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>]
+  discovery passive import --input <telemetry-dir> [--out <file.json>]
+  discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>
+  inventory --path <dir>
+  assess --path <dir> [--weights <json>] [--posture baseline|elevated|emergency]
+  report --path <dir> [--weights <json>] [--posture baseline|elevated|emergency] [--format json|yaml|html|csv] [--out <file>]
+  maturity --path <dir> [--posture baseline|elevated|emergency]
+  certificates inspect --path <dir>
+  tls assess --path <dir>
+  tls endpoint --host <name> --authorize YES [--port 443] [--max-connections 12] [--sni name] [--alpn h2,http/1.1]
+  data inspect --path <dir>
+  ssh assess --path <dir>
+  plan --path <dir> [--weights <json>] [--posture baseline|elevated|emergency]
+  hsm probe|provision --label <name>
+  kms create --alias <name>
+
+Interop (compose external intelligence — do not rebuild scanners):
+  cbom export --path <dir> [--out <file.json>]
+  cbom import --file <cbom.json>
+  cbom validate --file <cbom.json> [--schema]
+  adapter pqcscan parse --file <scan.json>
+  adapter oqs probe
+  evidence package --path <dir> [--out <dir>] [--posture baseline|elevated|emergency]
+  evidence verify --dir <evidence-dir>
+  pilot evidence --path <dir> [--out <dir>]
+
+Crypto / providers:
+  compatibility
+  algorithms
+  providers
+  openssl probe
+  selftest
+  kats
+  phase3 evaluate
+  policy packs|show --pack <id>
+
+Enterprise (phases 4–5):
+  certificates plan --path <dir>
+  certificates interop
+  tls hybrid
+  validate
+  orchestrate [--authorize YES]
+  security assess
+  security evidence
+  enterprise all --path <dir>
+  pilot validate [--path <dir>]
+  estate assess [--path <dir>] [--posture baseline|elevated|emergency]
+  bench
+  audit [--out <file>]
+
+Migration:
+  migration simulate [--message <text>] [--phase <phase>]
+  migration execute --message <text> --authorize YES [--phase <phase>]
+  migration proof [--phase <phase>]
+  migration status
+  migration rollback --authorize YES
+  migration target --kind database-tde|backup-kek|cloud-kms|certificate|tls-terminator|application-envelope
+
+CVR research intelligence (Phase 2):
+  cvr case create [--label <s>] [--seed <s>] --store <dir>
+  cvr research ingest --case <id>|--create-case --artifact <path> [--source <id>] --store <dir>
+  cvr research list|show --case <id> [--disclosure <id>] --store <dir>
+  cvr research demo [--store <dir>]
+  cvr research sources
+  cvr claims list|show|extract|assess|verify-evidence --case <id> …
+  cvr scope show --case <id> [--scope <id>|--claim <id>] --store <dir>
+
+CVR Phase 3 organizational exposure (lab/non-authoritative; CRI-00 EXTERNAL_HOLD):
+  cvr phase3 demo [--store <dir>] [--repo <dir>]
+
+CRI shared research intelligence (CRI-ENGINEERING-08 + CRI-03 diversity + CRI-04 hybrid + CRI-05 agility):
+  cri cirg [--store <dir>] [--repo <dir>]
+  cri foundation --store <dir> (--parameter-set|--family|--claim) <id>
+  cri diversity [--store <dir>] [--with-hash-alt] [--persist]
+  cri hybrid [--store <dir>] [--persist]
+  cri agility [--store <dir>] [--persist]
+  cri complexity --store <dir> --claim <id>
+  cri correct-structure --store <dir> --parameter-set <id> --algebraic-structure <id|null> --rationale <text>
+  cri demo [--store <dir>] [--repo <dir>]
+  cri catalog --store <dir>
+  cri ingest --store <dir> --artifact <path> --title <t> [--published-at <iso>]
+  cri verify --store <dir> --source <id>
+  cri status --store <dir>
+  cri pipeline --store <dir>
+  cri help
+
+Global:
+  --version
+  --help
+  --format json|yaml|html|csv|text
+  --out <file>   (write report body for html/csv/json/yaml)
+  --verbose | --quiet
+  --authorize YES
+
+Exit codes: 0 ok · 1 usage/error · 2 authorization refused · 3 invalid input
+
+Phases: rsa-legacy, hybrid-dual, pq-primary, pq-only
+Local-first: discovery and reports stay on this machine unless you copy --out files.
+

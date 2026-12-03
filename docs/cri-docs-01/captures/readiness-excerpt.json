@@ -1,0 +1,19 @@
+{
+  "summary": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "silentDowngradePrevented": true,
+    "classicalCompatible": true,
+    "pqOperational": true,
+    "hybridOperational": true,
+    "rollbackVerified": true,
+    "assuranceEvidenceVerified": true
+  },
+  "assuranceBindingLimitations": [
+    "Local-first single-operation assurance bind — not fleet orchestration.",
+    "Does not auto-replace production certificates or keys.",
+    "ASSURE-P01-IR closed P0.1 filesystem containment PASS_WITH_LIMITATIONS only — this bind remains local-first single-op and is not production readiness, host-compromise-resistant HMAC, or Bench v4 completion.",
+    "Synthetic subjectBinding (demo estate) — not an organizational assessment grant."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "dryRun": true,
+  "ok": true,
+  "phase": "hybrid-dual",
+  "recovered": "pilot record",
+  "hasRsa": true,
+  "hasPq": true,
+  "keyringId": "372a7d6f-2337-42d5-8dde-f0c45b6c9bd0"
+}
