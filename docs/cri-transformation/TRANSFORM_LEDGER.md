@@ -8,7 +8,7 @@
 | B79 tip (IR) | `71038ce68bfc23e94ff3b5877e25b1cb6f831002` → **PASS** |
 | B80 status tip (IR) | `3067be58243cdaac3cf9b2c1b358011634ec7698` → **PASS** |
 | B81 verification docs | `bc8a0157a726a0f1151fb113dd5833af8f80c16f` |
-| B81 verification tip (IR) | `PLACEHOLDER_B81_TIP` |
+| B81 verification tip (IR) | `87f1f01c58e76ae3a9291e338b8e23a46bfe5b91` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/` · verification: store `internal/cri-transform-01-b81-verification.md`

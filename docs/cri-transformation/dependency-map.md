@@ -237,4 +237,4 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B78 tip (`3f596f3` / feat `36cccac`) | **573** | + `migration→capabilities` bind-assurance compat; + capabilities→migration assurance (run/verify/subject-binding); net +5 (TX-P5-PQM fourth isolatable heavy-dep leaf) |
 | B79 tip (`71038ce` / feat `9951400`) | **573** | TX-P8-APP thin operator-CLI route table (same-package; net 0 cross-package edges) |
 | B80 status tip (`3067be5` / docs `02e801b`) | **573** | NO_READY_LEAF — docs/ledger only; tip unchanged |
-| B81 verification tip (`2713cc9`) | **573** | Full-platform verification (docs + evidence; tip edges unchanged) |
+| B81 verification tip (`87f1f01`) | **573** | Full-platform verification (docs + evidence; tip edges unchanged) |
