@@ -146,7 +146,7 @@ function bandForSourceCategory(
 export function calibrateConfidence(
   input: ConfidenceCalibrationInput,
 ): CalibratedConfidence {
-  let band: ConfidenceBand = "unknown-low";
+  let band: ConfidenceBand;
 
   switch (input.collectorId) {
     case "certificates":

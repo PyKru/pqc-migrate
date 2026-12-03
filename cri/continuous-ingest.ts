@@ -316,12 +316,11 @@ export function runContinuousIngestCycle(
   }
 
   const requireReconcile = input.requireReconcile !== false;
-  let reconcileOutcome: ContinuousIngestCycleResult["reconcileOutcome"] =
-    "refused";
+  let reconcileOutcome: ContinuousIngestCycleResult["reconcileOutcome"];
   let reconcileRunId: string | undefined;
   let authoritativeCurrent = false;
-  let cycleStatus: ContinuousIngestCycleStatus = "FAILED";
-  let incomplete = true;
+  let cycleStatus: ContinuousIngestCycleStatus;
+  let incomplete: boolean;
 
   const finish = (
     status: ContinuousIngestCycleStatus,
@@ -411,9 +410,6 @@ export function runContinuousIngestCycle(
     authoritativeCurrent =
       reconcileOutcome === "completed" && status.authoritativeCurrent;
   } catch (err) {
-    reconcileOutcome = "failed";
-    cycleStatus = "FAILED";
-    incomplete = true;
     const msg = err instanceof Error ? err.message : String(err);
     warnings.push(`reconcile failed closed: ${msg}`);
     finish("FAILED", "failed", true);

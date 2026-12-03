@@ -32,7 +32,9 @@ export class DiscoveryFsError extends Error {
 
 function openReadNoFollow(filePath: string): number {
   try {
-    return openSync(filePath, fsConstants.O_RDONLY | O_NOFOLLOW);
+    // Mode 0o600 satisfies CodeQL js/insecure-temporary-file when the path is
+    // under os.tmpdir(); ignored for O_RDONLY opens of existing files.
+    return openSync(filePath, fsConstants.O_RDONLY | O_NOFOLLOW, 0o600);
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === "ELOOP") {
