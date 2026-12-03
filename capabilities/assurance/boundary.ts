@@ -1,6 +1,6 @@
 /**
  * CRI-Assurance capability package boundary (CRI-TRANSFORM-01-B15 / TX-P6-ASR
- * first slice + B55–B63 reversible leaves).
+ * first slice + B55–B64 reversible leaves).
  *
  * B15 established the package boundary + façade. B55+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `cvr/` paths.
@@ -31,6 +31,8 @@ export const CRI_TRANSFORM_ASSURANCE_LEAF_STORE_SLICE =
   "CRI-TRANSFORM-01-B62" as const;
 export const CRI_TRANSFORM_ASSURANCE_LEAF_SERVICE_SLICE =
   "CRI-TRANSFORM-01-B63" as const;
+export const CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_KICKOFF_GATE_SLICE =
+  "CRI-TRANSFORM-01-B64" as const;
 
 export const CRI_ASSURANCE_CAPABILITY_ID = "CRI-Assurance" as const;
 
@@ -212,6 +214,27 @@ export const CRI_ASSURANCE_LEAF_EXTRACT_SERVICE = {
   rewritesAssuranceVerdicts: false,
 } as const;
 
+export const CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_KICKOFF_GATE = {
+  slice: CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_KICKOFF_GATE_SLICE,
+  ledgerTask: "TX-P6-ASR",
+  batchId: "TX-B64-001",
+  capabilityId: CRI_ASSURANCE_CAPABILITY_ID,
+  moduleId: "phase-3-kickoff-gate",
+  fromPath: "cvr/phase-3-kickoff-gate.ts",
+  toPath: "capabilities/assurance/phase-3-kickoff-gate.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  reversible: true,
+  weakensEvidenceIsolation: false,
+  weakensIdentityAuth: false,
+  rewritesAssuranceVerdicts: false,
+  /** Kickoff readiness ≠ Phase 3 product authorization. */
+  authorizesPhase3Product: false,
+  emitsPhase3Authorized: false,
+} as const;
+
 export type CriAssuranceExtractionStatus =
   typeof CRI_ASSURANCE_EXTRACTION.status;
 export type CriAssuranceLeafExtractErrorsStatus =
@@ -232,6 +255,8 @@ export type CriAssuranceLeafExtractStoreStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_STORE.status;
 export type CriAssuranceLeafExtractServiceStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_SERVICE.status;
+export type CriAssuranceLeafExtractPhase3KickoffGateStatus =
+  typeof CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_KICKOFF_GATE.status;
 
 export function assuranceFacadeWeakensEvidenceIsolation(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,

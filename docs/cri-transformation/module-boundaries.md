@@ -290,8 +290,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B63 follow-on (TX-P6-ASR ninth leaf extract — `service`)
 
-`TX-P6-ASR` / `TX-B63-001` — ninth reversible Assurance leaf extract: SoT for CVR durable case service / lifecycle moves to `capabilities/assurance/service.ts`; `cvr/service.ts` becomes a compatibility re-export. Durable domain lifecycle only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local Assurance leaves only.
+`TX-P6-ASR` / `TX-B63-001` — ninth reversible Assurance leaf extract: SoT for CVR durable case service / lifecycle moves to `capabilities/assurance/service.ts`; `cvr/service.ts` becomes a compatibility re-export. Durable domain lifecycle only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local Assurance leaves only. **IR PASS** on `5552b31`.
 
-## Next authorized slice (after B63 IR)
+## B64 follow-on (TX-P6-ASR tenth leaf extract — `phase-3-kickoff-gate`)
 
-Prefer next clean TX-P6-ASR leaf if READY. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P6-ASR` / `TX-B64-001` — tenth reversible Assurance leaf extract: SoT for Phase 3 kickoff readiness / authorization-gate lock moves to `capabilities/assurance/phase-3-kickoff-gate.ts`; `cvr/phase-3-kickoff-gate.ts` becomes a compatibility re-export. Kickoff readiness ≠ Phase 3 product authorization; does not emit `PHASE_3_AUTHORIZED` or reopen holds. Zero cross-package deps (node builtins only).
+
+## Next authorized slice (after B64 IR)
+
+Prefer next clean TX-P6-ASR leaf if READY (residual-disposition / authorization compose kickoff-gate; identity/evidence-broker are multi-file packages). If ASR clean leaves exhausted, start first clean TX-P7-RES leaf. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

@@ -1,5 +1,5 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B63 leaves).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B64 leaves).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -21,6 +21,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_INVARIANTS_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_STORE_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_SERVICE_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_KICKOFF_GATE_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -32,6 +33,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_INVARIANTS,
   CRI_ASSURANCE_LEAF_EXTRACT_STORE,
   CRI_ASSURANCE_LEAF_EXTRACT_SERVICE,
+  CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_KICKOFF_GATE,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -47,6 +49,7 @@ export type {
   CriAssuranceLeafExtractInvariantsStatus,
   CriAssuranceLeafExtractStoreStatus,
   CriAssuranceLeafExtractServiceStatus,
+  CriAssuranceLeafExtractPhase3KickoffGateStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -153,6 +156,27 @@ export type { CvrStoreManifest, PersistedCaseEnvelope } from "./store";
 /** B63 leaf extract — durable case service / lifecycle (not a verdict rewrite). */
 export { CvrCaseService, rejectCrossCaseAttach } from "./service";
 export type { CreateCaseInput, IngestDisclosureInput } from "./service";
+
+/**
+ * B64 leaf extract — Phase 3 kickoff readiness / authorization-gate lock.
+ * Kickoff readiness ≠ Phase 3 product authorization; does not emit
+ * PHASE_3_AUTHORIZED or reopen holds.
+ */
+export {
+  PHASE3_KICKOFF_ENGINEERING_SLICE,
+  PHASE3_KICKOFF_READINESS_STATUS,
+  PHASE3_IMPLEMENTATION_STATE,
+  CRI01_PHASE3_READINESS_STATE,
+  PHASE3_KICKOFF_ENFORCEMENT_ACTION,
+  PHASE3_AUTHORIZED_FORBIDDEN,
+  PHASE3_KICKOFF_NON_CLAIMS,
+  buildPhase3KickoffGateEvidence,
+  phase3KickoffGateDigest,
+  assertPhase3KickoffEvidenceConsistent,
+  assertPhase3ExecutionTreesAbsent,
+  parsePhase3ApprovalCheckbox,
+} from "./phase-3-kickoff-gate";
+export type { Phase3KickoffGateEvidence } from "./phase-3-kickoff-gate";
 
 /**
  * Honesty markers for CRI-00 / org-authoritative posture (blocked under EXTERNAL_HOLD).

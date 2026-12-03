@@ -132,6 +132,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Assurance invariants leaf (B61) | `capabilities/assurance/invariants.ts` SoT; `cvr/invariants.ts` compatibility re-export (invariants ≠ verdict rewrite) | `capabilities/assurance/` |
 | CRI-Assurance store leaf (B62) | `capabilities/assurance/store.ts` SoT; `cvr/store.ts` compatibility re-export (store ≠ verdict rewrite; uses migration assurance path/lock) | `capabilities/assurance/` |
 | CRI-Assurance service leaf (B63) | `capabilities/assurance/service.ts` SoT; `cvr/service.ts` compatibility re-export (service ≠ verdict rewrite; local Assurance leaves only) | `capabilities/assurance/` |
+| CRI-Assurance phase-3-kickoff-gate leaf (B64) | `capabilities/assurance/phase-3-kickoff-gate.ts` SoT; `cvr/phase-3-kickoff-gate.ts` compatibility re-export (kickoff readiness ≠ Phase 3 product auth) | `capabilities/assurance/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -204,4 +205,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B60 tip (`a412156`) | **506** | + `cvr→capabilities` approval-binding leaf compat (TX-P6-ASR sixth leaf) |
 | B61 tip (`dd189fc`) | **507** | + `cvr→capabilities` invariants leaf compat (TX-P6-ASR seventh leaf) |
 | B62 tip (`1ec7e3d`) | **509** | + `cvr→capabilities` store compat (+2); store SoT `capabilities→migration` (+2); clears `cvr→migration` (−2) (TX-P6-ASR eighth leaf) |
-| B63 tip (expected) | **511** | + `cvr→capabilities` service compat (+2) (TX-P6-ASR ninth leaf) |
+| B63 tip (`5552b31`) | **511** | + `cvr→capabilities` service compat (+2) (TX-P6-ASR ninth leaf) |
+| B64 tip (expected) | **513** | + `cvr→capabilities` phase-3-kickoff-gate compat (+2) (TX-P6-ASR tenth leaf) |
