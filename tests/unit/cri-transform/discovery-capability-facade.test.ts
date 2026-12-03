@@ -32,7 +32,8 @@ describe(CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE, () => {
     ).toBe(true);
     expect(CRI_DISCOVERY_CAPABILITY_ID).toBe("CRI-Discovery");
     expect(CRI_DISCOVERY_EXTRACTION.ledgerTask).toBe("TX-P4-DISC");
-    expect(CRI_DISCOVERY_EXTRACTION.movesPerformed).toBe(false);
+    // B13 façade established without moves; B32+ reversible leaves set this true.
+    expect(CRI_DISCOVERY_EXTRACTION.movesPerformed).toBe(true);
     expect(CRI_DISCOVERY_EXTRACTION.mergesDualInventory).toBe(false);
     expect(CRI_DISCOVERY_EXTRACTION.preservesModelBInventoryLabels).toBe(true);
     expect(CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE).toBe(fromScanner);

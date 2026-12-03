@@ -36,6 +36,13 @@ describe(CRI_TRANSFORM_BOUNDARY_SLICE, () => {
       "core>engines>migration>core",
       "engines>migration>engines",
       "cri>capabilities>cri",
+      // B32: discovery compat re-export ↔ capabilities (and existing cri/engines paths).
+      "discovery>capabilities>discovery",
+      "discovery>capabilities>cri>discovery",
+      "engines>discovery>capabilities>engines",
+      "engines>discovery>capabilities>cri>cvr>migration>engines",
+      "core>engines>discovery>capabilities>cri>cvr>migration>core",
+      "core>engines>discovery>capabilities>cri>cvr>migration>infrastructure>core",
     ]);
   });
 

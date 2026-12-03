@@ -162,8 +162,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B31 follow-on (TX-P3-RI fourteenth leaf extract — `external-hold-scaffolding`)
 
-`TX-P3-RI` / `TX-B31-001` — fourteenth reversible leaf extract (same pattern): SoT for residual EXTERNAL_HOLD / FORBIDDEN honesty scaffolding moves to `capabilities/ri/external-hold-scaffolding.ts`; `cri/external-hold-scaffolding.ts` becomes a compatibility re-export. Scaffolding complete ≠ hold resolved. Discovery leaf extracts deferred while RI still had this clean node-only leaf.
+`TX-P3-RI` / `TX-B31-001` — fourteenth reversible leaf extract (same pattern): SoT for residual EXTERNAL_HOLD / FORBIDDEN honesty scaffolding moves to `capabilities/ri/external-hold-scaffolding.ts`; `cri/external-hold-scaffolding.ts` becomes a compatibility re-export. Scaffolding complete ≠ hold resolved. Discovery leaf extracts deferred while RI still had this clean node-only leaf. **IR PASS** on `b2cb238`.
 
-## Next authorized slice (after B31 IR)
+## B32 follow-on (TX-P4-DISC first leaf extract — `safe-fs`)
 
-Prefer next reversible single-module extraction under an existing capability façade (RI if still clean; else discovery) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P4-DISC` / `TX-B32-001` — first reversible discovery leaf extract (same pattern as RI leaves): SoT for TOCTOU-safe FS helpers moves to `capabilities/discovery/safe-fs.ts`; `discovery/safe-fs.ts` becomes a compatibility re-export. Opens transitional `discovery→capabilities` edges/cycles (allowlisted). Clean node-only RI leaves exhausted; remaining RI modules with heavy `cri` deps stay deferred.
+
+## Next authorized slice (after B32 IR)
+
+Prefer next reversible single-module extraction under an existing capability façade (discovery or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

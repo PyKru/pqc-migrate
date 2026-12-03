@@ -5,9 +5,8 @@
 | Mandate | **CRI-TRANSFORM-01** |
 | Repository | `pqc-migrate` (rename to `cri` = final milestone only) |
 | Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
-| B29 tip (IR) | `0778a06b104f67d2ac7197a805561183b2a21f6c` → **PASS** |
 | B30 tip (IR) | `de3ccda6d2aef12b0afb7a4b8dd07cb04c98fe44` → **PASS** |
-| B30 implementation | `364a104efaf0a8eb87c2951e27b20bca9345afde` |
+| B31 tip (IR) | `b2cb23846eaac26e4cece85b6d0eb8dc31a1560d` → **PASS** |
 | B31 implementation | `bdb3a5e68439f5deaf5670b13867c432e1a7f3af` |
 | Ledger opened | 2026-12-02 |
 
@@ -21,11 +20,11 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 
 ---
 
-## Milestone — B01–B30 verified
+## Milestone — B01–B31 verified
 
-Shared domain seeds + capability façades + `apps/cli` + RI leaves through `ingest-scale-authorization-gate` are **VERIFIED**. Tip at B30 IR: `de3ccda` (edges **448** / Phase-0 **352**).
+Shared domain seeds + capability façades + `apps/cli` + RI leaves through `external-hold-scaffolding` are **VERIFIED**. Tip at B31 IR: `b2cb238` (edges **450** / Phase-0 **352**).
 
-Discovery façade remains boundary+index only (no discovery leaf SoT yet); B31 continues under RI while a clean EXTERNAL_HOLD leaf remains.
+Clean node-only RI leaves are exhausted for the next extract; B32 starts **TX-P4-DISC** reversible discovery leaf extracts (`safe-fs`). Remaining RI modules with heavy `cri` deps stay deferred.
 
 ---
 
@@ -33,12 +32,12 @@ Discovery façade remains boundary+index only (no discovery leaf SoT yet); B31 c
 
 | Task ID | Review / notes | Status |
 |---|---|---|
-| TX-P0-001…002 | Phase-0 **352**; tip B30 **448** / B31 **450** | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-001…002 | Phase-0 **352**; tip B31 **450** / B32 **451** | `VERIFIED_WITH_LIMITATIONS` |
 | TX-P0-003 | Dual inventory labels only (ADR 0002); merge deferred | `DISCOVERED` |
-| TX-B01-* … TX-B30-001 | Shared domain + façades + apps/cli + RI leaves through ingest-scale-authorization-gate | `VERIFIED` |
+| TX-B01-* … TX-B31-001 | Shared domain + façades + apps/cli + RI leaves through external-hold-scaffolding | `VERIFIED` |
 | TX-P3-RI | `capabilities/ri` façade + leaves through external-hold-scaffolding | `IN_PROGRESS` |
-| TX-P4-DISC … TX-P8-APP | Discovery/PQM/Assurance/Resilience façades + apps/cli | `IN_PROGRESS` |
-| TX-B31-001 | Fourteenth reversible leaf extract: `cri/external-hold-scaffolding` → `capabilities/ri/external-hold-scaffolding` | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-P4-DISC … TX-P8-APP | Discovery/PQM/Assurance/Resilience façades + apps/cli; B32 first discovery leaf | `IN_PROGRESS` |
+| TX-B32-001 | First reversible discovery leaf extract: `discovery/safe-fs` → `capabilities/discovery/safe-fs` | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
 
 ---
@@ -47,15 +46,15 @@ Discovery façade remains boundary+index only (no discovery leaf SoT yet); B31 c
 
 | Batch | Tip | IR |
 |---|---|---|
-| B01–B29 | prior tips | PASS / PASS_WITH_LIMITATIONS |
-| B30 | `de3ccda` | **PASS** |
+| B01–B30 | prior tips | PASS / PASS_WITH_LIMITATIONS |
+| B31 | `b2cb238` | **PASS** |
 
-### B31 (this tip — pending IR)
+### B32 (this tip — pending IR)
 
 | Field | Value |
 |---|---|
-| Batch ID | **CRI-TRANSFORM-01-B31** |
-| Scope | TX-P3-RI **fourteenth reversible leaf module extract**: move `cri/external-hold-scaffolding.ts` SoT into `capabilities/ri/external-hold-scaffolding.ts`; leave compatibility re-export at `cri/external-hold-scaffolding.ts`. Scaffolding honesty only — scaffolding complete ≠ hold resolved; does not invent owners or flip A1/hybrid/agility complete. Same function identity before/after. Same pattern as B18–B30. Discovery leaf extracts deferred while RI still has clean leaves. No dual-inventory merge, no rename, no mass moves. Holds unchanged. |
-| Out of scope | Mass moves; dual-inventory merge; product rename; Phase-3 / hold reopen; resolving EXTERNAL_HOLD. |
+| Batch ID | **CRI-TRANSFORM-01-B32** |
+| Scope | TX-P4-DISC **first reversible leaf module extract**: move `discovery/safe-fs.ts` SoT into `capabilities/discovery/safe-fs.ts`; leave compatibility re-export at `discovery/safe-fs.ts`. Node-only TOCTOU-safe FS helpers. Same symbol identity before/after across old path / leaf / façade. Allowlists transitional `discovery↔capabilities` cycles opened by the compat edge. Same reversible leaf pattern as B18–B31. No dual-inventory merge, no rename, no mass moves. Holds unchanged. |
+| Out of scope | Mass moves; dual-inventory merge; product rename; Phase-3 / hold reopen; resolving EXTERNAL_HOLD; remaining heavy-dep RI modules. |
 
-Update after Independent Review of B31.
+Update after Independent Review of B32.

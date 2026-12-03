@@ -1,17 +1,31 @@
 /**
- * CRI-Discovery capability façade (TX-P4-DISC first slice / CRI-TRANSFORM-01-B13).
+ * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32 leaf).
  *
- * Curated re-exports from existing `discovery/` SoT. Intentionally **not** a
+ * Curated re-exports from existing `discovery/` SoT, plus extracted leaves
+ * hosted under this package. Intentionally **not** a
  * `export * from "../../discovery"` barrel. Does not merge Model A estate types
  * with Model B CBOM inventory (ADR 0002).
  */
 
 export {
   CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE,
   CRI_DISCOVERY_CAPABILITY_ID,
   CRI_DISCOVERY_EXTRACTION,
+  CRI_DISCOVERY_LEAF_EXTRACT_SAFE_FS,
 } from "./boundary";
-export type { CriDiscoveryExtractionStatus } from "./boundary";
+export type {
+  CriDiscoveryExtractionStatus,
+  CriDiscoveryLeafExtractSafeFsStatus,
+} from "./boundary";
+
+/** B32 leaf extract — TOCTOU-safe filesystem helpers SoT now lives here. */
+export {
+  DiscoveryFsError,
+  readFileNoFollowSync,
+  readFileNoFollow,
+  lstatNoThrow,
+} from "./safe-fs";
 
 /** Dual-inventory Model B labels (shared-domain façade already on discovery). */
 export {
