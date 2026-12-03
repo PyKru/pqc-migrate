@@ -47,6 +47,11 @@ import {
   normalizeSubjectBinding,
   subjectBindingFingerprint,
 } from "./subject-binding";
+import {
+  RELATIONSHIP_FILE,
+  readMultifileRelationship,
+  verifyMultifileRelationship,
+} from "./multifile-relationship";
 
 export type AssuranceVerifyOutcome =
   | "verification_true"
@@ -80,6 +85,14 @@ export interface AssuranceVerifyRequest {
    * Passing `false` is rejected (`input_rejected`). Omit or pass true.
    */
   requireSubjectBinding?: boolean;
+  /**
+   * CRI-MIGRATION-02 — when true, require relationship.json and verify it.
+   * When false/omit: if relationship.json exists it is still verified when
+   * `multifileMemberBytesById` is provided; missing bytes → fail closed.
+   */
+  requireMultifileRelationship?: boolean;
+  /** Current member bytes keyed by memberId for relationship re-hash. */
+  multifileMemberBytesById?: Map<string, Buffer> | Record<string, Buffer>;
 }
 
 export interface AssuranceVerifyReport {
@@ -692,6 +705,95 @@ export function verifyAssuranceStore(
     )
   ) {
     return fail(checks, "verification_false", "secretsExported flag invalid", evidence);
+  }
+
+  // CRI-MIGRATION-02 — optional/required multifile relationship evidence.
+  const relationshipPath = path.join(storePath, RELATIONSHIP_FILE);
+  const relationshipPresent = existsSync(relationshipPath);
+  if (request.requireMultifileRelationship && !relationshipPresent) {
+    check(
+      checks,
+      "multifile-relationship",
+      false,
+      "requireMultifileRelationship=true but relationship.json missing",
+    );
+    return fail(
+      checks,
+      "input_rejected",
+      "multifile relationship required but missing",
+      evidence,
+    );
+  }
+  if (relationshipPresent) {
+    try {
+      assertNotSymlink(relationshipPath, RELATIONSHIP_FILE);
+      const rel = readMultifileRelationship(storePath);
+      const expectedFp = subjectBindingFingerprint(
+        normalizeSubjectBinding(evidence.subjectBinding),
+      );
+      if (!request.multifileMemberBytesById) {
+        check(
+          checks,
+          "multifile-relationship",
+          false,
+          "relationship.json present but multifileMemberBytesById not provided — fail closed",
+        );
+        return fail(
+          checks,
+          "verification_false",
+          "incomplete multifile relationship verification (no member bytes)",
+          evidence,
+        );
+      }
+      const relReport = verifyMultifileRelationship({
+        evidence: rel,
+        memberBytesById: request.multifileMemberBytesById,
+        expectedSubjectBindingFingerprint: expectedFp,
+      });
+      for (const c of relReport.checks) {
+        checks.push({
+          id: `multifile-relationship:${c.id}`,
+          ok: c.ok,
+          detail: c.detail,
+        });
+      }
+      if (!relReport.ok) {
+        return fail(
+          checks,
+          "verification_false",
+          `multifile relationship failed: ${relReport.detail}`,
+          evidence,
+        );
+      }
+      check(
+        checks,
+        "multifile-relationship",
+        true,
+        "multifile relationship verified (lab) — not production cutover",
+      );
+    } catch (err) {
+      check(
+        checks,
+        "multifile-relationship",
+        false,
+        err instanceof Error ? err.message : String(err),
+      );
+      return fail(
+        checks,
+        "verification_false",
+        `multifile relationship rejected: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+        evidence,
+      );
+    }
+  } else {
+    check(
+      checks,
+      "multifile-relationship",
+      true,
+      "relationship.json not present — skipped",
+    );
   }
 
   return {

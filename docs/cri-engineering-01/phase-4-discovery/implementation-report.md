@@ -14,7 +14,7 @@ cursor:
 | Branch | `engineering/cri-integrated-platform-evolution` |
 | Parent tip | `81891ab` (Phase 3 re-IR VERIFIED_WITH_LIMITATIONS) |
 | Phase 3 re-IR | Landed `independent-review-rereview.md` |
-| Phase 4 IR | **PENDING** |
+| Phase 4 IR | **VERIFIED_WITH_LIMITATIONS** — see [`independent-review.md`](./independent-review.md) |
 | Recorded | 2026-12-03T07:49Z (UTC) |
 
 ## What shipped
@@ -61,4 +61,4 @@ Silent dual-inventory merge · type unification · tls/passive/cloud mass engine
 
 ## STOP
 
-Await **Independent Review** before Phase 5 CRI-MIGRATION-02.
+Phase 4 IR **VERIFIED_WITH_LIMITATIONS** @ `f1621d0`. Phase 5 CRI-MIGRATION-02 authorized under IR §6.
