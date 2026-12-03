@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { apacheTlsCollector } from "../collectors/apache-tls";
 import { certificatesCollector } from "../collectors/certificates";
 import type { DiscoveryCollector } from "../collectors/contract";
 import { dependenciesCollector } from "../collectors/dependencies";
@@ -48,6 +49,7 @@ const COLLECTOR_BY_ID: Record<string, DiscoveryCollector> = {
   ssh: sshCollector,
   "kubernetes-tls": kubernetesTlsCollector,
   "tls-config": tlsConfigCollector,
+  "apache-tls": apacheTlsCollector,
   "passive-network": passiveNetworkCollector,
 };
 

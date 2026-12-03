@@ -23,6 +23,7 @@ const DEFAULT_COLLECTORS = new Set<string>([
   "ssh",
   "kubernetes-tls",
   "tls-config",
+  "apache-tls",
 ]);
 
 const NOTES: Record<RegisteredCollectorId, string> = {
@@ -39,6 +40,8 @@ const NOTES: Record<RegisteredCollectorId, string> = {
     "Filesystem Secret manifests only (not live K8s API); COLLECT-02.",
   "tls-config":
     "nginx/HAProxy config parse; COLLECT-03; never opens cert path refs.",
+  "apache-tls":
+    "Apache/httpd SSL config parse; K3-04; bounded Include; never opens key path refs.",
   "passive-network":
     "Local telemetry only; not in defaultCollectors unless passiveTelemetryRoots set.",
 };

@@ -36,6 +36,24 @@ server {
 }
 `.trimStart();
 
+/** Minimal Apache/httpd SSL config (configuration-declared only). */
+export const FIXTURE_APACHE_TLS = `
+<VirtualHost *:443>
+  SSLEngine on
+  SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1
+  SSLCipherSuite HIGH:!aNULL
+  SSLHonorCipherOrder on
+  SSLCompression off
+  SSLCertificateFile /etc/ssl/certs/example.crt
+  SSLCertificateKeyFile /etc/ssl/private/example.key
+  SSLCertificateChainFile /etc/ssl/certs/chain.crt
+  SSLCACertificateFile /etc/ssl/certs/ca.crt
+  SSLVerifyClient optional
+  SSLVerifyDepth 2
+  SSLSessionTickets off
+</VirtualHost>
+`.trimStart();
+
 /** Source snippet with an intentional crypto API call pattern. */
 export const FIXTURE_SOURCE_TS = `
 import { createHash } from "node:crypto";
