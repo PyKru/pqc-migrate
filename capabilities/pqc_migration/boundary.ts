@@ -1,11 +1,11 @@
 /**
  * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first
- * slice + B43–B54 + B75–B77 reversible leaves).
+ * slice + B43–B54 + B75–B78 reversible leaves).
  *
  * B14 established the package boundary + façade. B43+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `migration/`
- * paths. B75–B77 continue isolatable heavy-dep PQM leaves (pilot,
- * orchestration, estate).
+ * paths. B75–B78 continue isolatable heavy-dep PQM leaves (pilot,
+ * orchestration, estate, bind-assurance).
  *
  * Normative separations for this slice:
  * - **Planning ≠ execution**
@@ -45,6 +45,8 @@ export const CRI_TRANSFORM_PQM_LEAF_ORCHESTRATION_SLICE =
   "CRI-TRANSFORM-01-B76" as const;
 export const CRI_TRANSFORM_PQM_LEAF_ESTATE_SLICE =
   "CRI-TRANSFORM-01-B77" as const;
+export const CRI_TRANSFORM_PQM_LEAF_BIND_ASSURANCE_SLICE =
+  "CRI-TRANSFORM-01-B78" as const;
 
 export const CRI_PQM_CAPABILITY_ID = "CRI-PQM" as const;
 
@@ -398,6 +400,33 @@ export const CRI_PQM_LEAF_EXTRACT_ESTATE = {
 
 export type CriPqmLeafExtractEstateStatus =
   typeof CRI_PQM_LEAF_EXTRACT_ESTATE.status;
+export const CRI_PQM_LEAF_EXTRACT_BIND_ASSURANCE = {
+  slice: CRI_TRANSFORM_PQM_LEAF_BIND_ASSURANCE_SLICE,
+  ledgerTask: "TX-P5-PQM",
+  batchId: "TX-B78-001",
+  capabilityId: CRI_PQM_CAPABILITY_ID,
+  moduleId: "bind-assurance",
+  fromPath: "migration/readiness/bind-assurance.ts",
+  toPath: "capabilities/pqc_migration/bind-assurance.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+  /** Local-first demo bind is not a production cutover grant. */
+  bindImpliesCutover: false,
+  /** Bind does not authorize production migrate / key rotation. */
+  bindAuthorizesProductionMigration: false,
+  /** Not production readiness or fleet orchestration. */
+  bindImpliesProductionReadiness: false,
+  bindImpliesFleetOrchestration: false,
+  /** Does not invent ACCEPTED_RISK owners or reopen EXTERNAL_HOLD. */
+  inventsAcceptedRiskOwners: false,
+} as const;
+
+export type CriPqmLeafExtractBindAssuranceStatus =
+  typeof CRI_PQM_LEAF_EXTRACT_BIND_ASSURANCE.status;
 
 /** Hard-false helpers for cross-capability consumers. */
 export function planningImpliesExecution(

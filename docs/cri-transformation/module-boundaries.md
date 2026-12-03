@@ -346,8 +346,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B77 follow-on (TX-P5-PQM third isolatable heavy-dep leaf — `estate`)
 
-`TX-P5-PQM` / `TX-B77-001` — third isolatable heavy-dep PQM leaf: SoT for lab/representative enterprise estate coherence assessment moves to `capabilities/pqc_migration/estate.ts`; `migration/estate/assess-enterprise.ts` becomes a compatibility re-export. Chosen as next smallest safely reversible (estate 212 lines vs bind-assurance 224); **execution skipped** as cutover-adjacent. Estate ≠ production cutover / migrate authorization; does not invent ACCEPTED_RISK owners. Deferred discovery remains under `migration/discovery/`.
+`TX-P5-PQM` / `TX-B77-001` — third isolatable heavy-dep PQM leaf: SoT for lab/representative enterprise estate coherence assessment moves to `capabilities/pqc_migration/estate.ts`; `migration/estate/assess-enterprise.ts` becomes a compatibility re-export. Chosen as next smallest safely reversible (estate 212 lines vs bind-assurance 224); **execution skipped** as cutover-adjacent. Estate ≠ production cutover / migrate authorization; does not invent ACCEPTED_RISK owners. Deferred discovery remains under `migration/discovery/`. **IR PASS** on `3f2c739`.
 
-## Next authorized slice (after B77 IR)
+## B78 follow-on (TX-P5-PQM fourth isolatable heavy-dep leaf — `bind-assurance`)
 
-Prefer next isolatable heavy-dep PQM leaf if READY (remaining: bind-assurance / execution — pick smallest safely reversible; treat execution as cutover-adjacent and skip unless clearly reversible guidance-only). If neither READY, prefer TX-P8-APP thin apps follow-on or other authorized track. Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B78-001` — fourth isolatable heavy-dep PQM leaf: SoT for local-first readiness→assurance demo bind moves to `capabilities/pqc_migration/bind-assurance.ts`; `migration/readiness/bind-assurance.ts` becomes a compatibility re-export. Bind ≠ production readiness / fleet orchestration / cutover / migrate authorization; does not invent ACCEPTED_RISK owners. Deferred assurance remains under `migration/assurance/`; `run-demo` stays under `migration/readiness/`. **execution skipped** as cutover-adjacent.
+
+## Next authorized slice (after B78 IR)
+
+Isolatable non-execution heavy-dep PQM leaves exhausted (execution remains cutover-adjacent — skip unless clearly reversible guidance-only). Prefer **TX-P8-APP** thin apps follow-on if READY, or other authorized track. Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

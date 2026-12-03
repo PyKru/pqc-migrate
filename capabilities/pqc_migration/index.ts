@@ -1,6 +1,6 @@
 /**
  * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B54 +
- * B75–B77 leaves).
+ * B75–B78 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -10,12 +10,14 @@
  * rollback guidance + round-trip validation proof + validation suite +
  * checkpoint verify + target workflow plans + readiness evidence types +
  * lab pilot validation + dry-run orchestrator job controls + lab estate
- * assessment** only. Execution / cutover APIs (`migration/execution`) and full
- * recovery backup stay off the façade surface — planning ≠ execution ≠
- * production cutover. Pilot / orchestration / estate ≠ production cutover /
- * migrate authorization; orchestration does not close the
- * production-orchestration gap. `resumeOrchestrator` remains available from
- * the leaf path for recovery drills, not as a cutover grant on this façade.
+ * assessment + local-first readiness→assurance bind** only. Execution /
+ * cutover APIs (`migration/execution`) and full recovery backup stay off the
+ * façade surface — planning ≠ execution ≠ production cutover. Pilot /
+ * orchestration / estate / bind-assurance ≠ production cutover / migrate
+ * authorization; orchestration does not close the production-orchestration
+ * gap; bind ≠ production readiness / fleet orchestration.
+ * `resumeOrchestrator` remains available from the leaf path for recovery
+ * drills, not as a cutover grant on this façade.
  */
 
 export {
@@ -35,6 +37,7 @@ export {
   CRI_TRANSFORM_PQM_LEAF_PILOT_SLICE,
   CRI_TRANSFORM_PQM_LEAF_ORCHESTRATION_SLICE,
   CRI_TRANSFORM_PQM_LEAF_ESTATE_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_BIND_ASSURANCE_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
@@ -52,6 +55,7 @@ export {
   CRI_PQM_LEAF_EXTRACT_PILOT,
   CRI_PQM_LEAF_EXTRACT_ORCHESTRATION,
   CRI_PQM_LEAF_EXTRACT_ESTATE,
+  CRI_PQM_LEAF_EXTRACT_BIND_ASSURANCE,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -73,6 +77,7 @@ export type {
   CriPqmLeafExtractPilotStatus,
   CriPqmLeafExtractOrchestrationStatus,
   CriPqmLeafExtractEstateStatus,
+  CriPqmLeafExtractBindAssuranceStatus,
 } from "./boundary";
 
 /** B48 leaf extract — dual-inventory Model A labels (no Model B merge; ADR 0002). */
@@ -228,3 +233,13 @@ export type {
   EnterpriseEstateAssessment,
   EnterpriseEstateAssessOptions,
 } from "./estate";
+
+/**
+ * B78 leaf extract — local-first readiness→assurance bind (not production
+ * readiness / fleet orchestration / cutover).
+ */
+export { bindReadinessToAssurance } from "./bind-assurance";
+export type {
+  ReadinessAssuranceBindOptions,
+  ReadinessAssuranceBindResult,
+} from "./bind-assurance";

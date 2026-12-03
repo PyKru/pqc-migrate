@@ -54,7 +54,8 @@ describe("ASSURE-P01 tip honesty", () => {
   });
 
   it("readiness bind limitation no longer claims ASSURE-P01-IR remains open", () => {
-    const bind = readRepo("migration/readiness/bind-assurance.ts");
+    // B78: SoT moved to capabilities/pqc_migration/bind-assurance.ts
+    const bind = readRepo("capabilities/pqc_migration/bind-assurance.ts");
     expect(bind).toMatch(/PASS_WITH_LIMITATIONS/);
     expect(bind).not.toMatch(/remains open/);
   });
