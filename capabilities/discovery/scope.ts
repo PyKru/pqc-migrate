@@ -115,6 +115,7 @@ export function buildDiscoveryScope(input: DiscoveryScopeInput = {}): DiscoveryS
     "ssh",
     "kubernetes-tls",
     "tls-config",
+    "apache-tls",
   ];
   let includeCollectors =
     input.includeCollectors ?? [...defaultCollectors];

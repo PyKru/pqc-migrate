@@ -80,6 +80,7 @@ export const REGISTERED_COLLECTOR_IDS = [
   "ssh",
   "kubernetes-tls",
   "tls-config",
+  "apache-tls",
   "passive-network",
 ] as const;
 
@@ -102,6 +103,7 @@ export const CONFORMANCE_MATRIX: Record<
     ssh: "universal",
     "kubernetes-tls": "universal",
     "tls-config": "universal",
+    "apache-tls": "universal",
     "passive-network": "universal",
   },
   C2_provenance: {
@@ -112,6 +114,7 @@ export const CONFORMANCE_MATRIX: Record<
     ssh: "universal", // ENGINEERING-01 / COLLECT-02 family overlay
     "kubernetes-tls": "universal", // COLLECT-02
     "tls-config": "universal", // COLLECT-03
+    "apache-tls": "universal", // CRI-DISCOVERY-APACHE-TLS-01
     "passive-network": "unsupported",
   },
   C3_evidence_integrity: {
@@ -122,6 +125,7 @@ export const CONFORMANCE_MATRIX: Record<
     ssh: "universal",
     "kubernetes-tls": "universal",
     "tls-config": "universal",
+    "apache-tls": "universal",
     "passive-network": "collector-specific", // telemetry artifact hash
   },
   C4_evidence_state: {
@@ -132,6 +136,7 @@ export const CONFORMANCE_MATRIX: Record<
     ssh: "universal",
     "kubernetes-tls": "universal",
     "tls-config": "universal",
+    "apache-tls": "universal",
     "passive-network": "universal",
   },
   C5_confidence: {
@@ -142,6 +147,7 @@ export const CONFORMANCE_MATRIX: Record<
     ssh: "universal",
     "kubernetes-tls": "universal",
     "tls-config": "universal",
+    "apache-tls": "universal",
     "passive-network": "universal",
   },
   C6_secret_safety: {
@@ -152,6 +158,7 @@ export const CONFORMANCE_MATRIX: Record<
     ssh: "universal",
     "kubernetes-tls": "universal",
     "tls-config": "universal",
+    "apache-tls": "universal",
     "passive-network": "universal",
   },
   C7_resource_safety: {
@@ -162,6 +169,7 @@ export const CONFORMANCE_MATRIX: Record<
     ssh: "universal",
     "kubernetes-tls": "universal",
     "tls-config": "universal",
+    "apache-tls": "universal",
     "passive-network": "universal",
   },
   C8_idempotency_duplicates: {
@@ -172,6 +180,7 @@ export const CONFORMANCE_MATRIX: Record<
     ssh: "universal",
     "kubernetes-tls": "universal",
     "tls-config": "universal",
+    "apache-tls": "universal",
     "passive-network": "universal",
   },
   C9_failure_partial: {
@@ -182,6 +191,7 @@ export const CONFORMANCE_MATRIX: Record<
     ssh: "universal",
     "kubernetes-tls": "universal",
     "tls-config": "universal",
+    "apache-tls": "universal",
     "passive-network": "universal",
   },
 };

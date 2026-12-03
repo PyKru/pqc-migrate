@@ -73,6 +73,7 @@ describe(CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE, () => {
     const ids = listCollectors().map((c) => c.id).sort();
     expect(ids).toEqual(
       [
+        "apache-tls",
         "certificates",
         "dependencies",
         "kubernetes-tls",

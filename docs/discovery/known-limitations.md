@@ -8,7 +8,8 @@ Accuracy hardening Independent Review (`DISC-ACCURACY-IR`) closed **PASS_WITH_LI
 | Source patterns | Narrow JS/TS/Python/Go/Java heuristics — not universal SAST (L-DISC-IR-04: no AST/reachability) |
 | Dependencies inferred | Manifest presence ≠ runtime use |
 | SSH config ≠ session | Declared algorithms only |
-| No live cloud / live K8s API collectors | Load balancers / ACM / **live** Kubernetes API inventory not implemented (ADV-DISC-009). Distinct from filesystem `kubernetes-tls` (Secret YAML on disk — implemented, COLLECT-02) and `tls-config` (declared terminator config — implemented, COLLECT-03). Do not equate “no live K8s API” with “no K8s Secret filesystem collector.” |
+| No live cloud / live K8s API collectors | Load balancers / ACM / **live** Kubernetes API inventory not implemented (ADV-DISC-009). Distinct from filesystem `kubernetes-tls` (Secret YAML on disk — implemented, COLLECT-02), `tls-config` (nginx/HAProxy declared terminator config — COLLECT-03), and `apache-tls` (Apache/`httpd` SSL config — CRI-DISCOVERY-APACHE-TLS-01). Do not equate “no live K8s API” with “no K8s Secret filesystem collector.” |
+| Apache Include exotic forms | `apache-tls` resolves bounded `Include`/`IncludeOptional` only; shell/env/`..` escapes refused; deep/exotic maps may yield honest partial — not complete httpd dump equivalence |
 | Precision/recall | Corpus v1 floor only (L-DISC-IR-05); no production accuracy claim |
 | TLS advertise vs negotiate | Probe observes negotiated/accepted suites under budget — not full server capability matrix; probe-accepted flagged non-advertisement (L-DISC-IR-01 residual class) |
 | TLS 1.3 KEX group | Node inventory probe does not expose selected named group; KEX may remain unknown while cert PK is recorded |

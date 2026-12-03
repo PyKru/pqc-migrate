@@ -17,6 +17,7 @@ import type {
   DiscoveryObservation,
 } from "../types";
 import {
+  FIXTURE_APACHE_TLS,
   FIXTURE_NGINX_TLS,
   FIXTURE_PACKAGE_JSON,
   FIXTURE_PRIVATE_KEY_PEM,
@@ -165,6 +166,7 @@ const BAND_PEAK: Record<string, number> = {
   ssh: 0.85,
   "kubernetes-tls": 0.9,
   "tls-config": 0.7,
+  "apache-tls": 0.7,
   "passive-network": 0.85,
 };
 
@@ -434,6 +436,29 @@ export const CONFORMANCE_ADAPTERS: CollectorConformanceAdapter[] = [
         goodContents: FIXTURE_NGINX_TLS,
         privateRel: "with-key.conf",
         oversizedRel: "huge.conf",
+        oversizedBytes: 4096,
+      });
+    },
+  },
+  {
+    collectorId: "apache-tls",
+    mode: "offline-live",
+    profile: {
+      collectorId: "apache-tls",
+      expectedObservationKinds: ["PARSED_FROM_CONFIGURATION"],
+      expectedCollectionSourceKind: "filesystem_apache_tls",
+      requiresSharedProvenance: true,
+      allowedConfidenceBands: ["tls-config-declared"],
+      maxConfidence: BAND_PEAK["apache-tls"]!,
+      fingerprintMode: "file-bytes",
+    },
+    exemptions: baseExemptionsNone(),
+    async prepareFixture(tmpRoot) {
+      return prepareFsCommon(tmpRoot, {
+        goodRel: "apache-tls/ssl.conf",
+        goodContents: FIXTURE_APACHE_TLS,
+        privateRel: "apache-tls/with-key.conf",
+        oversizedRel: "apache-tls/huge.conf",
         oversizedBytes: 4096,
       });
     },

@@ -15,6 +15,7 @@ Mission pack: [`../discovery-operator-sot-01/`](../discovery-operator-sot-01/).
 | ssh | **Implemented + tested** | `*.pub`, known_hosts, ssh_config | PARSED_FROM_CONFIGURATION | Refuses private key material |
 | kubernetes-tls | **Implemented + tested** (CRI-COLLECT-02) | Local `kubernetes.io/tls` Secret YAML/JSON under scoped roots | PARSED_FROM_CONFIGURATION | **Filesystem Secret manifests only** — not live K8s API. Verified: `collectionSourceKind=filesystem_k8s_tls`; parses `tls.crt` public material; refuses `tls.key`; Option A `sharedProvenance` overlay; confidence band `k8s-tls-secret-parse`. Does **not** invent cluster endpoints, negotiated TLS, or cloud inventory from fixtures. Operator: `../cri-collect-02/operator.md` |
 | tls-config | **Implemented + tested** (CRI-COLLECT-03) | Local nginx / HAProxy `.conf`/`.cfg` under scoped roots | PARSED_FROM_CONFIGURATION | **Declared terminator config only**. Verified: `collectionSourceKind=filesystem_tls_config`; emits declared protocols/ciphers and cert/key **path refs**; does **not** open those paths; not negotiated handshake; not live K8s/cloud. Confidence band `tls-config-declared`. Operator: `../cri-collect-03/operator.md` |
+| apache-tls | **Implemented + tested** (CRI-DISCOVERY-APACHE-TLS-01 / K3-04) | Local Apache/`httpd` `.conf` under scoped roots (bounded `Include`/`IncludeOptional`) | PARSED_FROM_CONFIGURATION | **Declared Apache SSL config only**. Verified: `collectionSourceKind=filesystem_apache_tls`; mission-closed SSL directives; cert/key **path refs not opened**; shell/env Includes refused; not negotiated handshake; not live K8s/cloud. Confidence band `tls-config-declared`. Operator: `../cri-discovery-apache-tls-01/operator-guide.md` |
 | passive-network | **Implemented + tested** | Local Zeek / Suricata / NetFlow / normalized roots | PARSED_FROM_TELEMETRY | No outbound I/O; NetFlow alone ≠ TLS. Independent review: `READY_AFTER_REMEDIATION` — see `passive-network-independent-review.md` |
 | cloud / live K8s API | **Not implemented** | — | — | Architecture reserved (ADV-DISC-009). Distinct from filesystem `kubernetes-tls` |
 
@@ -24,7 +25,7 @@ All collectors report structured `CollectorFailure` entries without aborting the
 
 | Mode | What it is | Tip status |
 |------|------------|------------|
-| Resource / config inspection | Parse local Secret YAML or TLS terminator config on disk | `kubernetes-tls`, `tls-config` **implemented** |
+| Resource / config inspection | Parse local Secret YAML or TLS terminator config on disk | `kubernetes-tls`, `tls-config`, `apache-tls` **implemented** |
 | Live endpoint probe | Authorized handshake to explicit `host:port` | `tls-endpoint` implemented; live correctness EXTERNAL R1 |
 | Negotiation observation | What a probe or telemetry actually negotiated | tls-endpoint / passive-network — **not** inferred from static config fixtures |
 | Cloud / live cluster inventory | Cloud APIs, kube API, ACM, LB crypto inventory | **Not implemented** (ADV-DISC-009) |

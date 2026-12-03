@@ -16,6 +16,7 @@ import { kubernetesTlsCollector } from "../../discovery/collectors/kubernetes-tl
 import { passiveNetworkCollector } from "../../discovery/collectors/passive-network";
 import { sourceCodeCollector } from "../../discovery/collectors/source-code";
 import { sshCollector } from "../../discovery/collectors/ssh";
+import { apacheTlsCollector } from "../../discovery/collectors/apache-tls";
 import { tlsConfigCollector } from "../../discovery/collectors/tls-config";
 import { tlsEndpointCollector } from "../../discovery/collectors/tls-endpoint";
 import { deriveCollectorExecutionState } from "./execution-state";
@@ -43,6 +44,7 @@ const REGISTRY: DiscoveryCollector[] = [
   sshCollector,
   kubernetesTlsCollector,
   tlsConfigCollector,
+  apacheTlsCollector,
   passiveNetworkCollector,
 ];
 
