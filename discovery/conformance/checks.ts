@@ -324,11 +324,35 @@ export function checkC3EvidenceIntegrity(
         );
       }
     }
+    // Normative C3: contentFingerprint must equal independently hashed fixture
+    // file bytes (Zeek/Suricata adapters set sourceArtifactHash = sha256(buf)).
+    const sources = fixture.fingerprintSources ?? [];
+    if (sources.length === 0) {
+      return finding(
+        "C3_evidence_integrity",
+        adapter.collectorId,
+        false,
+        "adapter missing fingerprintSources for telemetry-artifact-hash mode",
+      );
+    }
+    for (const src of sources) {
+      const raw = readFileSync(src.absolutePath);
+      const expected = fingerprintBytes(raw);
+      const hit = evidence.some((e) => e.contentFingerprint === expected);
+      if (!hit) {
+        return finding(
+          "C3_evidence_integrity",
+          adapter.collectorId,
+          false,
+          `telemetry fingerprint does not match independent digest of ${src.sourceReferenceSubstring}`,
+        );
+      }
+    }
     return finding(
       "C3_evidence_integrity",
       adapter.collectorId,
       true,
-      "telemetry artifact hashes present (64-hex)",
+      "telemetry artifact hashes match independent fixture file digests",
     );
   }
 

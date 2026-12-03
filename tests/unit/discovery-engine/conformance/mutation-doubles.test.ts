@@ -115,6 +115,45 @@ describe("CRI-COLLECT-04 mutation doubles", () => {
     );
   });
 
+  it("fails fingerprint_mismatch on passive-network C3 (forged 64-hex ≠ fixture digest)", () => {
+    const adapter = requireAdapter("passive-network");
+    expect(adapter.profile.fingerprintMode).toBe("telemetry-artifact-hash");
+    const c = ctx();
+    const fixtureFile = path.join(c.scope.filesystemRoots[0]!, "ssl.jsonl");
+    const fixtureBytes = '{"ts":1,"version":"TLSv12","cipher":"TLS_AES_128_GCM_SHA256"}\n';
+    writeFileSync(fixtureFile, fixtureBytes);
+    const forged = fingerprintBytes("totally-wrong-bytes");
+    expect(forged).toMatch(/^[0-9a-f]{64}$/);
+    expect(forged).not.toBe(fingerprintBytes(Buffer.from(fixtureBytes)));
+
+    // Shape a passive observation with valid 64-hex that does NOT bind fixture bytes.
+    const result = mutantCollect("none", c);
+    const obs = result.observations[0]!;
+    obs.asset.observationKind = "PARSED_FROM_TELEMETRY";
+    const ev = obs.asset.evidence[0]!;
+    ev.collectorId = "passive-network";
+    ev.observationKind = "PARSED_FROM_TELEMETRY";
+    ev.method = "zeek:tls-handshake";
+    ev.sourceReference = fixtureFile;
+    ev.contentFingerprint = forged;
+    ev.confidenceBand = "telemetry-established";
+    ev.confidence = 0.85;
+    delete ev.sharedProvenance;
+    delete ev.collectionSourceKind;
+    result.collectorId = "passive-network";
+
+    const finding = checkC3EvidenceIntegrity(adapter, result, {
+      fingerprintSources: [
+        {
+          sourceReferenceSubstring: "ssl.jsonl",
+          absolutePath: fixtureFile,
+        },
+      ],
+    });
+    expect(finding.ok).toBe(false);
+    expect(finding.detail).toMatch(/independent digest/i);
+  });
+
   it("fails on key_leak", () => {
     const adapter = requireAdapter("certificates");
     const result = mutantCollect("key_leak", ctx());

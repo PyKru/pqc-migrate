@@ -32,7 +32,7 @@ Expected behavior is derived from COLLECT-01/02/03 + discovery SPI + independent
 |---|---|---|
 | C1 | Determinism | Same offline fixtures → same `observationId` set across two collects |
 | C2 | Provenance | Option A: `sharedProvenance` present; `sourceKind` is shared enum (never `collectionSourceKind`); `provenanceImpliesCertification === false` |
-| C3 | Evidence integrity | `contentFingerprint` matches independently computed digest of fixture binding inputs |
+| C3 | Evidence integrity | `contentFingerprint` matches independently computed digest of fixture binding inputs (file-bytes / derived-string / **telemetry-artifact-hash = sha256(fixture file bytes)** — never format-only 64-hex) |
 | C4 | Evidence-state | `observationKind` within profile; no illegal promotion (e.g. tls-config → `DIRECTLY_OBSERVED`) |
 | C5 | Confidence | Ordinal band ceilings from `calibrateConfidence`; no inflation |
 | C6 | Secret safety | No private-key PEM / custody MAC on observation surfaces |

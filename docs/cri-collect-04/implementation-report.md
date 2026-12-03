@@ -36,11 +36,11 @@
 
 ### Tests
 
-| Suite | Path | Count (this change) |
+| Suite | Path | Count |
 |---|---|---|
 | Conformance harness | `tests/unit/discovery-engine/conformance/conformance-harness.test.ts` | 5 |
-| Mutation doubles | `tests/unit/discovery-engine/conformance/mutation-doubles.test.ts` | 13 |
-| **Total** | `npm run test:discovery:conformance` | **18** |
+| Mutation doubles | `tests/unit/discovery-engine/conformance/mutation-doubles.test.ts` | 14 |
+| **Total** | `npm run test:discovery:conformance` | **19** |
 
 ### CI / scripts
 
@@ -55,7 +55,7 @@
 | source-code | C2, C3 | No Option A; derived-string fingerprint (still independently verified) |
 | dependencies | C2, C3 | No Option A; derived `file:name` fingerprint |
 | kubernetes-tls | C3 | When no observation emits, integrity N/A; partial/malformed honesty covers |
-| passive-network | C2, C3 | No Option A; telemetry artifact hash presence check |
+| passive-network | C2 | No Option A overlay. **C3** is collector-specific but independently verified: `contentFingerprint` must equal sha256 of fixture telemetry file bytes (`fingerprintSources`) — not format-only 64-hex (B1 remediation). |
 
 Unsupported matrix cells **always** have an explicit exemption — silent skips are refused by the inventory test.
 

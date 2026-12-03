@@ -10,7 +10,8 @@ Defects are injected via **doubles** (`discovery/conformance/doubles.ts`). Produ
 | `confidence_inflation` | C5 | **FAIL** — confidence `0.999` > band ceiling `0.95` |
 | `state_promotion` | C4 | **FAIL** — tls-config profile rejects `DIRECTLY_OBSERVED` |
 | `unstable_ids` | C1 | **FAIL** — two collects yield different observationIds |
-| `fingerprint_mismatch` | C3 | **FAIL** — evidence fp ≠ independent file-bytes digest |
+| `fingerprint_mismatch` | C3 | **FAIL** — evidence fp ≠ independent file-bytes digest (certificates profile) |
+| `fingerprint_mismatch` (passive-network profile) | C3 | **FAIL** — forged valid 64-hex ≠ independent sha256 of fixture `ssl.jsonl` bytes (B1) |
 | `key_leak` | C6 | **FAIL** — private-key PEM in notes |
 | `incomplete_as_complete` | C9 | **FAIL** — `status: failed` + `code: OK` |
 | `duplicates` | C8 | **FAIL** — duplicate observationIds in one collect |
@@ -24,4 +25,4 @@ Baseline double (`defect: none`) passes C2/C5/C6 for the certificates profile.
 npm run test:discovery:conformance
 ```
 
-Mutation cases live in `tests/unit/discovery-engine/conformance/mutation-doubles.test.ts` (13 tests including coverage inventory).
+Mutation cases live in `tests/unit/discovery-engine/conformance/mutation-doubles.test.ts` (14 tests including coverage inventory + passive-network C3 B1 proof).

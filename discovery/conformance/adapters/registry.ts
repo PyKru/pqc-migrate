@@ -451,12 +451,8 @@ export const CONFORMANCE_ADAPTERS: CollectorConformanceAdapter[] = [
           "Option A sharedProvenance overlay not contracted for passive-network.",
         normativeRef: "discovery/conformance/matrix.ts#C2",
       },
-      {
-        checkId: "C3_evidence_integrity",
-        reason:
-          "Fingerprint is telemetry sourceArtifactHash (collector-specific); verified as 64-hex present when observations emit.",
-        normativeRef: "docs/discovery/passive-network-evidence-integrity.md",
-      },
+      // C3 is collector-specific (telemetry-artifact-hash) but independently
+      // verified against fixture file bytes — no exemption.
     ],
     async prepareFixture(tmpRoot) {
       const root = path.join(tmpRoot, "zeek");
