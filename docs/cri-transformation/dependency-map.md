@@ -86,6 +86,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Assurance capability façade (TX-P6-ASR) | `capabilities/assurance/` → `cvr/` SoT (evidence isolation/identity/auth preserved; no verdict rewrite) | `capabilities/assurance/` |
 | CRI-Resilience / posture capability façade (TX-P7-RES) | `capabilities/resilience_posture/` → risk-posture + maturity leaf + `migration/assessment` SoT (not certification) | `capabilities/resilience_posture/` |
 | CRI-Resilience maturity leaf (B67) | `capabilities/resilience_posture/maturity.ts` SoT; `engines/risk/maturity.ts` compatibility re-export (maturity ≠ certification) | `capabilities/resilience_posture/` |
+| CRI-Resilience risk-engine leaf (B68) | `capabilities/resilience_posture/risk-engine.ts` SoT; `engines/risk/index.ts` compatibility re-export (risk engine ≠ certification/cutover) | `capabilities/resilience_posture/` |
 | Apps CLI thin entry (TX-P8-APP) | `apps/cli/` → capability façades; legacy `cli/pqc-migrate.ts` remains working CLI SoT (no rewrite) | `apps/cli/` |
 | CRI-RI errors leaf (B18) | `capabilities/ri/errors.ts` SoT; `cri/errors.ts` compatibility re-export | `capabilities/ri/` |
 | CRI-RI ids leaf (B19) | `capabilities/ri/ids.ts` SoT; `cri/ids.ts` compatibility re-export | `capabilities/ri/` |
@@ -212,4 +213,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B64 tip (`dc4405d`) | **513** | + `cvr→capabilities` phase-3-kickoff-gate compat (+2) (TX-P6-ASR tenth leaf) |
 | B65 tip (`49bca34`) | **515** | + `cvr→capabilities` phase-3-residual-disposition compat (+2) (TX-P6-ASR eleventh leaf) |
 | B66 tip (`773d746`) | **516** | + `cvr→capabilities` phase-3-authorization compat (+2); façade retarget off cvr (−1) (TX-P6-ASR twelfth leaf) |
-| B67 tip (expected) | **516** | + `engines→capabilities` maturity compat (+2); façade retarget off engines (−2); net 0 (TX-P7-RES first leaf) |
+| B67 tip (`2242c07`) | **516** | + `engines→capabilities` maturity compat (+2); façade retarget off engines (−2); net 0 (TX-P7-RES first leaf) |
+| B68 tip (expected) | **516** | + `engines→capabilities` risk-engine compat (+2); engines→migration (−2); net 0 (TX-P7-RES second leaf) |

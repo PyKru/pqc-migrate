@@ -1,4 +1,11 @@
-/** Risk Assessment Engine facade. */
+/**
+ * Compatibility re-export (CRI-TRANSFORM-01-B68).
+ *
+ * SoT moved to `capabilities/resilience_posture/risk-engine.ts`. This path
+ * remains for existing importers; do not add new logic here. Risk Assessment
+ * Engine façade only — not certification, not production cutover, not hold
+ * reopen.
+ */
 export {
   assessDiscovery,
   loadRiskWeights,
@@ -11,7 +18,9 @@ export {
   isLongLivedRsaWrap,
   isClassicalOnlyTls,
   isRsaSignatureAuth,
-} from "../../migration/assessment";
+  assessMaturity,
+  MATURITY_LABELS,
+} from "../../capabilities/resilience_posture/risk-engine";
 export type {
   AssessmentReport,
   AssetRisk,
@@ -22,13 +31,7 @@ export type {
   RsaUrgencyBriefing,
   RsaUrgencyInventory,
   RsaUrgencyTopAsset,
-} from "../../migration/assessment";
-export {
-  assessMaturity,
-  MATURITY_LABELS,
-} from "./maturity";
-export type {
   MaturityAssessment,
   MaturityInput,
   MaturityLevel,
-} from "./maturity";
+} from "../../capabilities/resilience_posture/risk-engine";

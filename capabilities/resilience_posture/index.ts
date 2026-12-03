@@ -1,6 +1,6 @@
 /**
  * Resilience / posture capability façade (CRI-TRANSFORM-01-B16 / TX-P7-RES
- * + B67 maturity leaf).
+ * + B67–B68 leaves).
  *
  * Curated re-exports from existing assess/posture SoT + extracted leaves.
  * Not a star-export of engines/ or migration/. Maturity levels are proposed
@@ -11,9 +11,11 @@
 export {
   CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE,
   CRI_TRANSFORM_RESILIENCE_LEAF_MATURITY_SLICE,
+  CRI_TRANSFORM_RESILIENCE_LEAF_RISK_ENGINE_SLICE,
   CRI_RESILIENCE_POSTURE_CAPABILITY_ID,
   CRI_RESILIENCE_POSTURE_EXTRACTION,
   CRI_RESILIENCE_LEAF_EXTRACT_MATURITY,
+  CRI_RESILIENCE_LEAF_EXTRACT_RISK_ENGINE,
   resiliencePostureImpliesCertification,
   resiliencePostureImpliesProductionCutover,
   resiliencePostureImpliesHoldReopen,
@@ -21,6 +23,7 @@ export {
 export type {
   CriResiliencePostureExtractionStatus,
   CriResilienceLeafExtractMaturityStatus,
+  CriResilienceLeafExtractRiskEngineStatus,
 } from "./boundary";
 
 /** Shared operator risk-posture labels (B08 SoT). */
@@ -39,28 +42,25 @@ export type {
   RiskPostureRef,
 } from "../../shared/domain/policy/risk-posture";
 
-/** Estate assessment + legacy posture parse (migration assessment SoT). */
+/**
+ * B68 leaf extract — Risk Assessment Engine façade (estate assessment surface
+ * over PQM assessment SoT + B67 maturity). Not certification / cutover.
+ */
 export {
   DEFAULT_WEIGHTS,
   RISK_POSTURES,
   parseRiskPosture,
   assessDiscovery,
   categorizeRisk,
-} from "../../migration/assessment";
+  assessMaturity,
+  MATURITY_LABELS,
+} from "./risk-engine";
 export type {
   RiskPosture,
   RiskWeights,
   AssessmentReport,
   RiskCategory,
-} from "../../migration/assessment";
-
-/** B67 leaf extract — readiness maturity model (not NIST certification). */
-export {
-  assessMaturity,
-  MATURITY_LABELS,
-} from "./maturity";
-export type {
   MaturityAssessment,
   MaturityInput,
   MaturityLevel,
-} from "./maturity";
+} from "./risk-engine";

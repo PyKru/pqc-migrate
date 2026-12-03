@@ -306,8 +306,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B67 follow-on (TX-P7-RES first leaf extract — `maturity`)
 
-`TX-P7-RES` / `TX-B67-001` — first reversible Resilience leaf extract: SoT for readiness maturity model moves to `capabilities/resilience_posture/maturity.ts`; `engines/risk/maturity.ts` becomes a compatibility re-export. Proposed readiness bands only — never equate with quantum security or NIST / product certification; does not reopen holds or authorize production cutover. ASR top-level clean single-file leaves exhausted; multi-file ASR packages remain deferred.
+`TX-P7-RES` / `TX-B67-001` — first reversible Resilience leaf extract: SoT for readiness maturity model moves to `capabilities/resilience_posture/maturity.ts`; `engines/risk/maturity.ts` becomes a compatibility re-export. Proposed readiness bands only — never equate with quantum security or NIST / product certification; does not reopen holds or authorize production cutover. ASR top-level clean single-file leaves exhausted; multi-file ASR packages remain deferred. **IR PASS** on `2242c07`.
 
-## Next authorized slice (after B67 IR)
+## B68 follow-on (TX-P7-RES second leaf extract — `risk-engine`)
+
+`TX-P7-RES` / `TX-B68-001` — second reversible Resilience leaf extract: SoT for Risk Assessment Engine façade moves to `capabilities/resilience_posture/risk-engine.ts`; `engines/risk/index.ts` becomes a compatibility re-export. Curated estate risk-assessment + maturity surface only — not certification / cutover / hold reopen. Assessment symbols remain PQM SoT via `migration/assessment`; maturity via local B67 leaf. Shared `risk-posture` remains shared-domain SoT.
+
+## Next authorized slice (after B68 IR)
 
 Prefer next clean TX-P7-RES leaf if READY (shared `risk-posture` remains shared-domain SoT). Multi-file ASR (`identity/`, `evidence-broker/`) remain deferred. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
