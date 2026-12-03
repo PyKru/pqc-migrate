@@ -352,6 +352,14 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-P5-PQM` / `TX-B78-001` — fourth isolatable heavy-dep PQM leaf: SoT for local-first readiness→assurance demo bind moves to `capabilities/pqc_migration/bind-assurance.ts`; `migration/readiness/bind-assurance.ts` becomes a compatibility re-export. Bind ≠ production readiness / fleet orchestration / cutover / migrate authorization; does not invent ACCEPTED_RISK owners. Deferred assurance remains under `migration/assurance/`; `run-demo` stays under `migration/readiness/`. **execution skipped** as cutover-adjacent.
 
-## Next authorized slice (after B78 IR)
+## B78 disposition
 
-Isolatable non-execution heavy-dep PQM leaves exhausted (execution remains cutover-adjacent — skip unless clearly reversible guidance-only). Prefer **TX-P8-APP** thin apps follow-on if READY, or other authorized track. Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B78-001` — fourth isolatable heavy-dep PQM leaf (`bind-assurance`) **IR PASS** on `3f596f3`. Isolatable non-execution heavy-dep PQM leaves exhausted; execution remains cutover-adjacent deferred.
+
+## B79 follow-on (TX-P8-APP thin apps — operator-CLI satellite route table)
+
+`TX-P8-APP` / `TX-B79-001` — thin apps/cli follow-on: discovery-only catalog of working `cli/*.ts` satellite SoT paths under `apps/cli/operator-cli-routes.ts`. Does **not** rewrite or relocate working CLI modules. No empty `apps/api` / `apps/web` theater. No mass moves.
+
+## Next authorized slice (after B79 IR)
+
+Prefer further TX-P8-APP thin follow-on if READY (still no working-CLI rewrite / empty sibling theater), or other authorized track. Execution remains cutover-adjacent deferred. Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

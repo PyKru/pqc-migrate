@@ -97,6 +97,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Resilience maturity leaf (B67) | `capabilities/resilience_posture/maturity.ts` SoT; `engines/risk/maturity.ts` compatibility re-export (maturity ≠ certification) | `capabilities/resilience_posture/` |
 | CRI-Resilience risk-engine leaf (B68) | `capabilities/resilience_posture/risk-engine.ts` SoT; `engines/risk/index.ts` compatibility re-export (risk engine ≠ certification/cutover) | `capabilities/resilience_posture/` |
 | Apps CLI thin entry (TX-P8-APP) | `apps/cli/` → capability façades; legacy `cli/pqc-migrate.ts` remains working CLI SoT (no rewrite) | `apps/cli/` |
+| Apps CLI operator routes (B79) | `apps/cli/operator-cli-routes.ts` discovery-only catalog of working `cli/*.ts` SoT paths (no rewrite / no theater) | `apps/cli/` |
 | CRI-RI errors leaf (B18) | `capabilities/ri/errors.ts` SoT; `cri/errors.ts` compatibility re-export | `capabilities/ri/` |
 | CRI-RI ids leaf (B19) | `capabilities/ri/ids.ts` SoT; `cri/ids.ts` compatibility re-export | `capabilities/ri/` |
 | CRI-RI operator-auth leaf (B20) | `capabilities/ri/operator-auth.ts` SoT; `cri/operator-auth.ts` compatibility re-export | `capabilities/ri/` |
@@ -233,4 +234,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B75 tip (`66d2a09` / feat `7784f1c`) | **564** | + `migration→capabilities` pilot compat; + capabilities→migration execution/orchestration; + core/infra pilot deps; net +4 (TX-P5-PQM first isolatable heavy-dep leaf) |
 | B76 tip (`14355b6` / feat `007475f`) | **564** | + `migration→capabilities` orchestration compat; + capabilities→core policy-engine; −2 capabilities→migration (recovery/pilot local retarget); net 0 (TX-P5-PQM second isolatable heavy-dep leaf) |
 | B77 tip (`3f2c739` / feat `bda9df6`) | **568** | + `migration→capabilities` estate compat; + capabilities→migration discovery; + core/engines/infra estate deps; net +4 (TX-P5-PQM third isolatable heavy-dep leaf) |
-| B78 tip (expected) | **573** | + `migration→capabilities` bind-assurance compat; + capabilities→migration assurance (run/verify/subject-binding); net +5 (TX-P5-PQM fourth isolatable heavy-dep leaf) |
+| B78 tip (`3f596f3` / feat `36cccac`) | **573** | + `migration→capabilities` bind-assurance compat; + capabilities→migration assurance (run/verify/subject-binding); net +5 (TX-P5-PQM fourth isolatable heavy-dep leaf) |
+| B79 tip (expected) | **573** | TX-P8-APP thin operator-CLI route table (same-package; net 0 cross-package edges) |
