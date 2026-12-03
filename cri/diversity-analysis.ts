@@ -694,16 +694,8 @@ export function analyzeCryptographicDiversity(
 
   if (input.persist) {
     store.mutate((s) => {
-      const bag = (s as { diversityAnalyses?: Record<string, DiversityAnalysis> })
-        .diversityAnalyses;
-      if (!bag) {
-        (s as { diversityAnalyses?: Record<string, DiversityAnalysis> }).diversityAnalyses =
-          {};
-      }
-      const target = (
-        s as { diversityAnalyses: Record<string, DiversityAnalysis> }
-      ).diversityAnalyses;
-      target[analysis.id] = analysis;
+      if (!s.diversityAnalyses) s.diversityAnalyses = {};
+      s.diversityAnalyses[analysis.id] = analysis;
       store.appendHistory(s, {
         at: createdAt,
         kind: "DIVERSITY_ANALYZED",

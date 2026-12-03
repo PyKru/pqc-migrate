@@ -254,8 +254,9 @@ describe("CRI-00 IR-INT honesty controls", () => {
     } finally {
       if (prevOverride === undefined) delete envMut.CRI_IR_INT_01_LAB_OVERRIDE;
       else envMut.CRI_IR_INT_01_LAB_OVERRIDE = prevOverride;
-      if (prevNode === undefined) delete envMut.NODE_ENV;
-      else envMut.NODE_ENV = prevNode;
+      if (prevNode === undefined) {
+        delete (envMut as { NODE_ENV?: string }).NODE_ENV;
+      } else envMut.NODE_ENV = prevNode;
     }
   });
 
@@ -404,10 +405,10 @@ describe("CRI-00 IR-INT honesty controls", () => {
   it("L-CRCR3-03: public sync ingest options do not expose allowDespiteBrokerRequire", () => {
     const ingestSrc = readRepo("capabilities/assurance/research/ingest.ts");
     expect(ingestSrc).toMatch(
-      /export interface IngestResearchOptions \{[^}]*repoRoot\?: string;[^}]*\}/s,
+      /export interface IngestResearchOptions \{[^}]*repoRoot\?: string;[^}]*\}/,
     );
     expect(ingestSrc).not.toMatch(
-      /export interface IngestResearchOptions \{[^}]*allowDespiteBrokerRequire/s,
+      /export interface IngestResearchOptions \{[^}]*allowDespiteBrokerRequire/,
     );
     expect(ingestSrc).toContain("ingestResearchArtifactInternal");
     expect(ingestSrc).toContain("BrokerStagingIngestOptions");
@@ -523,8 +524,9 @@ describe("CRI-00 IR-INT honesty controls", () => {
         }),
       ).toThrow(/NODE_ENV=production/i);
     } finally {
-      if (prevNode === undefined) delete envMut.NODE_ENV;
-      else envMut.NODE_ENV = prevNode;
+      if (prevNode === undefined) {
+        delete (envMut as { NODE_ENV?: string }).NODE_ENV;
+      } else envMut.NODE_ENV = prevNode;
       if (prevTest === undefined) delete envMut.CVR_IDENTITY_TEST_MODE;
       else envMut.CVR_IDENTITY_TEST_MODE = prevTest;
     }

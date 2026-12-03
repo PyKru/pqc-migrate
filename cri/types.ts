@@ -629,6 +629,13 @@ export interface CriStoreSnapshot {
    * Additive; does not bump cri-srm schema version.
    */
   opsMonitoring?: OpsMonitoringState;
+  /**
+   * CRI-03/04/05 analysis bags — additive overlays; full entity shapes live in
+   * analysis modules. Optional so pre-CRI-03 stores remain loadable.
+   */
+  diversityAnalyses?: Record<string, { id: string }>;
+  hybridAssuranceAnalyses?: Record<string, { id: string }>;
+  agilityAnalyses?: Record<string, { id: string }>;
   corrections: Record<string, CorrectionEvent>;
   history: LifecycleEvent[];
 }
