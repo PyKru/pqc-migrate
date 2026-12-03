@@ -74,11 +74,20 @@ export {
   inventoryAssetIdsEqual,
   isSameInventoryModel,
   refuseCrossModelMerge,
+  CRI_INVENTORY_RECONCILE_SCHEMA_VERSION,
+  CRI_INVENTORY_RECONCILER_VERSION,
+  reconcileDualInventories,
+  assertReconcileHonesty,
 } from "../../discovery/inventory-identity";
 export type {
   InventoryAssetRef,
   InventoryModel,
   InventorySotPath,
+  ModelAReconcileInput,
+  ModelBReconcileInput,
+  InventoryReconcileReport,
+  CrossModelCorrespondence,
+  InventoryPresenceRow,
 } from "../../discovery/inventory-identity";
 
 /** B41 leaf extract — Model B inventory types (no Model A merge). */

@@ -16,3 +16,23 @@ export type {
   InventoryModel,
   InventorySotPath,
 } from "./inventory-identity";
+
+export {
+  CRI_INVENTORY_RECONCILE_SCHEMA_VERSION,
+  CRI_INVENTORY_RECONCILER_VERSION,
+  reconcileDualInventories,
+  assertReconcileHonesty,
+} from "./inventory-reconciliation";
+
+export type {
+  PeerPresence,
+  CorrespondenceStrength,
+  CorrespondenceConfirmation,
+  ModelAReconcileInput,
+  ModelBReconcileInput,
+  CrossModelCorrespondence,
+  InventoryPresenceRow,
+  InventoryReconcileConflict,
+  InventoryReconcileReport,
+  ReconcileDualInventoriesOptions,
+} from "./inventory-reconciliation";

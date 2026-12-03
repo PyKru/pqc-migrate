@@ -32,3 +32,15 @@ CRI-TRANSFORM-01 Phase 2 wants shared asset identity, but a silent merge would:
 - Positive: shared code can pass inventory pointers without inventing a merged type; honesty about duality is enforceable in tests.
 - Trade-off: callers must branch on `model` / `sotPath`; cross-capability joins stay explicit and deferred.
 - Related ledger: `TX-P0-003`, `TX-DEP-004`, `TX-B04-001`.
+
+## Amendment — CRI-DISCOVERY-02 (reconcile without merge)
+
+Status: **Accepted** as an additive honesty contract under this ADR. **Does not** authorize type unification or flipping `crossModelEquivalence` away from `"not_asserted"`.
+
+1. Shared reconcile lives at `shared/domain/assets/inventory-reconciliation.ts`.
+2. Inputs are **projections** (opaque ids + heuristic location/algorithm hints) — not a merged schema.
+3. Output is an `InventoryReconcileReport`: correspondences + peer-presence rows. It **must** set `mergesDualInventory: false` and **must not** carry a merged `assets[]` SoT.
+4. Every correspondence keeps `crossModelEquivalence: "not_asserted"` and `confirmationStatus: "not_confirmed"` (discovered ≠ confirmed; INV-CUST / exposure remain Model B CONFIRMED gates).
+5. Peer absence is encoded only as `peerPresence: "unobserved_in_peer_scan"` with `deletionAsserted: false` (**absence ≠ deletion**).
+6. Same-string ids across models remain unequal (`inventoryAssetIdsEqual` false); `refuseCrossModelMerge` still throws.
+7. Unification (asserted equivalence / single SoT) still requires a further ADR amendment + explicit grant.

@@ -14,7 +14,8 @@ cursor:
 | Branch | `engineering/cri-integrated-platform-evolution` |
 | Phase 2 IR | **VERIFIED_WITH_LIMITATIONS** (+ R1 tip-pin hygiene) |
 | Phase 3 IR (initial) | **REMEDIATION_REQUIRED** @ `2c5ad95` — see [`independent-review.md`](./independent-review.md) |
-| Remediation | **R1–R3 landed** — awaiting re-IR |
+| Remediation | **R1–R3 landed** @ `81891ab` |
+| Phase 3 re-IR | **VERIFIED_WITH_LIMITATIONS** — see [`independent-review-rereview.md`](./independent-review-rereview.md) |
 | Recorded | 2026-12-03T07:42Z (UTC) |
 
 ## What shipped
@@ -65,4 +66,4 @@ tls-endpoint binding · passive-network mass engineering · cloud collectors · 
 
 ## STOP
 
-Await **Independent Review re-check** of remediated tip. **Do not start Phase 4.**
+Phase 3 re-IR **VERIFIED_WITH_LIMITATIONS** @ `81891ab`. Phase 4 authorized under re-IR §5 (reconcile without silent merge).

@@ -22,3 +22,18 @@ export type {
   InventoryModel,
   InventorySotPath,
 } from "../../capabilities/pqc_migration/inventory-identity";
+
+/** CRI-DISCOVERY-02 — reconcile-without-merge (compat re-export). */
+export {
+  CRI_INVENTORY_RECONCILE_SCHEMA_VERSION,
+  CRI_INVENTORY_RECONCILER_VERSION,
+  reconcileDualInventories,
+  assertReconcileHonesty,
+} from "../../capabilities/pqc_migration/inventory-identity";
+export type {
+  ModelAReconcileInput,
+  ModelBReconcileInput,
+  InventoryReconcileReport,
+  CrossModelCorrespondence,
+  InventoryPresenceRow,
+} from "../../capabilities/pqc_migration/inventory-identity";

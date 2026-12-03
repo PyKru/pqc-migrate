@@ -571,6 +571,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "shared/domain/evidence/references.ts",
       "shared/domain/cryptography/parameter-identity.ts",
       "shared/domain/assets/inventory-identity.ts",
+      "shared/domain/assets/inventory-reconciliation.ts",
       "shared/domain/evidence/provenance.ts",
       "shared/domain/standards/registry.ts",
       "shared/domain/policy/authorization.ts",
@@ -601,6 +602,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/shared-domain-evidence.test.ts",
       "tests/unit/cri-transform/parameter-identity.test.ts",
       "tests/unit/cri-transform/inventory-identity.test.ts",
+      "tests/unit/cri-transform/inventory-reconciliation.test.ts",
       "tests/unit/cri-transform/evidence-provenance.test.ts",
       "tests/unit/cri-transform/standards-registry.test.ts",
       "tests/unit/cri-transform/authorization-decision.test.ts",
@@ -924,6 +926,19 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     ],
     notes:
       "Dual Model A/B labels only; ADR 0002 forbids merge without grant. SoT paths remain migration/discovery/types.ts and capabilities/discovery/types.ts (discovery/types.ts compat re-export).",
+    targetHint: "shared/domain/assets/",
+  },
+  {
+    concept: "inventory-reconciliation-without-merge",
+    path: "shared/domain/assets/inventory-reconciliation.ts",
+    symbols: [
+      "InventoryReconcileReport",
+      "reconcileDualInventories",
+      "assertReconcileHonesty",
+      "CRI_INVENTORY_RECONCILE_SCHEMA_VERSION",
+    ],
+    notes:
+      "CRI-DISCOVERY-02: deterministic correspondence/presence report only. mergesDualInventory=false; absence≠deletion; discovered≠confirmed; never flips crossModelEquivalence.",
     targetHint: "shared/domain/assets/",
   },
   {
