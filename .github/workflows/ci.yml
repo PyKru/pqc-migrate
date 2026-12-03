@@ -29,6 +29,20 @@ jobs:
       - name: Build
         run: npm run build
 
+  # CRI-COLLECT-04 — Universal Discovery collector contract conformance (offline)
+  discovery-conformance:
+    name: Discovery collector conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Universal collector conformance + mutation doubles
+        run: npm run test:discovery:conformance
+
   # ADV-DISC-008 — authoritative CycloneDX 1.6 JSON Schema (≠ BENCH-04)
   cbom-schema:
     name: CycloneDX CBOM schema validation
