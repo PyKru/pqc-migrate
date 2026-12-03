@@ -153,11 +153,11 @@ Feature SoT: [`docs/cri-docs-01/documentation-truth-matrix.md`](./docs/cri-docs-
 
 ## Testing and verification
 
-Measured on tip **`d5a04f9`** (re-run before citing): **1186** passed · **3** skipped · **196** files (`npm test`).
+Measured on tip **`5e6af1b`** (re-run before citing): **1256** passed · **0** skipped · **203** files (`npm test`).
 
 | Area | Command | Tip probe |
 |------|---------|-----------|
-| Full suite | `npm test` | 1186 / 3 skipped |
+| Full suite | `npm test` | 1256 / 0 skipped |
 | Module boundaries | `npm run boundaries` | edges **580** / Phase-0 **352**; unexpected empty |
 | P0.1 containment | `npm run test:assurance:p0-1` | **19/19** |
 | Migration readiness | `npm run demo:migration-readiness` | **26/26** |

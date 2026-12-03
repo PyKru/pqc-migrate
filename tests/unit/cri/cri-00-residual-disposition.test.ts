@@ -113,7 +113,8 @@ describe("CRI-00 residual disposition honesty lock", () => {
     expect(honesty).toMatch(/N-CRCR7-02/);
     expect(honesty).toMatch(/N-CRCR7-03/);
     expect(honesty).toMatch(/evd-\[0-9a-f\]\{32\}|evd-\[hex32\]|broker-shaped/i);
-    expect(honesty).toMatch(/39\s+pass(?:ed)?\s*\/\s*3\s+skip/i);
+    // Historical 39/3 skip residual closed for suite skips; tip locks 42/0.
+    expect(honesty).toMatch(/42\s+pass(?:ed)?\s*\/\s*0\s+skip/i);
   });
 
   it("L-CRCR3-04: package.json does not suite-wide set LAB_OVERRIDE", () => {
@@ -377,10 +378,9 @@ describe("CRI-00 IR-INT honesty controls", () => {
     ).toThrow(/LAB_ONLY_NOT_CRYPTOGRAPHIC_CUSTODY/i);
   });
 
-  it("N-CRCR7-03: related TBEAR + medium-hardening packs re-run (39 pass / 3 skip)", () => {
+  it("N-CRCR7-03: related TBEAR + medium-hardening packs re-run (42 pass / 0 skip)", () => {
     // Soft-note close: lock the related CVR packs that prior IR did not re-run.
-    // Counts are asserted via source presence of the two files + documented honesty;
-    // behavioral re-run is npm scripts below (executed in CI / worker verification).
+    // OS-isolation cases no longer skipIf — sudo fixture; tip is 29+13=42 / 0 skip.
     expect(
       existsSync(
         path.join(REPO, "tests/unit/cvr/phase2-trust-boundary-elimination.test.ts"),
@@ -391,11 +391,17 @@ describe("CRI-00 IR-INT honesty controls", () => {
         path.join(REPO, "tests/unit/cvr/phase2-medium-residual-hardening.test.ts"),
       ),
     ).toBe(true);
+    const tbear = readRepo(
+      "tests/unit/cvr/phase2-trust-boundary-elimination.test.ts",
+    );
+    expect(tbear).not.toMatch(/it\.skipIf\s*\(\s*!hasOsUsers/);
+    expect(tbear).toMatch(/cvr-evidence/);
+    expect(tbear).toMatch(/passwordless sudo|fail closed/i);
     const honesty = readRepo(
       "docs/cvr-01/cri-00/engineering-disposition-honesty.md",
     );
     expect(honesty).toMatch(/N-CRCR7-03/);
-    expect(honesty).toMatch(/39\s+pass(?:ed)?\s*\/\s*3\s+skip/i);
+    expect(honesty).toMatch(/42\s+pass(?:ed)?\s*\/\s*0\s+skip/i);
     expect(honesty).toMatch(
       /phase2-trust-boundary-elimination|test:cvr:tbear/i,
     );

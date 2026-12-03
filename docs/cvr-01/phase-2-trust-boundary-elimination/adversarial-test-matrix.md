@@ -1,7 +1,7 @@
 # Adversarial Test Matrix
 
 **Suite:** `npx vitest run tests/unit/cvr/phase2-trust-boundary-elimination.test.ts`  
-**Result (this freeze):** 29 passed, 0 failed (3 OS-isolation tests may skip if users absent; on this host they ran).
+**Result (this freeze):** 29 passed, 0 failed, 0 skipped. OS-isolation cases (E1/E3/X2) use a sudo-backed temp fixture (`cvr-evidence` / `cvr-worker` + mode `0700` objects); they fail closed if passwordless sudo is unavailable — they are not skipped.
 
 ## Evidence isolation (TB1 / E*)
 
