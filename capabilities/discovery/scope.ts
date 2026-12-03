@@ -12,7 +12,7 @@
 import { existsSync, lstatSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import type { DiscoveryScope } from "../../discovery/types";
+import type { DiscoveryScope } from "./types";
 
 export class DiscoveryScopeError extends Error {
   readonly code = "DISCOVERY_SCOPE" as const;

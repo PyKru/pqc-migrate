@@ -8,7 +8,7 @@
  * Holds unchanged.
  */
 
-import type { ObservationKind, SourceDetectionCategory } from "../../discovery/types";
+import type { ObservationKind, SourceDetectionCategory } from "./types";
 
 export type ConfidenceBand =
   | "direct-x509-parse"

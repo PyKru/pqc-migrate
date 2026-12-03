@@ -9,7 +9,7 @@
  * inventories (ADR 0002). Holds unchanged.
  */
 
-import type { CryptographicAsset } from "../../discovery/types";
+import type { CryptographicAsset } from "./types";
 
 export interface MigrationRecommendation {
   assetId: string;

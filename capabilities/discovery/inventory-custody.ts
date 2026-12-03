@@ -11,7 +11,7 @@
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { createVerifiedArtifactSnapshotSync } from "../../discovery/collectors/passive-network/verified-snapshot";
-import type { CryptographicAsset } from "../../discovery/types";
+import type { CryptographicAsset } from "./types";
 
 function artifactBoundPaths(asset: CryptographicAsset): string[] {
   const paths = new Set<string>();

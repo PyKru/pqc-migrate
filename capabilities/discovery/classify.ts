@@ -14,7 +14,7 @@ import type {
   CryptographicRole,
   QuantumClassification,
   SourceDetectionCategory,
-} from "../../discovery/types";
+} from "./types";
 
 const PK_VULNERABLE = new Set([
   "RSA",

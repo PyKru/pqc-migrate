@@ -9,7 +9,7 @@
  */
 
 import { createHash } from "node:crypto";
-import type { CryptographicAsset, DiscoveryObservation } from "../../discovery/types";
+import type { CryptographicAsset, DiscoveryObservation } from "./types";
 
 /**
  * Stable identity from durable cryptographic / location attributes — not scan order.

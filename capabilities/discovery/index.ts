@@ -1,5 +1,5 @@
 /**
- * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32–B40 leaves).
+ * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32–B41 leaves).
  *
  * Curated re-exports from existing `discovery/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -18,6 +18,7 @@ export {
   CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE,
   CRI_TRANSFORM_DISCOVERY_LEAF_INVENTORY_CUSTODY_SLICE,
   CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_TYPES_SLICE,
   CRI_DISCOVERY_CAPABILITY_ID,
   CRI_DISCOVERY_EXTRACTION,
   CRI_DISCOVERY_LEAF_EXTRACT_SAFE_FS,
@@ -29,6 +30,7 @@ export {
   CRI_DISCOVERY_LEAF_EXTRACT_TLS_SEMANTICS,
   CRI_DISCOVERY_LEAF_EXTRACT_INVENTORY_CUSTODY,
   CRI_DISCOVERY_LEAF_EXTRACT_ORCHESTRATOR,
+  CRI_DISCOVERY_LEAF_EXTRACT_TYPES,
 } from "./boundary";
 export type {
   CriDiscoveryExtractionStatus,
@@ -41,6 +43,7 @@ export type {
   CriDiscoveryLeafExtractTlsSemanticsStatus,
   CriDiscoveryLeafExtractInventoryCustodyStatus,
   CriDiscoveryLeafExtractOrchestratorStatus,
+  CriDiscoveryLeafExtractTypesStatus,
 } from "./boundary";
 
 /** B32 leaf extract — TOCTOU-safe filesystem helpers SoT now lives here. */
@@ -74,6 +77,27 @@ export type {
   InventoryModel,
   InventorySotPath,
 } from "../../discovery/inventory-identity";
+
+/** B41 leaf extract — Model B inventory types (no Model A merge). */
+export {
+  DISCOVERY_SCHEMA_VERSION,
+  DISCOVERY_PACKAGE_VERSION,
+} from "./types";
+export type {
+  ObservationKind,
+  SourceDetectionCategory,
+  CryptographicRole,
+  AssetType,
+  AlgorithmFamily,
+  QuantumClassification,
+  CollectionStatus,
+  DiscoveryEvidence,
+  CryptographicAsset,
+  CollectorFailure,
+  DiscoveryObservation,
+  DiscoveryRunResult,
+  DiscoveryScope,
+} from "./types";
 
 /** B40 leaf extract — multi-collector orchestration (local-first; no silent upload). */
 export { listCollectors, runDiscovery } from "./orchestrator";

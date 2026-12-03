@@ -198,8 +198,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B40 follow-on (TX-P4-DISC ninth leaf extract — `orchestrator`)
 
-`TX-P4-DISC` / `TX-B40-001` — ninth reversible discovery leaf extract: SoT for multi-collector discovery orchestration moves to `capabilities/discovery/orchestrator.ts`; `discovery/orchestrator.ts` becomes a compatibility re-export. Local-first; TLS still requires authorizeTls; private keys never collected. Façade retargets to local leaf SoT.
+`TX-P4-DISC` / `TX-B40-001` — ninth reversible discovery leaf extract: SoT for multi-collector discovery orchestration moves to `capabilities/discovery/orchestrator.ts`; `discovery/orchestrator.ts` becomes a compatibility re-export. Local-first; TLS still requires authorizeTls; private keys never collected. Façade retargets to local leaf SoT. **IR PASS** on `1c685a5`.
 
-## Next authorized slice (after B40 IR)
+## B41 follow-on (TX-P4-DISC tenth leaf extract — `types`)
 
-Prefer next reversible single-module extraction under an existing capability façade (discovery or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P4-DISC` / `TX-B41-001` — tenth reversible discovery leaf extract: SoT for Model B discovery inventory types moves to `capabilities/discovery/types.ts`; `discovery/types.ts` becomes a compatibility re-export. Does **not** merge Model A estate types (ADR 0002). Capability leaves retarget to local `./types`.
+
+## Next authorized slice (after B41 IR)
+
+Prefer next reversible single-module extraction under an existing capability façade (discovery collectors / inventory-identity shim, or RI if a clean leaf appears; `cbom-bridge` still needs capabilities→core grant) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

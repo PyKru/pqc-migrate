@@ -25,11 +25,11 @@ import type {
   CollectorFailure,
   DiscoveryObservation,
   DiscoveryRunResult,
-} from "../../discovery/types";
+} from "./types";
 import {
   DISCOVERY_PACKAGE_VERSION,
   DISCOVERY_SCHEMA_VERSION,
-} from "../../discovery/types";
+} from "./types";
 import { mintInventoryCustodyReceiptsForAssets } from "./inventory-custody";
 
 const REGISTRY: DiscoveryCollector[] = [
