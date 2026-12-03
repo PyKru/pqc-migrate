@@ -8,7 +8,7 @@
 | B62 tip (IR) | `1ec7e3dd299d5d43fdcf391890959bd8f70bf48d` → **PASS** |
 | B63 tip (IR) | `5552b319e040adc0b7eeef9d4701d2063b7afe5a` → **PASS** |
 | B63 implementation | `ede2d3440e2009735aff1ec9d0c14fc05d2fabd1` |
-| B64 implementation | `PLACEHOLDER_B64_IMPL` |
+| B64 implementation | `ca1983a3179f1822252cd902ed7afed24af9d39a` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
