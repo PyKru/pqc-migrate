@@ -11,6 +11,7 @@ cursor:
 | Mode | **Docs / operator-contract only** — no collector product-code changes |
 | Role | Independent Reviewer `bc-82ed3448-2d12-579d-bf0a-376cb66fc9cd` |
 | Worker tip reviewed | `4e282521226ae7c76f0651600d88bc095eae7969` |
+| Final tip after IR | `8604afc820a4c268fb62d8a906433994345edd43` (this disposition commit) |
 | Base tip | `91f33efccad52ffbb49a6f0b97053c2f770d9b59` (`origin/main` ancestor) |
 | PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/64 |
 | Branch | `cursor/discovery-operator-sot-01-b5bb` |
