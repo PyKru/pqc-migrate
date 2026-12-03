@@ -84,6 +84,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Discovery capability façade (TX-P4-DISC) | `capabilities/discovery/` → `discovery/` SoT (boundary + curated façade; no moves; no Model A/B merge) | `capabilities/discovery/` |
 | CRI-PQM capability façade (TX-P5-PQM) | `capabilities/pqc_migration/` → `migration/` SoT (planning/assessment only; planning≠execution≠cutover) | `capabilities/pqc_migration/` |
 | CRI-Assurance capability façade (TX-P6-ASR) | `capabilities/assurance/` → `cvr/` SoT (evidence isolation/identity/auth preserved; no verdict rewrite) | `capabilities/assurance/` |
+| CRI-Assurance organizational-exposure leaf (B70) | `capabilities/assurance/organizational-exposure/` SoT; `cvr/organizational-exposure/` compatibility barrel (directory extract; not mass move) | `capabilities/assurance/` |
 | CRI-Resilience / posture capability façade (TX-P7-RES) | `capabilities/resilience_posture/` → risk-posture + maturity leaf + `migration/assessment` SoT (not certification) | `capabilities/resilience_posture/` |
 | CRI-Resilience maturity leaf (B67) | `capabilities/resilience_posture/maturity.ts` SoT; `engines/risk/maturity.ts` compatibility re-export (maturity ≠ certification) | `capabilities/resilience_posture/` |
 | CRI-Resilience risk-engine leaf (B68) | `capabilities/resilience_posture/risk-engine.ts` SoT; `engines/risk/index.ts` compatibility re-export (risk engine ≠ certification/cutover) | `capabilities/resilience_posture/` |
@@ -215,4 +216,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B66 tip (`773d746`) | **516** | + `cvr→capabilities` phase-3-authorization compat (+2); façade retarget off cvr (−1) (TX-P6-ASR twelfth leaf) |
 | B67 tip (`2242c07`) | **516** | + `engines→capabilities` maturity compat (+2); façade retarget off engines (−2); net 0 (TX-P7-RES first leaf) |
 | B68 tip (`b7fe847` / feat `93dfdfa`) | **516** | + `engines→capabilities` risk-engine compat (+2); engines→migration (−2); net 0 (TX-P7-RES second leaf) |
-| B69 status (no extract) | **516** | TX-P7-RES clean reversible leaves exhausted; shared `risk-posture` stays shared SoT |
+| B69 status (`d28a189`) | **516** | TX-P7-RES clean reversible leaves exhausted; shared `risk-posture` stays shared SoT |
+| B70 tip (expected) | **520** | + `cvr→capabilities` organizational-exposure compat (+4) (TX-P6-ASR first multi-file directory extract) |

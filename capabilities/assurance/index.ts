@@ -1,5 +1,6 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B66 leaves).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B66
+ * leaves + B70 organizational-exposure directory extract).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -24,6 +25,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_KICKOFF_GATE_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_RESIDUAL_DISPOSITION_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_ORGANIZATIONAL_EXPOSURE_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -38,6 +40,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_KICKOFF_GATE,
   CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_RESIDUAL_DISPOSITION,
   CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_AUTHORIZATION,
+  CRI_ASSURANCE_LEAF_EXTRACT_ORGANIZATIONAL_EXPOSURE,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -56,6 +59,7 @@ export type {
   CriAssuranceLeafExtractPhase3KickoffGateStatus,
   CriAssuranceLeafExtractPhase3ResidualDispositionStatus,
   CriAssuranceLeafExtractPhase3AuthorizationStatus,
+  CriAssuranceLeafExtractOrganizationalExposureStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -221,3 +225,20 @@ export {
   assertPhase3AuthorizationEvidenceConsistent,
 } from "./phase-3-authorization";
 export type { Phase3AuthorizationEvidence } from "./phase-3-authorization";
+
+/**
+ * B70 directory extract — organizational asset matching (multi-file).
+ * Technical scope ≠ organizational exposure. Does not reopen CRI-00
+ * EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or rewrite verdicts.
+ */
+export { matchOrganizationalAssets } from "./organizational-exposure";
+export type {
+  MatchOrgAssetsInput,
+  OrgMatchQuality,
+  OrgInventoryTrustLabel,
+  OrgAssetInput,
+  OrgAssetMatch,
+  OrgMatchRunResult,
+  ExposureAuthorityLabel,
+  Phase3ExposureRecord,
+} from "./organizational-exposure";
