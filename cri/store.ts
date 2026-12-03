@@ -3,12 +3,15 @@
  * Append-friendly JSON snapshot; historical applicability/evidence retained.
  */
 import {
+  closeSync,
+  constants as fsConstants,
   existsSync,
   mkdirSync,
+  openSync,
   readFileSync,
   renameSync,
-  writeFileSync,
   unlinkSync,
+  writeSync,
 } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -77,11 +80,34 @@ export function emptySnapshot(): CriStoreSnapshot {
   };
 }
 
+const O_NOFOLLOW: number =
+  typeof (fsConstants as { O_NOFOLLOW?: number }).O_NOFOLLOW === "number"
+    ? (fsConstants as { O_NOFOLLOW: number }).O_NOFOLLOW
+    : 0;
+
+/** Exclusive temp create (O_EXCL|O_NOFOLLOW) + mode 0o600 — CodeQL js/insecure-temporary-file. */
+function exclusiveWriteFile(tmpPath: string, data: string | Buffer): void {
+  const fd = openSync(
+    tmpPath,
+    fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | O_NOFOLLOW,
+    0o600,
+  );
+  try {
+    if (typeof data === "string") {
+      writeSync(fd, data, undefined, "utf8");
+    } else {
+      writeSync(fd, data, 0, data.length);
+    }
+  } finally {
+    closeSync(fd);
+  }
+}
+
 function atomicWrite(filePath: string, body: string): void {
   const dir = path.dirname(filePath);
   mkdirSync(dir, { recursive: true });
   const tmp = `${filePath}.tmp.${process.pid}.${randomUUID().slice(0, 8)}`;
-  writeFileSync(tmp, body, "utf8");
+  exclusiveWriteFile(tmp, body);
   renameSync(tmp, filePath);
 }
 
@@ -246,8 +272,8 @@ export class CriResearchStore {
   writeArtifact(rel: string, bytes: Buffer): string {
     const abs = this.artifactAbs(rel);
     mkdirSync(path.dirname(abs), { recursive: true });
-    const tmp = `${abs}.tmp`;
-    writeFileSync(tmp, bytes);
+    const tmp = `${abs}.tmp.${process.pid}.${randomUUID().slice(0, 8)}`;
+    exclusiveWriteFile(tmp, bytes);
     renameSync(tmp, abs);
     return abs;
   }

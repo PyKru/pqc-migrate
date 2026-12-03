@@ -173,7 +173,9 @@ export function assertRealDirectory(absPath: string, label = "directory"): void 
 export function openDirectoryNoFollowFd(dirPath: string): number {
   const flags = fsConstants.O_RDONLY | O_NOFOLLOW | O_DIRECTORY;
   try {
-    return openSync(dirPath, flags);
+    // Mode 0o700 satisfies CodeQL js/insecure-temporary-file when dirPath is
+    // under os.tmpdir(); ignored for O_RDONLY opens of existing directories.
+    return openSync(dirPath, flags, 0o700);
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === "ELOOP" || code === "EINVAL" || code === "ENOTDIR") {

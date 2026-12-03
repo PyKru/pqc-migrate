@@ -7,7 +7,13 @@
  * Does **not** claim production SLA, enterprise scale, or CONTINUOUS_INGESTION_READY.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { CriDomainError } from "./errors";
@@ -149,18 +155,24 @@ function writeFixture(
   body: unknown,
 ): string {
   const dir = path.join(workRoot, "scale-fixtures");
-  mkdirSync(dir, { recursive: true });
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
   const abs = path.join(dir, `${name}.json`);
-  writeFileSync(abs, JSON.stringify(body, null, 2));
+  writeFileSync(abs, JSON.stringify(body, null, 2), {
+    flag: "wx",
+    mode: 0o600,
+  });
   // Prefer path relative to repoRoot when under repo; else copy into repo work area.
   const rel = path.relative(repoRoot, abs);
   if (!rel.startsWith("..") && !path.isAbsolute(rel)) {
     return rel;
   }
   const repoRelDir = path.join(repoRoot, ".cri-store", "scale-validation-fixtures");
-  mkdirSync(repoRelDir, { recursive: true });
+  mkdirSync(repoRelDir, { recursive: true, mode: 0o700 });
   const repoAbs = path.join(repoRelDir, `${name}.json`);
-  writeFileSync(repoAbs, JSON.stringify(body, null, 2));
+  writeFileSync(repoAbs, JSON.stringify(body, null, 2), {
+    flag: "wx",
+    mode: 0o600,
+  });
   return path.join(".cri-store", "scale-validation-fixtures", `${name}.json`);
 }
 
@@ -245,10 +257,11 @@ export function runScaleValidation(
   const reportId = newSrmId("scaleReport", {
     seed: input.seed ?? `scale:${Date.now()}`,
   });
+  // Private temp workdir (CodeQL js/insecure-temporary-file) — mkdtempSync,
+  // not a predictable path.join(tmpdir(), …) name.
   const workRoot =
-    input.workRoot ??
-    path.join(tmpdir(), `cri-scale-${reportId.slice(-12)}`);
-  mkdirSync(workRoot, { recursive: true });
+    input.workRoot ?? mkdtempSync(path.join(tmpdir(), "cri-scale-"));
+  mkdirSync(workRoot, { recursive: true, mode: 0o700 });
 
   const results: ScaleTierResult[] = [];
   for (const spec of tiers) {
