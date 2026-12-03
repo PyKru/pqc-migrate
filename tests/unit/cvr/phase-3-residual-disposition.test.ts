@@ -191,9 +191,14 @@ describe("Phase 3 residual disposition honesty (N-CRCR6-01…04)", () => {
   it("residual lock module stays free of ingest/BENCH coupling (product trees may exist later)", () => {
     // Residual honesty did not create product trees; a later authorized Phase 3 tip may.
     // Non-claim documents the avoidance; module must not import ingest/BENCH.
-    const moduleSrc = readRepo("cvr/phase-3-residual-disposition.ts");
+    // SoT after B65 leaf extract lives under capabilities/assurance; cvr/ is compat.
+    const moduleSrc = readRepo(
+      "capabilities/assurance/phase-3-residual-disposition.ts",
+    );
+    const compatSrc = readRepo("cvr/phase-3-residual-disposition.ts");
     expect(moduleSrc).not.toMatch(/research\/ingest|bench-auth|authorization-gate\.test/);
     expect(moduleSrc).toMatch(/phase-3-kickoff-gate/);
+    expect(compatSrc).toMatch(/Compatibility re-export/);
     expect(existsSync(path.join(REPO, "cvr/phase-3-residual-disposition.ts"))).toBe(
       true,
     );

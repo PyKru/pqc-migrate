@@ -1,0 +1,69 @@
+# CRI-TRANSFORM-01 — Transformation Ledger
+
+| Field | Value |
+|---|---|
+| Mandate | **CRI-TRANSFORM-01** |
+| Repository | `pqc-migrate` (rename to `cri` = final milestone only — **not performed**) |
+| Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
+| B79 tip (IR) | `71038ce68bfc23e94ff3b5877e25b1cb6f831002` → **PASS** |
+| B80 status tip (IR) | `3067be58243cdaac3cf9b2c1b358011634ec7698` → **PASS** |
+| B81 verification docs | `bc8a0157a726a0f1151fb113dd5833af8f80c16f` |
+| B81 verification tip (IR) | `87f1f01c58e76ae3a9291e338b8e23a46bfe5b91` |
+| Ledger opened | 2026-12-02 |
+
+Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/` · verification: store `internal/cri-transform-01-b81-verification.md`
+
+## Holds (unchanged)
+
+CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZED` · no prod crypto migrate · no verdict rewrites · no CVR weaken · rename deferred · **do not rename to cri**.
+
+> Transform capability / apps slices (TX-P3-RI … TX-P8-APP) ≠ product Phase-3 hold.
+
+---
+
+## Milestone — B01–B80 verified · B81 full-platform verification PASS
+
+Shared domain seeds + capability façades + `apps/cli` (B17 + B79) + RI / discovery / PQM (incl. heavy-dep through bind-assurance) / Assurance (through research) / Resilience leaves are **VERIFIED**. B80 **NO_READY_LEAF** **PASS**. Tip edges **573** / Phase-0 **352**. L-TX-B41-01 **CLOSED**. TX-DEP-006 **CLOSED**.
+
+**B81 = full-platform verification PASS** (boundaries · full tests · honesty/holds · façade smoke · ledger milestone). Façades + core reversible leaves **effectively complete** under verification. Deferred heavy packages remain deferred (not opened). Product **not** renamed.
+
+### Limitations
+
+| Id | Disposition |
+|---|---|
+| **L-TX-B41-01** | **CLOSED** |
+
+---
+
+## Ledger rows (summary)
+
+| Task ID | Review / notes | Status |
+|---|---|---|
+| TX-P0-001…002 | Phase-0 **352**; tip **573** | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-003 | Dual inventory labels only (ADR 0002); merge deferred | `DISCOVERED` |
+| TX-B01-* … TX-B79-001 | Façades + core reversible leaves | `VERIFIED` |
+| TX-B80-001 | NO_READY_LEAF status | `VERIFIED` |
+| TX-B81-001 | Full-platform verification of B01–B79 façades + core leaves | `VERIFIED_PENDING_REVIEW` |
+| TX-P3-RI … TX-P8-APP | Façades + core leaves + verification | `VERIFIED_WITH_LIMITATIONS` |
+| TX-DEP-006 | `cvr→migration` = 0 — **CLOSED** | `CLOSED` |
+| TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
+
+---
+
+## Batches
+
+| Batch | Tip | IR |
+|---|---|---|
+| B01–B79 | prior tips | PASS / PASS_WITH_LIMITATIONS |
+| B80 | `3067be5` | **PASS** (NO_READY_LEAF) |
+
+### B81 (this tip — verification — pending IR)
+
+| Field | Value |
+|---|---|
+| Batch ID | **CRI-TRANSFORM-01-B81** |
+| Scope | Full-platform verification (no extract): boundaries scanner; `npm test`; cri-transform suite; honesty/hold locks; capability façade + apps/cli smoke; ledger milestone. |
+| Result | Boundaries OK (573/352); tests **1177**/3 + cri-transform **321**; honesty/façade smoke PASS; rename **not** performed. |
+| Out of scope | Extracts; rename to cri; opening deferred collectors / assurance multi-file / Model A discovery / execution; dual-inventory merge. |
+
+Update after Independent Review of B81.

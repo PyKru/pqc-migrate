@@ -1,0 +1,157 @@
+/**
+ * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32–B42 leaves).
+ *
+ * Curated re-exports from existing `discovery/` SoT, plus extracted leaves
+ * hosted under this package. Intentionally **not** a
+ * `export * from "../../discovery"` barrel. Does not merge Model A estate types
+ * with Model B CBOM inventory (ADR 0002).
+ */
+
+export {
+  CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_IDENTITY_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_INVENTORY_CUSTODY_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_TYPES_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_CBOM_BRIDGE_SLICE,
+  CRI_DISCOVERY_CAPABILITY_ID,
+  CRI_DISCOVERY_EXTRACTION,
+  CRI_DISCOVERY_LEAF_EXTRACT_SAFE_FS,
+  CRI_DISCOVERY_LEAF_EXTRACT_CONFIDENCE,
+  CRI_DISCOVERY_LEAF_EXTRACT_PRIORITIZE,
+  CRI_DISCOVERY_LEAF_EXTRACT_CLASSIFY,
+  CRI_DISCOVERY_LEAF_EXTRACT_SCOPE,
+  CRI_DISCOVERY_LEAF_EXTRACT_IDENTITY,
+  CRI_DISCOVERY_LEAF_EXTRACT_TLS_SEMANTICS,
+  CRI_DISCOVERY_LEAF_EXTRACT_INVENTORY_CUSTODY,
+  CRI_DISCOVERY_LEAF_EXTRACT_ORCHESTRATOR,
+  CRI_DISCOVERY_LEAF_EXTRACT_TYPES,
+  CRI_DISCOVERY_LEAF_EXTRACT_CBOM_BRIDGE,
+} from "./boundary";
+export type {
+  CriDiscoveryExtractionStatus,
+  CriDiscoveryLeafExtractSafeFsStatus,
+  CriDiscoveryLeafExtractConfidenceStatus,
+  CriDiscoveryLeafExtractPrioritizeStatus,
+  CriDiscoveryLeafExtractClassifyStatus,
+  CriDiscoveryLeafExtractScopeStatus,
+  CriDiscoveryLeafExtractIdentityStatus,
+  CriDiscoveryLeafExtractTlsSemanticsStatus,
+  CriDiscoveryLeafExtractInventoryCustodyStatus,
+  CriDiscoveryLeafExtractOrchestratorStatus,
+  CriDiscoveryLeafExtractTypesStatus,
+  CriDiscoveryLeafExtractCbomBridgeStatus,
+} from "./boundary";
+
+/** B32 leaf extract — TOCTOU-safe filesystem helpers SoT now lives here. */
+export {
+  DiscoveryFsError,
+  readFileNoFollowSync,
+  readFileNoFollow,
+  lstatNoThrow,
+} from "./safe-fs";
+
+/** B33 leaf extract — ADV-DISC-007 ordinal confidence bands SoT now lives here. */
+export type {
+  ConfidenceBand,
+  CalibratedConfidence,
+  ConfidenceCalibrationInput,
+} from "./confidence";
+export { calibrateConfidence, confidenceNotes } from "./confidence";
+
+/** Dual-inventory Model B labels (shared-domain façade already on discovery). */
+export {
+  CRI_INVENTORY_IDENTITY_SCHEMA_VERSION,
+  INVENTORY_MODEL_B,
+  INVENTORY_SOT_MODEL_B,
+  createModelBAssetRef,
+  inventoryAssetIdsEqual,
+  isSameInventoryModel,
+  refuseCrossModelMerge,
+} from "../../discovery/inventory-identity";
+export type {
+  InventoryAssetRef,
+  InventoryModel,
+  InventorySotPath,
+} from "../../discovery/inventory-identity";
+
+/** B41 leaf extract — Model B inventory types (no Model A merge). */
+export {
+  DISCOVERY_SCHEMA_VERSION,
+  DISCOVERY_PACKAGE_VERSION,
+} from "./types";
+export type {
+  ObservationKind,
+  SourceDetectionCategory,
+  CryptographicRole,
+  AssetType,
+  AlgorithmFamily,
+  QuantumClassification,
+  CollectionStatus,
+  DiscoveryEvidence,
+  CryptographicAsset,
+  CollectorFailure,
+  DiscoveryObservation,
+  DiscoveryRunResult,
+  DiscoveryScope,
+} from "./types";
+
+/** B42 leaf extract — inventory → CycloneDX CBOM bridge (ADV-DISC-001/008). */
+export { discoveryInventoryToCbom } from "./cbom-bridge";
+
+/** B40 leaf extract — multi-collector orchestration (local-first; no silent upload). */
+export { listCollectors, runDiscovery } from "./orchestrator";
+
+/** B35 leaf extract — classification helpers (not a production cutover grant). */
+export {
+  familyOf,
+  classifyQuantum,
+  applyClassification,
+} from "./classify";
+
+/** B34 leaf extract — priority guidance (recommendations only — not a cutover grant). */
+export { explainMigrationPriority } from "./prioritize";
+export type { MigrationRecommendation } from "./prioritize";
+
+/** B36 leaf extract — discovery scope validation / containment helpers. */
+export type { DiscoveryScopeInput } from "./scope";
+export {
+  DiscoveryScopeError,
+  resolveFilesystemRoots,
+  buildDiscoveryScope,
+  assertPathInScope,
+} from "./scope";
+
+/** B37 leaf extract — stable asset identity / dedup helpers (E2E-EXP-02 honesty). */
+export {
+  computeAssetId,
+  computeCertificateAssetId,
+  fingerprintBytes,
+  deduplicateAssets,
+} from "./identity";
+
+/** B38 leaf extract — ADV-DISC-004 active TLS negotiated semantics helpers. */
+export type {
+  ActiveTlsSemanticsInput,
+  ActiveTlsSemantics,
+} from "./tls-semantics";
+export { deriveActiveTlsSemantics } from "./tls-semantics";
+
+/** B39 leaf extract — INV-CUST inventory custody receipts (HMAC over verified bytes). */
+export type { InventoryCustodyReceipt } from "./inventory-custody";
+export {
+  INVENTORY_CUSTODY_KIND,
+  setInventoryCustodyKeyForTests,
+  resetInventoryCustodyKeyForTests,
+  mintInventoryCustodyReceiptForArtifact,
+  verifyInventoryCustodyReceipt,
+  findCustodyReceiptForBinding,
+  mintInventoryCustodyReceiptsForAssets,
+} from "./inventory-custody";
+

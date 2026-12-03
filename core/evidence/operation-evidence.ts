@@ -1,6 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import {
+  createLocalHarnessProvenance,
+  trustClassImpliesCertification,
+  type EvidenceProvenance,
+} from "../../shared/domain/evidence";
 
 /**
  * Structured operation evidence for audit / E2E validation.
@@ -91,4 +96,40 @@ export function evidenceChainHead(events = trail): string {
       .digest("hex");
   }
   return acc;
+}
+
+/**
+ * Bind a platform operation-evidence event to the shared EvidenceProvenance
+ * contract (CRI-TRANSFORM-01-B11). Locally reproducible only — never upgrades
+ * trust class or implies certification.
+ */
+export function operationEvidenceAsSharedProvenance(
+  ev: OperationEvidence,
+): EvidenceProvenance {
+  const digestHex = createHash("sha256")
+    .update(
+      JSON.stringify({
+        operationId: ev.operationId,
+        at: ev.at,
+        result: ev.result,
+        validationStatus: ev.validationStatus,
+        algorithm: ev.algorithm,
+        parameterSet: ev.parameterSet,
+        detail: ev.detail,
+      }),
+    )
+    .digest("hex");
+  const provenance = createLocalHarnessProvenance({
+    id: `op-prov:${ev.operationId}`,
+    evidenceId: `op:${ev.operationId}`,
+    digestHex,
+    producedBy: "core/evidence/operation-evidence",
+    method: ev.validationStatus,
+    trustClass: "locally_reproducible",
+    capturedAt: ev.at,
+  });
+  if (trustClassImpliesCertification(provenance.evidence.trustClass)) {
+    throw new Error("unreachable: operation evidence must not imply certification");
+  }
+  return provenance;
 }

@@ -125,3 +125,22 @@ export function assertApprovedOrLegacy(id: string): AlgorithmRecord {
   }
   return record;
 }
+
+/** Shared standards registry façade (CRI-TRANSFORM-01-B06). */
+export {
+  CRI_STANDARDS_REGISTRY_SCHEMA_VERSION,
+  SHARED_STANDARDS_SEED,
+  getStandardById,
+  listPublishedStandards,
+  mapAlgorithmStandardLabel,
+  standardImpliesProductCertification,
+} from "./standards";
+export type {
+  StandardAuthority,
+  StandardPublicationStatus,
+  StandardRef,
+} from "./standards";
+
+/** Shared hybrid composition binding for registry hybrids (CRI-TRANSFORM-01-B11). */
+export { hybridCompositionForAlgorithm } from "./hybrid";
+

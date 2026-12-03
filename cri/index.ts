@@ -2,6 +2,8 @@
  * CRI shared research intelligence — CRI-ENGINEERING-01…15 + A1 advance + CRI-03 diversity + CRI-04 hybrid + CRI-05 agility.
  */
 export * from "./types";
+export * from "./parameter-identity";
+export * from "./hybrid-composition";
 export * from "./ids";
 export * from "./errors";
 export * from "./store";

@@ -1,3 +1,9 @@
+/**
+ * Legacy migration-phase union — values align with shared `MigrationPhaseLevel`
+ * (CRI-TRANSFORM-01-B10). Prefer `createMigrationPhaseRef` / shared façade for
+ * new cross-capability contracts; this alias remains for existing callers.
+ * Labels alone never authorize production cutover.
+ */
 export type MigrationPhase =
   | "rsa-legacy"
   | "hybrid-dual"
@@ -72,6 +78,45 @@ export function requireAuthorization(
   }
 }
 
+/** Shared authorization decision façade (CRI-TRANSFORM-01-B07). */
+export {
+  CRI_AUTHORIZATION_DECISION_SCHEMA_VERSION,
+  createAuthorizationDecision,
+  requireExplicitAuthorization,
+  toLegacyAuthorizationGate,
+  authorizationImpliesProductionCutover,
+} from "./authorization";
+export type {
+  AuthorizationDecision,
+  AuthorizationScope,
+} from "./authorization";
+
+/** Shared risk-posture labels façade (CRI-TRANSFORM-01-B08). */
+export {
+  CRI_RISK_POSTURE_SCHEMA_VERSION,
+  RISK_POSTURE_LEVELS,
+  isRiskPostureLevel,
+  createRiskPostureRef,
+  compareRiskPosture,
+  mapLegacyPolicyRiskPosture,
+  riskPostureImpliesHoldReopen,
+  riskPostureImpliesProductionCutover,
+} from "./risk-posture";
+export type { RiskPostureLevel, RiskPostureRef } from "./risk-posture";
+
+/** Shared migration-phase labels façade (CRI-TRANSFORM-01-B10). */
+export {
+  CRI_MIGRATION_PHASE_SCHEMA_VERSION,
+  MIGRATION_PHASE_LEVELS,
+  isMigrationPhaseLevel,
+  createMigrationPhaseRef,
+  compareMigrationPhase,
+  mapLegacyMigrationPhase,
+  migrationPhaseImpliesProductionCutover,
+  migrationPhaseImpliesAutomaticKeyRotation,
+} from "./migration-phase";
+export type { MigrationPhaseLevel, MigrationPhaseRef } from "./migration-phase";
+
 /** Strength ranking used for downgrade detection (higher = stronger negotiated posture). */
 export const ALGORITHM_STRENGTH: Record<string, number> = {
   "RSA-OAEP-SHA256": 10,
@@ -122,6 +167,11 @@ export function createDefaultPolicy(): CryptographicPolicy {
 /**
  * Posture-aware policy (Wave 2). Silent downgrades remain forbidden under every posture.
  * Emergency tightens messaging and still requires allowlist + audited reason for any explicit downgrade.
+ */
+/**
+ * Legacy posture union — values align with shared `RiskPostureLevel`
+ * (CRI-TRANSFORM-01-B08). Prefer `createRiskPostureRef` / shared façade for
+ * new cross-capability contracts; this alias remains for existing callers.
  */
 export type PolicyRiskPosture = "baseline" | "elevated" | "emergency";
 

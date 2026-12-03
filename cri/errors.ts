@@ -1,25 +1,8 @@
-export type CriErrorCode =
-  | "INVALID_ARGUMENT"
-  | "NOT_FOUND"
-  | "INGEST_REJECTED"
-  | "INTEGRITY_FAILED"
-  | "LIFECYCLE_VIOLATION"
-  | "PROMOTION_REFUSED"
-  | "CORRUPT_STORE"
-  | "AUTHORIZATION_DENIED";
-
-export class CriDomainError extends Error {
-  readonly code: CriErrorCode;
-  readonly details?: Record<string, unknown>;
-
-  constructor(
-    code: CriErrorCode,
-    message: string,
-    details?: Record<string, unknown>,
-  ) {
-    super(message);
-    this.name = "CriDomainError";
-    this.code = code;
-    this.details = details;
-  }
-}
+/**
+ * Compatibility re-export (CRI-TRANSFORM-01-B18).
+ *
+ * SoT moved to `capabilities/ri/errors.ts`. This path remains for existing
+ * importers; do not add new logic here.
+ */
+export type { CriErrorCode } from "../capabilities/ri/errors";
+export { CriDomainError } from "../capabilities/ri/errors";

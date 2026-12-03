@@ -1,14 +1,10 @@
 /**
- * CVR-01 Phase 2 — research intelligence module.
+ * Compatibility re-export barrel (CRI-TRANSFORM-01-B74).
+ *
+ * SoT moved to `capabilities/assurance/research/`. This path remains for
+ * existing importers; do not add new logic here. Directory extract of the
+ * research package only — not a mass move; does not weaken evidence isolation /
+ * identity / auth, rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent
+ * ACCEPTED_RISK owners, or expand Phase 3 product scope.
  */
-export * from "./constants";
-export * from "./registry";
-export * from "./ingest";
-export * from "./integrity-gate";
-export * from "./extract";
-export * from "./normalize";
-export * from "./assess";
-export * from "./scope";
-export * from "./pipeline";
-export * from "./artifacts";
-export * from "./demo";
+export * from "../../capabilities/assurance/research";

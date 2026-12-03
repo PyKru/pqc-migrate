@@ -1,3 +1,7 @@
-/** Re-export artifact helpers used by research pipeline. */
-export { verifyDisclosureArtifact, contentDigestOf } from "./ingest";
-export { MAX_ARTIFACT_BYTES, ALLOWED_CONTENT_TYPES, CVR_RESEARCH_PARSER_VERSION } from "./constants";
+/**
+ * Compatibility re-export (CRI-TRANSFORM-01-B74).
+ *
+ * SoT moved to `capabilities/assurance/research/artifacts.ts`.
+ * This path remains for existing importers; do not add new logic here.
+ */
+export * from "../../capabilities/assurance/research/artifacts";

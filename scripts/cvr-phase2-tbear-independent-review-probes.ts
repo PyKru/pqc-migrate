@@ -1184,12 +1184,12 @@ async function main(): Promise<void> {
     track: "LIM",
     phase: "post",
     expected: "hardwareBacked:false",
-    actual: readFileSync(path.join(REPO, "cvr/identity/keys.ts"), "utf8").includes(
+    actual: readFileSync(path.join(REPO, "capabilities/assurance/identity/keys.ts"), "utf8").includes(
       "hardwareBacked: false",
     )
       ? "false in code"
       : "unclear",
-    pass: readFileSync(path.join(REPO, "cvr/identity/keys.ts"), "utf8").includes(
+    pass: readFileSync(path.join(REPO, "capabilities/assurance/identity/keys.ts"), "utf8").includes(
       "hardwareBacked: false",
     ),
     severityIfFail: "Medium",
