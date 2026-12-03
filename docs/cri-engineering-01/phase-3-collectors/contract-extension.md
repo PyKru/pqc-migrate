@@ -26,7 +26,7 @@ Extends CRI-COLLECT-01 Option A / observation contracts onto `ssh`. **Does not i
 
 - `DiscoveryEvidence.collectionSourceKind?: CollectionSourceKind` (already includes `filesystem_ssh`)
 - `DiscoveryEvidence.sharedProvenance?: EvidenceProvenance`
-- CBOM props: `pqcmigrate:collectionSourceKind`, `sharedProvenance*`, digest — generic bridge already emits first bridged evidence row
+- CBOM props: `pqcmigrate:evidence.{i}.collectionSourceKind`, `sharedProvenance*`, digest — CRI-COLLECT-05 emits **all** evidence slots (CL-06 closed)
 
 ## New SoT modules
 

@@ -100,7 +100,7 @@ Mirror k8s-tls / ssh Option A:
 
 - `bridgeTlsConfigSharedProvenance` / `withTlsConfigProvenanceOverlay`
 - Refuse writing `filesystem_tls_config` into `EvidenceProvenance.sourceKind`
-- CBOM: first bridged evidence row props may carry collection + provenance pointers; **no** MAC/HMAC secrets (COLLECT-01 CL-06 residual applies)
+- CBOM: all evidence slots via `pqcmigrate:evidence.{i}.*` carry collection + provenance pointers; **no** MAC/HMAC secrets (CL-06 closed by CRI-COLLECT-05)
 
 ## Explicit non-claims
 

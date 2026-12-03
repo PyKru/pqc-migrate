@@ -13,7 +13,7 @@ cursor:
 | K3-04 | Apache/`httpd` SSL directives not first-class (estates skew nginx/HAProxy) | Deferred |
 | K3-05 | Minimal line-oriented extract — exotic includes/`map`/`if` blocks may miss | Documented |
 | K3-06 | Provenance ≠ CONFIRMED / ≠ certification | Locked (INV-CUST units) |
-| K3-07 | CBOM first-bridged-evidence-row props (COLLECT-01 CL-06) | Non-blocking |
+| K3-07 | CBOM first-bridged-evidence-row props (COLLECT-01 CL-06) | **Closed by CRI-COLLECT-05** — multi-observation indexed evidence slots |
 | K3-08 | No durable Model B inventory store | Deferred |
 | K3-09 | Live K8s / cloud APIs still **not authorized** | Deferred (ADV-DISC-009+) |
 | K3-10 | CodeQL dashboard alerts remain **PENDING_AUTH** | Separate track — not claimed cleared |

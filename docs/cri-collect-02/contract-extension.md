@@ -28,7 +28,7 @@ Extends CRI-COLLECT-01 Option A / observation contracts onto a **new** Model B c
 
 - `DiscoveryEvidence.collectionSourceKind?: CollectionSourceKind` (extended with `filesystem_k8s_tls`)
 - `DiscoveryEvidence.sharedProvenance?: EvidenceProvenance`
-- CBOM props: first bridged evidence row (same COLLECT-01 CL-06 limitation)
+- CBOM props: all evidence slots via `pqcmigrate:evidence.{i}.*` (CL-06 / K2-06 closed by CRI-COLLECT-05)
 
 ## Explicit non-claims
 
