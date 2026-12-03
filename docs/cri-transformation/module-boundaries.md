@@ -258,8 +258,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B55 follow-on (TX-P6-ASR first leaf extract — `errors`)
 
-`TX-P6-ASR` / `TX-B55-001` — first reversible Assurance leaf extract: SoT for CVR domain error taxonomy moves to `capabilities/assurance/errors.ts`; `cvr/errors.ts` becomes a compatibility re-export. Error taxonomy only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. PQM clean leaves exhausted (remaining bind-assurance / estate / pilot / orchestration / execution are heavy-dep).
+`TX-P6-ASR` / `TX-B55-001` — first reversible Assurance leaf extract: SoT for CVR domain error taxonomy moves to `capabilities/assurance/errors.ts`; `cvr/errors.ts` becomes a compatibility re-export. Error taxonomy only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. PQM clean leaves exhausted (remaining bind-assurance / estate / pilot / orchestration / execution are heavy-dep). **IR PASS** on `1aac016`.
 
-## Next authorized slice (after B55 IR)
+## B56 follow-on (TX-P6-ASR second leaf extract — `ids`)
+
+`TX-P6-ASR` / `TX-B56-001` — second reversible Assurance leaf extract: SoT for CVR stable identifiers moves to `capabilities/assurance/ids.ts`; `cvr/ids.ts` becomes a compatibility re-export. ID helpers only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts.
+
+## Next authorized slice (after B56 IR)
 
 Prefer next clean TX-P6-ASR leaf if READY. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

@@ -1,5 +1,5 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55 leaf).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B56 leaves).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -13,9 +13,11 @@
 export {
   CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_ERRORS_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_IDS_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
+  CRI_ASSURANCE_LEAF_EXTRACT_IDS,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -23,11 +25,22 @@ export {
 export type {
   CriAssuranceExtractionStatus,
   CriAssuranceLeafExtractErrorsStatus,
+  CriAssuranceLeafExtractIdsStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
 export { CvrDomainError } from "./errors";
 export type { CvrErrorCode } from "./errors";
+
+/** B56 leaf extract — stable CVR identifiers (not a verdict rewrite). */
+export {
+  deterministicToken,
+  newCvrId,
+  contentSha256,
+  canonicalJson,
+  digestCanonical,
+} from "./ids";
+export type { CvrIdKind } from "./ids";
 
 /** Shared assurance-boundary SoT — byte-stable disclaimer (never weaken). */
 export {
