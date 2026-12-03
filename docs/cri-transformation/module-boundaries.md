@@ -360,6 +360,25 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 `TX-P8-APP` / `TX-B79-001` — thin apps/cli follow-on: discovery-only catalog of working `cli/*.ts` satellite SoT paths under `apps/cli/operator-cli-routes.ts`. Does **not** rewrite or relocate working CLI modules. No empty `apps/api` / `apps/web` theater. No mass moves.
 
-## Next authorized slice (after B79 IR)
+## B79 disposition
 
-Prefer further TX-P8-APP thin follow-on if READY (still no working-CLI rewrite / empty sibling theater), or other authorized track. Execution remains cutover-adjacent deferred. Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P8-APP` / `TX-B79-001` — thin operator-CLI satellite route table **IR PASS** on `71038ce`.
+
+## B80 status (NO_READY_LEAF — façades + core-leaves effectively complete)
+
+`TX-B80-001` — **no extract**. Under exclusions (execution cutover-adjacent; dual-inventory merge deferred; rename deferred; shared→capabilities forbidden), no further READY reversible leaf remains without new authorization. Façades + core reversible leaves across TX-P3…TX-P8 are **effectively complete** pending full-platform verification.
+
+### Remaining deferred (authorize before extract)
+
+1. Full-platform verification (not an extract)
+2. `discovery/collectors/`
+3. Multi-file `migration/assurance/`
+4. Model A `migration/discovery/*` (ADR 0002 sensitivity)
+5. `migration/readiness/run-demo.ts` / `migration/e2e/lifecycle.ts` (execution-coupled harnesses)
+6. `migration/execution/` (cutover-adjacent)
+7. Shared `risk-posture` relocate (forbidden edge)
+8. Dual-inventory merge / product rename
+
+## Next authorized slice (after B80 IR)
+
+Coordinator authorization required for any further extract. Prefer full-platform verification before opening deferred heavy packages. Holds unchanged.

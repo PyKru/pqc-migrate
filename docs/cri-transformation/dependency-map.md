@@ -235,4 +235,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B76 tip (`14355b6` / feat `007475f`) | **564** | + `migration→capabilities` orchestration compat; + capabilities→core policy-engine; −2 capabilities→migration (recovery/pilot local retarget); net 0 (TX-P5-PQM second isolatable heavy-dep leaf) |
 | B77 tip (`3f2c739` / feat `bda9df6`) | **568** | + `migration→capabilities` estate compat; + capabilities→migration discovery; + core/engines/infra estate deps; net +4 (TX-P5-PQM third isolatable heavy-dep leaf) |
 | B78 tip (`3f596f3` / feat `36cccac`) | **573** | + `migration→capabilities` bind-assurance compat; + capabilities→migration assurance (run/verify/subject-binding); net +5 (TX-P5-PQM fourth isolatable heavy-dep leaf) |
-| B79 tip (expected) | **573** | TX-P8-APP thin operator-CLI route table (same-package; net 0 cross-package edges) |
+| B79 tip (`71038ce` / feat `9951400`) | **573** | TX-P8-APP thin operator-CLI route table (same-package; net 0 cross-package edges) |
+| B80 status tip (expected) | **573** | NO_READY_LEAF — docs/ledger only; tip unchanged |
