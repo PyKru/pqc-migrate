@@ -1,6 +1,6 @@
 /**
  * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B66
- * leaves + B70–B73 multi-file directory extracts).
+ * leaves + B70–B74 multi-file directory extracts).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -29,6 +29,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_EVIDENCE_BROKER_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_IDENTITY_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_EXPOSURE_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_RESEARCH_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -47,6 +48,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_EVIDENCE_BROKER,
   CRI_ASSURANCE_LEAF_EXTRACT_IDENTITY,
   CRI_ASSURANCE_LEAF_EXTRACT_EXPOSURE,
+  CRI_ASSURANCE_LEAF_EXTRACT_RESEARCH,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -69,6 +71,7 @@ export type {
   CriAssuranceLeafExtractEvidenceBrokerStatus,
   CriAssuranceLeafExtractIdentityStatus,
   CriAssuranceLeafExtractExposureStatus,
+  CriAssuranceLeafExtractResearchStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -278,3 +281,24 @@ export type {
   Phase3PipelineInput,
   Phase3PipelineResult,
 } from "./exposure";
+
+/**
+ * B74 directory extract — research intelligence (ingest / integrity / extract /
+ * normalize / assess / scope / pipeline). Does not weaken isolation/identity/
+ * auth, rewrite verdicts, or reopen holds.
+ */
+export {
+  ingestResearchArtifact,
+  assertClaimArtifactIntact,
+  runResearchPipeline,
+  assessClaim,
+  normalizeClaim,
+  extractClaimsFromDisclosure,
+  assessTechnicalScope,
+} from "./research";
+export type {
+  IngestResearchOptions,
+  IngestResearchResult,
+  PipelineRunInput,
+  PipelineRunResult,
+} from "./research";

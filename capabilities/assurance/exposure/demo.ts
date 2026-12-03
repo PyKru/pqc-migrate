@@ -11,7 +11,7 @@
 import path from "node:path";
 import { CvrCaseService } from "../service";
 import { CvrCaseStore } from "../store";
-import { runResearchPipeline } from "../../../cvr/research/pipeline";
+import { runResearchPipeline } from "../research/pipeline";
 import { runPhase3ExposurePipeline } from "./pipeline";
 import type { OrgAssetInput } from "../organizational-exposure/types";
 import {

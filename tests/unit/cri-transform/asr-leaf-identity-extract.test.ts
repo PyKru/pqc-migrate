@@ -97,7 +97,7 @@ describe(CRI_TRANSFORM_ASSURANCE_LEAF_IDENTITY_SLICE, () => {
       /from ["']\.\.\/\.\.\/capabilities\/assurance\/identity["']/,
     );
     expect(leafReview).toMatch(
-      /from ["']\.\.\/\.\.\/\.\.\/cvr\/research\/integrity-gate["']/,
+      /from ["']\.\.\/research\/integrity-gate["']/,
     );
     expect(leafAuth).toMatch(/hardwareBacked|AUTHORIZATION_POLICY_VERSION/);
   });

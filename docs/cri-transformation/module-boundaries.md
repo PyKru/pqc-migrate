@@ -330,8 +330,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B73 follow-on (TX-P6-ASR fourth multi-file directory extract — `exposure`)
 
-`TX-P6-ASR` / `TX-B73-001` — fourth multi-file Assurance directory extract: SoT for exposure determination / risk prioritization / pipeline moves to `capabilities/assurance/exposure/`; `cvr/exposure/` becomes a compatibility barrel (+ deep-path re-exports). Technical scope ≠ organizational exposure. Does not weaken evidence isolation / identity / auth, rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or expand Phase 3 product scope. Research pipeline remains under `cvr/research/` (demo import retargeted). Cohesive directory extract — **not** a mass move.
+`TX-P6-ASR` / `TX-B73-001` — fourth multi-file Assurance directory extract: SoT for exposure determination / risk prioritization / pipeline moves to `capabilities/assurance/exposure/`; `cvr/exposure/` becomes a compatibility barrel (+ deep-path re-exports). Technical scope ≠ organizational exposure. Does not weaken evidence isolation / identity / auth, rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or expand Phase 3 product scope. Research pipeline remained under `cvr/research/` until B74 (demo import later retargeted local). Cohesive directory extract — **not** a mass move. **IR PASS** on `ae7064e`.
 
-## Next authorized slice (after B73 IR)
+## B74 follow-on (TX-P6-ASR last deferred multi-file directory extract — `research`)
 
-Prefer next multi-file ASR package if READY (`research/`). Heavy-dep PQM and discovery collectors stay deferred; TX-P8-APP thin apps remain optional — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P6-ASR` / `TX-B74-001` — last deferred multi-file Assurance directory extract: SoT for research intelligence moves to `capabilities/assurance/research/`; `cvr/research/` becomes a compatibility barrel (+ deep-path re-exports). Does not weaken evidence isolation / identity / auth, rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or expand Phase 3 product scope. Prior identity/exposure leaves retarget local `../research/` imports. Cohesive directory extract — **not** a mass move.
+
+## Next authorized slice (after B74 IR)
+
+Deferred multi-file ASR packages exhausted. Prefer isolatable heavy-dep PQM leaf or TX-P8-APP thin apps follow-on if READY. Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

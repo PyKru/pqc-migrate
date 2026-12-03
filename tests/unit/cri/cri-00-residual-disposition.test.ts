@@ -402,7 +402,7 @@ describe("CRI-00 IR-INT honesty controls", () => {
   });
 
   it("L-CRCR3-03: public sync ingest options do not expose allowDespiteBrokerRequire", () => {
-    const ingestSrc = readRepo("cvr/research/ingest.ts");
+    const ingestSrc = readRepo("capabilities/assurance/research/ingest.ts");
     expect(ingestSrc).toMatch(
       /export interface IngestResearchOptions \{[^}]*repoRoot\?: string;[^}]*\}/s,
     );

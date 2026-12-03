@@ -13,7 +13,7 @@ import type { CvrCaseService } from "../service";
 import type { CvrId, ResearchAssessment } from "../types";
 import {
   assertClaimArtifactIntact,
-} from "../../../cvr/research/integrity-gate";
+} from "../research/integrity-gate";
 import type { ReviewerAuthorizationService } from "./authorization";
 import type { ReviewAttestationService } from "./attestation";
 import { buildReviewSubject, subjectDigest } from "./attestation";
