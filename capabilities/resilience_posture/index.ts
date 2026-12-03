@@ -1,20 +1,27 @@
 /**
- * Resilience / posture capability façade (CRI-TRANSFORM-01-B16 / TX-P7-RES).
+ * Resilience / posture capability façade (CRI-TRANSFORM-01-B16 / TX-P7-RES
+ * + B67 maturity leaf).
  *
- * Curated re-exports from existing assess/posture SoT. Not a star-export of
- * engines/ or migration/. Maturity levels are proposed readiness bands — never
- * equate with guaranteed quantum security or certification.
+ * Curated re-exports from existing assess/posture SoT + extracted leaves.
+ * Not a star-export of engines/ or migration/. Maturity levels are proposed
+ * readiness bands — never equate with guaranteed quantum security or
+ * certification.
  */
 
 export {
   CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE,
+  CRI_TRANSFORM_RESILIENCE_LEAF_MATURITY_SLICE,
   CRI_RESILIENCE_POSTURE_CAPABILITY_ID,
   CRI_RESILIENCE_POSTURE_EXTRACTION,
+  CRI_RESILIENCE_LEAF_EXTRACT_MATURITY,
   resiliencePostureImpliesCertification,
   resiliencePostureImpliesProductionCutover,
   resiliencePostureImpliesHoldReopen,
 } from "./boundary";
-export type { CriResiliencePostureExtractionStatus } from "./boundary";
+export type {
+  CriResiliencePostureExtractionStatus,
+  CriResilienceLeafExtractMaturityStatus,
+} from "./boundary";
 
 /** Shared operator risk-posture labels (B08 SoT). */
 export {
@@ -47,13 +54,13 @@ export type {
   RiskCategory,
 } from "../../migration/assessment";
 
-/** Readiness maturity model (engines/risk SoT) — not NIST certification. */
+/** B67 leaf extract — readiness maturity model (not NIST certification). */
 export {
   assessMaturity,
   MATURITY_LABELS,
-} from "../../engines/risk/maturity";
+} from "./maturity";
 export type {
   MaturityAssessment,
   MaturityInput,
   MaturityLevel,
-} from "../../engines/risk/maturity";
+} from "./maturity";

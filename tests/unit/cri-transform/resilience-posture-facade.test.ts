@@ -35,7 +35,8 @@ describe(CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE, () => {
     ).toBe(true);
     expect(CRI_RESILIENCE_POSTURE_CAPABILITY_ID).toBe("resilience_posture");
     expect(CRI_RESILIENCE_POSTURE_EXTRACTION.ledgerTask).toBe("TX-P7-RES");
-    expect(CRI_RESILIENCE_POSTURE_EXTRACTION.movesPerformed).toBe(false);
+    // B16 façade started with no moves; B67+ reversible leaves set movesPerformed.
+    expect(CRI_RESILIENCE_POSTURE_EXTRACTION.movesPerformed).toBe(true);
     expect(CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE).toBe(fromScanner);
   });
 
@@ -56,15 +57,24 @@ describe(CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE, () => {
     expect(assessment.disclaimer.toLowerCase()).toMatch(/not.*certif|proposed|never equate/i);
   });
 
-  it("records capabilities→engines/migration/shared edges without unexpected violations", () => {
+  it("records capabilities→migration/shared (+ engines→capabilities after B67) without unexpected violations", () => {
     const result = scanBoundaries();
     expect(result.phase0CrossPackageEdgeCount).toBe(352);
     // B16 tip was 416; later slices may add more (e.g. apps→capabilities).
     expect(result.crossPackageEdgeCount).toBeGreaterThanOrEqual(416);
-    const capEngines = result.edgeCounts.find(
-      (e) => e.from === "capabilities" && e.to === "engines",
+    const capMigration = result.edgeCounts.find(
+      (e) => e.from === "capabilities" && e.to === "migration",
     );
-    expect(capEngines?.count).toBeGreaterThanOrEqual(1);
+    expect((capMigration?.count ?? 0)).toBeGreaterThanOrEqual(1);
+    const capShared = result.edgeCounts.find(
+      (e) => e.from === "capabilities" && e.to === "shared",
+    );
+    expect((capShared?.count ?? 0)).toBeGreaterThanOrEqual(1);
+    // B67: maturity SoT under capabilities; engines path is compat re-export.
+    const engCap = result.edgeCounts.find(
+      (e) => e.from === "engines" && e.to === "capabilities",
+    );
+    expect((engCap?.count ?? 0)).toBeGreaterThanOrEqual(1);
     expect(result.unexpectedViolations).toEqual([]);
     expect(result.unexpectedCycles).toEqual([]);
   });

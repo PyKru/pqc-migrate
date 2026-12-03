@@ -302,8 +302,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B66 follow-on (TX-P6-ASR twelfth leaf extract — `phase-3-authorization`)
 
-`TX-P6-ASR` / `TX-B66-001` — twelfth reversible Assurance leaf extract: SoT for Phase 3 product authorization lock moves to `capabilities/assurance/phase-3-authorization.ts`; `cvr/phase-3-authorization.ts` becomes a compatibility re-export. Leaf move of existing authorization SoT only — does not expand Phase 3 product scope beyond existing code, reopen CRI-00 EXTERNAL_HOLD, or invent ACCEPTED_RISK owners. Composes local `./phase-3-kickoff-gate` + `./phase-3-residual-disposition`.
+`TX-P6-ASR` / `TX-B66-001` — twelfth reversible Assurance leaf extract: SoT for Phase 3 product authorization lock moves to `capabilities/assurance/phase-3-authorization.ts`; `cvr/phase-3-authorization.ts` becomes a compatibility re-export. Leaf move of existing authorization SoT only — does not expand Phase 3 product scope beyond existing code, reopen CRI-00 EXTERNAL_HOLD, or invent ACCEPTED_RISK owners. Composes local `./phase-3-kickoff-gate` + `./phase-3-residual-disposition`. **IR PASS** on `773d746`.
 
-## Next authorized slice (after B66 IR)
+## B67 follow-on (TX-P7-RES first leaf extract — `maturity`)
 
-Prefer next clean TX-P6-ASR package leaf if READY (`identity/`, `evidence-broker/` are multi-file). If ASR clean leaves exhausted, start first clean TX-P7-RES leaf. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P7-RES` / `TX-B67-001` — first reversible Resilience leaf extract: SoT for readiness maturity model moves to `capabilities/resilience_posture/maturity.ts`; `engines/risk/maturity.ts` becomes a compatibility re-export. Proposed readiness bands only — never equate with quantum security or NIST / product certification; does not reopen holds or authorize production cutover. ASR top-level clean single-file leaves exhausted; multi-file ASR packages remain deferred.
+
+## Next authorized slice (after B67 IR)
+
+Prefer next clean TX-P7-RES leaf if READY (shared `risk-posture` remains shared-domain SoT). Multi-file ASR (`identity/`, `evidence-broker/`) remain deferred. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

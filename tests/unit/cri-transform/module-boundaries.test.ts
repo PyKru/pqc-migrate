@@ -56,6 +56,12 @@ describe(CRI_TRANSFORM_BOUNDARY_SLICE, () => {
       "core>engines>discovery>capabilities>cri>migration>core",
       "core>engines>discovery>capabilities>cri>migration>infrastructure>core",
       "capabilities>cri>migration>capabilities",
+      // B67: engines compat re-export ↔ capabilities (RES maturity leaf).
+      "engines>capabilities>engines",
+      "core>engines>capabilities>core",
+      "core>engines>capabilities>cri>discovery>infrastructure>core",
+      "core>engines>capabilities>cri>migration>core",
+      "engines>capabilities>cri>migration>engines",
     ]);
   });
 
