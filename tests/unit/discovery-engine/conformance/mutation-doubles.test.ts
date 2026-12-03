@@ -1,5 +1,5 @@
 /**
- * CRI-COLLECT-04 Phase E — mutation tests with defective doubles.
+ * CRI-COLLECT-04 / 04A Phase E — mutation tests with defective doubles.
  *
  * Production collectors are never modified for these cases. Each injected
  * defect must cause the relevant conformance check to fail.
@@ -14,6 +14,7 @@ import { fingerprintBytes } from "../../../../capabilities/discovery/identity";
 import {
   MUTANT_DEFECTS,
   adapterFor,
+  c6LeakCanary,
   checkC1Determinism,
   checkC2Provenance,
   checkC3EvidenceIntegrity,
@@ -154,10 +155,50 @@ describe("CRI-COLLECT-04 mutation doubles", () => {
     expect(finding.detail).toMatch(/independent digest/i);
   });
 
+  it("fails C3 when kubernetes-tls emits no evidence (no dormant exemption)", () => {
+    const adapter = requireAdapter("kubernetes-tls");
+    expect(
+      adapter.exemptions.some((e) => e.checkId === "C3_evidence_integrity"),
+    ).toBe(false);
+    const empty = {
+      collectorId: "kubernetes-tls",
+      observations: [],
+      failures: [],
+    };
+    const finding = checkC3EvidenceIntegrity(adapter, empty, {
+      fingerprintSources: [
+        {
+          sourceReferenceSubstring: "example-tls.secret.yaml",
+          absolutePath: path.join(tmpdir(), "missing-secret.yaml"),
+        },
+      ],
+    });
+    expect(finding.ok).toBe(false);
+    expect(finding.exempted).not.toBe(true);
+    expect(finding.detail).toMatch(/no evidence/i);
+  });
+
   it("fails on key_leak", () => {
     const adapter = requireAdapter("certificates");
     const result = mutantCollect("key_leak", ctx());
     expect(checkC6SecretSafety(adapter, result).ok).toBe(false);
+  });
+
+  it("fails C6 canaries on metadata/failures/logs/exceptions/serialized reports", () => {
+    const adapter = requireAdapter("certificates");
+    const surfaces = [
+      "metadata",
+      "failure_message",
+      "classification_reason",
+      "serialized_report",
+      "exception_text",
+    ] as const;
+    for (const surface of surfaces) {
+      const { result, extras } = c6LeakCanary(surface, ctx());
+      const finding = checkC6SecretSafety(adapter, result, extras);
+      expect(finding.ok, surface).toBe(false);
+      expect(finding.detail, surface).toMatch(/private key PEM/i);
+    }
   });
 
   it("fails on incomplete_as_complete", () => {
@@ -178,9 +219,17 @@ describe("CRI-COLLECT-04 mutation doubles", () => {
     const result = mutantCollect("budget_bypass", ctx());
     // C7: observations present, no FILE_TOO_LARGE / partial → fail
     const finding = checkC7ResourceSafety(adapter, result);
-    // budget_bypass returns observations + empty failures — honest=false, but
-    // ok = honest || (obs===0 && no failed). Here obs>0 and !honest → fail.
     expect(finding.ok).toBe(false);
+  });
+
+  it("fails C7 on silent zero-observation oversized result", () => {
+    const adapter = requireAdapter("certificates");
+    const silent = {
+      collectorId: "certificates",
+      observations: [],
+      failures: [],
+    };
+    expect(checkC7ResourceSafety(adapter, silent).ok).toBe(false);
   });
 
   it("does not replace production adapter registry with mutants", () => {
