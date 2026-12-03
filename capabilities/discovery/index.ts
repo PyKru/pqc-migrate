@@ -135,6 +135,14 @@ export {
   withSshProvenanceOverlay,
 } from "./ssh-provenance";
 export type { SshProvenanceBridgeInput } from "./ssh-provenance";
+/** CRI-COLLECT-02 (SEC-REVIEW Stage 2) — Kubernetes TLS Secret provenance. */
+export {
+  K8S_TLS_COLLECTION_SOURCE_KIND,
+  K8S_TLS_EVIDENCE_REF_KIND,
+  bridgeK8sTlsSharedProvenance,
+  withK8sTlsProvenanceOverlay,
+} from "./k8s-tls-provenance";
+export type { K8sTlsProvenanceBridgeInput } from "./k8s-tls-provenance";
 export { deriveCollectorExecutionState } from "./execution-state";
 export type { DeriveExecutionStateInput } from "./execution-state";
 
