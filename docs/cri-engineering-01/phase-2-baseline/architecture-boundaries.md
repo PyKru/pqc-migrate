@@ -5,7 +5,7 @@ cursor:
 
 # CRI-BASELINE-01 — Architecture boundaries
 
-Tip: `5c7fe94f7e36ec17a73bf058f6b956e864d3266d` · `npm run boundaries` / `scanBoundaries()` re-run 2026-12-03T07:26Z.
+Tip / packTip: `067d68462329f0f10063dc9e32aabcb6a719fd11` · `npm run boundaries` / `scanBoundaries()` re-run 2026-12-03T07:26Z (IR R1 tip-pin).
 
 ## Summary metrics
 

@@ -9,7 +9,8 @@ cursor:
 |---|---|
 | Task | **CRCR-60** / `CRI-ENGINEERING-01` Phase **2** |
 | Slice | **CRI-BASELINE-01** post-health integrated-branch verification |
-| Tip | `5c7fe94f7e36ec17a73bf058f6b956e864d3266d` (+ Phase 1 IR land this commit) |
+| Tip / packTip | `067d68462329f0f10063dc9e32aabcb6a719fd11` |
+| Verification lineage | Code remediations @ `5c7fe94…`; pack land @ `067d684…` (docs-only delta; IR R1) |
 | Branch | `engineering/cri-integrated-platform-evolution` |
 | PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/49 (draft) |
 | Freeze | `CRI_BASELINE_01_POST_MERGE_VERIFICATION` |
@@ -19,7 +20,7 @@ cursor:
 
 ## Verdict
 
-**PASS (baseline)** — full verification suite re-executed on integrated tip `5c7fe94`; TX-DEP-006 `cvr→migration` **0**; unexpected boundaries **0**; hard-false locks intact; Phase 1 Semgrep remediations preserved; holds / most-restrictive binds unchanged. **No collector engineering started.**
+**PASS (baseline)** — full verification suite re-executed on integrated tip `067d684`; TX-DEP-006 `cvr→migration` **0**; unexpected boundaries **0**; hard-false locks intact; Phase 1 Semgrep remediations preserved; holds / most-restrictive binds unchanged. **No collector engineering started.**
 
 ## Fresh suite (re-executed — not copied)
 

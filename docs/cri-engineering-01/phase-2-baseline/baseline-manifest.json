@@ -8,7 +8,7 @@
   "workerSubagentId": "bc-98aa43b8-b633-5919-a16c-8e35d6cae162",
   "branch": "engineering/cri-integrated-platform-evolution",
   "pr": "https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/49",
-  "tipSha": "5c7fe94f7e36ec17a73bf058f6b956e864d3266d",
+  "tipSha": "067d68462329f0f10063dc9e32aabcb6a719fd11",
   "baseMainSha": "d8fc6fc6d8d1c44ce8bc5ce01eb268a510294b38",
   "package": {
     "name": "pqc-migrate",
@@ -17,14 +17,25 @@
   },
   "phase1Ir": {
     "verdict": "VERIFIED_WITH_LIMITATIONS",
-    "tipSha": "5c7fe94f7e36ec17a73bf058f6b956e864d3266d",
+    "tipSha": "067d68462329f0f10063dc9e32aabcb6a719fd11",
     "path": "docs/cri-engineering-01/phase-1-health/independent-review.md"
   },
   "verification": {
-    "tscNoEmit": { "exit": 0 },
-    "build": { "exit": 0 },
-    "lint": { "exit": 0, "errors": 0, "warnings": 28 },
-    "npmAuditHigh": { "exit": 0, "vulnerabilities": 0 },
+    "tscNoEmit": {
+      "exit": 0
+    },
+    "build": {
+      "exit": 0
+    },
+    "lint": {
+      "exit": 0,
+      "errors": 0,
+      "warnings": 28
+    },
+    "npmAuditHigh": {
+      "exit": 0,
+      "vulnerabilities": 0
+    },
     "boundaries": {
       "exit": 0,
       "crossPackageEdgeCount": 580,
@@ -36,13 +47,23 @@
       "sharedDomainSotCount": 83
     },
     "txDep006": {
-      "edge": "cvr→migration",
+      "edge": "cvr\u2192migration",
       "count": 0,
       "status": "CLOSED"
     },
-    "criTransform": { "files": 78, "passed": 321, "failed": 0 },
-    "healthSemgrepRegression": { "files": 1, "passed": 3, "failed": 0 },
-    "gates": { "exit": 0 },
+    "criTransform": {
+      "files": 78,
+      "passed": 321,
+      "failed": 0
+    },
+    "healthSemgrepRegression": {
+      "files": 1,
+      "passed": 3,
+      "failed": 0
+    },
+    "gates": {
+      "exit": 0
+    },
     "npmTest": {
       "exit": 0,
       "files": 197,
@@ -50,7 +71,10 @@
       "skipped": 3,
       "failed": 0
     },
-    "semgrep": { "exit": 0, "findings": 0 },
+    "semgrep": {
+      "exit": 0,
+      "findings": 0
+    },
     "cliVersion": "pqc-migrate 0.1.0",
     "migrationExecuteWithoutAuthorize": "Refusing execute without --authorize YES"
   },
@@ -85,11 +109,14 @@
     "continuousIngestionReady": "FORBIDDEN_EMISSION"
   },
   "collectorEngineeringStarted": false,
-  "phase2Ir": "PENDING",
+  "phase2Ir": "VERIFIED_WITH_LIMITATIONS",
   "documents": [
     "docs/cri-engineering-01/phase-2-baseline/verification-matrix.md",
     "docs/cri-engineering-01/phase-2-baseline/architecture-boundaries.md",
     "docs/cri-engineering-01/phase-2-baseline/regression-report.md",
     "docs/cri-engineering-01/phase-2-baseline/baseline-manifest.json"
-  ]
+  ],
+  "verificationTipSha": "067d68462329f0f10063dc9e32aabcb6a719fd11",
+  "codeRemediationTipSha": "5c7fe94f7e36ec17a73bf058f6b956e864d3266d",
+  "r1TipPinHygiene": "packTip=verificationTip=067d684; code remediations identical since 5c7fe94"
 }

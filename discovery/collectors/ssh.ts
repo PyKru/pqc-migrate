@@ -6,6 +6,7 @@ import { calibrateConfidence, confidenceNotes } from "../confidence";
 import { fingerprintBytes } from "../identity";
 import { DiscoveryFsError, readFileNoFollow } from "../safe-fs";
 import { assertPathInScope } from "../scope";
+import { withSshProvenanceOverlay } from "../ssh-provenance";
 import type { DiscoveryEvidence, DiscoveryObservation } from "../types";
 import {
   COLLECTOR_VERSION,
@@ -115,6 +116,39 @@ export const sshCollector: DiscoveryCollector = {
             const hostKeyAlgs = text.match(/HostKeyAlgorithms\s+(\S+)/i)?.[1];
             const kex = text.match(/KexAlgorithms\s+(\S+)/i)?.[1];
             if (hostKeyAlgs || kex) {
+              const observationId = fingerprintBytes(`ssh-config|${file}`).slice(
+                0,
+                32,
+              );
+              const cal = calibrateConfidence({
+                collectorId: "ssh",
+                observationKind: "PARSED_FROM_CONFIGURATION",
+                method: "ssh-config-parse",
+              });
+              const baseEvidence: DiscoveryEvidence = {
+                collectorId: "ssh",
+                collectorVersion: COLLECTOR_VERSION,
+                runId: ctx.runId,
+                observedAt: ctx.nowIso,
+                scopeId: ctx.scope.scopeId,
+                method: "ssh-config-parse",
+                observationKind: "PARSED_FROM_CONFIGURATION",
+                sourceReference: file,
+                contentFingerprint: fingerprintBytes(text),
+                confidence: cal.confidence,
+                confidenceBand: cal.band,
+                confidenceBasis: cal.basis,
+                notes: [
+                  ...confidenceNotes(cal),
+                  "SSH config declares algorithms; not a negotiated session",
+                  kex ? `KexAlgorithms=${kex}` : "",
+                ].filter(Boolean),
+              };
+              // CRI-COLLECT-02 Option A overlay (extends COLLECT-01 contracts).
+              const evidence = withSshProvenanceOverlay(
+                baseEvidence,
+                observationId,
+              );
               const draft = applyClassification({
                 assetType: "ssh-config" as const,
                 algorithm: hostKeyAlgs?.split(",")[0] ?? "ssh-config",
@@ -126,40 +160,9 @@ export const sshCollector: DiscoveryCollector = {
                 quantumClassification: "UNKNOWN" as const,
                 migrationPriority: 0,
                 classificationReasons: [] as string[],
-                evidence: [
-                  (() => {
-                    const cal = calibrateConfidence({
-                      collectorId: "ssh",
-                      observationKind: "PARSED_FROM_CONFIGURATION",
-                      method: "ssh-config-parse",
-                    });
-                    return {
-                      collectorId: "ssh",
-                      collectorVersion: COLLECTOR_VERSION,
-                      runId: ctx.runId,
-                      observedAt: ctx.nowIso,
-                      scopeId: ctx.scope.scopeId,
-                      method: "ssh-config-parse",
-                      observationKind: "PARSED_FROM_CONFIGURATION" as const,
-                      sourceReference: file,
-                      contentFingerprint: fingerprintBytes(text),
-                      confidence: cal.confidence,
-                      confidenceBand: cal.band,
-                      confidenceBasis: cal.basis,
-                      notes: [
-                        ...confidenceNotes(cal),
-                        "SSH config declares algorithms; not a negotiated session",
-                        kex ? `KexAlgorithms=${kex}` : "",
-                      ].filter(Boolean),
-                    } satisfies DiscoveryEvidence;
-                  })(),
-                ],
+                evidence: [evidence],
                 metadata: {},
               });
-              const observationId = fingerprintBytes(`ssh-config|${file}`).slice(
-                0,
-                32,
-              );
               observations.push({
                 observationId,
                 provisionalId: observationId.slice(0, 16),
@@ -190,6 +193,37 @@ export const sshCollector: DiscoveryCollector = {
             const pubFp = createHash("sha256")
               .update(Buffer.from(keyData, "base64"))
               .digest("hex");
+            const observationId = fingerprintBytes(
+              `ssh-pub|${pubFp}|${file}`,
+            ).slice(0, 32);
+            const cal = calibrateConfidence({
+              collectorId: "ssh",
+              observationKind: "PARSED_FROM_CONFIGURATION",
+              method: "ssh-host-key-parse",
+            });
+            const baseEvidence: DiscoveryEvidence = {
+              collectorId: "ssh",
+              collectorVersion: COLLECTOR_VERSION,
+              runId: ctx.runId,
+              observedAt: ctx.nowIso,
+              scopeId: ctx.scope.scopeId,
+              method: "ssh-public-key-parse",
+              observationKind: "PARSED_FROM_CONFIGURATION",
+              sourceReference: file,
+              contentFingerprint: fingerprintBytes(keyData),
+              confidence: cal.confidence,
+              confidenceBand: cal.band,
+              confidenceBasis: cal.basis,
+              notes: [
+                ...confidenceNotes(cal),
+                "Public key material only — private keys never collected",
+              ],
+            };
+            // CRI-COLLECT-02 Option A overlay (extends COLLECT-01 contracts).
+            const evidence = withSshProvenanceOverlay(
+              baseEvidence,
+              observationId,
+            );
             const draft = applyClassification({
               assetType: "ssh-host-key" as const,
               algorithm,
@@ -203,38 +237,9 @@ export const sshCollector: DiscoveryCollector = {
               quantumClassification: "UNKNOWN" as const,
               migrationPriority: 0,
               classificationReasons: [] as string[],
-              evidence: [
-                (() => {
-                  const cal = calibrateConfidence({
-                    collectorId: "ssh",
-                    observationKind: "PARSED_FROM_CONFIGURATION",
-                    method: "ssh-host-key-parse",
-                  });
-                  return {
-                    collectorId: "ssh",
-                    collectorVersion: COLLECTOR_VERSION,
-                    runId: ctx.runId,
-                    observedAt: ctx.nowIso,
-                    scopeId: ctx.scope.scopeId,
-                    method: "ssh-public-key-parse",
-                    observationKind: "PARSED_FROM_CONFIGURATION" as const,
-                    sourceReference: file,
-                    contentFingerprint: fingerprintBytes(keyData),
-                    confidence: cal.confidence,
-                    confidenceBand: cal.band,
-                    confidenceBasis: cal.basis,
-                    notes: [
-                      ...confidenceNotes(cal),
-                      "Public key material only — private keys never collected",
-                    ],
-                  } satisfies DiscoveryEvidence;
-                })(),
-              ],
+              evidence: [evidence],
               metadata: { sshKeyType: sshType },
             });
-            const observationId = fingerprintBytes(
-              `ssh-pub|${pubFp}|${file}`,
-            ).slice(0, 32);
             observations.push({
               observationId,
               provisionalId: observationId.slice(0, 16),

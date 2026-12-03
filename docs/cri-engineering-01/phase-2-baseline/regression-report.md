@@ -7,8 +7,8 @@ cursor:
 
 | Field | Value |
 |---|---|
-| Tip under test | `5c7fe94f7e36ec17a73bf058f6b956e864d3266d` |
-| Versus Phase 1 health tip | **Same SHA** (baseline = integrated health tip + docs land) |
+| Tip under test (packTip) | `067d68462329f0f10063dc9e32aabcb6a719fd11` |
+| Versus Phase 1 health tip | Docs-only land on `5c7fe94` → packTip `067d684` (IR R1) |
 | Versus `main` / #48 | Health remediations atop `d8fc6fc`; #48 not redone |
 | Freeze | `CRI_BASELINE_01_POST_MERGE_VERIFICATION` |
 
