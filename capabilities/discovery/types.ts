@@ -101,6 +101,7 @@ export type CollectionSourceKind =
   | "filesystem_ssh"
   | "filesystem_k8s_tls"
   | "filesystem_tls_config"
+  | "filesystem_apache_tls"
   | "filesystem_source"
   | "filesystem_dependency"
   | "active_tls_endpoint"
