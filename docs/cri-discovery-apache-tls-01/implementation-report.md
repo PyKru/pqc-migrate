@@ -4,7 +4,7 @@
 |---|---|
 | Mission | CRI-DISCOVERY-APACHE-TLS-01 (K3-04) |
 | Baseline tip | `8b8e7482c7a6f59b7400e778fb5a72355ec5ab12` |
-| Branch tip (PR) | `6dd10d5b381c30986882aead5a8967e5d0ef8fc6` |
+| Branch tip (PR) | `5c8a0c90d78ff0a11211c1cad6f089723a0479ff` |
 | PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/66 |
 | Collector id | `apache-tls` |
 | Pattern | Sibling of `tls-config` (COLLECT-03); Option A provenance |
