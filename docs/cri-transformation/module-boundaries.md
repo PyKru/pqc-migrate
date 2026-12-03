@@ -230,8 +230,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B48 follow-on (TX-P5-PQM sixth leaf extract — `inventory-identity`)
 
-`TX-P5-PQM` / `TX-B48-001` — sixth reversible PQM leaf extract: SoT for Model A inventory identity labels moves to `capabilities/pqc_migration/inventory-identity.ts`; `migration/discovery/inventory-identity.ts` becomes a compatibility re-export. Labels only — no Model B merge (ADR 0002).
+`TX-P5-PQM` / `TX-B48-001` — sixth reversible PQM leaf extract: SoT for Model A inventory identity labels moves to `capabilities/pqc_migration/inventory-identity.ts`; `migration/discovery/inventory-identity.ts` becomes a compatibility re-export. Labels only — no Model B merge (ADR 0002). **IR PASS** on `bb08f9d`.
 
-## Next authorized slice (after B48 IR)
+## B49 follow-on (TX-P5-PQM seventh leaf extract — `rollback`)
 
-Prefer next reversible single-module extraction under PQM (rollback guidance) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B49-001` — seventh reversible PQM leaf extract: SoT for rollback guidance + lab checkpoint restore moves to `capabilities/pqc_migration/rollback.ts`; `migration/rollback/index.ts` becomes a compatibility re-export. Guidance ≠ automatic restore; restore ≠ production cutover; never auto-delete legacy material. Façade surfaces `rollbackGuidance` only.
+
+## Next authorized slice (after B49 IR)
+
+Prefer next reversible single-module extraction under PQM (recovery / readiness / validation) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
