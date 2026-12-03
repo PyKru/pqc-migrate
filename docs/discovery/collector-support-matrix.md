@@ -2,7 +2,7 @@
 
 | Collector | Status | Inputs | Observation kinds | Notes |
 |-----------|--------|--------|-------------------|-------|
-| certificates | **Implemented + tested** | PEM/DER under scoped roots | DIRECTLY_OBSERVED | Skips symlinks; bounds file size |
+| certificates | **Implemented + tested** (+ CRI-COLLECT-01 provenance overlay) | PEM/DER under scoped roots | DIRECTLY_OBSERVED | Skips symlinks; bounds file size; optional `sharedProvenance` + `collectionSourceKind=filesystem_x509`; see `certificates-collect-01-operator.md` |
 | tls-endpoint | **Implemented + tested** | Explicit `host:port` + `authorizeTls` | DIRECTLY_OBSERVED | Wraps `assessTlsEndpoint`; no default scan |
 | source-code | **Implemented + tested** | `.ts/.js/.py/.go/.java` | PARSED_FROM_SOURCE | Narrow pattern set; not universal languages |
 | dependencies | **Implemented + tested** | package.json, requirements.txt, pyproject.toml | INFERRED | Not runtime proof |

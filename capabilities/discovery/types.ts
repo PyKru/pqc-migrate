@@ -5,7 +5,12 @@
  * Extracted from `discovery/types.ts` (compatibility re-export retained at
  * old path). Labels only for dual-inventory Model B — does **not** merge with
  * Model A estate types (ADR 0002). Holds unchanged.
+ *
+ * CRI-COLLECT-01 Phase 3 adds optional `collectionSourceKind`,
+ * `sharedProvenance`, and run `executionState` without a second inventory SoT.
  */
+
+import type { EvidenceProvenance } from "../../shared/domain/evidence";
 
 export const DISCOVERY_SCHEMA_VERSION = "1.0.0" as const;
 export const DISCOVERY_PACKAGE_VERSION = "0.1.0" as const;
@@ -85,6 +90,35 @@ export type CollectionStatus =
   | "skipped"
   | "timeout";
 
+/**
+ * Collection profile label for *how* a collector obtained bytes/events.
+ * Distinct from shared-domain `EvidenceProvenance.sourceKind`
+ * (`automated_harness` | `operator_export` | …) — never write these values
+ * into `EvidenceProvenance.sourceKind` (CRI-COLLECT-01 Phase 2 IR L1).
+ */
+export type CollectionSourceKind =
+  | "filesystem_x509"
+  | "filesystem_ssh"
+  | "filesystem_source"
+  | "filesystem_dependency"
+  | "active_tls_endpoint"
+  | "passive_network_telemetry"
+  | "unknown";
+
+/**
+ * Run-level collector execution state (CRI-COLLECT-01 contract).
+ * Additive / derived — does not replace per-collector `CollectionStatus`.
+ * Standing product `limitations[]` banners alone do not force
+ * `COMPLETED_WITH_LIMITATIONS`.
+ */
+export type CollectorExecutionState =
+  | "NOT_STARTED"
+  | "RUNNING"
+  | "COMPLETED"
+  | "COMPLETED_WITH_LIMITATIONS"
+  | "FAILED"
+  | "CANCELLED";
+
 export interface DiscoveryEvidence {
   collectorId: string;
   collectorVersion: string;
@@ -96,9 +130,21 @@ export interface DiscoveryEvidence {
   sourceReference: string;
   contentFingerprint?: string;
   /**
+   * Collection profile label (e.g. `filesystem_x509` for certificates).
+   * Not `EvidenceProvenance.sourceKind` — see `CollectionSourceKind`.
+   */
+  collectionSourceKind?: CollectionSourceKind;
+  /**
+   * Optional shared-domain provenance overlay (CRI-COLLECT-01 Option A).
+   * Missing means unbridged — not forged. Never authorizes exposure CONFIRMED
+   * by itself; INV-CUST HMAC over verified bytes remains the CONFIRMED gate.
+   * Does not imply certification (`provenanceImpliesCertification` → false).
+   */
+  sharedProvenance?: EvidenceProvenance;
+  /**
    * Ordinal evidence-band score in [0, 1] from discovery confidence calibrator (`capabilities/discovery/confidence.ts`).
    * NOT a calibrated probability, risk score, or production-accuracy metric
-   * (ADV-DISC-007).
+   * (ADV-DISC-007). Distinct from `EvidenceTrustClass`.
    */
   confidence: number;
   /** Stable band id from the confidence calibrator (when emitted). */
@@ -222,6 +268,11 @@ export interface DiscoveryRunResult {
   scope: DiscoveryScope;
   assets: CryptographicAsset[];
   failures: CollectorFailure[];
+  /**
+   * Derived run completeness (CRI-COLLECT-01). Optional for backward
+   * readability of older inventories.
+   */
+  executionState?: CollectorExecutionState;
   summary: {
     totalAssets: number;
     byType: Record<string, number>;

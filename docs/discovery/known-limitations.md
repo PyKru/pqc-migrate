@@ -17,5 +17,9 @@ Accuracy hardening Independent Review (`DISC-ACCURACY-IR`) closed **PASS_WITH_LI
 | KeyUsage coarseness | Empty `keyUsage` defaults roles coarsely (L-DISC-IR-07) |
 | OpenSSL OQS | Not required for discovery engine |
 | Independent attestation | Inventory JSON is local evidence, not third-party attestation |
+| Shared provenance overlay (CRI-COLLECT-01) | Optional `sharedProvenance` on certificate evidence is a local/harness pointer (`locally_reproducible`) — **not** certification; **not** a substitute for INV-CUST CONFIRMED gating |
+| Collection vs provenance sourceKind | `collectionSourceKind` (e.g. `filesystem_x509`) ≠ `EvidenceProvenance.sourceKind` (e.g. `automated_harness`) — do not conflate |
 
 Incomplete requirements for broader enterprise discovery are explicitly deferred to the roadmap.
+
+Operator guide (certificates vertical): [`certificates-collect-01-operator.md`](./certificates-collect-01-operator.md).

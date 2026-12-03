@@ -195,6 +195,34 @@ function assetToComponent(
       value: asset.conflicts.join(" | "),
     });
   }
+  // CRI-COLLECT-01: machine-checkable provenance pointers (no HMAC secrets;
+  // no certification claim). Optional — missing sharedProvenance is unbridged.
+  for (const ev of asset.evidence) {
+    if (!ev.sharedProvenance) continue;
+    props.push({
+      name: "pqcmigrate:sharedProvenanceId",
+      value: ev.sharedProvenance.id,
+    });
+    props.push({
+      name: "pqcmigrate:sharedProvenanceSourceKind",
+      value: ev.sharedProvenance.sourceKind,
+    });
+    props.push({
+      name: "pqcmigrate:sharedEvidenceTrustClass",
+      value: ev.sharedProvenance.evidence.trustClass,
+    });
+    props.push({
+      name: "pqcmigrate:sharedEvidenceDigestSha256",
+      value: ev.sharedProvenance.evidence.digest.hex,
+    });
+    if (ev.collectionSourceKind) {
+      props.push({
+        name: "pqcmigrate:collectionSourceKind",
+        value: ev.collectionSourceKind,
+      });
+    }
+    break;
+  }
 
   const cryptoProperties: CbomComponent["cryptoProperties"] = {
     assetType:

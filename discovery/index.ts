@@ -9,6 +9,8 @@ export * from "./confidence";
 export * from "./tls-semantics";
 export * from "./orchestrator";
 export * from "./cbom-bridge";
+export * from "./certificates-provenance";
+export * from "./execution-state";
 export { listCollectors, runDiscovery } from "./orchestrator";
 export { partitionSourceText } from "./collectors/source-code";
 export { extractSignatureAlgorithm } from "./collectors/certificates";

@@ -16,6 +16,8 @@ export type {
   AlgorithmFamily,
   QuantumClassification,
   CollectionStatus,
+  CollectionSourceKind,
+  CollectorExecutionState,
   DiscoveryEvidence,
   CryptographicAsset,
   CollectorFailure,

@@ -67,3 +67,39 @@ Shared domain seeds + capability façades + `apps/cli` (B17 + B79) + RI / discov
 | Out of scope | Extracts; rename to cri; opening deferred collectors / assurance multi-file / Model A discovery / execution; dual-inventory merge. |
 
 Update after Independent Review of B81.
+
+---
+
+## Milestone — CRI-COLLECT-01 (certificates vertical) — VERIFIED_WITH_LIMITATIONS
+
+| Field | Value |
+|---|---|
+| Mandate | **CRI-COLLECT-01** (collector engineering / evidence-provenance) |
+| Slice | Certificates filesystem vertical only |
+| Branch | `cursor/cri-collect-01-certificates-vertical-57b1` |
+| PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/46 |
+| Base tip | `414582ed0ee41b73b61f0c89cf5311a47e8be009` |
+| Phase 3 tip (IR) | `1b65642896d29c23518cf8a2454f1e82ee433c01` → Phase 3/4 **VERIFIED_WITH_LIMITATIONS** |
+| **Accepted tip (final IR)** | `e507bbb85822036cd57e5ee07abebbe079c9b77a` |
+| **Status** | **VERIFIED_WITH_LIMITATIONS** — Independent Review acceptance (store `docs/cri-collect-01/independent-review.md`, IR `bc-82ed3448-2d12-579d-bf0a-376cb66fc9cd`, recorded 2026-12-03T06:18Z). **Not** IW self-verification. |
+| Holds | Unchanged — EXTERNAL_HOLD · NOT_AUTHORIZED · no rename to cri · no Model A/B merge · no tls-endpoint/passive/cloud opened · INV-CUST remains CONFIRMED gate |
+
+### Delivered
+
+- Optional `DiscoveryEvidence.collectionSourceKind` + `sharedProvenance` (Option A) — disambiguated from `EvidenceProvenance.sourceKind`
+- Certificates collector emits bridge; malformed candidates → `MALFORMED_CERT` partial
+- `CollectorExecutionState` on `DiscoveryRunResult` (derived)
+- CBOM additive provenance pointer properties (no MAC secrets)
+- CLI `--collectors` for `discovery run`
+- Tests: `tests/unit/discovery-engine/certificates-collect-01.test.ts` (incl. L2 provenance-without-receipts → UNKNOWN)
+- Operator doc: `docs/discovery/certificates-collect-01-operator.md`
+- Phase 5 path verification: store `docs/cri-collect-01/phase-5-path-verification.md`
+- Final IW drafts + IR: store `implementation-report.md` · `known-limitations.md` · `independent-review.md`
+
+### Accepted limitations (from final IR — non-blocking)
+
+CL-06 CBOM first-bridged-only · one-vertical slice · collectors package not mass-extracted · holds deferred tracks · tip LOC metric drift noted in IR
+
+### Out of scope (still deferred — do not start here)
+
+tls-endpoint binding · passive-network mass work · cloud collectors · Model A merge · collectors mass-extract · rename · multi-file migration-assurance (next-assignment notes only in store `known-limitations.md`).
