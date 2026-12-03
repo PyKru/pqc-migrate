@@ -1,0 +1,95 @@
+{
+  "slice": "CRI-BASELINE-01",
+  "freezeToken": "CRI_BASELINE_01_POST_MERGE_VERIFICATION",
+  "task": "CRCR-60",
+  "mission": "CRI-ENGINEERING-01",
+  "phase": 2,
+  "recordedAt": "2026-12-03T07:26:00Z",
+  "workerSubagentId": "bc-98aa43b8-b633-5919-a16c-8e35d6cae162",
+  "branch": "engineering/cri-integrated-platform-evolution",
+  "pr": "https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/49",
+  "tipSha": "5c7fe94f7e36ec17a73bf058f6b956e864d3266d",
+  "baseMainSha": "d8fc6fc6d8d1c44ce8bc5ce01eb268a510294b38",
+  "package": {
+    "name": "pqc-migrate",
+    "version": "0.1.0",
+    "private": true
+  },
+  "phase1Ir": {
+    "verdict": "VERIFIED_WITH_LIMITATIONS",
+    "tipSha": "5c7fe94f7e36ec17a73bf058f6b956e864d3266d",
+    "path": "docs/cri-engineering-01/phase-1-health/independent-review.md"
+  },
+  "verification": {
+    "tscNoEmit": { "exit": 0 },
+    "build": { "exit": 0 },
+    "lint": { "exit": 0, "errors": 0, "warnings": 28 },
+    "npmAuditHigh": { "exit": 0, "vulnerabilities": 0 },
+    "boundaries": {
+      "exit": 0,
+      "crossPackageEdgeCount": 580,
+      "phase0CrossPackageEdgeCount": 352,
+      "unexpectedViolations": 0,
+      "unexpectedCycles": 0,
+      "missingSot": 0,
+      "ownershipCount": 17,
+      "sharedDomainSotCount": 83
+    },
+    "txDep006": {
+      "edge": "cvr→migration",
+      "count": 0,
+      "status": "CLOSED"
+    },
+    "criTransform": { "files": 78, "passed": 321, "failed": 0 },
+    "healthSemgrepRegression": { "files": 1, "passed": 3, "failed": 0 },
+    "gates": { "exit": 0 },
+    "npmTest": {
+      "exit": 0,
+      "files": 197,
+      "passed": 1189,
+      "skipped": 3,
+      "failed": 0
+    },
+    "semgrep": { "exit": 0, "findings": 0 },
+    "cliVersion": "pqc-migrate 0.1.0",
+    "migrationExecuteWithoutAuthorize": "Refusing execute without --authorize YES"
+  },
+  "hardFalse": {
+    "planningImpliesExecution": false,
+    "executionImpliesCutover": false,
+    "pqmFacadeAuthorizesProductionMigration": false,
+    "assuranceFacadeWeakensEvidenceIsolation": false,
+    "assuranceFacadeWeakensIdentityAuth": false,
+    "assuranceFacadeRewritesVerdicts": false,
+    "resiliencePostureImpliesCertification": false,
+    "resiliencePostureImpliesProductionCutover": false,
+    "resiliencePostureImpliesHoldReopen": false,
+    "appsCliRewritesWorkingCli": false,
+    "appsCliOperatorRoutesRewriteWorkingCli": false,
+    "legacyCliRemainsSoT": true,
+    "provenanceImpliesCertification": false
+  },
+  "phase1RemediationsPreserved": {
+    "ajvAllErrorsFalse": true,
+    "noNonLiteralRegexpSymbol": true,
+    "layoutReactNode": true
+  },
+  "holds": {
+    "cri00": "EXTERNAL_HOLD",
+    "phase3Expansion": "NOT_AUTHORIZED",
+    "bench03Expansion": "NOT_AUTHORIZED",
+    "bench04Expansion": "NOT_AUTHORIZED",
+    "autoProdCertReplace": "FORBIDDEN",
+    "renameToCri": "NOT_AUTHORIZED",
+    "prodCryptoMigrate": "UNAUTHORIZED",
+    "continuousIngestionReady": "FORBIDDEN_EMISSION"
+  },
+  "collectorEngineeringStarted": false,
+  "phase2Ir": "PENDING",
+  "documents": [
+    "docs/cri-engineering-01/phase-2-baseline/verification-matrix.md",
+    "docs/cri-engineering-01/phase-2-baseline/architecture-boundaries.md",
+    "docs/cri-engineering-01/phase-2-baseline/regression-report.md",
+    "docs/cri-engineering-01/phase-2-baseline/baseline-manifest.json"
+  ]
+}
