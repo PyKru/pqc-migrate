@@ -10,7 +10,9 @@ cursor:
 | Task | **CRCR-64** / `CRI-COLLECT-03` |
 | Vertical | **TLS terminator configuration** (`tls-config`) |
 | Why this gap | Certificates cover PEM/CRT bytes; k8s-tls covers Secret manifests; estates declare nginx/HAProxy protocol/cipher/path policy with no Model B collector |
+| PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/53 |
 | Branch | `cursor/cri-collect-03-tls-config-089e` |
+| Tip SHA | `a7b5f8b9527adfbe8a235815c49da450a27b1ed1` |
 | IR | **PENDING** — Independent Reviewer `bc-82ed3448` owns `independent-review.md` |
 | Recorded | 2026-12-03T16:40Z (UTC) |
 
