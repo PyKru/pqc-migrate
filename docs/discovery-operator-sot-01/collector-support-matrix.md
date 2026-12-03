@@ -3,9 +3,11 @@
 **Authoritative live matrix:** [`../discovery/collector-support-matrix.md`](../discovery/collector-support-matrix.md)  
 This file records the mission inventory and verified-property rules. Do not maintain a second conflicting table long-term — prefer the discovery path as SoT.
 
-## Tip registry (8 + reserved)
+## Tip registry (9 + reserved)
 
-| Collector id | Status on tip `91f33ef` | Default include | Option A provenance |
+Authoritative live matrix: [`../discovery/collector-support-matrix.md`](../discovery/collector-support-matrix.md). Historical tip `91f33ef` recorded 8 collectors; `apache-tls` added by CRI-DISCOVERY-APACHE-TLS-01.
+
+| Collector id | Status | Default include | Option A provenance |
 |---|---|---|---|
 | `certificates` | Implemented + tested | Yes | Yes (COLLECT-01) |
 | `tls-endpoint` | Implemented + tested (live R1 EXTERNAL) | Yes | No (explicit exemption) |
@@ -14,6 +16,7 @@ This file records the mission inventory and verified-property rules. Do not main
 | `ssh` | Implemented + tested | Yes | Yes |
 | `kubernetes-tls` | Implemented + tested (COLLECT-02) | Yes | Yes |
 | `tls-config` | Implemented + tested (COLLECT-03) | Yes | Yes |
+| `apache-tls` | Implemented + tested (CRI-DISCOVERY-APACHE-TLS-01) | Yes | Yes |
 | `passive-network` | Implemented + tested | When telemetry roots set | No (explicit exemption) |
 | cloud / live K8s API | **Not implemented** | — | — |
 
@@ -55,9 +58,26 @@ Only properties proven by tip code + COLLECT-03 contract/tests:
 | Live K8s / cloud APIs | **Not claimed** |
 | SoftHSM / hardware | **Not claimed** |
 
+## Verified properties — `apache-tls`
+
+| Property | Verified value |
+|---|---|
+| `collectorId` | `apache-tls` |
+| Input class | Local Apache/`httpd` `.conf` (+ bounded Include graph) |
+| Emitted metadata | Declared SSL protocols/ciphers/flags and cert/key **path refs** |
+| Path refs | Recorded as strings — **files are not opened** |
+| `observationKind` | `PARSED_FROM_CONFIGURATION` |
+| `collectionSourceKind` | `filesystem_apache_tls` |
+| Provenance `sourceKind` | `automated_harness` |
+| Confidence band | `tls-config-declared` (ordinal) |
+| Negotiated handshake | **Not claimed** |
+| Runtime-loaded httpd state | **Not claimed** |
+| Live K8s / cloud APIs | **Not claimed** |
+| SoftHSM / hardware | **Not claimed** |
+
 ## Explicit non-inferences
 
-Fixtures for `kubernetes-tls` / `tls-config` **must not** be used to claim:
+Fixtures for `kubernetes-tls` / `tls-config` / `apache-tls` **must not** be used to claim:
 
 1. Live cluster inventory or kube API reachability  
 2. Arbitrary TLS endpoint presence or negotiation results  

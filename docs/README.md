@@ -62,6 +62,8 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`intelligence/`](./intelligence/) | Vulnerability intelligence (research → exposure → recommend) |
 | [`discovery/`](./discovery/) | Cryptographic discovery engine |
 | [`discovery-operator-sot-01/`](./discovery-operator-sot-01/) | Operator SoT alignment (VG-DISC-01/02/03) — matrix / K8s capability / CBOM confidence contracts |
+| [`cri-discovery-apache-tls-01/`](./cri-discovery-apache-tls-01/) | Apache/`httpd` TLS config collector (`apache-tls`, K3-04) — IR pending |
+| [`cri-discovery-coverage-01/`](./cri-discovery-coverage-01/) | Discovery coverage assessment — sustained K3-04 as next ENG (IR VERIFIED) |
 | [`design/`](./design/) | Architecture, threat model, product map, vision |
 | [`getting-started/`](./getting-started/) | Install + verify matrix, API reference |
 | [`security/`](./security/) | Certification honesty, scanning, standards, compliance |

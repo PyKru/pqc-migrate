@@ -96,7 +96,7 @@ function usage() {
 
 Discovery & assessment (first product):
   discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
-  discovery run --path <dir> [--collectors certificates[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>] [--preserve-evidence]
+  discovery run --path <dir> [--collectors certificates,tls-config,apache-tls[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>] [--preserve-evidence]
   discovery passive import --input <telemetry-dir> [--out <file.json>]
   discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>
   inventory --path <dir>
