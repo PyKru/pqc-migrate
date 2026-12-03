@@ -1,8 +1,9 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR first slice / CRI-TRANSFORM-01-B15).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55 leaf).
  *
- * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text).
- * Intentionally **not** a `export * from "../../cvr"` barrel.
+ * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
+ * plus extracted leaves hosted under this package. Intentionally **not** a
+ * `export * from "../../cvr"` barrel.
  *
  * Preserves evidence-broker auth, reviewer identity/authorization surfaces, and
  * case state-machine guards. Does **not** provide APIs to rewrite historical
@@ -11,13 +12,22 @@
 
 export {
   CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_ERRORS_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
+  CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
 } from "./boundary";
-export type { CriAssuranceExtractionStatus } from "./boundary";
+export type {
+  CriAssuranceExtractionStatus,
+  CriAssuranceLeafExtractErrorsStatus,
+} from "./boundary";
+
+/** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
+export { CvrDomainError } from "./errors";
+export type { CvrErrorCode } from "./errors";
 
 /** Shared assurance-boundary SoT — byte-stable disclaimer (never weaken). */
 export {

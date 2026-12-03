@@ -123,6 +123,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-PQM targets leaf (B52) | `capabilities/pqc_migration/targets.ts` SoT; `migration/workflows/targets.ts` compatibility re-export (plans ≠ cutover; never auto-replace certs) | `capabilities/pqc_migration/` |
 | CRI-PQM readiness-types leaf (B53) | `capabilities/pqc_migration/readiness-types.ts` SoT; `migration/readiness/types.ts` compatibility re-export (types ≠ production readiness) | `capabilities/pqc_migration/` |
 | CRI-PQM validation-suite leaf (B54) | `capabilities/pqc_migration/validation-suite.ts` SoT; `migration/validation/suite.ts` compatibility re-export (suite ≠ cutover) | `capabilities/pqc_migration/` |
+| CRI-Assurance errors leaf (B55) | `capabilities/assurance/errors.ts` SoT; `cvr/errors.ts` compatibility re-export (taxonomy ≠ verdict rewrite) | `capabilities/assurance/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -186,4 +187,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B51 tip (`1919767`) | **493** | + `migration→capabilities` recovery leaf compat + orchestration/core edges (TX-P5-PQM leaf) |
 | B52 tip (`80bd6a2`) | **495** | + `migration→capabilities` targets leaf compat + capabilities→core policy (TX-P5-PQM leaf) |
 | B53 tip (`1d53733`) | **496** | + `migration→capabilities` readiness-types leaf compat (TX-P5-PQM leaf) |
-| B54 tip (expected) | **498** | + `migration→capabilities` validation-suite leaf + core/infrastructure deps (TX-P5-PQM leaf) |
+| B54 tip (`774e56d`) | **498** | + `migration→capabilities` validation-suite leaf + core/infrastructure deps (TX-P5-PQM leaf) |
+| B55 tip (expected) | **500** | + `cvr→capabilities` errors leaf compat (TX-P6-ASR first leaf) |

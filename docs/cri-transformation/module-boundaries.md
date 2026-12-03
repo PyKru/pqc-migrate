@@ -254,8 +254,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B54 follow-on (TX-P5-PQM twelfth leaf extract — `validation-suite`)
 
-`TX-P5-PQM` / `TX-B54-001` — twelfth reversible PQM leaf extract: SoT for expanded validation suite moves to `capabilities/pqc_migration/validation-suite.ts`; `migration/validation/suite.ts` becomes a compatibility re-export. Lab/interop suite ≠ production cutover. Composes local validation leaf + core/infrastructure.
+`TX-P5-PQM` / `TX-B54-001` — twelfth reversible PQM leaf extract: SoT for expanded validation suite moves to `capabilities/pqc_migration/validation-suite.ts`; `migration/validation/suite.ts` becomes a compatibility re-export. Lab/interop suite ≠ production cutover. Composes local validation leaf + core/infrastructure. **IR PASS** on `774e56d`.
 
-## Next authorized slice (after B54 IR)
+## B55 follow-on (TX-P6-ASR first leaf extract — `errors`)
 
-Prefer next clean TX-P5-PQM leaf if any remain READY; otherwise first clean TX-P6-ASR leaf. Heavy-dep PQM (bind-assurance / estate / pilot / orchestration / execution) and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P6-ASR` / `TX-B55-001` — first reversible Assurance leaf extract: SoT for CVR domain error taxonomy moves to `capabilities/assurance/errors.ts`; `cvr/errors.ts` becomes a compatibility re-export. Error taxonomy only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. PQM clean leaves exhausted (remaining bind-assurance / estate / pilot / orchestration / execution are heavy-dep).
+
+## Next authorized slice (after B55 IR)
+
+Prefer next clean TX-P6-ASR leaf if READY. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

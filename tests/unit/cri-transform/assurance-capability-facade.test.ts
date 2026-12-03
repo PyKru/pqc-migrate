@@ -37,7 +37,7 @@ describe(CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE, () => {
     ).toBe(true);
     expect(CRI_ASSURANCE_CAPABILITY_ID).toBe("CRI-Assurance");
     expect(CRI_ASSURANCE_EXTRACTION.ledgerTask).toBe("TX-P6-ASR");
-    expect(CRI_ASSURANCE_EXTRACTION.movesPerformed).toBe(false);
+    expect(CRI_ASSURANCE_EXTRACTION.movesPerformed).toBe(true);
     expect(CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE).toBe(fromScanner);
   });
 

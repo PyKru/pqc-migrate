@@ -1,8 +1,9 @@
 /**
- * CRI-Assurance capability package boundary (CRI-TRANSFORM-01-B15 / TX-P6-ASR first slice).
+ * CRI-Assurance capability package boundary (CRI-TRANSFORM-01-B15 / TX-P6-ASR
+ * first slice + B55 reversible leaf).
  *
- * Parallel to RI/Discovery/PQM façades: package boundary + curated façade only.
- * Implementation SoT remains under `cvr/` (no mass moves).
+ * B15 established the package boundary + façade. B55+ perform reversible leaf
+ * extracts into this package with compatibility re-exports at old `cvr/` paths.
  *
  * Normative guards for this slice:
  * - Do **not** weaken evidence isolation, identity, or authn/authz
@@ -12,6 +13,8 @@
 
 export const CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE =
   "CRI-TRANSFORM-01-B15" as const;
+export const CRI_TRANSFORM_ASSURANCE_LEAF_ERRORS_SLICE =
+  "CRI-TRANSFORM-01-B55" as const;
 
 export const CRI_ASSURANCE_CAPABILITY_ID = "CRI-Assurance" as const;
 
@@ -19,12 +22,31 @@ export const CRI_ASSURANCE_EXTRACTION = {
   slice: CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE,
   ledgerTask: "TX-P6-ASR",
   capabilityId: CRI_ASSURANCE_CAPABILITY_ID,
-  /** Existing monolithic home — remains SoT this batch. */
+  /** Existing monolithic home — remains primary SoT for non-extracted modules. */
   sourcePackage: "cvr",
-  /** Extraction home for the capability façade. */
+  /** Extraction home for the capability façade + extracted leaves. */
   targetPackage: "capabilities/assurance",
   status: "BOUNDARY_FACADE" as const,
-  movesPerformed: false,
+  /** B55+: reversible leaf extracts; not a mass move. */
+  movesPerformed: true,
+  weakensEvidenceIsolation: false,
+  weakensIdentityAuth: false,
+  rewritesAssuranceVerdicts: false,
+} as const;
+
+export const CRI_ASSURANCE_LEAF_EXTRACT_ERRORS = {
+  slice: CRI_TRANSFORM_ASSURANCE_LEAF_ERRORS_SLICE,
+  ledgerTask: "TX-P6-ASR",
+  batchId: "TX-B55-001",
+  capabilityId: CRI_ASSURANCE_CAPABILITY_ID,
+  moduleId: "errors",
+  fromPath: "cvr/errors.ts",
+  toPath: "capabilities/assurance/errors.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  reversible: true,
   weakensEvidenceIsolation: false,
   weakensIdentityAuth: false,
   rewritesAssuranceVerdicts: false,
@@ -32,6 +54,8 @@ export const CRI_ASSURANCE_EXTRACTION = {
 
 export type CriAssuranceExtractionStatus =
   typeof CRI_ASSURANCE_EXTRACTION.status;
+export type CriAssuranceLeafExtractErrorsStatus =
+  typeof CRI_ASSURANCE_LEAF_EXTRACT_ERRORS.status;
 
 export function assuranceFacadeWeakensEvidenceIsolation(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,

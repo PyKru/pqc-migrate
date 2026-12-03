@@ -48,6 +48,9 @@ describe(CRI_TRANSFORM_BOUNDARY_SLICE, () => {
       // B43: migration compat re-export ↔ capabilities (PQM assessment leaf).
       "migration>capabilities>migration",
       "capabilities>cri>cvr>migration>capabilities",
+      // B55: cvr compat re-export ↔ capabilities (Assurance errors leaf).
+      "cvr>capabilities>cvr",
+      "capabilities>cri>cvr>capabilities",
     ]);
   });
 
