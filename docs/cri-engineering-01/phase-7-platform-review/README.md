@@ -12,7 +12,7 @@ cursor:
 | Owner of verdict | **Independent Reviewer only** (`bc-82ed3448-2d12-579d-bf0a-376cb66fc9cd`) |
 | IW role | Scaffolding + lineage package only — **no self-VERIFIED** |
 | Freeze | `CRI_PLATFORM_IR_01_INDEPENDENT_VERIFICATION` |
-| Tip under review (pre–Phase-7 land) | `52f998fdf824d50604bd0c026cc652010ca0e843` |
+| Tip under review | `6b1954b1c78e2ad5460fd5e9f750fa3fa9a2e32f` (scaffolding on `52f998f`) |
 | PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/49 |
 | Auth | Phase 6 IR §6 **AUTHORIZED** review-led Phase 7 |
 

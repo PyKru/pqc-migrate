@@ -12,8 +12,8 @@ cursor:
 | Role | **Independent Reviewer** (adversarial; review-led) |
 | PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/49 |
 | Branch | `engineering/cri-integrated-platform-evolution` |
-| Scaffold tip (pre-review) | `52f998fdf824d50604bd0c026cc652010ca0e843` |
-| **Reviewed tip** | *IR records exact head SHA after scaffolding land* |
+| Scaffold tip | `6b1954b1c78e2ad5460fd5e9f750fa3fa9a2e32f` (docs-only on `52f998f`) |
+| **Reviewed tip** | *IR confirms Exact head SHA* |
 | Recorded | *IR fills* |
 | **Verdict** | **PENDING_INDEPENDENT_REVIEW** |
 | Platform final status | **Not issued by IW** |

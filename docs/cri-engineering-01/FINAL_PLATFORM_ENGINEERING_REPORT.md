@@ -34,7 +34,7 @@ Deliver a single draft PR integrating sequential CRI platform slices with Indepe
 | 4 | `CRI_DISCOVERY_02` | `f1621d0` | VERIFIED_WITH_LIMITATIONS |
 | 5 | `CRI_MIGRATION_02` | `90dd403` | VERIFIED_WITH_LIMITATIONS |
 | 6 | `CRI_OPS_02` | `52f998f` | VERIFIED_WITH_LIMITATIONS |
-| 7 | `CRI_PLATFORM_IR_01` | *scaffolding successor* | **PENDING** (this pack) |
+| 7 | `CRI_PLATFORM_IR_01` | `6b1954b` (scaffolding) | **PENDING** (IR owns verdict) |
 
 ## 3. What each slice shipped (summary)
 
