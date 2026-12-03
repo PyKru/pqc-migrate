@@ -214,4 +214,4 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B65 tip (`49bca34`) | **515** | + `cvr→capabilities` phase-3-residual-disposition compat (+2) (TX-P6-ASR eleventh leaf) |
 | B66 tip (`773d746`) | **516** | + `cvr→capabilities` phase-3-authorization compat (+2); façade retarget off cvr (−1) (TX-P6-ASR twelfth leaf) |
 | B67 tip (`2242c07`) | **516** | + `engines→capabilities` maturity compat (+2); façade retarget off engines (−2); net 0 (TX-P7-RES first leaf) |
-| B68 tip (expected) | **516** | + `engines→capabilities` risk-engine compat (+2); engines→migration (−2); net 0 (TX-P7-RES second leaf) |
+| B68 tip (`93dfdfa`) | **516** | + `engines→capabilities` risk-engine compat (+2); engines→migration (−2); net 0 (TX-P7-RES second leaf) |
