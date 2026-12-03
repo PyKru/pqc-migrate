@@ -202,8 +202,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B41 follow-on (TX-P4-DISC tenth leaf extract — `types`)
 
-`TX-P4-DISC` / `TX-B41-001` — tenth reversible discovery leaf extract: SoT for Model B discovery inventory types moves to `capabilities/discovery/types.ts`; `discovery/types.ts` becomes a compatibility re-export. Does **not** merge Model A estate types (ADR 0002). Capability leaves retarget to local `./types`.
+`TX-P4-DISC` / `TX-B41-001` — tenth reversible discovery leaf extract: SoT for Model B discovery inventory types moves to `capabilities/discovery/types.ts`; `discovery/types.ts` becomes a compatibility re-export. Does **not** merge Model A estate types (ADR 0002). Capability leaves retarget to local `./types`. **IR PASS_WITH_LIMITATIONS** on `cdefc74` (L-TX-B41-01 blank impl SHA — fixed on B42).
 
-## Next authorized slice (after B41 IR)
+## B42 follow-on (TX-P4-DISC eleventh leaf extract — `cbom-bridge`)
 
-Prefer next reversible single-module extraction under an existing capability façade (discovery collectors / inventory-identity shim, or RI if a clean leaf appears; `cbom-bridge` still needs capabilities→core grant) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P4-DISC` / `TX-B42-001` — eleventh reversible discovery leaf extract: SoT for inventory→CycloneDX CBOM bridge moves to `capabilities/discovery/cbom-bridge.ts`; `discovery/cbom-bridge.ts` becomes a compatibility re-export. ADV-DISC-001/008 honesty retained. Intentional `capabilities→core` allowlist for CBOM interop (shortens strangler cycle `core>engines>discovery>capabilities>core`).
+
+## Next authorized slice (after B42 IR)
+
+Prefer next reversible single-module extraction under an existing capability façade (discovery collectors / inventory-identity shim, or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

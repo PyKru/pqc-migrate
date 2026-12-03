@@ -1,5 +1,5 @@
 /**
- * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32–B41 leaves).
+ * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32–B42 leaves).
  *
  * Curated re-exports from existing `discovery/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -19,6 +19,7 @@ export {
   CRI_TRANSFORM_DISCOVERY_LEAF_INVENTORY_CUSTODY_SLICE,
   CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE,
   CRI_TRANSFORM_DISCOVERY_LEAF_TYPES_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_CBOM_BRIDGE_SLICE,
   CRI_DISCOVERY_CAPABILITY_ID,
   CRI_DISCOVERY_EXTRACTION,
   CRI_DISCOVERY_LEAF_EXTRACT_SAFE_FS,
@@ -31,6 +32,7 @@ export {
   CRI_DISCOVERY_LEAF_EXTRACT_INVENTORY_CUSTODY,
   CRI_DISCOVERY_LEAF_EXTRACT_ORCHESTRATOR,
   CRI_DISCOVERY_LEAF_EXTRACT_TYPES,
+  CRI_DISCOVERY_LEAF_EXTRACT_CBOM_BRIDGE,
 } from "./boundary";
 export type {
   CriDiscoveryExtractionStatus,
@@ -44,6 +46,7 @@ export type {
   CriDiscoveryLeafExtractInventoryCustodyStatus,
   CriDiscoveryLeafExtractOrchestratorStatus,
   CriDiscoveryLeafExtractTypesStatus,
+  CriDiscoveryLeafExtractCbomBridgeStatus,
 } from "./boundary";
 
 /** B32 leaf extract — TOCTOU-safe filesystem helpers SoT now lives here. */
@@ -98,6 +101,9 @@ export type {
   DiscoveryRunResult,
   DiscoveryScope,
 } from "./types";
+
+/** B42 leaf extract — inventory → CycloneDX CBOM bridge (ADV-DISC-001/008). */
+export { discoveryInventoryToCbom } from "./cbom-bridge";
 
 /** B40 leaf extract — multi-collector orchestration (local-first; no silent upload). */
 export { listCollectors, runDiscovery } from "./orchestrator";

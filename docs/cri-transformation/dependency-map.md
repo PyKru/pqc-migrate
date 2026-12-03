@@ -110,6 +110,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Discovery inventory-custody leaf (B39) | `capabilities/discovery/inventory-custody.ts` SoT; `discovery/inventory-custody.ts` compatibility re-export | `capabilities/discovery/` |
 | CRI-Discovery orchestrator leaf (B40) | `capabilities/discovery/orchestrator.ts` SoT; `discovery/orchestrator.ts` compatibility re-export | `capabilities/discovery/` |
 | CRI-Discovery types leaf (B41) | `capabilities/discovery/types.ts` SoT; `discovery/types.ts` compatibility re-export (Model B only) | `capabilities/discovery/` |
+| CRI-Discovery cbom-bridge leaf (B42) | `capabilities/discovery/cbom-bridge.ts` SoT; `discovery/cbom-bridge.ts` compatibility re-export | `capabilities/discovery/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -160,4 +161,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B38 tip (`9beadd9`) | **464** | + `discovery→capabilities` tls-semantics leaf (+ leaf→discovery/collectors) (TX-P4-DISC leaf) |
 | B39 tip (`5e3e63f`) | **468** | + `discovery→capabilities` inventory-custody leaf (+ leaf→discovery collectors/types) (TX-P4-DISC leaf) |
 | B40 tip (`1c685a5`) | **477** | + `discovery→capabilities` orchestrator leaf (+ collector/types edges; façade retarget) (TX-P4-DISC leaf) |
-| B41 tip (expected) | **471** | + types compat; capability leaves retarget off `discovery/types` (net −6) (TX-P4-DISC leaf) |
+| B41 tip (`cdefc74`) | **471** | + types compat; capability leaves retarget off `discovery/types` (net −6) (TX-P4-DISC leaf) |
+| B42 tip (expected) | **472** | + `discovery→capabilities` cbom-bridge compat; `capabilities→core` allowed (TX-P4-DISC leaf) |

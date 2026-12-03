@@ -1,6 +1,6 @@
 /**
  * CRI-Discovery capability package boundary (CRI-TRANSFORM-01-B13 / TX-P4-DISC
- * first slice + B32–B41 reversible leaves).
+ * first slice + B32–B42 reversible leaves).
  *
  * B13 established the package boundary + façade. B32+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `discovery/`
@@ -31,6 +31,8 @@ export const CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE =
   "CRI-TRANSFORM-01-B40" as const;
 export const CRI_TRANSFORM_DISCOVERY_LEAF_TYPES_SLICE =
   "CRI-TRANSFORM-01-B41" as const;
+export const CRI_TRANSFORM_DISCOVERY_LEAF_CBOM_BRIDGE_SLICE =
+  "CRI-TRANSFORM-01-B42" as const;
 
 export const CRI_DISCOVERY_CAPABILITY_ID = "CRI-Discovery" as const;
 
@@ -229,5 +231,23 @@ export type CriDiscoveryLeafExtractInventoryCustodyStatus =
   typeof CRI_DISCOVERY_LEAF_EXTRACT_INVENTORY_CUSTODY.status;
 export type CriDiscoveryLeafExtractOrchestratorStatus =
   typeof CRI_DISCOVERY_LEAF_EXTRACT_ORCHESTRATOR.status;
+export const CRI_DISCOVERY_LEAF_EXTRACT_CBOM_BRIDGE = {
+  slice: CRI_TRANSFORM_DISCOVERY_LEAF_CBOM_BRIDGE_SLICE,
+  ledgerTask: "TX-P4-DISC",
+  batchId: "TX-B42-001",
+  capabilityId: CRI_DISCOVERY_CAPABILITY_ID,
+  moduleId: "cbom-bridge",
+  fromPath: "discovery/cbom-bridge.ts",
+  toPath: "capabilities/discovery/cbom-bridge.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+} as const;
+
 export type CriDiscoveryLeafExtractTypesStatus =
   typeof CRI_DISCOVERY_LEAF_EXTRACT_TYPES.status;
+export type CriDiscoveryLeafExtractCbomBridgeStatus =
+  typeof CRI_DISCOVERY_LEAF_EXTRACT_CBOM_BRIDGE.status;

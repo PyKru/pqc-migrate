@@ -43,6 +43,8 @@ describe(CRI_TRANSFORM_BOUNDARY_SLICE, () => {
       "engines>discovery>capabilities>cri>cvr>migration>engines",
       "core>engines>discovery>capabilities>cri>cvr>migration>core",
       "core>engines>discovery>capabilities>cri>cvr>migration>infrastructure>core",
+      // B42: capabilities→core for CBOM bridge leaf.
+      "core>engines>discovery>capabilities>core",
     ]);
   });
 
