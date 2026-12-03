@@ -92,6 +92,8 @@ export const CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE =
   "CRI-TRANSFORM-01-B45" as const;
 export const CRI_TRANSFORM_PQM_LEAF_PLANNING_SLICE =
   "CRI-TRANSFORM-01-B46" as const;
+export const CRI_TRANSFORM_PQM_LEAF_DEPENDENCY_MAP_SLICE =
+  "CRI-TRANSFORM-01-B47" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -197,7 +199,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "capabilities",
     capability: "CRI-RI",
     responsibility:
-      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18–B31: reversible leaves under capabilities/ri; B32–B42: discovery leaves with discovery/ compat re-exports; B43–B46: PQM leaves (assessment, destination-profile, historical-playbook, planning) with migration/ compat re-exports; no mass moves.",
+      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18–B31: reversible leaves under capabilities/ri; B32–B42: discovery leaves with discovery/ compat re-exports; B43–B47: PQM leaves (assessment, destination-profile, historical-playbook, planning, dependency-map) with migration/ compat re-exports; no mass moves.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "capabilities/ri/boundary.ts",
@@ -264,6 +266,8 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "migration/planning/historical-playbook.ts",
       "capabilities/pqc_migration/planning.ts",
       "migration/planning/index.ts",
+      "capabilities/pqc_migration/dependency-map.ts",
+      "migration/planning/dependency-map.ts",
       "capabilities/assurance/boundary.ts",
       "capabilities/assurance/index.ts",
       "capabilities/resilience_posture/boundary.ts",
@@ -300,6 +304,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/pqm-leaf-destination-profile-extract.test.ts",
       "tests/unit/cri-transform/pqm-leaf-historical-playbook-extract.test.ts",
       "tests/unit/cri-transform/pqm-leaf-planning-extract.test.ts",
+      "tests/unit/cri-transform/pqm-leaf-dependency-map-extract.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
       "tests/unit/cri-transform/resilience-posture-facade.test.ts",
     ],
@@ -452,6 +457,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/pqm-leaf-destination-profile-extract.test.ts",
       "tests/unit/cri-transform/pqm-leaf-historical-playbook-extract.test.ts",
       "tests/unit/cri-transform/pqm-leaf-planning-extract.test.ts",
+      "tests/unit/cri-transform/pqm-leaf-dependency-map-extract.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
       "tests/unit/cri-transform/resilience-posture-facade.test.ts",
     ],
@@ -473,12 +479,15 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "capabilities/pqc_migration/historical-playbook.ts",
       "migration/planning/index.ts",
       "capabilities/pqc_migration/planning.ts",
+      "migration/planning/dependency-map.ts",
+      "capabilities/pqc_migration/dependency-map.ts",
       "migration/planning/",
       "migration/assurance/",
       "tests/unit/cri-transform/pqm-leaf-assessment-extract.test.ts",
     "tests/unit/cri-transform/pqm-leaf-destination-profile-extract.test.ts",
     "tests/unit/cri-transform/pqm-leaf-historical-playbook-extract.test.ts",
     "tests/unit/cri-transform/pqm-leaf-planning-extract.test.ts",
+    "tests/unit/cri-transform/pqm-leaf-dependency-map-extract.test.ts",
     ],
   },
   {
@@ -1173,7 +1182,7 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
       "pqmFacadeAuthorizesProductionMigration",
     ],
     notes:
-      "TX-P5-PQM first slice + B43–B46 leaves (assessment, destination-profile, historical-playbook, planning): planning/assessment façade over migration/. Planning≠execution≠cutover; no prod migrate auth.",
+      "TX-P5-PQM first slice + B43–B47 leaves (assessment, destination-profile, historical-playbook, planning, dependency-map): planning/assessment façade over migration/. Planning≠execution≠cutover; no prod migrate auth.",
     targetHint: "capabilities/pqc_migration/",
   },
   {
@@ -1227,6 +1236,19 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     ],
     notes:
       "B46 leaf SoT for MigrationPlan planning; migration/planning/index.ts is compatibility re-export only. Planning ≠ execution ≠ cutover; hybrid transition-only; never auto-replace certs.",
+    targetHint: "capabilities/pqc_migration/",
+  },
+  {
+    concept: "cri-pqm-dependency-map-leaf",
+    path: "capabilities/pqc_migration/dependency-map.ts",
+    symbols: [
+      "buildDependencyMap",
+      "buildSequencingReport",
+      "DependencyMap",
+      "SequencingReport",
+    ],
+    notes:
+      "B47 leaf SoT for dependency-map / sequencing; migration/planning/dependency-map.ts is compatibility re-export only. Never auto-replace certs; capabilities→infrastructure allowed for cert/TLS inventory types.",
     targetHint: "capabilities/pqc_migration/",
   },
   {
@@ -1342,8 +1364,9 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
   cvr: ["cvr", "shared"],
   /**
    * Capability façades may reach their SoT packages + shared.
-   * B42: capabilities→core for discovery CBOM bridge leaf (CycloneDX interop types
-   * already consumed via discovery→core; SoT moved under capabilities/discovery).
+   * B42: capabilities→core for discovery CBOM bridge leaf.
+   * B47: capabilities→infrastructure for PQM dependency-map leaf (cert/TLS inventory
+   * types already consumed via migration→infrastructure; SoT moved under capabilities/pqc_migration).
    * SoT packages must not import capabilities (cycle avoidance) except known
    * strangler compat re-exports listed in KNOWN_PACKAGE_CYCLES.
    */
@@ -1354,6 +1377,7 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
     "cvr",
     "discovery",
     "engines",
+    "infrastructure",
     "migration",
     "shared",
   ],
@@ -1730,6 +1754,7 @@ function main(): void {
       CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE,
       CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE,
       CRI_TRANSFORM_PQM_LEAF_PLANNING_SLICE,
+      CRI_TRANSFORM_PQM_LEAF_DEPENDENCY_MAP_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -1746,7 +1771,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}+${CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE}+${CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE}+${CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI04_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE}+${CRI_TRANSFORM_RI_LEAF_INGEST_SCALE_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTERNAL_HOLD_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_IDENTITY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_INVENTORY_CUSTODY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_TYPES_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CBOM_BRIDGE_SLICE}+${CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE}+${CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE}+${CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE}+${CRI_TRANSFORM_PQM_LEAF_PLANNING_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}+${CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE}+${CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE}+${CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI04_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE}+${CRI_TRANSFORM_RI_LEAF_INGEST_SCALE_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTERNAL_HOLD_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_IDENTITY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_INVENTORY_CUSTODY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_TYPES_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CBOM_BRIDGE_SLICE}+${CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE}+${CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE}+${CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE}+${CRI_TRANSFORM_PQM_LEAF_PLANNING_SLICE}+${CRI_TRANSFORM_PQM_LEAF_DEPENDENCY_MAP_SLICE}: OK`,
   );
 }
 

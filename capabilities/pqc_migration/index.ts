@@ -1,5 +1,5 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B46 leaves).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B47 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -16,12 +16,14 @@ export {
   CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE,
   CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE,
   CRI_TRANSFORM_PQM_LEAF_PLANNING_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_DEPENDENCY_MAP_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
   CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE,
   CRI_PQM_LEAF_EXTRACT_HISTORICAL_PLAYBOOK,
   CRI_PQM_LEAF_EXTRACT_PLANNING,
+  CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -32,6 +34,7 @@ export type {
   CriPqmLeafExtractDestinationProfileStatus,
   CriPqmLeafExtractHistoricalPlaybookStatus,
   CriPqmLeafExtractPlanningStatus,
+  CriPqmLeafExtractDependencyMapStatus,
 } from "./boundary";
 
 /** Dual-inventory Model A labels (PQM estate SoT). */
@@ -112,6 +115,18 @@ export type {
   MigrationPlan,
   PlanOptions,
 } from "./planning";
+
+/** B47 leaf extract — dependency map / sequencing (never auto-replace certs). */
+export {
+  buildDependencyMap,
+  buildSequencingReport,
+} from "./dependency-map";
+export type {
+  DependencyNode,
+  DependencyEdge,
+  DependencyMap,
+  SequencingReport,
+} from "./dependency-map";
 
 /** Rollback *guidance* only (not an automatic restore trigger). */
 export { rollbackGuidance } from "../../migration/rollback";

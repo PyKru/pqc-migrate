@@ -222,8 +222,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B46 follow-on (TX-P5-PQM fourth leaf extract — `planning`)
 
-`TX-P5-PQM` / `TX-B46-001` — fourth reversible PQM leaf extract: SoT for MigrationPlan composition moves to `capabilities/pqc_migration/planning.ts`; `migration/planning/index.ts` becomes a compatibility re-export. Planning ≠ execution ≠ cutover; composes local destination-profile / historical-playbook leaves.
+`TX-P5-PQM` / `TX-B46-001` — fourth reversible PQM leaf extract: SoT for MigrationPlan composition moves to `capabilities/pqc_migration/planning.ts`; `migration/planning/index.ts` becomes a compatibility re-export. Planning ≠ execution ≠ cutover; composes local destination-profile / historical-playbook leaves. **IR PASS** on `0b0d4e8`.
 
-## Next authorized slice (after B46 IR)
+## B47 follow-on (TX-P5-PQM fifth leaf extract — `dependency-map`)
 
-Prefer next reversible single-module extraction under PQM (dependency-map / inventory-identity shim / rollback guidance) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B47-001` — fifth reversible PQM leaf extract: SoT for dependency-map / sequencing moves to `capabilities/pqc_migration/dependency-map.ts`; `migration/planning/dependency-map.ts` becomes a compatibility re-export. Never auto-replace certs; intentional `capabilities→infrastructure` allowlist for cert/TLS inventory types.
+
+## Next authorized slice (after B47 IR)
+
+Prefer next reversible single-module extraction under PQM (inventory-identity shim / rollback guidance) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

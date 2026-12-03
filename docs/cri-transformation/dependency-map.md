@@ -115,6 +115,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-PQM destination-profile leaf (B44) | `capabilities/pqc_migration/destination-profile.ts` SoT; `migration/planning/destination-profile.ts` compatibility re-export | `capabilities/pqc_migration/` |
 | CRI-PQM historical-playbook leaf (B45) | `capabilities/pqc_migration/historical-playbook.ts` SoT; `migration/planning/historical-playbook.ts` compatibility re-export | `capabilities/pqc_migration/` |
 | CRI-PQM planning leaf (B46) | `capabilities/pqc_migration/planning.ts` SoT; `migration/planning/index.ts` compatibility re-export | `capabilities/pqc_migration/` |
+| CRI-PQM dependency-map leaf (B47) | `capabilities/pqc_migration/dependency-map.ts` SoT; `migration/planning/dependency-map.ts` compatibility re-export | `capabilities/pqc_migration/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -170,4 +171,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B43 tip (`8f8d083`) | **474** | + `migration→capabilities` assessment leaf compat (TX-P5-PQM leaf) |
 | B44 tip (`cf94ca7`) | **477** | + `migration→capabilities` destination-profile leaf compat (TX-P5-PQM leaf) |
 | B45 tip (`cf1a908`) | **481** | + `migration→capabilities` historical-playbook leaf compat (TX-P5-PQM leaf) |
-| B46 tip (expected) | **483** | + `migration→capabilities` planning leaf compat (TX-P5-PQM leaf) |
+| B46 tip (`0b0d4e8`) | **483** | + `migration→capabilities` planning leaf compat (TX-P5-PQM leaf) |
+| B47 tip (expected) | **487** | + `migration→capabilities` dependency-map leaf + capabilities→infrastructure (TX-P5-PQM leaf) |
