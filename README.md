@@ -153,7 +153,7 @@ Feature SoT: [`docs/cri-docs-01/documentation-truth-matrix.md`](./docs/cri-docs-
 
 ## Testing and verification
 
-Measured on tip after OS-isolation unskip (re-run before citing): **1256** passed · **0** skipped · **203** files (`npm test`).
+Measured on tip **`5e6af1b`** (re-run before citing): **1256** passed · **0** skipped · **203** files (`npm test`).
 
 | Area | Command | Tip probe |
 |------|---------|-----------|
