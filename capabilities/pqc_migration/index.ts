@@ -1,14 +1,15 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B50 leaves).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B51 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
  * `export * from "../../migration"` barrel.
  *
  * This façade surfaces **planning + assessment + Model A inventory labels +
- * rollback guidance + round-trip validation proof** only. Execution / cutover
- * APIs (`migration/execution`) and checkpoint crypto restore stay off the
- * façade surface (guidance only) — planning ≠ execution ≠ production cutover.
+ * rollback guidance + round-trip validation proof + checkpoint verify** only.
+ * Execution / cutover APIs (`migration/execution`) and full recovery backup /
+ * orchestrator resume stay off the façade surface — planning ≠ execution ≠
+ * production cutover.
  */
 
 export {
@@ -21,6 +22,7 @@ export {
   CRI_TRANSFORM_PQM_LEAF_INVENTORY_IDENTITY_SLICE,
   CRI_TRANSFORM_PQM_LEAF_ROLLBACK_SLICE,
   CRI_TRANSFORM_PQM_LEAF_VALIDATION_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
@@ -31,6 +33,7 @@ export {
   CRI_PQM_LEAF_EXTRACT_INVENTORY_IDENTITY,
   CRI_PQM_LEAF_EXTRACT_ROLLBACK,
   CRI_PQM_LEAF_EXTRACT_VALIDATION,
+  CRI_PQM_LEAF_EXTRACT_RECOVERY,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -45,6 +48,7 @@ export type {
   CriPqmLeafExtractInventoryIdentityStatus,
   CriPqmLeafExtractRollbackStatus,
   CriPqmLeafExtractValidationStatus,
+  CriPqmLeafExtractRecoveryStatus,
 } from "./boundary";
 
 /** B48 leaf extract — dual-inventory Model A labels (no Model B merge; ADR 0002). */
@@ -143,3 +147,6 @@ export { rollbackGuidance } from "./rollback";
 
 /** B50 leaf extract — lab/interop round-trip proof (not a cutover grant). */
 export { roundTripProof } from "./validation";
+
+/** B51 leaf extract — checkpoint verify only (not backup/orchestrator resume cutover). */
+export { verifyCheckpointRestore } from "./recovery";

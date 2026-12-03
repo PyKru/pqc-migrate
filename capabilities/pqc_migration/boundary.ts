@@ -1,6 +1,6 @@
 /**
  * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first
- * slice + B43–B50 reversible leaves).
+ * slice + B43–B51 reversible leaves).
  *
  * B14 established the package boundary + façade. B43+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `migration/`
@@ -30,6 +30,8 @@ export const CRI_TRANSFORM_PQM_LEAF_ROLLBACK_SLICE =
   "CRI-TRANSFORM-01-B49" as const;
 export const CRI_TRANSFORM_PQM_LEAF_VALIDATION_SLICE =
   "CRI-TRANSFORM-01-B50" as const;
+export const CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE =
+  "CRI-TRANSFORM-01-B51" as const;
 
 export const CRI_PQM_CAPABILITY_ID = "CRI-PQM" as const;
 
@@ -224,6 +226,28 @@ export const CRI_PQM_LEAF_EXTRACT_VALIDATION = {
 
 export type CriPqmLeafExtractValidationStatus =
   typeof CRI_PQM_LEAF_EXTRACT_VALIDATION.status;
+export const CRI_PQM_LEAF_EXTRACT_RECOVERY = {
+  slice: CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE,
+  ledgerTask: "TX-P5-PQM",
+  batchId: "TX-B51-001",
+  capabilityId: CRI_PQM_CAPABILITY_ID,
+  moduleId: "recovery",
+  fromPath: "migration/recovery/index.ts",
+  toPath: "capabilities/pqc_migration/recovery.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+  /** Lab backup/restore drills are not a production cutover grant. */
+  recoveryImpliesCutover: false,
+  /** Recovery never auto-deletes retained legacy material. */
+  destructiveByDefault: false,
+} as const;
+
+export type CriPqmLeafExtractRecoveryStatus =
+  typeof CRI_PQM_LEAF_EXTRACT_RECOVERY.status;
 
 /** Hard-false helpers for cross-capability consumers. */
 export function planningImpliesExecution(
