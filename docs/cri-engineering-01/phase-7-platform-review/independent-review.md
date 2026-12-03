@@ -3,53 +3,22 @@ cursor:
   subagentId: "bc-98aa43b8-b633-5919-a16c-8e35d6cae162"
 ---
 
-# CRI-PLATFORM-IR-01 — Independent review (Phase 7) — **STUB**
+# CRI-PLATFORM-IR-01 — Independent review pointer
 
 | Field | Value |
 |---|---|
 | Task | **CRCR-60** / `CRI-ENGINEERING-01` Phase **7** |
-| Slice | Full-platform independent verification |
-| Role | **Independent Reviewer** (adversarial; review-led) |
-| PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/49 |
-| Branch | `engineering/cri-integrated-platform-evolution` |
-| Scaffold tip | `6b1954b1c78e2ad5460fd5e9f750fa3fa9a2e32f` (docs-only on `52f998f`) |
-| **Reviewed tip** | *IR confirms Exact head SHA* |
-| Recorded | *IR fills* |
-| **Verdict** | **PENDING_INDEPENDENT_REVIEW** |
-| Platform final status | **Not issued by IW** |
+| **Reviewed tip** | `5cec102608426cc6c99f4a3ebfd20e1d76a354d4` |
+| **Verdict** | **VERIFIED_WITH_LIMITATIONS** |
+| Authoritative document | [`final-independent-verdict.md`](./final-independent-verdict.md) |
 
-> **IW notice:** This file is an empty verdict shell. Only the Independent Reviewer may replace `PENDING_INDEPENDENT_REVIEW` with `VERIFIED`, `VERIFIED_WITH_LIMITATIONS`, or `REMEDIATION_REQUIRED` after adversarial challenge. Do not treat scaffolding as acceptance.
+This path retained the IW scaffolding filename. The Independent Reviewer’s authoritative Phase 7 verdict and §7.1–§7.5 pack live in:
 
----
+- [`final-independent-verdict.md`](./final-independent-verdict.md)
+- [`architecture-review.md`](./architecture-review.md)
+- [`security-review.md`](./security-review.md)
+- [`scientific-correctness-review.md`](./scientific-correctness-review.md)
+- [`adversarial-results.md`](./adversarial-results.md)
+- [`findings-register.md`](./findings-register.md)
 
-## 1. Tip / scope gate
-
-*IR fills.*
-
----
-
-## 2. Cross-slice adversarial matrix
-
-See [`cross-slice-matrix.md`](./cross-slice-matrix.md) — IR completes.
-
----
-
-## 3. Findings
-
-### Blocking
-*IR fills.*
-
-### Limitations
-*IR fills.*
-
----
-
-## 4. Holds (must remain)
-
-CRI-00 EXTERNAL_HOLD · product Phase 3 / BENCH expansion **NOT_AUTHORIZED** · FORBIDDEN auto-replace · no rename · no prod crypto · never emit `CONTINUOUS_INGESTION_READY` · hard-false façades · no dual-inventory merge · no prod cutover.
-
----
-
-## 5. Bottom line
-
-**PENDING_INDEPENDENT_REVIEW.** Independent Reviewer owns the final platform verdict. IW must not merge and must not self-certify.
+Do not treat historical `PENDING_INDEPENDENT_REVIEW` scaffolding text as current status.

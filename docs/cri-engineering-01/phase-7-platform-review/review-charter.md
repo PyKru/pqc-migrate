@@ -20,7 +20,7 @@ Adversarially challenge the **entire** CRI-ENGINEERING-01 integrated tip as one 
 | CRI_DISCOVERY_02 | `f1621d0` | Phase 4 VERIFIED_WITH_LIMITATIONS |
 | CRI_MIGRATION_02 | `90dd403` | Phase 5 VERIFIED_WITH_LIMITATIONS |
 | CRI_OPS_02 | `52f998f` | Phase 6 VERIFIED_WITH_LIMITATIONS |
-| This scaffolding commit | *(successor after land)* | Phase 7 **PENDING** (IR) |
+| Platform IR tip | `5cec102` (docs on OPS_02 `52f998f`) | Phase 7 **VERIFIED_WITH_LIMITATIONS** |
 
 ## Mandatory challenge themes
 

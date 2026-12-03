@@ -17,10 +17,13 @@ import { CriDomainError } from "./errors";
 import { newSrmId } from "./ids";
 import { ingestResearchSource } from "./ingest";
 import {
+  failedOrPartialAdvancesSuccessWatermark,
   inspectReconciliationStatus,
   runOperationalReconciliation,
 } from "./operational-reconciliation";
-import {
+
+/** Re-export SoT from operational-reconciliation (CRI-OPS-02 hygiene). */
+export { failedOrPartialAdvancesSuccessWatermark };import {
   actorLabel,
   requireReconcileOperator,
   type CriAuthContext,
@@ -129,14 +132,6 @@ export interface ContinuousIngestCycleResult {
 
 /** Hard-false: continuous ingest never emits CONTINUOUS_INGESTION_READY. */
 export function continuousIngestEmitsReady(): false {
-  return false;
-}
-
-/**
- * Hard-false: failed/partial reconcile or incomplete cycles must not advance
- * the success watermark. Only COMPLETED && !incomplete reconcile runs may.
- */
-export function failedOrPartialAdvancesSuccessWatermark(): false {
   return false;
 }
 
