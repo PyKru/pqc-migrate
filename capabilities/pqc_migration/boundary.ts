@@ -1,8 +1,10 @@
 /**
- * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first slice).
+ * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first
+ * slice + B43 reversible leaf).
  *
- * Parallel to RI/Discovery façades: package boundary + curated façade only.
- * Implementation SoT remains under `migration/` (no mass moves).
+ * B14 established the package boundary + façade. B43+ perform reversible leaf
+ * extracts into this package with compatibility re-exports at old `migration/`
+ * paths.
  *
  * Normative separations for this slice:
  * - **Planning ≠ execution**
@@ -12,6 +14,8 @@
  */
 
 export const CRI_TRANSFORM_PQM_EXTRACTION_SLICE = "CRI-TRANSFORM-01-B14" as const;
+export const CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE =
+  "CRI-TRANSFORM-01-B43" as const;
 
 export const CRI_PQM_CAPABILITY_ID = "CRI-PQM" as const;
 
@@ -19,12 +23,13 @@ export const CRI_PQM_EXTRACTION = {
   slice: CRI_TRANSFORM_PQM_EXTRACTION_SLICE,
   ledgerTask: "TX-P5-PQM",
   capabilityId: CRI_PQM_CAPABILITY_ID,
-  /** Existing monolithic home — remains SoT this batch. */
+  /** Existing monolithic home — remains SoT for non-extracted modules. */
   sourcePackage: "migration",
-  /** Extraction home for the capability façade. */
+  /** Extraction home for the capability façade + extracted leaves. */
   targetPackage: "capabilities/pqc_migration",
   status: "BOUNDARY_FACADE" as const,
-  movesPerformed: false,
+  /** B43+: reversible leaf extracts; not a mass move. */
+  movesPerformed: true,
   mergesDualInventory: false,
   /** Planning outputs are not execution jobs. */
   planningImpliesExecution: false,
@@ -34,7 +39,27 @@ export const CRI_PQM_EXTRACTION = {
   authorizesProductionMigration: false,
 } as const;
 
+export const CRI_PQM_LEAF_EXTRACT_ASSESSMENT = {
+  slice: CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE,
+  ledgerTask: "TX-P5-PQM",
+  batchId: "TX-B43-001",
+  capabilityId: CRI_PQM_CAPABILITY_ID,
+  moduleId: "assessment",
+  fromPath: "migration/assessment/index.ts",
+  toPath: "capabilities/pqc_migration/assessment.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+  /** Assessment scoring is not an execution or cutover grant. */
+  assessmentImpliesCutover: false,
+} as const;
+
 export type CriPqmExtractionStatus = typeof CRI_PQM_EXTRACTION.status;
+export type CriPqmLeafExtractAssessmentStatus =
+  typeof CRI_PQM_LEAF_EXTRACT_ASSESSMENT.status;
 
 /** Hard-false helpers for cross-capability consumers. */
 export function planningImpliesExecution(

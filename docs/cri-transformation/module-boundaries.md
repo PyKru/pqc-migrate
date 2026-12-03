@@ -206,8 +206,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B42 follow-on (TX-P4-DISC eleventh leaf extract — `cbom-bridge`)
 
-`TX-P4-DISC` / `TX-B42-001` — eleventh reversible discovery leaf extract: SoT for inventory→CycloneDX CBOM bridge moves to `capabilities/discovery/cbom-bridge.ts`; `discovery/cbom-bridge.ts` becomes a compatibility re-export. ADV-DISC-001/008 honesty retained. Intentional `capabilities→core` allowlist for CBOM interop (shortens strangler cycle `core>engines>discovery>capabilities>core`).
+`TX-P4-DISC` / `TX-B42-001` — eleventh reversible discovery leaf extract: SoT for inventory→CycloneDX CBOM bridge moves to `capabilities/discovery/cbom-bridge.ts`; `discovery/cbom-bridge.ts` becomes a compatibility re-export. ADV-DISC-001/008 honesty retained. Intentional `capabilities→core` allowlist for CBOM interop (shortens strangler cycle `core>engines>discovery>capabilities>core`). **IR PASS** on `440788b`. L-TX-B41-01 closed.
 
-## Next authorized slice (after B42 IR)
+## B43 follow-on (TX-P5-PQM first leaf extract — `assessment`)
 
-Prefer next reversible single-module extraction under an existing capability façade (discovery collectors / inventory-identity shim, or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B43-001` — first reversible PQM leaf extract: SoT for assessment / risk-posture scoring moves to `capabilities/pqc_migration/assessment.ts`; `migration/assessment/index.ts` becomes a compatibility re-export. Assessment ≠ execution ≠ production cutover; posture is operator-selected. Intentional `migration→capabilities` allowlist for strangler compat.
+
+## Next authorized slice (after B43 IR)
+
+Prefer next reversible single-module extraction under PQM (planning subleaves) or remaining discovery collectors / inventory-identity shim — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

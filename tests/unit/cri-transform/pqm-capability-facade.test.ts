@@ -36,7 +36,7 @@ describe(CRI_TRANSFORM_PQM_EXTRACTION_SLICE, () => {
     ).toBe(true);
     expect(CRI_PQM_CAPABILITY_ID).toBe("CRI-PQM");
     expect(CRI_PQM_EXTRACTION.ledgerTask).toBe("TX-P5-PQM");
-    expect(CRI_PQM_EXTRACTION.movesPerformed).toBe(false);
+    expect(CRI_PQM_EXTRACTION.movesPerformed).toBe(true);
     expect(CRI_PQM_EXTRACTION.authorizesProductionMigration).toBe(false);
     expect(CRI_TRANSFORM_PQM_EXTRACTION_SLICE).toBe(fromScanner);
   });

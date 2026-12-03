@@ -1,7 +1,8 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM first slice / CRI-TRANSFORM-01-B14).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43 leaf).
  *
- * Curated re-exports from existing `migration/` SoT. Intentionally **not** a
+ * Curated re-exports from existing `migration/` SoT, plus extracted leaves
+ * hosted under this package. Intentionally **not** a
  * `export * from "../../migration"` barrel.
  *
  * This façade surfaces **planning + assessment + Model A inventory labels**
@@ -11,13 +12,18 @@
 
 export {
   CRI_TRANSFORM_PQM_EXTRACTION_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
+  CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
 } from "./boundary";
-export type { CriPqmExtractionStatus } from "./boundary";
+export type {
+  CriPqmExtractionStatus,
+  CriPqmLeafExtractAssessmentStatus,
+} from "./boundary";
 
 /** Dual-inventory Model A labels (PQM estate SoT). */
 export {
@@ -35,21 +41,31 @@ export type {
   InventorySotPath,
 } from "../../migration/discovery/inventory-identity";
 
-/** Assessment (risk posture / estate scoring) — not a cutover grant. */
+/** B43 leaf extract — assessment (risk posture / estate scoring; not a cutover grant). */
 export {
   DEFAULT_WEIGHTS,
   RISK_POSTURES,
+  RISK_POSTURE_BANNERS,
   parseRiskPosture,
   assessDiscovery,
   categorizeRisk,
-} from "../../migration/assessment";
+  loadRiskWeights,
+  isLongLivedRsaWrap,
+  isClassicalOnlyTls,
+  isRsaSignatureAuth,
+  rsaUrgencyBoost,
+} from "./assessment";
 export type {
   RiskPosture,
   RiskWeights,
   AssessmentReport,
   AssessOptions,
   RiskCategory,
-} from "../../migration/assessment";
+  AssetRisk,
+  RsaUrgencyInventory,
+  RsaUrgencyTopAsset,
+  RsaUrgencyBriefing,
+} from "./assessment";
 
 /** Planning — produces MigrationPlan; never executes wraps or cutover. */
 export { planFromAssessment } from "../../migration/planning";

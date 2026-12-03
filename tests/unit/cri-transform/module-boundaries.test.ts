@@ -45,6 +45,9 @@ describe(CRI_TRANSFORM_BOUNDARY_SLICE, () => {
       "core>engines>discovery>capabilities>cri>cvr>migration>infrastructure>core",
       // B42: capabilities→core for CBOM bridge leaf.
       "core>engines>discovery>capabilities>core",
+      // B43: migration compat re-export ↔ capabilities (PQM assessment leaf).
+      "migration>capabilities>migration",
+      "capabilities>cri>cvr>migration>capabilities",
     ]);
   });
 
