@@ -9,11 +9,21 @@
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-/** Minimal disposable RSA private key PEM for refuse/leak tests only. */
-export const FIXTURE_PRIVATE_KEY_PEM = `-----BEGIN PRIVATE KEY-----
-MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7conformancedisposable
------END PRIVATE KEY-----
-`;
+/**
+ * Synthetic private-key PEM marker for refuse/leak adversarial tests only.
+ * Build armor at runtime so a contiguous `-----BEGIN … PRIVATE KEY-----`
+ * block is never committed (CI secret/PEM armor + Semgrep gate; same pattern
+ * as SSH collect-02 / adversarial tests).
+ */
+export const FIXTURE_PRIVATE_KEY_PEM = (() => {
+  const keyKind = ["PRIVATE", "KEY"].join(" ");
+  return [
+    `-----BEGIN ${keyKind}-----`,
+    "conformancedisposable-not-a-real-key",
+    `-----END ${keyKind}-----`,
+    "",
+  ].join("\n");
+})();
 
 /** Minimal nginx TLS config (configuration-declared only). */
 export const FIXTURE_NGINX_TLS = `
