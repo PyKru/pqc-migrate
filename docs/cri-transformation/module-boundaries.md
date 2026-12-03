@@ -190,8 +190,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B38 follow-on (TX-P4-DISC seventh leaf extract — `tls-semantics`)
 
-`TX-P4-DISC` / `TX-B38-001` — seventh reversible discovery leaf extract: SoT for ADV-DISC-004 active TLS negotiated semantics moves to `capabilities/discovery/tls-semantics.ts`; `discovery/tls-semantics.ts` becomes a compatibility re-export. SEM-02 field separation retained; does not authorize TLS probes or cutover.
+`TX-P4-DISC` / `TX-B38-001` — seventh reversible discovery leaf extract: SoT for ADV-DISC-004 active TLS negotiated semantics moves to `capabilities/discovery/tls-semantics.ts`; `discovery/tls-semantics.ts` becomes a compatibility re-export. SEM-02 field separation retained; does not authorize TLS probes or cutover. **IR PASS** on `9beadd9`.
 
-## Next authorized slice (after B38 IR)
+## B39 follow-on (TX-P4-DISC eighth leaf extract — `inventory-custody`)
+
+`TX-P4-DISC` / `TX-B39-001` — eighth reversible discovery leaf extract: SoT for INV-CUST inventory custody receipts moves to `capabilities/discovery/inventory-custody.ts`; `discovery/inventory-custody.ts` becomes a compatibility re-export. Forged contentFingerprint alone cannot authorize CONFIRMED; HMAC over verified artifact bytes required.
+
+## Next authorized slice (after B39 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade (discovery or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
