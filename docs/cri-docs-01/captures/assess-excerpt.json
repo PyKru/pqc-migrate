@@ -1,0 +1,11 @@
+{
+  "organizationScore": 60,
+  "riskPosture": "baseline",
+  "postureBanner": "RSA-2048 remains the public baseline for classical hardness; this tool prioritizes quantum / HNDL migration. Posture is operator-selected — not cryptographic proof that RSA is broken.",
+  "rsaUrgencyFirst72HourActions": [
+    "Assess: run discovery + assess with elevated/emergency posture; export local report (JSON/HTML) for owners — do not claim RSA-2048 is classically broken without independent evidence.",
+    "Rewrap pilots: authorize hybrid/ML-KEM rewrap drills for highest-scoring RSA key-transport, backup KEK, and DB wrap assets while private keys still work; retain legacy blobs.",
+    "Dual-sign: plan ML-DSA dual-sign for RSA signature/API auth paths that ranked under this posture; do not auto-rotate production keys.",
+    "Cert plan: inventory classical-only TLS terminations and RSA certs; sequence CA/client readiness — never auto-replace production certificates."
+  ]
+}

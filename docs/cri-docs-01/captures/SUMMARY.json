@@ -1,0 +1,107 @@
+{
+  "tip": "d5a04f9927f7f9f3e4714d83587144ebfe23d206",
+  "recordedAt": "2026-12-03T06:40Z",
+  "version": "pqc-migrate 0.1.0",
+  "discoverSummary": {
+    "total": 19,
+    "rsaCount": 16,
+    "eccCount": 1,
+    "tlsHints": 2,
+    "highPriority": 15,
+    "codeSigning": 2,
+    "apiAuth": 1,
+    "database": 1,
+    "caInfrastructure": 0
+  },
+  "assessOrganizationScore": 60,
+  "assessFirstActions": [
+    "Assess: run discovery + assess with elevated/emergency posture; export local report (JSON/HTML) for owners — do not claim RSA-2048 is classically broken without independent evidence.",
+    "Rewrap pilots: authorize hybrid/ML-KEM rewrap drills for highest-scoring RSA key-transport, backup KEK, and DB wrap assets while private keys still work; retain legacy blobs.",
+    "Dual-sign: plan ML-DSA dual-sign for RSA signature/API auth paths that ranked under this posture; do not auto-rotate production keys.",
+    "Cert plan: inventory classical-only TLS terminations and RSA certs; sequence CA/client readiness — never auto-replace production certificates."
+  ],
+  "assessFirstActionsPath": "rsaUrgency.first72HourActions",
+  "assessKeys": [
+    "methodology",
+    "disclaimer",
+    "riskPosture",
+    "postureBanner",
+    "weights",
+    "assets",
+    "organizationScore",
+    "quantumReadiness",
+    "categoryDistribution",
+    "encryptedDataOverlay",
+    "rsaUrgency"
+  ],
+  "planCustody": {
+    "autoReplaceProductionCerts": false,
+    "softHsmAvailable": false,
+    "softHsmHardwareBacked": false,
+    "wholeProductFips1403Claimed": false
+  },
+  "maturityLabel": "Prepared",
+  "maturityDisclaimer": "PQC Migrate maturity levels are a proposed operational framework, not an official NIST certification or guarantee of quantum security.",
+  "certs": {
+    "executionState": "COMPLETED",
+    "totalAssets": 2,
+    "collectionSourceKind": "filesystem_x509",
+    "provenanceSourceKind": "automated_harness",
+    "trustClass": "locally_reproducible",
+    "receipts": 2
+  },
+  "cbomExport": "Wrote /tmp/cri-docs-01-captures/cbom.json\n{\n  \"ok\": true,\n  \"componentCount\": 24,\n  \"unmappedCount\": 38,\n  \"out\": \"/tmp/cri-docs-01-captures/cbom.json\"\n}",
+  "cbomValidate": {
+    "ok": true,
+    "specVersion": "1.6",
+    "issues": []
+  },
+  "readiness": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "silentDowngradePrevented": true,
+    "classicalCompatible": true,
+    "pqOperational": true,
+    "hybridOperational": true,
+    "rollbackVerified": true,
+    "assuranceEvidenceVerified": true
+  },
+  "assurancePassedFailed": {
+    "passed": 5,
+    "failed": 0,
+    "steps": [
+      {
+        "id": "happy-path-bound-evidence",
+        "ok": true
+      },
+      {
+        "id": "provider-outage-during",
+        "ok": true
+      },
+      {
+        "id": "reject-weaker-fallback",
+        "ok": true
+      },
+      {
+        "id": "process-crash-durable-rollback",
+        "ok": true
+      },
+      {
+        "id": "post-crash-independent-verify",
+        "ok": true
+      }
+    ]
+  },
+  "migrateSimulate": {
+    "dryRun": true,
+    "ok": true,
+    "phase": "hybrid-dual",
+    "recovered": "pilot record",
+    "hasRsa": true,
+    "hasPq": true,
+    "keyringId": "372a7d6f-2337-42d5-8dde-f0c45b6c9bd0"
+  },
+  "migrateRefuse": "Refusing execute without --authorize YES",
+  "reportWrote": "Wrote /tmp/cri-docs-01-captures/report.html"
+}
