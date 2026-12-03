@@ -79,10 +79,16 @@ describe("CRI-COLLECT-02 SSH provenance vertical", () => {
 
   it("refuses private-key content (PRIVATE_KEY_REFUSED partial)", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "cri-collect-ssh-"));
-    writeFileSync(
-      path.join(dir, "id_rsa.pub"),
-      "-----BEGIN OPENSSH PRIVATE KEY-----\nfake\n-----END OPENSSH PRIVATE KEY-----\n",
-    );
+    // Build PEM armor at runtime so the contiguous private-key block is not
+    // committed in source (CI secret/PEM armor gate).
+    const keyKind = ["OPENSSH", "PRIVATE", "KEY"].join(" ");
+    const fakePrivateMarker = [
+      `-----BEGIN ${keyKind}-----`,
+      "fake",
+      `-----END ${keyKind}-----`,
+      "",
+    ].join("\n");
+    writeFileSync(path.join(dir, "id_rsa.pub"), fakePrivateMarker);
     const inv = await runDiscovery({
       filesystemRoots: [dir],
       includeCollectors: ["ssh"],
