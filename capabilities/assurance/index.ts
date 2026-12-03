@@ -1,5 +1,5 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B58 leaves).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B59 leaves).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -16,12 +16,14 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_IDS_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_STATE_MACHINE_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_TYPES_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_HISTORY_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
   CRI_ASSURANCE_LEAF_EXTRACT_IDS,
   CRI_ASSURANCE_LEAF_EXTRACT_STATE_MACHINE,
   CRI_ASSURANCE_LEAF_EXTRACT_TYPES,
+  CRI_ASSURANCE_LEAF_EXTRACT_HISTORY,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -32,6 +34,7 @@ export type {
   CriAssuranceLeafExtractIdsStatus,
   CriAssuranceLeafExtractStateMachineStatus,
   CriAssuranceLeafExtractTypesStatus,
+  CriAssuranceLeafExtractHistoryStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -108,6 +111,13 @@ export {
   allowedTransitions,
   resolutionRequiresValidation,
 } from "./state-machine";
+
+/** B59 leaf extract — append-only decision history hash-chain (not a verdict rewrite). */
+export {
+  historyEntryDigestPreimage,
+  appendHistoryEntry,
+  verifyHistoryChain,
+} from "./history";
 
 /**
  * Honesty markers for CRI-00 / org-authoritative posture (blocked under EXTERNAL_HOLD).

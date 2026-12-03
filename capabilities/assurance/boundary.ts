@@ -1,6 +1,6 @@
 /**
  * CRI-Assurance capability package boundary (CRI-TRANSFORM-01-B15 / TX-P6-ASR
- * first slice + B55–B58 reversible leaves).
+ * first slice + B55–B59 reversible leaves).
  *
  * B15 established the package boundary + façade. B55+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `cvr/` paths.
@@ -21,6 +21,8 @@ export const CRI_TRANSFORM_ASSURANCE_LEAF_STATE_MACHINE_SLICE =
   "CRI-TRANSFORM-01-B57" as const;
 export const CRI_TRANSFORM_ASSURANCE_LEAF_TYPES_SLICE =
   "CRI-TRANSFORM-01-B58" as const;
+export const CRI_TRANSFORM_ASSURANCE_LEAF_HISTORY_SLICE =
+  "CRI-TRANSFORM-01-B59" as const;
 
 export const CRI_ASSURANCE_CAPABILITY_ID = "CRI-Assurance" as const;
 
@@ -112,6 +114,24 @@ export const CRI_ASSURANCE_LEAF_EXTRACT_TYPES = {
   rewritesAssuranceVerdicts: false,
 } as const;
 
+export const CRI_ASSURANCE_LEAF_EXTRACT_HISTORY = {
+  slice: CRI_TRANSFORM_ASSURANCE_LEAF_HISTORY_SLICE,
+  ledgerTask: "TX-P6-ASR",
+  batchId: "TX-B59-001",
+  capabilityId: CRI_ASSURANCE_CAPABILITY_ID,
+  moduleId: "history",
+  fromPath: "cvr/history.ts",
+  toPath: "capabilities/assurance/history.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  reversible: true,
+  weakensEvidenceIsolation: false,
+  weakensIdentityAuth: false,
+  rewritesAssuranceVerdicts: false,
+} as const;
+
 export type CriAssuranceExtractionStatus =
   typeof CRI_ASSURANCE_EXTRACTION.status;
 export type CriAssuranceLeafExtractErrorsStatus =
@@ -122,6 +142,8 @@ export type CriAssuranceLeafExtractStateMachineStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_STATE_MACHINE.status;
 export type CriAssuranceLeafExtractTypesStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_TYPES.status;
+export type CriAssuranceLeafExtractHistoryStatus =
+  typeof CRI_ASSURANCE_LEAF_EXTRACT_HISTORY.status;
 
 export function assuranceFacadeWeakensEvidenceIsolation(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,
