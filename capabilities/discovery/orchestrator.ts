@@ -16,6 +16,7 @@ import { passiveNetworkCollector } from "../../discovery/collectors/passive-netw
 import { sourceCodeCollector } from "../../discovery/collectors/source-code";
 import { sshCollector } from "../../discovery/collectors/ssh";
 import { tlsEndpointCollector } from "../../discovery/collectors/tls-endpoint";
+import { deriveCollectorExecutionState } from "./execution-state";
 import { deduplicateAssets } from "./identity";
 import {
   buildDiscoveryScope,
@@ -101,6 +102,16 @@ export async function runDiscovery(
     inventoryCustodyReceipts = [];
   }
 
+  // Additive run completeness — standing limitations[] banners alone do not
+  // force COMPLETED_WITH_LIMITATIONS (CRI-COLLECT-01 contract §4.3).
+  const certificatesOnly =
+    scope.includeCollectors.length === 1 &&
+    scope.includeCollectors[0] === "certificates";
+  const executionState = deriveCollectorExecutionState({
+    failures,
+    focusCollectorId: certificatesOnly ? "certificates" : undefined,
+  });
+
   return {
     kind: "pqc-migrate-discovery-inventory",
     schemaVersion: DISCOVERY_SCHEMA_VERSION,
@@ -111,6 +122,7 @@ export async function runDiscovery(
     scope,
     assets,
     failures,
+    executionState,
     inventoryCustodyReceipts,
     summary: {
       totalAssets: assets.length,

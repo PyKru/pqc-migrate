@@ -94,6 +94,8 @@ export type {
   AlgorithmFamily,
   QuantumClassification,
   CollectionStatus,
+  CollectionSourceKind,
+  CollectorExecutionState,
   DiscoveryEvidence,
   CryptographicAsset,
   CollectorFailure,
@@ -107,6 +109,17 @@ export { discoveryInventoryToCbom } from "./cbom-bridge";
 
 /** B40 leaf extract — multi-collector orchestration (local-first; no silent upload). */
 export { listCollectors, runDiscovery } from "./orchestrator";
+
+/** CRI-COLLECT-01 — certificates provenance bridge + execution state derivation. */
+export {
+  CERTIFICATES_COLLECTION_SOURCE_KIND,
+  CERTIFICATES_EVIDENCE_REF_KIND,
+  bridgeCertificatesSharedProvenance,
+  withCertificatesProvenanceOverlay,
+} from "./certificates-provenance";
+export type { CertificatesProvenanceBridgeInput } from "./certificates-provenance";
+export { deriveCollectorExecutionState } from "./execution-state";
+export type { DeriveExecutionStateInput } from "./execution-state";
 
 /** B35 leaf extract — classification helpers (not a production cutover grant). */
 export {

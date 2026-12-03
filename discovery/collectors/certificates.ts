@@ -4,6 +4,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { applyClassification, familyOf } from "../classify";
 import { calibrateConfidence, confidenceNotes } from "../confidence";
+import { withCertificatesProvenanceOverlay } from "../certificates-provenance";
 import { fingerprintBytes } from "../identity";
 import { DiscoveryFsError, readFileNoFollow } from "../safe-fs";
 import { assertPathInScope } from "../scope";
@@ -131,6 +132,38 @@ function parseCert(
       method: "x509-parse",
     });
 
+    const contentFingerprint = fingerprintBytes(raw);
+    const observationId = fingerprintBytes(
+      `certificates|${fp}|${signatureAlgorithm}|${sourcePath}`,
+    ).slice(0, 32);
+
+    const baseEvidence: DiscoveryEvidence = {
+      collectorId: "certificates",
+      collectorVersion: COLLECTOR_VERSION,
+      runId: ctx.runId,
+      observedAt: ctx.nowIso,
+      scopeId: ctx.scope.scopeId,
+      method: "x509-parse",
+      observationKind: "DIRECTLY_OBSERVED",
+      sourceReference: sourcePath,
+      contentFingerprint,
+      confidence: cal.confidence,
+      confidenceBand: cal.band,
+      confidenceBasis: cal.basis,
+      notes: [
+        ...confidenceNotes(cal),
+        "Parsed X.509 certificate bytes; private keys never read",
+        `subjectPublicKeyAlgorithm=${publicKeyAlgorithm}`,
+        `certificateSignatureAlgorithm=${signatureAlgorithm}`,
+        keyUsage.length ? `keyUsage=${keyUsage.join(",")}` : "keyUsage=unspecified",
+      ],
+    };
+    // Optional shared provenance overlay (CRI-COLLECT-01 Option A).
+    const evidence = withCertificatesProvenanceOverlay(
+      baseEvidence,
+      observationId,
+    );
+
     const draft = applyClassification({
       assetType: "certificate" as const,
       algorithm: publicKeyAlgorithm,
@@ -156,37 +189,11 @@ function parseCert(
       quantumClassification: "UNKNOWN" as const,
       migrationPriority: 0,
       classificationReasons: [] as string[],
-      evidence: [
-        {
-          collectorId: "certificates",
-          collectorVersion: COLLECTOR_VERSION,
-          runId: ctx.runId,
-          observedAt: ctx.nowIso,
-          scopeId: ctx.scope.scopeId,
-          method: "x509-parse",
-          observationKind: "DIRECTLY_OBSERVED",
-          sourceReference: sourcePath,
-          contentFingerprint: fingerprintBytes(raw),
-          confidence: cal.confidence,
-          confidenceBand: cal.band,
-          confidenceBasis: cal.basis,
-          notes: [
-            ...confidenceNotes(cal),
-            "Parsed X.509 certificate bytes; private keys never read",
-            `subjectPublicKeyAlgorithm=${publicKeyAlgorithm}`,
-            `certificateSignatureAlgorithm=${signatureAlgorithm}`,
-            keyUsage.length ? `keyUsage=${keyUsage.join(",")}` : "keyUsage=unspecified",
-          ],
-        } satisfies DiscoveryEvidence,
-      ],
+      evidence: [evidence],
       metadata: {
         keyUsage: keyUsage.join(",") || "unspecified",
       },
     });
-
-    const observationId = fingerprintBytes(
-      `certificates|${fp}|${signatureAlgorithm}|${sourcePath}`,
-    ).slice(0, 32);
 
     return {
       observationId,
@@ -246,7 +253,17 @@ export const certificatesCollector: DiscoveryCollector = {
             throw err;
           }
           const obs = parseCert(file, raw, ctx);
-          if (obs) observations.push(obs);
+          if (obs) {
+            observations.push(obs);
+          } else {
+            failures.push({
+              collectorId: "certificates",
+              status: "partial",
+              code: "MALFORMED_CERT",
+              message: `candidate file is not a parseable X.509 certificate: ${file}`,
+              retriable: false,
+            });
+          }
         } catch (err) {
           failures.push({
             collectorId: "certificates",

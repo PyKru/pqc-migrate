@@ -96,7 +96,7 @@ function usage() {
 
 Discovery & assessment (first product):
   discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
-  discovery run --path <dir> [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>]
+  discovery run --path <dir> [--collectors certificates[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>]
   discovery passive import --input <telemetry-dir> [--out <file.json>]
   discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>
   inventory --path <dir>
@@ -875,12 +875,20 @@ async function main() {
       : [];
     const authorizeTls = argValue(args, "--authorize-tls") === "YES";
     const passive = argValue(args, "--passive");
+    const collectorsRaw = argValue(args, "--collectors");
+    const includeCollectors = collectorsRaw
+      ? collectorsRaw
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : undefined;
     try {
       const inventory = await runDiscovery({
         filesystemRoots: [root],
         tlsEndpoints,
         authorizeTls: tlsEndpoints.length ? authorizeTls : undefined,
         passiveTelemetryRoots: passive ? [passive] : undefined,
+        includeCollectors,
       });
       const out = argValue(args, "--out");
       if (out) {
