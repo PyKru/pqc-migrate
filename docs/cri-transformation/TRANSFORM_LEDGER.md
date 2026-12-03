@@ -70,27 +70,33 @@ Update after Independent Review of B81.
 
 ---
 
-## Milestone — CRI-COLLECT-01 Phase 3 (certificates vertical) — PENDING IR
+## Milestone — CRI-COLLECT-01 (certificates vertical) — PENDING FINAL IR
 
 | Field | Value |
 |---|---|
 | Mandate | **CRI-COLLECT-01** (collector engineering / evidence-provenance) |
 | Slice | Certificates filesystem vertical only |
 | Branch | `cursor/cri-collect-01-certificates-vertical-57b1` |
+| PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/46 (draft) |
 | Base tip | `414582ed0ee41b73b61f0c89cf5311a47e8be009` |
-| Status | **IMPLEMENTED_PENDING_REVIEW** |
+| Phase 3 tip (IR) | `1b65642896d29c23518cf8a2454f1e82ee433c01` → Phase 3/4 **VERIFIED_WITH_LIMITATIONS** |
+| Status | **IMPLEMENTED_PENDING_FINAL_IR** — **not** self-VERIFIED; await store `docs/cri-collect-01/independent-review.md` |
 | Holds | Unchanged — EXTERNAL_HOLD · NOT_AUTHORIZED · no rename to cri · no Model A/B merge · no tls-endpoint/passive/cloud opened · INV-CUST remains CONFIRMED gate |
 
-### Delivered (Phase 3)
+### Delivered
 
 - Optional `DiscoveryEvidence.collectionSourceKind` + `sharedProvenance` (Option A) — disambiguated from `EvidenceProvenance.sourceKind`
 - Certificates collector emits bridge; malformed candidates → `MALFORMED_CERT` partial
 - `CollectorExecutionState` on `DiscoveryRunResult` (derived)
 - CBOM additive provenance pointer properties (no MAC secrets)
 - CLI `--collectors` for `discovery run`
-- Tests: `tests/unit/discovery-engine/certificates-collect-01.test.ts`
+- Tests: `tests/unit/discovery-engine/certificates-collect-01.test.ts` (incl. L2 provenance-without-receipts → UNKNOWN)
 - Operator doc: `docs/discovery/certificates-collect-01-operator.md`
+- Phase 5 path verification: store `docs/cri-collect-01/phase-5-path-verification.md`
+- Final IW drafts: store `implementation-report.md` + `known-limitations.md`
 
 ### Out of scope (still deferred)
 
 tls-endpoint binding · passive-network mass work · cloud collectors · Model A merge · collectors mass-extract · rename · multi-file migration-assurance.
+
+Update status to VERIFIED* only after final Independent Review acceptance — IW must not self-verify.

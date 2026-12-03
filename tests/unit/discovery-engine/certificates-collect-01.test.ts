@@ -25,6 +25,11 @@ import {
   resetInventoryCustodyKeyForTests,
 } from "../../../capabilities/discovery/inventory-custody";
 import { provenanceImpliesCertification } from "../../../shared/domain/evidence";
+import {
+  assessExposures,
+  type CryptographicFinding,
+  type InventoryMatch,
+} from "../../../intelligence";
 
 const LAB = path.resolve("examples/discovery-lab");
 const LAB_CERTS = path.join(LAB, "certs");
@@ -226,5 +231,81 @@ describe("CRI-COLLECT-01 certificates vertical", () => {
       includeCollectors: ["certificates"],
     });
     expect(inv.assets).toHaveLength(0);
+  });
+
+  /**
+   * Phase 3 IR L2 / Phase 4 A5 — certificates assets with sharedProvenance but
+   * without INV-CUST receipts must not become CONFIRMED.
+   */
+  it("L2: cert+sharedProvenance without receipts → UNKNOWN (INV-CUST gate)", async () => {
+    const inv = await runDiscovery({
+      filesystemRoots: [LAB_CERTS],
+      includeCollectors: ["certificates"],
+    });
+    const sample = inv.assets.find((a) => a.assetType === "certificate");
+    expect(sample).toBeDefined();
+    expect(sample!.evidence[0]?.sharedProvenance).toBeDefined();
+
+    const finding: CryptographicFinding = {
+      id: "collect-01-l2-find",
+      title: "L2 provenance≠confirmation",
+      summary: "s",
+      sourceReferences: [],
+      findingType: "standards-deprecation",
+      attackModel: {
+        classicalAttacker: true,
+        quantumAttacker: true,
+        passive: true,
+        active: false,
+        offline: true,
+        online: false,
+        asymptotic: false,
+        concrete: true,
+        demonstrated: true,
+        complexityNotes: [],
+      },
+      securityImpact: "s",
+      relationships: [
+        {
+          strength: "DIRECTLY_AFFECTS",
+          targetKind: "primitive",
+          targetId: "prim-rsa",
+          rationale: "RSA",
+          evidenceRefs: ["t"],
+          inventoryProperty: "algorithm",
+        },
+      ],
+      applicabilityConditions: [],
+      status: "CLAIM_EXTRACTED",
+      confidence: { level: "high", rationale: ["t"] },
+      knowledgeBaseVersion: "kb-2026.11.0",
+      synthetic: true,
+    };
+    const match: InventoryMatch = {
+      matchId: "m-l2",
+      findingId: "collect-01-l2-find",
+      assetId: sample!.assetId,
+      observationIds: sample!.observationIds,
+      matchingRule: "algorithm",
+      rationale: "RSA",
+      relationshipStrength: "DIRECTLY_AFFECTS",
+      observationKind: "DIRECTLY_OBSERVED",
+      confidence: { level: "high", rationale: ["t"] },
+      unresolvedQuestions: [],
+    };
+
+    const without = assessExposures([finding], [match], {
+      assets: [sample!],
+      // Explicitly omit inventoryCustodyReceipts
+    });
+    expect(without[0]!.state).toBe("UNKNOWN");
+    expect(without[0]!.evidenceTrust?.trusted).toBe(false);
+
+    const withReceipts = assessExposures([finding], [match], {
+      assets: [sample!],
+      inventoryCustodyReceipts: inv.inventoryCustodyReceipts,
+    });
+    expect(withReceipts[0]!.state).toBe("CONFIRMED_AFFECTED");
+    expect(withReceipts[0]!.evidenceTrust?.trusted).toBe(true);
   });
 });
