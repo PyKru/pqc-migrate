@@ -143,6 +143,14 @@ export {
   withK8sTlsProvenanceOverlay,
 } from "./k8s-tls-provenance";
 export type { K8sTlsProvenanceBridgeInput } from "./k8s-tls-provenance";
+/** CRI-COLLECT-03 — TLS terminator configuration provenance. */
+export {
+  TLS_CONFIG_COLLECTION_SOURCE_KIND,
+  TLS_CONFIG_EVIDENCE_REF_KIND,
+  bridgeTlsConfigSharedProvenance,
+  withTlsConfigProvenanceOverlay,
+} from "./tls-config-provenance";
+export type { TlsConfigProvenanceBridgeInput } from "./tls-config-provenance";
 export { deriveCollectorExecutionState } from "./execution-state";
 export type { DeriveExecutionStateInput } from "./execution-state";
 

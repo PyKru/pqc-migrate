@@ -12,6 +12,7 @@ export * from "./cbom-bridge";
 export * from "./certificates-provenance";
 export * from "./ssh-provenance";
 export * from "./k8s-tls-provenance";
+export * from "./tls-config-provenance";
 export * from "./execution-state";
 export { listCollectors, runDiscovery } from "./orchestrator";
 export { partitionSourceText } from "./collectors/source-code";

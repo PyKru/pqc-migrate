@@ -75,9 +75,11 @@ describe(CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE, () => {
       [
         "certificates",
         "dependencies",
+        "kubernetes-tls",
         "passive-network",
         "source-code",
         "ssh",
+        "tls-config",
         "tls-endpoint",
       ].sort(),
     );
