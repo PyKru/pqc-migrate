@@ -12,7 +12,7 @@ cursor:
 | K2-03 | **Not** live Kubernetes API / cluster inventory (ADV-DISC-009) | Deferred |
 | K2-04 | Minimal Secret YAML extract (no full YAML library) — lab single-line `tls.crt` supported; exotic folded forms may miss | Documented |
 | K2-05 | Provenance ≠ CONFIRMED / ≠ certification | Locked (INV-CUST units) |
-| K2-06 | CBOM first-bridged-evidence-row props (COLLECT-01 CL-06) | Non-blocking |
+| K2-06 | CBOM first-bridged-evidence-row props (COLLECT-01 CL-06) | **Closed by CRI-COLLECT-05** — multi-observation indexed evidence slots |
 | K2-07 | No durable Model B inventory store | Deferred |
 | K2-08 | Collectors remain under `discovery/collectors/` | Deferred transform |
 | K2-09 | CodeQL dashboard alerts from Stage 1 remain **PENDING_AUTH** | Separate track — not claimed cleared |

@@ -45,9 +45,10 @@ npm run pqc -- discovery run --path ./examples/discovery-lab/certs \
 npm run pqc -- discovery run --path ./examples/discovery-lab --out /tmp/inv.json
 ```
 
-`--out` also writes a sibling `.cbom.json` with additive provenance pointer
-properties (`pqcmigrate:sharedProvenanceId`, digest, trustClass,
-`collectionSourceKind`). No custody MAC secrets are embedded in the BOM.
+`--out` also writes a sibling `.cbom.json` with additive per-evidence provenance
+pointer properties (`pqcmigrate:evidence.{i}.sharedProvenanceId`, digest,
+trustClass, `collectionSourceKind` — CRI-COLLECT-05). No custody MAC secrets
+are embedded in the BOM.
 
 ## Execution state
 

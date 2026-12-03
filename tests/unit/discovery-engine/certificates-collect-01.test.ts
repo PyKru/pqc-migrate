@@ -115,23 +115,28 @@ describe("CRI-COLLECT-01 certificates vertical", () => {
     const certComponent = cbom.components.find((c) =>
       c.properties?.some(
         (p) =>
-          p.name === "pqcmigrate:sharedProvenanceId" && p.value.startsWith("prov:"),
+          p.name === "pqcmigrate:evidence.0.sharedProvenanceId" &&
+          p.value.startsWith("prov:"),
       ),
     );
     expect(certComponent).toBeDefined();
     const props = Object.fromEntries(
       (certComponent!.properties ?? []).map((p) => [p.name, p.value]),
     );
-    expect(props["pqcmigrate:collectionSourceKind"]).toBe("filesystem_x509");
-    expect(props["pqcmigrate:sharedProvenanceSourceKind"]).toBe(
+    expect(props["pqcmigrate:evidence.0.collectionSourceKind"]).toBe(
+      "filesystem_x509",
+    );
+    expect(props["pqcmigrate:evidence.0.sharedProvenanceSourceKind"]).toBe(
       "automated_harness",
     );
-    expect(props["pqcmigrate:sharedEvidenceTrustClass"]).toBe(
+    expect(props["pqcmigrate:evidence.0.sharedEvidenceTrustClass"]).toBe(
       "locally_reproducible",
     );
-    expect(props["pqcmigrate:sharedEvidenceDigestSha256"]).toMatch(
+    expect(props["pqcmigrate:evidence.0.sharedEvidenceDigestSha256"]).toMatch(
       /^[0-9a-f]{64}$/,
     );
+    expect(props["pqcmigrate:confidencePolicy"]).toBe("per-evidence-only");
+    expect(Number(props["pqcmigrate:bridgedEvidenceCount"])).toBeGreaterThan(0);
     // No HMAC / mac secrets in BOM
     expect(
       (certComponent!.properties ?? []).some((p) =>
