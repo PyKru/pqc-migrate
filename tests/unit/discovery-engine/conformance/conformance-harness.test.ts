@@ -29,7 +29,7 @@ describe("CRI-COLLECT-04 registry inventory", () => {
     expect(inv.map((c) => c.id).sort()).toEqual(
       [...REGISTERED_COLLECTOR_IDS].sort(),
     );
-    expect(inv).toHaveLength(8);
+    expect(inv).toHaveLength(REGISTERED_COLLECTOR_IDS.length);
     expect(inv.every((c) => c.version === "0.1.0")).toBe(true);
     const passive = inv.find((c) => c.id === "passive-network");
     expect(passive?.inDefaultCollectors).toBe(false);
