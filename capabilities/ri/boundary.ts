@@ -2,13 +2,14 @@
  * CRI-RI capability package boundary (CRI-TRANSFORM-01-B12 / TX-P3-RI first slice).
  *
  * Transform Phase 3 (mandate Phase 8) — **not** the product Phase-3 hold.
- * B12 established the package boundary + façade. B18–B30 perform reversible
+ * B12 established the package boundary + façade. B18–B31 perform reversible
  * leaf extracts (`errors`, `ids`, `operator-auth`, `broker-custody-receipt`,
  * `classification-consistency`, `controlled-pilot-acceptance`,
  * `eng17-ir-limitations`, `cri-03-authorization`, `cri-04-authorization`,
  * `cri-05-authorization`, `cri-00-residual-disposition`,
- * `cri-00-org-disposition-scaffolding`, `ingest-scale-authorization-gate`) into
- * this package with compatibility re-exports at the old `cri/` paths.
+ * `cri-00-org-disposition-scaffolding`, `ingest-scale-authorization-gate`,
+ * `external-hold-scaffolding`) into this package with compatibility re-exports
+ * at the old `cri/` paths.
  *
  * Does not expand CRI-01/02 assurance claims. Quarantine, applicability, and
  * provenance semantics stay owned by `cri/` modules re-exported through the
@@ -41,6 +42,8 @@ export const CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE =
   "CRI-TRANSFORM-01-B29" as const;
 export const CRI_TRANSFORM_RI_LEAF_INGEST_SCALE_SLICE =
   "CRI-TRANSFORM-01-B30" as const;
+export const CRI_TRANSFORM_RI_LEAF_EXTERNAL_HOLD_SLICE =
+  "CRI-TRANSFORM-01-B31" as const;
 
 export const CRI_RI_CAPABILITY_ID = "CRI-RI" as const;
 
@@ -53,7 +56,7 @@ export const CRI_RI_EXTRACTION = {
   /** Extraction home for the capability façade + extracted leaves. */
   targetPackage: "capabilities/ri",
   status: "BOUNDARY_FACADE" as const,
-  /** B18–B30: leaf extracts; not a mass move. */
+  /** B18–B31: leaf extracts; not a mass move. */
   movesPerformed: true,
   expandsCri0102AssuranceClaims: false,
   preservesQuarantineApplicabilityProvenance: true,
@@ -267,6 +270,22 @@ export const CRI_RI_LEAF_EXTRACT_INGEST_SCALE = {
   reversible: true,
 } as const;
 
+export const CRI_RI_LEAF_EXTRACT_EXTERNAL_HOLD = {
+  slice: CRI_TRANSFORM_RI_LEAF_EXTERNAL_HOLD_SLICE,
+  ledgerTask: "TX-P3-RI",
+  batchId: "TX-B31-001",
+  capabilityId: CRI_RI_CAPABILITY_ID,
+  moduleId: "external-hold-scaffolding",
+  fromPath: "cri/external-hold-scaffolding.ts",
+  toPath: "capabilities/ri/external-hold-scaffolding.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  expandsCri0102AssuranceClaims: false,
+  reversible: true,
+} as const;
+
 export type CriRiExtractionStatus = typeof CRI_RI_EXTRACTION.status;
 export type CriRiLeafExtractStatus = typeof CRI_RI_LEAF_EXTRACT.status;
 export type CriRiLeafExtractIdsStatus = typeof CRI_RI_LEAF_EXTRACT_IDS.status;
@@ -292,3 +311,5 @@ export type CriRiLeafExtractCri00OrgDispStatus =
   typeof CRI_RI_LEAF_EXTRACT_CRI00_ORG_DISP.status;
 export type CriRiLeafExtractIngestScaleStatus =
   typeof CRI_RI_LEAF_EXTRACT_INGEST_SCALE.status;
+export type CriRiLeafExtractExternalHoldStatus =
+  typeof CRI_RI_LEAF_EXTRACT_EXTERNAL_HOLD.status;

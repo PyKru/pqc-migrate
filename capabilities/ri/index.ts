@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B30 leaves).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B31 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -21,6 +21,7 @@ export {
   CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE,
   CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE,
   CRI_TRANSFORM_RI_LEAF_INGEST_SCALE_SLICE,
+  CRI_TRANSFORM_RI_LEAF_EXTERNAL_HOLD_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
@@ -36,6 +37,7 @@ export {
   CRI_RI_LEAF_EXTRACT_CRI00_DISPOSITION,
   CRI_RI_LEAF_EXTRACT_CRI00_ORG_DISP,
   CRI_RI_LEAF_EXTRACT_INGEST_SCALE,
+  CRI_RI_LEAF_EXTRACT_EXTERNAL_HOLD,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
@@ -52,6 +54,7 @@ export type {
   CriRiLeafExtractCri00DispositionStatus,
   CriRiLeafExtractCri00OrgDispStatus,
   CriRiLeafExtractIngestScaleStatus,
+  CriRiLeafExtractExternalHoldStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
@@ -317,6 +320,29 @@ export type {
   IngestScaleTrackEvidence,
   IngestScaleGateEvidence,
 } from "./ingest-scale-authorization-gate";
+
+/** B31 leaf extract — EXTERNAL_HOLD / FORBIDDEN scaffolding SoT now lives here. */
+export {
+  EXTERNAL_HOLD_ENGINEERING_SLICE,
+  EXTERNAL_HOLD_SCAFFOLDING_STATUS,
+  EXTERNAL_HOLD_SELF_CHECK,
+  EXTERNAL_HOLD_BACKLOG_REF,
+  EXTERNAL_HOLD_EVIDENCE_PATH,
+  EXTERNAL_HOLD_PACK_DOCUMENTS,
+  EXTERNAL_HOLD_RESIDUALS,
+  EXTERNAL_HOLD_NON_CLAIMS,
+  EXTERNAL_HOLD_FORBIDDEN_CLAIM_TOKENS,
+  buildExternalHoldScaffoldingEvidence,
+  externalHoldScaffoldingDigest,
+  readExternalHoldScaffoldingEvidenceFile,
+  assertExternalHoldPackDocumentsPresent,
+  assertExternalHoldScaffoldingEvidenceConsistent,
+} from "./external-hold-scaffolding";
+export type {
+  ExternalHoldClass,
+  ExternalHoldResidual,
+  ExternalHoldScaffoldingEvidence,
+} from "./external-hold-scaffolding";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {

@@ -158,8 +158,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B30 follow-on (TX-P3-RI thirteenth leaf extract — `ingest-scale-authorization-gate`)
 
-`TX-P3-RI` / `TX-B30-001` — thirteenth reversible leaf extract (same pattern): SoT for continuous ingest / scale validation authorization gate moves to `capabilities/ri/ingest-scale-authorization-gate.ts`; `cri/ingest-scale-authorization-gate.ts` becomes a compatibility re-export. Gate-resolution honesty only; does not emit CONTINUOUS_INGESTION_READY or authorize Phase 3 / BENCH.
+`TX-P3-RI` / `TX-B30-001` — thirteenth reversible leaf extract (same pattern): SoT for continuous ingest / scale validation authorization gate moves to `capabilities/ri/ingest-scale-authorization-gate.ts`; `cri/ingest-scale-authorization-gate.ts` becomes a compatibility re-export. Gate-resolution honesty only; does not emit CONTINUOUS_INGESTION_READY or authorize Phase 3 / BENCH. **IR PASS** on `de3ccda`.
 
-## Next authorized slice (after B30 IR)
+## B31 follow-on (TX-P3-RI fourteenth leaf extract — `external-hold-scaffolding`)
 
-Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P3-RI` / `TX-B31-001` — fourteenth reversible leaf extract (same pattern): SoT for residual EXTERNAL_HOLD / FORBIDDEN honesty scaffolding moves to `capabilities/ri/external-hold-scaffolding.ts`; `cri/external-hold-scaffolding.ts` becomes a compatibility re-export. Scaffolding complete ≠ hold resolved. Discovery leaf extracts deferred while RI still had this clean node-only leaf.
+
+## Next authorized slice (after B31 IR)
+
+Prefer next reversible single-module extraction under an existing capability façade (RI if still clean; else discovery) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
