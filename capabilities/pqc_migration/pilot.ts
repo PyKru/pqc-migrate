@@ -28,7 +28,7 @@ import {
 import {
   advanceOrchestrator,
   createOrchestratorJob,
-} from "../../migration/orchestration/orchestrator";
+} from "./orchestration";
 import { inventoryCertificates } from "../../infrastructure/certificates/inventory";
 import { assessTlsConfigs } from "../../infrastructure/tls/assess";
 import { assessSshConfigs } from "../../infrastructure/ssh/assess";

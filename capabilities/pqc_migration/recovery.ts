@@ -5,7 +5,7 @@
  * Extracted from `migration/recovery/index.ts` (compatibility re-export
  * retained at old path). Lab restore drills and checkpoint verification only —
  * not a production cutover grant; does not auto-delete legacy material.
- * Holds unchanged.
+ * Composes local rollback + orchestration leaves. Holds unchanged.
  */
 
 import {
@@ -27,7 +27,7 @@ import {
   resumeOrchestrator,
   serializeOrchestratorJob,
   deserializeOrchestratorJob,
-} from "../../migration/orchestration/orchestrator";
+} from "./orchestration";
 
 export interface RecoveryBackupManifest {
   id: string;

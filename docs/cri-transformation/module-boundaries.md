@@ -338,8 +338,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B75 follow-on (TX-P5-PQM first isolatable heavy-dep leaf — `pilot`)
 
-`TX-P5-PQM` / `TX-B75-001` — first isolatable heavy-dep PQM leaf: SoT for lab/pilot estate validation moves to `capabilities/pqc_migration/pilot.ts`; `migration/pilot/validate.ts` becomes a compatibility re-export. Smallest safely reversible among B69 ranking (pilot 120 lines vs estate/orchestration/bind-assurance/execution). Pilot ≠ production cutover / migrate authorization. Deferred deps remain under `migration/execution` + `migration/orchestration`.
+`TX-P5-PQM` / `TX-B75-001` — first isolatable heavy-dep PQM leaf: SoT for lab/pilot estate validation moves to `capabilities/pqc_migration/pilot.ts`; `migration/pilot/validate.ts` becomes a compatibility re-export. Smallest safely reversible among B69 ranking (pilot 120 lines vs estate/orchestration/bind-assurance/execution). Pilot ≠ production cutover / migrate authorization. Deferred deps remain under `migration/execution` + `migration/orchestration`. **IR PASS** on `66d2a09`.
 
-## Next authorized slice (after B75 IR)
+## B76 follow-on (TX-P5-PQM second isolatable heavy-dep leaf — `orchestration`)
 
-Prefer next isolatable heavy-dep PQM leaf if READY (remaining: bind-assurance / estate / orchestration / execution — pick smallest safely reversible). Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B76-001` — second isolatable heavy-dep PQM leaf: SoT for lab/dry-run orchestrator job state machine moves to `capabilities/pqc_migration/orchestration.ts`; `migration/orchestration/orchestrator.ts` becomes a compatibility re-export. Chosen over estate (discovery fan-out) and bind-assurance (assurance multi-file coupling); **execution skipped** as cutover-adjacent. Orchestration ≠ production cutover / migrate authorization; does not close production-orchestration gap. Prior recovery/pilot leaves retarget local `./orchestration`.
+
+## Next authorized slice (after B76 IR)
+
+Prefer next isolatable heavy-dep PQM leaf if READY (remaining: bind-assurance / estate / execution — pick smallest safely reversible; treat execution as cutover-adjacent and skip unless clearly reversible guidance-only). Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

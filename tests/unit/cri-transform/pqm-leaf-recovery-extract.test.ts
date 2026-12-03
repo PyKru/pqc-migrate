@@ -56,9 +56,7 @@ describe(CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE, () => {
     expect(leafSrc).toMatch(/export function backupRecoveryState/);
     expect(leafSrc).toMatch(/export function verifyCheckpointRestore/);
     expect(leafSrc).toMatch(/from ["']\.\/rollback["']/);
-    expect(leafSrc).toMatch(
-      /from ["']\.\.\/\.\.\/migration\/orchestration\/orchestrator["']/,
-    );
+    expect(leafSrc).toMatch(/from ["']\.\/orchestration["']/);
     expect(oldSrc).not.toMatch(/from ["']\.\.\/orchestration\/orchestrator["']/);
     expect(oldSrc).toMatch(
       /from ["']\.\.\/\.\.\/capabilities\/pqc_migration\/recovery["']/,
