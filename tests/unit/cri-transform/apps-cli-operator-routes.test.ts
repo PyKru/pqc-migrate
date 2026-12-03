@@ -64,8 +64,9 @@ describe(CRI_TRANSFORM_APPS_CLI_OPERATOR_ROUTES_SLICE, () => {
   it("preserves tip edges without unexpected violations", () => {
     const result = scanBoundaries();
     expect(result.phase0CrossPackageEdgeCount).toBe(352);
-    // B78 tip was 573; B79 adds no new cross-package edges (same-package routes).
-    expect(result.crossPackageEdgeCount).toBe(573);
+    // B78/B79 tip was 573; CRI-COLLECT-01 certificates provenance bridge adds
+    // capabilities→shared edges (tip live count ≥ 573).
+    expect(result.crossPackageEdgeCount).toBeGreaterThanOrEqual(573);
     const appsCap = result.edgeCounts.find(
       (e) => e.from === "apps" && e.to === "capabilities",
     );

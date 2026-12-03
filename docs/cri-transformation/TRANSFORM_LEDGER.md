@@ -67,3 +67,30 @@ Shared domain seeds + capability façades + `apps/cli` (B17 + B79) + RI / discov
 | Out of scope | Extracts; rename to cri; opening deferred collectors / assurance multi-file / Model A discovery / execution; dual-inventory merge. |
 
 Update after Independent Review of B81.
+
+---
+
+## Milestone — CRI-COLLECT-01 Phase 3 (certificates vertical) — PENDING IR
+
+| Field | Value |
+|---|---|
+| Mandate | **CRI-COLLECT-01** (collector engineering / evidence-provenance) |
+| Slice | Certificates filesystem vertical only |
+| Branch | `cursor/cri-collect-01-certificates-vertical-57b1` |
+| Base tip | `414582ed0ee41b73b61f0c89cf5311a47e8be009` |
+| Status | **IMPLEMENTED_PENDING_REVIEW** |
+| Holds | Unchanged — EXTERNAL_HOLD · NOT_AUTHORIZED · no rename to cri · no Model A/B merge · no tls-endpoint/passive/cloud opened · INV-CUST remains CONFIRMED gate |
+
+### Delivered (Phase 3)
+
+- Optional `DiscoveryEvidence.collectionSourceKind` + `sharedProvenance` (Option A) — disambiguated from `EvidenceProvenance.sourceKind`
+- Certificates collector emits bridge; malformed candidates → `MALFORMED_CERT` partial
+- `CollectorExecutionState` on `DiscoveryRunResult` (derived)
+- CBOM additive provenance pointer properties (no MAC secrets)
+- CLI `--collectors` for `discovery run`
+- Tests: `tests/unit/discovery-engine/certificates-collect-01.test.ts`
+- Operator doc: `docs/discovery/certificates-collect-01-operator.md`
+
+### Out of scope (still deferred)
+
+tls-endpoint binding · passive-network mass work · cloud collectors · Model A merge · collectors mass-extract · rename · multi-file migration-assurance.
