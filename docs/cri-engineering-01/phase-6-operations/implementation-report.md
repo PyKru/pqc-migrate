@@ -14,7 +14,7 @@ cursor:
 | Branch | `engineering/cri-integrated-platform-evolution` |
 | Parent tip | `90dd403` (Phase 5 IR **VERIFIED_WITH_LIMITATIONS**) |
 | Phase 5 IR | Landed `docs/cri-engineering-01/phase-5-migration/independent-review.md` |
-| Phase 6 IR | **PENDING** |
+| Phase 6 IR | **VERIFIED_WITH_LIMITATIONS** — see [`independent-review.md`](./independent-review.md) |
 | Recorded | 2026-12-03T08:05Z (UTC) |
 
 ## What shipped
@@ -50,4 +50,4 @@ cursor:
 
 ## STOP
 
-Await **Independent Review** before Phase 7 platform IR.
+Phase 6 IR **VERIFIED_WITH_LIMITATIONS** @ `52f998f`. Phase 7 full-platform IR authorized (review-led) under IR §6 — see `docs/cri-engineering-01/phase-7-platform-review/`.
