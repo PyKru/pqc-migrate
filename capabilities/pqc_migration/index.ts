@@ -1,5 +1,5 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43 leaf).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B44 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -13,9 +13,11 @@
 export {
   CRI_TRANSFORM_PQM_EXTRACTION_SLICE,
   CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
+  CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -23,6 +25,7 @@ export {
 export type {
   CriPqmExtractionStatus,
   CriPqmLeafExtractAssessmentStatus,
+  CriPqmLeafExtractDestinationProfileStatus,
 } from "./boundary";
 
 /** Dual-inventory Model A labels (PQM estate SoT). */
@@ -66,6 +69,23 @@ export type {
   RsaUrgencyTopAsset,
   RsaUrgencyBriefing,
 } from "./assessment";
+
+/** B44 leaf extract — pure-PQ destination profile (hybrid transition-only; never auto-replace certs). */
+export {
+  PURE_PQ_DESTINATION,
+  PURE_PQ_CUTOVER_WAVES,
+  listClassicalDependencies,
+  recommendedBridgePhase,
+  purePqEndStateSummary,
+} from "./destination-profile";
+export type {
+  HybridRole,
+  SlhDsaRole,
+  PurePqDestinationProfile,
+  CutoverWaveId,
+  CutoverWave,
+  ClassicalDependencySummary,
+} from "./destination-profile";
 
 /** Planning — produces MigrationPlan; never executes wraps or cutover. */
 export { planFromAssessment } from "../../migration/planning";

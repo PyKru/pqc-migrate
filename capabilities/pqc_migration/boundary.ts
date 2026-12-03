@@ -1,6 +1,6 @@
 /**
  * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first
- * slice + B43 reversible leaf).
+ * slice + B43–B44 reversible leaves).
  *
  * B14 established the package boundary + façade. B43+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `migration/`
@@ -16,6 +16,8 @@
 export const CRI_TRANSFORM_PQM_EXTRACTION_SLICE = "CRI-TRANSFORM-01-B14" as const;
 export const CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE =
   "CRI-TRANSFORM-01-B43" as const;
+export const CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE =
+  "CRI-TRANSFORM-01-B44" as const;
 
 export const CRI_PQM_CAPABILITY_ID = "CRI-PQM" as const;
 
@@ -58,8 +60,29 @@ export const CRI_PQM_LEAF_EXTRACT_ASSESSMENT = {
 } as const;
 
 export type CriPqmExtractionStatus = typeof CRI_PQM_EXTRACTION.status;
+export const CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE = {
+  slice: CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE,
+  ledgerTask: "TX-P5-PQM",
+  batchId: "TX-B44-001",
+  capabilityId: CRI_PQM_CAPABILITY_ID,
+  moduleId: "destination-profile",
+  fromPath: "migration/planning/destination-profile.ts",
+  toPath: "capabilities/pqc_migration/destination-profile.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+  /** Destination profile / wave sequencing is not an execution or cutover grant. */
+  planningImpliesCutover: false,
+  autoReplaceCerts: false,
+} as const;
+
 export type CriPqmLeafExtractAssessmentStatus =
   typeof CRI_PQM_LEAF_EXTRACT_ASSESSMENT.status;
+export type CriPqmLeafExtractDestinationProfileStatus =
+  typeof CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE.status;
 
 /** Hard-false helpers for cross-capability consumers. */
 export function planningImpliesExecution(
