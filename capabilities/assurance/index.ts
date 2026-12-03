@@ -1,5 +1,5 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B56 leaves).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B57 leaves).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -14,10 +14,12 @@ export {
   CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_ERRORS_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_IDS_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_STATE_MACHINE_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
   CRI_ASSURANCE_LEAF_EXTRACT_IDS,
+  CRI_ASSURANCE_LEAF_EXTRACT_STATE_MACHINE,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -26,6 +28,7 @@ export type {
   CriAssuranceExtractionStatus,
   CriAssuranceLeafExtractErrorsStatus,
   CriAssuranceLeafExtractIdsStatus,
+  CriAssuranceLeafExtractStateMachineStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -81,13 +84,14 @@ export type {
   StableIdentity,
 } from "../../cvr/identity";
 
-/** Case state machine — transition guards only (not verdict rewriting). */
+/** B57 leaf extract — case state machine transition guards (not verdict rewriting). */
 export {
   CVR_CASE_STATES,
   canTransition,
   assertTransition,
   allowedTransitions,
-} from "../../cvr/state-machine";
+  resolutionRequiresValidation,
+} from "./state-machine";
 
 /**
  * Honesty markers for CRI-00 / org-authoritative posture (blocked under EXTERNAL_HOLD).

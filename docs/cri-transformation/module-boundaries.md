@@ -262,8 +262,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B56 follow-on (TX-P6-ASR second leaf extract — `ids`)
 
-`TX-P6-ASR` / `TX-B56-001` — second reversible Assurance leaf extract: SoT for CVR stable identifiers moves to `capabilities/assurance/ids.ts`; `cvr/ids.ts` becomes a compatibility re-export. ID helpers only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts.
+`TX-P6-ASR` / `TX-B56-001` — second reversible Assurance leaf extract: SoT for CVR stable identifiers moves to `capabilities/assurance/ids.ts`; `cvr/ids.ts` becomes a compatibility re-export. ID helpers only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. **IR PASS** on `85d5df1`.
 
-## Next authorized slice (after B56 IR)
+## B57 follow-on (TX-P6-ASR third leaf extract — `state-machine`)
+
+`TX-P6-ASR` / `TX-B57-001` — third reversible Assurance leaf extract: SoT for CVR case state-machine transition guards moves to `capabilities/assurance/state-machine.ts`; `cvr/state-machine.ts` becomes a compatibility re-export. Guards only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local `./errors` + `cvr/types`.
+
+## Next authorized slice (after B57 IR)
 
 Prefer next clean TX-P6-ASR leaf if READY. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

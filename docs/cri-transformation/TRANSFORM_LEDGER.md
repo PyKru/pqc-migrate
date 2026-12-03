@@ -5,10 +5,10 @@
 | Mandate | **CRI-TRANSFORM-01** |
 | Repository | `pqc-migrate` (rename to `cri` = final milestone only) |
 | Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
-| B54 tip (IR) | `774e56d3484491b285d88666e2e7bf2ef6a0cd04` → **PASS** |
 | B55 tip (IR) | `1aac0161c66628aeb2747dfe42228d54ac37d9e1` → **PASS** |
-| B55 implementation | `4dd88926d90c75b42ab557a98dc6583b635760be` |
+| B56 tip (IR) | `85d5df174bab25092679bc094d531c4f32060b51` → **PASS** |
 | B56 implementation | `0c390bc2a87d1c3fe4612ec47d2624204687d143` |
+| B57 implementation | `PLACEHOLDER_B57_IMPL_SHA` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
@@ -21,11 +21,11 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 
 ---
 
-## Milestone — B01–B55 verified
+## Milestone — B01–B56 verified
 
-Shared domain seeds + capability façades + `apps/cli` + RI leaves + discovery leaves through `cbom-bridge` + PQM leaves through `validation-suite` + Assurance leaf through `errors` are **VERIFIED**. Tip at B55 IR: `1aac016` (edges **500** / Phase-0 **352**). L-TX-B41-01 remains **CLOSED**.
+Shared domain seeds + capability façades + `apps/cli` + RI leaves + discovery leaves through `cbom-bridge` + PQM leaves through `validation-suite` + Assurance leaves through `ids` are **VERIFIED**. Tip at B56 IR: `85d5df1` (edges **502** / Phase-0 **352**). L-TX-B41-01 remains **CLOSED**.
 
-B56 continues **TX-P6-ASR** with the next clean reversible Assurance leaf (`ids`). Remaining PQM modules (bind-assurance / estate / pilot / orchestration / execution) stay deferred as heavy-dep. Discovery collectors/ remain deferred.
+B57 continues **TX-P6-ASR** with the next clean reversible Assurance leaf (`state-machine`). Remaining PQM modules (bind-assurance / estate / pilot / orchestration / execution) stay deferred as heavy-dep. Discovery collectors/ remain deferred.
 
 ### Limitations
 
@@ -39,13 +39,13 @@ B56 continues **TX-P6-ASR** with the next clean reversible Assurance leaf (`ids`
 
 | Task ID | Review / notes | Status |
 |---|---|---|
-| TX-P0-001…002 | Phase-0 **352**; tip B55 **500** / B56 **502** | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-001…002 | Phase-0 **352**; tip B56 **502** / B57 **503** | `VERIFIED_WITH_LIMITATIONS` |
 | TX-P0-003 | Dual inventory labels only (ADR 0002); merge deferred | `DISCOVERED` |
-| TX-B01-* … TX-B55-001 | Shared domain + façades + apps/cli + RI + discovery + PQM + Assurance errors | `VERIFIED` |
+| TX-B01-* … TX-B56-001 | Shared domain + façades + apps/cli + RI + discovery + PQM + Assurance through ids | `VERIFIED` |
 | TX-P3-RI | `capabilities/ri` façade + leaves through external-hold-scaffolding | `IN_PROGRESS` |
 | TX-P4-DISC | Discovery façade + leaves through cbom-bridge; collectors remain | `IN_PROGRESS` |
-| TX-P5-PQM … TX-P8-APP | PQM leaves through validation-suite; Assurance façade + errors/ids leaves; Resilience + apps/cli | `IN_PROGRESS` |
-| TX-B56-001 | Second reversible Assurance leaf extract: `cvr/ids` → `capabilities/assurance/ids` | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-P5-PQM … TX-P8-APP | PQM leaves through validation-suite; Assurance façade + errors/ids/state-machine leaves; Resilience + apps/cli | `IN_PROGRESS` |
+| TX-B57-001 | Third reversible Assurance leaf extract: `cvr/state-machine` → `capabilities/assurance/state-machine` | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
 
 ---
@@ -54,15 +54,15 @@ B56 continues **TX-P6-ASR** with the next clean reversible Assurance leaf (`ids`
 
 | Batch | Tip | IR |
 |---|---|---|
-| B01–B54 | prior tips | PASS / PASS_WITH_LIMITATIONS |
-| B55 | `1aac016` | **PASS** |
+| B01–B55 | prior tips | PASS / PASS_WITH_LIMITATIONS |
+| B56 | `85d5df1` | **PASS** |
 
-### B56 (this tip — pending IR)
+### B57 (this tip — pending IR)
 
 | Field | Value |
 |---|---|
-| Batch ID | **CRI-TRANSFORM-01-B56** |
-| Scope | TX-P6-ASR **second reversible leaf module extract**: move `cvr/ids.ts` SoT into `capabilities/assurance/ids.ts`; leave compatibility re-export at `cvr/ids.ts`. Stable ID helpers only — does not weaken evidence isolation / identity / auth, and does not rewrite assurance verdicts. Same symbol identity before/after. Same reversible leaf pattern as B18–B55. No dual-inventory merge, no rename, no mass moves. Holds unchanged. |
-| Out of scope | Mass moves; dual-inventory merge; product rename; Phase-3 / hold reopen; resolving EXTERNAL_HOLD; verdict rewrite / CVR weaken; heavy-dep PQM modules; discovery collectors/; further ASR leaves (state-machine/etc.). |
+| Batch ID | **CRI-TRANSFORM-01-B57** |
+| Scope | TX-P6-ASR **third reversible leaf module extract**: move `cvr/state-machine.ts` SoT into `capabilities/assurance/state-machine.ts`; leave compatibility re-export at `cvr/state-machine.ts`. Transition guards only — does not weaken evidence isolation / identity / auth, and does not rewrite assurance verdicts. Same symbol identity before/after. Same reversible leaf pattern as B18–B56. No dual-inventory merge, no rename, no mass moves. Holds unchanged. |
+| Out of scope | Mass moves; dual-inventory merge; product rename; Phase-3 / hold reopen; resolving EXTERNAL_HOLD; verdict rewrite / CVR weaken; heavy-dep PQM modules; discovery collectors/; further ASR leaves (types/invariants/etc.). |
 
-Update after Independent Review of B56.
+Update after Independent Review of B57.

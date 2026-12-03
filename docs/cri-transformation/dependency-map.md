@@ -125,6 +125,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-PQM validation-suite leaf (B54) | `capabilities/pqc_migration/validation-suite.ts` SoT; `migration/validation/suite.ts` compatibility re-export (suite ≠ cutover) | `capabilities/pqc_migration/` |
 | CRI-Assurance errors leaf (B55) | `capabilities/assurance/errors.ts` SoT; `cvr/errors.ts` compatibility re-export (taxonomy ≠ verdict rewrite) | `capabilities/assurance/` |
 | CRI-Assurance ids leaf (B56) | `capabilities/assurance/ids.ts` SoT; `cvr/ids.ts` compatibility re-export (IDs ≠ verdict rewrite) | `capabilities/assurance/` |
+| CRI-Assurance state-machine leaf (B57) | `capabilities/assurance/state-machine.ts` SoT; `cvr/state-machine.ts` compatibility re-export (guards ≠ verdict rewrite) | `capabilities/assurance/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -190,4 +191,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B53 tip (`1d53733`) | **496** | + `migration→capabilities` readiness-types leaf compat (TX-P5-PQM leaf) |
 | B54 tip (`774e56d`) | **498** | + `migration→capabilities` validation-suite leaf + core/infrastructure deps (TX-P5-PQM leaf) |
 | B55 tip (`1aac016`) | **500** | + `cvr→capabilities` errors leaf compat (TX-P6-ASR first leaf) |
-| B56 tip (expected) | **502** | + `cvr→capabilities` ids leaf compat (TX-P6-ASR second leaf) |
+| B56 tip (`85d5df1`) | **502** | + `cvr→capabilities` ids leaf compat (TX-P6-ASR second leaf) |
+| B57 tip (expected) | **503** | + `cvr→capabilities` state-machine leaf compat / façade retarget net (TX-P6-ASR third leaf) |

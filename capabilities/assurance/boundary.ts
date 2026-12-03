@@ -1,6 +1,6 @@
 /**
  * CRI-Assurance capability package boundary (CRI-TRANSFORM-01-B15 / TX-P6-ASR
- * first slice + B55–B56 reversible leaves).
+ * first slice + B55–B57 reversible leaves).
  *
  * B15 established the package boundary + façade. B55+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `cvr/` paths.
@@ -17,6 +17,8 @@ export const CRI_TRANSFORM_ASSURANCE_LEAF_ERRORS_SLICE =
   "CRI-TRANSFORM-01-B55" as const;
 export const CRI_TRANSFORM_ASSURANCE_LEAF_IDS_SLICE =
   "CRI-TRANSFORM-01-B56" as const;
+export const CRI_TRANSFORM_ASSURANCE_LEAF_STATE_MACHINE_SLICE =
+  "CRI-TRANSFORM-01-B57" as const;
 
 export const CRI_ASSURANCE_CAPABILITY_ID = "CRI-Assurance" as const;
 
@@ -72,12 +74,32 @@ export const CRI_ASSURANCE_LEAF_EXTRACT_IDS = {
   rewritesAssuranceVerdicts: false,
 } as const;
 
+export const CRI_ASSURANCE_LEAF_EXTRACT_STATE_MACHINE = {
+  slice: CRI_TRANSFORM_ASSURANCE_LEAF_STATE_MACHINE_SLICE,
+  ledgerTask: "TX-P6-ASR",
+  batchId: "TX-B57-001",
+  capabilityId: CRI_ASSURANCE_CAPABILITY_ID,
+  moduleId: "state-machine",
+  fromPath: "cvr/state-machine.ts",
+  toPath: "capabilities/assurance/state-machine.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  reversible: true,
+  weakensEvidenceIsolation: false,
+  weakensIdentityAuth: false,
+  rewritesAssuranceVerdicts: false,
+} as const;
+
 export type CriAssuranceExtractionStatus =
   typeof CRI_ASSURANCE_EXTRACTION.status;
 export type CriAssuranceLeafExtractErrorsStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_ERRORS.status;
 export type CriAssuranceLeafExtractIdsStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_IDS.status;
+export type CriAssuranceLeafExtractStateMachineStatus =
+  typeof CRI_ASSURANCE_LEAF_EXTRACT_STATE_MACHINE.status;
 
 export function assuranceFacadeWeakensEvidenceIsolation(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,
