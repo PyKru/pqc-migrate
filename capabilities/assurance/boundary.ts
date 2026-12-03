@@ -1,6 +1,6 @@
 /**
  * CRI-Assurance capability package boundary (CRI-TRANSFORM-01-B15 / TX-P6-ASR
- * first slice + B55–B65 reversible leaves).
+ * first slice + B55–B66 reversible leaves).
  *
  * B15 established the package boundary + façade. B55+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `cvr/` paths.
@@ -35,6 +35,8 @@ export const CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_KICKOFF_GATE_SLICE =
   "CRI-TRANSFORM-01-B64" as const;
 export const CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_RESIDUAL_DISPOSITION_SLICE =
   "CRI-TRANSFORM-01-B65" as const;
+export const CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE =
+  "CRI-TRANSFORM-01-B66" as const;
 
 export const CRI_ASSURANCE_CAPABILITY_ID = "CRI-Assurance" as const;
 
@@ -258,6 +260,28 @@ export const CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_RESIDUAL_DISPOSITION = {
   emitsPhase3Authorized: false,
 } as const;
 
+export const CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_AUTHORIZATION = {
+  slice: CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE,
+  ledgerTask: "TX-P6-ASR",
+  batchId: "TX-B66-001",
+  capabilityId: CRI_ASSURANCE_CAPABILITY_ID,
+  moduleId: "phase-3-authorization",
+  fromPath: "cvr/phase-3-authorization.ts",
+  toPath: "capabilities/assurance/phase-3-authorization.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  reversible: true,
+  weakensEvidenceIsolation: false,
+  weakensIdentityAuth: false,
+  rewritesAssuranceVerdicts: false,
+  /** Leaf move of existing authorization SoT — does not expand product scope. */
+  expandsPhase3ProductScope: false,
+  reopensCri00ExternalHold: false,
+  inventsAcceptedRiskOwners: false,
+} as const;
+
 export type CriAssuranceExtractionStatus =
   typeof CRI_ASSURANCE_EXTRACTION.status;
 export type CriAssuranceLeafExtractErrorsStatus =
@@ -282,6 +306,8 @@ export type CriAssuranceLeafExtractPhase3KickoffGateStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_KICKOFF_GATE.status;
 export type CriAssuranceLeafExtractPhase3ResidualDispositionStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_RESIDUAL_DISPOSITION.status;
+export type CriAssuranceLeafExtractPhase3AuthorizationStatus =
+  typeof CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_AUTHORIZATION.status;
 
 export function assuranceFacadeWeakensEvidenceIsolation(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,

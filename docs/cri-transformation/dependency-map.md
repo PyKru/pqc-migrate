@@ -134,6 +134,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Assurance service leaf (B63) | `capabilities/assurance/service.ts` SoT; `cvr/service.ts` compatibility re-export (service ≠ verdict rewrite; local Assurance leaves only) | `capabilities/assurance/` |
 | CRI-Assurance phase-3-kickoff-gate leaf (B64) | `capabilities/assurance/phase-3-kickoff-gate.ts` SoT; `cvr/phase-3-kickoff-gate.ts` compatibility re-export (kickoff readiness ≠ Phase 3 product auth) | `capabilities/assurance/` |
 | CRI-Assurance phase-3-residual-disposition leaf (B65) | `capabilities/assurance/phase-3-residual-disposition.ts` SoT; `cvr/phase-3-residual-disposition.ts` compatibility re-export (residual honesty ≠ Phase 3 product auth) | `capabilities/assurance/` |
+| CRI-Assurance phase-3-authorization leaf (B66) | `capabilities/assurance/phase-3-authorization.ts` SoT; `cvr/phase-3-authorization.ts` compatibility re-export (existing auth SoT leaf move; no scope expand) | `capabilities/assurance/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -208,4 +209,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B62 tip (`1ec7e3d`) | **509** | + `cvr→capabilities` store compat (+2); store SoT `capabilities→migration` (+2); clears `cvr→migration` (−2) (TX-P6-ASR eighth leaf) |
 | B63 tip (`5552b31`) | **511** | + `cvr→capabilities` service compat (+2) (TX-P6-ASR ninth leaf) |
 | B64 tip (`dc4405d`) | **513** | + `cvr→capabilities` phase-3-kickoff-gate compat (+2) (TX-P6-ASR tenth leaf) |
-| B65 tip (expected) | **515** | + `cvr→capabilities` phase-3-residual-disposition compat (+2) (TX-P6-ASR eleventh leaf) |
+| B65 tip (`49bca34`) | **515** | + `cvr→capabilities` phase-3-residual-disposition compat (+2) (TX-P6-ASR eleventh leaf) |
+| B66 tip (expected) | **516** | + `cvr→capabilities` phase-3-authorization compat (+2); façade retarget off cvr (−1) (TX-P6-ASR twelfth leaf) |

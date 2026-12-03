@@ -1,5 +1,5 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B65 leaves).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B66 leaves).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -23,6 +23,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_SERVICE_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_KICKOFF_GATE_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_RESIDUAL_DISPOSITION_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -36,6 +37,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_SERVICE,
   CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_KICKOFF_GATE,
   CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_RESIDUAL_DISPOSITION,
+  CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_AUTHORIZATION,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -53,6 +55,7 @@ export type {
   CriAssuranceLeafExtractServiceStatus,
   CriAssuranceLeafExtractPhase3KickoffGateStatus,
   CriAssuranceLeafExtractPhase3ResidualDispositionStatus,
+  CriAssuranceLeafExtractPhase3AuthorizationStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -202,12 +205,19 @@ export type {
 } from "./phase-3-residual-disposition";
 
 /**
- * Honesty markers for CRI-00 / org-authoritative posture (blocked under EXTERNAL_HOLD).
- * Does not reopen holds or invent ACCEPTED_RISK owners.
+ * B66 leaf extract — Phase 3 product authorization lock (existing SoT move).
+ * Does not expand Phase 3 product scope beyond existing code, reopen CRI-00
+ * EXTERNAL_HOLD, or invent ACCEPTED_RISK owners.
  */
 export {
+  PHASE3_AUTHORIZATION_STATUS,
+  PHASE3_IMPLEMENTATION_STATUS,
   PHASE3_CRI00_TRACKING,
   PHASE3_ACCEPTED_RISK_COUNT,
   PHASE3_ORG_AUTHORITATIVE_CONFIRMED_STATE,
   PHASE3_AUTHORIZED_TRUST_CLASS,
-} from "../../cvr/phase-3-authorization";
+  buildPhase3AuthorizationEvidence,
+  phase3AuthorizationDigest,
+  assertPhase3AuthorizationEvidenceConsistent,
+} from "./phase-3-authorization";
+export type { Phase3AuthorizationEvidence } from "./phase-3-authorization";
