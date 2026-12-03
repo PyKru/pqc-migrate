@@ -1,14 +1,14 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B49 leaves).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B50 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
  * `export * from "../../migration"` barrel.
  *
  * This façade surfaces **planning + assessment + Model A inventory labels +
- * rollback guidance** only. Execution / cutover APIs (`migration/execution`)
- * and checkpoint crypto restore stay off the façade surface (guidance only) —
- * planning ≠ execution ≠ production cutover.
+ * rollback guidance + round-trip validation proof** only. Execution / cutover
+ * APIs (`migration/execution`) and checkpoint crypto restore stay off the
+ * façade surface (guidance only) — planning ≠ execution ≠ production cutover.
  */
 
 export {
@@ -20,6 +20,7 @@ export {
   CRI_TRANSFORM_PQM_LEAF_DEPENDENCY_MAP_SLICE,
   CRI_TRANSFORM_PQM_LEAF_INVENTORY_IDENTITY_SLICE,
   CRI_TRANSFORM_PQM_LEAF_ROLLBACK_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_VALIDATION_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
@@ -29,6 +30,7 @@ export {
   CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP,
   CRI_PQM_LEAF_EXTRACT_INVENTORY_IDENTITY,
   CRI_PQM_LEAF_EXTRACT_ROLLBACK,
+  CRI_PQM_LEAF_EXTRACT_VALIDATION,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -42,6 +44,7 @@ export type {
   CriPqmLeafExtractDependencyMapStatus,
   CriPqmLeafExtractInventoryIdentityStatus,
   CriPqmLeafExtractRollbackStatus,
+  CriPqmLeafExtractValidationStatus,
 } from "./boundary";
 
 /** B48 leaf extract — dual-inventory Model A labels (no Model B merge; ADR 0002). */
@@ -137,3 +140,6 @@ export type {
 
 /** B49 leaf extract — rollback *guidance* only (not an automatic restore trigger). */
 export { rollbackGuidance } from "./rollback";
+
+/** B50 leaf extract — lab/interop round-trip proof (not a cutover grant). */
+export { roundTripProof } from "./validation";

@@ -234,8 +234,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B49 follow-on (TX-P5-PQM seventh leaf extract — `rollback`)
 
-`TX-P5-PQM` / `TX-B49-001` — seventh reversible PQM leaf extract: SoT for rollback guidance + lab checkpoint restore moves to `capabilities/pqc_migration/rollback.ts`; `migration/rollback/index.ts` becomes a compatibility re-export. Guidance ≠ automatic restore; restore ≠ production cutover; never auto-delete legacy material. Façade surfaces `rollbackGuidance` only.
+`TX-P5-PQM` / `TX-B49-001` — seventh reversible PQM leaf extract: SoT for rollback guidance + lab checkpoint restore moves to `capabilities/pqc_migration/rollback.ts`; `migration/rollback/index.ts` becomes a compatibility re-export. Guidance ≠ automatic restore; restore ≠ production cutover; never auto-delete legacy material. Façade surfaces `rollbackGuidance` only. **IR PASS** on `8afdd51`.
 
-## Next authorized slice (after B49 IR)
+## B50 follow-on (TX-P5-PQM eighth leaf extract — `validation`)
 
-Prefer next reversible single-module extraction under PQM (recovery / readiness / validation) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B50-001` — eighth reversible PQM leaf extract: SoT for hybrid round-trip validation proof moves to `capabilities/pqc_migration/validation.ts`; `migration/validation/index.ts` becomes a compatibility re-export. Proof ≠ production cutover / migrate authorization. `suite.ts` remains under `migration/validation/`.
+
+## Next authorized slice (after B50 IR)
+
+Prefer next reversible single-module extraction under PQM (recovery / readiness / workflows) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
