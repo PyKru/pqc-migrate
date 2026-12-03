@@ -103,6 +103,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Discovery safe-fs leaf (B32) | `capabilities/discovery/safe-fs.ts` SoT; `discovery/safe-fs.ts` compatibility re-export | `capabilities/discovery/` |
 | CRI-Discovery confidence leaf (B33) | `capabilities/discovery/confidence.ts` SoT; `discovery/confidence.ts` compatibility re-export | `capabilities/discovery/` |
 | CRI-Discovery prioritize leaf (B34) | `capabilities/discovery/prioritize.ts` SoT; `discovery/prioritize.ts` compatibility re-export | `capabilities/discovery/` |
+| CRI-Discovery classify leaf (B35) | `capabilities/discovery/classify.ts` SoT; `discovery/classify.ts` compatibility re-export | `capabilities/discovery/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -146,4 +147,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B31 tip (`b2cb238`) | **450** | + `cri→capabilities` external-hold-scaffolding leaf (TX-P3-RI leaf) |
 | B32 tip (`ea33c52`) | **451** | + `discovery→capabilities` safe-fs leaf (TX-P4-DISC leaf) |
 | B33 tip (`684c46c`) | **454** | + `discovery→capabilities` confidence leaf (+ leaf→`discovery/types`) (TX-P4-DISC leaf) |
-| B34 tip (expected) | **455** | + `discovery→capabilities` prioritize leaf; façade retargets off discovery/ (net +1) (TX-P4-DISC leaf) |
+| B34 tip (`d5600ca`) | **455** | + `discovery→capabilities` prioritize leaf; façade retargets off discovery/ (net +1) (TX-P4-DISC leaf) |
+| B35 tip (expected) | **456** | + `discovery→capabilities` classify leaf; façade retargets off discovery/ (net +1) (TX-P4-DISC leaf) |

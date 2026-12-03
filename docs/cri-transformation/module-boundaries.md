@@ -174,8 +174,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B34 follow-on (TX-P4-DISC third leaf extract — `prioritize`)
 
-`TX-P4-DISC` / `TX-B34-001` — third reversible discovery leaf extract: SoT for explainable migration prioritization moves to `capabilities/discovery/prioritize.ts`; `discovery/prioritize.ts` becomes a compatibility re-export. Recommendations only — not a production cutover grant. Façade retargets to local leaf SoT.
+`TX-P4-DISC` / `TX-B34-001` — third reversible discovery leaf extract: SoT for explainable migration prioritization moves to `capabilities/discovery/prioritize.ts`; `discovery/prioritize.ts` becomes a compatibility re-export. Recommendations only — not a production cutover grant. Façade retargets to local leaf SoT. **IR PASS** on `d5600ca`.
 
-## Next authorized slice (after B34 IR)
+## B35 follow-on (TX-P4-DISC fourth leaf extract — `classify`)
+
+`TX-P4-DISC` / `TX-B35-001` — fourth reversible discovery leaf extract: SoT for quantum/algorithm classification helpers moves to `capabilities/discovery/classify.ts`; `discovery/classify.ts` becomes a compatibility re-export. Classification / priority guidance only — not a production cutover grant. Façade retargets to local leaf SoT; collector imports via old path remain valid.
+
+## Next authorized slice (after B35 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade (discovery or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
