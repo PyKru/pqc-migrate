@@ -1,5 +1,5 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B61 leaves).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B62 leaves).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -19,6 +19,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_HISTORY_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_APPROVAL_BINDING_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_INVARIANTS_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_STORE_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -28,6 +29,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_HISTORY,
   CRI_ASSURANCE_LEAF_EXTRACT_APPROVAL_BINDING,
   CRI_ASSURANCE_LEAF_EXTRACT_INVARIANTS,
+  CRI_ASSURANCE_LEAF_EXTRACT_STORE,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -41,6 +43,7 @@ export type {
   CriAssuranceLeafExtractHistoryStatus,
   CriAssuranceLeafExtractApprovalBindingStatus,
   CriAssuranceLeafExtractInvariantsStatus,
+  CriAssuranceLeafExtractStoreStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -139,6 +142,10 @@ export {
   assertStatePrerequisites,
   assertAggregateInvariants,
 } from "./invariants";
+
+/** B62 leaf extract — durable case store (not a verdict rewrite). */
+export { CvrCaseStore } from "./store";
+export type { CvrStoreManifest, PersistedCaseEnvelope } from "./store";
 
 /**
  * Honesty markers for CRI-00 / org-authoritative posture (blocked under EXTERNAL_HOLD).

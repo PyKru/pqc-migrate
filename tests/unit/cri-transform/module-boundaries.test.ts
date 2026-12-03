@@ -51,6 +51,11 @@ describe(CRI_TRANSFORM_BOUNDARY_SLICE, () => {
       // B55: cvr compat re-export ↔ capabilities (Assurance errors leaf).
       "cvr>capabilities>cvr",
       "capabilities>cri>cvr>capabilities",
+      // B62: store leaf shortens stranglers via capabilities→migration.
+      "engines>discovery>capabilities>cri>migration>engines",
+      "core>engines>discovery>capabilities>cri>migration>core",
+      "core>engines>discovery>capabilities>cri>migration>infrastructure>core",
+      "capabilities>cri>migration>capabilities",
     ]);
   });
 
