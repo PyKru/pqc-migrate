@@ -278,8 +278,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B60 follow-on (TX-P6-ASR sixth leaf extract — `approval-binding`)
 
-`TX-P6-ASR` / `TX-B60-001` — sixth reversible Assurance leaf extract: SoT for CVR plan approval ↔ assessment version binding moves to `capabilities/assurance/approval-binding.ts`; `cvr/approval-binding.ts` becomes a compatibility re-export. Binding helpers only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local `./ids` + `./types`.
+`TX-P6-ASR` / `TX-B60-001` — sixth reversible Assurance leaf extract: SoT for CVR plan approval ↔ assessment version binding moves to `capabilities/assurance/approval-binding.ts`; `cvr/approval-binding.ts` becomes a compatibility re-export. Binding helpers only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local `./ids` + `./types`. **IR PASS** on `a412156`.
 
-## Next authorized slice (after B60 IR)
+## B61 follow-on (TX-P6-ASR seventh leaf extract — `invariants`)
+
+`TX-P6-ASR` / `TX-B61-001` — seventh reversible Assurance leaf extract: SoT for CVR aggregate invariant checks moves to `capabilities/assurance/invariants.ts`; `cvr/invariants.ts` becomes a compatibility re-export. Invariant checks only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local `./state-machine` + `./history` + `./approval-binding` + `./errors` + `./types`.
+
+## Next authorized slice (after B61 IR)
 
 Prefer next clean TX-P6-ASR leaf if READY. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

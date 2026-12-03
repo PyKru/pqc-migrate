@@ -1,5 +1,5 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B60 leaves).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B61 leaves).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -18,6 +18,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_TYPES_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_HISTORY_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_APPROVAL_BINDING_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_INVARIANTS_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -26,6 +27,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_TYPES,
   CRI_ASSURANCE_LEAF_EXTRACT_HISTORY,
   CRI_ASSURANCE_LEAF_EXTRACT_APPROVAL_BINDING,
+  CRI_ASSURANCE_LEAF_EXTRACT_INVARIANTS,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -38,6 +40,7 @@ export type {
   CriAssuranceLeafExtractTypesStatus,
   CriAssuranceLeafExtractHistoryStatus,
   CriAssuranceLeafExtractApprovalBindingStatus,
+  CriAssuranceLeafExtractInvariantsStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -129,6 +132,13 @@ export {
   isPlanApprovalBindingCurrent,
   invalidateStalePlanApprovals,
 } from "./approval-binding";
+
+/** B61 leaf extract — aggregate invariant checks (not a verdict rewrite). */
+export {
+  assertNoSupersessionCycles,
+  assertStatePrerequisites,
+  assertAggregateInvariants,
+} from "./invariants";
 
 /**
  * Honesty markers for CRI-00 / org-authoritative posture (blocked under EXTERNAL_HOLD).
