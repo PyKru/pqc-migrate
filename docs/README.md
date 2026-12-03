@@ -61,6 +61,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`ops-scale/`](./ops-scale/) | SCALE-VALIDATION product pack (store IR **PASS**; ≠ BENCH-03; production scale not established) |
 | [`intelligence/`](./intelligence/) | Vulnerability intelligence (research → exposure → recommend) |
 | [`discovery/`](./discovery/) | Cryptographic discovery engine |
+| [`discovery-operator-sot-01/`](./discovery-operator-sot-01/) | Operator SoT alignment (VG-DISC-01/02/03) — matrix / K8s capability / CBOM confidence contracts |
 | [`design/`](./design/) | Architecture, threat model, product map, vision |
 | [`getting-started/`](./getting-started/) | Install + verify matrix, API reference |
 | [`security/`](./security/) | Certification honesty, scanning, standards, compliance |

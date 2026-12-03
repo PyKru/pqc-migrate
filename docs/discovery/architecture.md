@@ -49,7 +49,7 @@ Collectors are independently testable. Failures are partial — one bad file doe
 
 - Migration **execution** / assurance crash recovery remains under `migration/assurance`.
 - Discovery does not mutate targets or collect private keys.
-- Cloud collectors are designed but **not implemented** in this milestone.
+- Live cloud / live Kubernetes API collectors are designed but **not implemented** in this milestone (ADV-DISC-009). Filesystem `kubernetes-tls` (Secret manifests) and `tls-config` (terminator config) are separate, implemented Model B collectors — not live cluster or cloud inventory.
 
 ## Smallest coherent extension
 
