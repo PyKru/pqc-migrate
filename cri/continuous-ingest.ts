@@ -2,9 +2,13 @@
  * CONTINUOUS-INGEST product slice — scheduled/webhook/feed adapters with
  * mandatory reconcile coupling.
  *
+ * CRI-OPS-02: persisted cycle run identity + lifecycle; failed/partial cycles
+ * never advance freshness watermarks (only COMPLETED reconcile may); never emit
+ * CONTINUOUS_INGESTION_READY; unknown/failed ≠ healthy.
+ *
  * Authorization: explicit per-track APPROVED (Request B) + ENG-ORCH-01 grant.
- * Does **not** emit CONTINUOUS_INGESTION_READY. Does **not** auto-elevate trust.
- * Does **not** authorize Phase 3, BENCH, or scale-validation sibling claims.
+ * Does **not** auto-elevate trust. Does **not** authorize Phase 3, BENCH, or
+ * scale-validation sibling claims. No distributed bus.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -13,10 +17,14 @@ import { CriDomainError } from "./errors";
 import { newSrmId } from "./ids";
 import { ingestResearchSource } from "./ingest";
 import {
+  failedOrPartialAdvancesSuccessWatermark,
   inspectReconciliationStatus,
   runOperationalReconciliation,
 } from "./operational-reconciliation";
-import {
+
+/** Re-export SoT from operational-reconciliation (CRI-OPS-02 hygiene). */
+export { failedOrPartialAdvancesSuccessWatermark };import {
+  actorLabel,
   requireReconcileOperator,
   type CriAuthContext,
 } from "./operator-auth";
@@ -24,7 +32,12 @@ import {
   CONTINUOUS_INGESTION_READY_FORBIDDEN,
 } from "./ingest-scale-authorization-gate";
 import type { CriResearchStore } from "./store";
-import type { IngestSourceInput, ReconciliationScope } from "./types";
+import type {
+  ContinuousIngestCycleRun,
+  ContinuousIngestCycleStatus,
+  IngestSourceInput,
+  ReconciliationScope,
+} from "./types";
 
 export const CONTINUOUS_INGEST_ENGINEERING_SLICE =
   "CONTINUOUS-INGEST-PRODUCT" as const;
@@ -44,6 +57,14 @@ export const CONTINUOUS_INGEST_NON_CLAIMS = [
   "not_enterprise_ready",
   "not_org_accepted_risk",
   "not_self_approved",
+] as const;
+
+/** CRI-OPS-02 additive honesty tags (not part of frozen product evidence digest). */
+export const CRI_OPS_02_NON_CLAIMS = [
+  "not_continuous_ingestion_ready",
+  "not_distributed_ingest_bus",
+  "not_failed_partial_watermark_advance",
+  "not_unknown_equals_healthy",
 ] as const;
 
 export const CONTINUOUS_INGEST_EVIDENCE_PATH =
@@ -95,16 +116,28 @@ export interface ContinuousIngestItemResult {
 
 export interface ContinuousIngestCycleResult {
   cycleId: string;
+  cycleStatus: ContinuousIngestCycleStatus;
   adapter: ContinuousIngestAdapterKind;
   ingested: ContinuousIngestItemResult[];
   reconcileRunId?: string;
   reconcileOutcome: "completed" | "failed" | "refused" | "skipped_unauthorized";
+  incomplete: boolean;
   authoritativeCurrent: boolean;
   status: typeof CONTINUOUS_INGEST_PRODUCT_STATUS;
   /** Always null — CONTINUOUS_INGESTION_READY is never emitted here. */
   readinessClaim: null;
   nonClaims: typeof CONTINUOUS_INGEST_NON_CLAIMS;
   warnings: string[];
+}
+
+/** Hard-false: continuous ingest never emits CONTINUOUS_INGESTION_READY. */
+export function continuousIngestEmitsReady(): false {
+  return false;
+}
+
+/** Hard-false: unknown / failed / incomplete posture is never “healthy”. */
+export function unknownEqualsHealthy(): false {
+  return false;
 }
 
 function requireContinuousIngestAuthorize(
@@ -119,9 +152,96 @@ function requireContinuousIngestAuthorize(
   }
 }
 
+function ensureCycleMap(s: {
+  continuousIngestCycles?: Record<string, ContinuousIngestCycleRun>;
+}): Record<string, ContinuousIngestCycleRun> {
+  if (!s.continuousIngestCycles) s.continuousIngestCycles = {};
+  return s.continuousIngestCycles;
+}
+
+function persistCycle(
+  store: CriResearchStore,
+  cycle: ContinuousIngestCycleRun,
+  historyKind: string,
+  summary: string,
+): void {
+  store.mutate((s) => {
+    const map = ensureCycleMap(s);
+    map[cycle.id] = { ...cycle };
+    store.appendHistory(s, {
+      at: cycle.completedAt ?? cycle.startedAt,
+      kind: historyKind,
+      summary,
+      refs: {
+        cycleId: cycle.id,
+        reconcileRunId: cycle.reconcileRunId ?? "",
+        status: cycle.status,
+      },
+    });
+  });
+}
+
+export function getContinuousIngestCycle(
+  store: CriResearchStore,
+  cycleId: string,
+): ContinuousIngestCycleRun | undefined {
+  return store.get().continuousIngestCycles?.[cycleId];
+}
+
+export function listContinuousIngestCycles(
+  store: CriResearchStore,
+): ContinuousIngestCycleRun[] {
+  return Object.values(store.get().continuousIngestCycles ?? {}).sort((a, b) =>
+    (b.startedAt ?? "").localeCompare(a.startedAt ?? ""),
+  );
+}
+
+export function latestContinuousIngestCycle(
+  store: CriResearchStore,
+): ContinuousIngestCycleRun | undefined {
+  return listContinuousIngestCycles(store)[0];
+}
+
+/**
+ * Operator visibility: last cycle outcome is never treated as healthy when
+ * failed/incomplete/unknown, and never as CONTINUOUS_INGESTION_READY.
+ */
+export function inspectContinuousIngestVisibility(store: CriResearchStore): {
+  lastCycle?: ContinuousIngestCycleRun;
+  lastCycleHealthy: false | true;
+  readinessClaim: null;
+  unknownEqualsHealthy: false;
+  failedOrPartialAdvancesSuccessWatermark: false;
+  continuousIngestEmitsReady: false;
+  humanSummary: string;
+} {
+  const last = latestContinuousIngestCycle(store);
+  const healthy =
+    last != null &&
+    last.status === "COMPLETED" &&
+    !last.incomplete &&
+    last.reconcileOutcome === "completed" &&
+    last.readinessClaim === null;
+  const humanSummary = !last
+    ? "No continuous-ingest cycle recorded — posture unknown; unknown ≠ healthy; READY not claimed."
+    : last.status === "COMPLETED" && !last.incomplete
+      ? `Last cycle ${last.id} COMPLETED (reconcile=${last.reconcileOutcome}); readinessClaim=null; not CONTINUOUS_INGESTION_READY.`
+      : `Last cycle ${last.id} status=${last.status} incomplete=${last.incomplete} reconcile=${last.reconcileOutcome} — not healthy; watermark not advanced by this cycle; READY not claimed.`;
+  return {
+    lastCycle: last,
+    lastCycleHealthy: healthy ? true : false,
+    readinessClaim: null,
+    unknownEqualsHealthy: false,
+    failedOrPartialAdvancesSuccessWatermark: false,
+    continuousIngestEmitsReady: false,
+    humanSummary,
+  };
+}
+
 /**
  * Run one continuous-ingest cycle: ingest feed items, then mandatory reconcile.
  * Sources remain QUARANTINED. Fail closed on auth / reconcile failure.
+ * Persists cycle ledger (CRI-OPS-02). Does not write freshness watermarks.
  */
 export function runContinuousIngestCycle(
   store: CriResearchStore,
@@ -140,9 +260,32 @@ export function runContinuousIngestCycle(
 
   const warnings: string[] = [];
   const ingested: ContinuousIngestItemResult[] = [];
+  const startedAt = new Date().toISOString();
   const cycleId = newSrmId("ingestCycle", {
     seed: input.seed ?? `${input.adapter}:${Date.now()}`,
   });
+  const actor = actorLabel(input.auth);
+
+  // Persist IN_PROGRESS early so failed cycles remain auditable.
+  const inProgress: ContinuousIngestCycleRun = {
+    id: cycleId,
+    status: "IN_PROGRESS",
+    adapter: input.adapter,
+    startedAt,
+    initiatingActor: actor,
+    feedContentDigests: [],
+    ingestedSourceIds: [],
+    reconcileOutcome: "pending",
+    incomplete: true,
+    readinessClaim: null,
+    warnings: [],
+  };
+  persistCycle(
+    store,
+    inProgress,
+    "CONTINUOUS_INGEST_CYCLE_STARTED",
+    `Continuous ingest cycle ${cycleId} started (${input.adapter})`,
+  );
 
   for (const item of input.feedItems) {
     const result = ingestResearchSource(store, repoRoot, {
@@ -156,7 +299,6 @@ export function runContinuousIngestCycle(
       seed: item.seed ?? `${cycleId}:${item.title}`,
     });
     if (result.source.trustClass !== "QUARANTINED" && result.created) {
-      // Defensive: ingestResearchSource always quarantines new sources.
       warnings.push(
         `unexpected trustClass=${result.source.trustClass} for ${result.source.id}`,
       );
@@ -178,59 +320,128 @@ export function runContinuousIngestCycle(
     "refused";
   let reconcileRunId: string | undefined;
   let authoritativeCurrent = false;
+  let cycleStatus: ContinuousIngestCycleStatus = "FAILED";
+  let incomplete = true;
+
+  const finish = (
+    status: ContinuousIngestCycleStatus,
+    outcome: ContinuousIngestCycleResult["reconcileOutcome"],
+    inc: boolean,
+  ): ContinuousIngestCycleRun => {
+    const completedAt = new Date().toISOString();
+    const cycle: ContinuousIngestCycleRun = {
+      id: cycleId,
+      status,
+      adapter: input.adapter,
+      startedAt,
+      completedAt,
+      initiatingActor: actor,
+      feedContentDigests: ingested.map((i) => i.contentDigest),
+      ingestedSourceIds: ingested.map((i) => i.sourceId),
+      reconcileRunId,
+      reconcileOutcome: outcome,
+      incomplete: inc,
+      readinessClaim: null,
+      warnings: [...warnings],
+    };
+    persistCycle(
+      store,
+      cycle,
+      status === "COMPLETED"
+        ? "CONTINUOUS_INGEST_CYCLE_COMPLETED"
+        : status === "INCOMPLETE"
+          ? "CONTINUOUS_INGEST_CYCLE_INCOMPLETE"
+          : "CONTINUOUS_INGEST_CYCLE_FAILED",
+      `Continuous ingest cycle ${cycleId} ${status}; incomplete=${inc}; reconcile=${outcome}; readinessClaim=null; watermark not advanced by cycle`,
+    );
+    return cycle;
+  };
 
   if (!requireReconcile) {
     reconcileOutcome = "skipped_unauthorized";
     warnings.push(
-      "requireReconcile=false is non-authoritative; cycle cannot claim current freshness",
+      "requireReconcile=false is non-authoritative; cycle cannot claim current freshness; watermark not advanced",
     );
-  } else {
-    try {
-      const recon = runOperationalReconciliation(store, {
-        auth: input.auth,
-        scope: input.reconcileScope ?? {},
-        seed: `${cycleId}:reconcile`,
-      });
-      reconcileRunId = recon.run.id;
-      if (recon.run.status === "COMPLETED" && !recon.run.incomplete) {
-        reconcileOutcome = "completed";
-      } else {
-        reconcileOutcome = "failed";
-        warnings.push(
-          `reconcile status=${recon.run.status} incomplete=${recon.run.incomplete}; refusing authoritative current`,
-        );
-      }
-      const status = inspectReconciliationStatus(store, {
-        scope: input.reconcileScope ?? {},
-      });
-      authoritativeCurrent =
-        reconcileOutcome === "completed" && status.authoritativeCurrent;
-    } catch (err) {
-      reconcileOutcome = "failed";
-      const msg = err instanceof Error ? err.message : String(err);
-      warnings.push(`reconcile failed closed: ${msg}`);
-      throw new CriDomainError(
-        "LIFECYCLE_VIOLATION",
-        `continuous ingest cycle ${cycleId} refused: mandatory reconcile failed (${msg})`,
-        { cycleId, cause: msg },
-      );
-    }
+    finish("INCOMPLETE", reconcileOutcome, true);
+    return {
+      cycleId,
+      cycleStatus: "INCOMPLETE",
+      adapter: input.adapter,
+      ingested,
+      reconcileRunId,
+      reconcileOutcome,
+      incomplete: true,
+      authoritativeCurrent: false,
+      status: CONTINUOUS_INGEST_PRODUCT_STATUS,
+      readinessClaim: null,
+      nonClaims: CONTINUOUS_INGEST_NON_CLAIMS,
+      warnings,
+    };
   }
 
-  if (requireReconcile && reconcileOutcome !== "completed") {
+  try {
+    const recon = runOperationalReconciliation(store, {
+      auth: input.auth,
+      scope: input.reconcileScope ?? {},
+      seed: `${cycleId}:reconcile`,
+    });
+    reconcileRunId = recon.run.id;
+    if (recon.run.status === "COMPLETED" && !recon.run.incomplete) {
+      reconcileOutcome = "completed";
+      cycleStatus = "COMPLETED";
+      incomplete = false;
+    } else if (recon.run.status === "INCOMPLETE" || recon.run.incomplete) {
+      reconcileOutcome = "failed";
+      cycleStatus = "INCOMPLETE";
+      incomplete = true;
+      warnings.push(
+        `reconcile status=${recon.run.status} incomplete=${recon.run.incomplete}; refusing authoritative current; watermark not advanced`,
+      );
+    } else {
+      reconcileOutcome = "failed";
+      cycleStatus = "FAILED";
+      incomplete = true;
+      warnings.push(
+        `reconcile status=${recon.run.status} incomplete=${recon.run.incomplete}; refusing authoritative current; watermark not advanced`,
+      );
+    }
+    const status = inspectReconciliationStatus(store, {
+      scope: input.reconcileScope ?? {},
+    });
+    authoritativeCurrent =
+      reconcileOutcome === "completed" && status.authoritativeCurrent;
+  } catch (err) {
+    reconcileOutcome = "failed";
+    cycleStatus = "FAILED";
+    incomplete = true;
+    const msg = err instanceof Error ? err.message : String(err);
+    warnings.push(`reconcile failed closed: ${msg}`);
+    finish("FAILED", "failed", true);
+    throw new CriDomainError(
+      "LIFECYCLE_VIOLATION",
+      `continuous ingest cycle ${cycleId} refused: mandatory reconcile failed (${msg})`,
+      { cycleId, cause: msg },
+    );
+  }
+
+  finish(cycleStatus, reconcileOutcome, incomplete);
+
+  if (reconcileOutcome !== "completed") {
     throw new CriDomainError(
       "LIFECYCLE_VIOLATION",
       `continuous ingest cycle ${cycleId} refused: reconcile did not complete`,
-      { cycleId, reconcileOutcome, reconcileRunId },
+      { cycleId, reconcileOutcome, reconcileRunId, cycleStatus },
     );
   }
 
   return {
     cycleId,
+    cycleStatus,
     adapter: input.adapter,
     ingested,
     reconcileRunId,
     reconcileOutcome,
+    incomplete,
     authoritativeCurrent,
     status: CONTINUOUS_INGEST_PRODUCT_STATUS,
     readinessClaim: null,

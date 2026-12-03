@@ -74,11 +74,20 @@ export {
   inventoryAssetIdsEqual,
   isSameInventoryModel,
   refuseCrossModelMerge,
+  CRI_INVENTORY_RECONCILE_SCHEMA_VERSION,
+  CRI_INVENTORY_RECONCILER_VERSION,
+  reconcileDualInventories,
+  assertReconcileHonesty,
 } from "../../discovery/inventory-identity";
 export type {
   InventoryAssetRef,
   InventoryModel,
   InventorySotPath,
+  ModelAReconcileInput,
+  ModelBReconcileInput,
+  InventoryReconcileReport,
+  CrossModelCorrespondence,
+  InventoryPresenceRow,
 } from "../../discovery/inventory-identity";
 
 /** B41 leaf extract — Model B inventory types (no Model A merge). */
@@ -118,6 +127,14 @@ export {
   withCertificatesProvenanceOverlay,
 } from "./certificates-provenance";
 export type { CertificatesProvenanceBridgeInput } from "./certificates-provenance";
+/** CRI-COLLECT-02 — SSH provenance bridge (extends COLLECT-01 Option A). */
+export {
+  SSH_COLLECTION_SOURCE_KIND,
+  SSH_EVIDENCE_REF_KIND,
+  bridgeSshSharedProvenance,
+  withSshProvenanceOverlay,
+} from "./ssh-provenance";
+export type { SshProvenanceBridgeInput } from "./ssh-provenance";
 export { deriveCollectorExecutionState } from "./execution-state";
 export type { DeriveExecutionStateInput } from "./execution-state";
 

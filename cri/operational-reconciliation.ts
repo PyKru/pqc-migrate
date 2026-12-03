@@ -95,7 +95,36 @@ function watermarkCoversClaim(
 }
 
 /**
+ * Latest finished reconcile run for a scopeKey (COMPLETED/FAILED/INCOMPLETE).
+ * Used for operator visibility — does not advance watermarks.
+ */
+export function latestFinishedReconcileRun(
+  store: CriResearchStore,
+  scopeKey: string,
+): ReconciliationRun | undefined {
+  const snap = store.get();
+  ensureOpsMaps(snap);
+  const finished = Object.values(snap.reconciliationRuns ?? {}).filter(
+    (r) =>
+      r.scopeKey === scopeKey &&
+      (r.status === "COMPLETED" ||
+        r.status === "FAILED" ||
+        r.status === "INCOMPLETE"),
+  );
+  finished.sort((a, b) => {
+    const ta = a.completedAt ?? a.startedAt;
+    const tb = b.completedAt ?? b.startedAt;
+    const c = tb.localeCompare(ta);
+    if (c !== 0) return c;
+    return b.sequence - a.sequence;
+  });
+  return finished[0];
+}
+
+/**
  * Compute freshness for one impact. Absence of mutation events ≠ current.
+ * CRI-OPS-02: when no covering watermark, surface RECONCILIATION_FAILED /
+ * RECONCILIATION_INCOMPLETE from the latest finished run (never treat as healthy).
  */
 export function computeImpactFreshness(
   store: CriResearchStore,
@@ -186,6 +215,24 @@ export function computeImpactFreshness(
   }
 
   if (!wm) {
+    // CRI-OPS-02: label failed/incomplete attempts when no success watermark.
+    const latest =
+      latestFinishedReconcileRun(store, scopeKey) ??
+      latestFinishedReconcileRun(store, fullKey);
+    if (latest?.status === "FAILED") {
+      return {
+        ...base,
+        freshness: "RECONCILIATION_FAILED",
+        staleReason: `Latest reconcile run ${latest.id} FAILED — watermark not advanced; failed ≠ healthy/current`,
+      };
+    }
+    if (latest?.status === "INCOMPLETE" || latest?.incomplete) {
+      return {
+        ...base,
+        freshness: "RECONCILIATION_INCOMPLETE",
+        staleReason: `Latest reconcile run ${latest.id} INCOMPLETE — watermark not advanced; partial ≠ current`,
+      };
+    }
     return {
       ...base,
       freshness: "RECONCILIATION_REQUIRED",
@@ -267,11 +314,20 @@ export interface ReconciliationStatusReport {
   watermarks: FreshnessWatermark[];
   lastSuccessfulReconcileAt?: string;
   lastSuccessfulRunId?: string;
+  /** Latest finished run for inspected scope (may be FAILED/INCOMPLETE). */
+  lastFinishedRun?: {
+    id: string;
+    status: ReconciliationRun["status"];
+    incomplete: boolean;
+    sequence: number;
+  };
   counts: {
     activeImpacts: number;
     reconciledActive: number;
     knownStale: number;
     reconciliationRequired: number;
+    reconciliationFailed: number;
+    reconciliationIncomplete: number;
     unknown: number;
     awaitingReassessment: number;
     freshnessUnknownOrRequired: number;
@@ -279,10 +335,16 @@ export interface ReconciliationStatusReport {
   /**
    * True only when every ACTIVE impact in the default (full) scope is RECONCILED.
    * Never true merely because no mutation event was observed.
+   * UNKNOWN / FAILED / INCOMPLETE never count as healthy/current.
    */
   authoritativeCurrent: boolean;
   humanSummary: string;
   impacts: ImpactFreshnessView[];
+}
+
+/** Hard-false honesty helper — failed/partial must not advance success WM. */
+export function failedOrPartialAdvancesSuccessWatermark(): false {
+  return false;
 }
 
 export function inspectReconciliationStatus(
@@ -291,8 +353,10 @@ export function inspectReconciliationStatus(
 ): ReconciliationStatusReport {
   const snap = store.get();
   ensureOpsMaps(snap);
+  const scope = opts?.scope ?? {};
+  const scopeKey = canonicalScopeKey(scope);
   const impacts = listImpactFreshness(store, {
-    scope: opts?.scope,
+    scope,
     includeInactive: true,
   });
   const active = impacts.filter((i) => i.impactLifecycle === "ACTIVE");
@@ -303,6 +367,12 @@ export function inspectReconciliationStatus(
     reconciliationRequired: impacts.filter(
       (i) => i.freshness === "RECONCILIATION_REQUIRED",
     ).length,
+    reconciliationFailed: impacts.filter(
+      (i) => i.freshness === "RECONCILIATION_FAILED",
+    ).length,
+    reconciliationIncomplete: impacts.filter(
+      (i) => i.freshness === "RECONCILIATION_INCOMPLETE",
+    ).length,
     unknown: impacts.filter((i) => i.freshness === "UNKNOWN").length,
     awaitingReassessment: impacts.filter(
       (i) => i.freshness === "AWAITING_REASSESSMENT",
@@ -312,23 +382,29 @@ export function inspectReconciliationStatus(
   counts.freshnessUnknownOrRequired =
     counts.knownStale +
     counts.reconciliationRequired +
+    counts.reconciliationFailed +
+    counts.reconciliationIncomplete +
     counts.unknown +
     active.filter((i) => i.freshness === "RECONCILIATION_IN_PROGRESS").length;
 
   const watermarks = Object.values(snap.freshnessWatermarks ?? {}).sort((a, b) =>
     b.lastSuccessfulAt.localeCompare(a.lastSuccessfulAt),
   );
+  const lastFinished = latestFinishedReconcileRun(store, scopeKey);
   const authoritativeCurrent =
     !snap.reconciliationLock &&
     active.length > 0 &&
     active.every((i) => i.freshness === "RECONCILED") &&
-    counts.knownStale === 0;
+    counts.knownStale === 0 &&
+    counts.reconciliationFailed === 0 &&
+    counts.reconciliationIncomplete === 0 &&
+    counts.unknown === 0;
 
   const humanSummary = authoritativeCurrent
     ? `All ${active.length} ACTIVE impact(s) are RECONCILED against the last successful watermark.`
     : active.length === 0
-      ? "No ACTIVE impacts. Freshness not established as current."
-      : `Not authoritative-current: reconciledActive=${counts.reconciledActive}/${counts.activeImpacts}; knownStale=${counts.knownStale}; reconciliationRequired=${counts.reconciliationRequired}; awaitingReassessment=${counts.awaitingReassessment}; unknown=${counts.unknown}. Unreconciled results must not be presented as current.`;
+      ? "No ACTIVE impacts. Freshness not established as current. Unknown ≠ healthy."
+      : `Not authoritative-current: reconciledActive=${counts.reconciledActive}/${counts.activeImpacts}; knownStale=${counts.knownStale}; reconciliationRequired=${counts.reconciliationRequired}; failed=${counts.reconciliationFailed}; incomplete=${counts.reconciliationIncomplete}; awaitingReassessment=${counts.awaitingReassessment}; unknown=${counts.unknown}. Unreconciled/failed/unknown results must not be presented as current or healthy.`;
 
   return {
     schemaVersion: snap.schemaVersion,
@@ -343,6 +419,14 @@ export function inspectReconciliationStatus(
     watermarks,
     lastSuccessfulReconcileAt: watermarks[0]?.lastSuccessfulAt,
     lastSuccessfulRunId: watermarks[0]?.lastSuccessfulRunId,
+    lastFinishedRun: lastFinished
+      ? {
+          id: lastFinished.id,
+          status: lastFinished.status,
+          incomplete: lastFinished.incomplete,
+          sequence: lastFinished.sequence,
+        }
+      : undefined,
     counts,
     authoritativeCurrent,
     humanSummary,

@@ -17,6 +17,9 @@ import {
   type CriAuthContext,
 } from "./operator-auth";
 import {
+  inspectContinuousIngestVisibility,
+} from "./continuous-ingest";
+import {
   inspectReconciliationStatus,
   type ReconciliationStatusReport,
 } from "./operational-reconciliation";
@@ -96,7 +99,17 @@ export interface OpsMonitorReport {
     | "lock"
     | "lastSuccessfulReconcileAt"
     | "lastSuccessfulRunId"
+    | "lastFinishedRun"
   >;
+  /** CRI-OPS-02 continuous-ingest cycle visibility (unknown/failed ≠ healthy). */
+  continuousIngest: {
+    lastCycleId?: string;
+    lastCycleStatus?: string;
+    lastCycleIncomplete?: boolean;
+    lastCycleHealthy: boolean;
+    readinessClaim: null;
+    humanSummary: string;
+  };
   processLock: {
     mode: "process_exclusive_o_excl";
     file: "reconcile.process.lock";
@@ -275,11 +288,13 @@ export function buildOpsMonitorReport(
 ): OpsMonitorReport {
   const freshnessFull = inspectReconciliationStatus(store);
   const cadence = evaluateCadenceCompliance(store, opts);
+  const ingestVis = inspectContinuousIngestVisibility(store);
   const evaluatedAt = cadence.evaluatedAt;
   const humanSummary = [
     cadence.humanSummary,
     freshnessFull.humanSummary,
-    "Process lock: same-host O_EXCL reconcile.process.lock (not multi-host).",
+    ingestVis.humanSummary,
+    "Process lock: same-host O_EXCL reconcile.process.lock (not multi-host / not distributed bus).",
   ].join(" ");
 
   return {
@@ -294,6 +309,15 @@ export function buildOpsMonitorReport(
       lock: freshnessFull.lock,
       lastSuccessfulReconcileAt: freshnessFull.lastSuccessfulReconcileAt,
       lastSuccessfulRunId: freshnessFull.lastSuccessfulRunId,
+      lastFinishedRun: freshnessFull.lastFinishedRun,
+    },
+    continuousIngest: {
+      lastCycleId: ingestVis.lastCycle?.id,
+      lastCycleStatus: ingestVis.lastCycle?.status,
+      lastCycleIncomplete: ingestVis.lastCycle?.incomplete,
+      lastCycleHealthy: ingestVis.lastCycleHealthy,
+      readinessClaim: null,
+      humanSummary: ingestVis.humanSummary,
     },
     processLock: {
       mode: "process_exclusive_o_excl",

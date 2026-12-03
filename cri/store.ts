@@ -71,6 +71,7 @@ export function emptySnapshot(): CriStoreSnapshot {
       cadenceFloorMs: 24 * 60 * 60 * 1000,
       noMutationAcks: [],
     },
+    continuousIngestCycles: {},
     corrections: {},
     history: [],
   };
@@ -136,6 +137,8 @@ export class CriResearchStore {
           noMutationAcks: [],
         };
       }
+      if (!raw.continuousIngestCycles) raw.continuousIngestCycles = {};
+
       for (const f of Object.values(raw.foundations ?? {})) {
         if (!(f as { classCode?: string }).classCode) {
           (f as { classCode: string }).classCode = /lattice/i.test(f.name)

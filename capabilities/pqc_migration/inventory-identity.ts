@@ -29,3 +29,18 @@ export {
   INVENTORY_MODEL_B,
   INVENTORY_SOT_MODEL_B,
 } from "../../shared/domain/assets/inventory-identity";
+
+/** CRI-DISCOVERY-02 — reconcile-without-merge (ADR 0002 amendment). */
+export {
+  CRI_INVENTORY_RECONCILE_SCHEMA_VERSION,
+  CRI_INVENTORY_RECONCILER_VERSION,
+  reconcileDualInventories,
+  assertReconcileHonesty,
+} from "../../shared/domain/assets/inventory-reconciliation";
+export type {
+  ModelAReconcileInput,
+  ModelBReconcileInput,
+  InventoryReconcileReport,
+  CrossModelCorrespondence,
+  InventoryPresenceRow,
+} from "../../shared/domain/assets/inventory-reconciliation";
