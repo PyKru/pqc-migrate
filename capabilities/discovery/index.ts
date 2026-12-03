@@ -1,5 +1,5 @@
 /**
- * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32 leaf).
+ * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32/B33 leaves).
  *
  * Curated re-exports from existing `discovery/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -10,13 +10,16 @@
 export {
   CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE,
   CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE,
   CRI_DISCOVERY_CAPABILITY_ID,
   CRI_DISCOVERY_EXTRACTION,
   CRI_DISCOVERY_LEAF_EXTRACT_SAFE_FS,
+  CRI_DISCOVERY_LEAF_EXTRACT_CONFIDENCE,
 } from "./boundary";
 export type {
   CriDiscoveryExtractionStatus,
   CriDiscoveryLeafExtractSafeFsStatus,
+  CriDiscoveryLeafExtractConfidenceStatus,
 } from "./boundary";
 
 /** B32 leaf extract — TOCTOU-safe filesystem helpers SoT now lives here. */
@@ -26,6 +29,14 @@ export {
   readFileNoFollow,
   lstatNoThrow,
 } from "./safe-fs";
+
+/** B33 leaf extract — ADV-DISC-007 ordinal confidence bands SoT now lives here. */
+export type {
+  ConfidenceBand,
+  CalibratedConfidence,
+  ConfidenceCalibrationInput,
+} from "./confidence";
+export { calibrateConfidence, confidenceNotes } from "./confidence";
 
 /** Dual-inventory Model B labels (shared-domain façade already on discovery). */
 export {

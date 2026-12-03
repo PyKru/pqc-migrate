@@ -166,8 +166,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B32 follow-on (TX-P4-DISC first leaf extract — `safe-fs`)
 
-`TX-P4-DISC` / `TX-B32-001` — first reversible discovery leaf extract (same pattern as RI leaves): SoT for TOCTOU-safe FS helpers moves to `capabilities/discovery/safe-fs.ts`; `discovery/safe-fs.ts` becomes a compatibility re-export. Opens transitional `discovery→capabilities` edges/cycles (allowlisted). Clean node-only RI leaves exhausted; remaining RI modules with heavy `cri` deps stay deferred.
+`TX-P4-DISC` / `TX-B32-001` — first reversible discovery leaf extract (same pattern as RI leaves): SoT for TOCTOU-safe FS helpers moves to `capabilities/discovery/safe-fs.ts`; `discovery/safe-fs.ts` becomes a compatibility re-export. Opens transitional `discovery→capabilities` edges/cycles (allowlisted). Clean node-only RI leaves exhausted; remaining RI modules with heavy `cri` deps stay deferred. **IR PASS** on `ea33c52`.
 
-## Next authorized slice (after B32 IR)
+## B33 follow-on (TX-P4-DISC second leaf extract — `confidence`)
+
+`TX-P4-DISC` / `TX-B33-001` — second reversible discovery leaf extract: SoT for ADV-DISC-007 ordinal confidence-band calibration moves to `capabilities/discovery/confidence.ts`; `discovery/confidence.ts` becomes a compatibility re-export. Honesty retained: ordinal evidence bands ≠ calibrated probability / risk score. Collector imports via old path remain valid.
+
+## Next authorized slice (after B33 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade (discovery or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
