@@ -286,8 +286,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B62 follow-on (TX-P6-ASR eighth leaf extract — `store`)
 
-`TX-P6-ASR` / `TX-B62-001` — eighth reversible Assurance leaf extract: SoT for CVR durable case store moves to `capabilities/assurance/store.ts`; `cvr/store.ts` becomes a compatibility re-export. Durable case persistence / lock / invariant enforcement only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local Assurance leaves + `migration/assurance` path/lock helpers (`capabilities→migration` already allowlisted). Clears former `cvr→migration` (TX-DEP-006).
+`TX-P6-ASR` / `TX-B62-001` — eighth reversible Assurance leaf extract: SoT for CVR durable case store moves to `capabilities/assurance/store.ts`; `cvr/store.ts` becomes a compatibility re-export. Durable case persistence / lock / invariant enforcement only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local Assurance leaves + `migration/assurance` path/lock helpers (`capabilities→migration` already allowlisted). Clears former `cvr→migration` (TX-DEP-006). **IR PASS** on `1ec7e3d`.
 
-## Next authorized slice (after B62 IR)
+## B63 follow-on (TX-P6-ASR ninth leaf extract — `service`)
+
+`TX-P6-ASR` / `TX-B63-001` — ninth reversible Assurance leaf extract: SoT for CVR durable case service / lifecycle moves to `capabilities/assurance/service.ts`; `cvr/service.ts` becomes a compatibility re-export. Durable domain lifecycle only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local Assurance leaves only.
+
+## Next authorized slice (after B63 IR)
 
 Prefer next clean TX-P6-ASR leaf if READY. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
