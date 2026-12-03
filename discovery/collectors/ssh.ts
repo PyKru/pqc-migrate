@@ -96,6 +96,15 @@ export const sshCollector: DiscoveryCollector = {
               err instanceof DiscoveryFsError &&
               (err.code === "FILE_TOO_LARGE" || err.code === "SYMLINK_REFUSED")
             ) {
+              if (err.code === "FILE_TOO_LARGE") {
+                failures.push({
+                  collectorId: "ssh",
+                  status: "partial",
+                  code: "FILE_TOO_LARGE",
+                  message: `skipped oversized SSH candidate: ${file}`,
+                  retriable: false,
+                });
+              }
               continue;
             }
             throw err;

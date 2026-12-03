@@ -131,6 +131,15 @@ export const dependenciesCollector: DiscoveryCollector = {
                 err.code === "SYMLINK_REFUSED" ||
                 err.code === "NOT_A_FILE")
             ) {
+              if (err.code === "FILE_TOO_LARGE") {
+                failures.push({
+                  collectorId: "dependencies",
+                  status: "partial",
+                  code: "FILE_TOO_LARGE",
+                  message: `skipped oversized dependency manifest: ${file}`,
+                  retriable: false,
+                });
+              }
               continue;
             }
             throw err;
