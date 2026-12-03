@@ -1,6 +1,6 @@
 /**
  * CRI-Discovery capability package boundary (CRI-TRANSFORM-01-B13 / TX-P4-DISC
- * first slice + B32–B39 reversible leaves).
+ * first slice + B32–B40 reversible leaves).
  *
  * B13 established the package boundary + façade. B32+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `discovery/`
@@ -27,6 +27,8 @@ export const CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE =
   "CRI-TRANSFORM-01-B38" as const;
 export const CRI_TRANSFORM_DISCOVERY_LEAF_INVENTORY_CUSTODY_SLICE =
   "CRI-TRANSFORM-01-B39" as const;
+export const CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE =
+  "CRI-TRANSFORM-01-B40" as const;
 
 export const CRI_DISCOVERY_CAPABILITY_ID = "CRI-Discovery" as const;
 
@@ -173,6 +175,22 @@ export const CRI_DISCOVERY_LEAF_EXTRACT_INVENTORY_CUSTODY = {
   reversible: true,
 } as const;
 
+export const CRI_DISCOVERY_LEAF_EXTRACT_ORCHESTRATOR = {
+  slice: CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE,
+  ledgerTask: "TX-P4-DISC",
+  batchId: "TX-B40-001",
+  capabilityId: CRI_DISCOVERY_CAPABILITY_ID,
+  moduleId: "orchestrator",
+  fromPath: "discovery/orchestrator.ts",
+  toPath: "capabilities/discovery/orchestrator.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+} as const;
+
 export type CriDiscoveryExtractionStatus =
   typeof CRI_DISCOVERY_EXTRACTION.status;
 export type CriDiscoveryLeafExtractSafeFsStatus =
@@ -191,3 +209,5 @@ export type CriDiscoveryLeafExtractTlsSemanticsStatus =
   typeof CRI_DISCOVERY_LEAF_EXTRACT_TLS_SEMANTICS.status;
 export type CriDiscoveryLeafExtractInventoryCustodyStatus =
   typeof CRI_DISCOVERY_LEAF_EXTRACT_INVENTORY_CUSTODY.status;
+export type CriDiscoveryLeafExtractOrchestratorStatus =
+  typeof CRI_DISCOVERY_LEAF_EXTRACT_ORCHESTRATOR.status;

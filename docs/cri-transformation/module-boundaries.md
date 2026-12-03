@@ -194,8 +194,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B39 follow-on (TX-P4-DISC eighth leaf extract — `inventory-custody`)
 
-`TX-P4-DISC` / `TX-B39-001` — eighth reversible discovery leaf extract: SoT for INV-CUST inventory custody receipts moves to `capabilities/discovery/inventory-custody.ts`; `discovery/inventory-custody.ts` becomes a compatibility re-export. Forged contentFingerprint alone cannot authorize CONFIRMED; HMAC over verified artifact bytes required.
+`TX-P4-DISC` / `TX-B39-001` — eighth reversible discovery leaf extract: SoT for INV-CUST inventory custody receipts moves to `capabilities/discovery/inventory-custody.ts`; `discovery/inventory-custody.ts` becomes a compatibility re-export. Forged contentFingerprint alone cannot authorize CONFIRMED; HMAC over verified artifact bytes required. **IR PASS** on `5e3e63f`.
 
-## Next authorized slice (after B39 IR)
+## B40 follow-on (TX-P4-DISC ninth leaf extract — `orchestrator`)
+
+`TX-P4-DISC` / `TX-B40-001` — ninth reversible discovery leaf extract: SoT for multi-collector discovery orchestration moves to `capabilities/discovery/orchestrator.ts`; `discovery/orchestrator.ts` becomes a compatibility re-export. Local-first; TLS still requires authorizeTls; private keys never collected. Façade retargets to local leaf SoT.
+
+## Next authorized slice (after B40 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade (discovery or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
