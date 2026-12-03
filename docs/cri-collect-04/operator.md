@@ -7,7 +7,7 @@ npm ci
 npm run test:discovery:conformance
 ```
 
-Expected: **18** tests passed · offline · no network / cloud credentials / privileged modules.
+Expected: **19** tests passed · offline · no network / cloud credentials / privileged modules.
 
 ## What it proves
 
