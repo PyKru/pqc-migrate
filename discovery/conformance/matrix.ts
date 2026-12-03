@@ -49,13 +49,13 @@ export const CONFORMANCE_CHECKS: ReadonlyArray<{
     id: "C6_secret_safety",
     title: "Secret safety",
     summary:
-      "Observations/notes/metadata never embed private-key PEM bodies or custody MAC secrets.",
+      "Observations, metadata, failures, logs/exceptions, and serialized reports never embed private-key PEM bodies or custody MAC secrets.",
   },
   {
     id: "C7_resource_safety",
     title: "Resource safety",
     summary:
-      "Respects maxFileBytes / maxFiles / maxDepth / no-symlink; oversized inputs surface as partial/skip — never silent unbounded read.",
+      "Respects maxFileBytes / maxFiles / maxDepth / no-symlink; oversized-only roots must emit FILE_TOO_LARGE partial/skipped with a stable reason — silent zero-obs fails.",
   },
   {
     id: "C8_idempotency_duplicates",
@@ -95,7 +95,8 @@ export const CONFORMANCE_MATRIX: Record<
 > = {
   C1_determinism: {
     certificates: "universal",
-    "tls-endpoint": "collector-specific", // live probe non-deterministic without double
+    // Shape-double is deterministic; C1 is evaluated (COLLECT-04A / R2). Live probe = EXTERNAL R1.
+    "tls-endpoint": "collector-specific",
     "source-code": "universal",
     dependencies: "universal",
     ssh: "universal",

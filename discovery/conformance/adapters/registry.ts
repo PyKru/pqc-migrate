@@ -17,7 +17,6 @@ import type {
   DiscoveryObservation,
 } from "../types";
 import {
-  FIXTURE_K8S_TLS_SECRET,
   FIXTURE_NGINX_TLS,
   FIXTURE_PACKAGE_JSON,
   FIXTURE_PRIVATE_KEY_PEM,
@@ -207,12 +206,8 @@ export const CONFORMANCE_ADAPTERS: CollectorConformanceAdapter[] = [
       fingerprintMode: "not-independently-bound",
     },
     exemptions: [
-      {
-        checkId: "C1_determinism",
-        reason:
-          "Live TLS handshake timings/certs are not offline-deterministic; harness uses shape-double for id stability and NO_TARGETS for failure semantics. Live probe remains authorizeTls-gated outside this suite.",
-        normativeRef: "docs/discovery/collector-support-matrix.md#tls-endpoint",
-      },
+      // C1 evaluated on the deterministic shape-double (COLLECT-04A / R2).
+      // Live TLS probe correctness remains EXTERNAL (R1) — not claimed here.
       {
         checkId: "C2_provenance",
         reason:
@@ -309,7 +304,8 @@ export const CONFORMANCE_ADAPTERS: CollectorConformanceAdapter[] = [
       return prepareFsCommon(tmpRoot, {
         goodRel: "package.json",
         goodContents: FIXTURE_PACKAGE_JSON,
-        oversizedRel: "package.json.oversized",
+        // Exact manifest basename so findManifests walks the oversized probe.
+        oversizedRel: "package.json",
         oversizedBytes: 4096,
       });
     },
@@ -377,22 +373,36 @@ export const CONFORMANCE_ADAPTERS: CollectorConformanceAdapter[] = [
       maxConfidence: BAND_PEAK["kubernetes-tls"]!,
       fingerprintMode: "file-bytes",
     },
-    exemptions: [
-      {
-        checkId: "C3_evidence_integrity",
-        reason:
-          "Lab/conformance Secret tls.crt may be non-parseable X.509; when no observation is emitted, integrity check is N/A for that fixture and malformed/partial semantics cover honesty. When observations emit, fingerprint is Secret file bytes.",
-        normativeRef: "docs/cri-collect-02/contract-extension.md",
-      },
-    ],
+    // C3 is universal: positive fixture must emit observations whose
+    // contentFingerprint binds independent Secret file bytes (COLLECT-04A / R3).
+    // No dormant no-obs exemption. Empty evidence fails C3.
+    exemptions: baseExemptionsNone(),
     async prepareFixture(tmpRoot) {
-      // Prefer lab Secret that parses; fall back to authored fixture.
+      // Positive fixture must parse and bind independent Secret file bytes (R3).
+      // Prefer lab Secret; otherwise author a Secret from lab public cert only (no private key).
       const labSecret = path.join(LAB_ROOT, "k8s-tls/example-tls.secret.yaml");
       let goodContents: string;
       try {
         goodContents = readFileSync(labSecret, "utf8");
       } catch {
-        goodContents = FIXTURE_K8S_TLS_SECRET;
+        const certPem = readFileSync(
+          path.join(LAB_ROOT, "certs/rsa2048.crt"),
+        );
+        goodContents = [
+          "apiVersion: v1",
+          "kind: Secret",
+          "metadata:",
+          "  name: demo-tls",
+          "type: kubernetes.io/tls",
+          "data:",
+          `  tls.crt: ${certPem.toString("base64")}`,
+          "  tls.key: REFUSED_PRIVATE_MATERIAL_PLACEHOLDER",
+          "",
+        ].join("\n");
+      }
+      // Guard: authored fallback must not embed private-key PEM.
+      if (/BEGIN ([A-Z0-9]+ )?PRIVATE KEY/.test(goodContents)) {
+        throw new Error("kubernetes-tls conformance fixture must not contain private-key PEM");
       }
       return prepareFsCommon(tmpRoot, {
         goodRel: "example-tls.secret.yaml",
@@ -471,8 +481,9 @@ export const CONFORMANCE_ADAPTERS: CollectorConformanceAdapter[] = [
       ensureDir(emptyRoot);
       const overRoot = path.join(tmpRoot, "oversized");
       ensureDir(overRoot);
+      // Basename must look like Zeek ssl telemetry so the oversized walk opens it.
       const oversizedPath = writeBytes(
-        path.join(overRoot, "huge.jsonl"),
+        path.join(overRoot, "ssl.jsonl"),
         oversizedBuffer(4096),
       );
       return {
