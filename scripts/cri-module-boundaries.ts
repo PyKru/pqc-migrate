@@ -2256,16 +2256,87 @@ function findPackageCycles(matrix: Record<string, Record<string, number>>): stri
   return uniq;
 }
 
-function fileExportsSymbol(filePath: string, symbol: string): boolean {
+/** Shared-domain SoT symbols are fixed JS identifiers — never attacker input. */
+const JS_IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
+function isJsIdentifier(symbol: string): boolean {
+  return JS_IDENTIFIER.test(symbol);
+}
+
+function hasIdentBoundary(text: string, end: number): boolean {
+  const after = end >= text.length ? "" : text[end]!;
+  return after === "" || !/[A-Za-z0-9_$]/.test(after);
+}
+
+/**
+ * Detect whether `filePath` exports `symbol` without constructing a RegExp from
+ * the symbol string (avoids Semgrep detect-non-literal-regexp / ReDoS class).
+ */
+export function fileExportsSymbol(filePath: string, symbol: string): boolean {
   if (!fs.existsSync(filePath)) return false;
+  if (!isJsIdentifier(symbol)) return false;
   const text = fs.readFileSync(filePath, "utf8");
-  const patterns = [
-    new RegExp(
-      `export\\s+(?:type\\s+|interface\\s+|const\\s+|function\\s+|async\\s+function\\s+|class\\s+|enum\\s+)?${symbol}\\b`,
-    ),
-    new RegExp(`export\\s*\\{[^}]*\\b${symbol}\\b[^}]*\\}`),
+
+  // Prefer longer `export <keyword> Symbol` needles first so short `export Symbol`
+  // does not false-positive on keyword prefixes.
+  const directForms = [
+    `export async function ${symbol}`,
+    `export interface ${symbol}`,
+    `export function ${symbol}`,
+    `export type ${symbol}`,
+    `export class ${symbol}`,
+    `export const ${symbol}`,
+    `export enum ${symbol}`,
+    `export ${symbol}`,
   ];
-  return patterns.some((re) => re.test(text));
+  for (const form of directForms) {
+    let from = 0;
+    while (from < text.length) {
+      const i = text.indexOf(form, from);
+      if (i === -1) break;
+      const end = i + form.length;
+      if (hasIdentBoundary(text, end)) return true;
+      from = i + 1;
+    }
+  }
+
+  // `export { foo, bar as baz }` / `export type { … }` brace lists
+  let search = 0;
+  while (search < text.length) {
+    const start = text.indexOf("export", search);
+    if (start === -1) break;
+    let cursor = start + "export".length;
+    while (cursor < text.length && /\s/.test(text[cursor]!)) cursor += 1;
+    if (text.startsWith("type", cursor)) {
+      cursor += 4;
+      while (cursor < text.length && /\s/.test(text[cursor]!)) cursor += 1;
+    }
+    if (text[cursor] !== "{") {
+      search = start + 6;
+      continue;
+    }
+    const braceEnd = text.indexOf("}", cursor + 1);
+    if (braceEnd === -1) {
+      search = start + 6;
+      continue;
+    }
+    const inside = text.slice(cursor + 1, braceEnd);
+    for (const part of inside.split(",")) {
+      const trimmed = part.trim();
+      if (!trimmed) continue;
+      const withoutType = trimmed.startsWith("type ")
+        ? trimmed.slice(5).trim()
+        : trimmed;
+      const [left, right] = withoutType.split(/\bas\b/);
+      const candidates = [left, right]
+        .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+        .map((x) => x.trim().split(/\s+/)[0] ?? "");
+      if (candidates.includes(symbol)) return true;
+    }
+    search = braceEnd + 1;
+  }
+
+  return false;
 }
 
 export function scanBoundaries(root: string = ROOT): BoundaryScanResult {

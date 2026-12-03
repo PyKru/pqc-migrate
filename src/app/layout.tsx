@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
@@ -38,7 +39,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/** Plain ReactNode props — avoids depending on generated `.next/types` LayoutProps for bare `tsc --noEmit`. */
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"

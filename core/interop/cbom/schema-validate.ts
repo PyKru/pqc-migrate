@@ -61,8 +61,11 @@ export function getOfficialCbomSchemaValidator(
   const spdx = loadJson(path.join(schemaDir, CBOM_SCHEMA_FILES.spdx));
   const jsf = loadJson(path.join(schemaDir, CBOM_SCHEMA_FILES.jsf));
 
+  // allErrors must stay false: Ajv allocates unbounded error objects when true
+  // (Semgrep javascript.ajv.security.audit.ajv-allerrors-true). First schema
+  // error + structural subset issues remain enough for fail-closed CI/CLI.
   const ajv = new Ajv({
-    allErrors: true,
+    allErrors: false,
     strict: false,
     validateFormats: true,
     // CycloneDX schema references formats (iri-reference, idn-email) beyond
