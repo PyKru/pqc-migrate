@@ -219,4 +219,4 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B68 tip (`b7fe847` / feat `93dfdfa`) | **516** | + `engines→capabilities` risk-engine compat (+2); engines→migration (−2); net 0 (TX-P7-RES second leaf) |
 | B69 status (`d28a189`) | **516** | TX-P7-RES clean reversible leaves exhausted; shared `risk-posture` stays shared SoT |
 | B70 tip (`088d4c7` / feat `6e75b45`) | **520** | + `cvr→capabilities` organizational-exposure compat (+4) (TX-P6-ASR first multi-file directory extract) |
-| B71 tip (expected) | **525** | + `cvr→capabilities` evidence-broker compat; façade retarget off cvr (−2); net +5 (TX-P6-ASR second multi-file directory extract) |
+| B71 tip () | **525** | + `cvr→capabilities` evidence-broker compat; façade retarget off cvr (−2); net +5 (TX-P6-ASR second multi-file directory extract) |
