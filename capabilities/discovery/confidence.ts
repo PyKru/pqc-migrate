@@ -191,6 +191,8 @@ export function calibrateConfidence(
       band = "k8s-tls-secret-parse";
       break;
     case "tls-config":
+    case "apache-tls":
+      // Sibling declared-config honesty class (CRI-DISCOVERY-APACHE-TLS-01).
       band = "tls-config-declared";
       break;
     case "source-code":

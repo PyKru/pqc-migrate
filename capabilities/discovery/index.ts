@@ -161,6 +161,14 @@ export {
   withTlsConfigProvenanceOverlay,
 } from "./tls-config-provenance";
 export type { TlsConfigProvenanceBridgeInput } from "./tls-config-provenance";
+/** CRI-DISCOVERY-APACHE-TLS-01 — Apache/httpd TLS config provenance. */
+export {
+  APACHE_TLS_COLLECTION_SOURCE_KIND,
+  APACHE_TLS_EVIDENCE_REF_KIND,
+  bridgeApacheTlsSharedProvenance,
+  withApacheTlsProvenanceOverlay,
+} from "./apache-tls-provenance";
+export type { ApacheTlsProvenanceBridgeInput } from "./apache-tls-provenance";
 export { deriveCollectorExecutionState } from "./execution-state";
 export type { DeriveExecutionStateInput } from "./execution-state";
 
