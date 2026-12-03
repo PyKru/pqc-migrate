@@ -2,12 +2,13 @@
  * CRI-RI capability package boundary (CRI-TRANSFORM-01-B12 / TX-P3-RI first slice).
  *
  * Transform Phase 3 (mandate Phase 8) — **not** the product Phase-3 hold.
- * B12 established the package boundary + façade. B18–B28 perform reversible
+ * B12 established the package boundary + façade. B18–B29 perform reversible
  * leaf extracts (`errors`, `ids`, `operator-auth`, `broker-custody-receipt`,
  * `classification-consistency`, `controlled-pilot-acceptance`,
  * `eng17-ir-limitations`, `cri-03-authorization`, `cri-04-authorization`,
- * `cri-05-authorization`, `cri-00-residual-disposition`) into this package
- * with compatibility re-exports at the old `cri/` paths.
+ * `cri-05-authorization`, `cri-00-residual-disposition`,
+ * `cri-00-org-disposition-scaffolding`) into this package with compatibility
+ * re-exports at the old `cri/` paths.
  *
  * Does not expand CRI-01/02 assurance claims. Quarantine, applicability, and
  * provenance semantics stay owned by `cri/` modules re-exported through the
@@ -36,6 +37,8 @@ export const CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE =
   "CRI-TRANSFORM-01-B27" as const;
 export const CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE =
   "CRI-TRANSFORM-01-B28" as const;
+export const CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE =
+  "CRI-TRANSFORM-01-B29" as const;
 
 export const CRI_RI_CAPABILITY_ID = "CRI-RI" as const;
 
@@ -48,7 +51,7 @@ export const CRI_RI_EXTRACTION = {
   /** Extraction home for the capability façade + extracted leaves. */
   targetPackage: "capabilities/ri",
   status: "BOUNDARY_FACADE" as const,
-  /** B18–B28: leaf extracts; not a mass move. */
+  /** B18–B29: leaf extracts; not a mass move. */
   movesPerformed: true,
   expandsCri0102AssuranceClaims: false,
   preservesQuarantineApplicabilityProvenance: true,
@@ -230,6 +233,22 @@ export const CRI_RI_LEAF_EXTRACT_CRI00_DISPOSITION = {
   reversible: true,
 } as const;
 
+export const CRI_RI_LEAF_EXTRACT_CRI00_ORG_DISP = {
+  slice: CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE,
+  ledgerTask: "TX-P3-RI",
+  batchId: "TX-B29-001",
+  capabilityId: CRI_RI_CAPABILITY_ID,
+  moduleId: "cri-00-org-disposition-scaffolding",
+  fromPath: "cri/cri-00-org-disposition-scaffolding.ts",
+  toPath: "capabilities/ri/cri-00-org-disposition-scaffolding.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  expandsCri0102AssuranceClaims: false,
+  reversible: true,
+} as const;
+
 export type CriRiExtractionStatus = typeof CRI_RI_EXTRACTION.status;
 export type CriRiLeafExtractStatus = typeof CRI_RI_LEAF_EXTRACT.status;
 export type CriRiLeafExtractIdsStatus = typeof CRI_RI_LEAF_EXTRACT_IDS.status;
@@ -251,3 +270,5 @@ export type CriRiLeafExtractCri05AuthStatus =
   typeof CRI_RI_LEAF_EXTRACT_CRI05_AUTH.status;
 export type CriRiLeafExtractCri00DispositionStatus =
   typeof CRI_RI_LEAF_EXTRACT_CRI00_DISPOSITION.status;
+export type CriRiLeafExtractCri00OrgDispStatus =
+  typeof CRI_RI_LEAF_EXTRACT_CRI00_ORG_DISP.status;

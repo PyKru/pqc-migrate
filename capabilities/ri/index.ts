@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B28 leaves).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B29 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -19,6 +19,7 @@ export {
   CRI_TRANSFORM_RI_LEAF_CRI04_AUTH_SLICE,
   CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE,
   CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE,
+  CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
@@ -32,6 +33,7 @@ export {
   CRI_RI_LEAF_EXTRACT_CRI04_AUTH,
   CRI_RI_LEAF_EXTRACT_CRI05_AUTH,
   CRI_RI_LEAF_EXTRACT_CRI00_DISPOSITION,
+  CRI_RI_LEAF_EXTRACT_CRI00_ORG_DISP,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
@@ -46,6 +48,7 @@ export type {
   CriRiLeafExtractCri04AuthStatus,
   CriRiLeafExtractCri05AuthStatus,
   CriRiLeafExtractCri00DispositionStatus,
+  CriRiLeafExtractCri00OrgDispStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
@@ -253,6 +256,31 @@ export type {
   Cri00FindingId,
   Cri00ResidualDispositionEvidence,
 } from "./cri-00-residual-disposition";
+
+/** B29 leaf extract — CRI-00 org disposition scaffolding SoT now lives here. */
+export {
+  CRI_00_ORG_DISP_ENGINEERING_SLICE,
+  CRI_00_ORG_DISPOSITION_SCAFFOLDING_STATUS,
+  CRI_00_HANDOFF_LIFECYCLE_HIGHEST_EVIDENCED,
+  CRI_00_HANDOFF_SUBMISSION_STATUS,
+  CRI_00_ORG_AUTHORITY_DECISION_FILL_FIELDS,
+  CRI_00_ORG_AUTHORITY_OWNER_FILL_FIELDS,
+  CRI_00_ORG_AUTHORITY_ACK_FILL_FIELDS,
+  CRI_00_ORG_AUTHORITY_TRANSMISSION_FILL_FIELDS,
+  CRI_00_VERIFIED_HANDOFF,
+  buildCri00OrgAuthorityMustFill,
+  CRI_00_ORG_DISP_NON_CLAIMS,
+  CRI_00_ORG_DISP_PACK_DOCUMENTS,
+  CRI_00_ORG_DISP_EVIDENCE_PATH,
+  buildCri00OrgDispositionScaffoldingEvidence,
+  cri00OrgDispositionScaffoldingDigest,
+  readCri00OrgDispositionScaffoldingEvidenceFile,
+  assertCri00OrgDispositionScaffoldingEvidenceConsistent,
+} from "./cri-00-org-disposition-scaffolding";
+export type {
+  Cri00OrgAuthorityFillBucket,
+  Cri00OrgDispositionScaffoldingEvidence,
+} from "./cri-00-org-disposition-scaffolding";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {

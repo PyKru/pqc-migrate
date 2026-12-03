@@ -97,6 +97,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-RI CRI-04 auth leaf (B26) | `capabilities/ri/cri-04-authorization.ts` SoT; `cri/cri-04-authorization.ts` compatibility re-export | `capabilities/ri/` |
 | CRI-RI CRI-05 auth leaf (B27) | `capabilities/ri/cri-05-authorization.ts` SoT; `cri/cri-05-authorization.ts` compatibility re-export | `capabilities/ri/` |
 | CRI-RI CRI-00 disposition leaf (B28) | `capabilities/ri/cri-00-residual-disposition.ts` SoT; `cri/cri-00-residual-disposition.ts` compatibility re-export | `capabilities/ri/` |
+| CRI-RI CRI-00 org-disp scaffolding leaf (B29) | `capabilities/ri/cri-00-org-disposition-scaffolding.ts` SoT; `cri/cri-00-org-disposition-scaffolding.ts` compatibility re-export | `capabilities/ri/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -134,4 +135,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B25 tip (`9078f7d`) | **438** | + `cri→capabilities` cri-03-authorization leaf (TX-P3-RI leaf) |
 | B26 tip (`9f906c8`) | **440** | + `cri→capabilities` cri-04-authorization leaf (TX-P3-RI leaf) |
 | B27 tip (`bbf3ba7`) | **442** | + `cri→capabilities` cri-05-authorization leaf (TX-P3-RI leaf) |
-| B28 tip (expected) | **444** | + `cri→capabilities` cri-00-residual-disposition leaf (TX-P3-RI leaf) |
+| B28 tip (`d09c1ba`) | **444** | + `cri→capabilities` cri-00-residual-disposition leaf (TX-P3-RI leaf) |
+| B29 tip (expected) | **446** | + `cri→capabilities` cri-00-org-disposition-scaffolding leaf (TX-P3-RI leaf) |
