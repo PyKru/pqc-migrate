@@ -6,7 +6,7 @@
  * old path). Transition guards only — does not weaken evidence isolation /
  * identity / auth, and does not rewrite assurance verdicts. Holds unchanged.
  */
-import type { CvrCaseState } from "../../cvr/types";
+import type { CvrCaseState } from "./types";
 import { CvrDomainError } from "./errors";
 
 const ALLOWED: Record<CvrCaseState, readonly CvrCaseState[]> = {

@@ -266,8 +266,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B57 follow-on (TX-P6-ASR third leaf extract — `state-machine`)
 
-`TX-P6-ASR` / `TX-B57-001` — third reversible Assurance leaf extract: SoT for CVR case state-machine transition guards moves to `capabilities/assurance/state-machine.ts`; `cvr/state-machine.ts` becomes a compatibility re-export. Guards only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local `./errors` + `cvr/types`.
+`TX-P6-ASR` / `TX-B57-001` — third reversible Assurance leaf extract: SoT for CVR case state-machine transition guards moves to `capabilities/assurance/state-machine.ts`; `cvr/state-machine.ts` becomes a compatibility re-export. Guards only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local `./errors` + `cvr/types` (retargeted to `./types` after B58). **IR PASS** on `44a59ff`.
 
-## Next authorized slice (after B57 IR)
+## B58 follow-on (TX-P6-ASR fourth leaf extract — `types`)
+
+`TX-P6-ASR` / `TX-B58-001` — fourth reversible Assurance leaf extract: SoT for CVR durable domain model types moves to `capabilities/assurance/types.ts`; `cvr/types.ts` becomes a compatibility re-export. Type shapes + schema version constants only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Zero-dep leaf; state-machine retargets inward to `./types`.
+
+## Next authorized slice (after B58 IR)
 
 Prefer next clean TX-P6-ASR leaf if READY. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

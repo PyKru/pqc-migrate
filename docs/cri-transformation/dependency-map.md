@@ -126,6 +126,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Assurance errors leaf (B55) | `capabilities/assurance/errors.ts` SoT; `cvr/errors.ts` compatibility re-export (taxonomy ≠ verdict rewrite) | `capabilities/assurance/` |
 | CRI-Assurance ids leaf (B56) | `capabilities/assurance/ids.ts` SoT; `cvr/ids.ts` compatibility re-export (IDs ≠ verdict rewrite) | `capabilities/assurance/` |
 | CRI-Assurance state-machine leaf (B57) | `capabilities/assurance/state-machine.ts` SoT; `cvr/state-machine.ts` compatibility re-export (guards ≠ verdict rewrite) | `capabilities/assurance/` |
+| CRI-Assurance types leaf (B58) | `capabilities/assurance/types.ts` SoT; `cvr/types.ts` compatibility re-export (types ≠ verdict rewrite) | `capabilities/assurance/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -192,4 +193,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B54 tip (`774e56d`) | **498** | + `migration→capabilities` validation-suite leaf + core/infrastructure deps (TX-P5-PQM leaf) |
 | B55 tip (`1aac016`) | **500** | + `cvr→capabilities` errors leaf compat (TX-P6-ASR first leaf) |
 | B56 tip (`85d5df1`) | **502** | + `cvr→capabilities` ids leaf compat (TX-P6-ASR second leaf) |
-| B57 tip (expected) | **503** | + `cvr→capabilities` state-machine leaf compat / façade retarget net (TX-P6-ASR third leaf) |
+| B57 tip (`44a59ff`) | **503** | + `cvr→capabilities` state-machine leaf compat / façade retarget net (TX-P6-ASR third leaf) |
+| B58 tip (expected) | **504** | + `cvr→capabilities` types leaf compat / state-machine inward types retarget net (TX-P6-ASR fourth leaf) |

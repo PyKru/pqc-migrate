@@ -1,5 +1,5 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B57 leaves).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B58 leaves).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -15,11 +15,13 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_ERRORS_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_IDS_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_STATE_MACHINE_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_TYPES_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
   CRI_ASSURANCE_LEAF_EXTRACT_IDS,
   CRI_ASSURANCE_LEAF_EXTRACT_STATE_MACHINE,
+  CRI_ASSURANCE_LEAF_EXTRACT_TYPES,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -29,6 +31,7 @@ export type {
   CriAssuranceLeafExtractErrorsStatus,
   CriAssuranceLeafExtractIdsStatus,
   CriAssuranceLeafExtractStateMachineStatus,
+  CriAssuranceLeafExtractTypesStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -44,6 +47,19 @@ export {
   digestCanonical,
 } from "./ids";
 export type { CvrIdKind } from "./ids";
+
+/** B58 leaf extract — durable domain model types (not a verdict rewrite). */
+export {
+  CVR_DOMAIN_SCHEMA_VERSION,
+  CVR_DOMAIN_PACKAGE_VERSION,
+} from "./types";
+export type {
+  CvrCaseState,
+  CvrExposureState,
+  CvrId,
+  CvrCaseAggregate,
+  VulnerabilityResponseCase,
+} from "./types";
 
 /** Shared assurance-boundary SoT — byte-stable disclaimer (never weaken). */
 export {
