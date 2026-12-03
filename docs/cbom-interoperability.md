@@ -28,13 +28,20 @@ Evidence packages also embed `cbom.json` via `npm run evidence:package`.
 | TLS / SSH assessment | `cryptoProperties.assetType=protocol` + `protocolProperties` |
 | bom-ref / relationships | `bom-ref`, `dependencies[].ref/dependsOn` |
 
-**Namespaced properties** (`pqcmigrate:*`) are used only when no standard field exists:
+**Namespaced properties** (`pqcmigrate:*`) are used only when no standard field exists. **Two emission paths** — do not conflate:
 
-- `pqcmigrate:confidence`
-- `pqcmigrate:assessment-status`
-- `pqcmigrate:evidence-reference`
-- `pqcmigrate:source-path`
-- `pqcmigrate:origin` (`local-discovery` \| imported tool name)
+| Path | Confidence emission | SoT |
+|------|---------------------|-----|
+| **Discovery inventory → CBOM** (`discoveryInventoryToCbom` / `pqc discovery run --preserve-evidence` / `cbom from-inventory`) | **Per-evidence only.** Asset-level max `pqcmigrate:confidence` is **not** emitted. Emits `pqcmigrate:confidencePolicy=per-evidence-only` plus indexed `pqcmigrate:evidence.{i}.confidence` (and optional `.confidenceBand`). COLLECT-05 / CL-06 closed. | `capabilities/discovery/cbom-aggregation.ts` · `docs/cri-collect-05/aggregation-contract.md` · [`discovery-operator-sot-01/cbom-confidence-contract.md`](./discovery-operator-sot-01/cbom-confidence-contract.md) |
+| **Legacy assessment / estate interop export** (`core/interop/cbom/export.ts` — dep/cert/finding mappers) | May still attach component-level `pqcmigrate:confidence` from assessment inputs | `core/interop/cbom/export.ts` |
+
+Other common namespaced props (path-dependent):
+
+- `pqcmigrate:assessment-status` (legacy assessment export)
+- `pqcmigrate:evidence-reference` / `pqcmigrate:source-path` / `pqcmigrate:origin` (`local-discovery` \| imported tool name)
+- Discovery path also emits `pqcmigrate:evidenceCount`, `pqcmigrate:bridgedEvidenceCount`, and per-slot provenance digests / trustClass (verbatim — never elevated)
+
+**Preserve orthogonal axes** (do not collapse): confidence ≠ completeness ≠ integrity ≠ status ≠ identity ≠ assurance. See the discovery-operator confidence contract.
 
 **Explicitly unmapped** (recorded in export `unmapped` list, not silently invented as CBOM fields): `migrationPriority`, `dataSensitivity`.
 

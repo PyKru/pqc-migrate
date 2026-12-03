@@ -1,13 +1,30 @@
 # Collector support matrix
 
+Authoritative operator matrix for tip registry collectors. Registry SoT:
+`capabilities/discovery/orchestrator.ts` `REGISTRY` and
+`discovery/conformance/matrix.ts` `REGISTERED_COLLECTOR_IDS` (must stay aligned).
+
+Mission pack: [`../discovery-operator-sot-01/`](../discovery-operator-sot-01/).
+
 | Collector | Status | Inputs | Observation kinds | Notes |
 |-----------|--------|--------|-------------------|-------|
 | certificates | **Implemented + tested** (+ CRI-COLLECT-01 provenance overlay) | PEM/DER under scoped roots | DIRECTLY_OBSERVED | Skips symlinks; bounds file size; optional `sharedProvenance` + `collectionSourceKind=filesystem_x509`; see `certificates-collect-01-operator.md` |
-| tls-endpoint | **Implemented + tested** | Explicit `host:port` + `authorizeTls` | DIRECTLY_OBSERVED | Wraps `assessTlsEndpoint`; no default scan |
+| tls-endpoint | **Implemented + tested** | Explicit `host:port` + `authorizeTls` | DIRECTLY_OBSERVED | Wraps `assessTlsEndpoint`; no default scan. Live probe correctness remains EXTERNAL R1; conformance uses shape-double |
 | source-code | **Implemented + tested** | `.ts/.js/.py/.go/.java` | PARSED_FROM_SOURCE | Narrow pattern set; not universal languages |
 | dependencies | **Implemented + tested** | package.json, requirements.txt, pyproject.toml | INFERRED | Not runtime proof |
 | ssh | **Implemented + tested** | `*.pub`, known_hosts, ssh_config | PARSED_FROM_CONFIGURATION | Refuses private key material |
+| kubernetes-tls | **Implemented + tested** (CRI-COLLECT-02) | Local `kubernetes.io/tls` Secret YAML/JSON under scoped roots | PARSED_FROM_CONFIGURATION | **Filesystem Secret manifests only** — not live K8s API. Verified: `collectionSourceKind=filesystem_k8s_tls`; parses `tls.crt` public material; refuses `tls.key`; Option A `sharedProvenance` overlay; confidence band `k8s-tls-secret-parse`. Does **not** invent cluster endpoints, negotiated TLS, or cloud inventory from fixtures. Operator: `../cri-collect-02/operator.md` |
+| tls-config | **Implemented + tested** (CRI-COLLECT-03) | Local nginx / HAProxy `.conf`/`.cfg` under scoped roots | PARSED_FROM_CONFIGURATION | **Declared terminator config only**. Verified: `collectionSourceKind=filesystem_tls_config`; emits declared protocols/ciphers and cert/key **path refs**; does **not** open those paths; not negotiated handshake; not live K8s/cloud. Confidence band `tls-config-declared`. Operator: `../cri-collect-03/operator.md` |
 | passive-network | **Implemented + tested** | Local Zeek / Suricata / NetFlow / normalized roots | PARSED_FROM_TELEMETRY | No outbound I/O; NetFlow alone ≠ TLS. Independent review: `READY_AFTER_REMEDIATION` — see `passive-network-independent-review.md` |
-| cloud/infrastructure | **Not implemented** | — | — | Architecture reserved (P2) |
+| cloud / live K8s API | **Not implemented** | — | — | Architecture reserved (ADV-DISC-009). Distinct from filesystem `kubernetes-tls` |
 
 All collectors report structured `CollectorFailure` entries without aborting the run.
+
+## Capability distinctions (do not conflate)
+
+| Mode | What it is | Tip status |
+|------|------------|------------|
+| Resource / config inspection | Parse local Secret YAML or TLS terminator config on disk | `kubernetes-tls`, `tls-config` **implemented** |
+| Live endpoint probe | Authorized handshake to explicit `host:port` | `tls-endpoint` implemented; live correctness EXTERNAL R1 |
+| Negotiation observation | What a probe or telemetry actually negotiated | tls-endpoint / passive-network — **not** inferred from static config fixtures |
+| Cloud / live cluster inventory | Cloud APIs, kube API, ACM, LB crypto inventory | **Not implemented** (ADV-DISC-009) |
