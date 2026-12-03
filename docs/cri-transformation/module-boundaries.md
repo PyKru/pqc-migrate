@@ -154,8 +154,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B29 follow-on (TX-P3-RI twelfth leaf extract — `cri-00-org-disposition-scaffolding`)
 
-`TX-P3-RI` / `TX-B29-001` — twelfth reversible leaf extract (same pattern): SoT for CRI-00 organizational disposition scaffolding honesty lock moves to `capabilities/ri/cri-00-org-disposition-scaffolding.ts`; `cri/cri-00-org-disposition-scaffolding.ts` becomes a compatibility re-export. Sibling dependency on B28 `cri-00-residual-disposition` leaf retained. Scaffolding only; does not invent owners / ACCEPTED_RISK or mark org disposition complete.
+`TX-P3-RI` / `TX-B29-001` — twelfth reversible leaf extract (same pattern): SoT for CRI-00 organizational disposition scaffolding honesty lock moves to `capabilities/ri/cri-00-org-disposition-scaffolding.ts`; `cri/cri-00-org-disposition-scaffolding.ts` becomes a compatibility re-export. Sibling dependency on B28 `cri-00-residual-disposition` leaf retained. Scaffolding only; does not invent owners / ACCEPTED_RISK or mark org disposition complete. **IR PASS** on `0778a06`.
 
-## Next authorized slice (after B29 IR)
+## B30 follow-on (TX-P3-RI thirteenth leaf extract — `ingest-scale-authorization-gate`)
+
+`TX-P3-RI` / `TX-B30-001` — thirteenth reversible leaf extract (same pattern): SoT for continuous ingest / scale validation authorization gate moves to `capabilities/ri/ingest-scale-authorization-gate.ts`; `cri/ingest-scale-authorization-gate.ts` becomes a compatibility re-export. Gate-resolution honesty only; does not emit CONTINUOUS_INGESTION_READY or authorize Phase 3 / BENCH.
+
+## Next authorized slice (after B30 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

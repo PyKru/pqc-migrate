@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B29 leaves).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B30 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -20,6 +20,7 @@ export {
   CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE,
   CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE,
   CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE,
+  CRI_TRANSFORM_RI_LEAF_INGEST_SCALE_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
@@ -34,6 +35,7 @@ export {
   CRI_RI_LEAF_EXTRACT_CRI05_AUTH,
   CRI_RI_LEAF_EXTRACT_CRI00_DISPOSITION,
   CRI_RI_LEAF_EXTRACT_CRI00_ORG_DISP,
+  CRI_RI_LEAF_EXTRACT_INGEST_SCALE,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
@@ -49,6 +51,7 @@ export type {
   CriRiLeafExtractCri05AuthStatus,
   CriRiLeafExtractCri00DispositionStatus,
   CriRiLeafExtractCri00OrgDispStatus,
+  CriRiLeafExtractIngestScaleStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
@@ -281,6 +284,39 @@ export type {
   Cri00OrgAuthorityFillBucket,
   Cri00OrgDispositionScaffoldingEvidence,
 } from "./cri-00-org-disposition-scaffolding";
+
+/** B30 leaf extract — ingest/scale authorization gate SoT now lives here. */
+export {
+  INGEST_SCALE_ENGINEERING_SLICE,
+  INGEST_SCALE_GATE_RESOLUTION_STATUS,
+  INGEST_SCALE_TRACK_STATE,
+  INGEST_SCALE_ENFORCEMENT_ACTION,
+  INGEST_SCALE_PRODUCT_BASELINE,
+  INGEST_SCALE_SCHEMA_VERSION,
+  INGEST_SCALE_ENG17_VERDICT,
+  INGEST_SCALE_CRI00_DISPOSITION,
+  CONTINUOUS_INGESTION_READY_FORBIDDEN,
+  SCALE_VALIDATION_AUTHORIZED_FORBIDDEN,
+  INGEST_SCALE_TRACKS,
+  INGEST_SCALE_TRACK_META,
+  INGEST_SCALE_REJECTED_INFERENCES,
+  INGEST_SCALE_NON_CLAIMS,
+  INGEST_SCALE_PACK_DOCUMENTS,
+  INGEST_SCALE_EVIDENCE_PATH,
+  INGEST_SCALE_CONTROLS_FILE,
+  buildIngestScaleGateEvidence,
+  ingestScaleGateDigest,
+  readIngestScaleEvidenceFile,
+  assertIngestScaleEvidenceConsistent,
+  assertIngestScaleExecutionTreesPresent,
+  assertIngestScaleExecutionTreesAbsent,
+  parseIngestScaleApprovalCheckboxes,
+} from "./ingest-scale-authorization-gate";
+export type {
+  IngestScaleTrackId,
+  IngestScaleTrackEvidence,
+  IngestScaleGateEvidence,
+} from "./ingest-scale-authorization-gate";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {
