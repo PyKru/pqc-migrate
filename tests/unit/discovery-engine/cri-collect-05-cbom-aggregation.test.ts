@@ -32,7 +32,6 @@ function makeEvidence(
   partial: Partial<DiscoveryEvidence> &
     Pick<DiscoveryEvidence, "collectorId" | "sourceReference">,
 ): DiscoveryEvidence {
-  const bridged = partial.sharedProvenance !== null;
   const base: DiscoveryEvidence = {
     collectorId: partial.collectorId,
     collectorVersion: partial.collectorVersion ?? "0.1.0",
@@ -48,27 +47,26 @@ function makeEvidence(
     confidenceBand: partial.confidenceBand,
     notes: partial.notes,
   };
-  if (partial.sharedProvenance === null) {
+  // Explicit sharedProvenance key: object → use it; undefined → unbridged.
+  // Omitted key → auto-create harness provenance (bridged fixture default).
+  if ("sharedProvenance" in partial) {
+    if (partial.sharedProvenance) {
+      return { ...base, sharedProvenance: partial.sharedProvenance };
+    }
     return base;
   }
-  if (partial.sharedProvenance) {
-    return { ...base, sharedProvenance: partial.sharedProvenance };
-  }
-  if (bridged) {
-    const id = partial.contentFingerprint ?? digest(1);
-    return {
-      ...base,
-      sharedProvenance: createLocalHarnessProvenance({
-        id: `prov:${partial.collectorId}:${id.slice(0, 8)}`,
-        evidenceId: `ev:${partial.collectorId}:${id.slice(0, 8)}`,
-        digestHex: id.length === 64 ? id : digest(7),
-        producedBy: "cri-collect-05-fixture",
-        method: "unit",
-        trustClass: "locally_reproducible",
-      }),
-    };
-  }
-  return base;
+  const id = partial.contentFingerprint ?? digest(1);
+  return {
+    ...base,
+    sharedProvenance: createLocalHarnessProvenance({
+      id: `prov:${partial.collectorId}:${id.slice(0, 8)}`,
+      evidenceId: `ev:${partial.collectorId}:${id.slice(0, 8)}`,
+      digestHex: id.length === 64 ? id : digest(7),
+      producedBy: "cri-collect-05-fixture",
+      method: "unit",
+      trustClass: "locally_reproducible",
+    }),
+  };
 }
 
 function multiObservationAsset(evidence: DiscoveryEvidence[]): CryptographicAsset {
@@ -166,7 +164,7 @@ function buildCl06AdversarialFixture(): DiscoveryRunResult {
                     : "filesystem_source",
           confidence: 0.1 + i * 0.05,
           confidenceBand: "low",
-          sharedProvenance: null,
+          sharedProvenance: undefined,
         }),
       );
       continue;
