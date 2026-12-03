@@ -1,6 +1,6 @@
 /**
  * CRI-Assurance capability package boundary (CRI-TRANSFORM-01-B15 / TX-P6-ASR
- * first slice + B55–B59 reversible leaves).
+ * first slice + B55–B60 reversible leaves).
  *
  * B15 established the package boundary + façade. B55+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `cvr/` paths.
@@ -23,6 +23,8 @@ export const CRI_TRANSFORM_ASSURANCE_LEAF_TYPES_SLICE =
   "CRI-TRANSFORM-01-B58" as const;
 export const CRI_TRANSFORM_ASSURANCE_LEAF_HISTORY_SLICE =
   "CRI-TRANSFORM-01-B59" as const;
+export const CRI_TRANSFORM_ASSURANCE_LEAF_APPROVAL_BINDING_SLICE =
+  "CRI-TRANSFORM-01-B60" as const;
 
 export const CRI_ASSURANCE_CAPABILITY_ID = "CRI-Assurance" as const;
 
@@ -132,6 +134,24 @@ export const CRI_ASSURANCE_LEAF_EXTRACT_HISTORY = {
   rewritesAssuranceVerdicts: false,
 } as const;
 
+export const CRI_ASSURANCE_LEAF_EXTRACT_APPROVAL_BINDING = {
+  slice: CRI_TRANSFORM_ASSURANCE_LEAF_APPROVAL_BINDING_SLICE,
+  ledgerTask: "TX-P6-ASR",
+  batchId: "TX-B60-001",
+  capabilityId: CRI_ASSURANCE_CAPABILITY_ID,
+  moduleId: "approval-binding",
+  fromPath: "cvr/approval-binding.ts",
+  toPath: "capabilities/assurance/approval-binding.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  reversible: true,
+  weakensEvidenceIsolation: false,
+  weakensIdentityAuth: false,
+  rewritesAssuranceVerdicts: false,
+} as const;
+
 export type CriAssuranceExtractionStatus =
   typeof CRI_ASSURANCE_EXTRACTION.status;
 export type CriAssuranceLeafExtractErrorsStatus =
@@ -144,6 +164,8 @@ export type CriAssuranceLeafExtractTypesStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_TYPES.status;
 export type CriAssuranceLeafExtractHistoryStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_HISTORY.status;
+export type CriAssuranceLeafExtractApprovalBindingStatus =
+  typeof CRI_ASSURANCE_LEAF_EXTRACT_APPROVAL_BINDING.status;
 
 export function assuranceFacadeWeakensEvidenceIsolation(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,

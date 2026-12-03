@@ -274,8 +274,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B59 follow-on (TX-P6-ASR fifth leaf extract — `history`)
 
-`TX-P6-ASR` / `TX-B59-001` — fifth reversible Assurance leaf extract: SoT for CVR append-only decision history hash-chain moves to `capabilities/assurance/history.ts`; `cvr/history.ts` becomes a compatibility re-export. History helpers only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local `./ids` + `./types`.
+`TX-P6-ASR` / `TX-B59-001` — fifth reversible Assurance leaf extract: SoT for CVR append-only decision history hash-chain moves to `capabilities/assurance/history.ts`; `cvr/history.ts` becomes a compatibility re-export. History helpers only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local `./ids` + `./types`. **IR PASS** on `4e92002`.
 
-## Next authorized slice (after B59 IR)
+## B60 follow-on (TX-P6-ASR sixth leaf extract — `approval-binding`)
+
+`TX-P6-ASR` / `TX-B60-001` — sixth reversible Assurance leaf extract: SoT for CVR plan approval ↔ assessment version binding moves to `capabilities/assurance/approval-binding.ts`; `cvr/approval-binding.ts` becomes a compatibility re-export. Binding helpers only — does not weaken evidence isolation / identity / auth or rewrite assurance verdicts. Composes local `./ids` + `./types`.
+
+## Next authorized slice (after B60 IR)
 
 Prefer next clean TX-P6-ASR leaf if READY. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

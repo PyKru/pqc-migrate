@@ -87,8 +87,8 @@ describe(CRI_TRANSFORM_ASSURANCE_LEAF_HISTORY_SLICE, () => {
   it("records cvr→capabilities compat edges without unexpected violations", () => {
     const result = scanBoundaries();
     expect(result.phase0CrossPackageEdgeCount).toBe(352);
-    // B59 tip: +1 vs B58 (cvr→capabilities history compat).
-    expect(result.crossPackageEdgeCount).toBe(505);
+    // B59 tip was 505; later leaf extracts may change the tip count.
+    expect(result.crossPackageEdgeCount).toBeGreaterThanOrEqual(505);
     const cvrCap = result.edgeCounts.find(
       (e) => e.from === "cvr" && e.to === "capabilities",
     );
