@@ -1,6 +1,6 @@
 /**
  * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B66
- * leaves + B70–B72 multi-file directory extracts).
+ * leaves + B70–B73 multi-file directory extracts).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -28,6 +28,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_ORGANIZATIONAL_EXPOSURE_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_EVIDENCE_BROKER_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_IDENTITY_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_EXPOSURE_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -45,6 +46,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_ORGANIZATIONAL_EXPOSURE,
   CRI_ASSURANCE_LEAF_EXTRACT_EVIDENCE_BROKER,
   CRI_ASSURANCE_LEAF_EXTRACT_IDENTITY,
+  CRI_ASSURANCE_LEAF_EXTRACT_EXPOSURE,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -66,6 +68,7 @@ export type {
   CriAssuranceLeafExtractOrganizationalExposureStatus,
   CriAssuranceLeafExtractEvidenceBrokerStatus,
   CriAssuranceLeafExtractIdentityStatus,
+  CriAssuranceLeafExtractExposureStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -254,3 +257,24 @@ export type {
   ExposureAuthorityLabel,
   Phase3ExposureRecord,
 } from "./organizational-exposure";
+
+/**
+ * B73 directory extract — exposure determination / risk prioritization /
+ * pipeline (technical scope ≠ organizational exposure; not a hold reopen).
+ */
+export {
+  decideExposureAuthority,
+  assertOrgAuthoritativeConfirmedAllowed,
+  determineExposures,
+  prioritizeRisks,
+  runPhase3ExposurePipeline,
+} from "./exposure";
+export type {
+  ExposureAuthorityDecision,
+  DetermineExposuresInput,
+  DetermineExposuresResult,
+  PrioritizeRisksInput,
+  PrioritizeRisksResult,
+  Phase3PipelineInput,
+  Phase3PipelineResult,
+} from "./exposure";
