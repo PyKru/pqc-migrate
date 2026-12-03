@@ -121,6 +121,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-PQM validation leaf (B50) | `capabilities/pqc_migration/validation.ts` SoT; `migration/validation/index.ts` compatibility re-export (roundTripProof ≠ cutover) | `capabilities/pqc_migration/` |
 | CRI-PQM recovery leaf (B51) | `capabilities/pqc_migration/recovery.ts` SoT; `migration/recovery/index.ts` compatibility re-export (lab drills ≠ cutover) | `capabilities/pqc_migration/` |
 | CRI-PQM targets leaf (B52) | `capabilities/pqc_migration/targets.ts` SoT; `migration/workflows/targets.ts` compatibility re-export (plans ≠ cutover; never auto-replace certs) | `capabilities/pqc_migration/` |
+| CRI-PQM readiness-types leaf (B53) | `capabilities/pqc_migration/readiness-types.ts` SoT; `migration/readiness/types.ts` compatibility re-export (types ≠ production readiness) | `capabilities/pqc_migration/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -182,4 +183,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B49 tip (`8afdd51`) | **489** | + `migration→capabilities` rollback leaf compat + capabilities→core crypto/policy (TX-P5-PQM leaf) |
 | B50 tip (`8c1fa06`) | **490** | + `migration→capabilities` validation leaf compat (TX-P5-PQM leaf) |
 | B51 tip (`1919767`) | **493** | + `migration→capabilities` recovery leaf compat + orchestration/core edges (TX-P5-PQM leaf) |
-| B52 tip (expected) | **495** | + `migration→capabilities` targets leaf compat + capabilities→core policy (TX-P5-PQM leaf) |
+| B52 tip (`80bd6a2`) | **495** | + `migration→capabilities` targets leaf compat + capabilities→core policy (TX-P5-PQM leaf) |
+| B53 tip (expected) | **496** | + `migration→capabilities` readiness-types leaf compat (TX-P5-PQM leaf) |

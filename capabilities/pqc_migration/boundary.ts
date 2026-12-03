@@ -1,6 +1,6 @@
 /**
  * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first
- * slice + B43–B52 reversible leaves).
+ * slice + B43–B53 reversible leaves).
  *
  * B14 established the package boundary + façade. B43+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `migration/`
@@ -34,6 +34,8 @@ export const CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE =
   "CRI-TRANSFORM-01-B51" as const;
 export const CRI_TRANSFORM_PQM_LEAF_TARGETS_SLICE =
   "CRI-TRANSFORM-01-B52" as const;
+export const CRI_TRANSFORM_PQM_LEAF_READINESS_TYPES_SLICE =
+  "CRI-TRANSFORM-01-B53" as const;
 
 export const CRI_PQM_CAPABILITY_ID = "CRI-PQM" as const;
 
@@ -273,6 +275,28 @@ export const CRI_PQM_LEAF_EXTRACT_TARGETS = {
 
 export type CriPqmLeafExtractTargetsStatus =
   typeof CRI_PQM_LEAF_EXTRACT_TARGETS.status;
+export const CRI_PQM_LEAF_EXTRACT_READINESS_TYPES = {
+  slice: CRI_TRANSFORM_PQM_LEAF_READINESS_TYPES_SLICE,
+  ledgerTask: "TX-P5-PQM",
+  batchId: "TX-B53-001",
+  capabilityId: CRI_PQM_CAPABILITY_ID,
+  moduleId: "readiness-types",
+  fromPath: "migration/readiness/types.ts",
+  toPath: "capabilities/pqc_migration/readiness-types.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+  /** Evidence type shapes only — not a production readiness claim. */
+  typesImplyProductionReadiness: false,
+  /** Not fleet orchestration; demo/local-first evidence shapes. */
+  typesImplyFleetOrchestration: false,
+} as const;
+
+export type CriPqmLeafExtractReadinessTypesStatus =
+  typeof CRI_PQM_LEAF_EXTRACT_READINESS_TYPES.status;
 
 /** Hard-false helpers for cross-capability consumers. */
 export function planningImpliesExecution(

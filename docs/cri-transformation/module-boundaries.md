@@ -246,8 +246,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B52 follow-on (TX-P5-PQM tenth leaf extract — `targets`)
 
-`TX-P5-PQM` / `TX-B52-001` — tenth reversible PQM leaf extract: SoT for per-target workflow plans moves to `capabilities/pqc_migration/targets.ts`; `migration/workflows/targets.ts` becomes a compatibility re-export. Hybrid transition-only; never auto-replace production certificates; planning ≠ cutover.
+`TX-P5-PQM` / `TX-B52-001` — tenth reversible PQM leaf extract: SoT for per-target workflow plans moves to `capabilities/pqc_migration/targets.ts`; `migration/workflows/targets.ts` becomes a compatibility re-export. Hybrid transition-only; never auto-replace production certificates; planning ≠ cutover. **IR PASS** on `80bd6a2`.
 
-## Next authorized slice (after B52 IR)
+## B53 follow-on (TX-P5-PQM eleventh leaf extract — `readiness-types`)
 
-Prefer next reversible single-module extraction under PQM (readiness / estate / pilot) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B53-001` — eleventh reversible PQM leaf extract: SoT for readiness demo evidence type shapes moves to `capabilities/pqc_migration/readiness-types.ts`; `migration/readiness/types.ts` becomes a compatibility re-export. Types ≠ production readiness / fleet orchestration. `bind-assurance` + `run-demo` remain under `migration/readiness/`.
+
+## Next authorized slice (after B53 IR)
+
+Prefer next reversible single-module extraction under PQM (readiness bind-assurance / estate / pilot) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

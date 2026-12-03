@@ -1,5 +1,5 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B52 leaves).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B53 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -7,9 +7,9 @@
  *
  * This façade surfaces **planning + assessment + Model A inventory labels +
  * rollback guidance + round-trip validation proof + checkpoint verify +
- * target workflow plans** only. Execution / cutover APIs (`migration/execution`)
- * and full recovery backup / orchestrator resume stay off the façade surface —
- * planning ≠ execution ≠ production cutover.
+ * target workflow plans + readiness evidence types** only. Execution / cutover
+ * APIs (`migration/execution`) and full recovery backup / orchestrator resume
+ * stay off the façade surface — planning ≠ execution ≠ production cutover.
  */
 
 export {
@@ -24,6 +24,7 @@ export {
   CRI_TRANSFORM_PQM_LEAF_VALIDATION_SLICE,
   CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE,
   CRI_TRANSFORM_PQM_LEAF_TARGETS_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_READINESS_TYPES_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
@@ -36,6 +37,7 @@ export {
   CRI_PQM_LEAF_EXTRACT_VALIDATION,
   CRI_PQM_LEAF_EXTRACT_RECOVERY,
   CRI_PQM_LEAF_EXTRACT_TARGETS,
+  CRI_PQM_LEAF_EXTRACT_READINESS_TYPES,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -52,6 +54,7 @@ export type {
   CriPqmLeafExtractValidationStatus,
   CriPqmLeafExtractRecoveryStatus,
   CriPqmLeafExtractTargetsStatus,
+  CriPqmLeafExtractReadinessTypesStatus,
 } from "./boundary";
 
 /** B48 leaf extract — dual-inventory Model A labels (no Model B merge; ADR 0002). */
@@ -164,3 +167,13 @@ export type {
   TargetMigrationPlan,
   MigrationStatusView,
 } from "./targets";
+
+/** B53 leaf extract — readiness evidence type shapes (not production readiness). */
+export type {
+  ReadinessArea,
+  StepStatus,
+  ReadinessStepResult,
+  MigrationArchitectureLayer,
+  ReadinessAssuranceBinding,
+  MigrationReadinessReport,
+} from "./readiness-types";
