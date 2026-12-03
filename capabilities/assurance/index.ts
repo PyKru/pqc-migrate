@@ -1,6 +1,6 @@
 /**
  * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B66
- * leaves + B70–B71 multi-file directory extracts).
+ * leaves + B70–B72 multi-file directory extracts).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -27,6 +27,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_ORGANIZATIONAL_EXPOSURE_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_EVIDENCE_BROKER_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_IDENTITY_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -43,6 +44,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_AUTHORIZATION,
   CRI_ASSURANCE_LEAF_EXTRACT_ORGANIZATIONAL_EXPOSURE,
   CRI_ASSURANCE_LEAF_EXTRACT_EVIDENCE_BROKER,
+  CRI_ASSURANCE_LEAF_EXTRACT_IDENTITY,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -63,6 +65,7 @@ export type {
   CriAssuranceLeafExtractPhase3AuthorizationStatus,
   CriAssuranceLeafExtractOrganizationalExposureStatus,
   CriAssuranceLeafExtractEvidenceBrokerStatus,
+  CriAssuranceLeafExtractIdentityStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -119,20 +122,23 @@ export type {
   VerifiedSnapshot,
 } from "./evidence-broker";
 
-/** Reviewer identity / authorization — do not bypass these gates. */
+/**
+ * B72 directory extract — reviewer identity / authorization (do not bypass).
+ * Does not weaken identity/auth gates or rewrite verdicts.
+ */
 export {
   AUTHORIZATION_POLICY_VERSION,
   ReviewerAuthorizationService,
   ReviewAttestationService,
   buildReviewSubject,
   subjectDigest,
-} from "../../cvr/identity";
+} from "./identity";
 export type {
   CaseAuthorization,
   ReviewSubject,
   ReviewerRole,
   StableIdentity,
-} from "../../cvr/identity";
+} from "./identity";
 
 /** B57 leaf extract — case state machine transition guards (not verdict rewriting). */
 export {

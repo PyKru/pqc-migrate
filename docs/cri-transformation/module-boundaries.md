@@ -322,8 +322,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B71 follow-on (TX-P6-ASR second multi-file directory extract — `evidence-broker`)
 
-`TX-P6-ASR` / `TX-B71-001` — second multi-file Assurance directory extract (smallest named deferred READY): SoT for Evidence Storage Broker moves to `capabilities/assurance/evidence-broker/`; `cvr/evidence-broker/` becomes a compatibility barrel (+ deep-path re-exports). Preserves evidence isolation; does not rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or expand Phase 3 product scope. Cohesive directory extract — **not** a mass move.
+`TX-P6-ASR` / `TX-B71-001` — second multi-file Assurance directory extract (smallest named deferred READY): SoT for Evidence Storage Broker moves to `capabilities/assurance/evidence-broker/`; `cvr/evidence-broker/` becomes a compatibility barrel (+ deep-path re-exports). Preserves evidence isolation; does not rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or expand Phase 3 product scope. Cohesive directory extract — **not** a mass move. **IR PASS** on `123f77e`.
 
-## Next authorized slice (after B71 IR)
+## B72 follow-on (TX-P6-ASR third multi-file directory extract — `identity`)
 
-Prefer next multi-file ASR package if READY (`identity/`, then larger `exposure/` / `research/`). Heavy-dep PQM and discovery collectors stay deferred; TX-P8-APP thin apps remain optional — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P6-ASR` / `TX-B72-001` — third multi-file Assurance directory extract (named deferred READY): SoT for reviewer identity / authorization moves to `capabilities/assurance/identity/`; `cvr/identity/` becomes a compatibility barrel (+ deep-path re-exports). Does not weaken identity/auth gates, rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or expand Phase 3 product scope. Research integrity-gate remains under `cvr/research/` (import retargeted). Cohesive directory extract — **not** a mass move.
+
+## Next authorized slice (after B72 IR)
+
+Prefer next multi-file ASR package if READY (`exposure/`, then `research/`). Heavy-dep PQM and discovery collectors stay deferred; TX-P8-APP thin apps remain optional — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

@@ -1,10 +1,11 @@
 /**
  * CRI-Assurance capability package boundary (CRI-TRANSFORM-01-B15 / TX-P6-ASR
- * first slice + B55–B66 reversible leaves + B70–B71 multi-file directory extracts).
+ * first slice + B55–B66 reversible leaves + B70–B72 multi-file directory extracts).
  *
  * B15 established the package boundary + façade. B55+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `cvr/` paths.
- * B70–B71: multi-file ASR directory extracts (organizational-exposure, evidence-broker).
+ * B70–B72: multi-file ASR directory extracts (organizational-exposure,
+ * evidence-broker, identity).
  *
  * Normative guards for this slice:
  * - Do **not** weaken evidence isolation, identity, or authn/authz
@@ -42,6 +43,8 @@ export const CRI_TRANSFORM_ASSURANCE_LEAF_ORGANIZATIONAL_EXPOSURE_SLICE =
   "CRI-TRANSFORM-01-B70" as const;
 export const CRI_TRANSFORM_ASSURANCE_LEAF_EVIDENCE_BROKER_SLICE =
   "CRI-TRANSFORM-01-B71" as const;
+export const CRI_TRANSFORM_ASSURANCE_LEAF_IDENTITY_SLICE =
+  "CRI-TRANSFORM-01-B72" as const;
 
 export const CRI_ASSURANCE_CAPABILITY_ID = "CRI-Assurance" as const;
 
@@ -333,6 +336,29 @@ export const CRI_ASSURANCE_LEAF_EXTRACT_EVIDENCE_BROKER = {
   inventsAcceptedRiskOwners: false,
 } as const;
 
+export const CRI_ASSURANCE_LEAF_EXTRACT_IDENTITY = {
+  slice: CRI_TRANSFORM_ASSURANCE_LEAF_IDENTITY_SLICE,
+  ledgerTask: "TX-P6-ASR",
+  batchId: "TX-B72-001",
+  capabilityId: CRI_ASSURANCE_CAPABILITY_ID,
+  moduleId: "identity",
+  fromPath: "cvr/identity/",
+  toPath: "capabilities/assurance/identity/",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  /** Cohesive directory extract — not a mass move of unrelated modules. */
+  massMove: false,
+  directoryExtract: true,
+  reversible: true,
+  weakensEvidenceIsolation: false,
+  weakensIdentityAuth: false,
+  rewritesAssuranceVerdicts: false,
+  expandsPhase3ProductScope: false,
+  reopensCri00ExternalHold: false,
+  inventsAcceptedRiskOwners: false,
+} as const;
+
 export type CriAssuranceExtractionStatus =
   typeof CRI_ASSURANCE_EXTRACTION.status;
 export type CriAssuranceLeafExtractErrorsStatus =
@@ -363,6 +389,8 @@ export type CriAssuranceLeafExtractOrganizationalExposureStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_ORGANIZATIONAL_EXPOSURE.status;
 export type CriAssuranceLeafExtractEvidenceBrokerStatus =
   typeof CRI_ASSURANCE_LEAF_EXTRACT_EVIDENCE_BROKER.status;
+export type CriAssuranceLeafExtractIdentityStatus =
+  typeof CRI_ASSURANCE_LEAF_EXTRACT_IDENTITY.status;
 
 export function assuranceFacadeWeakensEvidenceIsolation(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,
