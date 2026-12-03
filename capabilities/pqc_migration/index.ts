@@ -1,5 +1,5 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B45 leaves).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B46 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -15,11 +15,13 @@ export {
   CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE,
   CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE,
   CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_PLANNING_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
   CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE,
   CRI_PQM_LEAF_EXTRACT_HISTORICAL_PLAYBOOK,
+  CRI_PQM_LEAF_EXTRACT_PLANNING,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -29,6 +31,7 @@ export type {
   CriPqmLeafExtractAssessmentStatus,
   CriPqmLeafExtractDestinationProfileStatus,
   CriPqmLeafExtractHistoricalPlaybookStatus,
+  CriPqmLeafExtractPlanningStatus,
 } from "./boundary";
 
 /** Dual-inventory Model A labels (PQM estate SoT). */
@@ -103,12 +106,12 @@ export type {
   HistoricalRsaPlaybook,
 } from "./historical-playbook";
 
-/** Planning — produces MigrationPlan; never executes wraps or cutover. */
-export { planFromAssessment } from "../../migration/planning";
+/** B46 leaf extract — planning (MigrationPlan only; never executes wraps or cutover). */
+export { planFromAssessment } from "./planning";
 export type {
   MigrationPlan,
   PlanOptions,
-} from "../../migration/planning";
+} from "./planning";
 
 /** Rollback *guidance* only (not an automatic restore trigger). */
 export { rollbackGuidance } from "../../migration/rollback";

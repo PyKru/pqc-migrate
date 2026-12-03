@@ -218,8 +218,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B45 follow-on (TX-P5-PQM third leaf extract — `historical-playbook`)
 
-`TX-P5-PQM` / `TX-B45-001` — third reversible PQM leaf extract: SoT for historical RSA break-glass playbook moves to `capabilities/pqc_migration/historical-playbook.ts`; `migration/planning/historical-playbook.ts` becomes a compatibility re-export. Does not un-leak past harvests; classifyRsaUsage used for classification only — execution/cutover APIs stay off the façade.
+`TX-P5-PQM` / `TX-B45-001` — third reversible PQM leaf extract: SoT for historical RSA break-glass playbook moves to `capabilities/pqc_migration/historical-playbook.ts`; `migration/planning/historical-playbook.ts` becomes a compatibility re-export. Does not un-leak past harvests; classifyRsaUsage used for classification only — execution/cutover APIs stay off the façade. **IR PASS** on `cf1a908`.
 
-## Next authorized slice (after B45 IR)
+## B46 follow-on (TX-P5-PQM fourth leaf extract — `planning`)
 
-Prefer next reversible single-module extraction under PQM (remaining planning / inventory-identity shim) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B46-001` — fourth reversible PQM leaf extract: SoT for MigrationPlan composition moves to `capabilities/pqc_migration/planning.ts`; `migration/planning/index.ts` becomes a compatibility re-export. Planning ≠ execution ≠ cutover; composes local destination-profile / historical-playbook leaves.
+
+## Next authorized slice (after B46 IR)
+
+Prefer next reversible single-module extraction under PQM (dependency-map / inventory-identity shim / rollback guidance) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
