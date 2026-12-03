@@ -1,6 +1,6 @@
 /**
  * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first
- * slice + B43–B51 reversible leaves).
+ * slice + B43–B52 reversible leaves).
  *
  * B14 established the package boundary + façade. B43+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `migration/`
@@ -32,6 +32,8 @@ export const CRI_TRANSFORM_PQM_LEAF_VALIDATION_SLICE =
   "CRI-TRANSFORM-01-B50" as const;
 export const CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE =
   "CRI-TRANSFORM-01-B51" as const;
+export const CRI_TRANSFORM_PQM_LEAF_TARGETS_SLICE =
+  "CRI-TRANSFORM-01-B52" as const;
 
 export const CRI_PQM_CAPABILITY_ID = "CRI-PQM" as const;
 
@@ -248,6 +250,29 @@ export const CRI_PQM_LEAF_EXTRACT_RECOVERY = {
 
 export type CriPqmLeafExtractRecoveryStatus =
   typeof CRI_PQM_LEAF_EXTRACT_RECOVERY.status;
+export const CRI_PQM_LEAF_EXTRACT_TARGETS = {
+  slice: CRI_TRANSFORM_PQM_LEAF_TARGETS_SLICE,
+  ledgerTask: "TX-P5-PQM",
+  batchId: "TX-B52-001",
+  capabilityId: CRI_PQM_CAPABILITY_ID,
+  moduleId: "targets",
+  fromPath: "migration/workflows/targets.ts",
+  toPath: "capabilities/pqc_migration/targets.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+  /** Target workflow plans are not execution or cutover grants. */
+  planningImpliesCutover: false,
+  /** Hybrid remains transition-only; Wave D never auto-replaces certs. */
+  autoReplaceProductionCerts: false,
+  hybridRole: "transition-only" as const,
+} as const;
+
+export type CriPqmLeafExtractTargetsStatus =
+  typeof CRI_PQM_LEAF_EXTRACT_TARGETS.status;
 
 /** Hard-false helpers for cross-capability consumers. */
 export function planningImpliesExecution(

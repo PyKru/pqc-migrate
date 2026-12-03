@@ -242,8 +242,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B51 follow-on (TX-P5-PQM ninth leaf extract — `recovery`)
 
-`TX-P5-PQM` / `TX-B51-001` — ninth reversible PQM leaf extract: SoT for recovery backup/restore drills moves to `capabilities/pqc_migration/recovery.ts`; `migration/recovery/index.ts` becomes a compatibility re-export. Lab drills ≠ production cutover; never auto-delete legacy material. Façade surfaces `verifyCheckpointRestore` only.
+`TX-P5-PQM` / `TX-B51-001` — ninth reversible PQM leaf extract: SoT for recovery backup/restore drills moves to `capabilities/pqc_migration/recovery.ts`; `migration/recovery/index.ts` becomes a compatibility re-export. Lab drills ≠ production cutover; never auto-delete legacy material. Façade surfaces `verifyCheckpointRestore` only. **IR PASS** on `1919767`.
 
-## Next authorized slice (after B51 IR)
+## B52 follow-on (TX-P5-PQM tenth leaf extract — `targets`)
 
-Prefer next reversible single-module extraction under PQM (readiness / workflows / estate) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B52-001` — tenth reversible PQM leaf extract: SoT for per-target workflow plans moves to `capabilities/pqc_migration/targets.ts`; `migration/workflows/targets.ts` becomes a compatibility re-export. Hybrid transition-only; never auto-replace production certificates; planning ≠ cutover.
+
+## Next authorized slice (after B52 IR)
+
+Prefer next reversible single-module extraction under PQM (readiness / estate / pilot) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

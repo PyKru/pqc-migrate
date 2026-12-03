@@ -120,6 +120,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-PQM rollback leaf (B49) | `capabilities/pqc_migration/rollback.ts` SoT; `migration/rollback/index.ts` compatibility re-export (guidance ≠ auto restore) | `capabilities/pqc_migration/` |
 | CRI-PQM validation leaf (B50) | `capabilities/pqc_migration/validation.ts` SoT; `migration/validation/index.ts` compatibility re-export (roundTripProof ≠ cutover) | `capabilities/pqc_migration/` |
 | CRI-PQM recovery leaf (B51) | `capabilities/pqc_migration/recovery.ts` SoT; `migration/recovery/index.ts` compatibility re-export (lab drills ≠ cutover) | `capabilities/pqc_migration/` |
+| CRI-PQM targets leaf (B52) | `capabilities/pqc_migration/targets.ts` SoT; `migration/workflows/targets.ts` compatibility re-export (plans ≠ cutover; never auto-replace certs) | `capabilities/pqc_migration/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -180,4 +181,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B48 tip (`bb08f9d`) | **487** | inventory-identity leaf: net 0 (compat + SoT trade façade/migration→shared edges) (TX-P5-PQM leaf) |
 | B49 tip (`8afdd51`) | **489** | + `migration→capabilities` rollback leaf compat + capabilities→core crypto/policy (TX-P5-PQM leaf) |
 | B50 tip (`8c1fa06`) | **490** | + `migration→capabilities` validation leaf compat (TX-P5-PQM leaf) |
-| B51 tip (expected) | **493** | + `migration→capabilities` recovery leaf compat + orchestration/core edges (TX-P5-PQM leaf) |
+| B51 tip (`1919767`) | **493** | + `migration→capabilities` recovery leaf compat + orchestration/core edges (TX-P5-PQM leaf) |
+| B52 tip (expected) | **495** | + `migration→capabilities` targets leaf compat + capabilities→core policy (TX-P5-PQM leaf) |
