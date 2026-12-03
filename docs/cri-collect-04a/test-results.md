@@ -3,6 +3,7 @@
 | Field | Value |
 |---|---|
 | Branch | `cursor/cri-collect-04a-harness-ff07` |
+| Tip SHA | `fb45e6fd43dc4fdfca92e49499f979b390948722` |
 | Baseline | `cec26d4` (`origin/main`) |
 | Offline | yes — no network / cloud credentials / privileged modules |
 
