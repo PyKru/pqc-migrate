@@ -25,4 +25,6 @@ Baseline double (`defect: none`) passes C2/C5/C6 for the certificates profile.
 npm run test:discovery:conformance
 ```
 
-Mutation cases live in `tests/unit/discovery-engine/conformance/mutation-doubles.test.ts` (14 tests including coverage inventory + passive-network C3 B1 proof).
+Mutation cases live in `tests/unit/discovery-engine/conformance/mutation-doubles.test.ts`.
+
+**COLLECT-04A:** original 9 defect classes + passive forged-fp proof preserved; added k8s empty-C3 fail, C6 multi-surface canaries, and silent zero-obs C7 fail. Full suite count: see `docs/cri-collect-04a/test-results.md`.

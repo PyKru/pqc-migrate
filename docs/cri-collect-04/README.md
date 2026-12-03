@@ -10,6 +10,7 @@ Reusable **deterministic adversarial conformance harness** proving every registe
 | Command | `npm run test:discovery:conformance` |
 | CI job | `discovery-conformance` in `.github/workflows/ci.yml` |
 | Independent review | `independent-review.md` — **reserved for IR** (`bc-82ed3448`) |
+| Follow-on | [CRI-COLLECT-04A](../cri-collect-04a/) — R2–R5 + C6 residual hardening |
 
 ## Documents
 
@@ -21,6 +22,10 @@ Reusable **deterministic adversarial conformance harness** proving every registe
 | [mutation-test-report.md](./mutation-test-report.md) | E — defect doubles |
 | [operator.md](./operator.md) | Operator runbook |
 | `independent-review.md` | IR only — do not author in implementer PR |
+
+## Residual register (post-IR)
+
+Human-review items from COLLECT-04 IR §6 are tracked in **[cri-collect-04a/remediation-delta.md](../cri-collect-04a/remediation-delta.md)** (do not duplicate the full register here). **R1** remains EXTERNAL.
 
 ## Holds preserved
 
