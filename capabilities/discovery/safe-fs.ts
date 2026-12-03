@@ -16,6 +16,7 @@ import {
 } from "node:fs";
 import { promises as fsp } from "node:fs";
 
+/** Linux/macOS: O_NOFOLLOW present. When absent (e.g. some Windows Node builds), flag is 0 — leaf symlink refusal relies on ELOOP only when the platform enforces no-follow. */
 const O_NOFOLLOW: number =
   typeof (fsConstants as { O_NOFOLLOW?: number }).O_NOFOLLOW === "number"
     ? (fsConstants as { O_NOFOLLOW: number }).O_NOFOLLOW

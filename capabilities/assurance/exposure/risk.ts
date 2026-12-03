@@ -128,6 +128,7 @@ export function prioritizeRisks(
 
     if (input.persist) {
       const { caseId: _caseId, ...rest } = risk;
+      void _caseId;
       service.addRiskAssessment(input.caseId, rest);
       persistedIds.push(riskAssessmentId);
     }

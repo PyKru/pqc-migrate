@@ -63,23 +63,27 @@ export type CriAppsCliOperatorRoutesStatus =
 export function appsCliRewritesWorkingCli(
   _entry: typeof CRI_APPS_CLI_ENTRY = CRI_APPS_CLI_ENTRY,
 ): false {
+  void _entry;
   return false;
 }
 
 export function legacyCliRemainsSoT(
   _entry: typeof CRI_APPS_CLI_ENTRY = CRI_APPS_CLI_ENTRY,
 ): true {
+  void _entry;
   return true;
 }
 
 export function appsCliImpliesEmptySiblingTheater(
   _entry: typeof CRI_APPS_CLI_ENTRY = CRI_APPS_CLI_ENTRY,
 ): false {
+  void _entry;
   return false;
 }
 
 export function appsCliOperatorRoutesRewriteWorkingCli(
   _routes: typeof CRI_APPS_CLI_OPERATOR_ROUTES = CRI_APPS_CLI_OPERATOR_ROUTES,
 ): false {
+  void _routes;
   return false;
 }

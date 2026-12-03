@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import { certificatesCollector } from "../../discovery/collectors/certificates";
 import type { DiscoveryCollector } from "../../discovery/collectors/contract";
 import { dependenciesCollector } from "../../discovery/collectors/dependencies";
+import { kubernetesTlsCollector } from "../../discovery/collectors/kubernetes-tls";
 import { passiveNetworkCollector } from "../../discovery/collectors/passive-network";
 import { sourceCodeCollector } from "../../discovery/collectors/source-code";
 import { sshCollector } from "../../discovery/collectors/ssh";
@@ -39,6 +40,7 @@ const REGISTRY: DiscoveryCollector[] = [
   sourceCodeCollector,
   dependenciesCollector,
   sshCollector,
+  kubernetesTlsCollector,
   passiveNetworkCollector,
 ];
 

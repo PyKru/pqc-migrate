@@ -449,17 +449,20 @@ export type CriAssuranceLeafExtractResearchStatus =
 export function assuranceFacadeWeakensEvidenceIsolation(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,
 ): false {
+  void _extraction;
   return false;
 }
 
 export function assuranceFacadeWeakensIdentityAuth(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,
 ): false {
+  void _extraction;
   return false;
 }
 
 export function assuranceFacadeRewritesVerdicts(
   _extraction: typeof CRI_ASSURANCE_EXTRACTION = CRI_ASSURANCE_EXTRACTION,
 ): false {
+  void _extraction;
   return false;
 }

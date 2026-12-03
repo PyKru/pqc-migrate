@@ -432,17 +432,20 @@ export type CriPqmLeafExtractBindAssuranceStatus =
 export function planningImpliesExecution(
   _extraction: typeof CRI_PQM_EXTRACTION = CRI_PQM_EXTRACTION,
 ): false {
+  void _extraction;
   return false;
 }
 
 export function executionImpliesCutover(
   _extraction: typeof CRI_PQM_EXTRACTION = CRI_PQM_EXTRACTION,
 ): false {
+  void _extraction;
   return false;
 }
 
 export function pqmFacadeAuthorizesProductionMigration(
   _extraction: typeof CRI_PQM_EXTRACTION = CRI_PQM_EXTRACTION,
 ): false {
+  void _extraction;
   return false;
 }
