@@ -6,7 +6,7 @@ Closes COLLECT-04 human-review residuals **R2–R5** and expands **C6** secret s
 |---|---|
 | Task | CRI-COLLECT-04A / CRCR-69 |
 | Baseline tip | `cec26d4` (`origin/main`; PEM-armor fix) |
-| Implementer tip | `fb45e6fd43dc4fdfca92e49499f979b390948722` |
+| Implementer tip | PR #57 head (`cursor/cri-collect-04a-harness-ff07`) |
 | Ancestor check | `d283b8a` (COLLECT-04 IR tip) **is** ancestor of `cec26d4` |
 | PR | https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/57 |
 | Harness | `discovery/conformance/` |
