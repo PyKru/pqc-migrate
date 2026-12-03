@@ -8,7 +8,7 @@
 | B71 tip (IR) | `123f77eaa32dc51e8085509cebc8ba47f6886411` → **PASS** |
 | B72 tip (IR) | `bfd63b2cfd4d51a4350e9bcd66fbb9f5809a928e` → **PASS** |
 | B72 implementation | `51f597be7c8563eb7b96a067a69fa99f2a1d5d52` |
-| B73 implementation | `PLACEHOLDER_B73_IMPL` |
+| B73 implementation | `bbddaa6471bd3cdc53e3ccc726a528edd2438bb2` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`

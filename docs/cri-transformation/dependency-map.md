@@ -223,4 +223,4 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B70 tip (`088d4c7` / feat `6e75b45`) | **520** | + `cvr→capabilities` organizational-exposure compat (+4) (TX-P6-ASR first multi-file directory extract) |
 | B71 tip (`123f77e` / feat `7fa2179`) | **525** | + `cvr→capabilities` evidence-broker compat; façade retarget off cvr (−2); net +5 (TX-P6-ASR second multi-file directory extract) |
 | B72 tip (`bfd63b2` / feat `51f597b`) | **537** | + `cvr→capabilities` identity compat; façade retarget off cvr (−2); + capabilities→cvr research integrity-gate; net +12 (TX-P6-ASR third multi-file directory extract) |
-| B73 tip (expected) | **550** | + `cvr→capabilities` exposure compat; + capabilities→cvr research pipeline; net +13 (TX-P6-ASR fourth multi-file directory extract) |
+| B73 tip (`bbddaa6`) | **550** | + `cvr→capabilities` exposure compat; + capabilities→cvr research pipeline; net +13 (TX-P6-ASR fourth multi-file directory extract) |
