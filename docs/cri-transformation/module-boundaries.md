@@ -379,6 +379,14 @@ Establish **understandable and enforceable** architectural boundaries before lar
 7. Shared `risk-posture` relocate (forbidden edge)
 8. Dual-inventory merge / product rename
 
-## Next authorized slice (after B80 IR)
+## B80 disposition
 
-Coordinator authorization required for any further extract. Prefer full-platform verification before opening deferred heavy packages. Holds unchanged.
+`TX-B80-001` — NO_READY_LEAF status **IR PASS** on `3067be5`.
+
+## B81 follow-on (full-platform verification)
+
+`TX-B81-001` — full-platform verification of façades + core reversible leaves (B01–B79): boundaries · full test suite · honesty/hold checks · capability façade smoke · ledger milestone. No extract. Product not renamed to `cri`. Holds unchanged.
+
+## Next authorized slice (after B81 IR)
+
+Deferred heavy packages still require coordinator authorization (discovery collectors / migration assurance multi-file / Model A discovery / execution / merge / rename). Prefer product/platform work outside transform leaf extracts only if authorized. Holds unchanged.
