@@ -1,10 +1,11 @@
 /**
  * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first
- * slice + B43–B54 + B75–B76 reversible leaves).
+ * slice + B43–B54 + B75–B77 reversible leaves).
  *
  * B14 established the package boundary + façade. B43+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `migration/`
- * paths. B75–B76 continue isolatable heavy-dep PQM leaves (pilot, orchestration).
+ * paths. B75–B77 continue isolatable heavy-dep PQM leaves (pilot,
+ * orchestration, estate).
  *
  * Normative separations for this slice:
  * - **Planning ≠ execution**
@@ -42,6 +43,8 @@ export const CRI_TRANSFORM_PQM_LEAF_PILOT_SLICE =
   "CRI-TRANSFORM-01-B75" as const;
 export const CRI_TRANSFORM_PQM_LEAF_ORCHESTRATION_SLICE =
   "CRI-TRANSFORM-01-B76" as const;
+export const CRI_TRANSFORM_PQM_LEAF_ESTATE_SLICE =
+  "CRI-TRANSFORM-01-B77" as const;
 
 export const CRI_PQM_CAPABILITY_ID = "CRI-PQM" as const;
 
@@ -371,6 +374,30 @@ export const CRI_PQM_LEAF_EXTRACT_ORCHESTRATION = {
 
 export type CriPqmLeafExtractOrchestrationStatus =
   typeof CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.status;
+export const CRI_PQM_LEAF_EXTRACT_ESTATE = {
+  slice: CRI_TRANSFORM_PQM_LEAF_ESTATE_SLICE,
+  ledgerTask: "TX-P5-PQM",
+  batchId: "TX-B77-001",
+  capabilityId: CRI_PQM_CAPABILITY_ID,
+  moduleId: "estate",
+  fromPath: "migration/estate/assess-enterprise.ts",
+  toPath: "capabilities/pqc_migration/estate.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+  /** Lab/representative estate assessment is not a production cutover grant. */
+  estateImpliesCutover: false,
+  /** Estate assessment does not authorize production migrate / key rotation. */
+  estateAuthorizesProductionMigration: false,
+  /** Does not invent ACCEPTED_RISK owners or reopen EXTERNAL_HOLD. */
+  inventsAcceptedRiskOwners: false,
+} as const;
+
+export type CriPqmLeafExtractEstateStatus =
+  typeof CRI_PQM_LEAF_EXTRACT_ESTATE.status;
 
 /** Hard-false helpers for cross-capability consumers. */
 export function planningImpliesExecution(

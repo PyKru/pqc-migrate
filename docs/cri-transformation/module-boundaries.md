@@ -342,8 +342,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B76 follow-on (TX-P5-PQM second isolatable heavy-dep leaf — `orchestration`)
 
-`TX-P5-PQM` / `TX-B76-001` — second isolatable heavy-dep PQM leaf: SoT for lab/dry-run orchestrator job state machine moves to `capabilities/pqc_migration/orchestration.ts`; `migration/orchestration/orchestrator.ts` becomes a compatibility re-export. Chosen over estate (discovery fan-out) and bind-assurance (assurance multi-file coupling); **execution skipped** as cutover-adjacent. Orchestration ≠ production cutover / migrate authorization; does not close production-orchestration gap. Prior recovery/pilot leaves retarget local `./orchestration`.
+`TX-P5-PQM` / `TX-B76-001` — second isolatable heavy-dep PQM leaf: SoT for lab/dry-run orchestrator job state machine moves to `capabilities/pqc_migration/orchestration.ts`; `migration/orchestration/orchestrator.ts` becomes a compatibility re-export. Chosen over estate (discovery fan-out) and bind-assurance (assurance multi-file coupling); **execution skipped** as cutover-adjacent. Orchestration ≠ production cutover / migrate authorization; does not close production-orchestration gap. Prior recovery/pilot leaves retarget local `./orchestration`. **IR PASS** on `14355b6`.
 
-## Next authorized slice (after B76 IR)
+## B77 follow-on (TX-P5-PQM third isolatable heavy-dep leaf — `estate`)
 
-Prefer next isolatable heavy-dep PQM leaf if READY (remaining: bind-assurance / estate / execution — pick smallest safely reversible; treat execution as cutover-adjacent and skip unless clearly reversible guidance-only). Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B77-001` — third isolatable heavy-dep PQM leaf: SoT for lab/representative enterprise estate coherence assessment moves to `capabilities/pqc_migration/estate.ts`; `migration/estate/assess-enterprise.ts` becomes a compatibility re-export. Chosen as next smallest safely reversible (estate 212 lines vs bind-assurance 224); **execution skipped** as cutover-adjacent. Estate ≠ production cutover / migrate authorization; does not invent ACCEPTED_RISK owners. Deferred discovery remains under `migration/discovery/`.
+
+## Next authorized slice (after B77 IR)
+
+Prefer next isolatable heavy-dep PQM leaf if READY (remaining: bind-assurance / execution — pick smallest safely reversible; treat execution as cutover-adjacent and skip unless clearly reversible guidance-only). If neither READY, prefer TX-P8-APP thin apps follow-on or other authorized track. Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
