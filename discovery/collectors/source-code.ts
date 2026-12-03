@@ -367,6 +367,15 @@ export const sourceCodeCollector: DiscoveryCollector = {
               err instanceof DiscoveryFsError &&
               (err.code === "FILE_TOO_LARGE" || err.code === "SYMLINK_REFUSED")
             ) {
+              if (err.code === "FILE_TOO_LARGE") {
+                failures.push({
+                  collectorId: "source-code",
+                  status: "partial",
+                  code: "FILE_TOO_LARGE",
+                  message: `skipped oversized source candidate: ${file}`,
+                  retriable: false,
+                });
+              }
               continue;
             }
             throw err;

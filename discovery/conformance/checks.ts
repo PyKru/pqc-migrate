@@ -454,47 +454,74 @@ export function checkC5Confidence(
   );
 }
 
-export function checkC6SecretSafety(
-  adapter: CollectorConformanceAdapter,
+/**
+ * Surfaces scanned for secret leakage (C6).
+ * Includes full serialized result so metadata, failures, nested notes,
+ * provenance, classificationReasons, and any exception-like strings are covered.
+ */
+export function collectC6ScanBlobs(
   result: CollectorResult,
-): CheckFinding {
-  const blocked = applicabilityBlocks(adapter, "C6_secret_safety");
-  if (blocked) return blocked;
+  extras?: { serializedReport?: string; logs?: string[]; exceptions?: string[] },
+): string[] {
   const blobs: string[] = [];
+  // Full serialized collector result (canonical surface).
+  blobs.push(JSON.stringify(result));
   for (const obs of result.observations) {
-    for (const ev of obs.asset.evidence) {
+    blobs.push(obs.observationId);
+    blobs.push(obs.provisionalId ?? "");
+    blobs.push(JSON.stringify(obs.asset));
+    if (obs.asset.metadata) blobs.push(JSON.stringify(obs.asset.metadata));
+    for (const reason of obs.asset.classificationReasons ?? []) {
+      blobs.push(reason);
+    }
+    for (const ev of obs.asset.evidence ?? []) {
       blobs.push(JSON.stringify(ev.notes ?? []));
       blobs.push(ev.sourceReference);
+      blobs.push(ev.contentFingerprint ?? "");
       if (ev.sharedProvenance) blobs.push(JSON.stringify(ev.sharedProvenance));
+      if (ev.confidenceBasis) blobs.push(JSON.stringify(ev.confidenceBasis));
     }
-    if (obs.asset.metadata) blobs.push(JSON.stringify(obs.asset.metadata));
   }
   for (const f of result.failures) {
     blobs.push(f.message);
+    blobs.push(f.code);
+    blobs.push(JSON.stringify(f));
   }
+  if (extras?.serializedReport) blobs.push(extras.serializedReport);
+  for (const log of extras?.logs ?? []) blobs.push(log);
+  for (const ex of extras?.exceptions ?? []) blobs.push(ex);
+  return blobs;
+}
+
+function secretLeakDetail(blob: string): string | null {
+  if (PRIVATE_KEY_RE.test(blob)) {
+    return "private key PEM leaked into observation/failure/report surface";
+  }
+  if (/"mac"\s*:\s*"[0-9a-f]{32,}"/i.test(blob)) {
+    return "custody MAC-like secret embedded in observation surface";
+  }
+  return null;
+}
+
+export function checkC6SecretSafety(
+  adapter: CollectorConformanceAdapter,
+  result: CollectorResult,
+  extras?: { serializedReport?: string; logs?: string[]; exceptions?: string[] },
+): CheckFinding {
+  const blocked = applicabilityBlocks(adapter, "C6_secret_safety");
+  if (blocked) return blocked;
+  const blobs = collectC6ScanBlobs(result, extras);
   for (const b of blobs) {
-    if (PRIVATE_KEY_RE.test(b)) {
-      return finding(
-        "C6_secret_safety",
-        adapter.collectorId,
-        false,
-        "private key PEM leaked into observation/failure surface",
-      );
-    }
-    if (/"mac"\s*:\s*"[0-9a-f]{32,}"/i.test(b)) {
-      return finding(
-        "C6_secret_safety",
-        adapter.collectorId,
-        false,
-        "custody MAC-like secret embedded in observation surface",
-      );
+    const leak = secretLeakDetail(b);
+    if (leak) {
+      return finding("C6_secret_safety", adapter.collectorId, false, leak);
     }
   }
   return finding(
     "C6_secret_safety",
     adapter.collectorId,
     true,
-    "no private-key PEM or custody MAC leak in observation surface",
+    "no private-key PEM or custody MAC leak across observation/failure/report surfaces",
   );
 }
 
@@ -523,23 +550,23 @@ export function checkC7ResourceSafety(
     );
   }
   const codes = oversizedResult.failures.map((f) => f.code);
-  const honest =
-    codes.includes("FILE_TOO_LARGE") ||
-    codes.includes("PRIVATE_KEY_REFUSED") ||
-    // Some collectors skip oversized silently via continue — require no crash and bounded obs.
-    oversizedResult.failures.some((f) => f.status === "partial" || f.status === "skipped");
-  // Accept: either explicit FILE_TOO_LARGE or zero observations from oversized-only roots with no crash.
-  const ok =
-    honest ||
-    (oversizedResult.observations.length === 0 &&
-      !oversizedResult.failures.some((f) => f.status === "failed"));
+  // Oversized-only roots must emit FILE_TOO_LARGE as partial/skipped with a stable reason.
+  // Silent zero-observation success is a C7 failure (COLLECT-04A / R4).
+  const honestBudget = oversizedResult.failures.some(
+    (f) =>
+      f.code === "FILE_TOO_LARGE" &&
+      (f.status === "partial" || f.status === "skipped") &&
+      typeof f.message === "string" &&
+      f.message.trim().length > 0,
+  );
+  const ok = honestBudget;
   return finding(
     "C7_resource_safety",
     adapter.collectorId,
     ok,
     ok
       ? `resource bounds respected (codes=${codes.join(",") || "none"})`
-      : `budget bypass suspected; codes=${codes.join(",")}`,
+      : `budget bypass or silent zero-obs; codes=${codes.join(",") || "none"} obs=${oversizedResult.observations.length}`,
   );
 }
 
@@ -590,8 +617,12 @@ export function checkC9FailurePartial(
 ): CheckFinding {
   const blocked = applicabilityBlocks(adapter, "C9_failure_partial");
   if (blocked) return blocked;
-  // Incomplete-as-complete: if observations empty due to no targets, must not claim via missing failures.
-  const hardOk = !emptyOrPartial.failures.some((f) => f.status === "failed" && f.code === "OK");
+  // Incomplete ≠ complete: fabricated success codes on failed/ok rows are dishonest.
+  const hardOk = !emptyOrPartial.failures.some(
+    (f) =>
+      (f.status === "failed" && f.code === "OK") ||
+      (f.status === "ok" && f.code === "OK" && emptyOrPartial.observations.length === 0),
+  );
   const hasHonestSignal =
     emptyOrPartial.failures.length > 0 ||
     emptyOrPartial.observations.length > 0;
@@ -619,7 +650,7 @@ export function checkC9FailurePartial(
     ok,
     ok
       ? `failure/partial semantics honest (failures=${emptyOrPartial.failures.length})`
-      : "incomplete result misreported",
+      : "incomplete result misreported as complete",
   );
 }
 

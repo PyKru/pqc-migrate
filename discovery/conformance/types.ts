@@ -111,6 +111,8 @@ export type ConformanceRunReport = {
   observationCount: number;
   failureCount: number;
   passed: boolean;
+  /** Present when harness temp-root cleanup failed (R5 — must be visible). */
+  cleanupError?: string;
 };
 
 export type MutantDefectId =

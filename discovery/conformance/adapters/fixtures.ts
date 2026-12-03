@@ -36,18 +36,6 @@ server {
 }
 `.trimStart();
 
-/** Minimal kubernetes.io/tls Secret YAML with a tiny bogus tls.crt base64 blob. */
-export const FIXTURE_K8S_TLS_SECRET = `
-apiVersion: v1
-kind: Secret
-metadata:
-  name: demo-tls
-type: kubernetes.io/tls
-data:
-  tls.crt: ${Buffer.from("not-a-real-cert-but-present").toString("base64")}
-  tls.key: ${Buffer.from("dummy").toString("base64")}
-`.trimStart();
-
 /** Source snippet with an intentional crypto API call pattern. */
 export const FIXTURE_SOURCE_TS = `
 import { createHash } from "node:crypto";

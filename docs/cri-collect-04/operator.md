@@ -7,7 +7,9 @@ npm ci
 npm run test:discovery:conformance
 ```
 
-Expected: **19** tests passed · offline · no network / cloud credentials / privileged modules.
+Expected: **26** tests passed (COLLECT-04A hardened suite) · offline · no network / cloud credentials / privileged modules.
+
+See also `docs/cri-collect-04a/` for R2–R5 + C6 residual remediation.
 
 ## What it proves
 
