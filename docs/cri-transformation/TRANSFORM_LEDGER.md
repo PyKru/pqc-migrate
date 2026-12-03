@@ -8,7 +8,7 @@
 | B27 tip (IR) | `bbf3ba7d857d9af248a22af9d1a28b0aa30bb3a2` → **PASS** |
 | B28 tip (IR) | `d09c1ba203585a024d4ac4bf2043d4f0a5654b16` → **PASS** |
 | B28 implementation | `11780ccf360cb613842ecc66a2391e429a019eae` |
-| B29 implementation | *(pending commit)* |
+| B29 implementation | `b7cfc80a088fa3fce6d92493cf39737b5cc5c390` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
