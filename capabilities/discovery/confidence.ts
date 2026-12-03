@@ -19,6 +19,7 @@ export type ConfidenceBand =
   | "ssh-host-key-parse"
   | "ssh-config-declared"
   | "k8s-tls-secret-parse"
+  | "tls-config-declared"
   | "source-api-call"
   | "source-api-reference"
   | "source-import-or-potential"
@@ -94,6 +95,12 @@ const BAND_TABLE: Record<
     confidence: 0.9,
     basis: [
       "X.509 parsed from kubernetes.io/tls Secret filesystem manifest tls.crt (not live API)",
+    ],
+  },
+  "tls-config-declared": {
+    confidence: 0.7,
+    basis: [
+      "TLS terminator configuration directives declared in filesystem config (not negotiated session, not cert parse)",
     ],
   },
   "source-api-call": {
@@ -182,6 +189,9 @@ export function calibrateConfidence(
     }
     case "kubernetes-tls":
       band = "k8s-tls-secret-parse";
+      break;
+    case "tls-config":
+      band = "tls-config-declared";
       break;
     case "source-code":
       band = bandForSourceCategory(input.detectionCategory);
