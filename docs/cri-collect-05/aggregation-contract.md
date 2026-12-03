@@ -1,0 +1,144 @@
+# CRI-COLLECT-05 — CBOM multi-observation aggregation contract
+
+| Field | Value |
+|---|---|
+| Status | Normative for bridge implementation |
+| Schema | CycloneDX **1.6** only — no version bump |
+| SoT | `capabilities/discovery/cbom-bridge.ts` + `cbom-aggregation.ts` |
+| Closes | CL-06 / K2-06 (first-bridged-only) |
+
+## 1. Distinct identities
+
+| Identity | Stable key | CBOM representation |
+|---|---|---|
+| **Source** | `collectionSourceKind` + `sourceReference` (+ optional `contentFingerprint`) | Per-evidence props; never rewritten into `EvidenceProvenance.sourceKind` |
+| **Observation** | `observationId` (inventory) | `pqcmigrate:evidence.{i}.observationId` when known; asset-level `pqcmigrate:observationIds` lists all |
+| **Asset** | `assetId` via `computeAssetId` | Component `bom-ref` = `pqcmigrate:discovery:{assetId}` |
+| **Evidence row** | Deterministic index `i` over sorted evidence (see §3) | Property namespace `pqcmigrate:evidence.{i}.*` |
+| **Provenance** | `sharedProvenance.id` | `pqcmigrate:evidence.{i}.sharedProvenanceId` when bridged |
+| **Relationship** | Evidence-backed `relatedAssetIds` / `signatureAlgorithmRef` only | `dependencies[].dependsOn` |
+| **Component** | `bom-ref` | Cryptographic-asset + companion algorithm components |
+
+Unbridged evidence (no `sharedProvenance`) **still emits** an evidence slot with `bridged=false`. Missing overlay ≠ forged and ≠ discard.
+
+## 2. Dedupe keys (export-time)
+
+| Entity | Dedupe key | Rule |
+|---|---|---|
+| Asset component | `bom-ref` | One component per inventory asset |
+| Algorithm companion | `algorithmBomRef(name)` | Shared across assets; no duplicate refs |
+| Evidence slot | Sorted evidence identity (§3) | All rows emitted; identical content still listed once per inventory row (inventory is SoT) |
+| Dependency edge | `(ref, dependsOn sorted unique)` | Only targets that exist as components |
+
+Export **must not** collapse multiple evidence rows into one property set.
+
+## 3. Deterministic evidence ordering
+
+For each asset, evidence is sorted ascending by tuple:
+
+1. `collectorId`
+2. `observedAt`
+3. `sourceReference`
+4. `contentFingerprint` (empty string if absent)
+5. `sharedProvenance?.id` (empty if unbridged)
+6. `method`
+7. stable tie-break: JSON of `{confidence, observationKind, collectionSourceKind}`
+
+Index `i` is `0..n-1` after sort. Component arrays and `dependencies` are ordered by `bom-ref` ascending. Re-running export on the same inventory yields byte-identical property ordering (idempotent).
+
+## 4. Per-evidence property emission
+
+For every evidence row `i` (bridged or not):
+
+| Property | Required when |
+|---|---|
+| `pqcmigrate:evidence.{i}.collectorId` | always |
+| `pqcmigrate:evidence.{i}.collectorVersion` | always |
+| `pqcmigrate:evidence.{i}.observationKind` | always |
+| `pqcmigrate:evidence.{i}.method` | always |
+| `pqcmigrate:evidence.{i}.sourceReference` | always |
+| `pqcmigrate:evidence.{i}.confidence` | always (ordinal band score — not elevated) |
+| `pqcmigrate:evidence.{i}.confidenceBand` | when present on row |
+| `pqcmigrate:evidence.{i}.bridged` | always (`true` \| `false`) |
+| `pqcmigrate:evidence.{i}.collectionSourceKind` | when present |
+| `pqcmigrate:evidence.{i}.contentFingerprint` | when present |
+| `pqcmigrate:evidence.{i}.observationId` | when mappable from `asset.observationIds` / notes — else omitted |
+| `pqcmigrate:evidence.{i}.sharedProvenanceId` | bridged |
+| `pqcmigrate:evidence.{i}.sharedProvenanceSourceKind` | bridged |
+| `pqcmigrate:evidence.{i}.sharedEvidenceTrustClass` | bridged — **verbatim**, never upgraded |
+| `pqcmigrate:evidence.{i}.sharedEvidenceDigestSha256` | bridged |
+
+Asset-level:
+
+| Property | Rule |
+|---|---|
+| `pqcmigrate:evidenceCount` | `n` = evidence.length |
+| `pqcmigrate:bridgedEvidenceCount` | count of bridged rows |
+| `pqcmigrate:observationIds` | all observation ids, stable join |
+| `pqcmigrate:confidence` | **Removed as max-collapse.** Emit `pqcmigrate:confidencePolicy=per-evidence-only` instead |
+| Legacy first-row aliases (`pqcmigrate:sharedProvenanceId` without index, …) | **Not emitted** — CL-06 defect path retired |
+
+HMAC / custody MAC secrets never appear in BOM properties.
+
+## 5. Relationships (evidence only)
+
+Allowed `dependsOn` edges:
+
+1. Asset → related asset when `relatedAssetIds` contains an id whose component exists in this document.
+2. Certificate asset → algorithm companion via `signatureAlgorithmRef` (ADV-DISC-001/008).
+
+Forbidden:
+
+- Inferring runtime / negotiated TLS relationships from static `tls-config` path strings.
+- Inventing cross-collector edges not present as `relatedAssetIds` or signature refs.
+- Elevating trust because multiple collectors agree.
+
+## 6. Trust / quarantine honesty
+
+| Input | Export behavior |
+|---|---|
+| Bridged `trustClass` | Copied verbatim per evidence slot |
+| Unbridged row | `bridged=false`; no invented `locally_reproducible` |
+| Conflicting trust classes across rows | All retained; no winner |
+| Quarantined / unknown research sources (out of Model B scope) | Not auto-trusted; not imported as certified |
+
+`provenanceImpliesCertification` remains `false`. Provenance ≠ INV-CUST CONFIRMED.
+
+## 7. Re-export / round-trip
+
+`discoveryInventoryToCbom(inventory)` is a pure function of the inventory. Re-export retains:
+
+- All evidence digests and provenance ids
+- All observation ids
+- Relationship refs that still resolve
+
+Ingest of discovery CBOM (`core/interop/cbom/ingest.ts`) continues to preserve `bom-ref` + namespaced properties; this mission does not invent a parallel ingest SoT.
+
+## 8. Schema compatibility analysis (no upgrade shortcut)
+
+| Option | Decision |
+|---|---|
+| Bump CycloneDX > 1.6 | **Rejected** — unnecessary for multi-evidence; breaks pin / ADV-DISC-008 |
+| Top-level `declarations.evidence` | Deferred — heavier semantic claim surface; not required to close CL-06 |
+| Component `evidence.occurrences` | Deferred — oriented to file occurrence identity, not Option A provenance |
+| Namespaced indexed properties on 1.6 | **Selected** — schema-valid (`properties` allow duplicate/custom names); preserves digests without schema fork |
+
+Official schema validation (`validateCbomAgainstOfficialSchema`) remains required for discovery-lab and adversarial fixtures.
+
+## 9. CLI preserve contract
+
+| Command | Flag | Behavior |
+|---|---|---|
+| `discovery run` | `--preserve-evidence` (default **on**) | CBOM side-car includes all evidence slots |
+| `discovery run` | `--no-preserve-evidence` | **Rejected** (exit ≠ 0) — cannot re-enable CL-06 discard |
+| `cbom from-inventory` | `--file` / `--out` | Re-export inventory → CBOM with full aggregation |
+| `cbom validate --schema` | unchanged | Authoritative 1.6 check |
+
+## 10. Acceptance probes (engineering)
+
+1. ≥10 evidence observations across ≥2 collectors on one synthetic multi-observation fixture — all slots present (CL-06).
+2. Two exports of same inventory → identical component/property ordering.
+3. Unbridged row retained with `bridged=false`.
+4. No `Math.max` confidence elevation at asset level.
+5. Official schema validate passes.
+6. No Model A/B merge; holds unchanged.
