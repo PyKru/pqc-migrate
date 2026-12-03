@@ -294,8 +294,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B64 follow-on (TX-P6-ASR tenth leaf extract — `phase-3-kickoff-gate`)
 
-`TX-P6-ASR` / `TX-B64-001` — tenth reversible Assurance leaf extract: SoT for Phase 3 kickoff readiness / authorization-gate lock moves to `capabilities/assurance/phase-3-kickoff-gate.ts`; `cvr/phase-3-kickoff-gate.ts` becomes a compatibility re-export. Kickoff readiness ≠ Phase 3 product authorization; does not emit `PHASE_3_AUTHORIZED` or reopen holds. Zero cross-package deps (node builtins only).
+`TX-P6-ASR` / `TX-B64-001` — tenth reversible Assurance leaf extract: SoT for Phase 3 kickoff readiness / authorization-gate lock moves to `capabilities/assurance/phase-3-kickoff-gate.ts`; `cvr/phase-3-kickoff-gate.ts` becomes a compatibility re-export. Kickoff readiness ≠ Phase 3 product authorization; does not emit `PHASE_3_AUTHORIZED` or reopen holds. Zero cross-package deps (node builtins only). **IR PASS** on `dc4405d`.
 
-## Next authorized slice (after B64 IR)
+## B65 follow-on (TX-P6-ASR eleventh leaf extract — `phase-3-residual-disposition`)
 
-Prefer next clean TX-P6-ASR leaf if READY (residual-disposition / authorization compose kickoff-gate; identity/evidence-broker are multi-file packages). If ASR clean leaves exhausted, start first clean TX-P7-RES leaf. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P6-ASR` / `TX-B65-001` — eleventh reversible Assurance leaf extract: SoT for Phase 3 residual disposition honesty lock moves to `capabilities/assurance/phase-3-residual-disposition.ts`; `cvr/phase-3-residual-disposition.ts` becomes a compatibility re-export. Residual honesty ≠ Phase 3 product authorization; does not emit `PHASE_3_AUTHORIZED` or reopen holds. Composes local `./phase-3-kickoff-gate`.
+
+## Next authorized slice (after B65 IR)
+
+Prefer next clean TX-P6-ASR leaf if READY (`phase-3-authorization` composes residual+kickoff; identity/evidence-broker are multi-file). If ASR clean leaves exhausted, start first clean TX-P7-RES leaf. Heavy-dep PQM and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

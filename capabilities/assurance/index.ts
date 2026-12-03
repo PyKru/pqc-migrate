@@ -1,5 +1,5 @@
 /**
- * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B64 leaves).
+ * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B65 leaves).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -22,6 +22,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_STORE_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_SERVICE_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_KICKOFF_GATE_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_RESIDUAL_DISPOSITION_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -34,6 +35,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_STORE,
   CRI_ASSURANCE_LEAF_EXTRACT_SERVICE,
   CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_KICKOFF_GATE,
+  CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_RESIDUAL_DISPOSITION,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -50,6 +52,7 @@ export type {
   CriAssuranceLeafExtractStoreStatus,
   CriAssuranceLeafExtractServiceStatus,
   CriAssuranceLeafExtractPhase3KickoffGateStatus,
+  CriAssuranceLeafExtractPhase3ResidualDispositionStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -177,6 +180,26 @@ export {
   parsePhase3ApprovalCheckbox,
 } from "./phase-3-kickoff-gate";
 export type { Phase3KickoffGateEvidence } from "./phase-3-kickoff-gate";
+
+/**
+ * B65 leaf extract — Phase 3 residual disposition honesty lock (N-CRCR6-01…04).
+ * Residual honesty ≠ Phase 3 product authorization; does not emit
+ * PHASE_3_AUTHORIZED or reopen holds.
+ */
+export {
+  PHASE3_RESIDUAL_DISPOSITION_SLICE,
+  PHASE3_RESIDUAL_DISPOSITION_HONESTY_STATUS,
+  PHASE3_RESIDUAL_DISPOSITION_RETENTION_STATUS,
+  PHASE3_RESIDUAL_IDS,
+  PHASE3_RESIDUAL_NON_CLAIMS,
+  buildPhase3ResidualDispositionEvidence,
+  phase3ResidualDispositionDigest,
+  assertPhase3ResidualDispositionEvidenceConsistent,
+} from "./phase-3-residual-disposition";
+export type {
+  Phase3ResidualId,
+  Phase3ResidualDispositionEvidence,
+} from "./phase-3-residual-disposition";
 
 /**
  * Honesty markers for CRI-00 / org-authoritative posture (blocked under EXTERNAL_HOLD).
