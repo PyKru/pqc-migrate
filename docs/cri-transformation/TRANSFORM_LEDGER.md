@@ -8,7 +8,7 @@
 | B50 tip (IR) | `8c1fa0645a7a4b10fde8c4fb592811c3c24ce125` → **PASS** |
 | B51 tip (IR) | `19197670c03483ffb04537f70c5a02f9dc1d3334` → **PASS** |
 | B51 implementation | `5f5dc1de3d441d3f7d53e9d7ce0100fc4143f9e2` |
-| B52 implementation | `PLACEHOLDER_B52_IMPL_SHA` |
+| B52 implementation | `ce86c2fce88aa8bcf3afbea2d84140443ecbc7e8` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
