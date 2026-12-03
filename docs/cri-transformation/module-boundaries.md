@@ -142,8 +142,16 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B27 follow-on (TX-P3-RI tenth leaf extract — `cri-05-authorization`)
 
-`TX-P3-RI` / `TX-B27-001` — tenth reversible leaf extract (same pattern): SoT for CRI-05 cryptographic agility authorization lock moves to `capabilities/ri/cri-05-authorization.ts`; `cri/cri-05-authorization.ts` becomes a compatibility re-export. Retains CRI-00 EXTERNAL_HOLD and A1 ADVANCED_NOT_COMPLETE honesty; does not authorize Phase 3 / BENCH / migration.
+`TX-P3-RI` / `TX-B27-001` — tenth reversible leaf extract (same pattern): SoT for CRI-05 cryptographic agility authorization lock moves to `capabilities/ri/cri-05-authorization.ts`; `cri/cri-05-authorization.ts` becomes a compatibility re-export. Retains CRI-00 EXTERNAL_HOLD and A1 ADVANCED_NOT_COMPLETE honesty; does not authorize Phase 3 / BENCH / migration. **IR PASS** on `bbf3ba7`.
 
-## Next authorized slice (after B27 IR)
+## Main sync before B28
+
+`git merge origin/main` → **Already up to date** at `d5cd12f` (PRs #42/#43 already present in Phase-0 baseline).
+
+## B28 follow-on (TX-P3-RI eleventh leaf extract — `cri-00-residual-disposition`)
+
+`TX-P3-RI` / `TX-B28-001` — eleventh reversible leaf extract (same pattern): SoT for CRI-00 residual disposition engineering honesty lock moves to `capabilities/ri/cri-00-residual-disposition.ts`; `cri/cri-00-residual-disposition.ts` becomes a compatibility re-export. Organizational disposition remains incomplete / EXTERNAL_HOLD; does not fabricate owner risk acceptances.
+
+## Next authorized slice (after B28 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

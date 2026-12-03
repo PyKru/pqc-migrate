@@ -1,5 +1,5 @@
 /**
- * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B27 leaves).
+ * CRI-RI capability façade (TX-P3-RI / CRI-TRANSFORM-01-B12 + B18–B28 leaves).
  *
  * Curated re-exports from existing `cri/` SoT, plus extracted leaves hosted
  * under this package. Intentionally **not** a `export * from "../../cri"`
@@ -18,6 +18,7 @@ export {
   CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE,
   CRI_TRANSFORM_RI_LEAF_CRI04_AUTH_SLICE,
   CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE,
+  CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE,
   CRI_RI_CAPABILITY_ID,
   CRI_RI_EXTRACTION,
   CRI_RI_LEAF_EXTRACT,
@@ -30,6 +31,7 @@ export {
   CRI_RI_LEAF_EXTRACT_CRI03_AUTH,
   CRI_RI_LEAF_EXTRACT_CRI04_AUTH,
   CRI_RI_LEAF_EXTRACT_CRI05_AUTH,
+  CRI_RI_LEAF_EXTRACT_CRI00_DISPOSITION,
 } from "./boundary";
 export type {
   CriRiExtractionStatus,
@@ -43,6 +45,7 @@ export type {
   CriRiLeafExtractCri03AuthStatus,
   CriRiLeafExtractCri04AuthStatus,
   CriRiLeafExtractCri05AuthStatus,
+  CriRiLeafExtractCri00DispositionStatus,
 } from "./boundary";
 
 /** B18 leaf extract — domain errors SoT now lives here. */
@@ -226,6 +229,30 @@ export {
   assertCri05ExecutionTreesPresent,
 } from "./cri-05-authorization";
 export type { Cri05AuthorizationEvidence } from "./cri-05-authorization";
+
+/** B28 leaf extract — CRI-00 residual disposition honesty SoT now lives here. */
+export {
+  CRI_00_INDEPENDENT_REVIEW_TIP,
+  CRI_00_INDEPENDENT_VERDICT,
+  CRI_00_RESIDUAL_DISPOSITION_STATUS,
+  CRI_00_ENGINEERING_DISPOSITION_STATUS,
+  CRI_00_TRACKING_STATUS,
+  CRI_00_ENGINEERING_SLICE,
+  CRI_00_FINDING_IDS,
+  CRI_00_FINDING_ENGINEERING_POSTURE,
+  CRI_00_INTERIM_RESTRICTIONS,
+  CRI_00_NON_CLAIMS,
+  CRI_00_PACK_DOCUMENTS,
+  CRI_00_EVIDENCE_PATH,
+  buildCri00ResidualDispositionEvidence,
+  cri00ResidualDispositionDigest,
+  readCri00DispositionEvidenceFile,
+  assertCri00DispositionEvidenceConsistent,
+} from "./cri-00-residual-disposition";
+export type {
+  Cri00FindingId,
+  Cri00ResidualDispositionEvidence,
+} from "./cri-00-residual-disposition";
 
 /** Shared-domain identity façades already hosted on cri. */
 export {
