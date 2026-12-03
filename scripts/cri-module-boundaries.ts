@@ -58,6 +58,8 @@ export const CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE =
   "CRI-TRANSFORM-01-B66" as const;
 export const CRI_TRANSFORM_ASSURANCE_LEAF_ORGANIZATIONAL_EXPOSURE_SLICE =
   "CRI-TRANSFORM-01-B70" as const;
+export const CRI_TRANSFORM_ASSURANCE_LEAF_EVIDENCE_BROKER_SLICE =
+  "CRI-TRANSFORM-01-B71" as const;
 export const CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE =
   "CRI-TRANSFORM-01-B16" as const;
 export const CRI_TRANSFORM_RESILIENCE_LEAF_MATURITY_SLICE =
@@ -243,7 +245,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "capabilities",
     capability: "CRI-RI",
     responsibility:
-      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18–B31: reversible leaves under capabilities/ri; B32–B42: discovery leaves with discovery/ compat re-exports; B43–B54: PQM leaves with migration/ compat re-exports; B55–B66: Assurance leaves with cvr/ compat re-exports; B70: Assurance organizational-exposure directory extract with cvr/ compat barrel; B67–B68: Resilience maturity + risk-engine leaves with engines/ compat re-exports; no mass moves.",
+      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18–B31: reversible leaves under capabilities/ri; B32–B42: discovery leaves with discovery/ compat re-exports; B43–B54: PQM leaves with migration/ compat re-exports; B55–B66: Assurance leaves with cvr/ compat re-exports; B70–B71: Assurance organizational-exposure + evidence-broker directory extracts with cvr/ compat barrels; B67–B68: Resilience maturity + risk-engine leaves with engines/ compat re-exports; no mass moves.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "capabilities/ri/boundary.ts",
@@ -354,6 +356,8 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "cvr/phase-3-authorization.ts",
       "capabilities/assurance/organizational-exposure/",
       "cvr/organizational-exposure/",
+      "capabilities/assurance/evidence-broker/",
+      "cvr/evidence-broker/",
       "capabilities/resilience_posture/boundary.ts",
       "capabilities/resilience_posture/index.ts",
       "capabilities/resilience_posture/maturity.ts",
@@ -413,6 +417,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/asr-leaf-phase3-residual-disposition-extract.test.ts",
       "tests/unit/cri-transform/asr-leaf-phase3-authorization-extract.test.ts",
       "tests/unit/cri-transform/asr-leaf-organizational-exposure-extract.test.ts",
+      "tests/unit/cri-transform/asr-leaf-evidence-broker-extract.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
       "tests/unit/cri-transform/resilience-posture-facade.test.ts",
       "tests/unit/cri-transform/res-leaf-maturity-extract.test.ts",
@@ -437,6 +442,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "cvr/research/",
       "cvr/identity/",
       "cvr/evidence-broker/",
+      "capabilities/assurance/evidence-broker/",
       "cvr/errors.ts",
       "capabilities/assurance/errors.ts",
       "cvr/ids.ts",
@@ -614,6 +620,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/asr-leaf-phase3-residual-disposition-extract.test.ts",
       "tests/unit/cri-transform/asr-leaf-phase3-authorization-extract.test.ts",
       "tests/unit/cri-transform/asr-leaf-organizational-exposure-extract.test.ts",
+      "tests/unit/cri-transform/asr-leaf-evidence-broker-extract.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
       "tests/unit/cri-transform/resilience-posture-facade.test.ts",
       "tests/unit/cri-transform/res-leaf-maturity-extract.test.ts",
@@ -1539,7 +1546,7 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
       "assuranceFacadeRewritesVerdicts",
     ],
     notes:
-      "TX-P6-ASR first slice + B55–B66 leaves + B70 organizational-exposure directory extract with cvr/ compat re-exports. Preserves evidence isolation/identity/auth; no verdict rewrite.",
+      "TX-P6-ASR first slice + B55–B66 leaves + B70–B71 organizational-exposure/evidence-broker directory extracts with cvr/ compat re-exports. Preserves evidence isolation/identity/auth; no verdict rewrite.",
     targetHint: "capabilities/assurance/",
   },
   {
@@ -1708,6 +1715,17 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     ],
     notes:
       "B70 directory-extract SoT for organizational asset matching; cvr/organizational-exposure/ is compatibility barrel only. Technical scope ≠ organizational exposure. Does not weaken isolation/identity/auth, rewrite verdicts, reopen EXTERNAL_HOLD, or invent owners. Not a mass move.",
+    targetHint: "capabilities/assurance/",
+  },
+  {
+    concept: "cri-assurance-evidence-broker-leaf",
+    path: "capabilities/assurance/evidence-broker/auth.ts",
+    symbols: [
+      "signBrokerRequest",
+      "verifyBrokerRequest",
+    ],
+    notes:
+      "B71 directory-extract SoT for evidence-broker IPC auth + custody; cvr/evidence-broker/ is compatibility barrel only. Preserves evidence isolation; does not rewrite verdicts, reopen EXTERNAL_HOLD, or invent owners. Not a mass move.",
     targetHint: "capabilities/assurance/",
   },
   {
@@ -2231,6 +2249,7 @@ function main(): void {
       CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_RESIDUAL_DISPOSITION_SLICE,
       CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE,
       CRI_TRANSFORM_ASSURANCE_LEAF_ORGANIZATIONAL_EXPOSURE_SLICE,
+      CRI_TRANSFORM_ASSURANCE_LEAF_EVIDENCE_BROKER_SLICE,
       CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE,
       CRI_TRANSFORM_RESILIENCE_LEAF_MATURITY_SLICE,
       CRI_TRANSFORM_RESILIENCE_LEAF_RISK_ENGINE_SLICE,
@@ -2288,7 +2307,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_ERRORS_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_IDS_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_STATE_MACHINE_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_TYPES_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_HISTORY_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_APPROVAL_BINDING_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_INVARIANTS_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_STORE_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_SERVICE_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_KICKOFF_GATE_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_RESIDUAL_DISPOSITION_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_ORGANIZATIONAL_EXPOSURE_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_RESILIENCE_LEAF_MATURITY_SLICE}+${CRI_TRANSFORM_RESILIENCE_LEAF_RISK_ENGINE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}+${CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE}+${CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE}+${CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI04_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE}+${CRI_TRANSFORM_RI_LEAF_INGEST_SCALE_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTERNAL_HOLD_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_IDENTITY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_INVENTORY_CUSTODY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_TYPES_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CBOM_BRIDGE_SLICE}+${CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE}+${CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE}+${CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE}+${CRI_TRANSFORM_PQM_LEAF_PLANNING_SLICE}+${CRI_TRANSFORM_PQM_LEAF_DEPENDENCY_MAP_SLICE}+${CRI_TRANSFORM_PQM_LEAF_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_PQM_LEAF_ROLLBACK_SLICE}+${CRI_TRANSFORM_PQM_LEAF_VALIDATION_SLICE}+${CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE}+${CRI_TRANSFORM_PQM_LEAF_TARGETS_SLICE}+${CRI_TRANSFORM_PQM_LEAF_READINESS_TYPES_SLICE}+${CRI_TRANSFORM_PQM_LEAF_VALIDATION_SUITE_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_ERRORS_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_IDS_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_STATE_MACHINE_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_TYPES_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_HISTORY_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_APPROVAL_BINDING_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_INVARIANTS_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_STORE_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_SERVICE_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_KICKOFF_GATE_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_RESIDUAL_DISPOSITION_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_ORGANIZATIONAL_EXPOSURE_SLICE}+${CRI_TRANSFORM_ASSURANCE_LEAF_EVIDENCE_BROKER_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_RESILIENCE_LEAF_MATURITY_SLICE}+${CRI_TRANSFORM_RESILIENCE_LEAF_RISK_ENGINE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}+${CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE}+${CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE}+${CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI04_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE}+${CRI_TRANSFORM_RI_LEAF_INGEST_SCALE_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTERNAL_HOLD_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_IDENTITY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_TLS_SEMANTICS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_INVENTORY_CUSTODY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_TYPES_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CBOM_BRIDGE_SLICE}+${CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE}+${CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE}+${CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE}+${CRI_TRANSFORM_PQM_LEAF_PLANNING_SLICE}+${CRI_TRANSFORM_PQM_LEAF_DEPENDENCY_MAP_SLICE}+${CRI_TRANSFORM_PQM_LEAF_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_PQM_LEAF_ROLLBACK_SLICE}+${CRI_TRANSFORM_PQM_LEAF_VALIDATION_SLICE}+${CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE}+${CRI_TRANSFORM_PQM_LEAF_TARGETS_SLICE}+${CRI_TRANSFORM_PQM_LEAF_READINESS_TYPES_SLICE}+${CRI_TRANSFORM_PQM_LEAF_VALIDATION_SUITE_SLICE}: OK`,
   );
 }
 

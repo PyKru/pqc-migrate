@@ -1,6 +1,6 @@
 /**
  * CRI-Assurance capability façade (TX-P6-ASR / CRI-TRANSFORM-01-B15 + B55–B66
- * leaves + B70 organizational-exposure directory extract).
+ * leaves + B70–B71 multi-file directory extracts).
  *
  * Curated re-exports from existing `cvr/` SoT (+ shared assurance-boundary text),
  * plus extracted leaves hosted under this package. Intentionally **not** a
@@ -26,6 +26,7 @@ export {
   CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_RESIDUAL_DISPOSITION_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_PHASE3_AUTHORIZATION_SLICE,
   CRI_TRANSFORM_ASSURANCE_LEAF_ORGANIZATIONAL_EXPOSURE_SLICE,
+  CRI_TRANSFORM_ASSURANCE_LEAF_EVIDENCE_BROKER_SLICE,
   CRI_ASSURANCE_CAPABILITY_ID,
   CRI_ASSURANCE_EXTRACTION,
   CRI_ASSURANCE_LEAF_EXTRACT_ERRORS,
@@ -41,6 +42,7 @@ export {
   CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_RESIDUAL_DISPOSITION,
   CRI_ASSURANCE_LEAF_EXTRACT_PHASE3_AUTHORIZATION,
   CRI_ASSURANCE_LEAF_EXTRACT_ORGANIZATIONAL_EXPOSURE,
+  CRI_ASSURANCE_LEAF_EXTRACT_EVIDENCE_BROKER,
   assuranceFacadeWeakensEvidenceIsolation,
   assuranceFacadeWeakensIdentityAuth,
   assuranceFacadeRewritesVerdicts,
@@ -60,6 +62,7 @@ export type {
   CriAssuranceLeafExtractPhase3ResidualDispositionStatus,
   CriAssuranceLeafExtractPhase3AuthorizationStatus,
   CriAssuranceLeafExtractOrganizationalExposureStatus,
+  CriAssuranceLeafExtractEvidenceBrokerStatus,
 } from "./boundary";
 
 /** B55 leaf extract — CVR domain error taxonomy (not a verdict rewrite). */
@@ -96,14 +99,17 @@ export {
   ASSURANCE_BOUNDARY_FLAGS,
 } from "../../shared/domain/evidence/assurance-boundary";
 
-/** Evidence broker — auth + content-addressed store (isolation preserved). */
+/**
+ * B71 directory extract — evidence broker auth + content-addressed store
+ * (isolation preserved; not a verdict rewrite).
+ */
 export {
   signBrokerRequest,
   verifyBrokerRequest,
   EvidenceBrokerClient,
   EvidenceObjectStore,
   sha256Hex,
-} from "../../cvr/evidence-broker";
+} from "./evidence-broker";
 export type {
   BrokerConfig,
   BrokerOp,
@@ -111,7 +117,7 @@ export type {
   BrokerResponse,
   EvidenceManifest,
   VerifiedSnapshot,
-} from "../../cvr/evidence-broker";
+} from "./evidence-broker";
 
 /** Reviewer identity / authorization — do not bypass these gates. */
 export {
