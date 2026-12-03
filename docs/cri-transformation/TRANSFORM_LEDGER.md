@@ -8,7 +8,7 @@
 | B76 tip (IR) | `14355b6dbfe6b69308b64b863a22cc3aca059139` → **PASS** |
 | B77 tip (IR) | `3f2c739e5090b297f4d649e089e1c97665e7d115` → **PASS** |
 | B77 implementation | `bda9df68631753ede5e1fff593de25286e551652` |
-| B78 implementation | `PLACEHOLDER_B78_IMPL` |
+| B78 implementation | `36cccac15c6b932b247daa8e5f5206a144dad6a2` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
