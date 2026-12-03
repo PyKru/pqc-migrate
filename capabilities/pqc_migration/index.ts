@@ -1,15 +1,16 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B53 leaves).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B54 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
  * `export * from "../../migration"` barrel.
  *
  * This façade surfaces **planning + assessment + Model A inventory labels +
- * rollback guidance + round-trip validation proof + checkpoint verify +
- * target workflow plans + readiness evidence types** only. Execution / cutover
- * APIs (`migration/execution`) and full recovery backup / orchestrator resume
- * stay off the façade surface — planning ≠ execution ≠ production cutover.
+ * rollback guidance + round-trip validation proof + validation suite +
+ * checkpoint verify + target workflow plans + readiness evidence types** only.
+ * Execution / cutover APIs (`migration/execution`) and full recovery backup /
+ * orchestrator resume stay off the façade surface — planning ≠ execution ≠
+ * production cutover.
  */
 
 export {
@@ -25,6 +26,7 @@ export {
   CRI_TRANSFORM_PQM_LEAF_RECOVERY_SLICE,
   CRI_TRANSFORM_PQM_LEAF_TARGETS_SLICE,
   CRI_TRANSFORM_PQM_LEAF_READINESS_TYPES_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_VALIDATION_SUITE_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
@@ -38,6 +40,7 @@ export {
   CRI_PQM_LEAF_EXTRACT_RECOVERY,
   CRI_PQM_LEAF_EXTRACT_TARGETS,
   CRI_PQM_LEAF_EXTRACT_READINESS_TYPES,
+  CRI_PQM_LEAF_EXTRACT_VALIDATION_SUITE,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -55,6 +58,7 @@ export type {
   CriPqmLeafExtractRecoveryStatus,
   CriPqmLeafExtractTargetsStatus,
   CriPqmLeafExtractReadinessTypesStatus,
+  CriPqmLeafExtractValidationSuiteStatus,
 } from "./boundary";
 
 /** B48 leaf extract — dual-inventory Model A labels (no Model B merge; ADR 0002). */
@@ -153,6 +157,10 @@ export { rollbackGuidance } from "./rollback";
 
 /** B50 leaf extract — lab/interop round-trip proof (not a cutover grant). */
 export { roundTripProof } from "./validation";
+
+/** B54 leaf extract — expanded validation suite report (not a cutover grant). */
+export { runValidationSuite } from "./validation-suite";
+export type { ValidationSuiteReport } from "./validation-suite";
 
 /** B51 leaf extract — checkpoint verify only (not backup/orchestrator resume cutover). */
 export { verifyCheckpointRestore } from "./recovery";

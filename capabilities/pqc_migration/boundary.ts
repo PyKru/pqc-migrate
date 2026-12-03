@@ -1,6 +1,6 @@
 /**
  * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first
- * slice + B43–B53 reversible leaves).
+ * slice + B43–B54 reversible leaves).
  *
  * B14 established the package boundary + façade. B43+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `migration/`
@@ -36,6 +36,8 @@ export const CRI_TRANSFORM_PQM_LEAF_TARGETS_SLICE =
   "CRI-TRANSFORM-01-B52" as const;
 export const CRI_TRANSFORM_PQM_LEAF_READINESS_TYPES_SLICE =
   "CRI-TRANSFORM-01-B53" as const;
+export const CRI_TRANSFORM_PQM_LEAF_VALIDATION_SUITE_SLICE =
+  "CRI-TRANSFORM-01-B54" as const;
 
 export const CRI_PQM_CAPABILITY_ID = "CRI-PQM" as const;
 
@@ -297,6 +299,28 @@ export const CRI_PQM_LEAF_EXTRACT_READINESS_TYPES = {
 
 export type CriPqmLeafExtractReadinessTypesStatus =
   typeof CRI_PQM_LEAF_EXTRACT_READINESS_TYPES.status;
+export const CRI_PQM_LEAF_EXTRACT_VALIDATION_SUITE = {
+  slice: CRI_TRANSFORM_PQM_LEAF_VALIDATION_SUITE_SLICE,
+  ledgerTask: "TX-P5-PQM",
+  batchId: "TX-B54-001",
+  capabilityId: CRI_PQM_CAPABILITY_ID,
+  moduleId: "validation-suite",
+  fromPath: "migration/validation/suite.ts",
+  toPath: "capabilities/pqc_migration/validation-suite.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+  /** Lab/interop suite report is not a production cutover grant. */
+  suiteImpliesCutover: false,
+  /** Suite does not authorize production migrate / key rotation. */
+  suiteAuthorizesProductionMigration: false,
+} as const;
+
+export type CriPqmLeafExtractValidationSuiteStatus =
+  typeof CRI_PQM_LEAF_EXTRACT_VALIDATION_SUITE.status;
 
 /** Hard-false helpers for cross-capability consumers. */
 export function planningImpliesExecution(

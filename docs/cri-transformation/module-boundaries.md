@@ -250,8 +250,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B53 follow-on (TX-P5-PQM eleventh leaf extract — `readiness-types`)
 
-`TX-P5-PQM` / `TX-B53-001` — eleventh reversible PQM leaf extract: SoT for readiness demo evidence type shapes moves to `capabilities/pqc_migration/readiness-types.ts`; `migration/readiness/types.ts` becomes a compatibility re-export. Types ≠ production readiness / fleet orchestration. `bind-assurance` + `run-demo` remain under `migration/readiness/`.
+`TX-P5-PQM` / `TX-B53-001` — eleventh reversible PQM leaf extract: SoT for readiness demo evidence type shapes moves to `capabilities/pqc_migration/readiness-types.ts`; `migration/readiness/types.ts` becomes a compatibility re-export. Types ≠ production readiness / fleet orchestration. `bind-assurance` + `run-demo` remain under `migration/readiness/`. **IR PASS** on `1d53733`.
 
-## Next authorized slice (after B53 IR)
+## B54 follow-on (TX-P5-PQM twelfth leaf extract — `validation-suite`)
 
-Prefer next reversible single-module extraction under PQM (readiness bind-assurance / estate / pilot) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B54-001` — twelfth reversible PQM leaf extract: SoT for expanded validation suite moves to `capabilities/pqc_migration/validation-suite.ts`; `migration/validation/suite.ts` becomes a compatibility re-export. Lab/interop suite ≠ production cutover. Composes local validation leaf + core/infrastructure.
+
+## Next authorized slice (after B54 IR)
+
+Prefer next clean TX-P5-PQM leaf if any remain READY; otherwise first clean TX-P6-ASR leaf. Heavy-dep PQM (bind-assurance / estate / pilot / orchestration / execution) and discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
