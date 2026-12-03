@@ -1,10 +1,10 @@
 /**
  * CRI-PQM capability package boundary (CRI-TRANSFORM-01-B14 / TX-P5-PQM first
- * slice + B43–B54 reversible leaves).
+ * slice + B43–B54 + B75 reversible leaves).
  *
  * B14 established the package boundary + façade. B43+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `migration/`
- * paths.
+ * paths. B75 begins isolatable heavy-dep PQM leaves (pilot).
  *
  * Normative separations for this slice:
  * - **Planning ≠ execution**
@@ -38,6 +38,8 @@ export const CRI_TRANSFORM_PQM_LEAF_READINESS_TYPES_SLICE =
   "CRI-TRANSFORM-01-B53" as const;
 export const CRI_TRANSFORM_PQM_LEAF_VALIDATION_SUITE_SLICE =
   "CRI-TRANSFORM-01-B54" as const;
+export const CRI_TRANSFORM_PQM_LEAF_PILOT_SLICE =
+  "CRI-TRANSFORM-01-B75" as const;
 
 export const CRI_PQM_CAPABILITY_ID = "CRI-PQM" as const;
 
@@ -321,6 +323,28 @@ export const CRI_PQM_LEAF_EXTRACT_VALIDATION_SUITE = {
 
 export type CriPqmLeafExtractValidationSuiteStatus =
   typeof CRI_PQM_LEAF_EXTRACT_VALIDATION_SUITE.status;
+export const CRI_PQM_LEAF_EXTRACT_PILOT = {
+  slice: CRI_TRANSFORM_PQM_LEAF_PILOT_SLICE,
+  ledgerTask: "TX-P5-PQM",
+  batchId: "TX-B75-001",
+  capabilityId: CRI_PQM_CAPABILITY_ID,
+  moduleId: "pilot",
+  fromPath: "migration/pilot/validate.ts",
+  toPath: "capabilities/pqc_migration/pilot.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+  /** Lab/pilot estate validation is not a production cutover grant. */
+  pilotImpliesCutover: false,
+  /** Pilot does not authorize production migrate / key rotation. */
+  pilotAuthorizesProductionMigration: false,
+} as const;
+
+export type CriPqmLeafExtractPilotStatus =
+  typeof CRI_PQM_LEAF_EXTRACT_PILOT.status;
 
 /** Hard-false helpers for cross-capability consumers. */
 export function planningImpliesExecution(

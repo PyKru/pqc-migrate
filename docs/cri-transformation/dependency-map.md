@@ -89,6 +89,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Assurance identity leaf (B72) | `capabilities/assurance/identity/` SoT; `cvr/identity/` compatibility barrel (directory extract; identity/auth gates preserved; not mass move) | `capabilities/assurance/` |
 | CRI-Assurance exposure leaf (B73) | `capabilities/assurance/exposure/` SoT; `cvr/exposure/` compatibility barrel (directory extract; not mass move) | `capabilities/assurance/` |
 | CRI-Assurance research leaf (B74) | `capabilities/assurance/research/` SoT; `cvr/research/` compatibility barrel (last deferred multi-file ASR; not mass move) | `capabilities/assurance/` |
+| CRI-PQM pilot leaf (B75) | `capabilities/pqc_migration/pilot.ts` SoT; `migration/pilot/validate.ts` compatibility re-export (first isolatable heavy-dep PQM; not mass move) | `capabilities/pqc_migration/` |
 | CRI-Resilience / posture capability façade (TX-P7-RES) | `capabilities/resilience_posture/` → risk-posture + maturity leaf + `migration/assessment` SoT (not certification) | `capabilities/resilience_posture/` |
 | CRI-Resilience maturity leaf (B67) | `capabilities/resilience_posture/maturity.ts` SoT; `engines/risk/maturity.ts` compatibility re-export (maturity ≠ certification) | `capabilities/resilience_posture/` |
 | CRI-Resilience risk-engine leaf (B68) | `capabilities/resilience_posture/risk-engine.ts` SoT; `engines/risk/index.ts` compatibility re-export (risk engine ≠ certification/cutover) | `capabilities/resilience_posture/` |
@@ -225,4 +226,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B71 tip (`123f77e` / feat `7fa2179`) | **525** | + `cvr→capabilities` evidence-broker compat; façade retarget off cvr (−2); net +5 (TX-P6-ASR second multi-file directory extract) |
 | B72 tip (`bfd63b2` / feat `51f597b`) | **537** | + `cvr→capabilities` identity compat; façade retarget off cvr (−2); + capabilities→cvr research integrity-gate; net +12 (TX-P6-ASR third multi-file directory extract) |
 | B73 tip (`ae7064e` / feat `bbddaa6`) | **550** | + `cvr→capabilities` exposure compat; + capabilities→cvr research pipeline; net +13 (TX-P6-ASR fourth multi-file directory extract) |
-| B74 tip (expected) | **560** | + `cvr→capabilities` research compat; local identity/exposure research retarget (−2 capabilities→cvr); net +10 (TX-P6-ASR last deferred multi-file directory extract) |
+| B74 tip (`408d0d4` / feat `95e7bab`) | **560** | + `cvr→capabilities` research compat; local identity/exposure research retarget (−2 capabilities→cvr); net +10 (TX-P6-ASR last deferred multi-file directory extract) |
+| B75 tip (expected) | **564** | + `migration→capabilities` pilot compat; + capabilities→migration execution/orchestration; + core/infra pilot deps; net +4 (TX-P5-PQM first isolatable heavy-dep leaf) |

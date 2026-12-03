@@ -1,5 +1,6 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B54 leaves).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B54 + B75
+ * leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -7,10 +8,11 @@
  *
  * This façade surfaces **planning + assessment + Model A inventory labels +
  * rollback guidance + round-trip validation proof + validation suite +
- * checkpoint verify + target workflow plans + readiness evidence types** only.
- * Execution / cutover APIs (`migration/execution`) and full recovery backup /
- * orchestrator resume stay off the façade surface — planning ≠ execution ≠
- * production cutover.
+ * checkpoint verify + target workflow plans + readiness evidence types +
+ * lab pilot validation** only. Execution / cutover APIs
+ * (`migration/execution`) and full recovery backup / orchestrator resume stay
+ * off the façade surface — planning ≠ execution ≠ production cutover.
+ * Pilot validation ≠ production cutover / migrate authorization.
  */
 
 export {
@@ -27,6 +29,7 @@ export {
   CRI_TRANSFORM_PQM_LEAF_TARGETS_SLICE,
   CRI_TRANSFORM_PQM_LEAF_READINESS_TYPES_SLICE,
   CRI_TRANSFORM_PQM_LEAF_VALIDATION_SUITE_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_PILOT_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
@@ -41,6 +44,7 @@ export {
   CRI_PQM_LEAF_EXTRACT_TARGETS,
   CRI_PQM_LEAF_EXTRACT_READINESS_TYPES,
   CRI_PQM_LEAF_EXTRACT_VALIDATION_SUITE,
+  CRI_PQM_LEAF_EXTRACT_PILOT,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -59,6 +63,7 @@ export type {
   CriPqmLeafExtractTargetsStatus,
   CriPqmLeafExtractReadinessTypesStatus,
   CriPqmLeafExtractValidationSuiteStatus,
+  CriPqmLeafExtractPilotStatus,
 } from "./boundary";
 
 /** B48 leaf extract — dual-inventory Model A labels (no Model B merge; ADR 0002). */
@@ -185,3 +190,7 @@ export type {
   ReadinessAssuranceBinding,
   MigrationReadinessReport,
 } from "./readiness-types";
+
+/** B75 leaf extract — lab/pilot estate validation (not a cutover grant). */
+export { runPilotValidation } from "./pilot";
+export type { PilotValidationResult } from "./pilot";

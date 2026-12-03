@@ -5,10 +5,10 @@
 | Mandate | **CRI-TRANSFORM-01** |
 | Repository | `pqc-migrate` (rename to `cri` = final milestone only) |
 | Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
-| B72 tip (IR) | `bfd63b2cfd4d51a4350e9bcd66fbb9f5809a928e` → **PASS** |
 | B73 tip (IR) | `ae7064e14fa690c7afb7af064d5422a1c91a9c41` → **PASS** |
-| B73 implementation | `bbddaa6471bd3cdc53e3ccc726a528edd2438bb2` |
+| B74 tip (IR) | `408d0d4f8bef48d07039129f1b57768e0c57f245` → **PASS** |
 | B74 implementation | `95e7bab4738985d160ce2f769ba1b30af844833a` |
+| B75 implementation | `PLACEHOLDER_B75_IMPL` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
@@ -21,11 +21,11 @@ CRI-00 EXTERNAL_HOLD · **product** Phase 3 / BENCH-03 / BENCH-04 `NOT_AUTHORIZE
 
 ---
 
-## Milestone — B01–B73 verified
+## Milestone — B01–B74 verified
 
-Shared domain seeds + capability façades + `apps/cli` + RI leaves + discovery leaves through `cbom-bridge` + PQM leaves through `validation-suite` + Assurance leaves through `phase-3-authorization` + Resilience maturity + risk-engine + multi-file ASR (`organizational-exposure`, `evidence-broker`, `identity`, `exposure`) are **VERIFIED**. Tip at B73 IR: `ae7064e` (edges **550** / Phase-0 **352**). L-TX-B41-01 remains **CLOSED**. **TX-DEP-006** remains **CLOSED**. TX-P7-RES clean reversible leaves remain exhausted.
+Shared domain seeds + capability façades + `apps/cli` + RI leaves + discovery leaves through `cbom-bridge` + PQM leaves through `validation-suite` + Assurance leaves through `research` (B70–B74 multi-file directory extracts) + Resilience maturity + risk-engine are **VERIFIED**. Tip at B74 IR: `408d0d4` (edges **560** / Phase-0 **352**). L-TX-B41-01 remains **CLOSED**. **TX-DEP-006** remains **CLOSED**. TX-P7-RES clean reversible leaves remain exhausted. Deferred multi-file ASR packages exhausted.
 
-B74 completes deferred multi-file **TX-P6-ASR** with the last package (`research/`). Heavy-dep PQM and discovery collectors/ stay deferred. Shared `risk-posture` remains shared-domain SoT.
+B75 begins authorized isolatable heavy-dep **TX-P5-PQM** with the smallest safely reversible candidate (`pilot/` — 120-line single file). Remaining heavy-dep: bind-assurance / estate / orchestration / execution. Shared `risk-posture` remains shared-domain SoT. Discovery collectors/ stay deferred.
 
 ### Limitations
 
@@ -39,14 +39,14 @@ B74 completes deferred multi-file **TX-P6-ASR** with the last package (`research
 
 | Task ID | Review / notes | Status |
 |---|---|---|
-| TX-P0-001…002 | Phase-0 **352**; tip B73 **550** / B74 **560** (+10) | `VERIFIED_WITH_LIMITATIONS` |
+| TX-P0-001…002 | Phase-0 **352**; tip B74 **560** / B75 **564** (+4) | `VERIFIED_WITH_LIMITATIONS` |
 | TX-P0-003 | Dual inventory labels only (ADR 0002); merge deferred | `DISCOVERED` |
-| TX-B01-* … TX-B73-001 | Shared domain + façades + apps/cli + RI + discovery + PQM + Assurance through exposure + Resilience; B69 RES exhaustion status | `VERIFIED` |
+| TX-B01-* … TX-B74-001 | Shared domain + façades + apps/cli + RI + discovery + PQM through validation-suite + Assurance through research + Resilience; B69 RES exhaustion; B70–B74 multi-file ASR | `VERIFIED` |
 | TX-P3-RI | `capabilities/ri` façade + leaves through external-hold-scaffolding | `IN_PROGRESS` |
 | TX-P4-DISC | Discovery façade + leaves through cbom-bridge; collectors remain | `IN_PROGRESS` |
-| TX-P5-PQM … TX-P6-ASR | PQM leaves through validation-suite; Assurance façade + leaves + B70–B74 multi-file directory extracts | `IN_PROGRESS` |
+| TX-P5-PQM … TX-P6-ASR | PQM leaves through validation-suite + B75 heavy-dep pilot; Assurance façade + leaves + B70–B74 multi-file directory extracts (exhausted) | `IN_PROGRESS` |
 | TX-P7-RES | Resilience façade + maturity + risk-engine; **clean reversible leaves exhausted** (shared risk-posture stays shared SoT) | `VERIFIED_WITH_LIMITATIONS` |
-| TX-B74-001 | Last deferred multi-file ASR directory extract: `cvr/research/` → `capabilities/assurance/research/` | `IMPLEMENTED_PENDING_REVIEW` |
+| TX-B75-001 | First isolatable heavy-dep PQM leaf: `migration/pilot/validate.ts` → `capabilities/pqc_migration/pilot.ts` | `IMPLEMENTED_PENDING_REVIEW` |
 | TX-DEP-006 | `cvr→migration` cleared by B62 — **CLOSED** | `CLOSED` |
 | TX-HOLD-* / TX-RENAME | Mandate holds / rename | `NOT_AUTHORIZED` / `DEFERRED` |
 
@@ -56,15 +56,15 @@ B74 completes deferred multi-file **TX-P6-ASR** with the last package (`research
 
 | Batch | Tip | IR |
 |---|---|---|
-| B01–B72 | prior tips | PASS / PASS_WITH_LIMITATIONS |
-| B73 | `ae7064e` | **PASS** |
+| B01–B73 | prior tips | PASS / PASS_WITH_LIMITATIONS |
+| B74 | `408d0d4` | **PASS** |
 
-### B74 (this tip — pending IR)
+### B75 (this tip — pending IR)
 
 | Field | Value |
 |---|---|
-| Batch ID | **CRI-TRANSFORM-01-B74** |
-| Scope | TX-P6-ASR **last deferred multi-file directory extract**: move `cvr/research/` SoT into `capabilities/assurance/research/`; leave compatibility barrel + deep-path re-exports at `cvr/research/`. Research intelligence (ingest / integrity / extract / normalize / assess / scope / pipeline / demo) only — does not weaken evidence isolation / identity / auth, rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or expand Phase 3 product scope. Prior leaves retarget local `../research/` imports. Same symbol identity before/after. Cohesive directory extract — **not** a mass move. Holds unchanged. |
-| Out of scope | Mass moves; dual-inventory merge; product rename; Phase-3 / hold reopen; resolving EXTERNAL_HOLD; inventing ACCEPTED_RISK owners; verdict rewrite / CVR weaken; heavy-dep PQM; discovery collectors/; shared `risk-posture` relocation. |
+| Batch ID | **CRI-TRANSFORM-01-B75** |
+| Scope | TX-P5-PQM **first isolatable heavy-dep leaf**: move `migration/pilot/validate.ts` SoT into `capabilities/pqc_migration/pilot.ts`; leave compatibility re-export at old path. Smallest safely reversible among B69 ranking (bind-assurance / estate / pilot / orchestration / execution) — single 120-line file; deferred deps stay under `migration/execution` + `migration/orchestration`. Lab/pilot estate validation only — does not authorize production migrate / cutover. Same symbol identity before/after. Holds unchanged. |
+| Out of scope | Mass moves; dual-inventory merge; product rename; Phase-3 / hold reopen; resolving EXTERNAL_HOLD; inventing ACCEPTED_RISK owners; verdict rewrite / CVR weaken; remaining heavy-dep PQM (bind-assurance / estate / orchestration / execution); discovery collectors/; shared `risk-posture` relocation. |
 
-Update after Independent Review of B74.
+Update after Independent Review of B75.

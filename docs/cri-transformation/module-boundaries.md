@@ -334,8 +334,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B74 follow-on (TX-P6-ASR last deferred multi-file directory extract — `research`)
 
-`TX-P6-ASR` / `TX-B74-001` — last deferred multi-file Assurance directory extract: SoT for research intelligence moves to `capabilities/assurance/research/`; `cvr/research/` becomes a compatibility barrel (+ deep-path re-exports). Does not weaken evidence isolation / identity / auth, rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or expand Phase 3 product scope. Prior identity/exposure leaves retarget local `../research/` imports. Cohesive directory extract — **not** a mass move.
+`TX-P6-ASR` / `TX-B74-001` — last deferred multi-file Assurance directory extract: SoT for research intelligence moves to `capabilities/assurance/research/`; `cvr/research/` becomes a compatibility barrel (+ deep-path re-exports). Does not weaken evidence isolation / identity / auth, rewrite verdicts, reopen CRI-00 EXTERNAL_HOLD, invent ACCEPTED_RISK owners, or expand Phase 3 product scope. Prior identity/exposure leaves retarget local `../research/` imports. Cohesive directory extract — **not** a mass move. **IR PASS** on `408d0d4`.
 
-## Next authorized slice (after B74 IR)
+## B75 follow-on (TX-P5-PQM first isolatable heavy-dep leaf — `pilot`)
 
-Deferred multi-file ASR packages exhausted. Prefer isolatable heavy-dep PQM leaf or TX-P8-APP thin apps follow-on if READY. Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B75-001` — first isolatable heavy-dep PQM leaf: SoT for lab/pilot estate validation moves to `capabilities/pqc_migration/pilot.ts`; `migration/pilot/validate.ts` becomes a compatibility re-export. Smallest safely reversible among B69 ranking (pilot 120 lines vs estate/orchestration/bind-assurance/execution). Pilot ≠ production cutover / migrate authorization. Deferred deps remain under `migration/execution` + `migration/orchestration`.
+
+## Next authorized slice (after B75 IR)
+
+Prefer next isolatable heavy-dep PQM leaf if READY (remaining: bind-assurance / estate / orchestration / execution — pick smallest safely reversible). Discovery collectors stay deferred — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
