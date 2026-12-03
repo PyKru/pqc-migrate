@@ -7,7 +7,7 @@
 | Phase 0 baseline HEAD | `d5cd12f173219c188f29a300ae22d37f74c76464` |
 | B68 tip (IR) | `b7fe847a8dae428929b3a53d3c5b0f706c0cce7d` → **PASS** |
 | B69 tip (IR) | `d28a18910653eb47a1b0c33d18f421db001d49bb` → **PASS** (NO_READY_LEAF status) |
-| B70 implementation | `PLACEHOLDER_B70_IMPL` |
+| B70 implementation | `6e75b45d2cc72250c51ed30fbbd5629feff2b7b1` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
