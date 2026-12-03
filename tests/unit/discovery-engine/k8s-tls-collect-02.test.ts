@@ -149,7 +149,7 @@ describe("CRI-COLLECT-02 kubernetes-tls provenance vertical", () => {
     const component = cbom.components.find((c) =>
       c.properties?.some(
         (p) =>
-          p.name === "pqcmigrate:collectionSourceKind" &&
+          p.name === "pqcmigrate:evidence.0.collectionSourceKind" &&
           p.value === "filesystem_k8s_tls",
       ),
     );
@@ -157,14 +157,16 @@ describe("CRI-COLLECT-02 kubernetes-tls provenance vertical", () => {
     const props = Object.fromEntries(
       (component!.properties ?? []).map((p) => [p.name, p.value]),
     );
-    expect(props["pqcmigrate:collectionSourceKind"]).toBe("filesystem_k8s_tls");
-    expect(props["pqcmigrate:sharedProvenanceSourceKind"]).toBe(
+    expect(props["pqcmigrate:evidence.0.collectionSourceKind"]).toBe(
+      "filesystem_k8s_tls",
+    );
+    expect(props["pqcmigrate:evidence.0.sharedProvenanceSourceKind"]).toBe(
       "automated_harness",
     );
-    expect(props["pqcmigrate:sharedEvidenceTrustClass"]).toBe(
+    expect(props["pqcmigrate:evidence.0.sharedEvidenceTrustClass"]).toBe(
       "locally_reproducible",
     );
-    expect(props["pqcmigrate:sharedEvidenceDigestSha256"]).toMatch(
+    expect(props["pqcmigrate:evidence.0.sharedEvidenceDigestSha256"]).toMatch(
       /^[0-9a-f]{64}$/,
     );
     expect(

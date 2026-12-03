@@ -96,7 +96,7 @@ function usage() {
 
 Discovery & assessment (first product):
   discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
-  discovery run --path <dir> [--collectors certificates[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>]
+  discovery run --path <dir> [--collectors certificates[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>] [--preserve-evidence]
   discovery passive import --input <telemetry-dir> [--out <file.json>]
   discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>
   inventory --path <dir>
@@ -114,6 +114,7 @@ Discovery & assessment (first product):
 
 Interop (compose external intelligence — do not rebuild scanners):
   cbom export --path <dir> [--out <file.json>]
+  cbom from-inventory --file <inventory.json> [--out <cbom.json>]
   cbom import --file <cbom.json>
   cbom validate --file <cbom.json> [--schema]
   adapter pqcscan parse --file <scan.json>
@@ -268,6 +269,47 @@ async function main() {
 
   if (cmd === "cbom") {
     const root = argValue(args, "--path") || "./examples/sample-estate";
+    if (sub === "from-inventory") {
+      const file = argValue(args, "--file");
+      if (!file) {
+        console.error("cbom from-inventory requires --file <inventory.json>");
+        process.exitCode = 3;
+        return;
+      }
+      if (hasFlag(args, "--no-preserve-evidence")) {
+        console.error(
+          "Refusing --no-preserve-evidence: CRI-COLLECT-05 requires full multi-observation CBOM aggregation (CL-06 closed).",
+        );
+        process.exitCode = 3;
+        return;
+      }
+      try {
+        const { discoveryInventoryToCbom } = await import("../discovery");
+        const inventory = JSON.parse(readFileSync(file, "utf8"));
+        const document = discoveryInventoryToCbom(inventory);
+        const body = JSON.stringify(document, null, 2);
+        const dest = outPath || argValue(args, "--out");
+        await writeOut(dest, body);
+        if (dest) {
+          print(
+            {
+              ok: true,
+              componentCount: document.components.length,
+              aggregation: "CRI-COLLECT-05",
+              preserveEvidence: true,
+              out: dest,
+            },
+            format,
+          );
+        } else {
+          // body already written to stdout via writeOut(undefined)
+        }
+      } catch (e) {
+        console.error(e instanceof Error ? e.message : String(e));
+        process.exitCode = 3;
+      }
+      return;
+    }
     if (sub === "export") {
       const { assessSshConfigs } = await import("../infrastructure/ssh/assess");
       const { exportCbom } = await import("../core/interop/cbom");
@@ -333,7 +375,7 @@ async function main() {
       if (!ingested.ok) process.exitCode = 3;
       return;
     }
-    console.error("cbom requires export | import | validate");
+    console.error("cbom requires export | from-inventory | import | validate");
     process.exitCode = 1;
     return;
   }
@@ -866,6 +908,14 @@ async function main() {
     const { runDiscovery, discoveryInventoryToCbom } = await import(
       "../discovery"
     );
+    if (hasFlag(args, "--no-preserve-evidence")) {
+      console.error(
+        "Refusing --no-preserve-evidence: CRI-COLLECT-05 requires full multi-observation CBOM aggregation (CL-06 closed).",
+      );
+      process.exitCode = 3;
+      return;
+    }
+    // --preserve-evidence is default-on; flag accepted as explicit affirmation.
     const tlsRaw = argValue(args, "--tls");
     const tlsEndpoints = tlsRaw
       ? tlsRaw.split(",").map((part) => {

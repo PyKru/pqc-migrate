@@ -115,6 +115,16 @@ export type {
 
 /** B42 leaf extract — inventory → CycloneDX CBOM bridge (ADV-DISC-001/008). */
 export { discoveryInventoryToCbom } from "./cbom-bridge";
+export {
+  CBOM_AGGREGATION_CONTRACT_ID,
+  CBOM_CONFIDENCE_POLICY,
+  emitEvidenceProperties,
+  evidenceBackedDependsOn,
+  evidenceSortKey,
+  orderEvidenceRows,
+  sortByBomRef,
+} from "./cbom-aggregation";
+export type { OrderedEvidence } from "./cbom-aggregation";
 
 /** B40 leaf extract — multi-collector orchestration (local-first; no silent upload). */
 export { listCollectors, runDiscovery } from "./orchestrator";

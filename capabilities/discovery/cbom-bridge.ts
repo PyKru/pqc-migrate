@@ -6,12 +6,15 @@
  * old path). ADV-DISC-001: never substitute subject public-key for
  * signatureAlgorithmRef. ADV-DISC-008: emit schema-enum-safe primitives /
  * functions / protocol types. Does not merge Model A/B inventories (ADR 0002).
- * Holds unchanged.
+ *
+ * CRI-COLLECT-05: multi-observation evidence-preserving aggregation (closes
+ * CL-06 / K2-06 first-bridged-only). Holds unchanged.
  */
 
 import { createHash } from "node:crypto";
 import type {
   CbomComponent,
+  CbomDependency,
   CbomDocument,
 } from "../../core/interop/cbom/types";
 import {
@@ -26,6 +29,12 @@ import {
 } from "../../core/interop/cbom/schema-map";
 import { CBOM_OFFICIAL_SCHEMA_ID } from "../../core/interop/cbom/schema-validate";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
+import {
+  emitEvidenceProperties,
+  evidenceBackedDependsOn,
+  orderEvidenceRows,
+  sortByBomRef,
+} from "./cbom-aggregation";
 
 function ensureAlgorithmComponent(
   algorithmName: string,
@@ -57,7 +66,7 @@ function ensureAlgorithmComponent(
 function assetToComponent(
   asset: CryptographicAsset,
   algorithmComponents: Map<string, CbomComponent>,
-): CbomComponent {
+): { component: CbomComponent; signatureAlgorithmRef?: string } {
   const bomRef = `pqcmigrate:discovery:${asset.assetId}`;
   const props = [
     { name: "pqcmigrate:observationKind", value: asset.observationKind },
@@ -73,26 +82,6 @@ function assetToComponent(
       name: "pqcmigrate:discoverySources",
       value: asset.discoverySources.join(","),
     },
-    {
-      name: "pqcmigrate:confidence",
-      value: String(
-        asset.evidence.reduce((m, e) => Math.max(m, e.confidence), 0),
-      ),
-    },
-    ...(asset.evidence.some((e) => e.confidenceBand)
-      ? [
-          {
-            name: "pqcmigrate:confidenceBand",
-            value: [
-              ...new Set(
-                asset.evidence
-                  .map((e) => e.confidenceBand)
-                  .filter((b): b is string => Boolean(b)),
-              ),
-            ].join(","),
-          },
-        ]
-      : []),
     {
       name: "pqcmigrate:observationIds",
       value: (asset.observationIds ?? []).join(","),
@@ -195,34 +184,11 @@ function assetToComponent(
       value: asset.conflicts.join(" | "),
     });
   }
-  // CRI-COLLECT-01: machine-checkable provenance pointers (no HMAC secrets;
-  // no certification claim). Optional — missing sharedProvenance is unbridged.
-  for (const ev of asset.evidence) {
-    if (!ev.sharedProvenance) continue;
-    props.push({
-      name: "pqcmigrate:sharedProvenanceId",
-      value: ev.sharedProvenance.id,
-    });
-    props.push({
-      name: "pqcmigrate:sharedProvenanceSourceKind",
-      value: ev.sharedProvenance.sourceKind,
-    });
-    props.push({
-      name: "pqcmigrate:sharedEvidenceTrustClass",
-      value: ev.sharedProvenance.evidence.trustClass,
-    });
-    props.push({
-      name: "pqcmigrate:sharedEvidenceDigestSha256",
-      value: ev.sharedProvenance.evidence.digest.hex,
-    });
-    if (ev.collectionSourceKind) {
-      props.push({
-        name: "pqcmigrate:collectionSourceKind",
-        value: ev.collectionSourceKind,
-      });
-    }
-    break;
-  }
+
+  // CRI-COLLECT-05: emit ALL evidence rows (bridged + unbridged). No first-row
+  // break; no Math.max confidence elevation; no silent discard.
+  const ordered = orderEvidenceRows(asset);
+  props.push(...emitEvidenceProperties(ordered));
 
   const cryptoProperties: CbomComponent["cryptoProperties"] = {
     assetType:
@@ -247,9 +213,11 @@ function assetToComponent(
       ...(cryptoFunctions ? { cryptoFunctions } : {}),
     };
   }
+
+  let signatureAlgorithmRef: string | undefined;
   if (asset.assetType === "certificate") {
     // signatureAlgorithmRef is a bom-ref to an algorithm component (ADV-DISC-001 + 008)
-    const signatureAlgorithmRef =
+    signatureAlgorithmRef =
       asset.signatureAlgorithm && asset.signatureAlgorithm !== "unknown"
         ? ensureAlgorithmComponent(asset.signatureAlgorithm, algorithmComponents)
         : undefined;
@@ -269,21 +237,24 @@ function assetToComponent(
   }
 
   return {
-    type: "cryptographic-asset",
-    "bom-ref": bomRef,
-    name: asset.negotiatedKeyExchange ?? asset.algorithm ?? asset.assetType,
-    description: asset.classificationReasons.join("; ") || undefined,
-    cryptoProperties,
-    properties: props,
-    externalReferences: asset.endpoint
-      ? [
-          {
-            type: "other",
-            url: `tls://${asset.endpoint}`,
-            comment: "discovered endpoint",
-          },
-        ]
-      : undefined,
+    component: {
+      type: "cryptographic-asset",
+      "bom-ref": bomRef,
+      name: asset.negotiatedKeyExchange ?? asset.algorithm ?? asset.assetType,
+      description: asset.classificationReasons.join("; ") || undefined,
+      cryptoProperties,
+      properties: props,
+      externalReferences: asset.endpoint
+        ? [
+            {
+              type: "other",
+              url: `tls://${asset.endpoint}`,
+              comment: "discovered endpoint",
+            },
+          ]
+        : undefined,
+    },
+    signatureAlgorithmRef,
   };
 }
 
@@ -296,13 +267,37 @@ export function discoveryInventoryToCbom(
   inventory: DiscoveryRunResult,
 ): CbomDocument {
   const algorithmComponents = new Map<string, CbomComponent>();
-  const assetComponents = inventory.assets.map((a) =>
+  const built = inventory.assets.map((a) =>
     assetToComponent(a, algorithmComponents),
   );
-  const components = [
+  const assetComponents = built.map((b) => b.component);
+  const components = sortByBomRef([
     ...assetComponents,
     ...algorithmComponents.values(),
-  ];
+  ]);
+  const knownBomRefs = new Set(components.map((c) => c["bom-ref"]));
+
+  const dependencies: CbomDependency[] = components.map((c) => {
+    const builtMatch = built.find((b) => b.component["bom-ref"] === c["bom-ref"]);
+    if (!builtMatch) {
+      // Algorithm companions: no outbound dependsOn required.
+      return { ref: c["bom-ref"] };
+    }
+    const asset = inventory.assets.find(
+      (a) => `pqcmigrate:discovery:${a.assetId}` === c["bom-ref"],
+    );
+    if (!asset) return { ref: c["bom-ref"] };
+    const dependsOn = evidenceBackedDependsOn({
+      asset,
+      assetBomRef: c["bom-ref"],
+      signatureAlgorithmRef: builtMatch.signatureAlgorithmRef,
+      knownBomRefs,
+    });
+    return dependsOn.length > 0
+      ? { ref: c["bom-ref"], dependsOn }
+      : { ref: c["bom-ref"] };
+  });
+
   const serialNumber = `urn:uuid:${uuidFromSeed(inventory.runId)}`;
 
   return {
@@ -330,9 +325,10 @@ export function discoveryInventoryToCbom(
       properties: [
         { name: "pqcmigrate:runId", value: inventory.runId },
         { name: "pqcmigrate:scopeId", value: inventory.scope.scopeId },
+        { name: "pqcmigrate:cbomAggregation", value: "CRI-COLLECT-05" },
       ],
     },
     components,
-    dependencies: components.map((c) => ({ ref: c["bom-ref"] })),
+    dependencies,
   };
 }
