@@ -1,5 +1,5 @@
 /**
- * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B44 leaves).
+ * CRI-PQM capability façade (TX-P5-PQM / CRI-TRANSFORM-01-B14 + B43–B45 leaves).
  *
  * Curated re-exports from existing `migration/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -14,10 +14,12 @@ export {
   CRI_TRANSFORM_PQM_EXTRACTION_SLICE,
   CRI_TRANSFORM_PQM_LEAF_ASSESSMENT_SLICE,
   CRI_TRANSFORM_PQM_LEAF_DESTINATION_PROFILE_SLICE,
+  CRI_TRANSFORM_PQM_LEAF_HISTORICAL_PLAYBOOK_SLICE,
   CRI_PQM_CAPABILITY_ID,
   CRI_PQM_EXTRACTION,
   CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
   CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE,
+  CRI_PQM_LEAF_EXTRACT_HISTORICAL_PLAYBOOK,
   planningImpliesExecution,
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
@@ -26,6 +28,7 @@ export type {
   CriPqmExtractionStatus,
   CriPqmLeafExtractAssessmentStatus,
   CriPqmLeafExtractDestinationProfileStatus,
+  CriPqmLeafExtractHistoricalPlaybookStatus,
 } from "./boundary";
 
 /** Dual-inventory Model A labels (PQM estate SoT). */
@@ -86,6 +89,19 @@ export type {
   CutoverWave,
   ClassicalDependencySummary,
 } from "./destination-profile";
+
+/** B45 leaf extract — historical RSA playbook (break-glass; does not un-leak past harvests). */
+export {
+  BREAK_GLASS_CHECKLIST,
+  HISTORICAL_HONESTY,
+  classifyDiscoveryRsaFindings,
+  buildHistoricalRsaPlaybook,
+} from "./historical-playbook";
+export type {
+  ClassifiedRsaFinding,
+  BreakGlassChecklistItem,
+  HistoricalRsaPlaybook,
+} from "./historical-playbook";
 
 /** Planning — produces MigrationPlan; never executes wraps or cutover. */
 export { planFromAssessment } from "../../migration/planning";

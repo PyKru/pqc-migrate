@@ -113,6 +113,7 @@ Ideal rule examples: `core` may only import `core`+`infrastructure`; `cri`/`cvr`
 | CRI-Discovery cbom-bridge leaf (B42) | `capabilities/discovery/cbom-bridge.ts` SoT; `discovery/cbom-bridge.ts` compatibility re-export | `capabilities/discovery/` |
 | CRI-PQM assessment leaf (B43) | `capabilities/pqc_migration/assessment.ts` SoT; `migration/assessment/index.ts` compatibility re-export | `capabilities/pqc_migration/` |
 | CRI-PQM destination-profile leaf (B44) | `capabilities/pqc_migration/destination-profile.ts` SoT; `migration/planning/destination-profile.ts` compatibility re-export | `capabilities/pqc_migration/` |
+| CRI-PQM historical-playbook leaf (B45) | `capabilities/pqc_migration/historical-playbook.ts` SoT; `migration/planning/historical-playbook.ts` compatibility re-export | `capabilities/pqc_migration/` |
 | Parameter-identity contract | `shared/domain/cryptography/parameter-identity.ts` (cri façade re-exports) | `shared/domain/cryptography/` |
 | Research parameter model (full) | `cri/types.ts` | `shared/domain/cryptography/` (incremental; full records stay in CRI-RI) |
 | Assurance store lock | `migration/assurance/lock.ts` | `capabilities/assurance/` |
@@ -166,4 +167,5 @@ Cross-package edge counts (enforcer sum, `from !== to`):
 | B41 tip (`cdefc74`) | **471** | + types compat; capability leaves retarget off `discovery/types` (net −6) (TX-P4-DISC leaf) |
 | B42 tip (`440788b`) | **472** | + `discovery→capabilities` cbom-bridge compat; `capabilities→core` allowed (TX-P4-DISC leaf) |
 | B43 tip (`8f8d083`) | **474** | + `migration→capabilities` assessment leaf compat (TX-P5-PQM leaf) |
-| B44 tip (expected) | **477** | + `migration→capabilities` destination-profile leaf compat (TX-P5-PQM leaf) |
+| B44 tip (`cf94ca7`) | **477** | + `migration→capabilities` destination-profile leaf compat (TX-P5-PQM leaf) |
+| B45 tip (expected) | **481** | + `migration→capabilities` historical-playbook leaf compat (TX-P5-PQM leaf) |

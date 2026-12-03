@@ -214,8 +214,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B44 follow-on (TX-P5-PQM second leaf extract — `destination-profile`)
 
-`TX-P5-PQM` / `TX-B44-001` — second reversible PQM leaf extract: SoT for pure-PQ destination profile / cutover waves moves to `capabilities/pqc_migration/destination-profile.ts`; `migration/planning/destination-profile.ts` becomes a compatibility re-export. Hybrid transition-only; Wave D never auto-replaces certs; planning ≠ cutover.
+`TX-P5-PQM` / `TX-B44-001` — second reversible PQM leaf extract: SoT for pure-PQ destination profile / cutover waves moves to `capabilities/pqc_migration/destination-profile.ts`; `migration/planning/destination-profile.ts` becomes a compatibility re-export. Hybrid transition-only; Wave D never auto-replaces certs; planning ≠ cutover. **IR PASS** on `cf94ca7`.
 
-## Next authorized slice (after B44 IR)
+## B45 follow-on (TX-P5-PQM third leaf extract — `historical-playbook`)
 
-Prefer next reversible single-module extraction under PQM (remaining planning subleaves) or remaining discovery collectors / inventory-identity shim — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
+`TX-P5-PQM` / `TX-B45-001` — third reversible PQM leaf extract: SoT for historical RSA break-glass playbook moves to `capabilities/pqc_migration/historical-playbook.ts`; `migration/planning/historical-playbook.ts` becomes a compatibility re-export. Does not un-leak past harvests; classifyRsaUsage used for classification only — execution/cutover APIs stay off the façade.
+
+## Next authorized slice (after B45 IR)
+
+Prefer next reversible single-module extraction under PQM (remaining planning / inventory-identity shim) or remaining discovery collectors — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.
