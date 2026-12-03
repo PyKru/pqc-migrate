@@ -170,8 +170,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B33 follow-on (TX-P4-DISC second leaf extract — `confidence`)
 
-`TX-P4-DISC` / `TX-B33-001` — second reversible discovery leaf extract: SoT for ADV-DISC-007 ordinal confidence-band calibration moves to `capabilities/discovery/confidence.ts`; `discovery/confidence.ts` becomes a compatibility re-export. Honesty retained: ordinal evidence bands ≠ calibrated probability / risk score. Collector imports via old path remain valid.
+`TX-P4-DISC` / `TX-B33-001` — second reversible discovery leaf extract: SoT for ADV-DISC-007 ordinal confidence-band calibration moves to `capabilities/discovery/confidence.ts`; `discovery/confidence.ts` becomes a compatibility re-export. Honesty retained: ordinal evidence bands ≠ calibrated probability / risk score. Collector imports via old path remain valid. **IR PASS** on `684c46c`.
 
-## Next authorized slice (after B33 IR)
+## B34 follow-on (TX-P4-DISC third leaf extract — `prioritize`)
+
+`TX-P4-DISC` / `TX-B34-001` — third reversible discovery leaf extract: SoT for explainable migration prioritization moves to `capabilities/discovery/prioritize.ts`; `discovery/prioritize.ts` becomes a compatibility re-export. Recommendations only — not a production cutover grant. Façade retargets to local leaf SoT.
+
+## Next authorized slice (after B34 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade (discovery or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

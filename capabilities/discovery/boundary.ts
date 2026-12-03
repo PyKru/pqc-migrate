@@ -1,6 +1,6 @@
 /**
  * CRI-Discovery capability package boundary (CRI-TRANSFORM-01-B13 / TX-P4-DISC
- * first slice + B32/B33 reversible leaves).
+ * first slice + B32–B34 reversible leaves).
  *
  * B13 established the package boundary + façade. B32+ perform reversible leaf
  * extracts into this package with compatibility re-exports at old `discovery/`
@@ -15,6 +15,8 @@ export const CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE =
   "CRI-TRANSFORM-01-B32" as const;
 export const CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE =
   "CRI-TRANSFORM-01-B33" as const;
+export const CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE =
+  "CRI-TRANSFORM-01-B34" as const;
 
 export const CRI_DISCOVERY_CAPABILITY_ID = "CRI-Discovery" as const;
 
@@ -65,9 +67,27 @@ export const CRI_DISCOVERY_LEAF_EXTRACT_CONFIDENCE = {
   reversible: true,
 } as const;
 
+export const CRI_DISCOVERY_LEAF_EXTRACT_PRIORITIZE = {
+  slice: CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE,
+  ledgerTask: "TX-P4-DISC",
+  batchId: "TX-B34-001",
+  capabilityId: CRI_DISCOVERY_CAPABILITY_ID,
+  moduleId: "prioritize",
+  fromPath: "discovery/prioritize.ts",
+  toPath: "capabilities/discovery/prioritize.ts",
+  status: "LEAF_EXTRACT" as const,
+  movesPerformed: true,
+  compatibilityReExportAtOldPath: true,
+  massMove: false,
+  mergesDualInventory: false,
+  reversible: true,
+} as const;
+
 export type CriDiscoveryExtractionStatus =
   typeof CRI_DISCOVERY_EXTRACTION.status;
 export type CriDiscoveryLeafExtractSafeFsStatus =
   typeof CRI_DISCOVERY_LEAF_EXTRACT_SAFE_FS.status;
 export type CriDiscoveryLeafExtractConfidenceStatus =
   typeof CRI_DISCOVERY_LEAF_EXTRACT_CONFIDENCE.status;
+export type CriDiscoveryLeafExtractPrioritizeStatus =
+  typeof CRI_DISCOVERY_LEAF_EXTRACT_PRIORITIZE.status;
