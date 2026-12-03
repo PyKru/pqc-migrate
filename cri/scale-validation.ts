@@ -157,6 +157,8 @@ function writeFixture(
   const dir = path.join(workRoot, "scale-fixtures");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const abs = path.join(dir, `${name}.json`);
+  // Exclusive create (`wx` ⇒ O_EXCL) + 0o600. Not O_NOFOLLOW — fixtures are under a
+  // private mkdtemp workRoot (or .cri-store); no cross-platform no-follow claim here.
   writeFileSync(abs, JSON.stringify(body, null, 2), {
     flag: "wx",
     mode: 0o600,

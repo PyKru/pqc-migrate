@@ -80,12 +80,13 @@ export function emptySnapshot(): CriStoreSnapshot {
   };
 }
 
+/** Linux/macOS: O_NOFOLLOW present. Windows/other: falls back to 0 — O_EXCL|mode remain. */
 const O_NOFOLLOW: number =
   typeof (fsConstants as { O_NOFOLLOW?: number }).O_NOFOLLOW === "number"
     ? (fsConstants as { O_NOFOLLOW: number }).O_NOFOLLOW
     : 0;
 
-/** Exclusive temp create (O_EXCL|O_NOFOLLOW) + mode 0o600 — CodeQL js/insecure-temporary-file. */
+/** Exclusive temp create (O_EXCL|O_NOFOLLOW when available) + mode 0o600 — CodeQL js/insecure-temporary-file. */
 function exclusiveWriteFile(tmpPath: string, data: string | Buffer): void {
   const fd = openSync(
     tmpPath,
