@@ -146,6 +146,52 @@ describe("CRI-COLLECT-02 SSH provenance vertical", () => {
     });
     expect(prov.sourceKind).toBe("automated_harness");
     expect(provenanceImpliesCertification(prov)).toBe(false);
+
+    // R3: forced collection-profile collision must throw (runtime guard).
+    expect(() =>
+      bridgeSshSharedProvenance({
+        observationId: "obs-ssh-bad",
+        executionId: "run-ssh",
+        collectorVersion: "0.1.0",
+        sourceReference: "/tmp/host.pub",
+        contentFingerprint: digest,
+        observedAt: new Date().toISOString(),
+        provenanceSourceKind: "filesystem_ssh" as "automated_harness",
+      }),
+    ).toThrow(/filesystem_ssh/);
+  });
+
+  it("R1: host-key contentFingerprint matches raw file / INV-CUST digest", async () => {
+    const { createHash } = await import("node:crypto");
+    const { readFileSync } = await import("node:fs");
+    setInventoryCustodyKeyForTests(Buffer.alloc(32, 11).toString("base64"));
+    try {
+      const inv = await runDiscovery({
+        filesystemRoots: [LAB_SSH],
+        includeCollectors: ["ssh"],
+      });
+      const host = inv.assets.find((a) => a.assetType === "ssh-host-key");
+      expect(host).toBeDefined();
+      const ev = host!.evidence[0]!;
+      expect(ev.contentFingerprint).toMatch(/^[0-9a-f]{64}$/);
+      const fileBytes = readFileSync(ev.sourceReference);
+      const fileSha = createHash("sha256").update(fileBytes).digest("hex");
+      expect(ev.contentFingerprint).toBe(fileSha);
+      expect(ev.sharedProvenance!.evidence.digest.hex).toBe(fileSha);
+      expect(ev.sharedProvenance!.evidence.sourcePath ?? ev.sourceReference).toBe(
+        ev.sourceReference,
+      );
+
+      const receipts = inv.inventoryCustodyReceipts ?? [];
+      const receipt = receipts.find((r) => r.sourcePath === ev.sourceReference);
+      expect(receipt).toBeDefined();
+      expect(receipt!.contentSha256).toBe(ev.contentFingerprint);
+      // Key-material identity remains distinct from file binding.
+      expect(host!.publicKeyFingerprint).toBeTruthy();
+      expect(host!.publicKeyFingerprint).not.toBe(ev.contentFingerprint);
+    } finally {
+      resetInventoryCustodyKeyForTests();
+    }
   });
 
   it("keeps INV-CUST mint working; provenance alone is not a custody receipt", async () => {
@@ -175,68 +221,82 @@ describe("CRI-COLLECT-02 SSH provenance vertical", () => {
     }
   });
 
-  it("sharedProvenance without receipts → UNKNOWN (INV-CUST gate)", async () => {
-    const inv = await runDiscovery({
-      filesystemRoots: [LAB_SSH],
-      includeCollectors: ["ssh"],
-    });
-    const sample = inv.assets.find((a) => a.assetType === "ssh-host-key");
-    expect(sample).toBeDefined();
-    expect(sample!.evidence[0]?.sharedProvenance).toBeDefined();
+  it("R2: INV-CUST gate — without receipts UNKNOWN; with matching receipts CONFIRMED", async () => {
+    setInventoryCustodyKeyForTests(Buffer.alloc(32, 13).toString("base64"));
+    try {
+      const inv = await runDiscovery({
+        filesystemRoots: [LAB_SSH],
+        includeCollectors: ["ssh"],
+      });
+      const sample = inv.assets.find((a) => a.assetType === "ssh-host-key");
+      expect(sample).toBeDefined();
+      expect(sample!.evidence[0]?.sharedProvenance).toBeDefined();
+      expect(inv.inventoryCustodyReceipts?.length).toBeGreaterThan(0);
 
-    const finding: CryptographicFinding = {
-      id: "collect-02-ssh-l2-find",
-      title: "SSH provenance≠confirmation",
-      summary: "s",
-      sourceReferences: [],
-      findingType: "standards-deprecation",
-      attackModel: {
-        classicalAttacker: true,
-        quantumAttacker: true,
-        passive: true,
-        active: false,
-        offline: true,
-        online: false,
-        asymptotic: false,
-        concrete: true,
-        demonstrated: true,
-        complexityNotes: [],
-      },
-      securityImpact: "s",
-      relationships: [
-        {
-          strength: "DIRECTLY_AFFECTS",
-          targetKind: "primitive",
-          targetId: "prim-rsa",
-          rationale: "RSA",
-          evidenceRefs: ["t"],
-          inventoryProperty: "algorithm",
+      const finding: CryptographicFinding = {
+        id: "collect-02-ssh-l2-find",
+        title: "SSH provenance≠confirmation",
+        summary: "s",
+        sourceReferences: [],
+        findingType: "standards-deprecation",
+        attackModel: {
+          classicalAttacker: true,
+          quantumAttacker: true,
+          passive: true,
+          active: false,
+          offline: true,
+          online: false,
+          asymptotic: false,
+          concrete: true,
+          demonstrated: true,
+          complexityNotes: [],
         },
-      ],
-      applicabilityConditions: [],
-      status: "CLAIM_EXTRACTED",
-      confidence: { level: "high", rationale: ["t"] },
-      knowledgeBaseVersion: "kb-2026.11.0",
-      synthetic: true,
-    };
-    const match: InventoryMatch = {
-      matchId: "m-ssh-l2",
-      findingId: "collect-02-ssh-l2-find",
-      assetId: sample!.assetId,
-      observationIds: sample!.observationIds,
-      matchingRule: "algorithm",
-      rationale: "RSA/Ed25519 SSH",
-      relationshipStrength: "DIRECTLY_AFFECTS",
-      observationKind: "PARSED_FROM_CONFIGURATION",
-      confidence: { level: "high", rationale: ["t"] },
-      unresolvedQuestions: [],
-    };
+        securityImpact: "s",
+        relationships: [
+          {
+            strength: "DIRECTLY_AFFECTS",
+            targetKind: "primitive",
+            targetId: "prim-rsa",
+            rationale: "RSA",
+            evidenceRefs: ["t"],
+            inventoryProperty: "algorithm",
+          },
+        ],
+        applicabilityConditions: [],
+        status: "CLAIM_EXTRACTED",
+        confidence: { level: "high", rationale: ["t"] },
+        knowledgeBaseVersion: "kb-2026.11.0",
+        synthetic: true,
+      };
+      const match: InventoryMatch = {
+        matchId: "m-ssh-l2",
+        findingId: "collect-02-ssh-l2-find",
+        assetId: sample!.assetId,
+        observationIds: sample!.observationIds,
+        matchingRule: "algorithm",
+        rationale: "RSA/Ed25519 SSH",
+        relationshipStrength: "DIRECTLY_AFFECTS",
+        observationKind: "PARSED_FROM_CONFIGURATION",
+        confidence: { level: "high", rationale: ["t"] },
+        unresolvedQuestions: [],
+      };
 
-    const without = assessExposures([finding], [match], {
-      assets: [sample!],
-    });
-    expect(without[0]!.state).toBe("UNKNOWN");
-    expect(without[0]!.evidenceTrust?.trusted).toBe(false);
+      const without = assessExposures([finding], [match], {
+        assets: [sample!],
+      });
+      expect(without[0]!.state).toBe("UNKNOWN");
+      expect(without[0]!.evidenceTrust?.trusted).toBe(false);
+
+      // Positive path: matching INV-CUST receipts authorize decisive state.
+      const withReceipts = assessExposures([finding], [match], {
+        assets: [sample!],
+        inventoryCustodyReceipts: inv.inventoryCustodyReceipts,
+      });
+      expect(withReceipts[0]!.evidenceTrust?.trusted).toBe(true);
+      expect(withReceipts[0]!.state).toBe("CONFIRMED_AFFECTED");
+    } finally {
+      resetInventoryCustodyKeyForTests();
+    }
   });
 
   it("does not modify passive-network collector surface", async () => {

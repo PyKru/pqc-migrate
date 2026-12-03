@@ -201,6 +201,9 @@ export const sshCollector: DiscoveryCollector = {
               observationKind: "PARSED_FROM_CONFIGURATION",
               method: "ssh-host-key-parse",
             });
+            // R1: contentFingerprint must bind raw *file* bytes (INV-CUST /
+            // provenance sourcePath honesty). Key-material identity stays on
+            // publicKeyFingerprint — do not hash parsed base64 keyData here.
             const baseEvidence: DiscoveryEvidence = {
               collectorId: "ssh",
               collectorVersion: COLLECTOR_VERSION,
@@ -210,13 +213,14 @@ export const sshCollector: DiscoveryCollector = {
               method: "ssh-public-key-parse",
               observationKind: "PARSED_FROM_CONFIGURATION",
               sourceReference: file,
-              contentFingerprint: fingerprintBytes(keyData),
+              contentFingerprint: fingerprintBytes(text),
               confidence: cal.confidence,
               confidenceBand: cal.band,
               confidenceBasis: cal.basis,
               notes: [
                 ...confidenceNotes(cal),
                 "Public key material only — private keys never collected",
+                "contentFingerprint binds source file bytes for INV-CUST; publicKeyFingerprint identifies key material",
               ],
             };
             // CRI-COLLECT-02 Option A overlay (extends COLLECT-01 contracts).

@@ -19,6 +19,7 @@ npm run pqc -- discovery run --path ./examples/discovery-lab/ssh --collectors ss
 | Private keys | Never collected (`PRIVATE_KEY_REFUSED` / filename skips) |
 | Provenance ≠ certification | `provenanceImpliesCertification` → false |
 | Provenance ≠ CONFIRMED | INV-CUST receipts remain the exposure gate |
+| `contentFingerprint` | Binds **raw source-file bytes** (same digest INV-CUST verifies); host-key material identity is `publicKeyFingerprint` |
 | SoftHSM / HSM | Not involved — do not claim hardware |
 | Passive-network | Unchanged by this slice |
 

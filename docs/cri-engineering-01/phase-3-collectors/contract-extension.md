@@ -19,6 +19,7 @@ Extends CRI-COLLECT-01 Option A / observation contracts onto `ssh`. **Does not i
 | Provenance `sourceKind` | `automated_harness` (never collection profile) | same rule (never `filesystem_ssh`) |
 | `trustClass` | `locally_reproducible` | same |
 | INV-CUST gate | Required for CONFIRMED | same |
+| `contentFingerprint` binding | Raw certificate file bytes | **Raw SSH source-file bytes** (host-key + config); key identity on `publicKeyFingerprint` |
 | `provenanceImpliesCertification` | false | false |
 
 ## Wire fields reused (not duplicated)
