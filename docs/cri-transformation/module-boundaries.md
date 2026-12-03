@@ -178,8 +178,12 @@ Establish **understandable and enforceable** architectural boundaries before lar
 
 ## B35 follow-on (TX-P4-DISC fourth leaf extract — `classify`)
 
-`TX-P4-DISC` / `TX-B35-001` — fourth reversible discovery leaf extract: SoT for quantum/algorithm classification helpers moves to `capabilities/discovery/classify.ts`; `discovery/classify.ts` becomes a compatibility re-export. Classification / priority guidance only — not a production cutover grant. Façade retargets to local leaf SoT; collector imports via old path remain valid.
+`TX-P4-DISC` / `TX-B35-001` — fourth reversible discovery leaf extract: SoT for quantum/algorithm classification helpers moves to `capabilities/discovery/classify.ts`; `discovery/classify.ts` becomes a compatibility re-export. Classification / priority guidance only — not a production cutover grant. Façade retargets to local leaf SoT; collector imports via old path remain valid. **IR PASS** on `50ae76f`.
 
-## Next authorized slice (after B35 IR)
+## B36 follow-on (TX-P4-DISC fifth leaf extract — `scope`)
+
+`TX-P4-DISC` / `TX-B36-001` — fifth reversible discovery leaf extract: SoT for filesystem/TLS scope validation moves to `capabilities/discovery/scope.ts`; `discovery/scope.ts` becomes a compatibility re-export. Scope containment only — not a cutover grant; TLS probes still require `authorizeTls: true`. Collector/orchestrator imports via old path remain valid.
+
+## Next authorized slice (after B36 IR)
 
 Prefer next reversible single-module extraction under an existing capability façade (discovery or RI if a clean leaf appears) — still no mass moves / dual-inventory merge; product Phase-3 / CRI-00 / BENCH holds unchanged.

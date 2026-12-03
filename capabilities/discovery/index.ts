@@ -1,5 +1,5 @@
 /**
- * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32–B35 leaves).
+ * CRI-Discovery capability façade (TX-P4-DISC / CRI-TRANSFORM-01-B13 + B32–B36 leaves).
  *
  * Curated re-exports from existing `discovery/` SoT, plus extracted leaves
  * hosted under this package. Intentionally **not** a
@@ -13,12 +13,14 @@ export {
   CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE,
   CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE,
   CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE,
+  CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE,
   CRI_DISCOVERY_CAPABILITY_ID,
   CRI_DISCOVERY_EXTRACTION,
   CRI_DISCOVERY_LEAF_EXTRACT_SAFE_FS,
   CRI_DISCOVERY_LEAF_EXTRACT_CONFIDENCE,
   CRI_DISCOVERY_LEAF_EXTRACT_PRIORITIZE,
   CRI_DISCOVERY_LEAF_EXTRACT_CLASSIFY,
+  CRI_DISCOVERY_LEAF_EXTRACT_SCOPE,
 } from "./boundary";
 export type {
   CriDiscoveryExtractionStatus,
@@ -26,6 +28,7 @@ export type {
   CriDiscoveryLeafExtractConfidenceStatus,
   CriDiscoveryLeafExtractPrioritizeStatus,
   CriDiscoveryLeafExtractClassifyStatus,
+  CriDiscoveryLeafExtractScopeStatus,
 } from "./boundary";
 
 /** B32 leaf extract — TOCTOU-safe filesystem helpers SoT now lives here. */
@@ -73,3 +76,12 @@ export {
 /** B34 leaf extract — priority guidance (recommendations only — not a cutover grant). */
 export { explainMigrationPriority } from "./prioritize";
 export type { MigrationRecommendation } from "./prioritize";
+
+/** B36 leaf extract — discovery scope validation / containment helpers. */
+export type { DiscoveryScopeInput } from "./scope";
+export {
+  DiscoveryScopeError,
+  resolveFilesystemRoots,
+  buildDiscoveryScope,
+  assertPathInScope,
+} from "./scope";

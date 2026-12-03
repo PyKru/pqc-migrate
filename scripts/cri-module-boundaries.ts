@@ -70,6 +70,8 @@ export const CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE =
   "CRI-TRANSFORM-01-B34" as const;
 export const CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE =
   "CRI-TRANSFORM-01-B35" as const;
+export const CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE =
+  "CRI-TRANSFORM-01-B36" as const;
 
 /** Cross-package import edge count at Phase 0 / pre-`shared` baseline (IR L-01/L-03). */
 export const PHASE0_CROSS_PACKAGE_EDGE_COUNT = 352 as const;
@@ -175,7 +177,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
     package: "capabilities",
     capability: "CRI-RI",
     responsibility:
-      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18–B31: reversible leaves under capabilities/ri; B32–B35: discovery leaves (safe-fs, confidence, prioritize, classify) with discovery/ compat re-exports; no mass moves.",
+      "Capability extraction façades: ri, discovery, pqc_migration, assurance, resilience_posture. B18–B31: reversible leaves under capabilities/ri; B32–B36: discovery leaves (safe-fs, confidence, prioritize, classify, scope) with discovery/ compat re-exports; no mass moves.",
     maturity: "PARTIALLY_IMPLEMENTED",
     evidence: [
       "capabilities/ri/boundary.ts",
@@ -218,6 +220,8 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "discovery/prioritize.ts",
       "capabilities/discovery/classify.ts",
       "discovery/classify.ts",
+      "capabilities/discovery/scope.ts",
+      "discovery/scope.ts",
       "capabilities/pqc_migration/boundary.ts",
       "capabilities/pqc_migration/index.ts",
       "capabilities/assurance/boundary.ts",
@@ -244,6 +248,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/discovery-leaf-confidence-extract.test.ts",
       "tests/unit/cri-transform/discovery-leaf-prioritize-extract.test.ts",
       "tests/unit/cri-transform/discovery-leaf-classify-extract.test.ts",
+      "tests/unit/cri-transform/discovery-leaf-scope-extract.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
       "tests/unit/cri-transform/resilience-posture-facade.test.ts",
@@ -287,6 +292,8 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "capabilities/discovery/prioritize.ts",
       "discovery/classify.ts",
       "capabilities/discovery/classify.ts",
+      "discovery/scope.ts",
+      "capabilities/discovery/scope.ts",
       "discovery/collectors/",
       "tests/unit/discovery.test.ts",
       "tests/unit/discovery-engine/",
@@ -294,6 +301,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/discovery-leaf-confidence-extract.test.ts",
       "tests/unit/cri-transform/discovery-leaf-prioritize-extract.test.ts",
       "tests/unit/cri-transform/discovery-leaf-classify-extract.test.ts",
+      "tests/unit/cri-transform/discovery-leaf-scope-extract.test.ts",
     ],
   },
   {
@@ -364,6 +372,7 @@ export const PACKAGE_OWNERSHIP: readonly PackageOwnership[] = [
       "tests/unit/cri-transform/discovery-leaf-confidence-extract.test.ts",
       "tests/unit/cri-transform/discovery-leaf-prioritize-extract.test.ts",
       "tests/unit/cri-transform/discovery-leaf-classify-extract.test.ts",
+      "tests/unit/cri-transform/discovery-leaf-scope-extract.test.ts",
       "tests/unit/cri-transform/pqm-capability-facade.test.ts",
       "tests/unit/cri-transform/assurance-capability-facade.test.ts",
       "tests/unit/cri-transform/resilience-posture-facade.test.ts",
@@ -928,7 +937,7 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
       "CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE",
     ],
     notes:
-      "TX-P4-DISC: boundary + façade over discovery/; B32–B35 leaf extracts (safe-fs, confidence, prioritize, classify) with discovery/ compat re-exports. No mass moves; no Model A/B merge.",
+      "TX-P4-DISC: boundary + façade over discovery/; B32–B36 leaf extracts (safe-fs, confidence, prioritize, classify, scope) with discovery/ compat re-exports. No mass moves; no Model A/B merge.",
     targetHint: "capabilities/discovery/",
   },
   {
@@ -975,6 +984,19 @@ export const SHARED_DOMAIN_SOT: readonly SharedDomainSot[] = [
     ],
     notes:
       "B35 leaf SoT for quantum/algorithm classification helpers; discovery/classify.ts is compatibility re-export only. Not a production cutover grant.",
+    targetHint: "capabilities/discovery/",
+  },
+  {
+    concept: "cri-discovery-scope-leaf",
+    path: "capabilities/discovery/scope.ts",
+    symbols: [
+      "DiscoveryScopeError",
+      "resolveFilesystemRoots",
+      "buildDiscoveryScope",
+      "assertPathInScope",
+    ],
+    notes:
+      "B36 leaf SoT for discovery filesystem/TLS scope helpers; discovery/scope.ts is compatibility re-export only. Scope containment only — not a cutover grant.",
     targetHint: "capabilities/discovery/",
   },
   {
@@ -1467,6 +1489,7 @@ function main(): void {
       CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE,
       CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE,
       CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE,
+      CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE,
     ],
     head: result.head,
     crossPackageEdgeCount: result.crossPackageEdgeCount,
@@ -1483,7 +1506,7 @@ function main(): void {
   console.log(JSON.stringify(summary, null, 2));
   assertBoundaries(result);
   console.error(
-    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}+${CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE}+${CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE}+${CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI04_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE}+${CRI_TRANSFORM_RI_LEAF_INGEST_SCALE_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTERNAL_HOLD_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE}: OK`,
+    `${CRI_TRANSFORM_BOUNDARY_SLICE}+${CRI_TRANSFORM_SHARED_DOMAIN_SLICE}+${CRI_TRANSFORM_PARAMETER_IDENTITY_SLICE}+${CRI_TRANSFORM_INVENTORY_IDENTITY_SLICE}+${CRI_TRANSFORM_EVIDENCE_PROVENANCE_SLICE}+${CRI_TRANSFORM_STANDARDS_REGISTRY_SLICE}+${CRI_TRANSFORM_AUTHORIZATION_SLICE}+${CRI_TRANSFORM_RISK_POSTURE_SLICE}+${CRI_TRANSFORM_HYBRID_COMPOSITION_SLICE}+${CRI_TRANSFORM_MIGRATION_PHASE_SLICE}+${CRI_TRANSFORM_TRUST_CLASS_CONSUMER_SLICE}+${CRI_TRANSFORM_RI_EXTRACTION_SLICE}+${CRI_TRANSFORM_DISCOVERY_EXTRACTION_SLICE}+${CRI_TRANSFORM_PQM_EXTRACTION_SLICE}+${CRI_TRANSFORM_ASSURANCE_EXTRACTION_SLICE}+${CRI_TRANSFORM_RESILIENCE_POSTURE_SLICE}+${CRI_TRANSFORM_APPS_CLI_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTRACT_SLICE}+${CRI_TRANSFORM_RI_LEAF_IDS_SLICE}+${CRI_TRANSFORM_RI_LEAF_OPERATOR_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_BROKER_CUSTODY_SLICE}+${CRI_TRANSFORM_RI_LEAF_CLASSIFICATION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CONTROLLED_PILOT_SLICE}+${CRI_TRANSFORM_RI_LEAF_ENG17_IR_LIMITATIONS_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI03_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI04_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI05_AUTH_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_DISPOSITION_SLICE}+${CRI_TRANSFORM_RI_LEAF_CRI00_ORG_DISP_SLICE}+${CRI_TRANSFORM_RI_LEAF_INGEST_SCALE_SLICE}+${CRI_TRANSFORM_RI_LEAF_EXTERNAL_HOLD_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SAFE_FS_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CONFIDENCE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_PRIORITIZE_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_CLASSIFY_SLICE}+${CRI_TRANSFORM_DISCOVERY_LEAF_SCOPE_SLICE}: OK`,
   );
 }
 
