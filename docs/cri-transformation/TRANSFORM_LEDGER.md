@@ -8,7 +8,7 @@
 | B40 tip (IR) | `1c685a590fb7fa623f25fe7e034eaa707667be16` → **PASS** |
 | B41 tip (IR) | `cdefc745287b53257363da4e783472ed1e3b81fa` → **PASS_WITH_LIMITATIONS** (L-TX-B41-01) |
 | B41 implementation | `4a4a1771c91b279ef37490fb66754318a92b063b` |
-| B42 implementation |  |
+| B42 implementation | `2784e04efa7943b195d8277c7d6b65e0ab15f8b2` |
 | Ledger opened | 2026-12-02 |
 
 Companion evidence: [`phase-0-baseline.md`](./phase-0-baseline.md) · [`dependency-map.md`](./dependency-map.md) · [`module-boundaries.md`](./module-boundaries.md) · `capabilities/{ri,discovery,pqc_migration,assurance,resilience_posture}/` · `apps/cli/`
