@@ -14,7 +14,7 @@ cursor:
 | Branch | `engineering/cri-integrated-platform-evolution` |
 | Parent tip | `f1621d0` (Phase 4 IR **VERIFIED_WITH_LIMITATIONS**) |
 | Phase 4 IR | Landed `docs/cri-engineering-01/phase-4-discovery/independent-review.md` |
-| Phase 5 IR | **PENDING** |
+| Phase 5 IR | **VERIFIED_WITH_LIMITATIONS** — see [`independent-review.md`](./independent-review.md) |
 | Recorded | 2026-12-03T07:56Z (UTC) |
 
 ## What shipped
@@ -63,4 +63,4 @@ Prod cutover · auto-replace · Phase 6 OPS · dual-inventory merge · collapsin
 
 ## STOP
 
-Await **Independent Review** before Phase 6.
+Phase 5 IR **VERIFIED_WITH_LIMITATIONS** @ `90dd403`. Phase 6 CRI-OPS-02 authorized under IR §6.

@@ -630,6 +630,13 @@ export interface CriStoreSnapshot {
    */
   opsMonitoring?: OpsMonitoringState;
   /**
+   * CRI-OPS-02 continuous-ingest cycle ledger (additive overlay).
+   * Never carries CONTINUOUS_INGESTION_READY; failed/partial cycles do not
+   * advance freshness watermarks (only COMPLETED reconcile runs may).
+   */
+  continuousIngestCycles?: Record<string, ContinuousIngestCycleRun>;
+
+  /**
    * CRI-03/04/05 analysis bags — additive overlays; full entity shapes live in
    * analysis modules. Optional so pre-CRI-03 stores remain loadable.
    */
@@ -807,6 +814,41 @@ export type ReconciliationRunStatus =
   | "COMPLETED"
   | "FAILED"
   | "INCOMPLETE";
+
+/** CRI-OPS-02 continuous-ingest cycle lifecycle (distinct from reconcile runs). */
+export type ContinuousIngestCycleStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "COMPLETED"
+  | "FAILED"
+  | "INCOMPLETE";
+
+/**
+ * Persisted continuous-ingest cycle identity (additive store overlay).
+ * readinessClaim is always null — CONTINUOUS_INGESTION_READY is never stored.
+ */
+export interface ContinuousIngestCycleRun {
+  id: string;
+  status: ContinuousIngestCycleStatus;
+  adapter: "scheduled-poll" | "webhook-batch" | "manual-feed";
+  startedAt: string;
+  completedAt?: string;
+  initiatingActor: string;
+  feedContentDigests: string[];
+  ingestedSourceIds: string[];
+  reconcileRunId?: string;
+  reconcileOutcome:
+    | "completed"
+    | "failed"
+    | "refused"
+    | "skipped_unauthorized"
+    | "pending";
+  /** True when reconcile was incomplete/failed/skipped — must not imply WM advance. */
+  incomplete: boolean;
+  /** Always null — never emit CONTINUOUS_INGESTION_READY. */
+  readinessClaim: null;
+  warnings: string[];
+}
 
 export interface ReconciliationScope {
   /** Empty / omitted = all claims present at observation time. */
