@@ -13,6 +13,7 @@ import type { ObservationKind, SourceDetectionCategory } from "./types";
 export type ConfidenceBand =
   | "direct-x509-parse"
   | "pkcs12-cert-parse"
+  | "jwks-public-parse"
   | "direct-tls-handshake"
   | "telemetry-established"
   | "telemetry-incomplete"
@@ -70,6 +71,12 @@ const BAND_TABLE: Record<
     confidence: 0.92,
     basis: [
       "X.509 parsed from PKCS#12 public certBag (private-key bags refused; not runtime)",
+    ],
+  },
+  "jwks-public-parse": {
+    confidence: 0.9,
+    basis: [
+      "Public JWK parameters parsed from local JWKS/JWK file (private fields refused; not live OIDC)",
     ],
   },
   "direct-tls-handshake": {
@@ -175,6 +182,9 @@ export function calibrateConfidence(
       break;
     case "pkcs12":
       band = "pkcs12-cert-parse";
+      break;
+    case "jwks":
+      band = "jwks-public-parse";
       break;
     case "tls-endpoint":
       band = "direct-tls-handshake";

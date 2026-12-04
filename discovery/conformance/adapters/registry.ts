@@ -33,6 +33,7 @@ import {
   mintEphemeralLeaf,
   writeP12,
 } from "./pkcs12-fixtures";
+import { publicOnlyJwks, writeJwks } from "./jwks-fixtures";
 
 const LAB_ROOT = path.resolve("examples/discovery-lab");
 
@@ -166,6 +167,7 @@ function tlsEndpointShapeCollect(ctx: CollectorContext): Promise<CollectorResult
 const BAND_PEAK: Record<string, number> = {
   certificates: 0.95,
   pkcs12: 0.92,
+  jwks: 0.9,
   "tls-endpoint": 0.88,
   "source-code": 0.6,
   dependencies: 0.4,
@@ -241,6 +243,49 @@ export const CONFORMANCE_ADAPTERS: CollectorConformanceAdapter[] = [
           },
         ],
         malformedPath: path.join(root, "bogus.p12"),
+        privateKeyPath: path.join(root, "private/leaked.key"),
+        oversizedPath,
+      };
+    },
+  },
+  {
+    collectorId: "jwks",
+    mode: "offline-live",
+    profile: {
+      collectorId: "jwks",
+      expectedObservationKinds: ["DIRECTLY_OBSERVED"],
+      expectedCollectionSourceKind: "filesystem_jwks",
+      requiresSharedProvenance: true,
+      allowedConfidenceBands: ["jwks-public-parse"],
+      maxConfidence: BAND_PEAK.jwks!,
+      fingerprintMode: "file-bytes",
+    },
+    exemptions: baseExemptionsNone(),
+    async prepareFixture(tmpRoot) {
+      const root = path.join(tmpRoot, "root");
+      ensureDir(root);
+      const goodPath = writeJwks(path.join(root, "lab.jwks"), publicOnlyJwks());
+      const emptyRoot = path.join(tmpRoot, "empty");
+      ensureDir(emptyRoot);
+      // Shape-sniff prefix then corrupt — must surface MALFORMED_JWKS, not silent skip.
+      writeJwks(path.join(root, "bogus.jwks"), '{"keys":[');
+      writeText(path.join(root, "private/leaked.key"), FIXTURE_PRIVATE_KEY_PEM);
+      const overRoot = path.join(tmpRoot, "oversized");
+      ensureDir(overRoot);
+      const oversizedPath = writeBytes(
+        path.join(overRoot, "huge.jwks"),
+        Buffer.alloc(4096, 0x41),
+      );
+      return {
+        filesystemRoots: [root],
+        emptyRoot,
+        fingerprintSources: [
+          {
+            sourceReferenceSubstring: path.basename(goodPath),
+            absolutePath: goodPath,
+          },
+        ],
+        malformedPath: path.join(root, "bogus.jwks"),
         privateKeyPath: path.join(root, "private/leaked.key"),
         oversizedPath,
       };

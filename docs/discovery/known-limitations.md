@@ -23,6 +23,11 @@ Accuracy hardening Independent Review (`DISC-ACCURACY-IR`) closed **PASS_WITH_LI
 | PKCS#12 empty-password MVP | `pkcs12` extracts public certBags from empty-password `.p12`/`.pfx` only; non-empty password → honest `PASSWORD_REQUIRED`; private-key/secret/unknown bags refused (IR-O5); JKS / password provider deferred; not a complete truststore audit |
 | PKCS#12 parser pin | Single path `pkijs@4.0.1` + `asn1js@4.1.0` (+ Node `X509Certificate` on certBag DER only). Dual-parser / openssl CLI / `tls.createSecureContext` PFX inventory forbidden |
 | PKCS#12 pkijs heap wipe (S6 residual) | Product wipes the empty-password `Uint8Array` and drops the raw container `Buffer` after each file attempt. It does **not** claim to scrub `pkijs.PFX` / AuthSafe internal decrypted state after `parseInternalValues`. Key/shrouded bag octets are OID-classified without bagValue decode and are never copied into observations, CBOM, diagnostics, or failure messages (adversarial canaries). Process-local library heap residual remains an accepted limitation — not a memory-zeroization guarantee. |
+| JWKS public-only MVP | `jwks` inventories public JWK parameters from local `.jwks`/`.json` after content classification; private/`oct` refused; mixed partial when crisp; ambiguity → whole-file refuse. Not a live IdP inventory. |
+| JWKS no network / no live OIDC | Collector never fetches `jwks_uri` / `x5u` / OIDC Discovery; operators must mirror remote keysets to disk. Recording a URL string ≠ reachability. |
+| JWKS parse pin | Single bounded recursive-descent path in `discovery/collectors/jwks-parse.ts`. No dual-parser merge; no `jose` remote client on discovery success path. |
+| JWKS IR-O4 budgets | Hard caps: file 2_000_000 (or lower scope), keys 256, nest 16, string 65_536 UTF-8, decode 4_000_000, nodes 50_000, wall-time 2_000 ms → typed whole-file refuse. Within-cap local DoS residual remains an accepted limitation. |
+| JWKS product IR | Phase B implementation landed under gate grant; **product Independent Review** still required before coverage celebration / VERIFIED. |
 
 Incomplete requirements for broader enterprise discovery are explicitly deferred to the roadmap.
 

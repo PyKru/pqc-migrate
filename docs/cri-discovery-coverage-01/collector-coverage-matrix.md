@@ -7,7 +7,7 @@
 | Tip subject | `docs: Discovery operator SoT alignment (CRI-DISCOVERY-OPERATOR-SOT-01) (#64)` |
 | Registry SoT | `capabilities/discovery/orchestrator.ts` `REGISTRY` · `discovery/conformance/matrix.ts` `REGISTERED_COLLECTOR_IDS` |
 | Operator SoT | `docs/discovery/collector-support-matrix.md` (aligned @ tip via SoT-01) |
-| Conformance | C1–C9 × 8 adapters — COLLECT-04 / 04A |
+| Conformance | C1–C9 × registered adapters — COLLECT-04 / 04A |
 | Holds | CRI-00 · Phase 3 · BENCH — unchanged |
 | CL-06 | **CLOSED** — do not reopen |
 
@@ -20,6 +20,8 @@ Status: **implemented** · **partial** · **proposed** · **external** · **bloc
 | Collector | Status | Input class | Observation kind | Provenance Option A | Conformance notes | Coverage ceiling |
 |---|---|---|---|---|---|---|
 | `certificates` | **implemented** | PEM/DER under scoped roots | `DIRECTLY_OBSERVED` | Yes | C1–C9 universal (COLLECT-01) | Public cert parse only; OpenSSL host dep for signature text |
+| `pkcs12` | **implemented** | Local `.p12`/`.pfx` | `DIRECTLY_OBSERVED` | Yes | C1–C9 universal | Public certBag only; empty-password MVP |
+| `jwks` | **implemented** (Phase B product IR pending) | Local `.jwks`/`.json` content-sniffed JWKS/JWK | `DIRECTLY_OBSERVED` | Yes | C1–C9 universal | Public JWK only; no OIDC fetch; IR-O4 budgets |
 | `tls-endpoint` | **implemented** (live correctness **external**) | Explicit `host:port` + `authorizeTls` | `DIRECTLY_OBSERVED` | Exempt | Shape-double offline; C2/C3/C7 exemptions; **R1 EXTERNAL** | Negotiated suite under probe budget ≠ full capability matrix |
 | `source-code` | **implemented** / **partial** accuracy | `.ts/.tsx/.js/.jsx/.mjs/.cjs/.py/.go/.java` | `PARSED_FROM_SOURCE` | Exempt | Regex patterns; not AST | Languages beyond set → FN; comments can FP |
 | `dependencies` | **implemented** / **partial** | package.json, requirements.txt, pyproject.toml | `INFERRED` | Exempt | Manifest ≠ runtime | Nested manifests / other ecosystems miss |
@@ -45,8 +47,8 @@ Reserved row (not a registry id): **cloud / live K8s API** — **blocked** / **e
 | SSH host keys / ssh_config | `ssh` | Key parse / config-declared | Session negotiation absent |
 | Source API / import heuristics | `source-code` | Parsed-from-source | Narrow languages; FP/FN residuals |
 | Dependency manifests | `dependencies` | Inferred | ≠ runtime proof |
-| PKCS#12 / JKS truststores | — | — | **proposed** (high secret risk) |
-| Static JWKS / OIDC keysets | — | — | **proposed** (lower PQC pressure) |
+| PKCS#12 / JKS truststores | `pkcs12` (P12 only; JKS deferred) | Direct public certBag | JKS still proposed; password-required residual |
+| Static JWKS / OIDC keysets | `jwks` (local FS public JWK) | Direct public parse | Live OIDC/`jwks_uri` fetch still forbidden (HOLD); product IR pending |
 | Live kube API / cloud ACM/LB/KMS | — | — | **blocked** / **external** |
 | SoftHSM / PKCS#11 hardware inventory | fixtures only | — | **blocked** claim path |
 
