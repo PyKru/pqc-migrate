@@ -14,6 +14,7 @@
 |---|---|
 | [`operator-guide.md`](./operator-guide.md) | Operator matrix / honesty / parse pin / IR-O4 budgets |
 | [`implementation-report.md`](./implementation-report.md) | Tip SHA, surfaces, test evidence for IR |
+| [`independent-review.md`](./independent-review.md) | Independent Review (VERIFIED_WITH_LIMITATIONS) |
 
 ## Frozen contract (summary)
 
