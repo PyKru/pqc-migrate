@@ -10,11 +10,10 @@
 
 ## Tip SHA
 
-Recorded on the Phase B product branch head (see git / PR). Update this cell to the pushed tip after commit:
-
 | Field | Value |
 |---|---|
-| **Product tip** | _(filled after push — see PR head)_ |
+| **Product tip** | `dba2455af8c8dedf8acb60af0a5c1c7bd7e5a227` |
+| Baseline ancestor | `63c556d337b10aad8aab740446f168d6475b046a` |
 
 ## Surfaces changed
 
