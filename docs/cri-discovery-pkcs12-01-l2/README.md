@@ -6,6 +6,7 @@
 | Base | `origin/main` tip `5d4c88b7f7f42075d1efe30997c9a87aad4f5ef7` |
 | Prior IR | [`../cri-discovery-pkcs12-01-phase-b/independent-review.md`](../cri-discovery-pkcs12-01-phase-b/independent-review.md) — **VERIFIED_WITH_LIMITATIONS** (L2/L3 open) |
 | Scope | Adversarial fixtures + tests + wipe-honesty docs — **no collector redesign** |
+| IR status | **VERIFIED_WITH_LIMITATIONS** — tip `9a69067…`; residual **L-WALL** (Date.now mock) |
 | Holds | CRI-00 · Phase 3 · BENCH · JWKS queue · no live integrations — **unchanged** |
 
 ## Pack
