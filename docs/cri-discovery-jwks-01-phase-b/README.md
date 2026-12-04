@@ -6,7 +6,7 @@
 | Baseline | `origin/main` tip `63c556d337b10aad8aab740446f168d6475b046a` |
 | Grant | Project store Phase B authorization gate — **ISSUED** |
 | Phase A pack | [`../cri-discovery-jwks-01-phase-a/`](../cri-discovery-jwks-01-phase-a/) |
-| Status | **Implemented — awaiting product Independent Review** (not self-VERIFIED) |
+| Status | **IR VERIFIED_WITH_LIMITATIONS** — product tip `dba2455…`; see [`independent-review.md`](./independent-review.md) |
 
 ## Deliverables
 
