@@ -164,7 +164,9 @@ function extractCertDerFromBagSchema(
     if (value.certId && value.certId !== pkijs.id_CertBag_X509Certificate) {
       return null;
     }
-    const hex = value.certValue?.valueBlock?.valueHexView;
+    const certValue = value.certValue;
+    if (!(certValue instanceof asn1js.OctetString)) return null;
+    const hex = certValue.valueBlock.valueHexView;
     if (!hex || hex.byteLength === 0) return null;
     return Buffer.from(hex);
   } catch {
