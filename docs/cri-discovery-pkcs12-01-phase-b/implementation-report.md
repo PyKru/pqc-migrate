@@ -5,7 +5,7 @@
 | Mission | `CRI-DISCOVERY-PKCS12-01` Phase B |
 | Baseline | `b51c13b550bb373910a3f80a678c6d143dc9f2a7` |
 | Branch | `cursor/discovery-pkcs12-01-phase-b-e5a7` |
-| Tip SHA | `7ac433220a5c6be47e7f64a2bc12dcce0cf58245` |
+| Tip SHA | `a38ae22d4ffd3ef5d09263513da20a703f7600f0` |
 | IR status | **Not VERIFIED** — grant authorized coding only |
 
 ## Product surfaces
