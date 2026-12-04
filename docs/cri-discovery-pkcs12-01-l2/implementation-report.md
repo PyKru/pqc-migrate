@@ -5,7 +5,7 @@
 | Mission | Close Phase B IR **L2** canary gaps (bag-count / decode / wall-time / CRL) |
 | Base | `5d4c88b7f7f42075d1efe30997c9a87aad4f5ef7` |
 | Branch | `cursor/discovery-pkcs12-01-l2-canaries-859f` |
-| Tip SHA | _(filled after commit)_ |
+| Tip SHA | `4d25a180053eef0491ffa44c4b31ba0910ba069c` |
 | IR status | **Not VERIFIED** — ready for Independent Review |
 | Collector redesign | **None** — budgets already enforced in `pkcs12-parse.ts` |
 
