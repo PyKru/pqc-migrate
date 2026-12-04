@@ -6,7 +6,8 @@
 | Baseline | `origin/main` tip `b51c13b550bb373910a3f80a678c6d143dc9f2a7` |
 | Grant | Project store Phase B authorization gate — **ISSUED** |
 | Phase A pack | [`../cri-discovery-pkcs12-01-phase-a/`](../cri-discovery-pkcs12-01-phase-a/) |
-| Status | **Implemented on branch** — Independent Review required before VERIFIED |
+| Status | **IR VERIFIED_WITH_LIMITATIONS** — see [`independent-review.md`](./independent-review.md) |
+| Product tip reviewed | `aa3e6787be99b59b18d0d83cea30ba74d2253345` |
 
 ## Deliverables
 
@@ -14,6 +15,7 @@
 |---|---|
 | [`operator-guide.md`](./operator-guide.md) | Operator matrix / honesty / pin / budgets |
 | [`implementation-report.md`](./implementation-report.md) | Tip SHA, surfaces, test evidence for IR |
+| [`independent-review.md`](./independent-review.md) | Phase B Independent Review (VERIFIED_WITH_LIMITATIONS) |
 
 ## Frozen contract (summary)
 
