@@ -169,6 +169,14 @@ export {
   withApacheTlsProvenanceOverlay,
 } from "./apache-tls-provenance";
 export type { ApacheTlsProvenanceBridgeInput } from "./apache-tls-provenance";
+/** CRI-DISCOVERY-PKCS12-01 — PKCS#12 public certBag provenance. */
+export {
+  PKCS12_COLLECTION_SOURCE_KIND,
+  PKCS12_EVIDENCE_REF_KIND,
+  bridgePkcs12SharedProvenance,
+  withPkcs12ProvenanceOverlay,
+} from "./pkcs12-provenance";
+export type { Pkcs12ProvenanceBridgeInput } from "./pkcs12-provenance";
 export { deriveCollectorExecutionState } from "./execution-state";
 export type { DeriveExecutionStateInput } from "./execution-state";
 

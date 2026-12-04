@@ -15,6 +15,7 @@ import type { DiscoveryCollector } from "../collectors/contract";
 import { dependenciesCollector } from "../collectors/dependencies";
 import { kubernetesTlsCollector } from "../collectors/kubernetes-tls";
 import { passiveNetworkCollector } from "../collectors/passive-network";
+import { pkcs12Collector } from "../collectors/pkcs12";
 import { sourceCodeCollector } from "../collectors/source-code";
 import { sshCollector } from "../collectors/ssh";
 import { tlsConfigCollector } from "../collectors/tls-config";
@@ -43,6 +44,7 @@ import type {
 
 const COLLECTOR_BY_ID: Record<string, DiscoveryCollector> = {
   certificates: certificatesCollector,
+  pkcs12: pkcs12Collector,
   "tls-endpoint": tlsEndpointCollector,
   "source-code": sourceCodeCollector,
   dependencies: dependenciesCollector,

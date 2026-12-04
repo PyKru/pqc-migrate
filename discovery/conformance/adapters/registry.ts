@@ -28,6 +28,11 @@ import {
   writeBytes,
   writeText,
 } from "./fixtures";
+import {
+  buildEmptyPasswordCertOnlyP12,
+  mintEphemeralLeaf,
+  writeP12,
+} from "./pkcs12-fixtures";
 
 const LAB_ROOT = path.resolve("examples/discovery-lab");
 
@@ -160,6 +165,7 @@ function tlsEndpointShapeCollect(ctx: CollectorContext): Promise<CollectorResult
 // Local band maxima from confidence BAND_TABLE (ordinal honesty ceilings).
 const BAND_PEAK: Record<string, number> = {
   certificates: 0.95,
+  pkcs12: 0.92,
   "tls-endpoint": 0.88,
   "source-code": 0.6,
   dependencies: 0.4,
@@ -193,6 +199,51 @@ export const CONFORMANCE_ADAPTERS: CollectorConformanceAdapter[] = [
         oversizedRel: "huge.crt",
         oversizedBytes: 4096,
       });
+    },
+  },
+  {
+    collectorId: "pkcs12",
+    mode: "offline-live",
+    profile: {
+      collectorId: "pkcs12",
+      expectedObservationKinds: ["DIRECTLY_OBSERVED"],
+      expectedCollectionSourceKind: "filesystem_pkcs12",
+      requiresSharedProvenance: true,
+      allowedConfidenceBands: ["pkcs12-cert-parse"],
+      maxConfidence: BAND_PEAK.pkcs12!,
+      fingerprintMode: "file-bytes",
+    },
+    exemptions: baseExemptionsNone(),
+    async prepareFixture(tmpRoot) {
+      const root = path.join(tmpRoot, "root");
+      ensureDir(root);
+      const leaf = mintEphemeralLeaf();
+      const goodBuf = buildEmptyPasswordCertOnlyP12(leaf.certPem);
+      const goodPath = writeP12(path.join(root, "lab.p12"), goodBuf);
+      const emptyRoot = path.join(tmpRoot, "empty");
+      ensureDir(emptyRoot);
+      writeBytes(path.join(root, "bogus.p12"), Buffer.from("not-a-pkcs12\n"));
+      // Plant PEM under skipped `private/` dirname (C6 surface scan only).
+      writeText(path.join(root, "private/leaked.key"), FIXTURE_PRIVATE_KEY_PEM);
+      const overRoot = path.join(tmpRoot, "oversized");
+      ensureDir(overRoot);
+      const oversizedPath = writeBytes(
+        path.join(overRoot, "huge.p12"),
+        Buffer.alloc(4096, 0x41),
+      );
+      return {
+        filesystemRoots: [root],
+        emptyRoot,
+        fingerprintSources: [
+          {
+            sourceReferenceSubstring: path.basename(goodPath),
+            absolutePath: goodPath,
+          },
+        ],
+        malformedPath: path.join(root, "bogus.p12"),
+        privateKeyPath: path.join(root, "private/leaked.key"),
+        oversizedPath,
+      };
     },
   },
   {

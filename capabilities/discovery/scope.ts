@@ -109,6 +109,7 @@ export function buildDiscoveryScope(input: DiscoveryScopeInput = {}): DiscoveryS
 
   const defaultCollectors = [
     "certificates",
+    "pkcs12",
     "tls-endpoint",
     "source-code",
     "dependencies",

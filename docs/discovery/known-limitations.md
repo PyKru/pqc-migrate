@@ -20,6 +20,8 @@ Accuracy hardening Independent Review (`DISC-ACCURACY-IR`) closed **PASS_WITH_LI
 | Independent attestation | Inventory JSON is local evidence, not third-party attestation |
 | Shared provenance overlay (CRI-COLLECT-01) | Optional `sharedProvenance` on certificate evidence is a local/harness pointer (`locally_reproducible`) — **not** certification; **not** a substitute for INV-CUST CONFIRMED gating |
 | Collection vs provenance sourceKind | `collectionSourceKind` (e.g. `filesystem_x509`) ≠ `EvidenceProvenance.sourceKind` (e.g. `automated_harness`) — do not conflate |
+| PKCS#12 empty-password MVP | `pkcs12` extracts public certBags from empty-password `.p12`/`.pfx` only; non-empty password → honest `PASSWORD_REQUIRED`; private-key/secret/unknown bags refused (IR-O5); JKS / password provider deferred; not a complete truststore audit |
+| PKCS#12 parser pin | Single path `pkijs@4.0.1` + `asn1js@4.1.0` (+ Node `X509Certificate` on certBag DER only). Dual-parser / openssl CLI / `tls.createSecureContext` PFX inventory forbidden |
 
 Incomplete requirements for broader enterprise discovery are explicitly deferred to the roadmap.
 

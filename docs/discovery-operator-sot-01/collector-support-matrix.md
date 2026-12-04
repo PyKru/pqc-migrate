@@ -3,13 +3,14 @@
 **Authoritative live matrix:** [`../discovery/collector-support-matrix.md`](../discovery/collector-support-matrix.md)  
 This file records the mission inventory and verified-property rules. Do not maintain a second conflicting table long-term — prefer the discovery path as SoT.
 
-## Tip registry (9 + reserved)
+## Tip registry (10 + reserved)
 
-Authoritative live matrix: [`../discovery/collector-support-matrix.md`](../discovery/collector-support-matrix.md). Historical tip `91f33ef` recorded 8 collectors; `apache-tls` added by CRI-DISCOVERY-APACHE-TLS-01.
+Authoritative live matrix: [`../discovery/collector-support-matrix.md`](../discovery/collector-support-matrix.md). Historical tip `91f33ef` recorded 8 collectors; `apache-tls` added by CRI-DISCOVERY-APACHE-TLS-01; `pkcs12` added by CRI-DISCOVERY-PKCS12-01 Phase B.
 
 | Collector id | Status | Default include | Option A provenance |
 |---|---|---|---|
 | `certificates` | Implemented + tested | Yes | Yes (COLLECT-01) |
+| `pkcs12` | Implemented + tested (PKCS12-01 Phase B) | Yes | Yes |
 | `tls-endpoint` | Implemented + tested (live R1 EXTERNAL) | Yes | No (explicit exemption) |
 | `source-code` | Implemented + tested | Yes | No (explicit exemption) |
 | `dependencies` | Implemented + tested | Yes | No (explicit exemption) |

@@ -17,6 +17,7 @@ export type CollectorInventoryEntry = {
 
 const DEFAULT_COLLECTORS = new Set<string>([
   "certificates",
+  "pkcs12",
   "tls-endpoint",
   "source-code",
   "dependencies",
@@ -29,6 +30,8 @@ const DEFAULT_COLLECTORS = new Set<string>([
 const NOTES: Record<RegisteredCollectorId, string> = {
   certificates:
     "Filesystem X.509 vertical; COLLECT-01 Option A provenance overlay.",
+  pkcs12:
+    "PKCS#12 (.p12/.pfx) public certBag extract; empty-password MVP; key/secret/unknown bags refused; Option A overlay.",
   "tls-endpoint":
     "Authorized live TLS probe only; conformance uses shape-double (no network).",
   "source-code":
