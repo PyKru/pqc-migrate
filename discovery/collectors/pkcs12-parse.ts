@@ -476,6 +476,9 @@ export async function parsePkcs12PublicCerts(
       decodeBytes: state.decodeBytes,
     };
   } finally {
+    // S6: wipe the ephemeral empty-password buffer we allocated.
+    // Honesty: this does NOT scrub pkijs.PFX / AuthSafe internal decrypted
+    // state after parseInternalValues — no unsupported zeroization claim.
     wipe(password);
   }
 }
