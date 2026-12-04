@@ -75,6 +75,7 @@ export const CONFORMANCE_CHECKS: ReadonlyArray<{
 export const REGISTERED_COLLECTOR_IDS = [
   "certificates",
   "pkcs12",
+  "jwks",
   "tls-endpoint",
   "source-code",
   "dependencies",
@@ -98,6 +99,7 @@ export const CONFORMANCE_MATRIX: Record<
   C1_determinism: {
     certificates: "universal",
     pkcs12: "universal",
+    jwks: "universal",
     // Shape-double is deterministic; C1 is evaluated (COLLECT-04A / R2). Live probe = EXTERNAL R1.
     "tls-endpoint": "collector-specific",
     "source-code": "universal",
@@ -111,6 +113,7 @@ export const CONFORMANCE_MATRIX: Record<
   C2_provenance: {
     certificates: "universal", // COLLECT-01 Option A
     pkcs12: "universal", // CRI-DISCOVERY-PKCS12-01 Option A
+    jwks: "universal", // CRI-DISCOVERY-JWKS-01 Option A
     "tls-endpoint": "unsupported", // overlay not contracted
     "source-code": "unsupported",
     dependencies: "unsupported",
@@ -123,6 +126,7 @@ export const CONFORMANCE_MATRIX: Record<
   C3_evidence_integrity: {
     certificates: "universal",
     pkcs12: "universal", // container file-bytes fingerprint
+    jwks: "universal", // JWKS file-bytes fingerprint
     "tls-endpoint": "collector-specific", // handshake-bound; offline shape only
     "source-code": "collector-specific", // fingerprint of truncated text
     dependencies: "collector-specific", // derived file#name binding
@@ -135,6 +139,7 @@ export const CONFORMANCE_MATRIX: Record<
   C4_evidence_state: {
     certificates: "universal",
     pkcs12: "universal",
+    jwks: "universal", // CRI-DISCOVERY-JWKS-01 Option A
     "tls-endpoint": "universal",
     "source-code": "universal",
     dependencies: "universal",
@@ -147,6 +152,7 @@ export const CONFORMANCE_MATRIX: Record<
   C5_confidence: {
     certificates: "universal",
     pkcs12: "universal",
+    jwks: "universal", // CRI-DISCOVERY-JWKS-01 Option A
     "tls-endpoint": "universal",
     "source-code": "universal",
     dependencies: "universal",
@@ -159,6 +165,7 @@ export const CONFORMANCE_MATRIX: Record<
   C6_secret_safety: {
     certificates: "universal",
     pkcs12: "universal",
+    jwks: "universal",
     "tls-endpoint": "universal",
     "source-code": "universal",
     dependencies: "universal",
@@ -171,6 +178,7 @@ export const CONFORMANCE_MATRIX: Record<
   C7_resource_safety: {
     certificates: "universal",
     pkcs12: "universal",
+    jwks: "universal",
     "tls-endpoint": "collector-specific", // timeout/concurrency; no FS budget walk
     "source-code": "universal",
     dependencies: "universal",
@@ -183,6 +191,7 @@ export const CONFORMANCE_MATRIX: Record<
   C8_idempotency_duplicates: {
     certificates: "universal",
     pkcs12: "universal",
+    jwks: "universal",
     "tls-endpoint": "collector-specific",
     "source-code": "universal",
     dependencies: "universal",
@@ -195,6 +204,7 @@ export const CONFORMANCE_MATRIX: Record<
   C9_failure_partial: {
     certificates: "universal",
     pkcs12: "universal",
+    jwks: "universal",
     "tls-endpoint": "universal", // NO_TARGETS without network
     "source-code": "universal",
     dependencies: "universal",

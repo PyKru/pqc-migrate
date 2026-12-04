@@ -14,6 +14,7 @@ import type { DiscoveryCollector } from "../../discovery/collectors/contract";
 import { dependenciesCollector } from "../../discovery/collectors/dependencies";
 import { kubernetesTlsCollector } from "../../discovery/collectors/kubernetes-tls";
 import { passiveNetworkCollector } from "../../discovery/collectors/passive-network";
+import { jwksCollector } from "../../discovery/collectors/jwks";
 import { pkcs12Collector } from "../../discovery/collectors/pkcs12";
 import { sourceCodeCollector } from "../../discovery/collectors/source-code";
 import { sshCollector } from "../../discovery/collectors/ssh";
@@ -40,6 +41,7 @@ import { mintInventoryCustodyReceiptsForAssets } from "./inventory-custody";
 const REGISTRY: DiscoveryCollector[] = [
   certificatesCollector,
   pkcs12Collector,
+  jwksCollector,
   tlsEndpointCollector,
   sourceCodeCollector,
   dependenciesCollector,

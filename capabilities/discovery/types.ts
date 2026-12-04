@@ -99,6 +99,7 @@ export type CollectionStatus =
 export type CollectionSourceKind =
   | "filesystem_x509"
   | "filesystem_pkcs12"
+  | "filesystem_jwks"
   | "filesystem_ssh"
   | "filesystem_k8s_tls"
   | "filesystem_tls_config"

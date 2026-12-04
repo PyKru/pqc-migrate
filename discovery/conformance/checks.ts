@@ -34,6 +34,15 @@ import {
   P12_KEY_CANARY_B64,
   P12_KEY_CANARY_HEX,
 } from "./adapters/pkcs12-fixtures";
+/** CRI-DISCOVERY-JWKS-01 Phase B private-field canaries. */
+export {
+  CANARY_JWKS_D_DO_NOT_EMIT,
+  CANARY_JWKS_K_DO_NOT_EMIT,
+} from "./adapters/jwks-fixtures";
+import {
+  CANARY_JWKS_D_DO_NOT_EMIT,
+  CANARY_JWKS_K_DO_NOT_EMIT,
+} from "./adapters/jwks-fixtures";
 
 function finding(
   checkId: ConformanceCheckId,
@@ -525,6 +534,12 @@ function secretLeakDetail(blob: string): string | null {
   }
   if (blob.includes(CANARY_P12_KEY_DER_DO_NOT_EMIT)) {
     return "PKCS#12 key DER label canary leaked into observation/failure/report surface";
+  }
+  if (blob.includes(CANARY_JWKS_D_DO_NOT_EMIT)) {
+    return "JWKS private d canary leaked into observation/failure/report surface";
+  }
+  if (blob.includes(CANARY_JWKS_K_DO_NOT_EMIT)) {
+    return "JWKS oct k canary leaked into observation/failure/report surface";
   }
   return null;
 }

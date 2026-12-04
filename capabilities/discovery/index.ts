@@ -177,6 +177,14 @@ export {
   withPkcs12ProvenanceOverlay,
 } from "./pkcs12-provenance";
 export type { Pkcs12ProvenanceBridgeInput } from "./pkcs12-provenance";
+/** CRI-DISCOVERY-JWKS-01 — JWKS public JWK provenance. */
+export {
+  JWKS_COLLECTION_SOURCE_KIND,
+  JWKS_EVIDENCE_REF_KIND,
+  bridgeJwksSharedProvenance,
+  withJwksProvenanceOverlay,
+} from "./jwks-provenance";
+export type { JwksProvenanceBridgeInput } from "./jwks-provenance";
 export { deriveCollectorExecutionState } from "./execution-state";
 export type { DeriveExecutionStateInput } from "./execution-state";
 
