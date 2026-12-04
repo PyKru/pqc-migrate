@@ -9,7 +9,7 @@
 | Prior gate | PKCS#12 dependency gate retained JWKS until PKCS#12 done; PKCS#12 Phase A/B **VERIFIED_WITH_LIMITATIONS**; L1/L2 closed; L3 process-local residual accepted (store pack `cri-discovery-pkcs12-01-l3-feasibility` — not mirrored in this tip) |
 | Pattern | [`../cri-discovery-pkcs12-01-phase-a/`](../cri-discovery-pkcs12-01-phase-a/) |
 | Blind spot | **BS-DISC-05** / COLLECT-03 rank #3 (static JWKS filesystem) |
-| IR status | **Ready for Independent Review** — this pack is **not** self-VERIFIED |
+| IR status | **VERIFIED_WITH_LIMITATIONS** — see [`independent-review.md`](./independent-review.md) |
 | Product code | **None** (Phase A restriction honored) |
 
 ---
@@ -25,6 +25,7 @@
 | [`no-network-egress-contract.md`](./no-network-egress-contract.md) | No network egress / no live OIDC or `jwks_uri` fetch |
 | [`adversarial-canary-plan.md`](./adversarial-canary-plan.md) | Local-only AC-JWKS-01…20 specs (fixtures deferred to Phase B) |
 | [`architecture-decision.md`](./architecture-decision.md) | ADR: sibling boundary, registry/matrix/conformance, Phase B authorization gate |
+| [`independent-review.md`](./independent-review.md) | Independent Review (VERIFIED_WITH_LIMITATIONS) |
 
 ---
 
