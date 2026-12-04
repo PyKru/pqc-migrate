@@ -78,6 +78,7 @@ describe(CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE, () => {
         "dependencies",
         "kubernetes-tls",
         "passive-network",
+        "pkcs12",
         "source-code",
         "ssh",
         "tls-config",

@@ -9,6 +9,7 @@ Mission pack: [`../discovery-operator-sot-01/`](../discovery-operator-sot-01/).
 | Collector | Status | Inputs | Observation kinds | Notes |
 |-----------|--------|--------|-------------------|-------|
 | certificates | **Implemented + tested** (+ CRI-COLLECT-01 provenance overlay) | PEM/DER under scoped roots | DIRECTLY_OBSERVED | Skips symlinks; bounds file size; optional `sharedProvenance` + `collectionSourceKind=filesystem_x509`; see `certificates-collect-01-operator.md` |
+| pkcs12 | **Implemented + tested** (CRI-DISCOVERY-PKCS12-01 Phase B) | Local `.p12`/`.pfx` under scoped roots | DIRECTLY_OBSERVED | **Public certBag extract only** (empty-password MVP). Verified: `collectionSourceKind=filesystem_pkcs12` ≠ provenance `sourceKind`; pin `pkijs@4.0.1`+`asn1js@4.1.0`; refuses key/secret/unknown bags (IR-O5 whole-container); JKS out of MVP; no JWKS. Operator: `../cri-discovery-pkcs12-01-phase-b/operator-guide.md` |
 | tls-endpoint | **Implemented + tested** | Explicit `host:port` + `authorizeTls` | DIRECTLY_OBSERVED | Wraps `assessTlsEndpoint`; no default scan. Live probe correctness remains EXTERNAL R1; conformance uses shape-double |
 | source-code | **Implemented + tested** | `.ts/.js/.py/.go/.java` | PARSED_FROM_SOURCE | Narrow pattern set; not universal languages |
 | dependencies | **Implemented + tested** | package.json, requirements.txt, pyproject.toml | INFERRED | Not runtime proof |

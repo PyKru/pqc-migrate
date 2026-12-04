@@ -12,6 +12,7 @@ import type { ObservationKind, SourceDetectionCategory } from "./types";
 
 export type ConfidenceBand =
   | "direct-x509-parse"
+  | "pkcs12-cert-parse"
   | "direct-tls-handshake"
   | "telemetry-established"
   | "telemetry-incomplete"
@@ -63,6 +64,12 @@ const BAND_TABLE: Record<
     confidence: 0.95,
     basis: [
       "X.509 bytes parsed directly (subject public key + signature fields when available)",
+    ],
+  },
+  "pkcs12-cert-parse": {
+    confidence: 0.92,
+    basis: [
+      "X.509 parsed from PKCS#12 public certBag (private-key bags refused; not runtime)",
     ],
   },
   "direct-tls-handshake": {
@@ -165,6 +172,9 @@ export function calibrateConfidence(
   switch (input.collectorId) {
     case "certificates":
       band = "direct-x509-parse";
+      break;
+    case "pkcs12":
+      band = "pkcs12-cert-parse";
       break;
     case "tls-endpoint":
       band = "direct-tls-handshake";

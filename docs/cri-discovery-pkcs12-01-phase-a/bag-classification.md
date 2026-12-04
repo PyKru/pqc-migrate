@@ -19,7 +19,7 @@
 | **crlBag** | CRL bag OID | **Out of MVP** — skip; do not invent CRL inventory product | `CRL_BAG_SKIPPED` (optional diagnostic) | **No** (unless IR expands) |
 | **secretBag** | Secret bag OID | **Refuse** (treat as secret-bearing) | `SECRET_BAG_REFUSED` | **No** |
 | **safeContentsBag** (nested) | Nested safeContents | Enter only within **nesting depth budget**; re-classify children | `NESTING_BUDGET` / `AMBIGUOUS_BAG_STRUCTURE` | Only if child certBags clear |
-| **unknown / unrecognized OID** | Anything else | **Whole-container refuse** if unknown bags cannot be proven non-key | `UNKNOWN_BAG_REFUSED` / `AMBIGUOUS_BAG_STRUCTURE` | **No** unless remaining certBags were already extracted under policy below |
+| **unknown / unrecognized OID** | Anything else | **Whole-container refuse** (IR-O5 / Phase B gate) — do not emit cert observations from that file | `UNKNOWN_BAG_REFUSED` / `AMBIGUOUS_BAG_STRUCTURE` | **No** — never partial cert emit when any unknown bag is present |
 
 ### Mixed-container policy (cert + key)
 

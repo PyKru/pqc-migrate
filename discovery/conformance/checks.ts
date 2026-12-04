@@ -21,6 +21,20 @@ import type {
 const PRIVATE_KEY_RE = /-----BEGIN ([A-Z0-9]+ )?PRIVATE KEY-----/;
 const HEX64_RE = /^[0-9a-f]{64}$/;
 
+/** CRI-DISCOVERY-PKCS12-01 Phase B gate §8 binary/base64 canaries. */
+export {
+  CANARY_P12_PASSWORD_DO_NOT_EMIT,
+  CANARY_P12_KEY_DER_DO_NOT_EMIT,
+  P12_KEY_CANARY_B64,
+  P12_KEY_CANARY_HEX,
+} from "./adapters/pkcs12-fixtures";
+import {
+  CANARY_P12_PASSWORD_DO_NOT_EMIT,
+  CANARY_P12_KEY_DER_DO_NOT_EMIT,
+  P12_KEY_CANARY_B64,
+  P12_KEY_CANARY_HEX,
+} from "./adapters/pkcs12-fixtures";
+
 function finding(
   checkId: ConformanceCheckId,
   collectorId: string,
@@ -499,6 +513,18 @@ function secretLeakDetail(blob: string): string | null {
   }
   if (/"mac"\s*:\s*"[0-9a-f]{32,}"/i.test(blob)) {
     return "custody MAC-like secret embedded in observation surface";
+  }
+  if (blob.includes(CANARY_P12_PASSWORD_DO_NOT_EMIT)) {
+    return "PKCS#12 password canary leaked into observation/failure/report surface";
+  }
+  if (blob.includes(P12_KEY_CANARY_B64)) {
+    return "PKCS#12 key base64 canary leaked into observation/failure/report surface";
+  }
+  if (blob.includes(P12_KEY_CANARY_HEX)) {
+    return "PKCS#12 key hex canary leaked into observation/failure/report surface";
+  }
+  if (blob.includes(CANARY_P12_KEY_DER_DO_NOT_EMIT)) {
+    return "PKCS#12 key DER label canary leaked into observation/failure/report surface";
   }
   return null;
 }

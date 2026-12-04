@@ -14,17 +14,17 @@ Expected behavior is derived from COLLECT-01/02/03 + discovery SPI + independent
 
 ## Matrix (check × collector)
 
-| Check | certificates | tls-endpoint | source-code | dependencies | ssh | kubernetes-tls | tls-config | passive-network |
-|---|---|---|---|---|---|---|---|---|
-| C1 Determinism | universal | collector-specific | universal | universal | universal | universal | universal | universal |
-| C2 Provenance | universal | unsupported | unsupported | unsupported | universal | universal | universal | unsupported |
-| C3 Evidence integrity | universal | collector-specific | collector-specific | collector-specific | universal | universal | universal | collector-specific |
-| C4 Evidence-state | universal | universal | universal | universal | universal | universal | universal | universal |
-| C5 Confidence | universal | universal | universal | universal | universal | universal | universal | universal |
-| C6 Secret safety | universal | universal | universal | universal | universal | universal | universal | universal |
-| C7 Resource safety | universal | collector-specific | universal | universal | universal | universal | universal | universal |
-| C8 Idempotency / duplicates | universal | collector-specific | universal | universal | universal | universal | universal | universal |
-| C9 Failure / partial | universal | universal | universal | universal | universal | universal | universal | universal |
+| Check | certificates | pkcs12 | tls-endpoint | source-code | dependencies | ssh | kubernetes-tls | tls-config | apache-tls | passive-network |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C1 Determinism | universal | universal | collector-specific | universal | universal | universal | universal | universal | universal | universal |
+| C2 Provenance | universal | universal | unsupported | unsupported | unsupported | universal | universal | universal | universal | unsupported |
+| C3 Evidence integrity | universal | universal | collector-specific | collector-specific | collector-specific | universal | universal | universal | universal | collector-specific |
+| C4 Evidence-state | universal | universal | universal | universal | universal | universal | universal | universal | universal | universal |
+| C5 Confidence | universal | universal | universal | universal | universal | universal | universal | universal | universal | universal |
+| C6 Secret safety | universal | universal | universal | universal | universal | universal | universal | universal | universal | universal |
+| C7 Resource safety | universal | universal | collector-specific | universal | universal | universal | universal | universal | universal | universal |
+| C8 Idempotency / duplicates | universal | universal | collector-specific | universal | universal | universal | universal | universal | universal | universal |
+| C9 Failure / partial | universal | universal | universal | universal | universal | universal | universal | universal | universal | universal |
 
 ## Check summaries
 
