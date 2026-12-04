@@ -22,6 +22,7 @@ Accuracy hardening Independent Review (`DISC-ACCURACY-IR`) closed **PASS_WITH_LI
 | Collection vs provenance sourceKind | `collectionSourceKind` (e.g. `filesystem_x509`) ≠ `EvidenceProvenance.sourceKind` (e.g. `automated_harness`) — do not conflate |
 | PKCS#12 empty-password MVP | `pkcs12` extracts public certBags from empty-password `.p12`/`.pfx` only; non-empty password → honest `PASSWORD_REQUIRED`; private-key/secret/unknown bags refused (IR-O5); JKS / password provider deferred; not a complete truststore audit |
 | PKCS#12 parser pin | Single path `pkijs@4.0.1` + `asn1js@4.1.0` (+ Node `X509Certificate` on certBag DER only). Dual-parser / openssl CLI / `tls.createSecureContext` PFX inventory forbidden |
+| PKCS#12 pkijs heap wipe (S6 residual) | Product wipes the empty-password `Uint8Array` and drops the raw container `Buffer` after each file attempt. It does **not** claim to scrub `pkijs.PFX` / AuthSafe internal decrypted state after `parseInternalValues`. Key/shrouded bag octets are OID-classified without bagValue decode and are never copied into observations, CBOM, diagnostics, or failure messages (adversarial canaries). Process-local library heap residual remains an accepted limitation — not a memory-zeroization guarantee. |
 
 Incomplete requirements for broader enterprise discovery are explicitly deferred to the roadmap.
 

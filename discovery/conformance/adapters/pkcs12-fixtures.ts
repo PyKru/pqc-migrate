@@ -328,6 +328,70 @@ export async function buildSecretBagOnlyP12(): Promise<Buffer> {
   return pfxFromSafeContentsAsn(safeContentsAsn);
 }
 
+/**
+ * Minimal SafeBag SEQUENCE with a given bag OID and opaque [0] payload.
+ * Used for budget/CRL canaries — bagValue octets are never product-emitted.
+ */
+function opaqueBagSchema(bagOid: string, payload: Uint8Array): asn1js.Sequence {
+  return new asn1js.Sequence({
+    value: [
+      new asn1js.ObjectIdentifier({ value: bagOid }),
+      new asn1js.Constructed({
+        idBlock: { tagClass: 3, tagNumber: 0 },
+        value: [new asn1js.OctetString({ valueHex: payload })],
+      }),
+    ],
+  });
+}
+
+/** AC-P12-12: CRL-only container → CRL_BAG_SKIPPED (no public cert emit). */
+export async function buildCrlOnlyP12(): Promise<Buffer> {
+  // Raw SafeBag ASN.1 (same pattern as secretBag) — OID-first walk classifies
+  // crlBag without requiring a parseable X.509 CRL value.
+  const crlBagAsn = opaqueBagSchema(
+    "1.2.840.113549.1.12.10.1.4",
+    new Uint8Array([0x30, 0x03, 0x02, 0x01, 0x00]),
+  );
+  return pfxFromSafeContentsAsn(new asn1js.Sequence({ value: [crlBagAsn] }));
+}
+
+/**
+ * L2 bag-count canary: more than maxBagCount (64) SafeBags → BAG_COUNT_BUDGET.
+ * Uses crlBag OIDs so walk classifies without extracting key/cert material.
+ */
+export async function buildBagCountBombP12(
+  bagCount = 65,
+): Promise<Buffer> {
+  const bags: asn1js.Sequence[] = [];
+  for (let i = 0; i < bagCount; i++) {
+    bags.push(
+      opaqueBagSchema(
+        "1.2.840.113549.1.12.10.1.4",
+        new Uint8Array([i & 0xff, 0x01, 0x02]),
+      ),
+    );
+  }
+  return pfxFromSafeContentsAsn(new asn1js.Sequence({ value: bags }));
+}
+
+/**
+ * L2 decode-expansion canary: SafeContents + container exceed maxDecodeBytes
+ * (4_000_000) → DECODE_TOO_LARGE. Uses few large crlBags (under bag-count cap).
+ */
+export async function buildDecodeTooLargeP12(): Promise<Buffer> {
+  // ~8 × 280 KiB opaque payloads ≈ 2.2 MiB SafeContents; container + walk
+  // re-count pushes aggregate decodeBytes past 4 MiB.
+  const chunk = new Uint8Array(280 * 1024);
+  chunk.fill(0x5a);
+  const bags: asn1js.Sequence[] = [];
+  for (let i = 0; i < 8; i++) {
+    const payload = chunk.slice();
+    payload[0] = i & 0xff;
+    bags.push(opaqueBagSchema("1.2.840.113549.1.12.10.1.4", payload));
+  }
+  return pfxFromSafeContentsAsn(new asn1js.Sequence({ value: bags }));
+}
+
 export function writeP12(file: string, buf: Buffer): string {
   return writeBytes(file, buf);
 }

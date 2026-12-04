@@ -34,14 +34,26 @@ The `pkcs12` collector walks scoped filesystem roots for `.p12` / `.pfx` candida
 
 ## Budgets
 
-| Budget | Cap |
+| Budget | Cap | Failure code |
+|---|---|---|
+| File size | `scope.maxFileBytes` (default 2_000_000) | `FILE_TOO_LARGE` |
+| Nesting (`safeContentsBag`) | 4 | `NESTING_BUDGET` |
+| Bag count | 64 | `BAG_COUNT_BUDGET` |
+| Post-decode expansion | 4_000_000 bytes | `DECODE_TOO_LARGE` |
+| Per-file decode wall time | 2_000 ms | `PARSE_BUDGET` |
+| On-disk scratch for decrypted bags | **0** | N/A (forbidden) |
+
+L2 adversarial canaries cover bag-count, decode-expansion, wall-time, and CRL-only containers — see [`../cri-discovery-pkcs12-01-l2/`](../cri-discovery-pkcs12-01-l2/).
+
+## Memory / wipe honesty (S6)
+
+| What product does | What product does **not** claim |
 |---|---|
-| File size | `scope.maxFileBytes` (default 2_000_000) |
-| Nesting (`safeContentsBag`) | 4 |
-| Bag count | 64 |
-| Post-decode expansion | 4_000_000 bytes |
-| Per-file decode wall time | 2_000 ms |
-| On-disk scratch for decrypted bags | **0** |
+| Zero-fills the empty-password buffer in `finally` | Scrubbing all `pkijs.PFX` internal decrypted fields after `parseInternalValues` |
+| Drops the raw container `Buffer` after parse | OS-/runtime-level memory zeroization or anti-forensics |
+| Classifies key/shrouded bags by OID without decoding bagValue; never copies key octets into observations / CBOM / diagnostics | That library-private heap is free of residual decrypted state |
+
+Process-local inventory under the pinned library remains the threat boundary; key non-emission is enforced by refuse-first doctrine + canaries, not by unsupported wipe guarantees.
 
 ## Bag outcomes (MVP)
 

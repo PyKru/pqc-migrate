@@ -23,6 +23,9 @@ import {
 } from "../../../discovery/conformance/checks";
 import { adapterFor } from "../../../discovery/conformance/adapters/registry";
 import {
+  buildBagCountBombP12,
+  buildCrlOnlyP12,
+  buildDecodeTooLargeP12,
   buildEmptyPasswordCertAndKeyP12,
   buildEmptyPasswordCertOnlyP12,
   buildEmptyPasswordKeyOnlyP12,
@@ -35,6 +38,10 @@ import {
 } from "../../../discovery/conformance/adapters/pkcs12-fixtures";
 import { FIXTURE_PRIVATE_KEY_PEM } from "../../../discovery/conformance/adapters/fixtures";
 import { pkcs12Collector } from "../../../discovery/collectors/pkcs12";
+import {
+  parsePkcs12PublicCerts,
+  PKCS12_PARSE_BUDGETS,
+} from "../../../discovery/collectors/pkcs12-parse";
 import { buildDiscoveryScope } from "../../../capabilities/discovery/scope";
 import { fingerprintBytes } from "../../../capabilities/discovery/identity";
 
@@ -251,6 +258,95 @@ describe("CRI-DISCOVERY-PKCS12-01 pkcs12 collector", () => {
     );
   });
 
+  it("L2 BAG_COUNT: >64 SafeBags → BAG_COUNT_BUDGET (bounded refuse)", async () => {
+    const dir = tmpRoot("cri-p12-bag-");
+    const bomb = await buildBagCountBombP12(PKCS12_PARSE_BUDGETS.maxBagCount + 1);
+    writeP12(path.join(dir, "bags.p12"), bomb);
+    const inv = await runDiscovery({
+      filesystemRoots: [dir],
+      includeCollectors: ["pkcs12"],
+    });
+    expect(
+      inv.failures.some(
+        (f) => f.collectorId === "pkcs12" && f.code === "BAG_COUNT_BUDGET",
+      ),
+    ).toBe(true);
+    expect(inv.assets.filter((a) => a.discoverySources.includes("pkcs12"))).toEqual(
+      [],
+    );
+    const scope = buildDiscoveryScope({
+      filesystemRoots: [dir],
+      includeCollectors: ["pkcs12"],
+    });
+    const direct = await pkcs12Collector.collect({
+      scope,
+      runId: inv.runId,
+      nowIso: new Date().toISOString(),
+    });
+    assertNoPkcs12Canaries(collectC6ScanBlobs(direct));
+  });
+
+  it("L2 DECODE_TOO_LARGE: post-decode expansion → DECODE_TOO_LARGE", async () => {
+    const dir = tmpRoot("cri-p12-decode-");
+    const bomb = await buildDecodeTooLargeP12();
+    expect(bomb.byteLength).toBeGreaterThan(2_000_000);
+    writeP12(path.join(dir, "expand.p12"), bomb);
+    // File exceeds default 2MiB; raise scope so parse budgets (not safe-fs) fire.
+    const inv = await runDiscovery({
+      filesystemRoots: [dir],
+      includeCollectors: ["pkcs12"],
+      maxFileBytes: 5_000_000,
+    });
+    expect(
+      inv.failures.some(
+        (f) => f.collectorId === "pkcs12" && f.code === "DECODE_TOO_LARGE",
+      ),
+    ).toBe(true);
+    expect(inv.assets.filter((a) => a.discoverySources.includes("pkcs12"))).toEqual(
+      [],
+    );
+    const scope = buildDiscoveryScope({
+      filesystemRoots: [dir],
+      includeCollectors: ["pkcs12"],
+      maxFileBytes: 5_000_000,
+    });
+    const direct = await pkcs12Collector.collect({
+      scope,
+      runId: inv.runId,
+      nowIso: new Date().toISOString(),
+    });
+    assertNoPkcs12Canaries(collectC6ScanBlobs(direct));
+  });
+
+  it("L2 PARSE_BUDGET: wall-time exhaustion → deterministic PARSE_BUDGET", async () => {
+    // Trip the parse-path deadline (gate §6: 2_000 ms). Date.now is mocked so
+    // the canary stays fast and deterministic — no multi-second hang.
+    const leaf = mintEphemeralLeaf();
+    const p12 = buildEmptyPasswordCertOnlyP12(leaf.certPem);
+    const realNow = Date.now.bind(Date);
+    const t0 = realNow();
+    let calls = 0;
+    Date.now = () => {
+      calls += 1;
+      if (calls === 1) return t0; // arms deadlineMs = t0 + maxDecodeMs
+      return t0 + PKCS12_PARSE_BUDGETS.maxDecodeMs + 1;
+    };
+    try {
+      const parsed = await parsePkcs12PublicCerts(new Uint8Array(p12));
+      expect(parsed.ok).toBe(false);
+      if (!parsed.ok) {
+        expect(parsed.code).toBe("PARSE_BUDGET");
+        expect(parsed.message).toMatch(/wall-time/i);
+        // Refusal diagnostics must not echo key/password canaries.
+        expect(JSON.stringify(parsed)).not.toContain(CANARY_P12_PASSWORD_DO_NOT_EMIT);
+        expect(JSON.stringify(parsed)).not.toContain(P12_KEY_CANARY_B64);
+        expect(JSON.stringify(parsed)).not.toContain(P12_KEY_CANARY_HEX);
+      }
+    } finally {
+      Date.now = realNow;
+    }
+  });
+
   it("AC-P12-09: unknown bag OID → whole-container refuse (no cert obs)", async () => {
     const dir = tmpRoot("cri-p12-09-");
     const leaf = mintEphemeralLeaf();
@@ -324,6 +420,33 @@ describe("CRI-DISCOVERY-PKCS12-01 pkcs12 collector", () => {
     const sources = new Set(inv.assets.flatMap((a) => a.discoverySources));
     expect(sources.has("certificates")).toBe(true);
     expect(sources.has("pkcs12")).toBe(true);
+  });
+
+  it("AC-P12-12: CRL-only container → CRL_BAG_SKIPPED (no cert obs)", async () => {
+    const dir = tmpRoot("cri-p12-12-");
+    writeP12(path.join(dir, "crl.p12"), await buildCrlOnlyP12());
+    const inv = await runDiscovery({
+      filesystemRoots: [dir],
+      includeCollectors: ["pkcs12"],
+    });
+    expect(inv.assets.filter((a) => a.discoverySources.includes("pkcs12"))).toEqual(
+      [],
+    );
+    expect(
+      inv.failures.some(
+        (f) => f.collectorId === "pkcs12" && f.code === "CRL_BAG_SKIPPED",
+      ),
+    ).toBe(true);
+    const scope = buildDiscoveryScope({
+      filesystemRoots: [dir],
+      includeCollectors: ["pkcs12"],
+    });
+    const direct = await pkcs12Collector.collect({
+      scope,
+      runId: inv.runId,
+      nowIso: new Date().toISOString(),
+    });
+    assertNoPkcs12Canaries(collectC6ScanBlobs(direct));
   });
 
   it("AC-P12-13: secretBag → SECRET_BAG_REFUSED", async () => {
