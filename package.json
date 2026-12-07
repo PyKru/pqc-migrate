@@ -116,7 +116,7 @@
     "pqc-migrate": "./cli/pqc-migrate.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-kms": "^3.1180.0",
+    "@aws-sdk/client-kms": "^3.1181.0",
     "@base-ui/react": "^1.9.0",
     "@noble/ciphers": "^2.4.0",
     "@noble/curves": "^2.4.0",
