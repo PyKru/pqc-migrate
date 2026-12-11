@@ -97,6 +97,7 @@ function usage() {
 Discovery & assessment (first product):
   discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
   discovery run --path <dir> [--collectors certificates,tls-config,apache-tls[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>] [--preserve-evidence]
+  discovery plan --path <dir> [--collectors certificates,tls-config,apache-tls,jwks,ssh,kubernetes-tls[,…]] [--posture baseline|elevated|emergency] [--out <file.json>]
   discovery passive import --input <telemetry-dir> [--out <file.json>]
   discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>
   inventory --path <dir>
@@ -900,6 +901,104 @@ async function main() {
       }),
       format,
     );
+    return;
+  }
+
+  if (cmd === "discovery" && sub === "plan") {
+    // CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 operator surface (R1). Planning ≠ execution.
+    const root = argValue(args, "--path") || "./examples/discovery-lab";
+    const postureRaw = argValue(args, "--posture");
+    let riskPosture;
+    try {
+      riskPosture = parseRiskPosture(postureRaw);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 2;
+      return;
+    }
+    const collectorsRaw = argValue(args, "--collectors");
+    const defaultPlanCollectors = [
+      "certificates",
+      "apache-tls",
+      "jwks",
+      "ssh",
+      "kubernetes-tls",
+      "tls-config",
+    ];
+    let includeCollectors: string[];
+    if (collectorsRaw === undefined) {
+      includeCollectors = defaultPlanCollectors;
+    } else {
+      includeCollectors = collectorsRaw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      // L-SILENT-COLLECTOR: empty `--collectors` (e.g. ",,,") must not succeed.
+      if (includeCollectors.length === 0) {
+        console.error(
+          'Invalid --collectors: empty list after parsing. Provide one or more registered collector ids (comma-separated), or omit --collectors for defaults.',
+        );
+        process.exitCode = 2;
+        return;
+      }
+    }
+    try {
+      const {
+        runDiscovery,
+        assessAndPlanFromDiscoveryInventory,
+        listCollectors,
+      } = await import("../discovery");
+      const registered = new Set(listCollectors().map((c) => c.id));
+      const unknown = [
+        ...new Set(includeCollectors.filter((id) => !registered.has(id))),
+      ];
+      // L-SILENT-COLLECTOR: unknown ids must not be silently filtered to empty success.
+      if (unknown.length > 0) {
+        console.error(
+          `Unknown --collectors id(s): ${unknown.join(", ")}. Registered: ${[...registered].sort().join(", ")}`,
+        );
+        process.exitCode = 2;
+        return;
+      }
+      const inventory = await runDiscovery({
+        filesystemRoots: [root],
+        includeCollectors,
+      });
+      const result = assessAndPlanFromDiscoveryInventory(inventory, {
+        rootPath: root,
+        riskPosture,
+      });
+      const payload = {
+        goldenPathId: result.goldenPathId,
+        mergesDualInventory: result.mergesDualInventory,
+        planningImpliesExecution: result.planningImpliesExecution,
+        postureBanner: result.assessment.postureBanner,
+        riskPosture: result.assessment.riskPosture,
+        correlatedAssetIds: result.correlatedAssetIds,
+        inventoryAssetCount: result.inventory.assets.length,
+        assessmentOrganizationScore: result.assessment.organizationScore,
+        planWaveCount: result.plan.sequence.length,
+        cbomSchemaOk:
+          "ok" in result.cbomSchema ? result.cbomSchema.ok : true,
+        limitations: [
+          "Local/offline Discovery→CBOM→Assess→Plan spine only",
+          "Planning ≠ execution; no production mutation authorization",
+          "Does not merge Model A/B inventories (ADR 0002)",
+          "Not CONTINUOUS_INGESTION_READY; not org CONFIRMED; not live estate complete",
+        ],
+        assessment: result.assessment,
+        plan: result.plan,
+      };
+      const out = argValue(args, "--out");
+      if (out) {
+        const { writeFileSync } = await import("node:fs");
+        writeFileSync(out, JSON.stringify(payload, null, 2));
+      }
+      print(payload, format);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 3;
+    }
     return;
   }
 
