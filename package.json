@@ -98,6 +98,7 @@
     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",
     "test:dependencies-honesty": "vitest run tests/unit/discovery-engine/dependencies-honesty.test.ts",
     "test:source-code-honesty": "vitest run tests/unit/discovery-engine/source-code-honesty.test.ts",
+    "test:passive-network-honesty": "vitest run tests/unit/discovery-engine/passive-network-honesty.test.ts",
     "test:discovery:conformance": "vitest run tests/unit/discovery-engine/conformance",
     "test:passive-network": "vitest run tests/unit/discovery-engine/passive-network",
     "test:intelligence": "vitest run tests/unit/intelligence",

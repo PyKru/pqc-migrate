@@ -15,6 +15,10 @@ import { isGreaseTlsIdentifier } from "./adapters/common";
 import type { CorrelatedPassiveObservation } from "./correlate";
 import type { NormalizedPassiveEvent } from "./types";
 
+/** Shared honesty banner — local passive telemetry ≠ live capture / runtime estate proof. */
+export const PASSIVE_TELEMETRY_ONLY_NOTE =
+  "Local passive telemetry only — not live capture, not decryption, not proof of runtime estate completeness" as const;
+
 function provisionalId(parts: string[]): string {
   return createHash("sha256").update(parts.join("|")).digest("hex").slice(0, 32);
 }
@@ -132,6 +136,7 @@ export function correlatedToObservations(
         confidenceBasis: primaryCal.basis,
         notes: [
           ...confidenceNotes(primaryCal),
+          PASSIVE_TELEMETRY_ONLY_NOTE,
           `provider=${ev.provider}`,
           `record=${ev.source.sourceRecordId ?? ev.eventId}`,
           `sensors=${corr.sensorIds.join(",") || "unspecified"}`,
@@ -165,6 +170,7 @@ export function correlatedToObservations(
         confidenceBasis: supportCal.basis,
         notes: [
           ...confidenceNotes(supportCal),
+          PASSIVE_TELEMETRY_ONLY_NOTE,
           `Distinct sensor evidence for same correlation ${corr.correlationId}`,
         ],
       });
@@ -248,6 +254,8 @@ export function correlatedToObservations(
       relatedAssetIds,
       metadata: {
         passiveOnly: "true",
+        liveCapture: "false",
+        runtimeUseAsserted: "false",
         passiveProvider: ev.provider,
         connectionId: ev.connection.connectionId ?? "",
         observedRole: ev.connection.observedRole ?? "server",
@@ -309,6 +317,7 @@ export function correlatedToObservations(
         method: `${ev.provider}:certificate-metadata`,
         notes: [
           ...(e.notes ?? []),
+          PASSIVE_TELEMETRY_ONLY_NOTE,
           "Certificate material related from passive TLS telemetry; not a negotiated KEX observation.",
         ],
       }));
@@ -334,6 +343,8 @@ export function correlatedToObservations(
         relatedAssetIds: [],
         metadata: {
           passiveOnly: "true",
+          liveCapture: "false",
+          runtimeUseAsserted: "false",
           passiveProvider: ev.provider,
           relatedServiceEndpoint: endpoint,
           identityModel: "certificate-material",
