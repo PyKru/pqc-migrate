@@ -19,6 +19,10 @@ import {
   type DiscoveryCollector,
 } from "./contract";
 
+/** Shared honesty banner — static source match ≠ runtime cryptographic use. */
+export const SOURCE_STATIC_ONLY_NOTE =
+  "Static source analysis only — not proof of runtime cryptographic use" as const;
+
 const CODE_EXT = new Set([
   ".ts",
   ".tsx",
@@ -49,7 +53,7 @@ const PATTERNS: Array<{
       /createSign\s*\(\s*['"]RSA-|RSA-PSS|publicEncrypt|privateDecrypt|RSA-OAEP/i,
     algorithm: "RSA",
     roles: ["digital-signature", "key-encapsulation"],
-    note: "Static RSA API reference in source — not runtime proof",
+    note: "Static RSA API reference in source",
     categoryIfCode: "API_CALL_DETECTED",
     matchMode: "api-shaped",
   },
@@ -57,7 +61,7 @@ const PATTERNS: Array<{
     pattern: /createECDH|ECDH\.|X25519|diffieHellman/i,
     algorithm: "ECDH",
     roles: ["key-establishment"],
-    note: "Static ECDH/X25519 API reference",
+    note: "Static ECDH/X25519 API reference in source",
     categoryIfCode: "API_CALL_DETECTED",
     matchMode: "api-shaped",
   },
@@ -65,7 +69,7 @@ const PATTERNS: Array<{
     pattern: /ecdsa|ECDSA|P-256|P-384/i,
     algorithm: "ECDSA",
     roles: ["digital-signature"],
-    note: "Static ECDSA / P-curve reference",
+    note: "Static ECDSA / P-curve reference in source",
     categoryIfCode: "API_REFERENCE_DETECTED",
     matchMode: "name-only",
   },
@@ -73,7 +77,7 @@ const PATTERNS: Array<{
     pattern: /Ed25519|ed25519/i,
     algorithm: "Ed25519",
     roles: ["digital-signature", "ssh-authentication"],
-    note: "Static Ed25519 reference",
+    note: "Static Ed25519 reference in source",
     categoryIfCode: "API_REFERENCE_DETECTED",
     matchMode: "name-only",
   },
@@ -81,7 +85,7 @@ const PATTERNS: Array<{
     pattern: /ML-KEM|mlkem|Kyber/i,
     algorithm: "ML-KEM",
     roles: ["key-encapsulation"],
-    note: "Static ML-KEM / Kyber reference",
+    note: "Static ML-KEM / Kyber reference in source",
     categoryIfCode: "API_REFERENCE_DETECTED",
     matchMode: "name-only",
   },
@@ -89,7 +93,7 @@ const PATTERNS: Array<{
     pattern: /ML-DSA|mldsa|Dilithium/i,
     algorithm: "ML-DSA",
     roles: ["digital-signature"],
-    note: "Static ML-DSA / Dilithium reference",
+    note: "Static ML-DSA / Dilithium reference in source",
     categoryIfCode: "API_REFERENCE_DETECTED",
     matchMode: "name-only",
   },
@@ -97,7 +101,7 @@ const PATTERNS: Array<{
     pattern: /createCipheriv\s*\(\s*['"]aes-|AES-256-GCM|aes-256-gcm/i,
     algorithm: "AES-256-GCM",
     roles: ["bulk-encryption"],
-    note: "Static AES API reference",
+    note: "Static AES API reference in source",
     categoryIfCode: "API_CALL_DETECTED",
     matchMode: "api-shaped",
   },
@@ -105,7 +109,7 @@ const PATTERNS: Array<{
     pattern: /createHash\s*\(\s*['"]sha(256|384|512)/i,
     algorithm: "SHA-2",
     roles: ["hashing"],
-    note: "Static SHA-2 hash API reference",
+    note: "Static SHA-2 hash API reference in source",
     categoryIfCode: "API_CALL_DETECTED",
     matchMode: "api-shaped",
   },
@@ -239,6 +243,7 @@ export function partitionSourceText(
 }
 
 function kindForCategory(cat: SourceDetectionCategory): ObservationKind {
+  // Static analysis never asserts DIRECTLY_OBSERVED runtime use.
   if (cat === "COMMENT_MATCH" || cat === "STRING_LITERAL_MATCH") return "UNKNOWN";
   return "PARSED_FROM_SOURCE";
 }
@@ -342,6 +347,7 @@ function emitFinding(
         notes: [
           ...confidenceNotes(cal),
           rule.note,
+          SOURCE_STATIC_ONLY_NOTE,
           `detectionCategory=${category}`,
           ...(parameterSet
             ? [`parameterSetHint=${parameterSet} (from source text; not runtime proof)`]
@@ -352,6 +358,8 @@ function emitFinding(
     metadata: {
       languageHint: path.extname(file),
       detectionCategory: category,
+      staticAnalysisOnly: "true",
+      runtimeUseAsserted: "false",
       ...(parameterSet ? { parameterSetHint: parameterSet } : {}),
     },
   });

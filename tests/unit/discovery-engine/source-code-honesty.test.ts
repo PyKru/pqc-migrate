@@ -1,0 +1,63 @@
+/**
+ * R6 — source-code collector honesty: static analysis ≠ runtime use.
+ */
+import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { runDiscovery } from "../../../discovery";
+import { SOURCE_STATIC_ONLY_NOTE } from "../../../discovery/collectors/source-code";
+
+describe("source-code collector honesty", () => {
+  it("locks static-only honesty on API calls, references, comments, and strings", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "src-honesty-"));
+    mkdirSync(path.join(root, "src"));
+    writeFileSync(
+      path.join(root, "src", "active.ts"),
+      [
+        'import { createSign, createHash } from "node:crypto";',
+        'export const s = () => createSign("RSA-SHA256");',
+        'export const h = () => createHash("sha256");',
+        "const mention = \"ML-KEM-768 in a string\";",
+        "// ECDSA P-256 mentioned only in a comment",
+      ].join("\n"),
+    );
+
+    const inventory = await runDiscovery({
+      filesystemRoots: [root],
+      includeCollectors: ["source-code"],
+    });
+
+    expect(inventory.assets.length).toBeGreaterThanOrEqual(3);
+    for (const asset of inventory.assets) {
+      expect(asset.discoverySources).toContain("source-code");
+      expect(asset.observationKind).not.toBe("DIRECTLY_OBSERVED");
+      expect(asset.observationKind).not.toBe("INFERRED");
+      expect(["PARSED_FROM_SOURCE", "UNKNOWN"]).toContain(asset.observationKind);
+      expect(asset.metadata?.staticAnalysisOnly).toBe("true");
+      expect(asset.metadata?.runtimeUseAsserted).toBe("false");
+      const notes = asset.evidence.flatMap((e) => e.notes ?? []);
+      expect(notes.some((n) => n.includes(SOURCE_STATIC_ONLY_NOTE))).toBe(true);
+      expect(notes.join(" ")).toMatch(/not proof of runtime/i);
+      expect(
+        asset.evidence.every((e) => e.method === "static-partitioned-pattern"),
+      ).toBe(true);
+      expect(
+        asset.evidence.every((e) => e.observationKind !== "DIRECTLY_OBSERVED"),
+      ).toBe(true);
+    }
+
+    const comment = inventory.assets.find(
+      (a) => a.detectionCategory === "COMMENT_MATCH",
+    );
+    const stringLit = inventory.assets.find(
+      (a) => a.detectionCategory === "STRING_LITERAL_MATCH",
+    );
+    const apiCall = inventory.assets.find(
+      (a) => a.detectionCategory === "API_CALL_DETECTED",
+    );
+    expect(comment?.observationKind).toBe("UNKNOWN");
+    expect(stringLit?.observationKind).toBe("UNKNOWN");
+    expect(apiCall?.observationKind).toBe("PARSED_FROM_SOURCE");
+  });
+});
