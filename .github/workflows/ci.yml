@@ -64,6 +64,21 @@ jobs:
           path: docs/evidence/cbom-schema/latest-schema-validate.json
           if-no-files-found: error
 
+  # CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 — supplements conformance + CBOM schema
+  # (does not replace discovery-conformance or cbom-schema).
+  platform-golden-path:
+    name: Platform discovery→plan golden path
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Integrated Discovery → CBOM → Assess → Plan spine
+        run: npm run test:platform-golden-path
+
   # Track 1 — release-blocking
   gate-pqc-correctness:
     runs-on: ubuntu-latest

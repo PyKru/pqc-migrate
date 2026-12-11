@@ -34,3 +34,17 @@ export type {
   CrossModelCorrespondence,
   InventoryPresenceRow,
 } from "../shared/domain/assets/inventory-reconciliation";
+
+/** CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 — planning projection without merge. */
+export {
+  CRI_DISCOVERY_PLANNING_PROJECTION_SCHEMA_VERSION,
+  CRI_DISCOVERY_PLANNING_PROJECTION_ID,
+  projectDiscoveryInventoryForPlanning,
+  assertPlanningProjectionHonesty,
+} from "../shared/domain/assets/discovery-planning-projection";
+export type {
+  ModelBPlanningInput,
+  DiscoveryPlanningProjectionResult,
+  PlanningAssetCorrelation,
+  PlanningUnresolvedAsset,
+} from "../shared/domain/assets/discovery-planning-projection";

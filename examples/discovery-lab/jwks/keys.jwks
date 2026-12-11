@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kty": "RSA",
+      "kid": "golden-path-rsa-pub-1",
+      "alg": "RS256",
+      "use": "sig",
+      "n": "sXZX5oFJ3XcMveFz9M2xqJ3kQn5kYw0pH7kqYw0pH7kqYw0pH7kqYw0pH7k",
+      "e": "AQAB"
+    }
+  ]
+}

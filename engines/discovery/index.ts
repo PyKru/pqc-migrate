@@ -23,9 +23,14 @@ export {
   runDiscovery,
   listCollectors,
   discoveryInventoryToCbom,
+  assessAndPlanFromDiscoveryInventory,
+  projectDiscoveryInventoryForPlanning,
+  assertPlanningProjectionHonesty,
 } from "../../discovery";
 export type {
   DiscoveryRunResult,
   CryptographicAsset,
   DiscoveryScope,
+  DiscoveryPlanGoldenPathResult,
+  DiscoveryPlanningProjectionResult,
 } from "../../discovery";
