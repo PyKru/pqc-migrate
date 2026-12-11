@@ -94,6 +94,20 @@ jobs:
       - name: Discovery inventory → RI applicability → optional Risk feed
         run: npm run test:discovery-ri-binding
 
+  # CRI-DISCOVERY-PASSIVE-NETWORK-HONESTY-01 — R6 passive telemetry honesty
+  passive-network-honesty:
+    name: Passive-network collector honesty
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Passive telemetry≠live/runtime honesty locks
+        run: npm run test:passive-network-honesty
+
   # CRI-DISCOVERY-SOURCE-CODE-HONESTY-01 — R6 source-code static≠runtime
   source-code-honesty:
     name: Source-code collector honesty
