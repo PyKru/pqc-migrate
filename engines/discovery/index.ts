@@ -26,6 +26,10 @@ export {
   assessAndPlanFromDiscoveryInventory,
   projectDiscoveryInventoryForPlanning,
   assertPlanningProjectionHonesty,
+  bindDiscoveryInventoryToRiApplicability,
+  assertDiscoveryRiBindingHonesty,
+  projectDiscoveryInventoryForRi,
+  assertDiscoveryRiProjectionHonesty,
 } from "../../discovery";
 export type {
   DiscoveryRunResult,
@@ -33,4 +37,6 @@ export type {
   DiscoveryScope,
   DiscoveryPlanGoldenPathResult,
   DiscoveryPlanningProjectionResult,
+  DiscoveryRiBindingResult,
+  DiscoveryRiProjectionResult,
 } from "../../discovery";

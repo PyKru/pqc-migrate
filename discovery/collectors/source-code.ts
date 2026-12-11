@@ -276,6 +276,27 @@ async function walkCode(
   return out;
 }
 
+/** Prefer sized NIST names when present in the scanned text (family-only otherwise). */
+function extractParameterSetHint(
+  algorithm: string,
+  text: string,
+): string | undefined {
+  const upper = text.toUpperCase();
+  if (/ML-KEM|KYBER/i.test(algorithm)) {
+    const m = upper.match(/\bML-KEM-(512|768|1024)\b/)
+      ?? upper.match(/\bKYBER(512|768|1024)\b/);
+    if (m) {
+      const size = m[1];
+      return `ML-KEM-${size}`;
+    }
+  }
+  if (/ML-DSA|DILITHIUM/i.test(algorithm)) {
+    const m = upper.match(/\bML-DSA-(44|65|87)\b/);
+    if (m) return `ML-DSA-${m[1]}`;
+  }
+  return undefined;
+}
+
 function emitFinding(
   ctx: CollectorContext,
   file: string,
@@ -290,10 +311,12 @@ function emitFinding(
     method: "static-partitioned-pattern",
     detectionCategory: category,
   });
+  const parameterSet = extractParameterSetHint(rule.algorithm, text);
   const draft = applyClassification({
     assetType: "source-reference" as const,
-    algorithm: rule.algorithm,
+    algorithm: parameterSet ?? rule.algorithm,
     algorithmFamily: familyOf(rule.algorithm),
+    parameterSet,
     roles: rule.roles,
     sourceLocation: file,
     discoverySources: ["source-code"],
@@ -320,12 +343,16 @@ function emitFinding(
           ...confidenceNotes(cal),
           rule.note,
           `detectionCategory=${category}`,
+          ...(parameterSet
+            ? [`parameterSetHint=${parameterSet} (from source text; not runtime proof)`]
+            : ["parameterSetHint=absent (family-only)"]),
         ],
       } satisfies DiscoveryEvidence,
     ],
     metadata: {
       languageHint: path.extname(file),
       detectionCategory: category,
+      ...(parameterSet ? { parameterSetHint: parameterSet } : {}),
     },
   });
   const observationId = fingerprintBytes(

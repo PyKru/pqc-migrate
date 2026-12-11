@@ -56,3 +56,15 @@ Status: **Accepted** as an additive honesty contract under this ADR. **Does not*
 5. Model B observation kinds / ASSERTED_UNVERIFIED / quarantined labels must not be promoted to Model A `confidence: "confirmed"` or exposure CONFIRMED.
 6. Ambiguous conflicts and missing identity **fail closed** (unresolved rows), not silent asset merge.
 7. Unification (asserted equivalence / single SoT) still requires a further ADR amendment + explicit grant.
+
+## Amendment — CRI-DISCOVERY-RI-BINDING-01 (RI match projection without merge)
+
+Status: **Accepted** as an additive honesty contract under this ADR. **Does not** authorize type unification or flipping `crossModelEquivalence` away from `"not_asserted"`.
+
+1. Shared RI projection lives at `shared/domain/assets/discovery-ri-projection.ts`.
+2. Typed bridge: `capabilities/discovery/discovery-ri-bridge.ts` (`bindDiscoveryInventoryToRiApplicability`).
+3. Output is a **matching-only** `AssetMatchInput`-shaped view for local RI applicability. It **must** set `mergesDualInventory: false`, `promotesToConfirmed: false`, `readinessClaim: null`, and `continuousIngestionReady: false`.
+4. Opaque string correlation (`AssetMatchInput.assetId` ↔ Model B `assetId` ↔ planning `dependency.id` ↔ CBOM `pqcmigrate:discovery:${assetId}`) is allowed; `inventoryAssetIdsEqual` across models remains **false**; `refuseCrossModelMerge` still throws.
+5. Optional Risk feed requires operator token `authorizeRiskAnnotationFeed: "YES"` and attaches display annotations only — never invents org CONFIRMED, vulnerability declarations, or `CONTINUOUS_INGESTION_READY`.
+6. Family-only / ambiguous parameter rows fail closed (no silent parameter-specific APPLICABLE).
+7. Unification (asserted equivalence / single SoT) still requires a further ADR amendment + explicit grant.

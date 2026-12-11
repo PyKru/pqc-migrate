@@ -82,6 +82,10 @@ export {
   CRI_DISCOVERY_PLANNING_PROJECTION_ID,
   projectDiscoveryInventoryForPlanning,
   assertPlanningProjectionHonesty,
+  CRI_DISCOVERY_RI_PROJECTION_SCHEMA_VERSION,
+  RI_CATALOG_IDS,
+  projectDiscoveryInventoryForRi,
+  assertDiscoveryRiProjectionHonesty,
 } from "../../discovery/inventory-identity";
 export type {
   InventoryAssetRef,
@@ -96,6 +100,9 @@ export type {
   DiscoveryPlanningProjectionResult,
   PlanningAssetCorrelation,
   PlanningUnresolvedAsset,
+  ModelBRiInput,
+  RiAssetMatchProjection,
+  DiscoveryRiProjectionResult,
 } from "../../discovery/inventory-identity";
 
 /** B41 leaf extract — Model B inventory types (no Model A merge). */
@@ -133,6 +140,19 @@ export type {
   DiscoveryPlanGoldenPathOptions,
   DiscoveryPlanGoldenPathResult,
 } from "./discovery-plan-bridge";
+
+/** CRI-DISCOVERY-RI-BINDING-01 — Model B inventory → RI applicability → optional Risk feed. */
+export {
+  CRI_DISCOVERY_RI_BINDING_ID,
+  AUTHORIZE_RI_RISK_ANNOTATION_FEED,
+  bindDiscoveryInventoryToRiApplicability,
+  assertDiscoveryRiBindingHonesty,
+} from "./discovery-ri-bridge";
+export type {
+  DiscoveryRiBindingOptions,
+  DiscoveryRiBindingResult,
+  RiRiskAnnotation,
+} from "./discovery-ri-bridge";
 export {
   CBOM_AGGREGATION_CONTRACT_ID,
   CBOM_CONFIDENCE_POLICY,

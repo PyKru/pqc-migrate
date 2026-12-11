@@ -56,3 +56,20 @@ export type {
   DiscoveryPlanningProjectionResult,
   ProjectDiscoveryInventoryForPlanningOptions,
 } from "./discovery-planning-projection";
+
+export {
+  CRI_DISCOVERY_RI_PROJECTION_SCHEMA_VERSION,
+  CRI_DISCOVERY_RI_BINDING_ID,
+  RI_CATALOG_IDS,
+  projectDiscoveryInventoryForRi,
+  assertDiscoveryRiProjectionHonesty,
+} from "./discovery-ri-projection";
+
+export type {
+  ModelBRiInput,
+  RiAssetMatchProjection,
+  RiProjectionUnresolvedReason,
+  RiProjectionUnresolved,
+  DiscoveryRiProjectionResult,
+  ProjectDiscoveryInventoryForRiOptions,
+} from "./discovery-ri-projection";

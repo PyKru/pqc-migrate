@@ -1,0 +1,53 @@
+# CRI-DISCOVERY-RI-BINDING-01 — Discovery → RI applicability → optional Risk
+
+| Field | Value |
+|---|---|
+| Mission | R2 local Discovery inventory → RI applicability → optional Risk feed |
+| Mode | Local / offline fixture only |
+| Baseline (mission start) | `d09d8f0d65428bcc513bd7622b9a099dec7a9e3e` |
+| CI job | `discovery-ri-binding` |
+| Test command | `npm run test:discovery-ri-binding` |
+
+## What landed
+
+- RI projection without merge: `shared/domain/assets/discovery-ri-projection.ts`
+- Typed bridge: `capabilities/discovery/discovery-ri-bridge.ts` → `bindDiscoveryInventoryToRiApplicability`
+- Source-code parameterSet hints when sized NIST names appear in text
+- Lab fixture: `examples/discovery-lab/src/mlkem-512-edge.ts`
+- E2E + unit + adversarial tests
+- ADR 0002 amendment (RI projection honesty)
+
+## Path exercised
+
+```text
+runDiscovery (lab collectors incl. source-code)
+  → Model B inventory + stable assetId
+  → projectDiscoveryInventoryForRi (AssetMatchInput view)
+  → runResearchIntelligencePipeline (fixture Module-LWE research)
+  → assertNoSilentFamilyApplicable
+  → assessAndPlanFromDiscoveryInventory (R1 spine reuse)
+  → optional RI annotations on assessment (authorizeRiskAnnotationFeed: "YES")
+```
+
+## Non-claims (preserved)
+
+- Not org CONFIRMED / CRI-00 disposition
+- Not remote NIST/CISA/NVD/IACR adapters
+- Not `CONTINUOUS_INGESTION_READY`
+- Not durable Model B inventory authority / CMDB
+- Not production orchestration / auto cert-key replace
+- Not FIPS / physical HSM / enterprise readiness
+- JWKS Phase 3 docs reconciliation remains STOPPED
+- SoftHSM ≠ hardware; BENCH-03/04 NOT_AUTHORIZED
+- Model A/B merge forbidden (ADR 0002)
+
+## Operator reproduction
+
+```bash
+npm ci
+npm run test:discovery-ri-binding
+```
+
+## Independent review
+
+See [independent-review-handoff.md](./independent-review-handoff.md). Implementer does **not** self-approve.

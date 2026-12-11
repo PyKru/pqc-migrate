@@ -64,6 +64,8 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`discovery-operator-sot-01/`](./discovery-operator-sot-01/) | Operator SoT alignment (VG-DISC-01/02/03) — matrix / K8s capability / CBOM confidence contracts |
 | [`cri-discovery-apache-tls-01/`](./cri-discovery-apache-tls-01/) | Apache/`httpd` TLS config collector (`apache-tls`, K3-04) — IR pending |
 | [`cri-discovery-coverage-01/`](./cri-discovery-coverage-01/) | Discovery coverage assessment — sustained K3-04 as next ENG (IR VERIFIED) |
+| [`cri-discovery-plan-golden-path-01/`](./cri-discovery-plan-golden-path-01/) | R1 Discovery→CBOM→Assess→Plan golden path (local) |
+| [`cri-discovery-ri-binding-01/`](./cri-discovery-ri-binding-01/) | R2 Discovery inventory→RI applicability→optional Risk feed (local; IR pending) |
 | [`design/`](./design/) | Architecture, threat model, product map, vision |
 | [`getting-started/`](./getting-started/) | Install + verify matrix, API reference |
 | [`security/`](./security/) | Certification honesty, scanning, standards, compliance |
