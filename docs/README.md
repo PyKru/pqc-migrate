@@ -68,6 +68,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`cri-discovery-source-code-honesty-01/`](./cri-discovery-source-code-honesty-01/) | R6 source-code collector static≠runtime honesty |
 | [`cri-discovery-passive-network-honesty-01/`](./cri-discovery-passive-network-honesty-01/) | R6 passive-network telemetry≠live/runtime honesty |
 | [`cri-discovery-reassess-01/`](./cri-discovery-reassess-01/) | R7 local Discovery reassessment (no CONTINUOUS_INGESTION_READY) |
+| [`cri-softhsm-honesty-01/`](./cri-softhsm-honesty-01/) | R10 SoftHSM ≠ hardware honesty locks |
 | [`cri-discovery-plan-golden-path-01/`](./cri-discovery-plan-golden-path-01/) | R1 Discovery→CBOM→Assess→Plan golden path (local) |
 | [`cri-discovery-ri-binding-01/`](./cri-discovery-ri-binding-01/) | R2 Discovery inventory→RI applicability→optional Risk feed (local) |
 | [`cri-discovery-honesty-api-01/`](./cri-discovery-honesty-api-01/) | R9 HTTP honesty surfaces for discovery plan / RI |

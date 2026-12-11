@@ -849,12 +849,17 @@ async function main() {
     const { softhsmAvailable, pkcs11CapabilityMatrix } = await import(
       "../core/providers/pkcs11-softhsm"
     );
+    const { softHsmHonestyBanners, CRI_SOFTHSM_HONESTY_ID } = await import(
+      "../core/providers/softhsm-honesty"
+    );
     print(
       {
         ...probePkcs11Module(),
         handles: hsmListHandles(),
         softhsm: softhsmAvailable(),
         capabilityMatrix: pkcs11CapabilityMatrix(),
+        honestyId: CRI_SOFTHSM_HONESTY_ID,
+        honestyBanners: softHsmHonestyBanners(),
       },
       format,
     );

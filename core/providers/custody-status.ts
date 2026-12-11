@@ -3,6 +3,10 @@ import path from "node:path";
 import { pkcs11CapabilityMatrix, softhsmAvailable } from "./pkcs11-softhsm";
 import { awsKmsConfigFromEnv } from "./aws-kms-live";
 import { resolveCloudKmsBackend } from "./cloud-kms-adapter";
+import {
+  SOFTHSM_SOFTWARE_FIXTURE_NOTE,
+  assertSoftHsmHonesty,
+} from "./softhsm-honesty";
 
 /**
  * Wave 4 — custody & cutover realism (honest status, not marketing).
@@ -91,20 +95,31 @@ export function custodyStatusReport(
       "AWS/LocalStack KMS credentials/endpoint configured — run `npm run cloud-kms:soak-evidence` to record live soak for GATE 0.2.0-cloud.";
   }
 
+  const softHsm = {
+    available: soft.available,
+    hardwareBacked: false as const,
+    role: "fixture" as const,
+    notes: [
+      SOFTHSM_SOFTWARE_FIXTURE_NOTE,
+      "SoftHSM classical RSA is a software PKCS#11 fixture for labs/CI — not hardware validated.",
+      `backendClass=${matrix.backendClass}; ML-KEM=${matrix.algorithms["ML-KEM"]}`,
+      ...soft.notes.slice(0, 3),
+    ],
+  };
+  assertSoftHsmHonesty({
+    hardwareBacked: softHsm.hardwareBacked,
+    backendClass: matrix.backendClass,
+    provider: matrix.provider,
+    role: softHsm.role,
+    notes: softHsm.notes,
+    algorithms: matrix.algorithms,
+  });
+
   return {
     productId: "enterprise-key-custody",
     productVersion,
     hardwareCloudRelease: soak || aws.configured ? "adapter-ready" : "not-released",
-    softHsm: {
-      available: soft.available,
-      hardwareBacked: false,
-      role: "fixture",
-      notes: [
-        "SoftHSM classical RSA is a software PKCS#11 fixture for labs/CI — not hardware validated.",
-        `backendClass=${matrix.backendClass}; ML-KEM=${matrix.algorithms["ML-KEM"]}`,
-        ...soft.notes.slice(0, 3),
-      ],
-    },
+    softHsm,
     prioritizedAdapterPath: {
       id: "cloud-kms-alias-interface",
       status,
