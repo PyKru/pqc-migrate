@@ -121,6 +121,7 @@ Discovery & assessment (first product):
   discovery run --path <dir> [--collectors certificates,tls-config,apache-tls[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>] [--preserve-evidence]
   discovery plan --path <dir> [--collectors certificates,tls-config,apache-tls,jwks,ssh,kubernetes-tls[,…]] [--posture baseline|elevated|emergency] [--out <file.json>]
   discovery ri --path <dir> [--collectors certificates,jwks,source-code,ssh,tls-config[,…]] [--posture baseline|elevated|emergency] [--authorize-ri-feed YES] [--out <file.json>]
+  discovery reassess --path <dir> [--collectors …] [--posture baseline|elevated|emergency] [--include-ri] [--authorize-ri-feed YES] [--out <file.json>]
   discovery passive import --input <telemetry-dir> [--out <file.json>]
   discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>
   inventory --path <dir>
@@ -1097,6 +1098,106 @@ async function main() {
         riAnnotations: result.riAnnotations,
         assessmentWithRiFeed: result.assessmentWithRiFeed ?? null,
         goldenPathId: result.goldenPath?.goldenPathId ?? null,
+      };
+      const out = argValue(args, "--out");
+      if (out) {
+        const { writeFileSync } = await import("node:fs");
+        writeFileSync(out, JSON.stringify(payload, null, 2));
+      }
+      print(payload, format);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 3;
+    }
+    return;
+  }
+
+  if (cmd === "discovery" && sub === "reassess") {
+    // CRI-DISCOVERY-REASSESS-01 — R7 local reassessment (never CONTINUOUS_INGESTION_READY).
+    const root = argValue(args, "--path") || "./examples/discovery-lab";
+    const postureRaw = argValue(args, "--posture");
+    let riskPosture;
+    try {
+      riskPosture = parseRiskPosture(postureRaw);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 2;
+      return;
+    }
+    const collectorsParsed = parseCollectorsFlag(argValue(args, "--collectors"), [
+      "certificates",
+      "apache-tls",
+      "jwks",
+      "ssh",
+      "kubernetes-tls",
+      "tls-config",
+      "source-code",
+    ]);
+    if (!collectorsParsed.ok) {
+      console.error(collectorsParsed.message);
+      process.exitCode = 2;
+      return;
+    }
+    const includeRi = hasFlag(args, "--include-ri");
+    const authorizeRiFeed = argValue(args, "--authorize-ri-feed");
+    try {
+      const { mkdtempSync } = await import("node:fs");
+      const { tmpdir } = await import("node:os");
+      const {
+        runDiscovery,
+        reassessDiscoveryInventory,
+        assertDiscoveryReassessHonesty,
+        listCollectors,
+        CONTINUOUS_INGESTION_READY_FORBIDDEN,
+      } = await import("../discovery");
+      const registered = new Set(listCollectors().map((c) => c.id));
+      const unknown = [
+        ...new Set(
+          collectorsParsed.ids.filter((id) => !registered.has(id)),
+        ),
+      ];
+      if (unknown.length > 0) {
+        console.error(
+          `Unknown --collectors id(s): ${unknown.join(", ")}. Registered: ${[...registered].sort().join(", ")}`,
+        );
+        process.exitCode = 2;
+        return;
+      }
+      const inventory = await runDiscovery({
+        filesystemRoots: [root],
+        includeCollectors: collectorsParsed.ids,
+      });
+      const storeRoot = includeRi
+        ? mkdtempSync(path.join(tmpdir(), "pqc-discovery-reassess-"))
+        : undefined;
+      const result = reassessDiscoveryInventory(inventory, {
+        rootPath: root,
+        riskPosture,
+        includeRi,
+        authorizeRiskAnnotationFeed: authorizeRiFeed,
+        repoRoot: path.resolve("."),
+        storeRoot,
+      });
+      assertDiscoveryReassessHonesty(result);
+      const payload = {
+        reassessId: result.reassessId,
+        honestyBanners: result.honestyBanners,
+        reassessmentImpliesIngestionReady: result.reassessmentImpliesIngestionReady,
+        continuousIngestionReady: result.continuousIngestionReady,
+        readinessClaim: result.readinessClaim,
+        organizationalConfirmed: result.organizationalConfirmed,
+        mergesDualInventory: result.mergesDualInventory,
+        planningImpliesExecution: result.planningImpliesExecution,
+        forbiddenReadinessToken: result.forbiddenReadinessToken,
+        inventoryAssetCount: result.inventoryAssetCount,
+        planWaveCount: result.planWaveCount,
+        correlatedAssetIds: result.correlatedAssetIds,
+        goldenPathId: result.goldenPath.goldenPathId,
+        includeRi,
+        riBindingId: result.riBinding?.bindingId ?? null,
+        riskFeedAuthorized: result.riBinding?.riskFeedAuthorized ?? false,
+        limitations: result.limitations,
+        note: `Local reassess only; never claims ${CONTINUOUS_INGESTION_READY_FORBIDDEN}`,
       };
       const out = argValue(args, "--out");
       if (out) {

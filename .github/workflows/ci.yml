@@ -94,6 +94,20 @@ jobs:
       - name: Discovery inventory → RI applicability → optional Risk feed
         run: npm run test:discovery-ri-binding
 
+  # CRI-DISCOVERY-REASSESS-01 — R7 local reassessment (no READY)
+  discovery-reassess:
+    name: Discovery local reassessment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Local Discovery reassess without READY invent
+        run: npm run test:discovery-reassess
+
   # CRI-DISCOVERY-PASSIVE-NETWORK-HONESTY-01 — R6 passive telemetry honesty
   passive-network-honesty:
     name: Passive-network collector honesty

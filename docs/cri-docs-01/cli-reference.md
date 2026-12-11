@@ -23,6 +23,7 @@ discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
 discovery run --path <dir> [--collectors certificates[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>]
 discovery plan --path <dir> [--collectors …] [--posture baseline|elevated|emergency] [--out <file.json>]
 discovery ri --path <dir> [--collectors …] [--posture baseline|elevated|emergency] [--authorize-ri-feed YES] [--out <file.json>]
+discovery reassess --path <dir> [--collectors …] [--posture baseline|elevated|emergency] [--include-ri] [--authorize-ri-feed YES] [--out <file.json>]
 discovery passive import --input <telemetry-dir> [--out <file.json>]
 discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>
 inventory --path <dir>
