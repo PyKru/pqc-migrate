@@ -2,6 +2,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { assessDiscovery } from "@migration/assessment";
 import { discoverCryptoEstate } from "@migration/discovery";
+import { isPathInsideWorkspace } from "@/lib/discovery-honesty-api";
 import { getMigrationState, recordEvent } from "@/lib/migration-store";
 
 
@@ -15,8 +16,9 @@ export async function POST(request: Request) {
     body.path || "examples/sample-estate",
   );
 
-  // Constrain discovery to the workspace for the demo dashboard.
-  if (!root.startsWith(process.cwd())) {
+  // Constrain discovery to the workspace for the demo dashboard
+  // (path.relative boundary — not naive startsWith(cwd)).
+  if (!isPathInsideWorkspace(root)) {
     return NextResponse.json(
       { error: "Discovery path must remain inside the workspace" },
       { status: 400 },

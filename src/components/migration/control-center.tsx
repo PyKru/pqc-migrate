@@ -16,6 +16,16 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  assertDiscoveryHonestyPanelSafe,
+  buildDiscoveryPlanRequestBody,
+  buildDiscoveryRiRequestBody,
+  DISCOVERY_HONESTY_DASHBOARD_PATH,
+  summarizeDiscoveryPlanResponse,
+  summarizeDiscoveryRiResponse,
+  type DiscoveryHonestyPlanPanel,
+  type DiscoveryHonestyRiPanel,
+} from "@/lib/discovery-honesty-dashboard";
 
 type MigrationPhase =
   | "rsa-legacy"
@@ -141,6 +151,11 @@ export function ControlCenter() {
     securityPass?: number;
     securityPartial?: number;
   } | null>(null);
+  const [planHonesty, setPlanHonesty] =
+    useState<DiscoveryHonestyPlanPanel | null>(null);
+  const [riHonesty, setRiHonesty] = useState<DiscoveryHonestyRiPanel | null>(
+    null,
+  );
 
   const refresh = useCallback(() => {
     startTransition(async () => {
@@ -190,6 +205,48 @@ export function ControlCenter() {
         refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : "Discovery failed");
+      }
+    });
+  };
+
+  const runDiscoveryPlanHonesty = () => {
+    startTransition(async () => {
+      try {
+        const data = await api<Parameters<
+          typeof summarizeDiscoveryPlanResponse
+        >[0]>("/api/discovery/plan", {
+          method: "POST",
+          body: JSON.stringify(buildDiscoveryPlanRequestBody()),
+        });
+        const panel = summarizeDiscoveryPlanResponse(data);
+        assertDiscoveryHonestyPanelSafe(panel);
+        setPlanHonesty(panel);
+        setError(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Discovery plan honesty failed",
+        );
+      }
+    });
+  };
+
+  const runDiscoveryRiHonesty = () => {
+    startTransition(async () => {
+      try {
+        const data = await api<Parameters<
+          typeof summarizeDiscoveryRiResponse
+        >[0]>("/api/discovery/ri", {
+          method: "POST",
+          body: JSON.stringify(buildDiscoveryRiRequestBody()),
+        });
+        const panel = summarizeDiscoveryRiResponse(data);
+        assertDiscoveryHonestyPanelSafe(panel);
+        setRiHonesty(panel);
+        setError(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Discovery RI honesty failed",
+        );
       }
     });
   };
@@ -728,7 +785,11 @@ export function ControlCenter() {
                 Read-only scan of{" "}
                 <code className="rounded bg-[var(--mist)] px-1">examples/sample-estate</code>
                 . Spots RSA keys, certs, TLS vibes, and SSH refs — touches
-                nothing.
+                nothing. R1/R2 honesty surfaces use{" "}
+                <code className="rounded bg-[var(--mist)] px-1">
+                  {DISCOVERY_HONESTY_DASHBOARD_PATH}
+                </code>{" "}
+                (planning ≠ execution; lab RI only).
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button
@@ -738,6 +799,20 @@ export function ControlCenter() {
                 >
                   Scan + score risk
                 </Button>
+                <Button
+                  variant="outline"
+                  onClick={runDiscoveryPlanHonesty}
+                  disabled={pending}
+                >
+                  Discovery plan (honesty)
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={runDiscoveryRiHonesty}
+                  disabled={pending}
+                >
+                  Discovery RI (honesty)
+                </Button>
                 <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
                   Full migration report
                 </Button>
@@ -745,6 +820,64 @@ export function ControlCenter() {
                   Enterprise checklist
                 </Button>
               </div>
+              {planHonesty ? (
+                <div className="space-y-2 rounded-xl border border-[color-mix(in_oklab,var(--teal)_16%,white)] bg-[var(--mist)] p-4 text-sm text-[var(--ink)]">
+                  <p className="font-medium">Discovery → plan (R1 honesty)</p>
+                  <ul className="space-y-1 text-[var(--slate-soft)]">
+                    {planHonesty.honestyBanners.map((line) => (
+                      <li key={line}>· {line}</li>
+                    ))}
+                  </ul>
+                  <p>
+                    {planHonesty.goldenPathId} · assets {planHonesty.assetCount}{" "}
+                    / correlated {planHonesty.correlatedAssetCount} / waves{" "}
+                    {planHonesty.planWaveCount} · posture{" "}
+                    {planHonesty.riskPosture} · org score{" "}
+                    {planHonesty.organizationScore}
+                  </p>
+                  <p>
+                    mergesDualInventory=
+                    {String(planHonesty.mergesDualInventory)};
+                    planningImpliesExecution=
+                    {String(planHonesty.planningImpliesExecution)}
+                  </p>
+                  <ul className="space-y-1 text-xs text-[var(--slate-soft)]">
+                    {planHonesty.limitations.map((line) => (
+                      <li key={line}>· {line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {riHonesty ? (
+                <div className="space-y-2 rounded-xl border border-[color-mix(in_oklab,var(--teal)_16%,white)] bg-[var(--mist)] p-4 text-sm text-[var(--ink)]">
+                  <p className="font-medium">Discovery → RI (R2 honesty)</p>
+                  <ul className="space-y-1 text-[var(--slate-soft)]">
+                    {riHonesty.honestyBanners.map((line) => (
+                      <li key={line}>· {line}</li>
+                    ))}
+                  </ul>
+                  <p>
+                    {riHonesty.bindingId} · assets {riHonesty.assetCount} /
+                    determinations {riHonesty.determinationCount} · trust{" "}
+                    {riHonesty.sourceTrustClass}
+                  </p>
+                  <p>
+                    riskFeedAuthorized={String(riHonesty.riskFeedAuthorized)}{" "}
+                    (exact YES only) · promotesToConfirmed=
+                    {String(riHonesty.promotesToConfirmed)} ·
+                    continuousIngestionReady=
+                    {String(riHonesty.continuousIngestionReady)} ·
+                    organizationalConfirmed=
+                    {String(riHonesty.organizationalConfirmed)} ·
+                    readinessClaim={String(riHonesty.readinessClaim)}
+                  </p>
+                  <ul className="space-y-1 text-xs text-[var(--slate-soft)]">
+                    {riHonesty.limitations.map((line) => (
+                      <li key={line}>· {line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               {enterpriseReport ? (
                 <div className="space-y-2 rounded-xl border border-[color-mix(in_oklab,var(--teal)_16%,white)] bg-[var(--mist)] p-4 text-sm text-[var(--ink)]">
                   <p className="font-medium">Enterprise checklist</p>
