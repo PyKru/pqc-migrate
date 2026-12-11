@@ -106,6 +106,7 @@
     "test:e2e-exposure-trust-boundary": "vitest run tests/integration/e2e-exposure-trust-boundary.test.ts",
     "test:platform-golden-path": "vitest run tests/integration/platform-golden-path.test.ts tests/unit/discovery-engine/platform-golden-path-adversarial.test.ts tests/integration/discovery-plan-cli.test.ts",
     "test:discovery-ri-binding": "vitest run tests/integration/discovery-ri-binding.test.ts tests/unit/discovery-engine/discovery-ri-projection.test.ts tests/unit/discovery-engine/discovery-ri-binding-adversarial.test.ts tests/integration/discovery-ri-cli.test.ts",
+    "test:discovery-honesty-api": "vitest run tests/unit/discovery-honesty-api.test.ts",
     "test:assurance": "vitest run tests/integration/migration-assurance.test.ts",
     "test:assurance:adversarial": "vitest run tests/integration/migration-assurance-adversarial.test.ts",
     "test:assurance:p0": "vitest run tests/integration/migration-assurance-p0-remediation.test.ts",
