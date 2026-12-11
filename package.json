@@ -96,6 +96,7 @@
     "cbom:schema-validate": "tsx scripts/cbom-schema-validate.ts",
     "test:cbom-schema": "vitest run tests/unit/interop/cbom-schema.test.ts",
     "test:discovery": "vitest run tests/unit/discovery-engine tests/integration/discovery-engine.test.ts",
+    "test:dependencies-honesty": "vitest run tests/unit/discovery-engine/dependencies-honesty.test.ts",
     "test:discovery:conformance": "vitest run tests/unit/discovery-engine/conformance",
     "test:passive-network": "vitest run tests/unit/discovery-engine/passive-network",
     "test:intelligence": "vitest run tests/unit/intelligence",
