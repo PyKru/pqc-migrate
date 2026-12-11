@@ -219,6 +219,7 @@ export function applyClassification<
     CryptographicAsset,
     | "algorithm"
     | "algorithmFamily"
+    | "parameterSet"
     | "negotiatedKeyExchange"
     | "roles"
     | "keySize"

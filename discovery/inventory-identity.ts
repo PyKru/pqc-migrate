@@ -48,3 +48,17 @@ export type {
   PlanningAssetCorrelation,
   PlanningUnresolvedAsset,
 } from "../shared/domain/assets/discovery-planning-projection";
+
+/** CRI-DISCOVERY-RI-BINDING-01 — RI match projection without merge. */
+export {
+  CRI_DISCOVERY_RI_PROJECTION_SCHEMA_VERSION,
+  RI_CATALOG_IDS,
+  projectDiscoveryInventoryForRi,
+  assertDiscoveryRiProjectionHonesty,
+} from "../shared/domain/assets/discovery-ri-projection";
+export type {
+  ModelBRiInput,
+  RiAssetMatchProjection,
+  DiscoveryRiProjectionResult,
+  RiProjectionUnresolved,
+} from "../shared/domain/assets/discovery-ri-projection";

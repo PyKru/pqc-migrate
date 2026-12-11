@@ -79,6 +79,21 @@ jobs:
       - name: Integrated Discovery → CBOM → Assess → Plan spine
         run: npm run test:platform-golden-path
 
+  # CRI-DISCOVERY-RI-BINDING-01 — Discovery inventory → local RI → optional Risk feed
+  # (supplements platform-golden-path; does not enable remotes or READY claims).
+  discovery-ri-binding:
+    name: Platform discovery→RI binding
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Discovery inventory → RI applicability → optional Risk feed
+        run: npm run test:discovery-ri-binding
+
   # Track 1 — release-blocking
   gate-pqc-correctness:
     runs-on: ubuntu-latest
