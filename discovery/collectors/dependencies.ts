@@ -16,6 +16,10 @@ import {
   type DiscoveryCollector,
 } from "./contract";
 
+/** Shared honesty banner — manifest presence ≠ runtime cryptographic use. */
+export const DEPENDENCIES_MANIFEST_ONLY_NOTE =
+  "Manifest dependency only — not proof of runtime cryptographic use" as const;
+
 const HINTS: Array<{
   pattern: RegExp;
   algorithm: string;
@@ -32,19 +36,19 @@ const HINTS: Array<{
     pattern: /jsonwebtoken|jose|pyjwt/i,
     algorithm: "JWT-crypto",
     roles: ["digital-signature"],
-    note: "JWT crypto library dependency",
+    note: "JWT crypto library dependency — not proof of runtime use",
   },
   {
     pattern: /node-forge|@peculiar\/x509|openssl/i,
     algorithm: "crypto-library",
     roles: ["unknown"],
-    note: "Classical crypto / X.509 library dependency",
+    note: "Classical crypto / X.509 library dependency — not proof of runtime use",
   },
   {
     pattern: /bcrypt|argon2/i,
     algorithm: "password-kdf",
     roles: ["key-derivation"],
-    note: "Password KDF library — not a public-key PQC migration driver",
+    note: "Password KDF library — not a public-key PQC migration driver; not proof of runtime use",
   },
 ];
 
@@ -194,10 +198,18 @@ export const dependenciesCollector: DiscoveryCollector = {
                     confidence: depCal.confidence,
                     confidenceBand: depCal.band,
                     confidenceBasis: depCal.basis,
-                    notes: [...confidenceNotes(depCal), hint.note],
+                    notes: [
+                      ...confidenceNotes(depCal),
+                      hint.note,
+                      DEPENDENCIES_MANIFEST_ONLY_NOTE,
+                    ],
                   } satisfies DiscoveryEvidence,
                 ],
-                metadata: { packageName: name },
+                metadata: {
+                  packageName: name,
+                  manifestOnly: "true",
+                  runtimeUseAsserted: "false",
+                },
               });
               const observationId = fingerprintBytes(
                 `dependencies|${file}|${name}`,
