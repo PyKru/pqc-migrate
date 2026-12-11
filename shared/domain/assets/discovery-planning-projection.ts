@@ -42,6 +42,8 @@ export interface ModelBPlanningInput {
   roles?: string[];
   conflicts?: string[];
   fingerprintSha256?: string;
+  /** Public-key fingerprint when certificate fingerprint is absent (e.g. JWKS). */
+  publicKeyFingerprint?: string;
   /** Evidence provenance / trust labels to preserve on the planning view. */
   evidence?: Array<{
     observationKind?: string;

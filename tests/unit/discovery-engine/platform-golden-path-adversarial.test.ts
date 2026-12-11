@@ -47,12 +47,20 @@ describe("golden-path adversarial identity", () => {
       ],
       { rootPath: "/lab", scannedAt: "2026-12-11T00:00:00.000Z" },
     );
-    // Two input rows with same id → one planning dependency (caller dedups inventory first;
-    // projection keeps last-writer order but same id appears once after unique map in practice).
-    // Here we pass duplicates intentionally: projection emits one row per input; golden path
-    // uses deduplicated inventory. Assert ids correlate and confidence never confirmed.
+    // Duplicate assetId rows collapse to one planning dependency (first-wins).
+    expect(projection.discovery.dependencies).toHaveLength(1);
+    expect(projection.discovery.dependencies[0]!.id).toBe(id);
+    expect(projection.correlations).toHaveLength(1);
+    expect(projection.correlations[0]!.observationKind).toBe(
+      "DIRECTLY_OBSERVED",
+    );
+    expect(projection.discovery.dependencies[0]!.compatibilityNotes).toMatch(
+      /observationKind=DIRECTLY_OBSERVED/,
+    );
     expect(
-      projection.discovery.dependencies.every((d) => d.confidence !== ("confirmed" as never)),
+      projection.discovery.dependencies.every(
+        (d) => d.confidence !== ("confirmed" as never),
+      ),
     ).toBe(true);
     assertPlanningProjectionHonesty(projection);
   });

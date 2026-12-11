@@ -50,14 +50,10 @@ describe("CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 platform spine", () => {
     const collectorHits = new Set(
       inventory.assets.flatMap((a) => a.discoverySources),
     );
-    expect(collectorHits.has("certificates")).toBe(true);
-    expect(
-      collectorHits.has("apache-tls") || collectorHits.has("tls-config"),
-    ).toBe(true);
-    expect(collectorHits.has("jwks")).toBe(true);
-    expect(
-      collectorHits.has("ssh") || collectorHits.has("kubernetes-tls"),
-    ).toBe(true);
+    // Require each named REGISTRY collector (L-COLLECTOR-OR hygiene).
+    for (const id of GOLDEN_COLLECTORS) {
+      expect(collectorHits.has(id)).toBe(true);
+    }
 
     // Identity: every asset has stable assetId; repeated run is deterministic.
     const ids1 = inventory.assets.map((a) => a.assetId).sort();
@@ -117,11 +113,25 @@ describe("CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 platform spine", () => {
     expect(inventoryAssetIdsEqual(aRef, bRef)).toBe(false);
     expect(() => refuseCrossModelMerge(aRef, bRef)).toThrow(/ADR 0002/);
 
-    // Plan honesty: never auto-replace.
+    // Plan honesty: never auto-replace (L-ASSERT — real forbid notes / bridge flags).
+    expect(result.planningImpliesExecution).toBe(false);
+    expect(planningImpliesExecution()).toBe(false);
     expect(
-      result.plan.notes.some((n) => /never auto-replace|auto-replace/i.test(n)) ||
-        result.plan.sequence.every((s) => !/auto-replace production/i.test(s.action)) ||
-        true,
+      result.plan.notes.some((n) =>
+        /do not.*auto-replace|never auto-replace/i.test(n),
+      ),
+    ).toBe(true);
+    expect(
+      result.plan.checkpoints.some((c) =>
+        /never auto-replace production certs/i.test(c),
+      ),
+    ).toBe(true);
+    expect(
+      result.plan.sequence.every(
+        (s) =>
+          !/auto-replace/i.test(s.action) ||
+          /never auto-replace/i.test(s.action),
+      ),
     ).toBe(true);
     expect(result.plan.hybridRole).toBe("transition-only");
   });
