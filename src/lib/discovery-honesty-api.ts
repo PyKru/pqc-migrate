@@ -33,6 +33,26 @@ export const DISCOVERY_HONESTY_BANNERS = {
     "Does not merge Model A/B inventories (ADR 0002). Opaque assetId correlation only.",
 } as const;
 
+/**
+ * True when `candidate` is the workspace root or a path strictly inside it.
+ * Rejects naive prefix siblings (e.g. `${cwd}-evil`) that pass `startsWith(cwd)`.
+ */
+export function isPathInsideWorkspace(
+  candidate: string,
+  workspaceRoot: string = process.cwd(),
+): boolean {
+  const root = path.resolve(/* turbopackIgnore: true */ workspaceRoot);
+  const resolved = path.resolve(/* turbopackIgnore: true */ candidate);
+  const relative = path.relative(root, resolved);
+  // Inside when relative is "" (same dir) or a non-escaping relative segment.
+  return (
+    relative === "" ||
+    (relative !== ".." &&
+      !relative.startsWith(`..${path.sep}`) &&
+      !path.isAbsolute(relative))
+  );
+}
+
 export function resolveWorkspacePath(inputPath: string | undefined): {
   ok: true;
   root: string;
@@ -42,7 +62,7 @@ export function resolveWorkspacePath(inputPath: string | undefined): {
     /* turbopackIgnore: true */ cwd,
     inputPath || "examples/discovery-lab",
   );
-  if (!root.startsWith(cwd)) {
+  if (!isPathInsideWorkspace(root, cwd)) {
     return {
       ok: false,
       error: "Path must remain inside the workspace",

@@ -8,7 +8,9 @@
 
 ## Non-claims
 
-Planning ≠ execution · ADR 0002 non-merge · no READY · no org CONFIRMED · RI feed requires `authorizeRiFeed=YES` (display only) · no remotes.
+Planning ≠ execution · ADR 0002 non-merge · no READY · no org CONFIRMED · RI feed requires exact `authorizeRiFeed=YES` (display only; soft tokens rejected) · no remotes.
+
+Path containment uses `path.relative` boundary checks (not naive `startsWith(cwd)`), rejecting sibling absolute prefixes.
 
 ## Example
 

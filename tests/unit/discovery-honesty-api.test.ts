@@ -2,8 +2,13 @@
  * R9 — discovery plan / RI honesty HTTP API surfaces.
  */
 import { describe, expect, it } from "vitest";
+import path from "node:path";
 import { POST as planPost } from "../../src/app/api/discovery/plan/route";
 import { POST as riPost } from "../../src/app/api/discovery/ri/route";
+import {
+  isPathInsideWorkspace,
+  resolveWorkspacePath,
+} from "../../src/lib/discovery-honesty-api";
 
 function jsonRequest(body: unknown) {
   return new Request("http://localhost/api/discovery", {
@@ -12,6 +17,29 @@ function jsonRequest(body: unknown) {
     body: JSON.stringify(body),
   });
 }
+
+describe("workspace path containment (L-PATH-PREFIX)", () => {
+  it("rejects sibling absolute prefixes that naive startsWith would accept", () => {
+    const cwd = process.cwd();
+    const sibling = `${cwd}-evil`;
+    expect(sibling.startsWith(cwd)).toBe(true); // documents the hole
+    expect(isPathInsideWorkspace(sibling, cwd)).toBe(false);
+    const rejected = resolveWorkspacePath(sibling);
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) {
+      expect(rejected.error).toMatch(/inside the workspace/i);
+    }
+  });
+
+  it("accepts workspace-relative lab path", () => {
+    const ok = resolveWorkspacePath("examples/discovery-lab");
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      expect(isPathInsideWorkspace(ok.root)).toBe(true);
+      expect(ok.root).toBe(path.resolve("examples/discovery-lab"));
+    }
+  });
+});
 
 describe("discovery honesty API", () => {
   it("plan returns R1 honesty flags for discovery-lab", async () => {
@@ -52,6 +80,15 @@ describe("discovery honesty API", () => {
 
   it("plan fail-closes on path escape", async () => {
     const res = await planPost(jsonRequest({ path: "../outside" }));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toMatch(/inside the workspace/i);
+  });
+
+  it("plan fail-closes on sibling absolute path prefix (L-PATH-PREFIX)", async () => {
+    const res = await planPost(
+      jsonRequest({ path: `${process.cwd()}-evil` }),
+    );
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.error).toMatch(/inside the workspace/i);
@@ -98,4 +135,20 @@ describe("discovery honesty API", () => {
     const body = await res.json();
     expect(body.error).toMatch(/Unknown collectors/i);
   });
+
+  it.each(["yes", "Yes", "YEAH", " YES"])(
+    "ri rejects soft authorizeRiFeed token %j (L-GATE-NEG-TEST)",
+    async (token) => {
+      const res = await riPost(
+        jsonRequest({
+          path: "examples/discovery-lab",
+          authorizeRiFeed: token,
+        }),
+      );
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.riskFeedAuthorized).toBe(false);
+      expect(body.assessmentWithRiFeed).toBeNull();
+    },
+  );
 });
