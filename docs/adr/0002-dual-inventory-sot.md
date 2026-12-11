@@ -44,3 +44,15 @@ Status: **Accepted** as an additive honesty contract under this ADR. **Does not*
 5. Peer absence is encoded only as `peerPresence: "unobserved_in_peer_scan"` with `deletionAsserted: false` (**absence ≠ deletion**).
 6. Same-string ids across models remain unequal (`inventoryAssetIdsEqual` false); `refuseCrossModelMerge` still throws.
 7. Unification (asserted equivalence / single SoT) still requires a further ADR amendment + explicit grant.
+
+## Amendment — CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 (planning projection without merge)
+
+Status: **Accepted** as an additive honesty contract under this ADR. **Does not** authorize type unification or flipping `crossModelEquivalence` away from `"not_asserted"`.
+
+1. Shared planning projection lives at `shared/domain/assets/discovery-planning-projection.ts`.
+2. Typed bridge: `capabilities/discovery/discovery-plan-bridge.ts` (`assessAndPlanFromDiscoveryInventory`).
+3. Output is a **planning-only** Model A-shaped `DiscoveryReport` view for `assessDiscovery` / `planFromAssessment`. It **must** set `mergesDualInventory: false`, `planningProjectionOnly: true`, and `promotesToConfirmed: false`.
+4. Opaque string correlation (`dependency.id` ↔ Model B `assetId` ↔ CBOM `pqcmigrate:discovery:${assetId}`) is allowed for plan-node joining; `inventoryAssetIdsEqual` across models remains **false**; `refuseCrossModelMerge` still throws.
+5. Model B observation kinds / ASSERTED_UNVERIFIED / quarantined labels must not be promoted to Model A `confidence: "confirmed"` or exposure CONFIRMED.
+6. Ambiguous conflicts and missing identity **fail closed** (unresolved rows), not silent asset merge.
+7. Unification (asserted equivalence / single SoT) still requires a further ADR amendment + explicit grant.

@@ -78,6 +78,10 @@ export {
   CRI_INVENTORY_RECONCILER_VERSION,
   reconcileDualInventories,
   assertReconcileHonesty,
+  CRI_DISCOVERY_PLANNING_PROJECTION_SCHEMA_VERSION,
+  CRI_DISCOVERY_PLANNING_PROJECTION_ID,
+  projectDiscoveryInventoryForPlanning,
+  assertPlanningProjectionHonesty,
 } from "../../discovery/inventory-identity";
 export type {
   InventoryAssetRef,
@@ -88,6 +92,10 @@ export type {
   InventoryReconcileReport,
   CrossModelCorrespondence,
   InventoryPresenceRow,
+  ModelBPlanningInput,
+  DiscoveryPlanningProjectionResult,
+  PlanningAssetCorrelation,
+  PlanningUnresolvedAsset,
 } from "../../discovery/inventory-identity";
 
 /** B41 leaf extract — Model B inventory types (no Model A merge). */
@@ -115,6 +123,16 @@ export type {
 
 /** B42 leaf extract — inventory → CycloneDX CBOM bridge (ADV-DISC-001/008). */
 export { discoveryInventoryToCbom } from "./cbom-bridge";
+
+/** CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 — Model B inventory → assess → plan bridge. */
+export {
+  CRI_DISCOVERY_PLAN_GOLDEN_PATH_ID,
+  assessAndPlanFromDiscoveryInventory,
+} from "./discovery-plan-bridge";
+export type {
+  DiscoveryPlanGoldenPathOptions,
+  DiscoveryPlanGoldenPathResult,
+} from "./discovery-plan-bridge";
 export {
   CBOM_AGGREGATION_CONTRACT_ID,
   CBOM_CONFIDENCE_POLICY,

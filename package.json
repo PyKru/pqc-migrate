@@ -103,6 +103,7 @@
     "test:e2e-exp-02": "vitest run tests/unit/discovery-engine/service-certificate-identity.test.ts",
     "test:e2e-exp-03": "vitest run tests/integration/migration-assurance-subject-binding.test.ts",
     "test:e2e-exposure-trust-boundary": "vitest run tests/integration/e2e-exposure-trust-boundary.test.ts",
+    "test:platform-golden-path": "vitest run tests/integration/platform-golden-path.test.ts tests/unit/discovery-engine/platform-golden-path-adversarial.test.ts",
     "test:assurance": "vitest run tests/integration/migration-assurance.test.ts",
     "test:assurance:adversarial": "vitest run tests/integration/migration-assurance-adversarial.test.ts",
     "test:assurance:p0": "vitest run tests/integration/migration-assurance-p0-remediation.test.ts",

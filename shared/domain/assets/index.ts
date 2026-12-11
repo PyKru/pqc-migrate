@@ -36,3 +36,23 @@ export type {
   InventoryReconcileReport,
   ReconcileDualInventoriesOptions,
 } from "./inventory-reconciliation";
+
+export {
+  CRI_DISCOVERY_PLANNING_PROJECTION_SCHEMA_VERSION,
+  CRI_DISCOVERY_PLANNING_PROJECTION_ID,
+  projectDiscoveryInventoryForPlanning,
+  assertPlanningProjectionHonesty,
+} from "./discovery-planning-projection";
+
+export type {
+  ModelBPlanningInput,
+  PlanningProjectionConfidence,
+  PlanningProjectionPurpose,
+  PlanningProjectionAssetType,
+  PlanningProjectedDependency,
+  PlanningProjectedDiscoveryReport,
+  PlanningAssetCorrelation,
+  PlanningUnresolvedAsset,
+  DiscoveryPlanningProjectionResult,
+  ProjectDiscoveryInventoryForPlanningOptions,
+} from "./discovery-planning-projection";
