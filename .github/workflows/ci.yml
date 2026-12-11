@@ -94,6 +94,20 @@ jobs:
       - name: Discovery inventory → RI applicability → optional Risk feed
         run: npm run test:discovery-ri-binding
 
+  # CRI-DISCOVERY-SOURCE-CODE-HONESTY-01 — R6 source-code static≠runtime
+  source-code-honesty:
+    name: Source-code collector honesty
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Source-code static≠runtime honesty locks
+        run: npm run test:source-code-honesty
+
   # CRI-DISCOVERY-HONESTY-API-01 — R9 HTTP honesty surfaces for plan / RI
   discovery-honesty-api:
     name: Discovery plan/RI honesty API
