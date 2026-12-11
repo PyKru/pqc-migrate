@@ -46,7 +46,12 @@ runDiscovery (lab collectors incl. source-code)
 ```bash
 npm ci
 npm run test:discovery-ri-binding
+npm run pqc -- discovery ri --path ./examples/discovery-lab --posture baseline
+# optional risk-feed display annotations:
+npm run pqc -- discovery ri --path ./examples/discovery-lab --authorize-ri-feed YES
 ```
+
+`discovery ri` is the operator CLI for this binding. Unknown/empty `--collectors` fail closed. Risk feed requires exact `--authorize-ri-feed YES`.
 
 ## Independent review
 

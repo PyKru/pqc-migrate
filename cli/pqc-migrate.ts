@@ -64,6 +64,28 @@ function hasFlag(args: string[], name: string): boolean {
   return args.includes(name);
 }
 
+/** Parse `--collectors`; empty list after parse fails closed (L-SILENT-COLLECTOR). */
+function parseCollectorsFlag(
+  collectorsRaw: string | undefined,
+  defaults: string[],
+): { ok: true; ids: string[] } | { ok: false; message: string } {
+  if (collectorsRaw === undefined) {
+    return { ok: true, ids: defaults };
+  }
+  const ids = collectorsRaw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (ids.length === 0) {
+    return {
+      ok: false,
+      message:
+        'Invalid --collectors: empty list after parsing. Provide one or more registered collector ids (comma-separated), or omit --collectors for defaults.',
+    };
+  }
+  return { ok: true, ids };
+}
+
 function packageVersion(): string {
   try {
     const pkg = JSON.parse(
@@ -98,6 +120,7 @@ Discovery & assessment (first product):
   discover --path <dir> [--deep|--no-deep] [--runtime --pid <n> --authorize YES]
   discovery run --path <dir> [--collectors certificates,tls-config,apache-tls[,…]] [--tls host:port --authorize-tls YES] [--passive <dir>] [--out <file.json>] [--preserve-evidence]
   discovery plan --path <dir> [--collectors certificates,tls-config,apache-tls,jwks,ssh,kubernetes-tls[,…]] [--posture baseline|elevated|emergency] [--out <file.json>]
+  discovery ri --path <dir> [--collectors certificates,jwks,source-code,ssh,tls-config[,…]] [--posture baseline|elevated|emergency] [--authorize-ri-feed YES] [--out <file.json>]
   discovery passive import --input <telemetry-dir> [--out <file.json>]
   discovery passive verify --inventory <inventory.json> | --manifest <manifest.json>
   inventory --path <dir>
@@ -916,31 +939,18 @@ async function main() {
       process.exitCode = 2;
       return;
     }
-    const collectorsRaw = argValue(args, "--collectors");
-    const defaultPlanCollectors = [
+    const collectorsParsed = parseCollectorsFlag(argValue(args, "--collectors"), [
       "certificates",
       "apache-tls",
       "jwks",
       "ssh",
       "kubernetes-tls",
       "tls-config",
-    ];
-    let includeCollectors: string[];
-    if (collectorsRaw === undefined) {
-      includeCollectors = defaultPlanCollectors;
-    } else {
-      includeCollectors = collectorsRaw
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      // L-SILENT-COLLECTOR: empty `--collectors` (e.g. ",,,") must not succeed.
-      if (includeCollectors.length === 0) {
-        console.error(
-          'Invalid --collectors: empty list after parsing. Provide one or more registered collector ids (comma-separated), or omit --collectors for defaults.',
-        );
-        process.exitCode = 2;
-        return;
-      }
+    ]);
+    if (!collectorsParsed.ok) {
+      console.error(collectorsParsed.message);
+      process.exitCode = 2;
+      return;
     }
     try {
       const {
@@ -950,9 +960,10 @@ async function main() {
       } = await import("../discovery");
       const registered = new Set(listCollectors().map((c) => c.id));
       const unknown = [
-        ...new Set(includeCollectors.filter((id) => !registered.has(id))),
+        ...new Set(
+          collectorsParsed.ids.filter((id) => !registered.has(id)),
+        ),
       ];
-      // L-SILENT-COLLECTOR: unknown ids must not be silently filtered to empty success.
       if (unknown.length > 0) {
         console.error(
           `Unknown --collectors id(s): ${unknown.join(", ")}. Registered: ${[...registered].sort().join(", ")}`,
@@ -962,7 +973,7 @@ async function main() {
       }
       const inventory = await runDiscovery({
         filesystemRoots: [root],
-        includeCollectors,
+        includeCollectors: collectorsParsed.ids,
       });
       const result = assessAndPlanFromDiscoveryInventory(inventory, {
         rootPath: root,
@@ -988,6 +999,104 @@ async function main() {
         ],
         assessment: result.assessment,
         plan: result.plan,
+      };
+      const out = argValue(args, "--out");
+      if (out) {
+        const { writeFileSync } = await import("node:fs");
+        writeFileSync(out, JSON.stringify(payload, null, 2));
+      }
+      print(payload, format);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 3;
+    }
+    return;
+  }
+
+  if (cmd === "discovery" && sub === "ri") {
+    // CRI-DISCOVERY-RI-BINDING-01 operator surface (R2). Lab RI only.
+    const root = argValue(args, "--path") || "./examples/discovery-lab";
+    const postureRaw = argValue(args, "--posture");
+    let riskPosture;
+    try {
+      riskPosture = parseRiskPosture(postureRaw);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 2;
+      return;
+    }
+    const collectorsParsed = parseCollectorsFlag(argValue(args, "--collectors"), [
+      "certificates",
+      "jwks",
+      "source-code",
+      "ssh",
+      "tls-config",
+    ]);
+    if (!collectorsParsed.ok) {
+      console.error(collectorsParsed.message);
+      process.exitCode = 2;
+      return;
+    }
+    const authorizeRiFeed = argValue(args, "--authorize-ri-feed");
+    try {
+      const { mkdtempSync } = await import("node:fs");
+      const { tmpdir } = await import("node:os");
+      const {
+        runDiscovery,
+        bindDiscoveryInventoryToRiApplicability,
+        assertDiscoveryRiBindingHonesty,
+        listCollectors,
+        AUTHORIZE_RI_RISK_ANNOTATION_FEED,
+      } = await import("../discovery");
+      const registered = new Set(listCollectors().map((c) => c.id));
+      const unknown = [
+        ...new Set(
+          collectorsParsed.ids.filter((id) => !registered.has(id)),
+        ),
+      ];
+      if (unknown.length > 0) {
+        console.error(
+          `Unknown --collectors id(s): ${unknown.join(", ")}. Registered: ${[...registered].sort().join(", ")}`,
+        );
+        process.exitCode = 2;
+        return;
+      }
+      const inventory = await runDiscovery({
+        filesystemRoots: [root],
+        includeCollectors: collectorsParsed.ids,
+      });
+      const storeRoot = mkdtempSync(path.join(tmpdir(), "pqc-discovery-ri-cli-"));
+      const result = bindDiscoveryInventoryToRiApplicability(inventory, {
+        rootPath: root,
+        repoRoot: path.resolve("."),
+        storeRoot,
+        riskPosture,
+        authorizeRiskAnnotationFeed: authorizeRiFeed,
+      });
+      assertDiscoveryRiBindingHonesty(result);
+      const payload = {
+        bindingId: result.bindingId,
+        mergesDualInventory: result.mergesDualInventory,
+        promotesToConfirmed: result.promotesToConfirmed,
+        readinessClaim: result.readinessClaim,
+        continuousIngestionReady: result.continuousIngestionReady,
+        organizationalConfirmed: result.organizationalConfirmed,
+        riskFeedAuthorized: result.riskFeedAuthorized,
+        sourceTrustClass: result.sourceTrustClass,
+        correlatedAssetIds: result.correlatedAssetIds,
+        inventoryAssetCount: result.inventory.assets.length,
+        determinationCount: result.determinations.length,
+        authorizeRiFeedRequiredToken: AUTHORIZE_RI_RISK_ANNOTATION_FEED,
+        limitations: [
+          "Local/offline Discovery→RI applicability binding only",
+          "Research trust remains quarantined unless independently elevated elsewhere",
+          "Risk feed annotations require --authorize-ri-feed YES (display only)",
+          "Does not merge Model A/B inventories (ADR 0002)",
+          "Not CONTINUOUS_INGESTION_READY; not org CONFIRMED; no remote adapters",
+        ],
+        riAnnotations: result.riAnnotations,
+        assessmentWithRiFeed: result.assessmentWithRiFeed ?? null,
+        goldenPathId: result.goldenPath?.goldenPathId ?? null,
       };
       const out = argValue(args, "--out");
       if (out) {
