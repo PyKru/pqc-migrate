@@ -6,9 +6,10 @@
 |---|---|
 | Mission | Integrated Model B Discovery → CBOM → Assessment → Planning |
 | Baseline at kickoff | `1071be6e57cdec65f725d0fbb7dc10c39c92e27c` |
-| Review tip | Feature PR head after push (record SHA in evidence pack) |
+| Review tip (IR challenge) | `47550309f58f66cf8e0ba691cb23aed2cda38bc1` |
+| Post-IR hygiene tip | `768c759d6eaaa15c756d3e00c52f8f54d3a5fef5` (L-TYPE / L-ASSERT) |
 | Package | `0.1.0` |
-| Implementer status | Implementation complete — **ready for independent review** |
+| Implementer status | IR **VERIFIED_WITH_LIMITATIONS**; hygiene pushed — **do not self-upgrade verdict** |
 
 **Do not** issue an independent verdict as the implementer. Coordinator routes IR to the documented Independent Reviewer process / IR agent.
 
