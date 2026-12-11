@@ -45,7 +45,7 @@ npm run test:platform-golden-path
 npm run pqc -- discovery plan --path ./examples/discovery-lab --posture baseline
 ```
 
-`discovery plan` is the operator CLI for this spine (planning ≠ execution; ADR 0002 non-merge).
+`discovery plan` is the operator CLI for this spine (planning ≠ execution; ADR 0002 non-merge). Unknown or empty `--collectors` fail closed (non-zero exit); omit the flag for defaults.
 
 ## Independent review
 

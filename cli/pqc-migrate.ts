@@ -917,24 +917,49 @@ async function main() {
       return;
     }
     const collectorsRaw = argValue(args, "--collectors");
-    const includeCollectors = collectorsRaw
-      ? collectorsRaw
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : [
-          "certificates",
-          "apache-tls",
-          "jwks",
-          "ssh",
-          "kubernetes-tls",
-          "tls-config",
-        ];
+    const defaultPlanCollectors = [
+      "certificates",
+      "apache-tls",
+      "jwks",
+      "ssh",
+      "kubernetes-tls",
+      "tls-config",
+    ];
+    let includeCollectors: string[];
+    if (collectorsRaw === undefined) {
+      includeCollectors = defaultPlanCollectors;
+    } else {
+      includeCollectors = collectorsRaw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      // L-SILENT-COLLECTOR: empty `--collectors` (e.g. ",,,") must not succeed.
+      if (includeCollectors.length === 0) {
+        console.error(
+          'Invalid --collectors: empty list after parsing. Provide one or more registered collector ids (comma-separated), or omit --collectors for defaults.',
+        );
+        process.exitCode = 2;
+        return;
+      }
+    }
     try {
       const {
         runDiscovery,
         assessAndPlanFromDiscoveryInventory,
+        listCollectors,
       } = await import("../discovery");
+      const registered = new Set(listCollectors().map((c) => c.id));
+      const unknown = [
+        ...new Set(includeCollectors.filter((id) => !registered.has(id))),
+      ];
+      // L-SILENT-COLLECTOR: unknown ids must not be silently filtered to empty success.
+      if (unknown.length > 0) {
+        console.error(
+          `Unknown --collectors id(s): ${unknown.join(", ")}. Registered: ${[...registered].sort().join(", ")}`,
+        );
+        process.exitCode = 2;
+        return;
+      }
       const inventory = await runDiscovery({
         filesystemRoots: [root],
         includeCollectors,
