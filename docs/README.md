@@ -67,6 +67,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`cri-discovery-plan-golden-path-01/`](./cri-discovery-plan-golden-path-01/) | R1 Discovery→CBOM→Assess→Plan golden path (local) |
 | [`cri-discovery-ri-binding-01/`](./cri-discovery-ri-binding-01/) | R2 Discovery inventory→RI applicability→optional Risk feed (local) |
 | [`cri-discovery-honesty-api-01/`](./cri-discovery-honesty-api-01/) | R9 HTTP honesty surfaces for discovery plan / RI |
+| [`cri-discovery-honesty-dashboard-01/`](./cri-discovery-honesty-dashboard-01/) | R9 Control Center honesty UX over plan / RI APIs |
 | [`design/`](./design/) | Architecture, threat model, product map, vision |
 | [`getting-started/`](./getting-started/) | Install + verify matrix, API reference |
 | [`security/`](./security/) | Certification honesty, scanning, standards, compliance |
