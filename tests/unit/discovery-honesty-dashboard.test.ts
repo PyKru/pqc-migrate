@@ -474,4 +474,24 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
       noteClaimsDiscoveryPanelInvent("not continuous ingestion ready now"),
     ).toBe(false);
   });
+
+  it("L-DISC-PANEL-VOCAB-NEARMISS-3: continuous ingestion readiness now invent", () => {
+    const rows = ["continuous ingestion readiness now"];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertDiscoveryHonestyPanelSafe(
+          summarizeDiscoveryPlanResponse({
+            honestyBanners: [row],
+            mergesDualInventory: false,
+            planningImpliesExecution: false,
+          }),
+        ),
+        row,
+      ).toThrow(/invent text/i);
+    }
+    expect(
+      noteClaimsDiscoveryPanelInvent("never continuous ingestion readiness now"),
+    ).toBe(false);
+  });
 });

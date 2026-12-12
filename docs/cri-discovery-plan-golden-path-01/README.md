@@ -37,6 +37,7 @@ runDiscovery (REGISTRY collectors)
 - JWKS Phase 3 docs reconciliation remains STOPPED
 - SoftHSM ≠ hardware; BENCH-03/04 NOT_AUTHORIZED
 - **L-PLAN-INVENT-SOT** / **L-PLAN-VOCAB-INVENT-01** — projection `notes` scanned for READY/CONFIRMED/planning=execution/dual-inventory/live-estate invent; claim-local clears (incl. `Planning ≠ execution`); soft-omit `{}` THROW
+- **L-PLAN-VOCAB-INVENT-02** — `org is CONFIRMED` invent+THROW
 
 ## Operator reproduction
 

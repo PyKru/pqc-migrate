@@ -349,6 +349,11 @@ export function noteClaimsDiscoveryPanelInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bcontinuous\s+ingestion\s+ready(?:\s+now)?\b/i,
+    ) ||
+    // L-DISC-PANEL-VOCAB-NEARMISS-3: continuous ingestion readiness now.
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+readiness\s+now\b/i,
     )
   ) {
     return true;
