@@ -1,6 +1,6 @@
 {
   "fixtureId": "ssh-tls-config-pair-v1",
-  "cycleId": "CBOM-EX-010",
+  "cycleId": "CBOM-EX-012",
   "scoringPath": "B→wire",
   "collectorsCovered": ["ssh", "tls-config"],
   "note": "Wire assetType coarseness: ssh-host-key + configuration → algorithm. Score namespaced props + COLLECT-05 slots. Does not invent COLLECT-05 on real-discovery-cbom.",

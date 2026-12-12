@@ -1,6 +1,6 @@
 {
   "fixtureId": "cert-tls-pair-v1",
-  "cycleId": "CBOM-EX-010",
+  "cycleId": "CBOM-EX-012",
   "scoringPath": "B→wire",
   "collectorsCovered": ["certificates", "tls-endpoint"],
   "note": "Required property-bag expectations against discoveryInventoryToCbom (EX-005 seed; cycle bumped EX-008). Scores namespaced props + wire assetType; does not invent COLLECT-05 on real-discovery-cbom.",

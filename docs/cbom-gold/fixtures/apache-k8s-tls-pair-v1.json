@@ -1,0 +1,55 @@
+{
+  "id": "apache-k8s-tls-pair-v1",
+  "note": "CBOM-EX-012 synthetic Model B inventory seed — apache-tls + kubernetes-tls only. Wire assetType coarseness → algorithm/certificate; score namespaced props. Not tip-honesty APPROVED. Not live K8s/cloud. Not nginx-tls invent (no such collector).",
+  "assets": [
+    {
+      "assetId": "apache-ex012",
+      "assetType": "configuration",
+      "algorithm": "TLSv1.3",
+      "roles": ["tls"],
+      "discoverySources": ["apache-tls"],
+      "observationIds": ["obs-apache-0"],
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 55,
+      "classificationReasons": ["cbom-ex-012-fixture"],
+      "relatedAssetIds": [],
+      "evidence": [
+        {
+          "collectorId": "apache-tls",
+          "sourceReference": "file:///lab/apache/ssl.conf",
+          "confidence": 0.6,
+          "confidenceBand": "parsed-tls-config",
+          "observationKind": "PARSED_FROM_CONFIGURATION",
+          "method": "filesystem"
+        }
+      ]
+    },
+    {
+      "assetId": "k8s-ex012",
+      "assetType": "certificate",
+      "algorithm": "RSA-2048",
+      "signatureAlgorithm": "SHA256withRSA",
+      "subject": "CN=ingress.example.svc",
+      "issuer": "CN=Example Cluster CA",
+      "roles": ["certificate-authentication"],
+      "discoverySources": ["kubernetes-tls"],
+      "observationIds": ["obs-k8s-0"],
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 75,
+      "classificationReasons": ["cbom-ex-012-fixture"],
+      "relatedAssetIds": [],
+      "evidence": [
+        {
+          "collectorId": "kubernetes-tls",
+          "sourceReference": "file:///lab/k8s/tls-secret.yaml",
+          "confidence": 0.7,
+          "confidenceBand": "parsed-k8s-tls-manifest",
+          "observationKind": "PARSED_FROM_CONFIGURATION",
+          "method": "filesystem"
+        }
+      ]
+    }
+  ]
+}
