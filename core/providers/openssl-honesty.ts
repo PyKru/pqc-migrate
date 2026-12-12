@@ -91,9 +91,11 @@ function underFipsAuxChainDenied(matchText: string): boolean {
     .replace(/^\s*modules?\s*/i, "")
     .replace(/\s+validated\s+under\s+FIPS\s*140-3\s*$/i, "");
   if (!aux.trim()) return false;
-  // Mid-chain not / never / without / yet (L-OPENSSL-STRUCTURAL-MID-NEGATION).
+  // Mid-chain denials (L-OPENSSL-STRUCTURAL-MID-NEGATION + DENIAL-NEARMISS).
+  // Bare `yet` alone is NOT a denial (`modules yet validated…` stays invent).
   if (
-    /(?:^|[\s;:—,\-(])(?:not|never|without|yet)\b/i.test(` ${aux}`) ||
+    /(?:^|[\s;:—,\-(])(?:not|never|without|none)\b/i.test(` ${aux}`) ||
+    /(?:^|[\s;:—,\-(])no\s+longer\b/i.test(` ${aux}`) ||
     /\b\w+n't\b/i.test(aux)
   ) {
     return true;
@@ -140,12 +142,12 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
   if (
     hasUnnegatedInventMatch(
       note,
-      /\bFIPS\s*140-3\s+(?:module\s+)?(?:is\s+|has\s+been\s+)?validated\b/i,
+      /\bFIPS\s*140-3\s+(?:modules?\s+)?(?:is\s+|are\s+|has\s+been\s+|have\s+been\s+|was\s+|were\s+)?validated\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\bFIPS\s*140-3\s+certified\b/i) ||
     hasUnnegatedInventMatch(
       note,
-      /\bFIPS\s*140-3\s+(?:module\s+)?validation\s+complete\b/i,
+      /\bFIPS\s*140-3\s+(?:modules?\s+)?validation\s+complete\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
@@ -212,7 +214,7 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bOpenSSL\s+is\s+(?:the|our|my|a)\s+PQC\s+backend\b/i,
+      /\bOpenSSL\s+is\s+(?:the|our|my|a|your|their)\s+PQC\s+backend\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
@@ -224,7 +226,7 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\busing\s+(?:the\s+)?oqs[- ]?provider\s+for\s+PQ\s+execution\b/i,
+      /\busing\s+(?:(?:the|an|a)\s+)?oqs[- ]?provider\s+for\s+PQ\s+execution\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,

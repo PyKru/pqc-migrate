@@ -364,6 +364,45 @@ describe("OpenSSL honesty (R10)", () => {
     ).toBe(true);
   });
 
+  it("L-OPENSSL-VOCAB-NEARMISS-3: next-layer paraphrases invent", () => {
+    const rows = [
+      "FIPS 140-3 modules have been validated",
+      "using an oqsprovider for PQ execution",
+      "OpenSSL is your PQC backend",
+      "OpenSSL is their PQC backend",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+  });
+
+  it("L-OPENSSL-STRUCTURAL-DENIAL-NEARMISS: no longer/none clear; bare yet invents", () => {
+    expect(
+      noteClaimsOpenSslInvent(
+        "modules are no longer validated under FIPS 140-3",
+      ),
+    ).toBe(false);
+    expect(
+      noteClaimsOpenSslInvent(
+        "modules none validated under FIPS 140-3",
+      ),
+    ).toBe(false);
+    // Bare yet is not a denial — stays invent
+    expect(
+      noteClaimsOpenSslInvent(
+        "modules yet validated under FIPS 140-3",
+      ),
+    ).toBe(true);
+    expect(() =>
+      assertOpenSslHonesty({
+        notes: ["modules yet validated under FIPS 140-3"],
+      }),
+    ).toThrow(/invent/i);
+  });
+
   it("L-OPENSSL-ASSERT-PROBE-SUITE: probe-shaped missing invent flags fail closed", () => {
     expect(() =>
       assertOpenSslHonesty({
