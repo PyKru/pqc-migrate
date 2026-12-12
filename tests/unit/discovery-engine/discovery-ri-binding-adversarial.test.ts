@@ -171,6 +171,20 @@ describe("CRI-DISCOVERY-RI-BINDING-01 adversarial", () => {
     ).toBe(false);
   });
 
+  it("L-RI-VOCAB-INVENT-02: Model A and/& B inventories invent", () => {
+    const rows = [
+      "Merges Model A and B inventories",
+      "Merges Model A & B inventories",
+      "merges Model A&B inventory",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryRiInvent(row), row).toBe(true);
+    }
+    expect(
+      noteClaimsDiscoveryRiInvent("never Merges Model A & B inventories"),
+    ).toBe(false);
+  });
+
   it("refuses risk feed when authorize token is not YES", async () => {
     const storeRoot = mkdtempSync(path.join(tmpdir(), "cri-ri-adv2-"));
     const inventory = syntheticInventory([

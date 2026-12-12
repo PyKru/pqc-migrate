@@ -21,3 +21,4 @@ Optional `--include-ri` / `includeRi: true` reuses R2 binding; risk feed still r
 - **L-REASSESS-HTTP-COV:** Reassess HTTP suite covers empty collectors, sibling-prefix, and `/tmp` escape like plan.
 - **L-CC-YES:** Control Center default **Discovery reassess (honesty)** stays unauthorized; **Discovery reassess + YES feed (honesty)** sends exact `authorizeRiFeed: "YES"`.
 - **L-REASSESS-INVENT-SOT** / **L-REASSESS-VOCAB-INVENT-01** — empty text surface soft-omit THROW; READY/CONFIRMED/execution/dual-inventory free-text invent+THROW; claim-local clears (incl. does-not-emit / never-claimed).
+- **L-REASSESS-VOCAB-INVENT-02** — `Merges Model A and|& B inventories` invent+THROW.

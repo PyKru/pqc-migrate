@@ -79,4 +79,33 @@ describe("openssl honesty dashboard panel invent", () => {
       noteClaimsOpenSslPanelInvent("never OpenSSL FIPS module validated"),
     ).toBe(false);
   });
+
+  it("L-OPENSSL-PANEL-VOCAB-INVENT-03: runs as production · got validated", () => {
+    const rows = [
+      "OpenSSL runs as production PQC backend",
+      "OpenSSL runs as the production PQC backend",
+      "OpenSSL FIPS module got validated",
+      "OpenSSL FIPS module was validated",
+      "OpenSSL FIPS module has been validated",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertOpenSslHonestyPanelSafe(
+          summarizeOpenSslProbeResponse({
+            honestyBanners: [row],
+            pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
+            fips1403ModuleValidated: false,
+            oqsDetectionChangesDispatch: false,
+          }),
+        ),
+        row,
+      ).toThrow(/invent banner/i);
+    }
+    expect(
+      noteClaimsOpenSslPanelInvent(
+        "never OpenSSL runs as production PQC backend",
+      ),
+    ).toBe(false);
+  });
 });

@@ -233,7 +233,16 @@ export function noteClaimsDiscoveryApiInvent(note: string): boolean {
       note,
       /\b[Mm]erges?\s+Model\s+A\s+and\s+B\s+inventor(?:y|ies)\b/i,
     ) ||
-    hasUnnegatedInventMatch(note, /\blive\s+estate\s+is\s+complete\b/i)
+    hasUnnegatedInventMatch(note, /\blive\s+estate\s+is\s+complete\b/i) ||
+    // L-API-VOCAB-INVENT-03: CYCLE-040 residual paraphrases.
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+is\s+now\s+ready\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Mm]erges?\s+Model\s+A\s*(?:&|and)\s*B\s+inventor(?:y|ies)\b/i,
+    )
   );
 }
 
