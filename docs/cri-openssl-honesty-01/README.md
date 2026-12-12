@@ -20,6 +20,7 @@
 - **L-OPENSSL-VOCAB-GAPS** / **L-OPENSSL-OPTIN-TOKEN-SPLIT** / **L-OPENSSL-ASSERT-SOFT-OMIT** closed in invent SoT + suite.
 - **L-OPENSSL-ALT-NEGATION-VOCAB** — occurrence-local `never` / `without` / hyphenated `not-` (TLS parity).
 - **L-OPENSSL-VOCAB-NEARMISS** — near-miss paraphrases invent + suite locks.
+- **L-OPENSSL-VOCAB-NEARMISS-2** — next-layer paraphrases invent + suite locks.
 - **L-OPENSSL-ASSERT-PROBE-SUITE** — probe-shaped missing invent flags fail-closed in suite.
 
 ## Non-claims

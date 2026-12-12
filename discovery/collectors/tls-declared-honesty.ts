@@ -107,7 +107,10 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
     hasUnnegatedInventMatch(note, /\bnegotiated\s+handshake\b/i) ||
     hasUnnegatedInventMatch(note, /\bnegotiated\s+TLS\b/i) ||
     hasUnnegatedInventMatch(note, /\bTLS\s+was\s+negotiated\b/i) ||
-    hasUnnegatedInventMatch(note, /\bTLS\s+has\s+been\s+negotiated\b/i)
+    hasUnnegatedInventMatch(
+      note,
+      /\bTLS\s+has\s+been\s+(?:successfully\s+)?negotiated\b/i,
+    )
   ) {
     return true;
   }
@@ -133,11 +136,14 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
       note,
       /\bprivate[- ]?key\s+(?:opened|decoded)\b/i,
     ) ||
-    // L-TLS-CERT-ARTICLE-REGRESS + L-TLS-A-CERT-NEARMISS:
-    // article optional (the|a|none); cert and certificate share the form.
+    // Cert-file invent: optional article (the|a|an|our|none); cert(s)|certificate.
     hasUnnegatedInventMatch(
       note,
-      /\bopened\s+(?:(?:the|a)\s+)?cert(?:ificate)?\s+file\b/i,
+      /\bopened\s+(?:(?:the|a|an|our)\s+)?(?:certs?|certificate)\s+file\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bcertificate\s+file\s+was\s+opened\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,

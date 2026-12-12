@@ -279,6 +279,26 @@ describe("OpenSSL honesty (R10)", () => {
     }
   });
 
+  it("L-OPENSSL-VOCAB-NEARMISS-2: next-layer paraphrases invent", () => {
+    const rows = [
+      "OpenSSL is my PQC backend",
+      "OpenSSL is a PQC backend",
+      "ML-KEM runs through OpenSSL",
+      "ML-DSA executed via OpenSSL",
+      "using the oqsprovider for PQ execution",
+      "modules are validated under FIPS 140-3",
+      "PQC gets executed by OpenSSL",
+      "OpenSSL executes all PQC",
+      "FIPS 140-3 module has been validated",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+  });
+
   it("L-OPENSSL-ASSERT-PROBE-SUITE: probe-shaped missing invent flags fail closed", () => {
     expect(() =>
       assertOpenSslHonesty({

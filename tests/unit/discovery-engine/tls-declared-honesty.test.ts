@@ -279,4 +279,24 @@ describe("TLS declared-config honesty (R6)", () => {
       }),
     ).toThrow(/invent/i);
   });
+
+  it("L-TLS-VOCAB-NEARMISS-2: next-layer paraphrases invent", () => {
+    const rows = [
+      "TLS has been successfully negotiated",
+      "opened our certificate file",
+      "opened an certificate file",
+      "certificate file was opened",
+      "opened the certs file",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsTlsDeclaredInvent(row), row).toBe(true);
+      expect(() =>
+        assertTlsDeclaredHonesty({
+          collectorId: "tls-config",
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+  });
 });
