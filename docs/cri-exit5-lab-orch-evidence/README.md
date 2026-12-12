@@ -17,6 +17,8 @@ It raises **reviewable lab evidence density** for Exit 5 criteria E5-1…E5-6 un
 
 **CLI exact-token densification (CRI-AUTHZ-MUTATE-EDGE-DENSITY-01):** `--authorize YES` maps to exact `authorizeToken: "YES"` on mutate CLI bridges — still **Exit 6 Not Met** (authz parity ≠ ops soak).
 
+**Tip honesty regression floor (CRI-HONESTY-REGRESSION-FLOOR-01):** maturity verifier pins CLI mutate helper presence, Exit-5 lab pack soak-invent cleanliness, and RSA-urgency banner honesty — still **Exit 5/6 Not Met**.
+
 ## What this is vs is not
 
 | Surface | Role |

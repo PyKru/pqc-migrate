@@ -14,7 +14,7 @@
 
 1. **Honesty first** — Confirm README Not Met banner; verifier literals `claimsExit5Met` / `claimsExit6Met` / `claimsAllSixExitsMet` remain `false`.
 2. **Integrated scenario** — `tests/integration/exit5-lab-orch-evidence.test.ts` (dry-run → complete → rollback; auth refuse; interrupt recovery; gap/cutover flags false).
-3. **Verifier extensions** — `core/security-assessment/maturity-exit-claims.ts` (`exit5-auto-replace-forbidden`, `exit5-orch-cutover-flags-false`, `exit5-fleet-cutover-invent-reject`, `exit5-lab-orch-scenario-present`, `exit6-softhsm-ne-hardware`, `exit6-lab-cadence-ne-ops-soak`).
+3. **Verifier extensions** — `core/security-assessment/maturity-exit-claims.ts` (`exit5-auto-replace-forbidden`, `exit5-orch-cutover-flags-false`, `exit5-fleet-cutover-invent-reject`, `exit5-lab-orch-scenario-present`, `exit6-softhsm-ne-hardware`, `exit6-lab-cadence-ne-ops-soak`, `exit6-ops-soak-docs-clean`, `authz-cli-mutate-helper-present`, `rsa-urgency-banner-honesty`).
 4. **Non-theater** — Diff path ∩ {SSO, K8s deploy, dashboard rewrite, microservices} = ∅.
 5. **Holds** — SoftHSM≠hardware · JWKS STOPPED · invent CLOSED · no remotes/live · Rank 11 auto-replace FORBIDDEN · lab cadence ≠ org ops soak (Exit 6 Not Met).
 
