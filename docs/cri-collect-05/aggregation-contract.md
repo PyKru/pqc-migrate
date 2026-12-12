@@ -118,6 +118,8 @@ CBOM-EX-004 extends typed identity enrichments when present — `discoveryAssetI
 
 CBOM-EX-006 closes discovery `dependsOnBomRefs` **bijection** (L-DEPENDS-ON-SCORE-SUBSET), scores certificate signature-algorithm companion dependsOn, emits/ingests `protocolProperties.cipherSuites` **only** when inventory has `protocol` + `negotiatedCipher` (typed DTO `cipherSuiteNames`; never invent), and bumps the field-fidelity cycle id to **CBOM-EX-006**.
 
+CBOM-EX-015 extends the same scorer with Wire→DTO axes for `algorithmFamily`, `ellipticCurve` (or deprecated `curve`), and `parameterSet` (`parameterSetIdentifier` on wire) — match living bridge emission only; **never invent** when wire `algorithmProperties` omit them. Cycle id **CBOM-EX-015**. Still not Model B reconstruct · not ADR 0002 A/B merge · not JWKS reopen.
+
 ## 8. Schema compatibility analysis (no upgrade shortcut)
 
 | Option | Decision |

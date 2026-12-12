@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-004 / CBOM-EX-006 — Inventory→wire→DTO field-fidelity scorer locks.
+ * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 — Inventory→wire→DTO field-fidelity scorer locks.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -143,12 +143,12 @@ function inventoryFixture(): DiscoveryRunResult {
   };
 }
 
-describe("CBOM-EX-004/006 field fidelity", () => {
-  it("scores Inventory→wire→DTO identity + relationship + EX-006 axes", () => {
+describe("CBOM-EX-004/006/015 field fidelity", () => {
+  it("scores Inventory→wire→DTO identity + relationship + EX-006/015 axes", () => {
     const inv = inventoryFixture();
     const report = scoreDiscoveryCbomFieldFidelity(inv);
     expect(report.cycleId).toBe(CBOM_FIELD_FIDELITY_CYCLE_ID);
-    expect(report.cycleId).toBe("CBOM-EX-006");
+    expect(report.cycleId).toBe("CBOM-EX-015");
     expect(report.scoredAssets).toBe(2);
     expect(report.findings.filter((f) => !f.ok)).toEqual([]);
     expect(report.ok).toBe(true);
@@ -231,5 +231,70 @@ describe("CBOM-EX-004/006 field fidelity", () => {
         .filter((f) => f.axis === "signatureAlgorithmDependsOn")
         .every((f) => f.ok),
     ).toBe(true);
+  });
+
+  it("CBOM-EX-015: scores algorithmFamily / ellipticCurve / parameterSet Wire→DTO", () => {
+    const inv = inventoryFixture();
+    // ECC endpoint → registry ellipticCurve + family on wire; DTO must match.
+    inv.assets[1]!.algorithm = "X25519";
+    inv.assets[1]!.negotiatedKeyExchange = "X25519";
+    // Leave Model B algorithmFamily unset so bridge maps from X25519 → ECDH / Curve25519.
+    inv.assets[1]!.algorithmFamily = undefined;
+    inv.assets[1]!.parameterSet = "X25519";
+
+    const doc = discoveryInventoryToCbom(inv, { specVersion: "1.7" });
+    const svcWire = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:svc-ex004",
+    );
+    const wireAp = svcWire?.cryptoProperties?.algorithmProperties;
+    expect(wireAp?.algorithmFamily).toBeTruthy();
+    expect(wireAp?.ellipticCurve ?? wireAp?.curve).toBeTruthy();
+    expect(wireAp?.parameterSetIdentifier).toBe("X25519");
+
+    const ingested = ingestCbom(doc);
+    const svc = ingested.assets.find((a) => a.discoveryAssetId === "svc-ex004");
+    expect(svc?.algorithmFamily).toBe(wireAp?.algorithmFamily);
+    expect(svc?.ellipticCurve).toBe(wireAp?.ellipticCurve ?? wireAp?.curve);
+    expect(svc?.parameterSet).toBe("X25519");
+
+    const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
+    expect(
+      report.findings
+        .filter(
+          (f) =>
+            f.assetId === "svc-ex004" &&
+            (f.axis === "algorithmFamily" ||
+              f.axis === "ellipticCurve" ||
+              f.axis === "parameterSet"),
+        )
+        .every((f) => f.ok),
+    ).toBe(true);
+    expect(report.ok).toBe(true);
+  });
+
+  it("CBOM-EX-015: does not invent algorithmFamily/ellipticCurve/parameterSet when wire omits them", () => {
+    const inv = inventoryFixture();
+    // Strip algorithm so bridge omits algorithmProperties.
+    inv.assets[0]!.algorithm = undefined;
+    inv.assets[0]!.algorithmFamily = undefined;
+    inv.assets[0]!.parameterSet = undefined;
+    inv.assets[0]!.negotiatedKeyExchange = undefined;
+
+    const doc = discoveryInventoryToCbom(inv, { specVersion: "1.7" });
+    const certWire = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:cert-ex004",
+    );
+    expect(certWire?.cryptoProperties?.algorithmProperties).toBeUndefined();
+
+    const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
+    const axes = report.findings.filter(
+      (f) =>
+        f.assetId === "cert-ex004" &&
+        (f.axis === "algorithmFamily" ||
+          f.axis === "ellipticCurve" ||
+          f.axis === "parameterSet"),
+    );
+    expect(axes).toHaveLength(3);
+    expect(axes.every((f) => f.ok)).toBe(true);
   });
 });

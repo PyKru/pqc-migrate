@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-004 / CBOM-EX-006 — Inventory → wire → DTO field-fidelity scorer.
+ * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 — Inventory → wire → DTO field-fidelity scorer.
  *
  * Scores explicit Wire→DTO enrichments against Model B inventory without
  * reconstructing Model B or inventing missing fields.
@@ -7,17 +7,20 @@
  *
  * EX-006: closes L-DEPENDS-ON-SCORE-SUBSET (discovery dependsOn bijection),
  * scores signature-algorithm companion dependsOn, and cipherSuites fidelity.
+ * EX-015: scores algorithmFamily / ellipticCurve / parameterSet Wire→DTO
+ * (no invent when wire algorithmProperties omit them).
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
 import type {
+  CbomComponent,
   CbomIngestedAsset,
   CbomSpecVersion,
 } from "../../core/interop/cbom/types";
 import { discoveryInventoryToCbom } from "./cbom-bridge";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-006" as const;
+export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-015" as const;
 
 export type CbomFieldFidelityAxis =
   | "discoveryAssetId"
@@ -28,6 +31,9 @@ export type CbomFieldFidelityAxis =
   | "dependsOnBomRefs"
   | "signatureAlgorithmDependsOn"
   | "cipherSuiteNames"
+  | "algorithmFamily"
+  | "ellipticCurve"
+  | "parameterSet"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -81,6 +87,7 @@ function scoreAsset(
   dto: CbomIngestedAsset | undefined,
   knownAssetIds: Set<string>,
   exportJson: string,
+  wireComponent: CbomComponent | undefined,
 ): CbomFieldFidelityFinding[] {
   const findings: CbomFieldFidelityFinding[] = [];
   const id = asset.assetId;
@@ -195,6 +202,50 @@ function scoreAsset(
     });
   }
 
+  // CBOM-EX-015: Wire→DTO algorithmProperties enrichments (no invent).
+  const wireAp = wireComponent?.cryptoProperties?.algorithmProperties;
+  const wireFamily = wireAp?.algorithmFamily;
+  findings.push({
+    axis: "algorithmFamily",
+    assetId: id,
+    ok:
+      wireFamily === undefined
+        ? dto.algorithmFamily === undefined
+        : dto.algorithmFamily === wireFamily,
+    detail:
+      wireFamily === undefined
+        ? "wire omits algorithmFamily — DTO must not invent"
+        : `dto=${dto.algorithmFamily ?? "∅"} wire=${wireFamily}`,
+  });
+
+  const wireCurve = wireAp?.ellipticCurve ?? wireAp?.curve;
+  findings.push({
+    axis: "ellipticCurve",
+    assetId: id,
+    ok:
+      wireCurve === undefined
+        ? dto.ellipticCurve === undefined
+        : dto.ellipticCurve === wireCurve,
+    detail:
+      wireCurve === undefined
+        ? "wire omits ellipticCurve/curve — DTO must not invent"
+        : `dto=${dto.ellipticCurve ?? "∅"} wire=${wireCurve}`,
+  });
+
+  const wireParameterSet = wireAp?.parameterSetIdentifier;
+  findings.push({
+    axis: "parameterSet",
+    assetId: id,
+    ok:
+      wireParameterSet === undefined
+        ? dto.parameterSet === undefined
+        : dto.parameterSet === wireParameterSet,
+    detail:
+      wireParameterSet === undefined
+        ? "wire omits parameterSetIdentifier — DTO must not invent"
+        : `dto=${dto.parameterSet ?? "∅"} wire=${wireParameterSet}`,
+  });
+
   const expectedSlots = asset.evidence.length;
   findings.push({
     axis: "evidenceSlotCount",
@@ -250,11 +301,21 @@ export function scoreDiscoveryCbomFieldFidelity(
   for (const a of ingested.assets) {
     if (a.discoveryAssetId) byAssetId.set(a.discoveryAssetId, a);
   }
+  const byBomRef = new Map<string, CbomComponent>();
+  for (const c of doc.components ?? []) {
+    byBomRef.set(c["bom-ref"], c);
+  }
   const known = new Set(inventory.assets.map((a) => a.assetId));
   const findings: CbomFieldFidelityFinding[] = [];
   for (const asset of inventory.assets) {
     findings.push(
-      ...scoreAsset(asset, byAssetId.get(asset.assetId), known, exportJson),
+      ...scoreAsset(
+        asset,
+        byAssetId.get(asset.assetId),
+        known,
+        exportJson,
+        byBomRef.get(`pqcmigrate:discovery:${asset.assetId}`),
+      ),
     );
   }
   return {
