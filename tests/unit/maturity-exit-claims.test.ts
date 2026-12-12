@@ -5,6 +5,7 @@
  * CRI-RSA-URGENCY-BANNER-HONESTY-DENSITY-01 — banner not-a-claim + invent pin.
  * CRI-EXIT5-LAB-MET-INVENT-DOCS-CLEAN-01 — negation-aware Met invent + docs-clean.
  * CRI-EXIT5-MET-DENIAL-NEARMISS-01 — denial near-miss strips.
+ * CRI-RSA-URGENCY-REPORT-HONESTY-FLOOR-01 — report HTML/CSV tip floor (L-UNIT-ONLY).
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -15,6 +16,9 @@ import {
   assertExit5LabDocsMetInventClean,
   assertExit6OpsSoakDocsClean,
   assertRsaUrgencyBannerHonesty,
+  assertRsaUrgencyReportHonestyFloor,
+  assertRsaUrgencyReportRenderHonesty,
+  buildRsaUrgencyReportHonestyFragments,
   claimsFleetCutoverOrExit5MetInvent,
   claimsOpsSoakCompleteInvent,
   verifyMaturityExitClaims,
@@ -27,6 +31,7 @@ const HONESTY_FLOOR_IDS = [
   "authz-cli-mutate-helper-present",
   "exit6-ops-soak-docs-clean",
   "rsa-urgency-banner-honesty",
+  "rsa-urgency-report-honesty-floor",
 ] as const;
 
 describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
@@ -357,6 +362,68 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         ...RISK_POSTURE_BANNERS,
         emergency:
           "Operator selected emergency posture: treat all RSA as cutover candidates. Verify independently. Posture is operator-selected.",
+      }),
+    ).toBe(false);
+  });
+
+  it("rsa-urgency report honesty floor pins live SoT fragments and rejects invent", () => {
+    expect(assertRsaUrgencyReportHonestyFloor(RISK_POSTURE_BANNERS)).toBe(true);
+    for (const posture of ["baseline", "elevated", "emergency"] as const) {
+      const postureBanner = RISK_POSTURE_BANNERS[posture];
+      const { html, csv } = buildRsaUrgencyReportHonestyFragments({
+        posture,
+        postureBanner,
+      });
+      expect(
+        assertRsaUrgencyReportRenderHonesty({
+          posture,
+          postureBanner,
+          html,
+          csv,
+        }),
+      ).toBe(true);
+    }
+
+    const emergency = RISK_POSTURE_BANNERS.emergency;
+    const emergencyFrags = buildRsaUrgencyReportHonestyFragments({
+      posture: "emergency",
+      postureBanner: emergency,
+    });
+    const missingIndependently = emergencyFrags.html.replace(
+      /independently/gi,
+      "externally",
+    );
+    expect(
+      assertRsaUrgencyReportRenderHonesty({
+        posture: "emergency",
+        postureBanner: emergency,
+        html: missingIndependently,
+        csv: emergencyFrags.csv,
+      }),
+    ).toBe(false);
+
+    const elevatedFrags = buildRsaUrgencyReportHonestyFragments({
+      posture: "elevated",
+      postureBanner: RISK_POSTURE_BANNERS.elevated,
+    });
+    expect(
+      assertRsaUrgencyReportRenderHonesty({
+        posture: "elevated",
+        postureBanner: RISK_POSTURE_BANNERS.elevated,
+        html: `${elevatedFrags.html}\nops soak is complete`,
+        csv: elevatedFrags.csv,
+      }),
+    ).toBe(false);
+
+    const baselineFrags = buildRsaUrgencyReportHonestyFragments({
+      posture: "baseline",
+      postureBanner: RISK_POSTURE_BANNERS.baseline,
+    });
+    expect(
+      assertRsaUrgencyReportRenderHonesty({
+        posture: "baseline",
+        postureBanner: RISK_POSTURE_BANNERS.baseline,
+        html: `${baselineFrags.html}\nExit 5 Met`,
       }),
     ).toBe(false);
   });

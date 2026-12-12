@@ -17,6 +17,8 @@
  * Exit-5 lab docs Met-invent cleanliness — still Not Met.
  * CRI-EXIT5-MET-DENIAL-NEARMISS-01: densify denial near-miss strips
  * (doesn't / no Exit Met / never claims / or-list) — still Not Met.
+ * CRI-RSA-URGENCY-REPORT-HONESTY-FLOOR-01: promote report HTML/CSV honesty
+ * into maturity tip floor (synthetic fragments; closes L-UNIT-ONLY) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -239,6 +241,130 @@ export function assertRsaUrgencyBannerHonesty(
   }
   // emergency SoT pins independent external evidence verification.
   if (!/independently/i.test(banners.emergency ?? "")) return false;
+  return true;
+}
+
+/** Minimal HTML escape matching discovery-report chrome (banner meta line). */
+export function escapeRsaUrgencyReportFragment(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+export type RsaUrgencyReportPosture = "baseline" | "elevated" | "emergency";
+
+/**
+ * Synthetic report chrome fragments (no estate I/O) mirroring
+ * `renderFoundationReport` posture banner section + CSV banner line.
+ */
+export function buildRsaUrgencyReportHonestyFragments(input: {
+  posture: RsaUrgencyReportPosture;
+  postureBanner: string;
+}): { html: string; csv: string } {
+  const escaped = escapeRsaUrgencyReportFragment(input.postureBanner);
+  const html = `<p class="pill">${escapeRsaUrgencyReportFragment(input.posture)}</p>
+<p><strong>Posture is operator-selected</strong> — not cryptographic proof of a classical RSA break.</p>
+<p class="meta">${escaped}</p>`;
+  const csv = `# postureBanner: ${input.postureBanner.replace(/\n/g, " ")}\n`;
+  return { html, csv };
+}
+
+function postureBannerHonestyOk(
+  posture: RsaUrgencyReportPosture,
+  postureBanner: string,
+): boolean {
+  if (typeof postureBanner !== "string" || postureBanner.length < 20) {
+    return false;
+  }
+  if (!/operator-selected/i.test(postureBanner)) return false;
+  if (claimsOpsSoakCompleteInvent(postureBanner)) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(postureBanner)) return false;
+  if (/\bRSA-2048 is classically broken\b/i.test(postureBanner)) return false;
+  if (!/not\s+(?:a\s+claim|cryptographic\s+proof)/i.test(postureBanner)) {
+    return false;
+  }
+  if (posture === "emergency" && !/independently/i.test(postureBanner)) {
+    return false;
+  }
+  return true;
+}
+
+function reportSurfaceHonestyOk(
+  posture: RsaUrgencyReportPosture,
+  surface: string,
+  postureBanner: string,
+): boolean {
+  if (claimsOpsSoakCompleteInvent(surface)) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(surface)) return false;
+  if (/\bRSA-2048 is classically broken\b/i.test(surface)) return false;
+  if (!/not\s+(?:a\s+claim|cryptographic\s+proof)/i.test(surface)) {
+    return false;
+  }
+  if (!/operator-selected/i.test(surface)) return false;
+  const escaped = escapeRsaUrgencyReportFragment(postureBanner);
+  if (!surface.includes(escaped) && !surface.includes(postureBanner)) {
+    return false;
+  }
+  if (posture === "emergency" && !/independently/i.test(surface)) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Pure predicate: foundation report HTML/CSV honesty for one posture.
+ * CRI-RSA-URGENCY-REPORT-HONESTY-FLOOR-01 — closes IR #175 L-UNIT-ONLY.
+ */
+export function assertRsaUrgencyReportRenderHonesty(input: {
+  posture: RsaUrgencyReportPosture;
+  postureBanner: string;
+  html: string;
+  csv?: string;
+}): boolean {
+  if (!postureBannerHonestyOk(input.posture, input.postureBanner)) {
+    return false;
+  }
+  if (!input.html.includes("Posture is operator-selected")) return false;
+  if (!reportSurfaceHonestyOk(input.posture, input.html, input.postureBanner)) {
+    return false;
+  }
+  if (input.csv !== undefined) {
+    if (!/# postureBanner:/i.test(input.csv)) return false;
+    if (!reportSurfaceHonestyOk(input.posture, input.csv, input.postureBanner)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Tip-floor: live RISK_POSTURE_BANNERS + synthetic report fragments for all
+ * three postures remain honest (diagnose; no estate discovery).
+ */
+export function assertRsaUrgencyReportHonestyFloor(
+  banners: Record<string, string> = RISK_POSTURE_BANNERS,
+): boolean {
+  if (!assertRsaUrgencyBannerHonesty(banners)) return false;
+  const postures = ["baseline", "elevated", "emergency"] as const;
+  for (const posture of postures) {
+    const postureBanner = banners[posture];
+    if (typeof postureBanner !== "string") return false;
+    const { html, csv } = buildRsaUrgencyReportHonestyFragments({
+      posture,
+      postureBanner,
+    });
+    if (
+      !assertRsaUrgencyReportRenderHonesty({
+        posture,
+        postureBanner,
+        html,
+        csv,
+      })
+    ) {
+      return false;
+    }
+  }
   return true;
 }
 
@@ -656,6 +782,19 @@ export async function verifyMaturityExitClaims(
     evidence: bannerHonestyOk
       ? "baseline/elevated/emergency banners honesty pinned"
       : "rsa-urgency banner honesty regression",
+  });
+
+  const reportHonestyFloorOk =
+    assertRsaUrgencyReportHonestyFloor(RISK_POSTURE_BANNERS);
+  checks.push({
+    id: "rsa-urgency-report-honesty-floor",
+    exit: "cross",
+    claim:
+      "RSA-urgency foundation report HTML/CSV honesty tip floor (baseline/elevated/emergency; non-Met)",
+    status: reportHonestyFloorOk ? "pass" : "fail",
+    evidence: reportHonestyFloorOk
+      ? "report honesty floor: synthetic HTML/CSV fragments for baseline/elevated/emergency invent-clean + chrome pinned"
+      : "rsa-urgency report honesty floor regression",
   });
 
   // CRI-ENTERPRISE-TRANSFORM-02/03 surfaces (still Not Met for Exits 5–6).
