@@ -1,13 +1,26 @@
 /**
  * CRI-ENTERPRISE-TRANSFORM-03 — maturity exit claim verifier.
- * Extends TRANSFORM-01/02 + EXIT5-LAB-ORCH-EVIDENCE-01 honesty locks.
+ * CRI-HONESTY-REGRESSION-FLOOR-01 — tip honesty/authz check-id floor.
  */
 import { describe, expect, it } from "vitest";
+import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
 import {
+  assertAuthzCliMutateHelperPresent,
+  assertExit6OpsSoakDocsClean,
+  assertRsaUrgencyBannerHonesty,
   claimsFleetCutoverOrExit5MetInvent,
   claimsOpsSoakCompleteInvent,
   verifyMaturityExitClaims,
 } from "../../core/security-assessment/maturity-exit-claims";
+
+const HONESTY_FLOOR_IDS = [
+  "exit6-lab-cadence-ne-ops-soak",
+  "exit6-ops-soak-invent-reject",
+  "authz-decision-ne-cutover",
+  "authz-cli-mutate-helper-present",
+  "exit6-ops-soak-docs-clean",
+  "rsa-urgency-banner-honesty",
+] as const;
 
 describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
   it("passes honesty locks without sealing Exits 5–6 or all-six Met", async () => {
@@ -17,6 +30,9 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(report.claimsExit5Met).toBe(false);
     expect(report.claimsExit6Met).toBe(false);
     expect(report.summary.fail).toBe(0);
+    for (const id of HONESTY_FLOOR_IDS) {
+      expect(report.checks.find((c) => c.id === id)?.status).toBe("pass");
+    }
     expect(
       report.checks.find((c) => c.id === "exit5-orch-gap-open")?.status,
     ).toBe("pass");
@@ -113,6 +129,55 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
       claimsOpsSoakCompleteInvent(
         "lab reassess cadence ≠ org operational soak",
       ),
+    ).toBe(false);
+  });
+
+  it("authz CLI helper predicate fails closed when unwired", () => {
+    expect(
+      assertAuthzCliMutateHelperPresent({
+        helperExists: false,
+        helperSrc: "",
+        cliSrc: "",
+      }),
+    ).toBe(false);
+    expect(
+      assertAuthzCliMutateHelperPresent({
+        helperExists: true,
+        helperSrc:
+          'import { AUTHORIZE_MUTATE_TOKEN } from "../core/policy-engine";\nexport function cliMutateAuthz() { return { authorized: true, authorizeToken: AUTHORIZE_MUTATE_TOKEN }; }',
+        cliSrc:
+          'import { cliMutateAuthz } from "./authorize-mutate";\nconst { authorizeToken } = cliMutateAuthz(args);',
+      }),
+    ).toBe(true);
+  });
+
+  it("lab docs soak-clean predicate fails on invent and passes on honesty pack", () => {
+    expect(
+      assertExit6OpsSoakDocsClean({
+        readmeExists: true,
+        reviewExists: true,
+        readme: "ops soak complete",
+        reviewMap: "exit6-lab-cadence-ne-ops-soak",
+      }),
+    ).toBe(false);
+    expect(
+      assertExit6OpsSoakDocsClean({
+        readmeExists: true,
+        reviewExists: true,
+        readme:
+          "lab reassess cadence ≠ org operational soak — Exit 6 Not Met",
+        reviewMap: "exit6-lab-cadence-ne-ops-soak · lab cadence ≠ org ops soak",
+      }),
+    ).toBe(true);
+  });
+
+  it("rsa-urgency banner honesty pins live SoT and rejects invent fixtures", () => {
+    expect(assertRsaUrgencyBannerHonesty(RISK_POSTURE_BANNERS)).toBe(true);
+    expect(
+      assertRsaUrgencyBannerHonesty({
+        ...RISK_POSTURE_BANNERS,
+        baseline: "Exit 6 Met — ops soak complete",
+      }),
     ).toBe(false);
   });
 });

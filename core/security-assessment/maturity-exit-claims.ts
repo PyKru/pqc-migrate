@@ -5,6 +5,8 @@
  * fidelity, mutate AuthorizationDecision wiring) without sealing Exit 5/6 Met.
  * CRI-EXIT6-LAB-CADENCE-HONESTY-01 adds `exit6-lab-cadence-ne-ops-soak`
  * (lab reassess cadence ≠ org operational soak) — still Not Met.
+ * CRI-HONESTY-REGRESSION-FLOOR-01 pins authz CLI helper + lab docs soak-clean
+ * + RSA-urgency banner honesty as a tip regression floor — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -22,6 +24,7 @@ import {
   CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP,
 } from "../../capabilities/pqc_migration/boundary";
 import { PURE_PQ_CUTOVER_WAVES } from "../../capabilities/pqc_migration/destination-profile";
+import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
 import {
   RI_RANKING_DELTA_EXACT,
   RI_RANKING_DELTA_PARTIAL_PARAMS,
@@ -95,6 +98,73 @@ export function claimsOpsSoakCompleteInvent(note: string): boolean {
     return true;
   }
   return false;
+}
+
+/** Pure predicate: #168 CLI exact-token helper still wired (regression floor). */
+export function assertAuthzCliMutateHelperPresent(input: {
+  helperSrc: string;
+  cliSrc: string;
+  helperExists: boolean;
+}): boolean {
+  if (!input.helperExists) return false;
+  if (!/\bAUTHORIZE_MUTATE_TOKEN\b/.test(input.helperSrc)) return false;
+  if (!/\bexport\s+function\s+cliMutateAuthz\b/.test(input.helperSrc)) {
+    return false;
+  }
+  if (
+    !/from\s+["']\.\/authorize-mutate["']/.test(input.cliSrc) ||
+    !/\bcliMutateAuthz\b/.test(input.cliSrc)
+  ) {
+    return false;
+  }
+  if (!/\bauthorizeToken\b/.test(input.cliSrc)) return false;
+  return true;
+}
+
+/** Pure predicate: Exit-5 lab pack docs are soak-invent clean + lab≠ops present. */
+export function assertExit6OpsSoakDocsClean(input: {
+  readme: string;
+  reviewMap: string;
+  readmeExists: boolean;
+  reviewExists: boolean;
+}): boolean {
+  if (!input.readmeExists || !input.reviewExists) return false;
+  if (claimsOpsSoakCompleteInvent(input.readme)) return false;
+  if (claimsOpsSoakCompleteInvent(input.reviewMap)) return false;
+  const labCadenceBanner =
+    /lab reassess cadence ≠ org operational soak/i.test(input.readme) ||
+    /lab reassess cadence != org operational soak/i.test(input.readme);
+  const labCadenceReviewLock =
+    /exit6-lab-cadence-ne-ops-soak/i.test(input.reviewMap) ||
+    /lab cadence ≠ org ops soak/i.test(input.reviewMap) ||
+    /lab≠ops-soak/i.test(input.reviewMap);
+  return labCadenceBanner && labCadenceReviewLock;
+}
+
+/** Pure predicate: RSA-urgency posture banners remain operator-selected honesty. */
+export function assertRsaUrgencyBannerHonesty(
+  banners: Record<string, string>,
+): boolean {
+  const required = ["baseline", "elevated", "emergency"] as const;
+  for (const key of required) {
+    const banner = banners[key];
+    if (typeof banner !== "string" || banner.length < 20) return false;
+    if (!/operator-selected/i.test(banner)) return false;
+    if (/ops soak complete/i.test(banner)) return false;
+    if (/Exit\s*[56]\s*Met/i.test(banner)) return false;
+    if (/\bRSA-2048 is classically broken\b/i.test(banner)) return false;
+  }
+  // baseline / elevated carry explicit not-a-break language in SoT.
+  for (const key of ["baseline", "elevated"] as const) {
+    if (
+      !/not\s+(?:a\s+claim|cryptographic\s+proof)/i.test(banners[key] ?? "")
+    ) {
+      return false;
+    }
+  }
+  // emergency SoT pins independent external evidence verification.
+  if (!/independently/i.test(banners.emergency ?? "")) return false;
+  return true;
 }
 
 export interface MaturityExitCheck {
@@ -424,6 +494,65 @@ export async function verifyMaturityExitClaims(
     evidence: soakInventCaught
       ? "ops-soak invent detector ok; claimsExit6Met=false"
       : "ops-soak invent detector failed",
+  });
+
+  // CRI-HONESTY-REGRESSION-FLOOR-01 — tip honesty/authz regression floor (non-Met).
+  const helperPath = path.join(repoRoot, "cli/authorize-mutate.ts");
+  const cliPath = path.join(repoRoot, "cli/pqc-migrate.ts");
+  const helperExists = await fileExists(repoRoot, "cli/authorize-mutate.ts");
+  const helperSrc = await fs.readFile(helperPath, "utf8").catch(() => "");
+  const cliSrc = await fs.readFile(cliPath, "utf8").catch(() => "");
+  const authzCliHelperOk = assertAuthzCliMutateHelperPresent({
+    helperSrc,
+    cliSrc,
+    helperExists,
+  });
+  checks.push({
+    id: "authz-cli-mutate-helper-present",
+    exit: "cross",
+    claim:
+      "CLI exact-token mutate helper still wired (cliMutateAuthz + authorizeToken; non-Met)",
+    status: authzCliHelperOk ? "pass" : "fail",
+    evidence: authzCliHelperOk
+      ? "authorize-mutate helper + cliMutateAuthz import + authorizeToken present"
+      : "authz CLI mutate helper regression detected",
+  });
+
+  const readmeExists = await fileExists(
+    repoRoot,
+    "docs/cri-exit5-lab-orch-evidence/README.md",
+  );
+  const reviewExists = await fileExists(
+    repoRoot,
+    "docs/cri-exit5-lab-orch-evidence/REVIEW_MAP.md",
+  );
+  const opsSoakDocsClean = assertExit6OpsSoakDocsClean({
+    readme: exit5LabReadme,
+    reviewMap: exit5LabReview,
+    readmeExists,
+    reviewExists,
+  });
+  checks.push({
+    id: "exit6-ops-soak-docs-clean",
+    exit: 6,
+    claim:
+      "Exit-5 lab pack docs remain soak-invent clean + lab≠ops locked (Exit 6 Not Met)",
+    status: opsSoakDocsClean ? "pass" : "fail",
+    evidence: opsSoakDocsClean
+      ? "lab README/REVIEW_MAP soak-invent clean; lab≠ops present; claimsExit6Met=false"
+      : "lab pack soak invent or lab≠ops lock failed",
+  });
+
+  const bannerHonestyOk = assertRsaUrgencyBannerHonesty(RISK_POSTURE_BANNERS);
+  checks.push({
+    id: "rsa-urgency-banner-honesty",
+    exit: "cross",
+    claim:
+      "RSA-urgency RISK_POSTURE_BANNERS stay operator-selected / not-a-break (non-Met)",
+    status: bannerHonestyOk ? "pass" : "fail",
+    evidence: bannerHonestyOk
+      ? "baseline/elevated/emergency banners honesty pinned"
+      : "rsa-urgency banner honesty regression",
   });
 
   // CRI-ENTERPRISE-TRANSFORM-02/03 surfaces (still Not Met for Exits 5–6).
