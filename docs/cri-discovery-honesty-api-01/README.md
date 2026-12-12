@@ -22,6 +22,7 @@ Path containment uses `path.relative` boundary checks (not naive `startsWith(cwd
 - **L-API-VOCAB-INVENT-05** — `is still|remains|got|shall be ready` · `Merges Model A with B inventories`.
 - **L-API-VOCAB-INVENT-06** — `becomes|stays|proves|must be ready` · `Merges Model A plus B inventories`.
 - **L-API-VOCAB-INVENT-07** — `turns into|will remain|already stays|is sure to be ready` · `Merges Model A alongside B inventories`.
+- **L-API-VOCAB-INVENT-08** — `ends up|has become|proves to be|will stay ready` · `Merges Model A beside|next to B inventories`.
 
 ## Example
 

@@ -16,3 +16,4 @@
 - **L-OPENSSL-PANEL-VOCAB-INVENT-05** — `shall be|is going to be|got enabled` · `FIPS module shall be validated`.
 - **L-OPENSSL-PANEL-VOCAB-INVENT-06** — `becomes|stays|remains enabled` · `FIPS module becomes|must be validated`.
 - **L-OPENSSL-PANEL-VOCAB-INVENT-07** — `turns into|will remain|proves|must be enabled` · `FIPS module turns into|will remain|proves|stays validated`.
+- **L-OPENSSL-PANEL-VOCAB-INVENT-08** — `ends up|proves to be|will stay|is sure to be enabled` · `FIPS module ends up|proves to be|will stay|is sure to be validated`.

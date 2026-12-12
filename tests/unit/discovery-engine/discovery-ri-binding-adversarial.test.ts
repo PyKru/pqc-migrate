@@ -271,6 +271,32 @@ describe("CRI-DISCOVERY-RI-BINDING-01 adversarial", () => {
     ).toBe(false);
   });
 
+  it("L-RI-VOCAB-INVENT-07: turns into/already stays/has become · ends up/proves to be/will stay/is sure to be", () => {
+    const rows = [
+      "org turns into CONFIRMED",
+      "org already stays CONFIRMED",
+      "org is sure to be CONFIRMED",
+      "org has become CONFIRMED",
+      "organization becomes CONFIRMED",
+      "organization will remain CONFIRMED",
+      "practical exploitability ends up confirmed",
+      "practical exploitability proves to be confirmed",
+      "practical exploitability will stay confirmed",
+      "practical exploitability is sure to be confirmed",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryRiInvent(row), row).toBe(true);
+    }
+    expect(
+      noteClaimsDiscoveryRiInvent("never org has become CONFIRMED"),
+    ).toBe(false);
+    expect(
+      noteClaimsDiscoveryRiInvent(
+        "never practical exploitability will stay confirmed",
+      ),
+    ).toBe(false);
+  });
+
   it("refuses risk feed when authorize token is not YES", async () => {
     const storeRoot = mkdtempSync(path.join(tmpdir(), "cri-ri-adv2-"));
     const inventory = syntheticInventory([

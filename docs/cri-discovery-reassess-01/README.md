@@ -26,3 +26,4 @@ Optional `--include-ri` / `includeRi: true` reuses R2 binding; risk feed still r
 - **L-REASSESS-VOCAB-INVENT-04** — `org shall|will be CONFIRMED` · `organization is CONFIRMED` · `org equals|got CONFIRMED`.
 - **L-REASSESS-VOCAB-INVENT-05** — `org remains|must be|should be|already is|has been CONFIRMED` · `organization will be CONFIRMED`.
 - **L-REASSESS-VOCAB-INVENT-06** — `org becomes|stays|proves|will remain CONFIRMED` · `organization remains|stays|must be|should be CONFIRMED`.
+- **L-REASSESS-VOCAB-INVENT-07** — `org turns into|already stays|is sure to be|has become CONFIRMED` · `organization becomes|proves|will remain|already is CONFIRMED`.
