@@ -14,18 +14,17 @@ Define how CRI measures **cryptographic inventory / CBOM quality** without letti
 
 Gold metrics must declare which path they use. Mixing paths without labeling is a process failure.
 
-## Seed corpora (CBOM-EX-005)
+## Seed corpora (CBOM-EX-008)
 
 1. **Interop seed** — `docs/bench-04/fixtures/*` (7 living fixtures). Metrics + **full** `fixtureExpectations` bijection with `fixture-manifest.json` (closes L-PARTIAL-EXPECTATIONS).
 2. **Discovery accuracy seed** — `tests/fixtures/discovery-accuracy/v1/` (source/deps precision/recall only). **Not** CBOM field-fidelity gold.
 3. **Identity/evidence contract** — `docs/cbom-gold/identity-evidence-contract.md` (coverage rules; honest about `real-discovery-cbom` lacking COLLECT-05 slots).
-4. **Property-bag gold seed** — `docs/cbom-gold/fixtures/` + `expected/` for **`certificates` + `tls-endpoint`** only (`property-bag-contract.md`; harness `bench/cbom-property-bag-gold.ts`).
+4. **Property-bag gold seed** — `docs/cbom-gold/fixtures/` + `expected/` for **`certificates` + `tls-endpoint` + `ssh` + `tls-config`** (`property-bag-contract.md`; harness `bench/cbom-property-bag-gold.ts`). EX-008 locks wire coarseness for ssh/tls-config → `algorithm`.
 
 ## Explicit gaps (do not invent)
 
-- Remaining collectors lack labeled **CBOM property-bag** gold (pkcs12, jwks, source-code, dependencies, ssh, kubernetes-tls, tls-config, apache-tls, passive-network).
+- Remaining collectors lack labeled **CBOM property-bag** gold (pkcs12, jwks, source-code, dependencies, kubernetes-tls, apache-tls, passive-network).
 - `real-discovery-cbom` not yet a COLLECT-05 multi-slot gold fixture.
-- Wire `assetType` coarseness (many Model B types → `algorithm`) — score namespaced props / inventory SoT, not only CycloneDX `assetType`.
 - Independent tooling compatibility remains **NE**.
 - Tip honesty land remains **NOT APPROVED**.
 

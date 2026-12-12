@@ -1,7 +1,7 @@
 {
-  "cycleId": "CBOM-EX-005",
+  "cycleId": "CBOM-EX-008",
   "role": "seed-corpora-pointers",
-  "note": "Pointers only — living bytes remain under their source trees. Not tip-honesty APPROVED. EX-005 seeds certificates+tls-endpoint property-bag gold; remaining collectors still a gap.",
+  "note": "Pointers only — living bytes remain under their source trees. Not tip-honesty APPROVED. EX-008 adds ssh+tls-config property-bag gold; remaining collectors still a gap.",
   "seeds": [
     {
       "id": "bench-04-interop",
@@ -34,7 +34,7 @@
       "expected": "docs/cbom-gold/expected",
       "contract": "docs/cbom-gold/property-bag-contract.md",
       "scoringPath": "B→wire",
-      "collectorsCovered": ["certificates", "tls-endpoint"],
+      "collectorsCovered": ["certificates", "tls-endpoint", "ssh", "tls-config"],
       "status": "living"
     }
   ],
