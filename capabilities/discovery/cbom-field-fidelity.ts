@@ -1,5 +1,6 @@
 /**
- * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 — Inventory → wire → DTO field-fidelity scorer.
+ * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 —
+ * Inventory → wire → DTO field-fidelity scorer.
  *
  * Scores explicit Wire→DTO enrichments against Model B inventory without
  * reconstructing Model B or inventing missing fields.
@@ -9,6 +10,8 @@
  * scores signature-algorithm companion dependsOn, and cipherSuites fidelity.
  * EX-015: scores algorithmFamily / ellipticCurve / parameterSet Wire→DTO
  * (no invent when wire algorithmProperties omit them).
+ * EX-018: scores quantumClassification / migrationPriority / roles from
+ * namespaced wire props (no invent when omitted).
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
@@ -20,7 +23,7 @@ import type {
 import { discoveryInventoryToCbom } from "./cbom-bridge";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-015" as const;
+export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-018" as const;
 
 export type CbomFieldFidelityAxis =
   | "discoveryAssetId"
@@ -34,6 +37,9 @@ export type CbomFieldFidelityAxis =
   | "algorithmFamily"
   | "ellipticCurve"
   | "parameterSet"
+  | "quantumClassification"
+  | "migrationPriority"
+  | "roles"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -244,6 +250,67 @@ function scoreAsset(
       wireParameterSet === undefined
         ? "wire omits parameterSetIdentifier — DTO must not invent"
         : `dto=${dto.parameterSet ?? "∅"} wire=${wireParameterSet}`,
+  });
+
+  // CBOM-EX-018: namespaced posture props Wire→DTO (no invent).
+  const wireProps = new Map(
+    (wireComponent?.properties ?? []).map((p) => [p.name, p.value]),
+  );
+  const wireQuantum = wireProps.get("pqcmigrate:quantumClassification");
+  findings.push({
+    axis: "quantumClassification",
+    assetId: id,
+    ok:
+      wireQuantum === undefined
+        ? dto.quantumClassification === undefined
+        : dto.quantumClassification === wireQuantum,
+    detail:
+      wireQuantum === undefined
+        ? "wire omits quantumClassification — DTO must not invent"
+        : `dto=${dto.quantumClassification ?? "∅"} wire=${wireQuantum}`,
+  });
+
+  const wirePriorityRaw = wireProps.get("pqcmigrate:migrationPriority");
+  const wirePriority =
+    wirePriorityRaw !== undefined && wirePriorityRaw !== ""
+      ? Number(wirePriorityRaw)
+      : undefined;
+  const wirePriorityOk =
+    wirePriority !== undefined && Number.isFinite(wirePriority)
+      ? wirePriority
+      : undefined;
+  findings.push({
+    axis: "migrationPriority",
+    assetId: id,
+    ok:
+      wirePriorityOk === undefined
+        ? dto.migrationPriority === undefined
+        : dto.migrationPriority === wirePriorityOk,
+    detail:
+      wirePriorityOk === undefined
+        ? "wire omits migrationPriority — DTO must not invent"
+        : `dto=${dto.migrationPriority ?? "∅"} wire=${wirePriorityOk}`,
+  });
+
+  const wireRolesRaw = wireProps.get("pqcmigrate:roles");
+  const wireRoles = wireRolesRaw
+    ? wireRolesRaw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .sort()
+    : undefined;
+  findings.push({
+    axis: "roles",
+    assetId: id,
+    ok:
+      wireRoles === undefined
+        ? dto.roles === undefined || dto.roles.length === 0
+        : sortedEq(dto.roles, wireRoles),
+    detail:
+      wireRoles === undefined
+        ? "wire omits roles — DTO must not invent"
+        : `dto=${(dto.roles ?? []).join(",") || "∅"} wire=${wireRoles.join(",")}`,
   });
 
   const expectedSlots = asset.evidence.length;

@@ -229,6 +229,19 @@ function normalizeCryptoComponent(
         .filter((n): n is string => Boolean(n)),
     ),
   ].sort();
+  // CBOM-EX-018: posture props from namespaced wire only — never invent.
+  const quantumClassification = p.get("pqcmigrate:quantumClassification");
+  const migrationPriorityRaw = p.get("pqcmigrate:migrationPriority");
+  const migrationPriorityParsed =
+    migrationPriorityRaw !== undefined && migrationPriorityRaw !== ""
+      ? Number(migrationPriorityRaw)
+      : undefined;
+  const migrationPriority =
+    migrationPriorityParsed !== undefined &&
+    Number.isFinite(migrationPriorityParsed)
+      ? migrationPriorityParsed
+      : undefined;
+  const roles = parseCommaList(p.get("pqcmigrate:roles"));
 
   return {
     id,
@@ -263,6 +276,9 @@ function normalizeCryptoComponent(
     ...(observationIds ? { observationIds } : {}),
     ...(fingerprintSha256 ? { fingerprintSha256 } : {}),
     ...(cipherSuiteNames.length > 0 ? { cipherSuiteNames } : {}),
+    ...(quantumClassification ? { quantumClassification } : {}),
+    ...(migrationPriority !== undefined ? { migrationPriority } : {}),
+    ...(roles ? { roles } : {}),
   };
 }
 
