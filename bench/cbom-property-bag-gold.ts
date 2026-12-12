@@ -1,9 +1,10 @@
 /**
- * CBOM-EX-005 / CBOM-EX-008 — Per-collector CBOM property-bag gold.
+ * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 — Per-collector CBOM property-bag gold.
  *
- * EX-005: certificates + tls-endpoint. EX-008: + ssh + tls-config (wire coarseness
- * → algorithm; score namespaced props). Scores B→wire without inventing remaining
- * collectors, COLLECT-05 on real-discovery-cbom, or Model B reconstruct.
+ * EX-005: certificates + tls-endpoint. EX-008: + ssh + tls-config.
+ * EX-010: + source-code + dependencies (wire coarseness → algorithm; score
+ * namespaced props). Scores B→wire without inventing remaining collectors,
+ * COLLECT-05 on real-discovery-cbom, runtime-use invent, or Model B reconstruct.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -21,11 +22,12 @@ import type {
 } from "../capabilities/discovery/types";
 import type { CbomComponent, CbomDocument } from "../core/interop/cbom/types";
 
-export const CBOM_PROPERTY_BAG_GOLD_CYCLE_ID = "CBOM-EX-008" as const;
+export const CBOM_PROPERTY_BAG_GOLD_CYCLE_ID = "CBOM-EX-010" as const;
 
 export const CBOM_PROPERTY_BAG_FIXTURE_IDS = [
   "cert-tls-pair-v1",
   "ssh-tls-config-pair-v1",
+  "source-deps-pair-v1",
 ] as const;
 
 export const CBOM_PROPERTY_BAG_COLLECTORS_SEEDED = [
@@ -33,6 +35,8 @@ export const CBOM_PROPERTY_BAG_COLLECTORS_SEEDED = [
   "tls-endpoint",
   "ssh",
   "tls-config",
+  "source-code",
+  "dependencies",
 ] as const;
 
 export interface PropertyBagEvidenceSeed {

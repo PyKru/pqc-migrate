@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Cycle | **CBOM-EX-008** (CRI-CBOM-ENGINE-EXCELLENCE-01) |
+| Cycle | **CBOM-EX-010** (CRI-CBOM-ENGINE-EXCELLENCE-01) |
 | Role | Freeze quality baseline + gold corpus **contract** as product infra |
 | Domain SoT | Model B discovery inventory — **not** CycloneDX |
 | Wire interop | `core/interop/cbom` (CycloneDX 1.6 + 1.7, schema pin 1.7.2) |
@@ -12,7 +12,7 @@
 ## Why this exists
 
 Strategic protect #3: the gold-standard benchmark is **part of the product**, not a one-off docs pack.  
-CBOM-EX-001 froze M0/M1. **CBOM-EX-003** closed **L-PARTIAL-EXPECTATIONS** (7/7). **CBOM-EX-005** seeded certs+tls property-bag gold. **CBOM-EX-008** adds **ssh + tls-config** (wire coarseness → `algorithm`) without inventing remaining collectors or tip-honesty APPROVED.
+CBOM-EX-001 froze M0/M1. **CBOM-EX-003** closed **L-PARTIAL-EXPECTATIONS** (7/7). **CBOM-EX-005** seeded certs+tls property-bag gold. **CBOM-EX-008** added ssh+tls-config. **CBOM-EX-010** adds **source-code + dependencies** (wire coarseness → `algorithm`) without inventing remaining collectors, runtime-use claims, or tip-honesty APPROVED.
 
 ## Layout
 
@@ -22,7 +22,7 @@ CBOM-EX-001 froze M0/M1. **CBOM-EX-003** closed **L-PARTIAL-EXPECTATIONS** (7/7)
 | [`capability-map.md`](./capability-map.md) | IMPLEMENTED_* classifications (Phase 0) |
 | [`corpus-contract.md`](./corpus-contract.md) | What “gold” means; scoring paths; non-claims |
 | [`identity-evidence-contract.md`](./identity-evidence-contract.md) | Identity + evidence coverage scoring rules |
-| [`property-bag-contract.md`](./property-bag-contract.md) | Per-collector property-bag gold (EX-005 + EX-008) |
+| [`property-bag-contract.md`](./property-bag-contract.md) | Per-collector property-bag gold (EX-005 + EX-008 + EX-010) |
 | [`fixtures/`](./fixtures/) | Slim Model B inventory seeds for property-bag scoring |
 | [`expected/`](./expected/) | Required B→wire property bags |
 | [`seed-manifest.json`](./seed-manifest.json) | Seed corpora pointers |

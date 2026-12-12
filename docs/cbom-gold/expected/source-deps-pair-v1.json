@@ -1,0 +1,62 @@
+{
+  "fixtureId": "source-deps-pair-v1",
+  "cycleId": "CBOM-EX-010",
+  "scoringPath": "B→wire",
+  "collectorsCovered": ["source-code", "dependencies"],
+  "note": "Wire assetType coarseness: source-reference + dependency → algorithm. Score namespaced props + COLLECT-05 slots. Does not invent COLLECT-05 on real-discovery-cbom. Does not claim runtime use.",
+  "assets": [
+    {
+      "assetId": "src-ex010",
+      "wireAssetType": "algorithm",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "PARSED_FROM_SOURCE",
+        "pqcmigrate:discoverySources": "source-code",
+        "pqcmigrate:observationIds": "obs-src-0",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "70",
+        "pqcmigrate:algorithm": "RSA-2048",
+        "pqcmigrate:roles": "digital-signature",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "source-code",
+        "pqcmigrate:evidence.0.confidence": "0.55",
+        "pqcmigrate:evidence.0.observationId": "obs-src-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 1
+    },
+    {
+      "assetId": "dep-ex010",
+      "wireAssetType": "algorithm",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "INFERRED",
+        "pqcmigrate:discoverySources": "dependencies",
+        "pqcmigrate:observationIds": "obs-dep-0",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "50",
+        "pqcmigrate:algorithm": "RSA:node-forge",
+        "pqcmigrate:roles": "digital-signature",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "dependencies",
+        "pqcmigrate:evidence.0.confidence": "0.4",
+        "pqcmigrate:evidence.0.observationId": "obs-dep-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 1
+    }
+  ],
+  "globalForbiddenPatterns": ["BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"]
+}

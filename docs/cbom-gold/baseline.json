@@ -1,13 +1,16 @@
 {
-  "cycleId": "CBOM-EX-008",
+  "cycleId": "CBOM-EX-010",
   "mission": "CRI-CBOM-ENGINE-EXCELLENCE-01",
   "frozenAt": "2026-12-12",
-  "auditParentSha": "578a067e00108c725ef2b61aab481bb3b07808d9",
-  "note": "CBOM-EX-008: expand property-bag gold with ssh + tls-config (wire coarseness → algorithm). Prior EX-005 certs+tls + EX-003 7/7 expectations retained. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only.",
+  "auditParentSha": "a472e0036bd92e42449f2e3c194f5c7131069ad6",
+  "note": "CBOM-EX-010: expand property-bag gold with source-code + dependencies (wire coarseness \u2192 algorithm). Prior EX-008 ssh+tls-config + EX-005 certs+tls + EX-003 7/7 expectations retained. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only. No runtime-use invent.",
   "schema": {
     "defaultExportSpecVersion": "1.7",
     "schemaPin": "1.7.2",
-    "supportedSpecVersions": ["1.6", "1.7"],
+    "supportedSpecVersions": [
+      "1.6",
+      "1.7"
+    ],
     "pinnedPath": "core/interop/cbom/schemas/PINNED.json"
   },
   "domain": {
