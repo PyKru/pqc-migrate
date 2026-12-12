@@ -30,6 +30,7 @@ const GOLDEN_COLLECTORS = [
   "ssh",
   "kubernetes-tls",
   "tls-config",
+  "pkcs12",
 ] as const;
 
 describe("CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 platform spine", () => {

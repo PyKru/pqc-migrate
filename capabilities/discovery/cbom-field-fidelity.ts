@@ -19,6 +19,9 @@
  * parameterSetIdentifier only) Wire→DTO (no invent when omitted / non-numeric).
  * EX-029: scores detectionCategory / negotiatedKeyExchange /
  * selectedKeyExchangeGroup from namespaced wire props (no invent when omitted).
+ * EX-031: scores certificate subjectName / issuerName / notValidBefore /
+ * notValidAfter / certificateFormat / certificateSerialNumber from
+ * certificateProperties (no invent when omitted).
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
@@ -31,7 +34,7 @@ import type {
 import { discoveryInventoryToCbom } from "./cbom-bridge";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-029" as const;
+export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-031" as const;
 
 export type CbomFieldFidelityAxis =
   | "discoveryAssetId"
@@ -58,6 +61,12 @@ export type CbomFieldFidelityAxis =
   | "detectionCategory"
   | "negotiatedKeyExchange"
   | "selectedKeyExchangeGroup"
+  | "subjectName"
+  | "issuerName"
+  | "notValidBefore"
+  | "notValidAfter"
+  | "certificateFormat"
+  | "certificateSerialNumber"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -481,6 +490,59 @@ function scoreAsset(
         ? "wire omits selectedKeyExchangeGroup — DTO must not invent"
         : `dto=${dto.selectedKeyExchangeGroup ?? "∅"} wire=${wireSelectedKexGroup}`,
   });
+
+  // CBOM-EX-031: certificateProperties identity / validity / format Wire→DTO.
+  const wireCp = wireComponent?.cryptoProperties?.certificateProperties;
+  const certAxes: Array<{
+    axis: CbomFieldFidelityAxis;
+    wire?: string;
+    dto?: string;
+  }> = [
+    {
+      axis: "subjectName",
+      wire: wireCp?.subjectName,
+      dto: dto.subjectName,
+    },
+    {
+      axis: "issuerName",
+      wire: wireCp?.issuerName,
+      dto: dto.issuerName,
+    },
+    {
+      axis: "notValidBefore",
+      wire: wireCp?.notValidBefore,
+      dto: dto.notValidBefore,
+    },
+    {
+      axis: "notValidAfter",
+      wire: wireCp?.notValidAfter,
+      dto: dto.notValidAfter,
+    },
+    {
+      axis: "certificateFormat",
+      wire: wireCp?.certificateFormat,
+      dto: dto.certificateFormat,
+    },
+    {
+      axis: "certificateSerialNumber",
+      wire: wireCp?.serialNumber,
+      dto: dto.certificateSerialNumber,
+    },
+  ];
+  for (const row of certAxes) {
+    findings.push({
+      axis: row.axis,
+      assetId: id,
+      ok:
+        row.wire === undefined
+          ? row.dto === undefined
+          : row.dto === row.wire,
+      detail:
+        row.wire === undefined
+          ? `wire omits ${row.axis} — DTO must not invent`
+          : `dto=${row.dto ?? "∅"} wire=${row.wire}`,
+    });
+  }
 
   const expectedSlots = asset.evidence.length;
   findings.push({

@@ -255,6 +255,14 @@ function normalizeCryptoComponent(
   const detectionCategory = p.get("pqcmigrate:detectionCategory");
   const negotiatedKeyExchange = p.get("pqcmigrate:negotiatedKeyExchange");
   const selectedKeyExchangeGroup = p.get("pqcmigrate:selectedKeyExchangeGroup");
+  // CBOM-EX-031: certificate identity / validity / format Wire→DTO — never invent.
+  const cp = crypto.certificateProperties;
+  const subjectName = cp?.subjectName;
+  const issuerName = cp?.issuerName;
+  const notValidBefore = cp?.notValidBefore;
+  const notValidAfter = cp?.notValidAfter;
+  const certificateFormat = cp?.certificateFormat;
+  const certificateSerialNumber = cp?.serialNumber;
 
   return {
     id,
@@ -304,6 +312,12 @@ function normalizeCryptoComponent(
     ...(detectionCategory ? { detectionCategory } : {}),
     ...(negotiatedKeyExchange ? { negotiatedKeyExchange } : {}),
     ...(selectedKeyExchangeGroup ? { selectedKeyExchangeGroup } : {}),
+    ...(subjectName ? { subjectName } : {}),
+    ...(issuerName ? { issuerName } : {}),
+    ...(notValidBefore ? { notValidBefore } : {}),
+    ...(notValidAfter ? { notValidAfter } : {}),
+    ...(certificateFormat ? { certificateFormat } : {}),
+    ...(certificateSerialNumber ? { certificateSerialNumber } : {}),
   };
 }
 

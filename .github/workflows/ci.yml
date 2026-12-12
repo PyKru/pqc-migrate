@@ -124,6 +124,21 @@ jobs:
       - name: Lab orch scenario + Exit-5 verifier honesty (non-Met)
         run: npm run test:exit5-lab-orch
 
+  # CRI-ENTERPRISE-TRANSFORM-02 — post-#163 comprehensive honesty spine
+  # (PKCS12 lab, reassess evidence, CBOM-EX-031, authz; Exits 5–6 Not Met).
+  enterprise-transform-02:
+    name: Enterprise transform 02 honesty spine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: TRANSFORM-02 PKCS12 + reassess + CBOM-EX-031 + verifier (non-Met)
+        run: npm run test:enterprise-transform-02
+
   # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
   softhsm-honesty:
     name: SoftHSM software-fixture honesty

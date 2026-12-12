@@ -275,6 +275,8 @@ function assetToComponent(
       issuerName: asset.issuer,
       notValidBefore: asset.validFrom,
       notValidAfter: asset.validTo,
+      // CBOM-EX-031: emit format/serial only when inventory has them (no invent).
+      ...(asset.serialNumber ? { serialNumber: asset.serialNumber } : {}),
       ...(signatureAlgorithmRef
         ? specVersion === "1.7"
           ? {
