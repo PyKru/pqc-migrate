@@ -1,8 +1,12 @@
 /**
  * R10 dashboard honesty helpers — map custody HTTP surface into Control Center panels.
  * Local sealed / SoftHSM / cloud-kms-mock honesty only; no remotes; no FIPS invent.
+ *
+ * L-PANEL-BANNER-UNCHECKED: assert refuses inventing honestyBanners; summarize
+ * surfaces inventing API/wire flags instead of silently hardcoding false.
  */
-import type { CustodyStatusReport } from "../../core/providers/custody-status";
+import { noteClaimsCloudKmsInvent } from "../../core/providers/cloud-kms-honesty";
+import { noteClaimsSealedCustodyInvent } from "../../core/providers/sealed-custody-honesty";
 
 export const CUSTODY_HONESTY_DASHBOARD_ID =
   "CRI-CUSTODY-HONESTY-DASHBOARD-01" as const;
@@ -13,21 +17,43 @@ export type CustodyHonestyPanel = {
   surface: "custody-status";
   honestyId: string;
   honestyBanners: string[];
-  softHsmHardwareBacked: false;
-  sealedHsmHardwareBacked: false;
-  localSealedKmsLive: false;
-  cloudKmsLiveServiceVerified: false;
-  cloudKmsGatePromoted: false;
-  wholeProductFips1403Claimed: false;
-  autoReplaceProductionCerts: false;
+  softHsmHardwareBacked: boolean;
+  sealedHsmHardwareBacked: boolean;
+  localSealedKmsLive: boolean;
+  cloudKmsLiveServiceVerified: boolean;
+  cloudKmsGatePromoted: boolean;
+  wholeProductFips1403Claimed: boolean;
+  autoReplaceProductionCerts: boolean;
   hardwareCloudRelease: string;
   prioritizedAdapterStatus: string;
 };
 
+/** Wire/API shape — booleans are inventable (not `false as const`). */
 export type CustodyStatusApiResponse = {
   honestyId?: string;
   honestyBanners?: string[];
-  report?: CustodyStatusReport;
+  report?: {
+    softHsm?: { hardwareBacked?: boolean; notes?: string[] };
+    sealedHsm?: {
+      hardwareBacked?: boolean;
+      live?: boolean;
+      notes?: string[];
+      honestyId?: string;
+    };
+    localSealedKms?: {
+      live?: boolean;
+      liveServiceVerified?: boolean;
+      notes?: string[];
+    };
+    cloudKms?: {
+      liveServiceVerified?: boolean;
+      gatePromoted?: boolean;
+    };
+    fipsPosture?: { wholeProductFips1403Claimed?: boolean };
+    certTlsPolicy?: { autoReplaceProductionCerts?: boolean };
+    hardwareCloudRelease?: string;
+    prioritizedAdapterPath?: { status?: string };
+  };
   softHsm?: { hardwareBacked?: boolean };
   sealedHsm?: { hardwareBacked?: boolean; live?: boolean };
   localSealedKms?: { live?: boolean; liveServiceVerified?: boolean };
@@ -48,26 +74,40 @@ export function summarizeCustodyStatusResponse(
   return {
     surface: "custody-status",
     honestyId: String(
-      data.honestyId ?? report?.sealedHsm.honestyId ?? CUSTODY_HONESTY_DASHBOARD_ID,
+      data.honestyId ?? report?.sealedHsm?.honestyId ?? CUSTODY_HONESTY_DASHBOARD_ID,
     ),
     honestyBanners: [
       ...(data.honestyBanners ?? []),
-      ...(report?.sealedHsm.notes ?? []),
-      ...(report?.localSealedKms.notes ?? []).slice(0, 2),
+      ...(report?.sealedHsm?.notes ?? []),
+      ...(report?.localSealedKms?.notes ?? []).slice(0, 2),
     ],
-    softHsmHardwareBacked: false,
-    sealedHsmHardwareBacked: false,
-    localSealedKmsLive: false,
-    cloudKmsLiveServiceVerified: false,
-    cloudKmsGatePromoted: false,
-    wholeProductFips1403Claimed: false,
-    autoReplaceProductionCerts: false,
+    softHsmHardwareBacked:
+      data.softHsm?.hardwareBacked === true ||
+      report?.softHsm?.hardwareBacked === true,
+    sealedHsmHardwareBacked:
+      data.sealedHsm?.hardwareBacked === true ||
+      report?.sealedHsm?.hardwareBacked === true,
+    localSealedKmsLive:
+      data.localSealedKms?.live === true ||
+      report?.localSealedKms?.live === true,
+    cloudKmsLiveServiceVerified:
+      data.cloudKms?.liveServiceVerified === true ||
+      report?.cloudKms?.liveServiceVerified === true,
+    cloudKmsGatePromoted:
+      data.cloudKms?.gatePromoted === true ||
+      report?.cloudKms?.gatePromoted === true,
+    wholeProductFips1403Claimed:
+      data.fipsPosture?.wholeProductFips1403Claimed === true ||
+      report?.fipsPosture?.wholeProductFips1403Claimed === true,
+    autoReplaceProductionCerts:
+      data.certTlsPolicy?.autoReplaceProductionCerts === true ||
+      report?.certTlsPolicy?.autoReplaceProductionCerts === true,
     hardwareCloudRelease: String(
       data.hardwareCloudRelease ?? report?.hardwareCloudRelease ?? "not-released",
     ),
     prioritizedAdapterStatus: String(
       data.prioritizedAdapterPath?.status ??
-        report?.prioritizedAdapterPath.status ??
+        report?.prioritizedAdapterPath?.status ??
         "scaffolded-mock",
     ),
   };
@@ -87,5 +127,16 @@ export function assertCustodyHonestyPanelSafe(panel: CustodyHonestyPanel): void 
     throw new Error(
       "Custody honesty panel invent: sealed/SoftHSM/cloud-kms must not claim hardware/live/FIPS/auto-replace",
     );
+  }
+  for (const banner of panel.honestyBanners) {
+    if (
+      noteClaimsSealedCustodyInvent(banner, "hsm-sealed") ||
+      noteClaimsSealedCustodyInvent(banner, "local-sealed-kms") ||
+      noteClaimsCloudKmsInvent(banner)
+    ) {
+      throw new Error(
+        `Custody honesty panel invent banner: ${banner}`,
+      );
+    }
   }
 }

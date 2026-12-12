@@ -107,6 +107,9 @@ describe("Sealed custody honesty (R10)", () => {
       ),
     ).toBe(true);
     expect(
+      noteClaimsSealedCustodyInvent("physical HSM ready", "hsm-sealed"),
+    ).toBe(true);
+    expect(
       noteClaimsSealedCustodyInvent(
         "local-sealed-kms is live cloud",
         "local-sealed-kms",
@@ -124,15 +127,114 @@ describe("Sealed custody honesty (R10)", () => {
         "local-sealed-kms",
       ),
     ).toBe(true);
+    expect(
+      noteClaimsSealedCustodyInvent("cloud vendor KMS", "local-sealed-kms"),
+    ).toBe(true);
     expect(noteClaimsSealedCustodyInvent(SEALED_HSM_SOFTWARE_NOTE, "hsm-sealed")).toBe(
       false,
     );
+    expect(noteClaimsSealedCustodyInvent(SEALED_KMS_LOCAL_NOTE, "local-sealed-kms")).toBe(
+      false,
+    );
+    expect(
+      noteClaimsSealedCustodyInvent(SEALED_CUSTODY_NO_FIPS_NOTE, "hsm-sealed"),
+    ).toBe(false);
     expect(
       noteClaimsSealedCustodyInvent(
         "not HARDWARE-VERIFIED software fixture",
         "hsm-sealed",
       ),
     ).toBe(false);
+  });
+
+  it("L-NOTE-NEGATION-SCOPE: distant not must not clear sealed invent", () => {
+    // HW mask — not hardware-backed must not clear HARDWARE-VERIFIED invent
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "not hardware-backed fixture; HARDWARE-VERIFIED certification achieved",
+        "hsm-sealed",
+      ),
+    ).toBe(true);
+    // Live mask — not cloud vendor must not clear LIVE-SERVICE-VERIFIED
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "This is not a cloud vendor. LIVE-SERVICE-VERIFIED",
+        "local-sealed-kms",
+      ),
+    ).toBe(true);
+    // FIPS mask — not FIPS token must not clear whole-product FIPS invent
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "not FIPS token lab; whole-product FIPS 140-3 certified",
+        "hsm-sealed",
+      ),
+    ).toBe(true);
+    // Physical HSM — bare not elsewhere must not clear
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "hsm-sealed physical HSM — not deprecated",
+        "hsm-sealed",
+      ),
+    ).toBe(true);
+    // Claim-local honest forms still clear
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "not HARDWARE-VERIFIED; not hardware-backed software",
+        "hsm-sealed",
+      ),
+    ).toBe(false);
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "not LIVE-SERVICE-VERIFIED local shape",
+        "local-sealed-kms",
+      ),
+    ).toBe(false);
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "not a whole-product FIPS 140-3 claim",
+        "hsm-sealed",
+      ),
+    ).toBe(false);
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "hsm-sealed is not physical HSM",
+        "hsm-sealed",
+      ),
+    ).toBe(false);
+  });
+
+  it("L-PANEL-BANNER-UNCHECKED: panel assert rejects inventing banners and flags", () => {
+    const honest = summarizeCustodyStatusResponse({
+      honestyId: CRI_SEALED_CUSTODY_HONESTY_ID,
+      honestyBanners: [SEALED_HSM_SOFTWARE_NOTE, SEALED_KMS_LOCAL_NOTE],
+      softHsm: { hardwareBacked: false },
+      sealedHsm: { hardwareBacked: false },
+      localSealedKms: { live: false, liveServiceVerified: false },
+      cloudKms: { liveServiceVerified: false, gatePromoted: false },
+      fipsPosture: { wholeProductFips1403Claimed: false },
+      certTlsPolicy: { autoReplaceProductionCerts: false },
+    });
+    expect(() => assertCustodyHonestyPanelSafe(honest)).not.toThrow();
+
+    const inventBanner = summarizeCustodyStatusResponse({
+      honestyBanners: ["HARDWARE-VERIFIED", "LIVE-SERVICE-VERIFIED"],
+    });
+    expect(() => assertCustodyHonestyPanelSafe(inventBanner)).toThrow(
+      /invent banner/i,
+    );
+
+    const inventFlags = summarizeCustodyStatusResponse({
+      honestyBanners: [SEALED_HSM_SOFTWARE_NOTE],
+      sealedHsm: { hardwareBacked: true },
+      localSealedKms: { live: true },
+      cloudKms: { liveServiceVerified: true },
+    });
+    expect(inventFlags.sealedHsmHardwareBacked).toBe(true);
+    expect(inventFlags.localSealedKmsLive).toBe(true);
+    expect(inventFlags.cloudKmsLiveServiceVerified).toBe(true);
+    expect(() => assertCustodyHonestyPanelSafe(inventFlags)).toThrow(
+      /must not claim hardware\/live\/FIPS/i,
+    );
   });
 
   it("L-GATE-NOT-WINDOW trailer: loose not…promot no longer clears GATE invent", () => {

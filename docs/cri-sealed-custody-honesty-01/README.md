@@ -13,7 +13,7 @@
 
 ## Surfaces
 
-- Shared `assertSealedCustodyHonesty` + claim-local invent notes
+- Shared `assertSealedCustodyHonesty` + **claim-local** invent negation (distant `not` on another claim does not clear invent)
 - `custodyStatusReport().sealedHsm` / `.localSealedKms`
-- Control Center **Custody status (honesty)**
+- Control Center **Custody status (honesty)** — `assertCustodyHonestyPanelSafe` rejects inventing flags **and** inventing `honestyBanners`
 - Report demo HSM/KMS honesty banners
