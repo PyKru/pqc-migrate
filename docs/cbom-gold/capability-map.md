@@ -19,7 +19,7 @@
 | XML subset | **IMPLEMENTED_PARTIAL** | `core/interop/cbom/xml.ts` |
 | CLI `cbom` commands | **IMPLEMENTED_CORE** | `cli/pqc-migrate.ts` |
 | Third-party consumer interop | **IMPLEMENTED_PARTIAL** | CLI JSON Pass documented; DT/CBOMkit/Theia **NE** |
-| CBOM gold baseline pack | **IMPLEMENTED_PARTIAL** | this directory + `bench/cbom-gold-baseline.ts` |
+| CBOM gold baseline pack | **IMPLEMENTED_PARTIAL** | this directory + `bench/cbom-gold-baseline.ts` (EX-003: 7/7 expectations + identity/evidence contract; property-bag gold still gap) |
 | BENCH-04 tip honesty land | **IMPLEMENTED_PARTIAL** | living fixtures OK; land **NOT APPROVED** |
 | cipherSuites / rich related-crypto emission | **IMPLEMENTED_STUB** | typed; sparsely populated |
 | Model A/B inventory merge | **NOT_IMPLEMENTED** | ADR 0002 hold |

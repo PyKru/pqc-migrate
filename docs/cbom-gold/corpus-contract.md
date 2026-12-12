@@ -14,14 +14,16 @@ Define how CRI measures **cryptographic inventory / CBOM quality** without letti
 
 Gold metrics must declare which path they use. Mixing paths without labeling is a process failure.
 
-## Seed corpora (CBOM-EX-001)
+## Seed corpora (CBOM-EX-003)
 
-1. **Interop seed** — `docs/bench-04/fixtures/*` (living accept 1.6 / accept 1.7 / reject 1.8 / malformed / relationships / real discovery). Metrics frozen in `baseline.json` from `docs/bench-04/metrics.json`.
+1. **Interop seed** — `docs/bench-04/fixtures/*` (7 living fixtures). Metrics + **full** `fixtureExpectations` bijection with `fixture-manifest.json` (closes L-PARTIAL-EXPECTATIONS).
 2. **Discovery accuracy seed** — `tests/fixtures/discovery-accuracy/v1/` (source/deps precision/recall only). **Not** CBOM field-fidelity gold.
+3. **Identity/evidence contract** — `docs/cbom-gold/identity-evidence-contract.md` (coverage rules; honest about `real-discovery-cbom` lacking COLLECT-05 slots).
 
 ## Explicit gaps (do not invent)
 
 - No labeled multi-collector **CBOM property-bag** gold (TP/FP/FN per field) yet.
+- `real-discovery-cbom` not yet a COLLECT-05 multi-slot gold fixture.
 - Wire `assetType` coarseness (many Model B types → `algorithm`) — score namespaced props / inventory SoT, not only CycloneDX `assetType`.
 - Independent tooling compatibility remains **NE**.
 - Tip honesty land remains **NOT APPROVED**.
