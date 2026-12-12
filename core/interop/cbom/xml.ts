@@ -310,11 +310,42 @@ export function serializeCbomToXml(document: CbomDocument): string {
 
 /**
  * Very small XML tag extractor for CBOM round-trip tests (not a general XML parser).
+ * Uses indexOf scanning (not `new RegExp(tag/name)`) to avoid Semgrep
+ * detect-non-literal-regexp on controlled CBOM element names.
  */
+const XML_NAME_OK = /^[A-Za-z_][\w.-]*$/;
+
+function openTagEnd(xml: string, tag: string, start: number): number {
+  const afterName = start + 1 + tag.length;
+  const ch = xml[afterName];
+  if (ch !== ">" && ch !== "/" && ch !== " " && ch !== "\t" && ch !== "\n" && ch !== "\r") {
+    return -1;
+  }
+  return xml.indexOf(">", afterName);
+}
+
 function textContent(xml: string, tag: string): string | undefined {
-  const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`);
-  const m = xml.match(re);
-  return m ? decodeXml(m[1]!.trim()) : undefined;
+  if (!XML_NAME_OK.test(tag)) return undefined;
+  const openPrefix = `<${tag}`;
+  const close = `</${tag}>`;
+  let pos = 0;
+  while (pos < xml.length) {
+    const start = xml.indexOf(openPrefix, pos);
+    if (start < 0) return undefined;
+    const gt = openTagEnd(xml, tag, start);
+    if (gt < 0) {
+      pos = start + openPrefix.length;
+      continue;
+    }
+    if (xml[gt - 1] === "/") {
+      pos = gt + 1;
+      continue;
+    }
+    const end = xml.indexOf(close, gt + 1);
+    if (end < 0) return undefined;
+    return decodeXml(xml.slice(gt + 1, end).trim());
+  }
+  return undefined;
 }
 
 function decodeXml(value: string): string {
@@ -327,14 +358,41 @@ function decodeXml(value: string): string {
 }
 
 function attr(xml: string, name: string): string | undefined {
-  const re = new RegExp(`${name}="([^"]*)"`);
-  const m = xml.match(re);
-  return m ? decodeXml(m[1]!) : undefined;
+  if (!XML_NAME_OK.test(name)) return undefined;
+  const needle = `${name}="`;
+  const start = xml.indexOf(needle);
+  if (start < 0) return undefined;
+  const valueStart = start + needle.length;
+  const valueEnd = xml.indexOf('"', valueStart);
+  if (valueEnd < 0) return undefined;
+  return decodeXml(xml.slice(valueStart, valueEnd));
 }
 
 function allBlocks(xml: string, tag: string): string[] {
-  const re = new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, "g");
-  return xml.match(re) ?? [];
+  if (!XML_NAME_OK.test(tag)) return [];
+  const openPrefix = `<${tag}`;
+  const close = `</${tag}>`;
+  const out: string[] = [];
+  let pos = 0;
+  while (pos < xml.length) {
+    const start = xml.indexOf(openPrefix, pos);
+    if (start < 0) break;
+    const gt = openTagEnd(xml, tag, start);
+    if (gt < 0) {
+      pos = start + openPrefix.length;
+      continue;
+    }
+    if (xml[gt - 1] === "/") {
+      out.push(xml.slice(start, gt + 1));
+      pos = gt + 1;
+      continue;
+    }
+    const end = xml.indexOf(close, gt + 1);
+    if (end < 0) break;
+    out.push(xml.slice(start, end + close.length));
+    pos = end + close.length;
+  }
+  return out;
 }
 
 function parseProperties(xml: string): CbomProperty[] {
@@ -360,6 +418,17 @@ function parseRelated(xml: string): CbomRelatedCryptographicAsset[] {
   );
 }
 
+function stripOuterTag(block: string, tag: string): string {
+  if (!XML_NAME_OK.test(tag)) return block;
+  const gt = openTagEnd(block, tag, 0);
+  if (gt < 0) return block;
+  const close = `</${tag}>`;
+  const end = block.endsWith(close)
+    ? block.length - close.length
+    : block.length;
+  return block.slice(gt + 1, end).trim();
+}
+
 function parseSimpleTagList(
   xml: string,
   containerTag: string,
@@ -368,12 +437,7 @@ function parseSimpleTagList(
   const container = textContent(xml, containerTag);
   if (!container) return undefined;
   const values = allBlocks(`<x>${container}</x>`, itemTag).map((b) =>
-    decodeXml(
-      b
-        .replace(new RegExp(`^<${itemTag}\\b[^>]*>`), "")
-        .replace(new RegExp(`</${itemTag}>$`), "")
-        .trim(),
-    ),
+    decodeXml(stripOuterTag(b, itemTag)),
   );
   return values.length > 0 ? values : undefined;
 }

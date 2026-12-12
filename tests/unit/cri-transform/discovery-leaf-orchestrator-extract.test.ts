@@ -76,6 +76,7 @@ describe(CRI_TRANSFORM_DISCOVERY_LEAF_ORCHESTRATOR_SLICE, () => {
         "apache-tls",
         "certificates",
         "dependencies",
+        "jwks",
         "kubernetes-tls",
         "passive-network",
         "pkcs12",

@@ -44,6 +44,37 @@ const MAX_INCLUDE_DEPTH = 8;
 const MAX_INCLUDE_FILES = 64;
 const MAX_GLOB_MATCHES = 32;
 
+/**
+ * Match a basename glob (`*` / `?` only; other chars literal). Avoids
+ * `new RegExp(globBase)` (Semgrep detect-non-literal-regexp).
+ */
+function matchBasenameGlob(name: string, globBase: string): boolean {
+  const n = name.toLowerCase();
+  const g = globBase.toLowerCase();
+  let ni = 0;
+  let gi = 0;
+  let starNi = -1;
+  let starGi = -1;
+  while (ni < n.length) {
+    if (gi < g.length && (g[gi] === "?" || g[gi] === n[ni])) {
+      ni += 1;
+      gi += 1;
+    } else if (gi < g.length && g[gi] === "*") {
+      starGi = gi;
+      gi += 1;
+      starNi = ni;
+    } else if (starGi >= 0) {
+      gi = starGi + 1;
+      starNi += 1;
+      ni = starNi;
+    } else {
+      return false;
+    }
+  }
+  while (gi < g.length && g[gi] === "*") gi += 1;
+  return gi === g.length;
+}
+
 const SSL_MARKER =
   /\bSSLEngine\b|\bSSLProtocol\b|\bSSLCipherSuite\b|\bSSLHonorCipherOrder\b|\bSSLCompression\b|\bSSLCertificateFile\b|\bSSLCertificateKeyFile\b|\bSSLCertificateChainFile\b|\bSSLCACertificateFile\b|\bSSLCACertificatePath\b|\bSSLVerifyClient\b|\bSSLVerifyDepth\b|\bSSLSessionTickets\b/i;
 
@@ -443,16 +474,9 @@ async function expandIncludePattern(
     } catch {
       return { files: [] };
     }
-    const rx = new RegExp(
-      `^${globBase
-        .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-        .replace(/\*/g, ".*")
-        .replace(/\?/g, ".")}$`,
-      "i",
-    );
     const matched: string[] = [];
     for (const name of entries.sort()) {
-      if (!rx.test(name)) continue;
+      if (!matchBasenameGlob(name, globBase)) continue;
       const full = path.join(dir, name);
       try {
         const st = await fs.lstat(full);
