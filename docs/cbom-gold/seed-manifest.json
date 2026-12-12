@@ -1,7 +1,7 @@
 {
-  "cycleId": "CBOM-EX-003",
+  "cycleId": "CBOM-EX-005",
   "role": "seed-corpora-pointers",
-  "note": "Pointers only — living bytes remain under their source trees. Not tip-honesty APPROVED. L-PARTIAL-EXPECTATIONS closed (7/7).",
+  "note": "Pointers only — living bytes remain under their source trees. Not tip-honesty APPROVED. EX-005 seeds certificates+tls-endpoint property-bag gold; remaining collectors still a gap.",
   "seeds": [
     {
       "id": "bench-04-interop",
@@ -26,10 +26,20 @@
       "path": "docs/cbom-gold/identity-evidence-contract.md",
       "scoringPath": "coverage-rules",
       "status": "living"
+    },
+    {
+      "id": "property-bag-gold-v1",
+      "kind": "cbom-property-bag",
+      "path": "docs/cbom-gold/fixtures",
+      "expected": "docs/cbom-gold/expected",
+      "contract": "docs/cbom-gold/property-bag-contract.md",
+      "scoringPath": "B→wire",
+      "collectorsCovered": ["certificates", "tls-endpoint"],
+      "status": "living"
     }
   ],
   "gaps": [
-    "per-collector-cbom-property-bag-gold",
+    "per-collector-cbom-property-bag-gold-remaining",
     "independent-tooling-live-exchange",
     "model-b-round-trip-from-ingest-dto",
     "real-discovery-cbom-collect-05-slots"

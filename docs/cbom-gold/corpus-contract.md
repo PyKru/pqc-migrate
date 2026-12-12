@@ -14,15 +14,16 @@ Define how CRI measures **cryptographic inventory / CBOM quality** without letti
 
 Gold metrics must declare which path they use. Mixing paths without labeling is a process failure.
 
-## Seed corpora (CBOM-EX-003)
+## Seed corpora (CBOM-EX-005)
 
 1. **Interop seed** — `docs/bench-04/fixtures/*` (7 living fixtures). Metrics + **full** `fixtureExpectations` bijection with `fixture-manifest.json` (closes L-PARTIAL-EXPECTATIONS).
 2. **Discovery accuracy seed** — `tests/fixtures/discovery-accuracy/v1/` (source/deps precision/recall only). **Not** CBOM field-fidelity gold.
 3. **Identity/evidence contract** — `docs/cbom-gold/identity-evidence-contract.md` (coverage rules; honest about `real-discovery-cbom` lacking COLLECT-05 slots).
+4. **Property-bag gold seed** — `docs/cbom-gold/fixtures/` + `expected/` for **`certificates` + `tls-endpoint`** only (`property-bag-contract.md`; harness `bench/cbom-property-bag-gold.ts`).
 
 ## Explicit gaps (do not invent)
 
-- No labeled multi-collector **CBOM property-bag** gold (TP/FP/FN per field) yet.
+- Remaining collectors lack labeled **CBOM property-bag** gold (pkcs12, jwks, source-code, dependencies, ssh, kubernetes-tls, tls-config, apache-tls, passive-network).
 - `real-discovery-cbom` not yet a COLLECT-05 multi-slot gold fixture.
 - Wire `assetType` coarseness (many Model B types → `algorithm`) — score namespaced props / inventory SoT, not only CycloneDX `assetType`.
 - Independent tooling compatibility remains **NE**.
@@ -30,7 +31,7 @@ Gold metrics must declare which path they use. Mixing paths without labeling is 
 
 ## Future expansion (authorized later)
 
-Per-collector expected property bags under `docs/cbom-gold/expected/` with inventory fixtures under `docs/cbom-gold/fixtures/`, scored by a dedicated harness. Expansion must not outrun evidence quality (strategic protect #1).
+Extend `docs/cbom-gold/expected/` + `fixtures/` to remaining collectors one evidence-backed slice at a time. Expansion must not outrun evidence quality (strategic protect #1).
 
 ## Non-claims
 
