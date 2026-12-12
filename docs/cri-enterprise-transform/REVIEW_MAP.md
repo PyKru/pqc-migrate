@@ -4,8 +4,10 @@
 |---|---|
 | Baseline SHA | `9990ab02635ca3cb14668506d535c505946788a2` |
 | Branch | `feat/cri-enterprise-transformation` |
-| Tip SHA | `e37a768e1585dbc8f86aeef676faa3efbcf621a6` |
-| IR | **VERIFIED_WITH_LIMITATIONS** @ `b4361537c957abcf06f18107b5398523f3d63630` (blocking: none) — hygiene tip may differ; see below |
+| Tip SHA | **Authoritative:** Origin PR [#162](https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/162) head / `git rev-parse HEAD` (do not pin a lagged parent hash in-tree) |
+| IR-tested tip | `b4361537c957abcf06f18107b5398523f3d63630` |
+| Hygiene tip | post-IR L-TSC + L-TIP-MAP-LAG close (see PR tip; product waves unchanged) |
+| IR | **VERIFIED_WITH_LIMITATIONS** (blocking: none) @ IR-tested tip above |
 | Verdict | store `docs/cri-enterprise-transform/ENTERPRISE-TRANSFORM-01-ir-verdict.md` |
 | Status | **IR VERIFIED_WITH_LIMITATIONS — ready for human merge** (never self-merge) |
 
@@ -43,3 +45,11 @@
 ## Externally blocked / out of scope
 
 R3 durable Model B · R4 org criticality · R5 formal Exit-5 pack · CRI-00 · remotes/live APIs · JWKS Phase 3 docs · invent reopen · SoftHSM=hardware · READY seals · A/B merge · auto prod replace · SSO/K8s/dashboard theater · CBOM convert curve (#161)
+
+## Post-IR hygiene (non-blocking)
+
+| ID | Disposition |
+|---|---|
+| **L-TIP-MAP-LAG** | **Closed** — Tip SHA field no longer pins a lagged parent hash; PR head is authoritative |
+| **L-TSC** | **Closed** — W1/W3 fixtures satisfy `AssessmentReport` / `ApplicabilityDetermination`; `tsc --noEmit` clean |
+| SoftHSM ≠ hardware · JWKS STOPPED · Exits 5–6 Not Met · never self-merge | **KEEP** |
