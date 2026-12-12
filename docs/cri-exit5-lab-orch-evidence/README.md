@@ -15,6 +15,8 @@ It raises **reviewable lab evidence density** for Exit 5 criteria E5-1…E5-6 un
 
 **Exit-6 honesty (CRI-EXIT6-LAB-CADENCE-HONESTY-01):** lab reassess cadence ≠ org operational soak — CI-green lab reassess / Exit-5 lab orch loops are **not** org ops soak evidence and do **not** imply Exit 6 Met.
 
+**CLI exact-token densification (CRI-AUTHZ-MUTATE-EDGE-DENSITY-01):** `--authorize YES` maps to exact `authorizeToken: "YES"` on mutate CLI bridges — still **Exit 6 Not Met** (authz parity ≠ ops soak).
+
 ## What this is vs is not
 
 | Surface | Role |

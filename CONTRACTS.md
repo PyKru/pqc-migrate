@@ -666,6 +666,8 @@ interface OrchestratorJob {
 
 **`planTargetMigration(kind, options?)`:** SoT `capabilities/pqc_migration/targets.ts` (compat re-export `migration/workflows/targets.ts`). Default `dryRun: true` is authorization-free. If `dryRun === false`, requires `requireMutateAuthorization({ action: "migration.target.<kind>" })` with boolean `authorize` and/or exact `authorizeToken: "YES"` (soft tokens refuse). Authorized Decision **never** implies production cutover; returned plans keep `autoReplaceProductionCerts: false` and `hybridRole: "transition-only"`.
 
+**CLI `--authorize YES` → exact token (CRI-AUTHZ-MUTATE-EDGE-DENSITY-01):** when `cli/pqc-migrate.ts` mutate entrypoints (`orchestrate`, `migration target`, `migration execute`, `migration rollback`) observe exact `--authorize YES`, they pass both `authorize: true` and `authorizeToken: "YES"` (`AUTHORIZE_MUTATE_TOKEN`) into Decision-aware leaf APIs. Soft argv values never authorize. Authorized still **never** implies production cutover / Exit 6 Met.
+
 **`advanceOrchestrator(job, { health?, fail? })`:**
 
 1. No-op if `status !== "active"`.  

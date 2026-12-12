@@ -49,6 +49,7 @@ import {
 } from "../core/providers";
 import { toYaml } from "../core/reporting/formats";
 import { configureLogger, log } from "../core/logging/logger";
+import { cliMutateAuthz } from "./authorize-mutate";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -793,10 +794,11 @@ async function main() {
   if (cmd === "orchestrate") {
     const { createOrchestratorJob, advanceOrchestrator, orchestratorStatusView, rollbackOrchestrator } =
       await import("../migration/orchestration/orchestrator");
-    const authorize = argValue(args, "--authorize") === "YES";
+    const { authorized, authorizeToken } = cliMutateAuthz(args);
     let job = createOrchestratorJob({
-      dryRun: !authorize,
-      authorize,
+      dryRun: !authorized,
+      authorize: authorized,
+      ...(authorizeToken !== undefined ? { authorizeToken } : {}),
       actor: "cli",
     });
     for (let i = 0; i < 16 && job.status === "active"; i++) {
@@ -1600,7 +1602,7 @@ async function main() {
   if (cmd === "migration") {
     const phase = (argValue(args, "--phase") as MigrationPhase) || "hybrid-dual";
     const message = argValue(args, "--message") || "pilot record";
-    const authorize = argValue(args, "--authorize") === "YES";
+    const { authorized: authorize, authorizeToken } = cliMutateAuthz(args);
 
     if (sub === "simulate") {
       const result = simulateNewWrite(message, phase);
@@ -1637,6 +1639,7 @@ async function main() {
         keyring,
         targetPhase: phase === "rsa-legacy" ? "hybrid-dual" : phase,
         authorize: true,
+        ...(authorizeToken !== undefined ? { authorizeToken } : {}),
         dryRun: false,
         actor: "cli",
       });
@@ -1689,7 +1692,12 @@ async function main() {
       }
       const { createOrchestratorJob, rollbackOrchestrator, orchestratorStatusView } =
         await import("../migration/orchestration/orchestrator");
-      const job = createOrchestratorJob({ dryRun: false, authorize: true, actor: "cli" });
+      const job = createOrchestratorJob({
+        dryRun: false,
+        authorize: true,
+        ...(authorizeToken !== undefined ? { authorizeToken } : {}),
+        actor: "cli",
+      });
       print(orchestratorStatusView(rollbackOrchestrator(job)), format);
       return;
     }
@@ -1705,7 +1713,12 @@ async function main() {
         | "certificate"
         | "tls-terminator";
       print(
-        planTargetMigration(kind, { dryRun: !authorize, authorize }),
+        planTargetMigration(kind, {
+          dryRun: !authorize,
+          authorize,
+          ...(authorizeToken !== undefined ? { authorizeToken } : {}),
+          actor: "cli",
+        }),
         format,
       );
       return;
