@@ -1,9 +1,9 @@
 {
-  "cycleId": "CBOM-EX-012",
+  "cycleId": "CBOM-EX-014",
   "mission": "CRI-CBOM-ENGINE-EXCELLENCE-01",
   "frozenAt": "2026-12-12",
-  "auditParentSha": "d9440a86c21bcd8448e89e97e8f531c88ffca686",
-  "note": "CBOM-EX-012: expand property-bag gold with apache-tls + kubernetes-tls (filesystem manifests; not live K8s). Prior EX-010 source+deps retained. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only. No nginx-tls invent (collector absent).",
+  "auditParentSha": "277ef25fdfe6bc4a3a3ca5d3885384a2f1f2ce51",
+  "note": "CBOM-EX-014: expand property-bag gold with pkcs12 + passive-network (public certBag only; local passive telemetry only; no JWKS reopen; never private-key export). Prior EX-012 apache+k8s retained. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only. No nginx-tls invent (collector absent).",
   "schema": {
     "defaultExportSpecVersion": "1.7",
     "schemaPin": "1.7.2",

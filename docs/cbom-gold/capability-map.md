@@ -19,7 +19,7 @@
 | XML subset | **IMPLEMENTED_PARTIAL** | `core/interop/cbom/xml.ts` |
 | CLI `cbom` commands | **IMPLEMENTED_CORE** | `cli/pqc-migrate.ts` |
 | Third-party consumer interop | **IMPLEMENTED_PARTIAL** | CLI JSON Pass documented; DT/CBOMkit/Theia **NE** |
-| CBOM gold baseline pack | **IMPLEMENTED_PARTIAL** | this directory + `bench/cbom-gold-baseline.ts` + `bench/cbom-property-bag-gold.ts` (EX-012: +apache-tls+kubernetes-tls property-bag; remaining pkcs12/jwks/passive-network; no nginx-tls invent) |
+| CBOM gold baseline pack | **IMPLEMENTED_PARTIAL** | this directory + `bench/cbom-gold-baseline.ts` + `bench/cbom-property-bag-gold.ts` (EX-014: +pkcs12+passive-network property-bag; remaining jwks only — Phase 3 STOPPED; no nginx-tls invent) |
 | BENCH-04 tip honesty land | **IMPLEMENTED_PARTIAL** | living fixtures OK; land **NOT APPROVED** |
 | cipherSuites / rich related-crypto emission | **IMPLEMENTED_STUB** | typed; sparsely populated |
 | Model A/B inventory merge | **NOT_IMPLEMENTED** | ADR 0002 hold |

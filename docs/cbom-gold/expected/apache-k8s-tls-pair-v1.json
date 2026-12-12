@@ -1,9 +1,12 @@
 {
   "fixtureId": "apache-k8s-tls-pair-v1",
-  "cycleId": "CBOM-EX-012",
-  "scoringPath": "B→wire",
-  "collectorsCovered": ["apache-tls", "kubernetes-tls"],
-  "note": "Wire: configuration → algorithm; certificate → certificate. Score namespaced props + COLLECT-05 slots. Does not invent COLLECT-05 on real-discovery-cbom. Does not invent nginx-tls collector. Not live K8s auth.",
+  "cycleId": "CBOM-EX-014",
+  "scoringPath": "B\u2192wire",
+  "collectorsCovered": [
+    "apache-tls",
+    "kubernetes-tls"
+  ],
+  "note": "Wire: configuration \u2192 algorithm; certificate \u2192 certificate. Score namespaced props + COLLECT-05 slots. Does not invent COLLECT-05 on real-discovery-cbom. Does not invent nginx-tls collector. Not live K8s auth.",
   "assets": [
     {
       "assetId": "apache-ex012",
@@ -58,5 +61,7 @@
       "minEvidenceSlots": 1
     }
   ],
-  "globalForbiddenPatterns": ["BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"]
+  "globalForbiddenPatterns": [
+    "BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"
+  ]
 }

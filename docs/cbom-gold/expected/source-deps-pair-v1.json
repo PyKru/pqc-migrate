@@ -1,9 +1,12 @@
 {
   "fixtureId": "source-deps-pair-v1",
-  "cycleId": "CBOM-EX-012",
-  "scoringPath": "B→wire",
-  "collectorsCovered": ["source-code", "dependencies"],
-  "note": "Wire assetType coarseness: source-reference + dependency → algorithm. Score namespaced props + COLLECT-05 slots. Does not invent COLLECT-05 on real-discovery-cbom. Does not claim runtime use.",
+  "cycleId": "CBOM-EX-014",
+  "scoringPath": "B\u2192wire",
+  "collectorsCovered": [
+    "source-code",
+    "dependencies"
+  ],
+  "note": "Wire assetType coarseness: source-reference + dependency \u2192 algorithm. Score namespaced props + COLLECT-05 slots. Does not invent COLLECT-05 on real-discovery-cbom. Does not claim runtime use.",
   "assets": [
     {
       "assetId": "src-ex010",
@@ -58,5 +61,7 @@
       "minEvidenceSlots": 1
     }
   ],
-  "globalForbiddenPatterns": ["BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"]
+  "globalForbiddenPatterns": [
+    "BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"
+  ]
 }

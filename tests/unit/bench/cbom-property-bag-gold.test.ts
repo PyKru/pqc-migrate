@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 / CBOM-EX-012 property-bag gold locks.
+ * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 / CBOM-EX-012 / CBOM-EX-014 property-bag gold locks.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -22,7 +22,7 @@ const REPO = path.resolve(
   "../../..",
 );
 
-describe("CBOM-EX-012 property-bag gold", () => {
+describe("CBOM-EX-014 property-bag gold", () => {
   it("seed fixtures and expectations exist for labeled collectors", () => {
     expect(CBOM_PROPERTY_BAG_COLLECTORS_SEEDED).toEqual([
       "certificates",
@@ -33,8 +33,10 @@ describe("CBOM-EX-012 property-bag gold", () => {
       "dependencies",
       "apache-tls",
       "kubernetes-tls",
+      "pkcs12",
+      "passive-network",
     ]);
-    expect(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID).toBe("CBOM-EX-012");
+    expect(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID).toBe("CBOM-EX-014");
     for (const id of CBOM_PROPERTY_BAG_FIXTURE_IDS) {
       expect(
         existsSync(path.join(REPO, `docs/cbom-gold/fixtures/${id}.json`)),
@@ -76,18 +78,24 @@ describe("CBOM-EX-012 property-bag gold", () => {
     const report = scorePropertyBagGoldFixture(REPO, "apache-k8s-tls-pair-v1");
     expect(report.ok).toBe(true);
     expect(report.findings.filter((f) => f.kind !== "tp")).toEqual([]);
+  });
+
+  it("scores pkcs12-passive-pair-v1 wire types with zero FN/FP", () => {
+    const report = scorePropertyBagGoldFixture(REPO, "pkcs12-passive-pair-v1");
+    expect(report.ok).toBe(true);
+    expect(report.findings.filter((f) => f.kind !== "tp")).toEqual([]);
     const inv = expandPropertyBagInventory(
-      loadPropertyBagInventoryFixture(REPO, "apache-k8s-tls-pair-v1"),
+      loadPropertyBagInventoryFixture(REPO, "pkcs12-passive-pair-v1"),
     );
     const doc = discoveryInventoryToCbom(inv);
-    const apache = doc.components?.find(
-      (c) => c["bom-ref"] === "pqcmigrate:discovery:apache-ex012",
+    const p12 = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:p12-ex014",
     );
-    const k8s = doc.components?.find(
-      (c) => c["bom-ref"] === "pqcmigrate:discovery:k8s-ex012",
+    const passive = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:passive-ex014",
     );
-    expect(apache?.cryptoProperties?.assetType).toBe("algorithm");
-    expect(k8s?.cryptoProperties?.assetType).toBe("certificate");
+    expect(p12?.cryptoProperties?.assetType).toBe("certificate");
+    expect(passive?.cryptoProperties?.assetType).toBe("protocol");
   });
 
   it("assertPropertyBagGoldConsistent passes", () => {
@@ -131,9 +139,20 @@ describe("CBOM-EX-012 property-bag gold", () => {
       "kubernetes-tls",
     ]);
     expect(apacheK8s.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
+
+    const pkcsPassive = loadPropertyBagExpectation(
+      REPO,
+      "pkcs12-passive-pair-v1",
+    );
+    expect(pkcsPassive.scoringPath).toBe("B→wire");
+    expect(pkcsPassive.collectorsCovered).toEqual([
+      "pkcs12",
+      "passive-network",
+    ]);
+    expect(pkcsPassive.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
   });
 
-  it("contract forbids inventing remaining collectors / nginx-tls / real-discovery COLLECT-05", () => {
+  it("contract forbids inventing remaining collectors / nginx-tls / JWKS reopen / private keys / real-discovery COLLECT-05", () => {
     const contract = readFileSync(
       path.join(REPO, "docs/cbom-gold/property-bag-contract.md"),
       "utf8",
@@ -144,6 +163,8 @@ describe("CBOM-EX-012 property-bag gold", () => {
     expect(contract).toContain("NOT_IMPLEMENTED");
     expect(contract).toMatch(/coarseness/i);
     expect(contract).toMatch(/nginx-tls/i);
-    expect(contract).toMatch(/live K8s/i);
+    expect(contract).toMatch(/JWKS/i);
+    expect(contract).toMatch(/private.?key/i);
+    expect(contract).toMatch(/live capture|passive telemetry/i);
   });
 });

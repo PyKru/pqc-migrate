@@ -1,8 +1,11 @@
 {
   "fixtureId": "cert-tls-pair-v1",
-  "cycleId": "CBOM-EX-012",
-  "scoringPath": "B→wire",
-  "collectorsCovered": ["certificates", "tls-endpoint"],
+  "cycleId": "CBOM-EX-014",
+  "scoringPath": "B\u2192wire",
+  "collectorsCovered": [
+    "certificates",
+    "tls-endpoint"
+  ],
   "note": "Required property-bag expectations against discoveryInventoryToCbom (EX-005 seed; cycle bumped EX-008). Scores namespaced props + wire assetType; does not invent COLLECT-05 on real-discovery-cbom.",
   "assets": [
     {
@@ -51,9 +54,13 @@
         "pqcmigrate:evidence.0.sourceReference",
         "pqcmigrate:evidence.0.method"
       ],
-      "requiredDependsOnContains": ["pqcmigrate:discovery:cert-ex005"],
+      "requiredDependsOnContains": [
+        "pqcmigrate:discovery:cert-ex005"
+      ],
       "minEvidenceSlots": 1
     }
   ],
-  "globalForbiddenPatterns": ["BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"]
+  "globalForbiddenPatterns": [
+    "BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"
+  ]
 }
