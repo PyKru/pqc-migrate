@@ -12,6 +12,10 @@ import {
   buildFoundationReportBundle,
   renderFoundationReport,
 } from "../../core/reporting/discovery-report";
+import {
+  claimsFleetCutoverOrExit5MetInvent,
+  claimsOpsSoakCompleteInvent,
+} from "../../core/security-assessment/maturity-exit-claims";
 import { assessMaturity } from "../../engines/risk/maturity";
 import { assessEnterpriseEstate } from "../../migration/estate/assess-enterprise";
 
@@ -187,6 +191,62 @@ describe("Wave 1 RSA urgency posture", () => {
     expect(csv).toMatch(/# postureBanner:/);
     expect(csv).toContain("riskPosture");
     expect(csv).toContain("elevated");
+  });
+
+  it("emergency foundation report HTML/CSV/JSON locks banner honesty (CYCLE-009)", async () => {
+    const discovery = await discoverCryptoEstate("./examples/sample-estate");
+    const assessment = assessDiscovery(discovery, undefined, undefined, {
+      riskPosture: "emergency",
+    });
+    const maturity = assessMaturity({ discovery, assessment });
+    const bundle = buildFoundationReportBundle({
+      discovery,
+      assessment,
+      maturity,
+    });
+    expect(bundle.riskPosture).toBe("emergency");
+    expect(bundle.postureBanner).toBe(RISK_POSTURE_BANNERS.emergency);
+    expect(bundle.postureBanner).toMatch(/not a claim that RSA-2048 is broken/i);
+    expect(bundle.postureBanner).toMatch(/independently/i);
+    expect(bundle.postureBanner).toMatch(/operator-selected/i);
+    expect(assessment.disclaimer).toMatch(
+      /does not claim RSA-2048 is classically broken today/i,
+    );
+
+    const html = renderFoundationReport(bundle, "html");
+    expect(html).toContain("What changes if classical RSA pressure rises");
+    expect(html).toContain("Recommended first 72-hour actions");
+    expect(html).toMatch(/not a claim that RSA-2048 is broken/i);
+    expect(html).toMatch(/independently/i);
+    expect(html).toMatch(/operator-selected/i);
+    expect(html.toLowerCase()).not.toMatch(
+      /\bis rsa-2048 (classically )?broken\b/,
+    );
+    expect(claimsOpsSoakCompleteInvent(html)).toBe(false);
+    expect(claimsFleetCutoverOrExit5MetInvent(html)).toBe(false);
+
+    const json = renderFoundationReport(bundle, "json");
+    const parsed = JSON.parse(json) as {
+      assessment: {
+        riskPosture: string;
+        disclaimer?: string;
+        rsaUrgency: { title: string; disclaimer?: string };
+      };
+    };
+    expect(parsed.assessment.riskPosture).toBe("emergency");
+    expect(parsed.assessment.rsaUrgency.title).toContain(
+      "classical RSA pressure",
+    );
+    expect(
+      parsed.assessment.disclaimer ?? parsed.assessment.rsaUrgency.disclaimer,
+    ).toMatch(/does not claim RSA-2048 is classically broken today/i);
+
+    const csv = renderFoundationReport(bundle, "csv");
+    expect(csv).toMatch(/# postureBanner:/);
+    expect(csv).toMatch(/not a claim that RSA-2048 is broken/i);
+    expect(csv).toMatch(/independently/i);
+    expect(csv).toContain("riskPosture");
+    expect(csv).toContain("emergency");
   });
 
   it("enterprise estate assess emits posture-aware priorities under elevated", async () => {
