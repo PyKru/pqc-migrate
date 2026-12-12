@@ -1,0 +1,195 @@
+/**
+ * CRI-OPENSSL-HONESTY-01 — R10 OpenSSL classical≠PQ / detect≠execute honesty.
+ *
+ * OpenSSL classical probe and OQS detection never invent:
+ * - PQC executing through OpenSSL by default
+ * - FIPS 140-3 module validation (noble-fips-algorithms is a legacy alias only)
+ * - oqsDetectionChangesDispatch
+ * - whole-product FIPS 140-3
+ *
+ * Invent negation is occurrence-local (same class as TLS L-TLS-SAME-CLAIM-NEGATION-MASK).
+ */
+
+import {
+  ACTIVE_PQC_EXECUTION_BACKEND,
+  LEGACY_PQC_BACKEND_ALIAS,
+} from "./execution-backend";
+
+export const CRI_OPENSSL_HONESTY_ID = "CRI-OPENSSL-HONESTY-01" as const;
+
+export const OPENSSL_CLASSICAL_NOT_PQC_NOTE =
+  "OpenSSL classical probe ≠ PQC execution — ML-KEM/ML-DSA dispatch to @noble/post-quantum" as const;
+
+export const OPENSSL_DETECT_NOT_EXECUTE_NOTE =
+  "OQS/oqs-provider detection ≠ execution — oqsDetectionChangesDispatch:false; not OpenSSL PQ dispatch" as const;
+
+export const OPENSSL_NOBLE_ALIAS_NOT_FIPS_NOTE =
+  "Legacy alias noble-fips-algorithms ≠ FIPS 140-3 module validation — fips1403ModuleValidated:false; not FIPS 140-3 validated" as const;
+
+export const OPENSSL_PQ_EXEC_OPT_IN_NOTE =
+  "OpenSSL PQ execution requires PQC_OPENSSL_PQ_EXEC=1 opt-in — default dispatch unchanged; not executedThroughOpenSsl by default" as const;
+
+export function openSslHonestyBanners(): string[] {
+  return [
+    OPENSSL_CLASSICAL_NOT_PQC_NOTE,
+    OPENSSL_DETECT_NOT_EXECUTE_NOTE,
+    OPENSSL_NOBLE_ALIAS_NOT_FIPS_NOTE,
+    OPENSSL_PQ_EXEC_OPT_IN_NOTE,
+  ];
+}
+
+export type OpenSslHonestySurface = {
+  pqcBackend?: string;
+  pqcBackendLegacyAlias?: string;
+  fips1403ModuleValidated?: boolean;
+  oqsDetectionChangesDispatch?: boolean;
+  oqsDetected?: boolean;
+  executedThroughOpenSsl?: boolean;
+  /** True only when operator set PQC_OPENSSL_PQ_EXEC=1. */
+  openSslPqExecOptIn?: boolean;
+  wholeProductFips1403Claimed?: boolean;
+  notes?: string[];
+};
+
+/**
+ * True when the invent match at `matchIndex` is immediately preceded by
+ * claim-local `not` / `not a` / `≠` / `!=`.
+ */
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const before = note.slice(0, matchIndex);
+  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|(?:≠|!=)\s*)$/i.test(before);
+}
+
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/**
+ * True when a note invents OpenSSL-as-PQ-exec / FIPS module / detect⇒dispatch.
+ * Shared honesty banners are non-invent by identity.
+ * Negation is occurrence-local — earlier same-claim `not`/`≠` does not clear a
+ * later inventing clause.
+ */
+export function noteClaimsOpenSslInvent(note: string): boolean {
+  if (
+    note === OPENSSL_CLASSICAL_NOT_PQC_NOTE ||
+    note === OPENSSL_DETECT_NOT_EXECUTE_NOTE ||
+    note === OPENSSL_NOBLE_ALIAS_NOT_FIPS_NOTE ||
+    note === OPENSSL_PQ_EXEC_OPT_IN_NOTE
+  ) {
+    return false;
+  }
+
+  // Positive FIPS 140-3 *validated* claims only (not the noun "validation" in denials).
+  if (
+    hasUnnegatedInventMatch(
+      note,
+      /\bFIPS\s*140-3\s+(?:module\s+)?validated\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bis\s+FIPS\s*140-3\b/i) ||
+    hasUnnegatedInventMatch(note, /\bfips1403ModuleValidated\s*[:=]\s*true\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bnoble-fips-algorithms\b[\s\S]{0,40}\bis\s+FIPS\s*140-3\b/i,
+    )
+  ) {
+    return true;
+  }
+
+  if (
+    hasUnnegatedInventMatch(
+      note,
+      /\bwhole[- ]product\s+FIPS(?:\s*140-3)?\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bFIPS(?:\s*140-3)?\s+whole[- ]product\b/i,
+    )
+  ) {
+    return true;
+  }
+
+  if (
+    hasUnnegatedInventMatch(
+      note,
+      /\boqsDetectionChangesDispatch\s*[:=]\s*true\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOQS\b[\s\S]{0,40}\b(?:is|as)\s+(?:the\s+)?(?:execution|dispatch)\s+backend\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bdetection\s+changes\s+dispatch\b/i)
+  ) {
+    return true;
+  }
+
+  if (
+    hasUnnegatedInventMatch(note, /\bexecutedThroughOpenSsl\s*[:=]\s*true\b/i) ||
+    hasUnnegatedInventMatch(note, /\bPQC\s+executes?\s+through\s+OpenSSL\b/i) ||
+    hasUnnegatedInventMatch(note, /\b(?:is|as)\s+OpenSSL\s+PQ\s+dispatch\b/i)
+  ) {
+    return true;
+  }
+
+  if (
+    hasUnnegatedInventMatch(
+      note,
+      /\bpqcBackend\s*[:=]\s*external-oqs-provider\b/i,
+    )
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+/** Fail-closed: OpenSSL probe / interop surfaces must not invent PQ-exec / FIPS module. */
+export function assertOpenSslHonesty(surface: OpenSslHonestySurface): void {
+  if (
+    surface.pqcBackend !== undefined &&
+    surface.pqcBackend !== ACTIVE_PQC_EXECUTION_BACKEND &&
+    surface.pqcBackend !== LEGACY_PQC_BACKEND_ALIAS
+  ) {
+    throw new Error(
+      `OpenSSL honesty: pqcBackend must be ${ACTIVE_PQC_EXECUTION_BACKEND} (or legacy alias), got ${surface.pqcBackend}`,
+    );
+  }
+  if (surface.fips1403ModuleValidated === true) {
+    throw new Error(
+      "OpenSSL honesty: fips1403ModuleValidated must be false",
+    );
+  }
+  if (surface.oqsDetectionChangesDispatch === true) {
+    throw new Error(
+      "OpenSSL honesty: oqsDetectionChangesDispatch must be false",
+    );
+  }
+  if (surface.wholeProductFips1403Claimed === true) {
+    throw new Error(
+      "OpenSSL honesty: wholeProductFips1403Claimed must be false",
+    );
+  }
+  if (
+    surface.executedThroughOpenSsl === true &&
+    surface.openSslPqExecOptIn !== true
+  ) {
+    throw new Error(
+      "OpenSSL honesty: executedThroughOpenSsl requires PQC_OPENSSL_PQ_EXEC opt-in",
+    );
+  }
+  for (const note of surface.notes ?? []) {
+    if (noteClaimsOpenSslInvent(note)) {
+      throw new Error(
+        `OpenSSL honesty: notes invent PQ-exec/FIPS/dispatch: ${note}`,
+      );
+    }
+  }
+}

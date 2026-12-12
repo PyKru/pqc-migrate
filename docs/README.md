@@ -72,6 +72,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`cri-softhsm-honesty-01/`](./cri-softhsm-honesty-01/) | R10 SoftHSM ≠ hardware honesty locks |
 | [`cri-cloud-kms-honesty-01/`](./cri-cloud-kms-honesty-01/) | R10 cloud-kms mock≠live / LocalStack≠prod honesty locks |
 | [`cri-sealed-custody-honesty-01/`](./cri-sealed-custody-honesty-01/) | R10 sealed hsm/kms honesty + custody HTTP/dashboard |
+| [`cri-openssl-honesty-01/`](./cri-openssl-honesty-01/) | R10 OpenSSL classical≠PQ / detect≠execute honesty |
 | [`cri-discovery-plan-golden-path-01/`](./cri-discovery-plan-golden-path-01/) | R1 Discovery→CBOM→Assess→Plan golden path (local) |
 | [`cri-discovery-ri-binding-01/`](./cri-discovery-ri-binding-01/) | R2 Discovery inventory→RI applicability→optional Risk feed (local) |
 | [`cri-discovery-honesty-api-01/`](./cri-discovery-honesty-api-01/) | R9/R7 HTTP honesty surfaces for discovery plan / RI / reassess |

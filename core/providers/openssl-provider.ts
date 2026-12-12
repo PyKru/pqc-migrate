@@ -36,8 +36,18 @@ import {
   legacyCellStatusFromLifecycle,
 } from "../interop/external/openssl-oqs-exec";
 import type { ProviderLifecycleStatus } from "../interop/external/types";
+import {
+  CRI_OPENSSL_HONESTY_ID,
+  assertOpenSslHonesty,
+  openSslHonestyBanners,
+} from "./openssl-honesty";
 
 export type { OpenSslPqModuleDetection };
+export {
+  CRI_OPENSSL_HONESTY_ID,
+  openSslHonestyBanners,
+  assertOpenSslHonesty,
+} from "./openssl-honesty";
 
 /**
  * OpenSSL-backed provider bundle.
@@ -69,6 +79,8 @@ export interface OpenSslProbe {
   oqsDetected: boolean;
   oqsDetectionChangesDispatch: false;
   externalProviderPath: string | null;
+  honestyId: typeof CRI_OPENSSL_HONESTY_ID;
+  honestyBanners: string[];
   notes: string[];
 }
 
@@ -168,8 +180,10 @@ export function probeOpenSsl(): OpenSslProbe {
   );
   notes.push(...active.notes);
   notes.push(...detected.notes);
+  const honestyBanners = openSslHonestyBanners();
+  notes.push(...honestyBanners);
 
-  return {
+  const probe: OpenSslProbe = {
     cliVersion: version.ok ? version.out.split("\n")[0] || version.out : null,
     nodeOpenSslVersion: process.versions.openssl || null,
     providers: providerNames.length
@@ -184,8 +198,22 @@ export function probeOpenSsl(): OpenSslProbe {
     oqsDetected: detected.present,
     oqsDetectionChangesDispatch: false,
     externalProviderPath: detected.present ? detected.modulePath : null,
+    honestyId: CRI_OPENSSL_HONESTY_ID,
+    honestyBanners,
     notes,
   };
+  assertOpenSslHonesty({
+    pqcBackend: probe.pqcBackend,
+    pqcBackendLegacyAlias: probe.pqcBackendLegacyAlias,
+    fips1403ModuleValidated: probe.fips1403ModuleValidated,
+    oqsDetectionChangesDispatch: probe.oqsDetectionChangesDispatch,
+    oqsDetected: probe.oqsDetected,
+    executedThroughOpenSsl: false,
+    openSslPqExecOptIn: false,
+    wholeProductFips1403Claimed: false,
+    notes: probe.notes,
+  });
+  return probe;
 }
 
 export { detectOpenSslPqModule };
@@ -244,7 +272,7 @@ export function opensslPqInteropCell(): OpenSslPqInteropCell {
     };
   }
 
-  return {
+  const cell: OpenSslPqInteropCell = {
     id: "openssl-pq-interop",
     status: legacyCellStatusFromLifecycle(exec.lifecycle),
     detail: exec.detail,
@@ -253,6 +281,15 @@ export function opensslPqInteropCell(): OpenSslPqInteropCell {
     lifecycle: exec.lifecycle,
     executedThroughOpenSsl: exec.executedThroughOpenSsl,
   };
+  assertOpenSslHonesty({
+    pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
+    fips1403ModuleValidated: false,
+    oqsDetectionChangesDispatch: false,
+    executedThroughOpenSsl: cell.executedThroughOpenSsl === true,
+    openSslPqExecOptIn: process.env.PQC_OPENSSL_PQ_EXEC === "1",
+    notes: [cell.detail, ...openSslHonestyBanners()],
+  });
+  return cell;
 }
 
 /** Demonstrate OpenSSL CLI can mint/parse RSA material used in migration. */

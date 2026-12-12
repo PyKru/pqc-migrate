@@ -284,13 +284,27 @@ async function main() {
   }
 
   if (cmd === "openssl" && (sub === "probe" || !sub)) {
-    const { probeOpenSsl, opensslCliRsaRoundTrip, ensureOpenSslProviderRegistered } =
-      await import("../core/providers/openssl-provider");
+    const {
+      probeOpenSsl,
+      opensslCliRsaRoundTrip,
+      ensureOpenSslProviderRegistered,
+      openSslHonestyBanners,
+      assertOpenSslHonesty,
+    } = await import("../core/providers/openssl-provider");
     ensureOpenSslProviderRegistered();
-    print(
-      { probe: probeOpenSsl(), cliRsa: opensslCliRsaRoundTrip() },
-      format,
-    );
+    const probe = probeOpenSsl();
+    assertOpenSslHonesty({
+      pqcBackend: probe.pqcBackend,
+      fips1403ModuleValidated: probe.fips1403ModuleValidated,
+      oqsDetectionChangesDispatch: probe.oqsDetectionChangesDispatch,
+      executedThroughOpenSsl: false,
+      openSslPqExecOptIn: false,
+      notes: probe.notes,
+    });
+    for (const line of openSslHonestyBanners()) {
+      console.error(`[honesty] ${line}`);
+    }
+    print({ probe, cliRsa: opensslCliRsaRoundTrip() }, format);
     return;
   }
 

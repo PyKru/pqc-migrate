@@ -1,0 +1,155 @@
+/**
+ * CRI-OPENSSL-HONESTY-01 — R10 OpenSSL classical≠PQ / detect≠execute honesty.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  CRI_OPENSSL_HONESTY_ID,
+  OPENSSL_CLASSICAL_NOT_PQC_NOTE,
+  OPENSSL_DETECT_NOT_EXECUTE_NOTE,
+  OPENSSL_NOBLE_ALIAS_NOT_FIPS_NOTE,
+  OPENSSL_PQ_EXEC_OPT_IN_NOTE,
+  assertOpenSslHonesty,
+  noteClaimsOpenSslInvent,
+  openSslHonestyBanners,
+} from "../../core/providers/openssl-honesty";
+import {
+  opensslPqInteropCell,
+  probeOpenSsl,
+} from "../../core/providers/openssl-provider";
+import { GET as openSslProbeGet } from "../../src/app/api/providers/openssl-probe/route";
+import {
+  assertOpenSslHonestyPanelSafe,
+  summarizeOpenSslProbeResponse,
+} from "../../src/lib/openssl-honesty-dashboard";
+import { ACTIVE_PQC_EXECUTION_BACKEND } from "../../core/providers/execution-backend";
+
+describe("OpenSSL honesty (R10)", () => {
+  it("exports shared notes and banners", () => {
+    expect(CRI_OPENSSL_HONESTY_ID).toBe("CRI-OPENSSL-HONESTY-01");
+    expect(OPENSSL_CLASSICAL_NOT_PQC_NOTE).toMatch(/≠ PQC execution/i);
+    expect(OPENSSL_DETECT_NOT_EXECUTE_NOTE).toMatch(/detection ≠ execution/i);
+    expect(OPENSSL_NOBLE_ALIAS_NOT_FIPS_NOTE).toMatch(/≠ FIPS 140-3/i);
+    expect(OPENSSL_PQ_EXEC_OPT_IN_NOTE).toMatch(/PQC_OPENSSL_PQ_EXEC/i);
+    expect(openSslHonestyBanners().length).toBe(4);
+  });
+
+  it("probeOpenSsl stays noble dispatch with honesty locks", () => {
+    const probe = probeOpenSsl();
+    expect(probe.pqcBackend).toBe(ACTIVE_PQC_EXECUTION_BACKEND);
+    expect(probe.fips1403ModuleValidated).toBe(false);
+    expect(probe.oqsDetectionChangesDispatch).toBe(false);
+    expect(probe.honestyId).toBe(CRI_OPENSSL_HONESTY_ID);
+    expect(probe.honestyBanners.join("\n")).toMatch(/noble/i);
+    expect(() =>
+      assertOpenSslHonesty({
+        pqcBackend: probe.pqcBackend,
+        fips1403ModuleValidated: probe.fips1403ModuleValidated,
+        oqsDetectionChangesDispatch: probe.oqsDetectionChangesDispatch,
+        executedThroughOpenSsl: false,
+        notes: probe.notes,
+      }),
+    ).not.toThrow();
+  });
+
+  it("opensslPqInteropCell satisfies honesty assert", () => {
+    const cell = opensslPqInteropCell();
+    expect(cell.executedThroughOpenSsl !== true || process.env.PQC_OPENSSL_PQ_EXEC === "1").toBe(
+      true,
+    );
+    expect(() =>
+      assertOpenSslHonesty({
+        pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
+        fips1403ModuleValidated: false,
+        oqsDetectionChangesDispatch: false,
+        executedThroughOpenSsl: cell.executedThroughOpenSsl === true,
+        openSslPqExecOptIn: process.env.PQC_OPENSSL_PQ_EXEC === "1",
+        notes: [cell.detail, ...openSslHonestyBanners()],
+      }),
+    ).not.toThrow();
+  });
+
+  it("HTTP openssl-probe returns honesty banners", async () => {
+    const res = await openSslProbeGet();
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.honestyId).toBe(CRI_OPENSSL_HONESTY_ID);
+    expect(body.fips1403ModuleValidated).toBe(false);
+    expect(body.oqsDetectionChangesDispatch).toBe(false);
+    expect(body.pqcBackend).toBe(ACTIVE_PQC_EXECUTION_BACKEND);
+    const panel = summarizeOpenSslProbeResponse(body);
+    expect(() => assertOpenSslHonestyPanelSafe(panel)).not.toThrow();
+  });
+
+  it("assert rejects flag invent", () => {
+    expect(() =>
+      assertOpenSslHonesty({ fips1403ModuleValidated: true }),
+    ).toThrow(/fips1403ModuleValidated/i);
+    expect(() =>
+      assertOpenSslHonesty({ oqsDetectionChangesDispatch: true }),
+    ).toThrow(/oqsDetectionChangesDispatch/i);
+    expect(() =>
+      assertOpenSslHonesty({
+        executedThroughOpenSsl: true,
+        openSslPqExecOptIn: false,
+      }),
+    ).toThrow(/opt-in/i);
+    expect(() =>
+      assertOpenSslHonesty({ pqcBackend: "external-oqs-provider" }),
+    ).toThrow(/pqcBackend/i);
+  });
+
+  it("note invent uses occurrence-local negation", () => {
+    expect(noteClaimsOpenSslInvent("FIPS 140-3 module validated")).toBe(true);
+    expect(noteClaimsOpenSslInvent("fips1403ModuleValidated: true")).toBe(true);
+    expect(
+      noteClaimsOpenSslInvent("noble-fips-algorithms is FIPS 140-3 validated"),
+    ).toBe(true);
+    expect(noteClaimsOpenSslInvent("whole-product FIPS 140-3 certified")).toBe(
+      true,
+    );
+    expect(
+      noteClaimsOpenSslInvent("OQS is the execution backend"),
+    ).toBe(true);
+    expect(noteClaimsOpenSslInvent("PQC executes through OpenSSL")).toBe(true);
+    expect(
+      noteClaimsOpenSslInvent("pqcBackend: external-oqs-provider"),
+    ).toBe(true);
+    expect(noteClaimsOpenSslInvent(OPENSSL_CLASSICAL_NOT_PQC_NOTE)).toBe(false);
+    expect(noteClaimsOpenSslInvent(OPENSSL_DETECT_NOT_EXECUTE_NOTE)).toBe(
+      false,
+    );
+    expect(noteClaimsOpenSslInvent(OPENSSL_NOBLE_ALIAS_NOT_FIPS_NOTE)).toBe(
+      false,
+    );
+    expect(
+      noteClaimsOpenSslInvent(
+        "not a FIPS 140-3 validated module — algorithm families only",
+      ),
+    ).toBe(false);
+    // Distant unrelated not
+    expect(
+      noteClaimsOpenSslInvent(
+        "not deprecated; PQC executes through OpenSSL",
+      ),
+    ).toBe(true);
+    // Same-claim earlier not must not clear later invent
+    expect(
+      noteClaimsOpenSslInvent(
+        "not FIPS 140-3 validated; FIPS 140-3 module validated",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsOpenSslInvent(
+        "detection ≠ execution; OQS is the execution backend",
+      ),
+    ).toBe(true);
+  });
+
+  it("panel assert rejects inventing banners and flags", () => {
+    const invent = summarizeOpenSslProbeResponse({
+      honestyBanners: ["PQC executes through OpenSSL"],
+      fips1403ModuleValidated: true,
+    });
+    expect(() => assertOpenSslHonestyPanelSafe(invent)).toThrow();
+  });
+});

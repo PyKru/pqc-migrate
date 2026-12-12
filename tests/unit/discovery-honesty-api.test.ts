@@ -55,6 +55,7 @@ describe("discovery honesty API", () => {
     expect(body.planningImpliesExecution).toBe(false);
     expect(body.correlatedAssetIds.length).toBeGreaterThan(0);
     expect(body.honestyBanners.join(" ")).toMatch(/Planning ≠ execution/i);
+    expect(body.honestyBanners.join(" ")).toMatch(/declared config only/i);
     expect(body.limitations.join("\n")).toMatch(/Not CONTINUOUS_INGESTION_READY/i);
   });
 
@@ -174,6 +175,7 @@ describe("discovery honesty API", () => {
     expect(body.riBindingId).toBeNull();
     expect(body.riskFeedAuthorized).toBe(false);
     expect(body.honestyBanners.join(" ")).toMatch(/Local reassessment/i);
+    expect(body.honestyBanners.join(" ")).toMatch(/declared config only/i);
     expect(body.limitations.join("\n")).toMatch(
       /Does not emit CONTINUOUS_INGESTION_READY/i,
     );
