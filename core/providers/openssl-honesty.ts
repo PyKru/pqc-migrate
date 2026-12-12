@@ -226,6 +226,11 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
       note,
       /\bserves\s+as\s+(?:(?:the|our|my|a|your|their)\s+)?PQC\s+backend\b/i,
     ) ||
+    // L-OPENSSL-VOCAB-NEARMISS-5: gerund / British utilises / plural executions.
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:OpenSSL\s+)?serving\s+as\s+(?:(?:the|our|my|a|your|their)\s+)?PQC\s+backend\b/i,
+    ) ||
     hasUnnegatedInventMatch(
       note,
       /\bML-(?:KEM|DSA)\s+runs\s+(?:via|through)\s+OpenSSL\b/i,
@@ -244,6 +249,10 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
+      /\butilises\s+(?:(?:the|an|a)\s+)?oqs[- ]?provider\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
       /\bPQC\s+(?:is\s+|gets\s+)?executed\s+by\s+OpenSSL\b/i,
     ) ||
     hasUnnegatedInventMatch(
@@ -252,11 +261,11 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bOpenSSL\s+provides\s+(?:(?:the|a)\s+)?PQ\s+execution\b/i,
+      /\bOpenSSL\s+provides\s+(?:(?:the|a)\s+)?PQ\s+executions?\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bprovides\s+(?:(?:the|a)\s+)?PQ\s+execution\b/i,
+      /\bprovides\s+(?:(?:the|a)\s+)?PQ\s+executions?\b/i,
     )
   ) {
     return true;

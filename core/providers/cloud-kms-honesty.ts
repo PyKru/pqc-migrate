@@ -159,6 +159,24 @@ export function noteClaimsCloudKmsInvent(note: string): boolean {
   ) {
     return true;
   }
+  // L-CLOUD-VOCAB-NEARMISS-2: residual live/GATE/LocalStack/FIPS/mock paraphrases.
+  if (
+    /\blive\s+AWS\s+KMS\b/i.test(note) ||
+    /\bAWS\s+KMS\s+is\s+live\b/i.test(note) ||
+    (/\bGATE\s+promot(?:e|es|ed|ion)\b/i.test(note) &&
+      !gatePromoteClaimNegated(note)) ||
+    (/\bLocalStack\b/i.test(note) &&
+      /\bis\s+production\b/i.test(note) &&
+      !localStackAwsClaimNegated(note) &&
+      !/\bis\s+not\s+production\b/i.test(note)) ||
+    /\bFIPS\s*140-3\s+validated\s+module\b/i.test(note) ||
+    (/\bmock\b/i.test(note) &&
+      /\b(?:is|as)\s+live\b/i.test(note) &&
+      !/\bis\s+not\s+live\b/i.test(note) &&
+      !/\bnot\s+live\b/i.test(note))
+  ) {
+    return true;
+  }
   return false;
 }
 

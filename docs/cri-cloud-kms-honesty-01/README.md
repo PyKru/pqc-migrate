@@ -28,3 +28,4 @@
 
 - **L-SOAK-CANDIDATE** — `isSoakPromotionCandidate` requires `mode:"live"` (fixture-mock / missing mode fail closed).
 - **L-BANNER-AWS** — `backend:"aws"` omits mock≠live + LocalStack≠prod unless `localStack:true`.
+- **L-CLOUD-VOCAB-NEARMISS-2** — `live AWS KMS` · `AWS KMS is live` · bare `GATE promoted` · `LocalStack is production` · `FIPS 140-3 validated module` · `mock is live` invent.
