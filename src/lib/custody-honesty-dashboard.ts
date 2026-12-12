@@ -198,6 +198,11 @@ export function noteClaimsCustodyPanelInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bGATE\s+(?:ends\s+up|proves\s+to\s+be|will\s+stay|shall\s+remain|is\s+bound\s+to\s+be)\s+promoted\b/i,
+    ) ||
+    // L-CUSTODY-PANEL-VOCAB-INVENT-09: comes out/turns out/finishes as/shall stay/is destined to be.
+    hasUnnegatedInventMatch(
+      note,
+      /\bGATE\s+(?:comes\s+out|turns\s+out|finishes\s+as|shall\s+stay|is\s+destined\s+to\s+be)\s+promoted\b/i,
     )
   );
 }

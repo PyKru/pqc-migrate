@@ -200,4 +200,26 @@ describe("custody honesty dashboard panel invent", () => {
       false,
     );
   });
+
+  it("L-CUSTODY-PANEL-VOCAB-INVENT-09: comes out/turns out/finishes as/shall stay/is destined to be", () => {
+    const rows = [
+      "GATE comes out promoted",
+      "GATE turns out promoted",
+      "GATE finishes as promoted",
+      "GATE shall stay promoted",
+      "GATE is destined to be promoted",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsCustodyPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertCustodyHonestyPanelSafe(
+          summarizeCustodyStatusResponse({ honestyBanners: [row] }),
+        ),
+        row,
+      ).toThrow(/invent banner/i);
+    }
+    expect(
+      noteClaimsCustodyPanelInvent("never GATE shall stay promoted"),
+    ).toBe(false);
+  });
 });
