@@ -551,4 +551,33 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
       ),
     ).toBe(false);
   });
+
+  it("L-DISC-PANEL-VOCAB-NEARMISS-6: becomes/stays/must be/proves/will be/got confirmed", () => {
+    const rows = [
+      "continuous ingestion readiness becomes confirmed",
+      "continuous ingestion readiness stays confirmed",
+      "continuous ingestion readiness must be confirmed",
+      "continuous ingestion readiness proves confirmed",
+      "continuous ingestion readiness will be confirmed",
+      "continuous ingestion readiness got confirmed",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertDiscoveryHonestyPanelSafe(
+          summarizeDiscoveryPlanResponse({
+            honestyBanners: [row],
+            mergesDualInventory: false,
+            planningImpliesExecution: false,
+          }),
+        ),
+        row,
+      ).toThrow(/invent text/i);
+    }
+    expect(
+      noteClaimsDiscoveryPanelInvent(
+        "never continuous ingestion readiness stays confirmed",
+      ),
+    ).toBe(false);
+  });
 });

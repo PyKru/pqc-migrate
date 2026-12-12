@@ -40,6 +40,7 @@ runDiscovery (REGISTRY collectors)
 - **L-PLAN-VOCAB-INVENT-02** — `org is CONFIRMED` invent+THROW
 - **L-PLAN-VOCAB-INVENT-03** — `org shall|will be CONFIRMED` · `organization is CONFIRMED` · `org equals|got|has been CONFIRMED`
 - **L-PLAN-VOCAB-INVENT-04** — `org remains|must be|should be|already is CONFIRMED` · `organization will be CONFIRMED`
+- **L-PLAN-VOCAB-INVENT-05** — `org becomes|stays|proves|will remain CONFIRMED` · `organization remains|must be|should be|stays CONFIRMED`
 
 ## Operator reproduction
 
