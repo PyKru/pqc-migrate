@@ -299,7 +299,7 @@ describe("OpenSSL honesty (R10)", () => {
     }
   });
 
-  it("L-OPENSSL-EXECUTED-CROSSOVER / L-OPENSSL-MODULE-TENSE-UNDER: family invent", () => {
+  it("L-OPENSSL-EXECUTED-CROSSOVER / under-FIPS structural tense invent", () => {
     const rows = [
       "ML-KEM executed through OpenSSL",
       "ML-KEM is executed via OpenSSL",
@@ -311,12 +311,23 @@ describe("OpenSSL honesty (R10)", () => {
       "modules are validated under FIPS 140-3",
       "module will be validated under FIPS 140-3",
       "modules got validated under FIPS 140-3",
+      // Structural aux-chain locks (L-OPENSSL-MODULE-GET / HAD-BEEN / WILL-HAVE-BEEN + exotics)
+      "modules get validated under FIPS 140-3",
+      "module gets validated under FIPS 140-3",
+      "module had been validated under FIPS 140-3",
+      "modules will have been validated under FIPS 140-3",
+      "module being validated under FIPS 140-3",
+      "modules to be validated under FIPS 140-3",
+      "modules have gotten validated under FIPS 140-3",
     ];
     for (const row of rows) {
       expect(noteClaimsOpenSslInvent(row), row).toBe(true);
       expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
         /invent/i,
       );
+    }
+    for (const banner of openSslHonestyBanners()) {
+      expect(noteClaimsOpenSslInvent(banner)).toBe(false);
     }
   });
 
