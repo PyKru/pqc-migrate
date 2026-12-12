@@ -247,4 +247,62 @@ describe("OpenSSL honesty (R10)", () => {
     });
     expect(() => assertOpenSslHonestyPanelSafe(invent)).toThrow();
   });
+
+  it("L-OPENSSL-ALT-NEGATION-VOCAB: never/without/hyphenated not- clear invent", () => {
+    expect(noteClaimsOpenSslInvent("never OpenSSL PQ dispatch")).toBe(false);
+    expect(
+      noteClaimsOpenSslInvent("without ML-KEM runs via OpenSSL"),
+    ).toBe(false);
+    expect(noteClaimsOpenSslInvent("not-OpenSSL PQ dispatch")).toBe(false);
+    // Same-claim earlier clear must not mask later invent
+    expect(
+      noteClaimsOpenSslInvent(
+        "never OpenSSL PQ dispatch; OpenSSL PQ dispatch is active",
+      ),
+    ).toBe(true);
+  });
+
+  it("L-OPENSSL-VOCAB-NEARMISS: near-miss paraphrases invent", () => {
+    const rows = [
+      "OpenSSL is our PQC backend",
+      "ML-DSA runs via OpenSSL",
+      "using oqsprovider for PQ execution",
+      "module is validated under FIPS 140-3",
+      "PQC is executed by OpenSSL",
+      "OpenSSL executes the PQC",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+  });
+
+  it("L-OPENSSL-ASSERT-PROBE-SUITE: probe-shaped missing invent flags fail closed", () => {
+    expect(() =>
+      assertOpenSslHonesty({
+        pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
+        fips1403ModuleValidated: false,
+        oqsDetectionChangesDispatch: false,
+        // wholeProductFips1403Claimed omitted
+      }),
+    ).toThrow(/wholeProductFips1403Claimed must be false/i);
+    expect(() =>
+      assertOpenSslHonesty({
+        pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
+        fips1403ModuleValidated: false,
+        // oqsDetectionChangesDispatch omitted
+        wholeProductFips1403Claimed: false,
+      }),
+    ).toThrow(/oqsDetectionChangesDispatch must be false/i);
+    expect(() =>
+      assertOpenSslHonesty({
+        pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
+        // fips1403ModuleValidated omitted
+        oqsDetectionChangesDispatch: false,
+        wholeProductFips1403Claimed: false,
+      }),
+    ).toThrow(/fips1403ModuleValidated must be false/i);
+  });
 });

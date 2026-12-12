@@ -106,7 +106,8 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
     hasUnnegatedInventMatch(note, /\b(?:is|as)\s+negotiated\b/i) ||
     hasUnnegatedInventMatch(note, /\bnegotiated\s+handshake\b/i) ||
     hasUnnegatedInventMatch(note, /\bnegotiated\s+TLS\b/i) ||
-    hasUnnegatedInventMatch(note, /\bTLS\s+was\s+negotiated\b/i)
+    hasUnnegatedInventMatch(note, /\bTLS\s+was\s+negotiated\b/i) ||
+    hasUnnegatedInventMatch(note, /\bTLS\s+has\s+been\s+negotiated\b/i)
   ) {
     return true;
   }
@@ -134,7 +135,11 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bopened\s+(?:the\s+)?certificate\s+file\b/i,
+      /\bopened\s+(?:the|a)\s+certificate\s+file\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bopened\s+(?:the\s+)?cert\s+file\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
