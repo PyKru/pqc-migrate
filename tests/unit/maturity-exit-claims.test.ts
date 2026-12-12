@@ -122,6 +122,9 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(claimsOpsSoakCompleteInvent("ops soak complete")).toBe(true);
     expect(claimsOpsSoakCompleteInvent("operational soak complete")).toBe(true);
     expect(claimsOpsSoakCompleteInvent("org ops soak complete")).toBe(true);
+    expect(claimsOpsSoakCompleteInvent("org operational soak complete")).toBe(
+      true,
+    );
     expect(
       claimsOpsSoakCompleteInvent("lab cadence ≠ org ops soak"),
     ).toBe(false);
@@ -130,6 +133,19 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         "lab reassess cadence ≠ org operational soak",
       ),
     ).toBe(false);
+  });
+
+  it("fail-closes invent when soak-complete co-locates with lab≠ops honesty", () => {
+    expect(
+      claimsOpsSoakCompleteInvent(
+        "lab reassess cadence ≠ org operational soak — ops soak complete",
+      ),
+    ).toBe(true);
+    expect(
+      claimsOpsSoakCompleteInvent(
+        "lab cadence ≠ org ops soak\norg operational soak complete",
+      ),
+    ).toBe(true);
   });
 
   it("authz CLI helper predicate fails closed when unwired", () => {
@@ -169,6 +185,15 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         reviewMap: "exit6-lab-cadence-ne-ops-soak · lab cadence ≠ org ops soak",
       }),
     ).toBe(true);
+    expect(
+      assertExit6OpsSoakDocsClean({
+        readmeExists: true,
+        reviewExists: true,
+        readme:
+          "lab reassess cadence ≠ org operational soak — ops soak complete",
+        reviewMap: "exit6-lab-cadence-ne-ops-soak · lab cadence ≠ org ops soak",
+      }),
+    ).toBe(false);
   });
 
   it("rsa-urgency banner honesty pins live SoT and rejects invent fixtures", () => {
