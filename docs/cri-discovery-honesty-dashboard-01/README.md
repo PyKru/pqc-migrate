@@ -30,3 +30,4 @@ Legacy Model A `POST /api/discover` (sample-estate) remains available; path cont
 - RI panel summarizes `assessmentWithRiFeed` as `riFeedAttached` / disclaimer (parity with reassess); Control Center exposes RI + YES feed action.
 - **L-DISC-PANEL-BANNER-UNCHECKED** / **L-DISC-PANEL-DISCLAIMER-INVENT** / **L-DISC-PANEL-LIMITATION-INVENT** — banners, limitations, and `riFeedDisclaimer` scanned for READY/CONFIRMED/execution/live/runtime invent (claim-local `not`/`never`/`do not declare` clears).
 - **L-DISC-PANEL-VOCAB-NEARMISS-1** — prose `continuous ingestion is ready` · `CONFIRMED by org` · `organizationally CONFIRMED` invent.
+- **L-DISC-PANEL-VOCAB-NEARMISS-2** — `continuous ingestion ready (now)` invent.
