@@ -1,5 +1,5 @@
 /**
- * CBOM gold baseline locks (EX-001 + EX-003 L-PARTIAL closure).
+ * CBOM gold baseline locks (EX-001 + EX-003 L-PARTIAL + EX-005 property-bag seed).
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -54,8 +54,12 @@ describe("CBOM gold baseline", () => {
 
   it("seed manifest retains gaps and points at living trees", () => {
     const seeds = loadCbomGoldSeedManifest(REPO);
-    expect(seeds.gaps).toContain("per-collector-cbom-property-bag-gold");
+    expect(seeds.gaps).toContain(
+      "per-collector-cbom-property-bag-gold-remaining",
+    );
+    expect(seeds.gaps).not.toContain("per-collector-cbom-property-bag-gold");
     expect(seeds.gaps).toContain("real-discovery-cbom-collect-05-slots");
+    expect(seeds.seeds.some((s) => s.id === "property-bag-gold-v1")).toBe(true);
     for (const seed of seeds.seeds) {
       expect(existsSync(path.join(REPO, seed.path)), seed.path).toBe(true);
     }

@@ -2,8 +2,9 @@
  * CBOM gold-standard baseline freeze (product infrastructure).
  *
  * CBOM-EX-001: initial freeze. CBOM-EX-003: 7/7 fixture expectation bijection
- * + identity/evidence coverage contract. Machine-checks docs/cbom-gold/* against
- * living PINNED.json, collector registry, BENCH-04 metrics/manifest.
+ * + identity/evidence coverage contract. CBOM-EX-005: property-bag gold seed
+ * (certificates + tls-endpoint). Machine-checks docs/cbom-gold/* against living
+ * PINNED.json, collector registry, BENCH-04 metrics/manifest.
  * Does not authorize tip honesty land, independent tooling Pass, or Model A/B merge.
  */
 import { readFileSync } from "node:fs";
@@ -14,7 +15,7 @@ import {
   DEFAULT_CBOM_SPEC_VERSION,
 } from "../core/interop/cbom/types";
 
-export const CBOM_GOLD_CYCLE_ID = "CBOM-EX-003" as const;
+export const CBOM_GOLD_CYCLE_ID = "CBOM-EX-005" as const;
 
 export const CBOM_GOLD_TREE = "docs/cbom-gold" as const;
 
@@ -27,11 +28,15 @@ export const CBOM_GOLD_SEED_MANIFEST_PATH =
 export const CBOM_GOLD_IDENTITY_CONTRACT_PATH =
   "docs/cbom-gold/identity-evidence-contract.md" as const;
 
+export const CBOM_GOLD_PROPERTY_BAG_CONTRACT_PATH =
+  "docs/cbom-gold/property-bag-contract.md" as const;
+
 export const CBOM_GOLD_PACK_DOCUMENTS = [
   "docs/cbom-gold/README.md",
   "docs/cbom-gold/capability-map.md",
   "docs/cbom-gold/corpus-contract.md",
   CBOM_GOLD_IDENTITY_CONTRACT_PATH,
+  CBOM_GOLD_PROPERTY_BAG_CONTRACT_PATH,
   CBOM_GOLD_BASELINE_PATH,
   CBOM_GOLD_SEED_MANIFEST_PATH,
 ] as const;
@@ -235,8 +240,10 @@ export function assertCbomGoldBaselineConsistent(repoRoot: string): void {
   if (seeds.cycleId !== CBOM_GOLD_CYCLE_ID) {
     throw new Error("seed-manifest cycleId mismatch");
   }
-  if (!seeds.gaps.includes("per-collector-cbom-property-bag-gold")) {
-    throw new Error("seed-manifest must retain property-bag gold gap");
+  if (!seeds.gaps.includes("per-collector-cbom-property-bag-gold-remaining")) {
+    throw new Error(
+      "seed-manifest must retain remaining collectors property-bag gold gap",
+    );
   }
   if (!seeds.gaps.includes("real-discovery-cbom-collect-05-slots")) {
     throw new Error(
@@ -245,5 +252,8 @@ export function assertCbomGoldBaselineConsistent(repoRoot: string): void {
   }
   if (!seeds.seeds.some((s) => s.id === "identity-evidence-contract")) {
     throw new Error("seed-manifest must point at identity-evidence-contract");
+  }
+  if (!seeds.seeds.some((s) => s.id === "property-bag-gold-v1")) {
+    throw new Error("seed-manifest must point at property-bag-gold-v1");
   }
 }

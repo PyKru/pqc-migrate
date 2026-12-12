@@ -1,0 +1,59 @@
+{
+  "fixtureId": "cert-tls-pair-v1",
+  "cycleId": "CBOM-EX-005",
+  "scoringPath": "B→wire",
+  "collectorsCovered": ["certificates", "tls-endpoint"],
+  "note": "Required property-bag expectations against discoveryInventoryToCbom. Scores namespaced props + wire assetType; does not invent COLLECT-05 on real-discovery-cbom; does not claim remaining 9 collectors.",
+  "assets": [
+    {
+      "assetId": "cert-ex005",
+      "wireAssetType": "certificate",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "DIRECTLY_OBSERVED",
+        "pqcmigrate:discoverySources": "certificates",
+        "pqcmigrate:observationIds": "obs-cert-0",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "80",
+        "pqcmigrate:algorithm": "RSA-2048",
+        "pqcmigrate:publicKeyAlgorithm": "RSA-2048",
+        "pqcmigrate:certificateSignatureAlgorithm": "sha256WithRSAEncryption",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "certificates",
+        "pqcmigrate:evidence.0.confidence": "0.8",
+        "pqcmigrate:evidence.0.observationId": "obs-cert-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 1
+    },
+    {
+      "assetId": "svc-ex005",
+      "wireAssetType": "protocol",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "DIRECTLY_OBSERVED",
+        "pqcmigrate:discoverySources": "tls-endpoint",
+        "pqcmigrate:observationIds": "obs-svc-0",
+        "pqcmigrate:negotiatedKeyExchange": "X25519",
+        "pqcmigrate:relatedAssetIds": "cert-ex005",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "tls-endpoint",
+        "pqcmigrate:evidence.0.confidence": "0.7",
+        "pqcmigrate:evidence.0.observationId": "obs-svc-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "requiredDependsOnContains": ["pqcmigrate:discovery:cert-ex005"],
+      "minEvidenceSlots": 1
+    }
+  ],
+  "globalForbiddenPatterns": ["BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"]
+}

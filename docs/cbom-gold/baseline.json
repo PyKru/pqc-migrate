@@ -1,9 +1,9 @@
 {
-  "cycleId": "CBOM-EX-003",
+  "cycleId": "CBOM-EX-005",
   "mission": "CRI-CBOM-ENGINE-EXCELLENCE-01",
   "frozenAt": "2026-12-12",
-  "auditParentSha": "a455fc8bdb4de90bf8d44298d521b46f2c88700f",
-  "note": "CBOM-EX-003: close L-PARTIAL-EXPECTATIONS (7/7 fixtureExpectations bijection) + identity/evidence contract. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only.",
+  "auditParentSha": "e921b61727eb1875b1a4d1236ca43b19917c6066",
+  "note": "CBOM-EX-005: seed per-collector property-bag gold for certificates + tls-endpoint (B→wire). Prior EX-003 7/7 expectations retained. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only.",
   "schema": {
     "defaultExportSpecVersion": "1.7",
     "schemaPin": "1.7.2",

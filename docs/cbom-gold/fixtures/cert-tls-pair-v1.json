@@ -1,0 +1,59 @@
+{
+  "id": "cert-tls-pair-v1",
+  "note": "CBOM-EX-005 synthetic Model B inventory seed — certificates + tls-endpoint only. Not tip-honesty APPROVED. Not live estate.",
+  "assets": [
+    {
+      "assetId": "cert-ex005",
+      "assetType": "certificate",
+      "algorithm": "RSA-2048",
+      "signatureAlgorithm": "sha256WithRSAEncryption",
+      "subject": "CN=ex005",
+      "issuer": "CN=lab",
+      "roles": ["certificate-authentication"],
+      "discoverySources": ["certificates"],
+      "observationIds": ["obs-cert-0"],
+      "observationKind": "DIRECTLY_OBSERVED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 80,
+      "classificationReasons": ["cbom-ex-005-fixture"],
+      "relatedAssetIds": [],
+      "evidence": [
+        {
+          "collectorId": "certificates",
+          "sourceReference": "file:///lab/ex005.pem",
+          "confidence": 0.8,
+          "confidenceBand": "direct-x509-parse",
+          "observationKind": "DIRECTLY_OBSERVED",
+          "method": "filesystem"
+        }
+      ]
+    },
+    {
+      "assetId": "svc-ex005",
+      "assetType": "tls-endpoint",
+      "algorithm": "X25519",
+      "negotiatedKeyExchange": "X25519",
+      "endpoint": "svc.ex005.example:443",
+      "protocol": "TLS",
+      "protocolVersion": "1.3",
+      "roles": ["tls"],
+      "discoverySources": ["tls-endpoint"],
+      "observationIds": ["obs-svc-0"],
+      "observationKind": "DIRECTLY_OBSERVED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 70,
+      "classificationReasons": ["cbom-ex-005-fixture"],
+      "relatedAssetIds": ["cert-ex005"],
+      "evidence": [
+        {
+          "collectorId": "tls-endpoint",
+          "sourceReference": "tls://svc.ex005.example:443",
+          "confidence": 0.7,
+          "confidenceBand": "direct-tls-handshake",
+          "observationKind": "DIRECTLY_OBSERVED",
+          "method": "network"
+        }
+      ]
+    }
+  ]
+}
