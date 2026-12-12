@@ -272,6 +272,32 @@ export function ControlCenter() {
     });
   };
 
+  /** L-CC-YES (RI): exact-YES feed path; default RI button stays unauthorized. */
+  const runDiscoveryRiHonestyWithYesFeed = () => {
+    startTransition(async () => {
+      try {
+        const data = await api<Parameters<
+          typeof summarizeDiscoveryRiResponse
+        >[0]>("/api/discovery/ri", {
+          method: "POST",
+          body: JSON.stringify(
+            buildDiscoveryRiRequestBody({ authorizeRiFeed: "YES" }),
+          ),
+        });
+        const panel = summarizeDiscoveryRiResponse(data);
+        assertDiscoveryHonestyPanelSafe(panel);
+        setRiHonesty(panel);
+        setError(null);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Discovery RI YES-feed honesty failed",
+        );
+      }
+    });
+  };
+
   const runDiscoveryReassessHonesty = () => {
     startTransition(async () => {
       try {
@@ -926,6 +952,14 @@ export function ControlCenter() {
                 </Button>
                 <Button
                   variant="outline"
+                  onClick={runDiscoveryRiHonestyWithYesFeed}
+                  disabled={pending}
+                  title="authorizeRiFeed exact token YES — display-only RI feed; never READY/CONFIRMED"
+                >
+                  Discovery RI + YES feed (honesty)
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={runDiscoveryReassessHonesty}
                   disabled={pending}
                 >
@@ -1003,7 +1037,8 @@ export function ControlCenter() {
                   </p>
                   <p>
                     riskFeedAuthorized={String(riHonesty.riskFeedAuthorized)}{" "}
-                    (exact YES only) · promotesToConfirmed=
+                    (exact YES only) · riFeedAttached=
+                    {String(riHonesty.riFeedAttached)} · promotesToConfirmed=
                     {String(riHonesty.promotesToConfirmed)} ·
                     continuousIngestionReady=
                     {String(riHonesty.continuousIngestionReady)} ·
@@ -1011,6 +1046,11 @@ export function ControlCenter() {
                     {String(riHonesty.organizationalConfirmed)} ·
                     readinessClaim={String(riHonesty.readinessClaim)}
                   </p>
+                  {riHonesty.riFeedDisclaimer ? (
+                    <p className="text-xs text-[var(--slate-soft)]">
+                      Feed disclaimer (display-only): {riHonesty.riFeedDisclaimer}
+                    </p>
+                  ) : null}
                   <ul className="space-y-1 text-xs text-[var(--slate-soft)]">
                     {riHonesty.limitations.map((line) => (
                       <li key={line}>· {line}</li>

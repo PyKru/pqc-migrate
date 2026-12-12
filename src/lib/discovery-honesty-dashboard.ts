@@ -31,6 +31,10 @@ export type DiscoveryHonestyRiPanel = {
   determinationCount: number;
   sourceTrustClass: string;
   riskFeedAuthorized: boolean;
+  /** Display-only; true when assessmentWithRiFeed payload present. */
+  riFeedAttached: boolean;
+  /** Disclaimer snippet from assessmentWithRiFeed when attached. */
+  riFeedDisclaimer: string | null;
   promotesToConfirmed: boolean;
   continuousIngestionReady: boolean;
   organizationalConfirmed: boolean;
@@ -86,6 +90,10 @@ export type DiscoveryRiApiResponse = {
   determinationCount?: number;
   sourceTrustClass?: string;
   riskFeedAuthorized?: boolean;
+  assessmentWithRiFeed?: {
+    disclaimer?: string;
+    [key: string]: unknown;
+  } | null;
   promotesToConfirmed?: boolean;
   continuousIngestionReady?: boolean;
   organizationalConfirmed?: boolean;
@@ -202,6 +210,12 @@ export function summarizeDiscoveryPlanResponse(
 export function summarizeDiscoveryRiResponse(
   data: DiscoveryRiApiResponse,
 ): DiscoveryHonestyRiPanel {
+  const feed = data.assessmentWithRiFeed ?? null;
+  const riFeedAttached = feed != null && typeof feed === "object";
+  const riFeedDisclaimer =
+    riFeedAttached && typeof feed.disclaimer === "string"
+      ? feed.disclaimer
+      : null;
   return {
     surface: "discovery-ri",
     honestyBanners: [...(data.honestyBanners ?? [])],
@@ -211,6 +225,8 @@ export function summarizeDiscoveryRiResponse(
     determinationCount: Number(data.determinationCount ?? 0),
     sourceTrustClass: String(data.sourceTrustClass ?? "QUARANTINED"),
     riskFeedAuthorized: data.riskFeedAuthorized === true,
+    riFeedAttached,
+    riFeedDisclaimer,
     promotesToConfirmed: data.promotesToConfirmed === true,
     continuousIngestionReady: data.continuousIngestionReady === true,
     organizationalConfirmed: data.organizationalConfirmed === true,
@@ -287,6 +303,12 @@ export function assertDiscoveryHonestyPanelSafe(
         "Honesty panel invent: reassess must not claim READY/CONFIRMED/execution",
       );
     }
+    // L-CC-FEED-AUTH-DESYNC: feed attached requires exact-YES authorization.
+    if (panel.riFeedAttached && !panel.riskFeedAuthorized) {
+      throw new Error(
+        "Honesty panel invent: reassess riFeedAttached requires riskFeedAuthorized",
+      );
+    }
     return;
   }
   if (
@@ -297,6 +319,12 @@ export function assertDiscoveryHonestyPanelSafe(
   ) {
     throw new Error(
       "Honesty panel invent: RI surface must not promote CONFIRMED/READY",
+    );
+  }
+  // L-CC-FEED-AUTH-DESYNC: RI feed attached requires exact-YES authorization.
+  if (panel.riFeedAttached && !panel.riskFeedAuthorized) {
+    throw new Error(
+      "Honesty panel invent: RI riFeedAttached requires riskFeedAuthorized",
     );
   }
 }

@@ -18,5 +18,12 @@ Legacy Model A `POST /api/discover` (sample-estate) remains available; path cont
 1. Open dashboard `/` → **Find risk**.
 2. **Discovery plan (honesty)** → banners + golden-path counts from R1 bridge.
 3. **Discovery RI (honesty)** → quarantined RI binding locks; feed default-off.
-4. **Discovery reassess (honesty)** → local reassess cycle banners + anti-READY locks; `includeRi` without inventing ingestion readiness; feed stays unauthorized (default omits token).
-5. **Discovery reassess + YES feed (honesty)** → same surface with exact `authorizeRiFeed: "YES"` (**L-CC-YES**); shows `riskFeedAuthorized=true` + display-only feed disclaimer; never READY/CONFIRMED.
+4. **Discovery RI + YES feed (honesty)** → exact `authorizeRiFeed: "YES"` (**L-CC-YES** RI parity); shows `riFeedAttached` + display-only disclaimer; never READY/CONFIRMED.
+5. **Discovery reassess (honesty)** → local reassess cycle banners + anti-READY locks; `includeRi` without inventing ingestion readiness; feed stays unauthorized (default omits token).
+6. **Discovery reassess + YES feed (honesty)** → same surface with exact `authorizeRiFeed: "YES"` (**L-CC-YES**); shows `riskFeedAuthorized=true` + display-only feed disclaimer; never READY/CONFIRMED.
+
+## Hygiene (`CRI-DISCOVERY-CC-FEED-AUTH-01`)
+
+- **L-CC-FEED-AUTH-DESYNC** — `assertDiscoveryHonestyPanelSafe` fails closed when `riFeedAttached=true` without `riskFeedAuthorized` (RI + reassess).
+- **L-CC-YES-INVENT-FEED-SUITE** — suite locks invent+feed READY composition throws.
+- RI panel summarizes `assessmentWithRiFeed` as `riFeedAttached` / disclaimer (parity with reassess); Control Center exposes RI + YES feed action.

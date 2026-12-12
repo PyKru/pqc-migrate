@@ -96,6 +96,7 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
       determinationCount: 14,
       sourceTrustClass: "QUARANTINED",
       riskFeedAuthorized: false,
+      assessmentWithRiFeed: null,
       promotesToConfirmed: false,
       continuousIngestionReady: false,
       organizationalConfirmed: false,
@@ -105,6 +106,8 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
     expect(panel.surface).toBe("discovery-ri");
     expect(panel.assetCount).toBe(14);
     expect(panel.riskFeedAuthorized).toBe(false);
+    expect(panel.riFeedAttached).toBe(false);
+    expect(panel.riFeedDisclaimer).toBeNull();
     expect(panel.readinessClaim).toBeNull();
     expect(() => assertDiscoveryHonestyPanelSafe(panel)).not.toThrow();
   });
@@ -174,6 +177,34 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
     expect(() => assertDiscoveryHonestyPanelSafe(panel)).not.toThrow();
   });
 
+  it("summarizes RI YES feed as invent-safe panel (L-CC-YES RI parity)", () => {
+    const panel = summarizeDiscoveryRiResponse({
+      honestyBanners: ["Lab RI applicability only."],
+      limitations: ["not CONFIRMED"],
+      bindingId: "CRI-DISCOVERY-RI-BINDING-01",
+      inventoryAssetCount: 14,
+      determinationCount: 14,
+      sourceTrustClass: "QUARANTINED",
+      riskFeedAuthorized: true,
+      assessmentWithRiFeed: {
+        disclaimer:
+          "RI applicability annotations were operator-authorized for display only; they do not declare production vulnerabilities, org CONFIRMED exposure, or CONTINUOUS_INGESTION_READY.",
+      },
+      promotesToConfirmed: false,
+      continuousIngestionReady: false,
+      organizationalConfirmed: false,
+      readinessClaim: null,
+      goldenPathId: "CRI-DISCOVERY-PLAN-GOLDEN-PATH-01",
+    });
+    expect(panel.riskFeedAuthorized).toBe(true);
+    expect(panel.riFeedAttached).toBe(true);
+    expect(panel.riFeedDisclaimer).toMatch(/display only/i);
+    expect(panel.promotesToConfirmed).toBe(false);
+    expect(panel.continuousIngestionReady).toBe(false);
+    expect(panel.readinessClaim).toBeNull();
+    expect(() => assertDiscoveryHonestyPanelSafe(panel)).not.toThrow();
+  });
+
   it("assertDiscoveryHonestyPanelSafe rejects READY/CONFIRMED invent", () => {
     expect(() =>
       assertDiscoveryHonestyPanelSafe(
@@ -217,5 +248,90 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
         }),
       ),
     ).toThrow(/invent/);
+  });
+
+  it("L-CC-FEED-AUTH-DESYNC: feed attached without YES authorization fails closed", () => {
+    expect(() =>
+      assertDiscoveryHonestyPanelSafe(
+        summarizeDiscoveryReassessResponse({
+          includeRi: true,
+          riskFeedAuthorized: false,
+          assessmentWithRiFeed: {
+            disclaimer: "display only — no READY invent",
+          },
+          continuousIngestionReady: false,
+          reassessmentImpliesIngestionReady: false,
+          organizationalConfirmed: false,
+          readinessClaim: null,
+          mergesDualInventory: false,
+          planningImpliesExecution: false,
+        }),
+      ),
+    ).toThrow(/riFeedAttached requires riskFeedAuthorized/i);
+    expect(() =>
+      assertDiscoveryHonestyPanelSafe(
+        summarizeDiscoveryRiResponse({
+          riskFeedAuthorized: false,
+          assessmentWithRiFeed: {
+            disclaimer: "display only — no READY invent",
+          },
+          promotesToConfirmed: false,
+          continuousIngestionReady: false,
+          organizationalConfirmed: false,
+          readinessClaim: null,
+        }),
+      ),
+    ).toThrow(/riFeedAttached requires riskFeedAuthorized/i);
+  });
+
+  it("L-CC-YES-INVENT-FEED-SUITE: invent+feed READY composition still throws", () => {
+    expect(() =>
+      assertDiscoveryHonestyPanelSafe(
+        summarizeDiscoveryReassessResponse({
+          includeRi: true,
+          riskFeedAuthorized: true,
+          assessmentWithRiFeed: {
+            disclaimer: "display only — no READY invent",
+          },
+          continuousIngestionReady: true,
+          reassessmentImpliesIngestionReady: false,
+          organizationalConfirmed: false,
+          readinessClaim: null,
+          mergesDualInventory: false,
+          planningImpliesExecution: false,
+        }),
+      ),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertDiscoveryHonestyPanelSafe(
+        summarizeDiscoveryReassessResponse({
+          includeRi: true,
+          riskFeedAuthorized: true,
+          assessmentWithRiFeed: {
+            disclaimer: "display only — no READY invent",
+          },
+          continuousIngestionReady: false,
+          reassessmentImpliesIngestionReady: true,
+          organizationalConfirmed: false,
+          readinessClaim: null,
+          mergesDualInventory: false,
+          planningImpliesExecution: false,
+        }),
+      ),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertDiscoveryHonestyPanelSafe(
+        summarizeDiscoveryRiResponse({
+          riskFeedAuthorized: true,
+          assessmentWithRiFeed: {
+            disclaimer: "display only — no READY invent",
+          },
+          promotesToConfirmed: false,
+          continuousIngestionReady: true,
+          organizationalConfirmed: false,
+          readinessClaim: null,
+        }),
+      ),
+    ).toThrow(/invent/i);
   });
 });
