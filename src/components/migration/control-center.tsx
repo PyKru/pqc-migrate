@@ -29,6 +29,12 @@ import {
   type DiscoveryHonestyReassessPanel,
   type DiscoveryHonestyRiPanel,
 } from "@/lib/discovery-honesty-dashboard";
+import {
+  assertCustodyHonestyPanelSafe,
+  CUSTODY_HONESTY_API_PATH,
+  summarizeCustodyStatusResponse,
+  type CustodyHonestyPanel,
+} from "@/lib/custody-honesty-dashboard";
 
 type MigrationPhase =
   | "rsa-legacy"
@@ -161,6 +167,8 @@ export function ControlCenter() {
   );
   const [reassessHonesty, setReassessHonesty] =
     useState<DiscoveryHonestyReassessPanel | null>(null);
+  const [custodyHonesty, setCustodyHonesty] =
+    useState<CustodyHonestyPanel | null>(null);
 
   const refresh = useCallback(() => {
     startTransition(async () => {
@@ -276,6 +284,24 @@ export function ControlCenter() {
           err instanceof Error
             ? err.message
             : "Discovery reassess honesty failed",
+        );
+      }
+    });
+  };
+
+  const runCustodyHonesty = () => {
+    startTransition(async () => {
+      try {
+        const data = await api<Parameters<
+          typeof summarizeCustodyStatusResponse
+        >[0]>(CUSTODY_HONESTY_API_PATH, { method: "GET" });
+        const panel = summarizeCustodyStatusResponse(data);
+        assertCustodyHonestyPanelSafe(panel);
+        setCustodyHonesty(panel);
+        setError(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Custody honesty failed",
         );
       }
     });
@@ -850,6 +876,13 @@ export function ControlCenter() {
                 >
                   Discovery reassess (honesty)
                 </Button>
+                <Button
+                  variant="outline"
+                  onClick={runCustodyHonesty}
+                  disabled={pending}
+                >
+                  Custody status (honesty)
+                </Button>
                 <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
                   Full migration report
                 </Button>
@@ -944,6 +977,37 @@ export function ControlCenter() {
                       <li key={line}>· {line}</li>
                     ))}
                   </ul>
+                </div>
+              ) : null}
+              {custodyHonesty ? (
+                <div className="space-y-2 rounded-xl border border-[color-mix(in_oklab,var(--teal)_16%,white)] bg-[var(--mist)] p-4 text-sm text-[var(--ink)]">
+                  <p className="font-medium">Custody status (R10 honesty)</p>
+                  <ul className="space-y-1 text-[var(--slate-soft)]">
+                    {custodyHonesty.honestyBanners.map((line) => (
+                      <li key={line}>· {line}</li>
+                    ))}
+                  </ul>
+                  <p>
+                    {custodyHonesty.honestyId} · release{" "}
+                    {custodyHonesty.hardwareCloudRelease} · adapter{" "}
+                    {custodyHonesty.prioritizedAdapterStatus}
+                  </p>
+                  <p>
+                    softHsmHardwareBacked=
+                    {String(custodyHonesty.softHsmHardwareBacked)} ·
+                    sealedHsmHardwareBacked=
+                    {String(custodyHonesty.sealedHsmHardwareBacked)} ·
+                    localSealedKmsLive=
+                    {String(custodyHonesty.localSealedKmsLive)} ·
+                    cloudKmsLiveServiceVerified=
+                    {String(custodyHonesty.cloudKmsLiveServiceVerified)} ·
+                    cloudKmsGatePromoted=
+                    {String(custodyHonesty.cloudKmsGatePromoted)} ·
+                    wholeProductFips=
+                    {String(custodyHonesty.wholeProductFips1403Claimed)} ·
+                    autoReplace=
+                    {String(custodyHonesty.autoReplaceProductionCerts)}
+                  </p>
                 </div>
               ) : null}
               {enterpriseReport ? (

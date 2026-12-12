@@ -1,0 +1,19 @@
+# CRI-SEALED-CUSTODY-HONESTY-01 — R10 sealed HSM/KMS honesty
+
+| Field | Value |
+|---|---|
+| Mission | Lock `hsm-sealed` / `local-sealed-kms` as software SIMULATED backends and surface custody honesty via CLI/HTTP/Control Center |
+| CLI | `npm run pqc -- custody status` |
+| HTTP | `GET /api/custody/status` |
+| Test | `npm run test:sealed-custody-honesty` |
+
+## Non-claims
+
+`hsm-sealed` ≠ hardware / HARDWARE-VERIFIED · `local-sealed-kms` ≠ cloud vendor / LIVE-SERVICE-VERIFIED · SoftHSM remains a software PKCS#11 fixture · cloud-kms-mock ≠ live · no whole-product FIPS 140-3 · no auto prod cert/key replace · no remotes.
+
+## Surfaces
+
+- Shared `assertSealedCustodyHonesty` + claim-local invent notes
+- `custodyStatusReport().sealedHsm` / `.localSealedKms`
+- Control Center **Custody status (honesty)**
+- Report demo HSM/KMS honesty banners

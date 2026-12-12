@@ -137,6 +137,7 @@ Discovery & assessment (first product):
   hsm probe|provision --label <name>
   kms create --alias <name>
   kms status
+  custody status
 
 Interop (compose external intelligence — do not rebuild scanners):
   cbom export --path <dir> [--out <file.json>]
@@ -913,6 +914,34 @@ async function main() {
         softHsm: custody.softHsm,
         fipsPosture: custody.fipsPosture,
         certTlsPolicy: custody.certTlsPolicy,
+      },
+      format,
+    );
+    return;
+  }
+
+  if (cmd === "custody" && sub === "status") {
+    const { custodyStatusReport } = await import(
+      "../core/providers/custody-status"
+    );
+    const {
+      CRI_SEALED_CUSTODY_HONESTY_ID,
+      sealedCustodyHonestyBanners,
+    } = await import("../core/providers/sealed-custody-honesty");
+    const report = custodyStatusReport();
+    print(
+      {
+        honestyId: CRI_SEALED_CUSTODY_HONESTY_ID,
+        honestyBanners: sealedCustodyHonestyBanners(),
+        sealedHsm: report.sealedHsm,
+        localSealedKms: report.localSealedKms,
+        softHsm: report.softHsm,
+        cloudKms: report.cloudKms,
+        fipsPosture: report.fipsPosture,
+        certTlsPolicy: report.certTlsPolicy,
+        hardwareCloudRelease: report.hardwareCloudRelease,
+        prioritizedAdapterPath: report.prioritizedAdapterPath,
+        disclaimer: report.disclaimer,
       },
       format,
     );

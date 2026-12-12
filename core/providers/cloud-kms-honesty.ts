@@ -94,13 +94,15 @@ function fipsWholeProductClaimNegated(note: string): boolean {
  * (`do not promote`, `never promoted`, `not … promotion`, `not GATE …`).
  */
 function gatePromoteClaimNegated(note: string): boolean {
+  // L-GATE-NOT-WINDOW: require claim-local forms — do not allow a loose
+  // `not … promot` window (e.g. "not sure: GATE 0.2.0-cloud promoted").
   return (
     /\bdo not\s+promot(?:e|es|ed|ion)\b/i.test(note) ||
     /\bnever\s+promot(?:e|es|ed|ion)\b/i.test(note) ||
     /\bnot\s+(?:GATE\s*)?0\.2\.0-cloud\b[\s\S]{0,40}\bpromot(?:e|es|ed|ion)\b/i.test(
       note,
     ) ||
-    /\bnot\b[\s\S]{0,40}\bpromot(?:e|es|ed|ion)\b/i.test(note)
+    /\bnot\s+promot(?:e|es|ed|ion)\b/i.test(note)
   );
 }
 
