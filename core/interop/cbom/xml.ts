@@ -3,6 +3,8 @@
  * Covers JSON↔XML round-trip for CRI-emitted fields; not a full CycloneDX XML suite.
  * Official XSD pins: schemas/bom-1.6.xsd · schemas/bom-1.7.xsd (1.7.2 protocol
  * relatedCryptographicAssets alignment).
+ * CBOM-EX-009: parse oid, certificate serialNumber/certificateState/certificateExtension,
+ * and component version (serialize already emitted these).
  */
 
 import {
@@ -379,6 +381,34 @@ function parseSimpleTagList(
 }
 
 /**
+ * CBOM-EX-009 — restore repeating certificateState dropped by prior subset parse.
+ */
+function parseCertificateStates(
+  certXml: string,
+):
+  | NonNullable<
+      NonNullable<
+        NonNullable<CbomComponent["cryptoProperties"]>["certificateProperties"]
+      >["certificateState"]
+    >
+  | undefined {
+  const blocks = allBlocks(`<c>${certXml}</c>`, "certificateState");
+  if (blocks.length === 0) return undefined;
+  return blocks.map((b) => {
+    const state = textContent(`<s>${b}</s>`, "state");
+    const name = textContent(`<s>${b}</s>`, "name");
+    const description = textContent(`<s>${b}</s>`, "description");
+    const reason = textContent(`<s>${b}</s>`, "reason");
+    return {
+      ...(state ? { state } : {}),
+      ...(name ? { name } : {}),
+      ...(description ? { description } : {}),
+      ...(reason ? { reason } : {}),
+    };
+  });
+}
+
+/**
  * CBOM-EX-007 — restore protocol cipherSuites dropped by prior subset parse.
  */
 function parseCipherSuites(protoXml: string): CbomCipherSuite[] | undefined {
@@ -478,7 +508,11 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       }
       const cert = textContent(`<c>${cryptoBlock}</c>`, "certificateProperties");
       if (cert) {
+        // CBOM-EX-009: restore serialNumber / certificateExtension / certificateState
+        // that serialize already emitted but prior subset parse dropped.
+        const certificateState = parseCertificateStates(cert);
         cryptoProperties.certificateProperties = {
+          serialNumber: textContent(`<c>${cert}</c>`, "serialNumber"),
           subjectName: textContent(`<c>${cert}</c>`, "subjectName"),
           issuerName: textContent(`<c>${cert}</c>`, "issuerName"),
           notValidBefore: textContent(`<c>${cert}</c>`, "notValidBefore"),
@@ -496,6 +530,11 @@ export function parseCbomFromXml(xml: string): CbomDocument {
             `<c>${cert}</c>`,
             "certificateFileExtension",
           ),
+          certificateExtension: textContent(
+            `<c>${cert}</c>`,
+            "certificateExtension",
+          ),
+          ...(certificateState ? { certificateState } : {}),
           relatedCryptographicAssets: parseRelated(cert),
         };
       }
@@ -514,12 +553,23 @@ export function parseCbomFromXml(xml: string): CbomDocument {
             : {}),
         };
       }
+      // CBOM-EX-009: oid is serialized under cryptoProperties but was dropped on parse.
+      const oid = textContent(`<c>${cryptoBlock}</c>`, "oid");
+      if (oid) cryptoProperties.oid = oid;
     }
     const propsSection = textContent(block, "properties");
+    // CBOM-EX-009: component version only — strip nested cryptoProperties so
+    // protocolProperties.version is not mistaken for component.version.
+    const withoutCrypto = block.replace(
+      /<cryptoProperties\b[\s\S]*?<\/cryptoProperties>/,
+      "",
+    );
+    const version = textContent(withoutCrypto, "version");
     return {
       type,
       "bom-ref": bomRef,
       name,
+      ...(version ? { version } : {}),
       description,
       cryptoProperties,
       properties: propsSection ? parseProperties(propsSection) : undefined,
