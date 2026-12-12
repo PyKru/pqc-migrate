@@ -12,3 +12,4 @@
 - **L-CUSTODY-PANEL-VOCAB-INVENT-01** — panel-local invent: `GATE is|has been promoted` · `auto-replaces production certificates` · `production cert(s) auto-replaced` · `hardware cloud release ready`; claim-local clears.
 - **L-CUSTODY-PANEL-VOCAB-INVENT-02** — `GATE was|got promoted` · `auto replace production certificates` · `hardware-cloud release (is) ready`; claim-local clears.
 - **L-CUSTODY-PANEL-VOCAB-INVENT-03** — `GATE has got promoted` invent+THROW; claim-local clears.
+- **L-CUSTODY-PANEL-VOCAB-INVENT-04** — `GATE will be promoted` invent+THROW; claim-local clears.

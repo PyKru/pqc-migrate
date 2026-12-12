@@ -99,4 +99,20 @@ describe("custody honesty dashboard panel invent", () => {
       false,
     );
   });
+
+  it("L-CUSTODY-PANEL-VOCAB-INVENT-04: GATE will be promoted", () => {
+    const rows = ["GATE will be promoted"];
+    for (const row of rows) {
+      expect(noteClaimsCustodyPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertCustodyHonestyPanelSafe(
+          summarizeCustodyStatusResponse({ honestyBanners: [row] }),
+        ),
+        row,
+      ).toThrow(/invent banner/i);
+    }
+    expect(noteClaimsCustodyPanelInvent("never GATE will be promoted")).toBe(
+      false,
+    );
+  });
 });
