@@ -13,6 +13,7 @@ import {
   runDiscovery,
 } from "../../../../../discovery";
 import {
+  assertDiscoveryHonestyApiTexts,
   DEFAULT_RI_COLLECTORS,
   DISCOVERY_HONESTY_API_ID,
   DISCOVERY_HONESTY_BANNERS,
@@ -71,13 +72,23 @@ export async function POST(request: Request) {
     });
     assertDiscoveryRiBindingHonesty(result);
 
+    const honestyBanners = [
+      DISCOVERY_HONESTY_BANNERS.ri,
+      DISCOVERY_HONESTY_BANNERS.dualInventory,
+    ];
+    const limitations = [
+      "Local/offline Discovery→RI applicability binding only",
+      "Research trust remains quarantined unless independently elevated elsewhere",
+      "Risk feed annotations require authorizeRiFeed=YES (display only)",
+      "Does not merge Model A/B inventories (ADR 0002)",
+      "Not CONTINUOUS_INGESTION_READY; not org CONFIRMED; no remote adapters",
+    ];
+    assertDiscoveryHonestyApiTexts({ honestyBanners, limitations });
+
     return NextResponse.json({
       apiId: DISCOVERY_HONESTY_API_ID,
       surface: "discovery-ri",
-      honestyBanners: [
-        DISCOVERY_HONESTY_BANNERS.ri,
-        DISCOVERY_HONESTY_BANNERS.dualInventory,
-      ],
+      honestyBanners,
       bindingId: result.bindingId,
       mergesDualInventory: result.mergesDualInventory,
       promotesToConfirmed: result.promotesToConfirmed,
@@ -90,13 +101,7 @@ export async function POST(request: Request) {
       inventoryAssetCount: result.inventory.assets.length,
       determinationCount: result.determinations.length,
       authorizeRiFeedRequiredToken: AUTHORIZE_RI_RISK_ANNOTATION_FEED,
-      limitations: [
-        "Local/offline Discovery→RI applicability binding only",
-        "Research trust remains quarantined unless independently elevated elsewhere",
-        "Risk feed annotations require authorizeRiFeed=YES (display only)",
-        "Does not merge Model A/B inventories (ADR 0002)",
-        "Not CONTINUOUS_INGESTION_READY; not org CONFIRMED; no remote adapters",
-      ],
+      limitations,
       riAnnotations: result.riAnnotations,
       assessmentWithRiFeed: result.assessmentWithRiFeed ?? null,
       goldenPathId: result.goldenPath?.goldenPathId ?? null,

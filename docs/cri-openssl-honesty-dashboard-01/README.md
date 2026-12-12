@@ -1,0 +1,12 @@
+# CRI-OPENSSL-HONESTY-DASHBOARD-01 — R10 OpenSSL panel invent
+
+| Field | Value |
+|---|---|
+| Mission | Map OpenSSL probe HTTP surface into Control Center; fail-closed invent |
+| Module | `src/lib/openssl-honesty-dashboard.ts` |
+| Test | `npm run test:openssl-honesty-dashboard` |
+
+## Invent
+
+- OpenSSL provider SoT remains delegated for shared vocab.
+- **L-OPENSSL-PANEL-VOCAB-INVENT-01** — panel-local invent: `OpenSSL FIPS module is validated` · `oqsprovider changes dispatch` · `OpenSSL is the production PQC backend` · `default OpenSSL PQ execution enabled`; claim-local clears.

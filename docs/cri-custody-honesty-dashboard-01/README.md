@@ -1,0 +1,12 @@
+# CRI-CUSTODY-HONESTY-DASHBOARD-01 — R10 custody panel invent
+
+| Field | Value |
+|---|---|
+| Mission | Map custody HTTP surface into Control Center; fail-closed invent |
+| Module | `src/lib/custody-honesty-dashboard.ts` |
+| Test | `npm run test:custody-honesty-dashboard` |
+
+## Invent
+
+- Provider SoTs (SoftHSM / sealed / cloud-kms) remain delegated — SoftHSM≠hardware hold unchanged.
+- **L-CUSTODY-PANEL-VOCAB-INVENT-01** — panel-local invent: `GATE is|has been promoted` · `auto-replaces production certificates` · `production cert(s) auto-replaced` · `hardware cloud release ready`; claim-local clears.

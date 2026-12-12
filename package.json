@@ -118,6 +118,8 @@
     "test:discovery-ri-binding": "vitest run tests/integration/discovery-ri-binding.test.ts tests/unit/discovery-engine/discovery-ri-projection.test.ts tests/unit/discovery-engine/discovery-ri-binding-adversarial.test.ts tests/integration/discovery-ri-cli.test.ts",
     "test:discovery-honesty-api": "vitest run tests/unit/discovery-honesty-api.test.ts",
     "test:discovery-honesty-dashboard": "vitest run tests/unit/discovery-honesty-dashboard.test.ts",
+    "test:custody-honesty-dashboard": "vitest run tests/unit/custody-honesty-dashboard.test.ts",
+    "test:openssl-honesty-dashboard": "vitest run tests/unit/openssl-honesty-dashboard.test.ts",
     "test:assurance": "vitest run tests/integration/migration-assurance.test.ts",
     "test:assurance:adversarial": "vitest run tests/integration/migration-assurance-adversarial.test.ts",
     "test:assurance:p0": "vitest run tests/integration/migration-assurance-p0-remediation.test.ts",

@@ -1,0 +1,63 @@
+/**
+ * R10 custody honesty dashboard — panel-local invent beyond provider SoTs.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  assertCustodyHonestyPanelSafe,
+  noteClaimsCustodyPanelInvent,
+  summarizeCustodyStatusResponse,
+} from "../../src/lib/custody-honesty-dashboard";
+import { noteClaimsSoftHsmHardwareInvent } from "../../core/providers/softhsm-honesty";
+
+describe("custody honesty dashboard panel invent", () => {
+  it("L-CUSTODY-PANEL-VOCAB-INVENT-01: GATE/auto-replace/release-ready invent", () => {
+    const rows = [
+      "GATE is promoted",
+      "GATE has been promoted",
+      "auto-replaces production certificates",
+      "production certs auto-replaced",
+      "production cert auto-replaced",
+      "hardware cloud release ready",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsCustodyPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertCustodyHonestyPanelSafe(
+          summarizeCustodyStatusResponse({ honestyBanners: [row] }),
+        ),
+        row,
+      ).toThrow(/invent banner/i);
+    }
+    expect(noteClaimsCustodyPanelInvent("never GATE is promoted")).toBe(false);
+    expect(
+      noteClaimsCustodyPanelInvent("not hardware cloud release ready"),
+    ).toBe(false);
+    expect(() =>
+      assertCustodyHonestyPanelSafe(
+        summarizeCustodyStatusResponse({
+          honestyBanners: ["Local sealed SoftHSM mock only; not hardware"],
+          softHsm: { hardwareBacked: false },
+          sealedHsm: { hardwareBacked: false },
+          localSealedKms: { live: false },
+          cloudKms: { liveServiceVerified: false, gatePromoted: false },
+          fipsPosture: { wholeProductFips1403Claimed: false },
+          certTlsPolicy: { autoReplaceProductionCerts: false },
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("SoftHSM≠hardware hold retained via delegated SoT", () => {
+    expect(noteClaimsSoftHsmHardwareInvent("SoftHSM is hardware")).toBe(true);
+    expect(noteClaimsSoftHsmHardwareInvent("SoftHSM is not hardware")).toBe(
+      false,
+    );
+    expect(() =>
+      assertCustodyHonestyPanelSafe(
+        summarizeCustodyStatusResponse({
+          honestyBanners: ["SoftHSM is hardware"],
+        }),
+      ),
+    ).toThrow(/invent banner/i);
+  });
+});

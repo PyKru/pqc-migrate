@@ -8,6 +8,7 @@ import {
   runDiscovery,
 } from "../../../../../discovery";
 import {
+  assertDiscoveryHonestyApiTexts,
   DEFAULT_PLAN_COLLECTORS,
   DISCOVERY_HONESTY_API_ID,
   DISCOVERY_HONESTY_BANNERS,
@@ -58,14 +59,23 @@ export async function POST(request: Request) {
       riskPosture: postureResult.riskPosture,
     });
 
+    const honestyBanners = [
+      DISCOVERY_HONESTY_BANNERS.planning,
+      DISCOVERY_HONESTY_BANNERS.tlsDeclared,
+      DISCOVERY_HONESTY_BANNERS.dualInventory,
+    ];
+    const limitations = [
+      "Local/offline Discovery→CBOM→Assess→Plan spine only",
+      "Planning ≠ execution; no production mutation authorization",
+      "Does not merge Model A/B inventories (ADR 0002)",
+      "Not CONTINUOUS_INGESTION_READY; not org CONFIRMED; not live estate complete",
+    ];
+    assertDiscoveryHonestyApiTexts({ honestyBanners, limitations });
+
     return NextResponse.json({
       apiId: DISCOVERY_HONESTY_API_ID,
       surface: "discovery-plan",
-      honestyBanners: [
-        DISCOVERY_HONESTY_BANNERS.planning,
-        DISCOVERY_HONESTY_BANNERS.tlsDeclared,
-        DISCOVERY_HONESTY_BANNERS.dualInventory,
-      ],
+      honestyBanners,
       goldenPathId: result.goldenPathId,
       mergesDualInventory: result.mergesDualInventory,
       planningImpliesExecution: result.planningImpliesExecution,
@@ -75,12 +85,7 @@ export async function POST(request: Request) {
       inventoryAssetCount: result.inventory.assets.length,
       planWaveCount: result.plan.sequence.length,
       assessmentOrganizationScore: result.assessment.organizationScore,
-      limitations: [
-        "Local/offline Discovery→CBOM→Assess→Plan spine only",
-        "Planning ≠ execution; no production mutation authorization",
-        "Does not merge Model A/B inventories (ADR 0002)",
-        "Not CONTINUOUS_INGESTION_READY; not org CONFIRMED; not live estate complete",
-      ],
+      limitations,
       assessment: result.assessment,
       plan: result.plan,
     });

@@ -12,6 +12,11 @@ Planning ≠ execution · ADR 0002 non-merge · no READY · no org CONFIRMED · 
 
 Path containment uses `path.relative` boundary checks (not naive `startsWith(cwd)`), rejecting sibling absolute prefixes. Missing in-workspace roots fail-closed as **400** (`does not exist`) before collectors run (**L-PATH-ENOENT**). Reassess echoes `assessmentWithRiFeed` for parity with RI when exact `authorizeRiFeed=YES` (**L-FEED-BODY**).
 
+## Invent SoT
+
+- **L-API-INVENT-SOT** — empty API text surface soft-omits invent flags → THROW; plan/RI/reassess responses assert banners/limitations/note before emit.
+- **L-API-VOCAB-INVENT-01** — READY/CONFIRMED/execution/dual-inventory/live-estate free-text paraphrases invent+THROW; claim-local `not`/`never`/`do not`/`≠` clears.
+
 ## Example
 
 ```bash

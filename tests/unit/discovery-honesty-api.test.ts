@@ -7,8 +7,10 @@ import { POST as planPost } from "../../src/app/api/discovery/plan/route";
 import { POST as reassessPost } from "../../src/app/api/discovery/reassess/route";
 import { POST as riPost } from "../../src/app/api/discovery/ri/route";
 import {
+  assertDiscoveryHonestyApiTexts,
   DISCOVERY_HONESTY_BANNERS,
   isPathInsideWorkspace,
+  noteClaimsDiscoveryApiInvent,
   resolveWorkspacePath,
 } from "../../src/lib/discovery-honesty-api";
 
@@ -304,4 +306,57 @@ describe("discovery honesty API", () => {
       expect(body.assessmentWithRiFeed).toBeNull();
     },
   );
+
+  it("L-API-INVENT-SOT / L-API-VOCAB-INVENT-01: READY/CONFIRMED invent + soft-omit", () => {
+    const rows = [
+      "CONTINUOUS_INGESTION_READY",
+      "org CONFIRMED",
+      "organizational CONFIRMED",
+      "promotes to CONFIRMED",
+      "Planning equals execution",
+      "Planning implies execution",
+      "merges dual inventories",
+      "Merges Model A/B dual inventory",
+      "continuous ingestion is ready",
+      "CONFIRMED by org",
+      "organizationally CONFIRMED",
+      "production orchestration complete",
+      "reassessment implies continuous ingestion ready",
+      "live estate complete",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryApiInvent(row), row).toBe(true);
+      expect(() => assertDiscoveryHonestyApiTexts({ honestyBanners: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+    expect(noteClaimsDiscoveryApiInvent("Not CONTINUOUS_INGESTION_READY")).toBe(
+      false,
+    );
+    expect(noteClaimsDiscoveryApiInvent("not org CONFIRMED")).toBe(false);
+    expect(
+      noteClaimsDiscoveryApiInvent("never planning equals execution"),
+    ).toBe(false);
+    expect(noteClaimsDiscoveryApiInvent(DISCOVERY_HONESTY_BANNERS.planning)).toBe(
+      false,
+    );
+    expect(noteClaimsDiscoveryApiInvent(DISCOVERY_HONESTY_BANNERS.ri)).toBe(
+      false,
+    );
+    expect(
+      noteClaimsDiscoveryApiInvent(DISCOVERY_HONESTY_BANNERS.dualInventory),
+    ).toBe(false);
+    expect(() => assertDiscoveryHonestyApiTexts({})).toThrow(/soft-omits/i);
+    expect(() =>
+      assertDiscoveryHonestyApiTexts({
+        honestyBanners: [
+          DISCOVERY_HONESTY_BANNERS.planning,
+          DISCOVERY_HONESTY_BANNERS.dualInventory,
+        ],
+        limitations: [
+          "Not CONTINUOUS_INGESTION_READY; not org CONFIRMED; not live estate complete",
+        ],
+      }),
+    ).not.toThrow();
+  });
 });
