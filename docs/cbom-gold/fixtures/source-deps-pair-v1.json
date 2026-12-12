@@ -1,0 +1,52 @@
+{
+  "id": "source-deps-pair-v1",
+  "note": "CBOM-EX-010 synthetic Model B inventory seed — source-code + dependencies only. Wire assetType coarseness → algorithm; score namespaced props. Not tip-honesty APPROVED. Not live estate. Not runtime use invent.",
+  "assets": [
+    {
+      "assetId": "src-ex010",
+      "assetType": "source-reference",
+      "algorithm": "RSA-2048",
+      "roles": ["digital-signature"],
+      "discoverySources": ["source-code"],
+      "observationIds": ["obs-src-0"],
+      "observationKind": "PARSED_FROM_SOURCE",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 70,
+      "classificationReasons": ["cbom-ex-010-fixture"],
+      "relatedAssetIds": [],
+      "evidence": [
+        {
+          "collectorId": "source-code",
+          "sourceReference": "file:///lab/app/crypto/sign.ts",
+          "confidence": 0.55,
+          "confidenceBand": "static-source-pattern",
+          "observationKind": "PARSED_FROM_SOURCE",
+          "method": "static-partitioned-pattern"
+        }
+      ]
+    },
+    {
+      "assetId": "dep-ex010",
+      "assetType": "dependency",
+      "algorithm": "RSA:node-forge",
+      "roles": ["digital-signature"],
+      "discoverySources": ["dependencies"],
+      "observationIds": ["obs-dep-0"],
+      "observationKind": "INFERRED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 50,
+      "classificationReasons": ["cbom-ex-010-fixture"],
+      "relatedAssetIds": [],
+      "evidence": [
+        {
+          "collectorId": "dependencies",
+          "sourceReference": "file:///lab/app/package.json#node-forge",
+          "confidence": 0.4,
+          "confidenceBand": "manifest-dependency",
+          "observationKind": "INFERRED",
+          "method": "manifest-parse"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-005 / CBOM-EX-008 property-bag gold locks.
+ * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 property-bag gold locks.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -22,15 +22,17 @@ const REPO = path.resolve(
   "../../..",
 );
 
-describe("CBOM-EX-008 property-bag gold", () => {
+describe("CBOM-EX-010 property-bag gold", () => {
   it("seed fixtures and expectations exist for labeled collectors", () => {
     expect(CBOM_PROPERTY_BAG_COLLECTORS_SEEDED).toEqual([
       "certificates",
       "tls-endpoint",
       "ssh",
       "tls-config",
+      "source-code",
+      "dependencies",
     ]);
-    expect(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID).toBe("CBOM-EX-008");
+    expect(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID).toBe("CBOM-EX-010");
     for (const id of CBOM_PROPERTY_BAG_FIXTURE_IDS) {
       expect(
         existsSync(path.join(REPO, `docs/cbom-gold/fixtures/${id}.json`)),
@@ -74,6 +76,24 @@ describe("CBOM-EX-008 property-bag gold", () => {
     expect(cfg?.cryptoProperties?.assetType).toBe("algorithm");
   });
 
+  it("scores source-deps-pair-v1 wire coarseness (algorithm) with zero FN/FP", () => {
+    const report = scorePropertyBagGoldFixture(REPO, "source-deps-pair-v1");
+    expect(report.ok).toBe(true);
+    expect(report.findings.filter((f) => f.kind !== "tp")).toEqual([]);
+    const inv = expandPropertyBagInventory(
+      loadPropertyBagInventoryFixture(REPO, "source-deps-pair-v1"),
+    );
+    const doc = discoveryInventoryToCbom(inv);
+    const src = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:src-ex010",
+    );
+    const dep = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:dep-ex010",
+    );
+    expect(src?.cryptoProperties?.assetType).toBe("algorithm");
+    expect(dep?.cryptoProperties?.assetType).toBe("algorithm");
+  });
+
   it("assertPropertyBagGoldConsistent passes", () => {
     expect(() => assertPropertyBagGoldConsistent(REPO)).not.toThrow();
   });
@@ -101,9 +121,14 @@ describe("CBOM-EX-008 property-bag gold", () => {
     expect(sshCfg.scoringPath).toBe("B→wire");
     expect(sshCfg.collectorsCovered).toEqual(["ssh", "tls-config"]);
     expect(sshCfg.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
+
+    const srcDeps = loadPropertyBagExpectation(REPO, "source-deps-pair-v1");
+    expect(srcDeps.scoringPath).toBe("B→wire");
+    expect(srcDeps.collectorsCovered).toEqual(["source-code", "dependencies"]);
+    expect(srcDeps.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
   });
 
-  it("contract forbids inventing remaining collectors / real-discovery COLLECT-05", () => {
+  it("contract forbids inventing remaining collectors / real-discovery COLLECT-05 / runtime use", () => {
     const contract = readFileSync(
       path.join(REPO, "docs/cbom-gold/property-bag-contract.md"),
       "utf8",
@@ -113,5 +138,6 @@ describe("CBOM-EX-008 property-bag gold", () => {
     expect(contract).toMatch(/real-discovery-cbom/i);
     expect(contract).toContain("NOT_IMPLEMENTED");
     expect(contract).toMatch(/coarseness/i);
+    expect(contract).toMatch(/runtime/i);
   });
 });
