@@ -186,6 +186,24 @@ export function noteClaimsSealedCustodyInvent(
   ) {
     return true;
   }
+  // L-SEALED-VOCAB-NEARMISS-8: behaves/acts/operates similarly · is similar · similarly as · behaves similar.
+  if (
+    kind === "hsm-sealed" &&
+    (/\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:behaves|acts|operates)\s+similarly\s+to\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+      note,
+    ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+is\s+similar\s+to\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+        note,
+      ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:works|functions)\s+similarly\s+as\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+        note,
+      ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+behaves\s+similar\s+to\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+        note,
+      ))
+  ) {
+    return true;
+  }
   if (
     kind === "local-sealed-kms" &&
     (/\blocal-sealed-kms\s+is\s+(?:(?:a|an|the)\s+)?hardware(?:\s+HSM)?\b/i.test(

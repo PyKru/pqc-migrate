@@ -82,6 +82,24 @@ export function noteClaimsCloudKmsSoakInvent(note: string): boolean {
       note,
       /\bSoftHSM\s+acts\s+as\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i,
     ) ||
+    // L-SOAK-VOCAB-INVENT-03: GATE shall/is going to · SoftHSM will/shall act · behaves as · acts like.
+    hasUnnegatedInventMatch(note, /\bGATE\s+shall\s+be\s+promoted\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bGATE\s+is\s+going\s+to\s+be\s+promoted\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bSoftHSM\s+(?:will|shall)\s+act\s+as\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bSoftHSM\s+behaves\s+as\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bSoftHSM\s+acts\s+like\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i,
+    ) ||
     hasUnnegatedInventMatch(
       note,
       /\bsoak\s+(?:proves|proved|proves?\s+to\s+be)\s+production(?:\s+ready)?\b/i,
