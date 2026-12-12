@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 / CBOM-EX-012 / CBOM-EX-014 property-bag gold locks.
+ * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 / CBOM-EX-012 / CBOM-EX-014 / CBOM-EX-016 property-bag gold locks.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -22,7 +22,7 @@ const REPO = path.resolve(
   "../../..",
 );
 
-describe("CBOM-EX-014 property-bag gold", () => {
+describe("CBOM-EX-016 property-bag gold", () => {
   it("seed fixtures and expectations exist for labeled collectors", () => {
     expect(CBOM_PROPERTY_BAG_COLLECTORS_SEEDED).toEqual([
       "certificates",
@@ -36,7 +36,8 @@ describe("CBOM-EX-014 property-bag gold", () => {
       "pkcs12",
       "passive-network",
     ]);
-    expect(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID).toBe("CBOM-EX-014");
+    expect(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID).toBe("CBOM-EX-016");
+    expect(CBOM_PROPERTY_BAG_FIXTURE_IDS).toContain("collect05-multi-slot-v1");
     for (const id of CBOM_PROPERTY_BAG_FIXTURE_IDS) {
       expect(
         existsSync(path.join(REPO, `docs/cbom-gold/fixtures/${id}.json`)),
@@ -98,6 +99,25 @@ describe("CBOM-EX-014 property-bag gold", () => {
     expect(passive?.cryptoProperties?.assetType).toBe("protocol");
   });
 
+  it("scores collect05-multi-slot-v1 with evidenceCount=2 and zero FN/FP", () => {
+    const report = scorePropertyBagGoldFixture(REPO, "collect05-multi-slot-v1");
+    expect(report.ok).toBe(true);
+    expect(report.findings.filter((f) => f.kind !== "tp")).toEqual([]);
+    const inv = expandPropertyBagInventory(
+      loadPropertyBagInventoryFixture(REPO, "collect05-multi-slot-v1"),
+    );
+    const doc = discoveryInventoryToCbom(inv);
+    const cert = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:cert-ex016",
+    );
+    const props = Object.fromEntries(
+      (cert?.properties ?? []).map((p) => [p.name, p.value]),
+    );
+    expect(props["pqcmigrate:evidenceCount"]).toBe("2");
+    expect(props["pqcmigrate:evidence.0.collectorId"]).toBe("certificates");
+    expect(props["pqcmigrate:evidence.1.collectorId"]).toBe("pkcs12");
+  });
+
   it("assertPropertyBagGoldConsistent passes", () => {
     expect(() => assertPropertyBagGoldConsistent(REPO)).not.toThrow();
   });
@@ -150,6 +170,12 @@ describe("CBOM-EX-014 property-bag gold", () => {
       "passive-network",
     ]);
     expect(pkcsPassive.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
+
+    const multi = loadPropertyBagExpectation(REPO, "collect05-multi-slot-v1");
+    expect(multi.scoringPath).toBe("B→wire");
+    expect(multi.collectorsCovered).toEqual(["certificates", "pkcs12"]);
+    expect(multi.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
+    expect(multi.assets[0]?.minEvidenceSlots).toBe(2);
   });
 
   it("contract forbids inventing remaining collectors / nginx-tls / JWKS reopen / private keys / real-discovery COLLECT-05", () => {
@@ -166,5 +192,6 @@ describe("CBOM-EX-014 property-bag gold", () => {
     expect(contract).toMatch(/JWKS/i);
     expect(contract).toMatch(/private.?key/i);
     expect(contract).toMatch(/live capture|passive telemetry/i);
+    expect(contract).toMatch(/collect05-multi-slot|multi-slot/i);
   });
 });

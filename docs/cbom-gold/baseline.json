@@ -1,9 +1,9 @@
 {
-  "cycleId": "CBOM-EX-014",
+  "cycleId": "CBOM-EX-016",
   "mission": "CRI-CBOM-ENGINE-EXCELLENCE-01",
   "frozenAt": "2026-12-12",
-  "auditParentSha": "277ef25fdfe6bc4a3a3ca5d3885384a2f1f2ce51",
-  "note": "CBOM-EX-014: expand property-bag gold with pkcs12 + passive-network (public certBag only; local passive telemetry only; no JWKS reopen; never private-key export). Prior EX-012 apache+k8s retained. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only. No nginx-tls invent (collector absent).",
+  "auditParentSha": "030604d7f5a848bd54c52d379d7b21f35389e2c2",
+  "note": "CBOM-EX-016: add synthetic COLLECT-05 multi-slot property-bag gold (collect05-multi-slot-v1). Does not invent slots on living real-discovery-cbom. Prior EX-014 pkcs12+passive retained. JWKS gap retained (Phase 3 STOPPED). Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only.",
   "schema": {
     "defaultExportSpecVersion": "1.7",
     "schemaPin": "1.7.2",

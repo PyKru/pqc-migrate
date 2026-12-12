@@ -70,6 +70,8 @@ describe("CBOM gold baseline", () => {
     expect(contract).toContain("NOT APPROVED");
     expect(contract).toMatch(/no.*evidence\.\{i\}/i);
     expect(contract).toMatch(/private/i);
+    expect(contract).toMatch(/collect05-multi-slot-v1/);
+    expect(contract).toMatch(/real-discovery-cbom/);
     expect(CBOM_GOLD_NON_CLAIMS).toContain("not_real_discovery_collect05_complete");
   });
 

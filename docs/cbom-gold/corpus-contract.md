@@ -19,12 +19,12 @@ Gold metrics must declare which path they use. Mixing paths without labeling is 
 1. **Interop seed** — `docs/bench-04/fixtures/*` (7 living fixtures). Metrics + **full** `fixtureExpectations` bijection with `fixture-manifest.json` (closes L-PARTIAL-EXPECTATIONS).
 2. **Discovery accuracy seed** — `tests/fixtures/discovery-accuracy/v1/` (source/deps precision/recall only). **Not** CBOM field-fidelity gold.
 3. **Identity/evidence contract** — `docs/cbom-gold/identity-evidence-contract.md` (coverage rules; honest about `real-discovery-cbom` lacking COLLECT-05 slots).
-4. **Property-bag gold seed** — `docs/cbom-gold/fixtures/` + `expected/` for **`certificates` + `tls-endpoint` + `ssh` + `tls-config` + `source-code` + `dependencies` + `apache-tls` + `kubernetes-tls` + `pkcs12` + `passive-network`** (`property-bag-contract.md`; harness `bench/cbom-property-bag-gold.ts`). No `nginx-tls` invent (collector absent). JWKS property-bag gold remains gap (Phase 3 STOPPED).
+4. **Property-bag gold seed** — `docs/cbom-gold/fixtures/` + `expected/` for **`certificates` + `tls-endpoint` + `ssh` + `tls-config` + `source-code` + `dependencies` + `apache-tls` + `kubernetes-tls` + `pkcs12` + `passive-network` + synthetic `collect05-multi-slot-v1`** (`property-bag-contract.md`; harness `bench/cbom-property-bag-gold.ts`). No `nginx-tls` invent (collector absent). JWKS property-bag gold remains gap (Phase 3 STOPPED).
 
 ## Explicit gaps (do not invent)
 
 - Remaining collectors lack labeled **CBOM property-bag** gold (**jwks** only — Phase 3 STOPPED / no reopen).
-- `real-discovery-cbom` not yet a COLLECT-05 multi-slot gold fixture.
+- Living `real-discovery-cbom` still lacks COLLECT-05 slots (do not invent). Synthetic multi-slot gold is `collect05-multi-slot-v1` (EX-016).
 - Independent tooling compatibility remains **NE**.
 - Tip honesty land remains **NOT APPROVED**.
 
