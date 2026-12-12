@@ -26,4 +26,5 @@
 - **L-SEALED-VOCAB-NEARMISS-2** — `hsm-sealed/sealed custody is (a) hardware (HSM)` · `acts as / equals hardware` · article-tolerant hardware-backed.
 - **L-SEALED-VOCAB-NEARMISS-3** — `behaves as / == / equals a hardware` · `sealed custody acts as a hardware` · `local-sealed-kms is|acts|behaves as hardware`.
 - **L-SEALED-VOCAB-NEARMISS-4** — `hsm-sealed|sealed custody works|functions as hardware` invent.
+- **L-SEALED-VOCAB-NEARMISS-5** — `hsm-sealed|sealed custody works|functions like hardware` invent.
 - **L-CLI-PROBE** — `custody status` honesty flags locked in integration suite.
