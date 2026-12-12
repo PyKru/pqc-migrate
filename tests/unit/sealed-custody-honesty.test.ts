@@ -298,6 +298,47 @@ describe("Sealed custody honesty (R10)", () => {
     ).toBe(false);
   });
 
+  it("L-SEALED-NOTES-KIND-SOFT-OMIT: notes-only without kind fail-closes invent", () => {
+    const rows = [
+      "physical HSM ready",
+      "hsm-sealed serves as hardware",
+      "hsm-sealed is live",
+      "local-sealed-kms is live",
+    ];
+    for (const row of rows) {
+      expect(() =>
+        assertSealedCustodyHonesty({ notes: [row] } as never),
+        row,
+      ).toThrow(/invent/i);
+    }
+  });
+
+  it("L-SEALED-VOCAB-NEARMISS-2: hardware paraphrases invent", () => {
+    const rows = [
+      "hsm-sealed is hardware",
+      "hsm-sealed is a hardware HSM",
+      "hsm-sealed acts as hardware",
+      "sealed custody is hardware",
+      "hsm-sealed equals hardware",
+      "hsm-sealed is a hardware-backed token",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSealedCustodyInvent(row, "hsm-sealed"), row).toBe(true);
+      expect(() =>
+        assertSealedCustodyHonesty({
+          kind: "hsm-sealed",
+          hardwareBacked: false,
+          live: false,
+          liveServiceVerified: false,
+          wholeProductFips1403Claimed: false,
+          cloudVendor: false,
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+  });
+
   it("L-PANEL-BANNER-SOFTHSM-GAP: panel assert rejects SoftHSM invent banners", () => {
     const inventSoft = summarizeCustodyStatusResponse({
       honestyBanners: ["SoftHSM is hardware"],
