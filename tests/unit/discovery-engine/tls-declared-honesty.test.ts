@@ -234,4 +234,49 @@ describe("TLS declared-config honesty (R6)", () => {
       }),
     ).toThrow(/invent/i);
   });
+
+  it("L-TLS-VOCAB-NEARMISS: near-miss paraphrases invent", () => {
+    expect(noteClaimsTlsDeclaredInvent("TLS has been negotiated")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent("opened a certificate file")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent("opened the cert file")).toBe(true);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        notes: ["TLS has been negotiated"],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "apache-tls",
+        notes: ["opened a certificate file"],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        notes: ["opened the cert file"],
+      }),
+    ).toThrow(/invent/i);
+  });
+
+  it("L-TLS-CERT-ARTICLE-REGRESS / L-TLS-A-CERT-NEARMISS: article-optional cert invent", () => {
+    expect(noteClaimsTlsDeclaredInvent("opened certificate file")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent("opened a cert file")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent("opened the certificate file")).toBe(
+      true,
+    );
+    expect(noteClaimsTlsDeclaredInvent("opened cert file")).toBe(true);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        notes: ["opened certificate file"],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "apache-tls",
+        notes: ["opened a cert file"],
+      }),
+    ).toThrow(/invent/i);
+  });
 });

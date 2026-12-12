@@ -60,11 +60,14 @@ export type OpenSslHonestySurface = {
 
 /**
  * True when the invent match at `matchIndex` is immediately preceded by
- * claim-local `not` / `not a` / `≠` / `!=`.
+ * claim-local `not` / `not a` / `never` / `without` / `≠` / `!=` / hyphenated
+ * `not-` (occurrence-local; L-OPENSSL-ALT-NEGATION-VOCAB parity with TLS).
  */
 function matchLocallyNegated(note: string, matchIndex: number): boolean {
   const before = note.slice(0, matchIndex);
-  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|(?:≠|!=)\s*)$/i.test(before);
+  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|not-|(?:≠|!=)\s*)$/i.test(
+    before,
+  );
 }
 
 function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
@@ -112,7 +115,7 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bmodule\s+validated\s+under\s+FIPS\s*140-3\b/i,
+      /\bmodule\s+(?:is\s+)?validated\s+under\s+FIPS\s*140-3\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\bis\s+FIPS\s*140-3\b/i) ||
     hasUnnegatedInventMatch(note, /\bfips1403ModuleValidated\s*[:=]\s*true\b/i) ||
@@ -173,23 +176,23 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bOpenSSL\s+is\s+the\s+PQC\s+backend\b/i,
+      /\bOpenSSL\s+is\s+(?:the|our)\s+PQC\s+backend\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bML-KEM\s+runs\s+via\s+OpenSSL\b/i,
+      /\bML-(?:KEM|DSA)\s+runs\s+via\s+OpenSSL\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\busing\s+oqs-provider\s+for\s+PQ\s+execution\b/i,
+      /\busing\s+oqs[- ]?provider\s+for\s+PQ\s+execution\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bPQC\s+executed\s+by\s+OpenSSL\b/i,
+      /\bPQC\s+(?:is\s+)?executed\s+by\s+OpenSSL\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bOpenSSL\s+executes\s+PQC\b/i,
+      /\bOpenSSL\s+executes\s+(?:the\s+)?PQC\b/i,
     )
   ) {
     return true;

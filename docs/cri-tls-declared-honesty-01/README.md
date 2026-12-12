@@ -15,6 +15,8 @@
 - Invent assert: negotiated handshake / live K8s API / opened private keys / hardware HSM / `DIRECTLY_OBSERVED`
 - Occurrence-local negation includes `never` / `without` / hyphenated `not-` (**L-TLS-ALT-NEGATION-VOCAB**)
 - Residual positive paraphrases locked (**L-TLS-VOCAB-GAPS**: `TLS was negotiated`, `live K8s API`, `opened the certificate file`)
+- Near-miss positives locked (**L-TLS-VOCAB-NEARMISS**: `TLS has been negotiated`, `opened a certificate file`, `opened the cert file`)
+- Cert-file invent is article-optional (`opened certificate file`, `opened a cert file`) — **L-TLS-CERT-ARTICLE-REGRESS** / **L-TLS-A-CERT-NEARMISS**
 
 ## Non-claims
 

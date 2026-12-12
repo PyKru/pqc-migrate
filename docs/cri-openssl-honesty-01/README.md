@@ -15,9 +15,12 @@
 - Shared banners + occurrence-local invent assert (empty surface soft-omit rejected)
 - Control Center **OpenSSL probe (honesty)** panel
 
-## Hygiene (`CRI-OPENSSL-TLS-INVENT-HYGIENE-01`)
+## Hygiene (`CRI-OPENSSL-TLS-INVENT-HYGIENE-01` + `CRI-OPENSSL-TLS-INVENT-NEARMISS-01`)
 
 - **L-OPENSSL-VOCAB-GAPS** / **L-OPENSSL-OPTIN-TOKEN-SPLIT** / **L-OPENSSL-ASSERT-SOFT-OMIT** closed in invent SoT + suite.
+- **L-OPENSSL-ALT-NEGATION-VOCAB** — occurrence-local `never` / `without` / hyphenated `not-` (TLS parity).
+- **L-OPENSSL-VOCAB-NEARMISS** — near-miss paraphrases invent + suite locks.
+- **L-OPENSSL-ASSERT-PROBE-SUITE** — probe-shaped missing invent flags fail-closed in suite.
 
 ## Non-claims
 
