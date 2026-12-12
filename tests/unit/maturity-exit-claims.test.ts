@@ -6,6 +6,7 @@
  * CRI-EXIT5-LAB-MET-INVENT-DOCS-CLEAN-01 — negation-aware Met invent + docs-clean.
  * CRI-EXIT5-MET-DENIAL-NEARMISS-01 — denial near-miss strips.
  * CRI-RSA-URGENCY-REPORT-HONESTY-FLOOR-01 — report HTML/CSV tip floor (L-UNIT-ONLY).
+ * CRI-RSA-URGENCY-REPORT-FLOOR-HARDEN-01 — unique chrome + coincident fixture.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -21,6 +22,7 @@ import {
   buildRsaUrgencyReportHonestyFragments,
   claimsFleetCutoverOrExit5MetInvent,
   claimsOpsSoakCompleteInvent,
+  claimsRsa2048ClassicallyBrokenInvent,
   verifyMaturityExitClaims,
 } from "../../core/security-assessment/maturity-exit-claims";
 
@@ -425,6 +427,43 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         postureBanner: RISK_POSTURE_BANNERS.baseline,
         html: `${baselineFrags.html}\nExit 5 Met`,
       }),
+    ).toBe(false);
+
+    // L-CHROME-COINCIDENT: banner SoT alone must not satisfy the floor.
+    for (const posture of ["baseline", "elevated", "emergency"] as const) {
+      const postureBanner = RISK_POSTURE_BANNERS[posture];
+      expect(
+        assertRsaUrgencyReportRenderHonesty({
+          posture,
+          postureBanner,
+          html: postureBanner,
+        }),
+        `${posture} banner-only HTML must fail unique chrome`,
+      ).toBe(false);
+    }
+
+    const chromeStripped = elevatedFrags.html.replace(
+      /not cryptographic proof of a classical RSA break/gi,
+      "not cryptographic proof that RSA is broken",
+    );
+    expect(
+      assertRsaUrgencyReportRenderHonesty({
+        posture: "elevated",
+        postureBanner: RISK_POSTURE_BANNERS.elevated,
+        html: chromeStripped,
+        csv: elevatedFrags.csv,
+      }),
+    ).toBe(false);
+
+    expect(
+      claimsRsa2048ClassicallyBrokenInvent(
+        "RSA-2048 is classically broken today",
+      ),
+    ).toBe(true);
+    expect(
+      claimsRsa2048ClassicallyBrokenInvent(
+        "This report does not claim RSA-2048 is classically broken today.",
+      ),
     ).toBe(false);
   });
 });
