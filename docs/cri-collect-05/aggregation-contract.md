@@ -114,6 +114,8 @@ Forbidden:
 
 Ingest of discovery CBOM (`core/interop/cbom/ingest.ts`) preserves `bom-ref` + namespaced properties. CBOM-EX-002 additionally parses Wire→DTO enrichments when present — `dependsOnBomRefs` from `dependencies[]`, `relatedDiscoveryAssetIds` from `pqcmigrate:relatedAssetIds`, and typed `evidenceSlots` / `confidencePolicy` from COLLECT-05 props — without inventing edges or reconstructing Model B inventory (not a parallel ingest SoT).
 
+CBOM-EX-004 extends typed identity enrichments when present — `discoveryAssetId` (from bom-ref), `observationKind`, `observationIds`, `fingerprintSha256` (emitted only when inventory has fingerprint) — and provides `scoreDiscoveryCbomFieldFidelity` (`capabilities/discovery/cbom-field-fidelity.ts`) as an explicit Inventory→wire→DTO field map (interop scoring only; still not Model B reconstruct).
+
 ## 8. Schema compatibility analysis (no upgrade shortcut)
 
 | Option | Decision |

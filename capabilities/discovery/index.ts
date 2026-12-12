@@ -164,6 +164,15 @@ export {
   sortByBomRef,
 } from "./cbom-aggregation";
 export type { OrderedEvidence } from "./cbom-aggregation";
+export {
+  CBOM_FIELD_FIDELITY_CYCLE_ID,
+  scoreDiscoveryCbomFieldFidelity,
+} from "./cbom-field-fidelity";
+export type {
+  CbomFieldFidelityAxis,
+  CbomFieldFidelityFinding,
+  CbomFieldFidelityReport,
+} from "./cbom-field-fidelity";
 
 /** B40 leaf extract — multi-collector orchestration (local-first; no silent upload). */
 export { listCollectors, runDiscovery } from "./orchestrator";

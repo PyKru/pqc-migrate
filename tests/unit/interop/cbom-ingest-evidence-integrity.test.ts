@@ -202,6 +202,12 @@ describe("CBOM-EX-002 evidence integrity Wire→DTO", () => {
     expect(cert?.properties.some((p) => p.name === "pqcmigrate:confidence")).toBe(
       false,
     );
+
+    // CBOM-EX-004 identity enrichments (typed Wire→DTO).
+    expect(cert?.discoveryAssetId).toBe("cert-asset-ex002");
+    expect(svc?.discoveryAssetId).toBe("svc-asset-ex002");
+    expect(cert?.observationKind).toBeDefined();
+    expect(cert?.observationIds?.length).toBeGreaterThan(0);
   });
 
   it("does not invent dependsOn when document has no dependencies edges", () => {

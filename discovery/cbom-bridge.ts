@@ -10,9 +10,19 @@ export {
   CBOM_AGGREGATION_CONTRACT_ID,
   CBOM_CONFIDENCE_POLICY,
   emitEvidenceProperties,
+  emitRelatedAssetIdProperties,
   evidenceBackedDependsOn,
   evidenceSortKey,
   orderEvidenceRows,
   sortByBomRef,
 } from "../capabilities/discovery/cbom-aggregation";
 export type { OrderedEvidence } from "../capabilities/discovery/cbom-aggregation";
+export {
+  CBOM_FIELD_FIDELITY_CYCLE_ID,
+  scoreDiscoveryCbomFieldFidelity,
+} from "../capabilities/discovery/cbom-field-fidelity";
+export type {
+  CbomFieldFidelityAxis,
+  CbomFieldFidelityFinding,
+  CbomFieldFidelityReport,
+} from "../capabilities/discovery/cbom-field-fidelity";

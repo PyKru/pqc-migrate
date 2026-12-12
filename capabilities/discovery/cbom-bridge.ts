@@ -211,6 +211,14 @@ function assetToComponent(
   // CBOM-EX-002: evidence-backed relatedAssetIds as namespaced prop (Wire→DTO).
   props.push(...emitRelatedAssetIdProperties(asset.relatedAssetIds));
 
+  // CBOM-EX-004: emit fingerprint only when inventory has material identity.
+  if (asset.fingerprintSha256) {
+    props.push({
+      name: "pqcmigrate:fingerprintSha256",
+      value: asset.fingerprintSha256,
+    });
+  }
+
   // CRI-COLLECT-05: emit ALL evidence rows (bridged + unbridged). No first-row
   // break; no Math.max confidence elevation; no silent discard.
   const ordered = orderEvidenceRows(asset);
