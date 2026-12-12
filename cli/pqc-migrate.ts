@@ -299,6 +299,7 @@ async function main() {
       oqsDetectionChangesDispatch: probe.oqsDetectionChangesDispatch,
       executedThroughOpenSsl: false,
       openSslPqExecOptIn: false,
+      wholeProductFips1403Claimed: false,
       notes: probe.notes,
     });
     for (const line of openSslHonestyBanners()) {

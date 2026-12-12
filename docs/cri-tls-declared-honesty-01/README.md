@@ -13,6 +13,8 @@
 - Metadata: `declaredConfigOnly=true` · `negotiatedTlsAsserted=false` · `liveK8sApiAsserted=false` · `certOrKeyPathsOpened=false`
 - Plan/reassess honesty banner: `DISCOVERY_HONESTY_BANNERS.tlsDeclared`
 - Invent assert: negotiated handshake / live K8s API / opened private keys / hardware HSM / `DIRECTLY_OBSERVED`
+- Occurrence-local negation includes `never` / `without` / hyphenated `not-` (**L-TLS-ALT-NEGATION-VOCAB**)
+- Residual positive paraphrases locked (**L-TLS-VOCAB-GAPS**: `TLS was negotiated`, `live K8s API`, `opened the certificate file`)
 
 ## Non-claims
 

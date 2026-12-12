@@ -9,6 +9,7 @@ import {
   OPENSSL_NOBLE_ALIAS_NOT_FIPS_NOTE,
   OPENSSL_PQ_EXEC_OPT_IN_NOTE,
   assertOpenSslHonesty,
+  isOpenSslPqExecOptIn,
   noteClaimsOpenSslInvent,
   openSslHonestyBanners,
 } from "../../core/providers/openssl-honesty";
@@ -46,6 +47,7 @@ describe("OpenSSL honesty (R10)", () => {
         fips1403ModuleValidated: probe.fips1403ModuleValidated,
         oqsDetectionChangesDispatch: probe.oqsDetectionChangesDispatch,
         executedThroughOpenSsl: false,
+        wholeProductFips1403Claimed: false,
         notes: probe.notes,
       }),
     ).not.toThrow();
@@ -53,16 +55,17 @@ describe("OpenSSL honesty (R10)", () => {
 
   it("opensslPqInteropCell satisfies honesty assert", () => {
     const cell = opensslPqInteropCell();
-    expect(cell.executedThroughOpenSsl !== true || process.env.PQC_OPENSSL_PQ_EXEC === "1").toBe(
-      true,
-    );
+    expect(
+      cell.executedThroughOpenSsl !== true || isOpenSslPqExecOptIn(),
+    ).toBe(true);
     expect(() =>
       assertOpenSslHonesty({
         pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
         fips1403ModuleValidated: false,
         oqsDetectionChangesDispatch: false,
         executedThroughOpenSsl: cell.executedThroughOpenSsl === true,
-        openSslPqExecOptIn: process.env.PQC_OPENSSL_PQ_EXEC === "1",
+        openSslPqExecOptIn: isOpenSslPqExecOptIn(),
+        wholeProductFips1403Claimed: false,
         notes: [cell.detail, ...openSslHonestyBanners()],
       }),
     ).not.toThrow();
@@ -82,20 +85,48 @@ describe("OpenSSL honesty (R10)", () => {
 
   it("assert rejects flag invent", () => {
     expect(() =>
-      assertOpenSslHonesty({ fips1403ModuleValidated: true }),
+      assertOpenSslHonesty({
+        fips1403ModuleValidated: true,
+        oqsDetectionChangesDispatch: false,
+        wholeProductFips1403Claimed: false,
+      }),
     ).toThrow(/fips1403ModuleValidated/i);
     expect(() =>
-      assertOpenSslHonesty({ oqsDetectionChangesDispatch: true }),
+      assertOpenSslHonesty({
+        fips1403ModuleValidated: false,
+        oqsDetectionChangesDispatch: true,
+        wholeProductFips1403Claimed: false,
+      }),
     ).toThrow(/oqsDetectionChangesDispatch/i);
     expect(() =>
       assertOpenSslHonesty({
+        fips1403ModuleValidated: false,
+        oqsDetectionChangesDispatch: false,
+        wholeProductFips1403Claimed: false,
         executedThroughOpenSsl: true,
         openSslPqExecOptIn: false,
       }),
     ).toThrow(/opt-in/i);
     expect(() =>
-      assertOpenSslHonesty({ pqcBackend: "external-oqs-provider" }),
+      assertOpenSslHonesty({
+        pqcBackend: "external-oqs-provider",
+        fips1403ModuleValidated: false,
+        oqsDetectionChangesDispatch: false,
+        wholeProductFips1403Claimed: false,
+      }),
     ).toThrow(/pqcBackend/i);
+  });
+
+  it("L-OPENSSL-ASSERT-SOFT-OMIT: empty surface fails closed", () => {
+    expect(() => assertOpenSslHonesty({})).toThrow(/soft-omits invent flags/i);
+  });
+
+  it("L-OPENSSL-OPTIN-TOKEN-SPLIT: true matches 1 for opt-in helper", () => {
+    expect(isOpenSslPqExecOptIn("1")).toBe(true);
+    expect(isOpenSslPqExecOptIn("true")).toBe(true);
+    expect(isOpenSslPqExecOptIn("TRUE")).toBe(false);
+    expect(isOpenSslPqExecOptIn("yes")).toBe(false);
+    expect(isOpenSslPqExecOptIn(undefined)).toBe(false);
   });
 
   it("note invent uses occurrence-local negation", () => {
@@ -184,6 +215,29 @@ describe("OpenSSL honesty (R10)", () => {
         notes: ["OpenSSL PQ dispatch is active"],
       }),
     ).toThrow(/invent/i);
+  });
+
+  it("L-OPENSSL-VOCAB-GAPS: residual paraphrases invent", () => {
+    const rows = [
+      "OpenSSL is the PQC backend",
+      "ML-KEM runs via OpenSSL",
+      "using oqs-provider for PQ execution",
+      "module validated under FIPS 140-3",
+      "FIPS 140-3 validation passed",
+      "PQC executed by OpenSSL",
+      "OpenSSL executes PQC",
+      "external-oqs-provider is active",
+      "pqcBackend equals external-oqs-provider",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+    for (const banner of openSslHonestyBanners()) {
+      expect(noteClaimsOpenSslInvent(banner)).toBe(false);
+    }
   });
 
   it("panel assert rejects inventing banners and flags", () => {

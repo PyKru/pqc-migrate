@@ -2,7 +2,7 @@
  * Optional OpenSSL oqs-provider *execution* path.
  *
  * Detection ≠ execution. Default dispatch remains noble.
- * Opt-in: set PQC_OPENSSL_PQ_EXEC=1 when oqs-provider is installed.
+ * Opt-in: set PQC_OPENSSL_PQ_EXEC=1 or true when oqs-provider is installed.
  * Requires OpenSSL ≥ 3.4 for `pkeyutl -encap/-decap`.
  */
 import { spawnSync } from "node:child_process";
@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { detectOpenSslPqModule } from "../../providers/openssl-pq-detect";
+import { isOpenSslPqExecOptIn } from "../../providers/openssl-honesty";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import type { ProviderLifecycleStatus } from "./types";
 
@@ -78,9 +79,7 @@ function kemAlgorithms(): string[] {
  */
 export function evaluateOpenSslOqsExecution(): OpenSslOqsExecutionReport {
   const notes: string[] = [];
-  const optIn =
-    process.env.PQC_OPENSSL_PQ_EXEC === "1" ||
-    process.env.PQC_OPENSSL_PQ_EXEC === "true";
+  const optIn = isOpenSslPqExecOptIn();
 
   const ver = runOpenSsl(["version"]);
   if (!ver.ok) {

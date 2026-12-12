@@ -39,6 +39,7 @@ import type { ProviderLifecycleStatus } from "../interop/external/types";
 import {
   CRI_OPENSSL_HONESTY_ID,
   assertOpenSslHonesty,
+  isOpenSslPqExecOptIn,
   openSslHonestyBanners,
 } from "./openssl-honesty";
 
@@ -47,6 +48,7 @@ export {
   CRI_OPENSSL_HONESTY_ID,
   openSslHonestyBanners,
   assertOpenSslHonesty,
+  isOpenSslPqExecOptIn,
 } from "./openssl-honesty";
 
 /**
@@ -286,7 +288,8 @@ export function opensslPqInteropCell(): OpenSslPqInteropCell {
     fips1403ModuleValidated: false,
     oqsDetectionChangesDispatch: false,
     executedThroughOpenSsl: cell.executedThroughOpenSsl === true,
-    openSslPqExecOptIn: process.env.PQC_OPENSSL_PQ_EXEC === "1",
+    openSslPqExecOptIn: isOpenSslPqExecOptIn(),
+    wholeProductFips1403Claimed: false,
     notes: [cell.detail, ...openSslHonestyBanners()],
   });
   return cell;

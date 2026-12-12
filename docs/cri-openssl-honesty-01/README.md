@@ -11,9 +11,13 @@
 
 - `pqcBackend=noble-post-quantum` (legacy alias `noble-fips-algorithms` ≠ FIPS 140-3)
 - `fips1403ModuleValidated=false` · `oqsDetectionChangesDispatch=false`
-- `executedThroughOpenSsl` only with `PQC_OPENSSL_PQ_EXEC=1`
-- Shared banners + occurrence-local invent assert
+- `executedThroughOpenSsl` only with `PQC_OPENSSL_PQ_EXEC=1` or `true` (shared `isOpenSslPqExecOptIn`)
+- Shared banners + occurrence-local invent assert (empty surface soft-omit rejected)
 - Control Center **OpenSSL probe (honesty)** panel
+
+## Hygiene (`CRI-OPENSSL-TLS-INVENT-HYGIENE-01`)
+
+- **L-OPENSSL-VOCAB-GAPS** / **L-OPENSSL-OPTIN-TOKEN-SPLIT** / **L-OPENSSL-ASSERT-SOFT-OMIT** closed in invent SoT + suite.
 
 ## Non-claims
 

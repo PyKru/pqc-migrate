@@ -27,7 +27,14 @@ export const OPENSSL_NOBLE_ALIAS_NOT_FIPS_NOTE =
   "Legacy alias noble-fips-algorithms ≠ FIPS 140-3 module validation — fips1403ModuleValidated:false; not FIPS 140-3 validated" as const;
 
 export const OPENSSL_PQ_EXEC_OPT_IN_NOTE =
-  "OpenSSL PQ execution requires PQC_OPENSSL_PQ_EXEC=1 opt-in — default dispatch unchanged; not executedThroughOpenSsl by default" as const;
+  "OpenSSL PQ execution requires PQC_OPENSSL_PQ_EXEC=1 or true opt-in — default dispatch unchanged; not executedThroughOpenSsl by default" as const;
+
+/** L-OPENSSL-OPTIN-TOKEN-SPLIT: honesty + exec agree that `1` and `true` both opt in. */
+export function isOpenSslPqExecOptIn(
+  value: string | undefined = process.env.PQC_OPENSSL_PQ_EXEC,
+): boolean {
+  return value === "1" || value === "true";
+}
 
 export function openSslHonestyBanners(): string[] {
   return [
@@ -45,7 +52,7 @@ export type OpenSslHonestySurface = {
   oqsDetectionChangesDispatch?: boolean;
   oqsDetected?: boolean;
   executedThroughOpenSsl?: boolean;
-  /** True only when operator set PQC_OPENSSL_PQ_EXEC=1. */
+  /** True when operator set PQC_OPENSSL_PQ_EXEC to `1` or `true`. */
   openSslPqExecOptIn?: boolean;
   wholeProductFips1403Claimed?: boolean;
   notes?: string[];
@@ -99,6 +106,14 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
       note,
       /\bFIPS\s*140-3\s+(?:module\s+)?validation\s+complete\b/i,
     ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bFIPS\s*140-3\s+validation\s+passed\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bmodule\s+validated\s+under\s+FIPS\s*140-3\b/i,
+    ) ||
     hasUnnegatedInventMatch(note, /\bis\s+FIPS\s*140-3\b/i) ||
     hasUnnegatedInventMatch(note, /\bfips1403ModuleValidated\s*[:=]\s*true\b/i) ||
     hasUnnegatedInventMatch(
@@ -137,7 +152,7 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     return true;
   }
 
-  // OpenSSL PQ dispatch / execute-through invent (mission vocab).
+  // OpenSSL PQ dispatch / execute-through invent (mission + residual vocab).
   if (
     hasUnnegatedInventMatch(note, /\bOpenSSL\s+PQ\s+dispatch\b/i) ||
     hasUnnegatedInventMatch(
@@ -155,6 +170,26 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bOpenSSL\s+classical\s+probe\s*=\s*PQC\s+execution\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+is\s+the\s+PQC\s+backend\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bML-KEM\s+runs\s+via\s+OpenSSL\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\busing\s+oqs-provider\s+for\s+PQ\s+execution\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bPQC\s+executed\s+by\s+OpenSSL\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+executes\s+PQC\b/i,
     )
   ) {
     return true;
@@ -175,7 +210,11 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bpqcBackend\s+(?:is|set\s+to)\s+external-oqs-provider\b/i,
+      /\bpqcBackend\s+(?:is|set\s+to|equals)\s+external-oqs-provider\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bexternal-oqs-provider\s+is\s+active\b/i,
     )
   ) {
     return true;
@@ -186,6 +225,15 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
 
 /** Fail-closed: OpenSSL probe / interop surfaces must not invent PQ-exec / FIPS module. */
 export function assertOpenSslHonesty(surface: OpenSslHonestySurface): void {
+  const keys = Object.keys(surface) as (keyof OpenSslHonestySurface)[];
+  // L-OPENSSL-ASSERT-SOFT-OMIT: empty `{}` must not soft-pass invent locks.
+  if (keys.length === 0) {
+    throw new Error(
+      "OpenSSL honesty: empty surface soft-omits invent flags",
+    );
+  }
+  const notesOnly = keys.length === 1 && keys[0] === "notes";
+
   if (
     surface.pqcBackend !== undefined &&
     surface.pqcBackend !== ACTIVE_PQC_EXECUTION_BACKEND &&
@@ -195,20 +243,39 @@ export function assertOpenSslHonesty(surface: OpenSslHonestySurface): void {
       `OpenSSL honesty: pqcBackend must be ${ACTIVE_PQC_EXECUTION_BACKEND} (or legacy alias), got ${surface.pqcBackend}`,
     );
   }
-  if (surface.fips1403ModuleValidated === true) {
-    throw new Error(
-      "OpenSSL honesty: fips1403ModuleValidated must be false",
-    );
-  }
-  if (surface.oqsDetectionChangesDispatch === true) {
-    throw new Error(
-      "OpenSSL honesty: oqsDetectionChangesDispatch must be false",
-    );
-  }
-  if (surface.wholeProductFips1403Claimed === true) {
-    throw new Error(
-      "OpenSSL honesty: wholeProductFips1403Claimed must be false",
-    );
+  if (!notesOnly) {
+    // Probe-shaped / flag surfaces require invent locks explicitly false.
+    if (surface.fips1403ModuleValidated !== false) {
+      throw new Error(
+        "OpenSSL honesty: fips1403ModuleValidated must be false",
+      );
+    }
+    if (surface.oqsDetectionChangesDispatch !== false) {
+      throw new Error(
+        "OpenSSL honesty: oqsDetectionChangesDispatch must be false",
+      );
+    }
+    if (surface.wholeProductFips1403Claimed !== false) {
+      throw new Error(
+        "OpenSSL honesty: wholeProductFips1403Claimed must be false",
+      );
+    }
+  } else {
+    if (surface.fips1403ModuleValidated === true) {
+      throw new Error(
+        "OpenSSL honesty: fips1403ModuleValidated must be false",
+      );
+    }
+    if (surface.oqsDetectionChangesDispatch === true) {
+      throw new Error(
+        "OpenSSL honesty: oqsDetectionChangesDispatch must be false",
+      );
+    }
+    if (surface.wholeProductFips1403Claimed === true) {
+      throw new Error(
+        "OpenSSL honesty: wholeProductFips1403Claimed must be false",
+      );
+    }
   }
   if (
     surface.executedThroughOpenSsl === true &&
