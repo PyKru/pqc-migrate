@@ -13,3 +13,10 @@
 Local reassessment ≠ continuous ingestion · never emits `CONTINUOUS_INGESTION_READY` · not production scale · ADR 0002 non-merge · planning ≠ execution · no remotes · no org CONFIRMED.
 
 Optional `--include-ri` / `includeRi: true` reuses R2 binding; risk feed still requires exact `--authorize-ri-feed YES` / `authorizeRiFeed: "YES"`. Soft tokens (`yes`, `Yes`, …) stay unauthorized.
+
+## Hygiene (`CRI-DISCOVERY-REASSESS-HYGIENE-01`)
+
+- **L-FEED-BODY:** HTTP + CLI reassess JSON echo `assessmentWithRiFeed` (parity with `POST /api/discovery/ri`) when exact YES authorizes the display-only feed; otherwise `null`.
+- **L-PATH-ENOENT:** Missing in-workspace roots fail as **400** via shared `resolveWorkspacePath` (not 500 from `runDiscovery`).
+- **L-REASSESS-HTTP-COV:** Reassess HTTP suite covers empty collectors, sibling-prefix, and `/tmp` escape like plan.
+- **L-CC-YES:** Control Center default **Discovery reassess (honesty)** stays unauthorized; **Discovery reassess + YES feed (honesty)** sends exact `authorizeRiFeed: "YES"`.

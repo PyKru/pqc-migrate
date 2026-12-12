@@ -297,6 +297,35 @@ export function ControlCenter() {
     });
   };
 
+  /** L-CC-YES: explicit exact-YES feed path; default reassess button stays unauthorized. */
+  const runDiscoveryReassessHonestyWithYesFeed = () => {
+    startTransition(async () => {
+      try {
+        const data = await api<Parameters<
+          typeof summarizeDiscoveryReassessResponse
+        >[0]>("/api/discovery/reassess", {
+          method: "POST",
+          body: JSON.stringify(
+            buildDiscoveryReassessRequestBody({
+              includeRi: true,
+              authorizeRiFeed: "YES",
+            }),
+          ),
+        });
+        const panel = summarizeDiscoveryReassessResponse(data);
+        assertDiscoveryHonestyPanelSafe(panel);
+        setReassessHonesty(panel);
+        setError(null);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Discovery reassess YES-feed honesty failed",
+        );
+      }
+    });
+  };
+
   const runCustodyHonesty = () => {
     startTransition(async () => {
       try {
@@ -904,6 +933,14 @@ export function ControlCenter() {
                 </Button>
                 <Button
                   variant="outline"
+                  onClick={runDiscoveryReassessHonestyWithYesFeed}
+                  disabled={pending}
+                  title="authorizeRiFeed exact token YES — display-only RI feed; never READY/CONFIRMED"
+                >
+                  Discovery reassess + YES feed (honesty)
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={runCustodyHonesty}
                   disabled={pending}
                 >
@@ -999,12 +1036,20 @@ export function ControlCenter() {
                     includeRi={String(reassessHonesty.includeRi)} · riBindingId=
                     {String(reassessHonesty.riBindingId)} · riskFeedAuthorized=
                     {String(reassessHonesty.riskFeedAuthorized)} (exact YES only)
-                    · continuousIngestionReady=
+                    · riFeedAttached=
+                    {String(reassessHonesty.riFeedAttached)} ·
+                    continuousIngestionReady=
                     {String(reassessHonesty.continuousIngestionReady)} ·
                     reassessmentImpliesIngestionReady=
                     {String(reassessHonesty.reassessmentImpliesIngestionReady)} ·
                     forbidden={reassessHonesty.forbiddenReadinessToken}
                   </p>
+                  {reassessHonesty.riFeedDisclaimer ? (
+                    <p className="text-xs text-[var(--slate-soft)]">
+                      Feed disclaimer (display-only):{" "}
+                      {reassessHonesty.riFeedDisclaimer}
+                    </p>
+                  ) : null}
                   <ul className="space-y-1 text-xs text-[var(--slate-soft)]">
                     {reassessHonesty.limitations.map((line) => (
                       <li key={line}>· {line}</li>

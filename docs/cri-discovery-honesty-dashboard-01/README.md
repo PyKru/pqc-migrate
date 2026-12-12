@@ -18,4 +18,5 @@ Legacy Model A `POST /api/discover` (sample-estate) remains available; path cont
 1. Open dashboard `/` → **Find risk**.
 2. **Discovery plan (honesty)** → banners + golden-path counts from R1 bridge.
 3. **Discovery RI (honesty)** → quarantined RI binding locks; feed default-off.
-4. **Discovery reassess (honesty)** → local reassess cycle banners + anti-READY locks; optional RI via `includeRi` without inventing ingestion readiness.
+4. **Discovery reassess (honesty)** → local reassess cycle banners + anti-READY locks; `includeRi` without inventing ingestion readiness; feed stays unauthorized (default omits token).
+5. **Discovery reassess + YES feed (honesty)** → same surface with exact `authorizeRiFeed: "YES"` (**L-CC-YES**); shows `riskFeedAuthorized=true` + display-only feed disclaimer; never READY/CONFIRMED.

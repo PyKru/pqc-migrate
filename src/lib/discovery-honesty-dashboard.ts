@@ -50,6 +50,10 @@ export type DiscoveryHonestyReassessPanel = {
   includeRi: boolean;
   riBindingId: string | null;
   riskFeedAuthorized: boolean;
+  /** L-FEED-BODY: display-only; true when assessmentWithRiFeed payload present. */
+  riFeedAttached: boolean;
+  /** Disclaimer snippet from assessmentWithRiFeed when attached; never invents READY. */
+  riFeedDisclaimer: string | null;
   continuousIngestionReady: boolean;
   reassessmentImpliesIngestionReady: boolean;
   organizationalConfirmed: boolean;
@@ -101,6 +105,11 @@ export type DiscoveryReassessApiResponse = {
   includeRi?: boolean;
   riBindingId?: string | null;
   riskFeedAuthorized?: boolean;
+  /** L-FEED-BODY parity with RI HTTP — display-only AssessmentReport or null. */
+  assessmentWithRiFeed?: {
+    disclaimer?: string;
+    [key: string]: unknown;
+  } | null;
   continuousIngestionReady?: boolean;
   reassessmentImpliesIngestionReady?: boolean;
   organizationalConfirmed?: boolean;
@@ -214,6 +223,12 @@ export function summarizeDiscoveryRiResponse(
 export function summarizeDiscoveryReassessResponse(
   data: DiscoveryReassessApiResponse,
 ): DiscoveryHonestyReassessPanel {
+  const feed = data.assessmentWithRiFeed ?? null;
+  const riFeedAttached = feed != null && typeof feed === "object";
+  const riFeedDisclaimer =
+    riFeedAttached && typeof feed.disclaimer === "string"
+      ? feed.disclaimer
+      : null;
   return {
     surface: "discovery-reassess",
     honestyBanners: [...(data.honestyBanners ?? [])],
@@ -228,6 +243,8 @@ export function summarizeDiscoveryReassessResponse(
     includeRi: data.includeRi === true,
     riBindingId: data.riBindingId ?? null,
     riskFeedAuthorized: data.riskFeedAuthorized === true,
+    riFeedAttached,
+    riFeedDisclaimer,
     continuousIngestionReady: data.continuousIngestionReady === true,
     reassessmentImpliesIngestionReady:
       data.reassessmentImpliesIngestionReady === true,
