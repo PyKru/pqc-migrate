@@ -122,6 +122,20 @@ jobs:
       - name: cloud-kms-mock ≠ live / LocalStack ≠ prod honesty locks
         run: npm run test:cloud-kms-honesty
 
+  # CRI-SEALED-CUSTODY-HONESTY-01 — R10 sealed HSM/KMS + custody HTTP
+  sealed-custody-honesty:
+    name: Sealed custody honesty
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: hsm-sealed / local-sealed-kms honesty + custody API
+        run: npm run test:sealed-custody-honesty
+
   # CRI-DISCOVERY-REASSESS-01 — R7 local reassessment (no READY)
   discovery-reassess:
     name: Discovery local reassessment

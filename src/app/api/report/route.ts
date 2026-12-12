@@ -133,10 +133,22 @@ export async function POST(request: Request) {
         label: hsmPub.label,
         kemId: hsmPub.kemId,
         kemPublicKeyB64: toBase64(hsmPub.kemPublicKey),
+        provider: "hsm-sealed" as const,
+        hardwareBacked: false as const,
+        live: false as const,
+        honestyBanners: [
+          "hsm-sealed is a software sealed-handle HSM — not hardware-backed, not HARDWARE-VERIFIED, not FIPS token certification",
+        ],
       },
       kms: {
         alias,
         encapsulateOk: kmsShared.length === 32,
+        provider: "local-sealed-kms" as const,
+        live: false as const,
+        liveServiceVerified: false as const,
+        honestyBanners: [
+          "local-sealed-kms is a local sealed KMS API shape — not a cloud vendor KMS, not LIVE-SERVICE-VERIFIED, not FIPS whole-product",
+        ],
       },
       policy: {
         deniedDowngrade: denied,

@@ -11,12 +11,19 @@ import {
   assertCloudKmsHonesty,
   cloudKmsHonestyBanners,
 } from "./cloud-kms-honesty";
+import {
+  CRI_SEALED_CUSTODY_HONESTY_ID,
+  assertSealedCustodyHonesty,
+  sealedHsmHonestyStatus,
+  sealedKmsHonestyStatus,
+} from "./sealed-custody-honesty";
 
 /**
  * Wave 4 — custody & cutover realism (honest status, not marketing).
  * SoftHSM classical RSA is a fixture / software PKCS#11 token — not hardware validated.
  * AWS KMS adapter is live-capable; promotion to GATE 0.2.0-cloud needs soak evidence.
  * cloud-kms-mock ≠ live; LocalStack ≠ production AWS; no whole-product FIPS invent.
+ * hsm-sealed / local-sealed-kms are SIMULATED software backends — not hardware/cloud vendor.
  */
 
 export type CustodyClass =
@@ -45,6 +52,25 @@ export interface CustodyStatusReport {
     gatePromoted: false;
     wholeProductFips1403Claimed: false;
     status: "planned" | "scaffolded-mock" | "aws-configured" | "soak-recorded";
+    notes: string[];
+  };
+  sealedHsm: {
+    provider: "hsm-sealed";
+    hardwareBacked: false;
+    live: false;
+    liveServiceVerified: false;
+    wholeProductFips1403Claimed: false;
+    honestyId: typeof CRI_SEALED_CUSTODY_HONESTY_ID;
+    notes: string[];
+  };
+  localSealedKms: {
+    provider: "local-sealed-kms";
+    hardwareBacked: false;
+    live: false;
+    liveServiceVerified: false;
+    wholeProductFips1403Claimed: false;
+    cloudVendor: false;
+    honestyId: typeof CRI_SEALED_CUSTODY_HONESTY_ID;
     notes: string[];
   };
   prioritizedAdapterPath: {
@@ -162,12 +188,63 @@ export function custodyStatusReport(
     notes: cloudKms.notes,
   });
 
+  const sealedHsmBase = sealedHsmHonestyStatus();
+  const sealedHsm = {
+    provider: "hsm-sealed" as const,
+    hardwareBacked: false as const,
+    live: false as const,
+    liveServiceVerified: false as const,
+    wholeProductFips1403Claimed: false as const,
+    honestyId: sealedHsmBase.honestyId,
+    notes: [
+      ...sealedHsmBase.notes,
+      "Default local-first sealed-handle backend for labs — not vendor PKCS#11 hardware.",
+    ],
+  };
+  assertSealedCustodyHonesty({
+    kind: "hsm-sealed",
+    provider: sealedHsm.provider,
+    hardwareBacked: sealedHsm.hardwareBacked,
+    live: sealedHsm.live,
+    liveServiceVerified: sealedHsm.liveServiceVerified,
+    wholeProductFips1403Claimed: sealedHsm.wholeProductFips1403Claimed,
+    cloudVendor: false,
+    notes: sealedHsm.notes,
+  });
+
+  const sealedKmsBase = sealedKmsHonestyStatus();
+  const localSealedKms = {
+    provider: "local-sealed-kms" as const,
+    hardwareBacked: false as const,
+    live: false as const,
+    liveServiceVerified: false as const,
+    wholeProductFips1403Claimed: false as const,
+    cloudVendor: false as const,
+    honestyId: sealedKmsBase.honestyId,
+    notes: [
+      ...sealedKmsBase.notes,
+      "Alias wrap/unwrap stays inside the local sealed boundary — not AWS/GCP/Azure KMS.",
+    ],
+  };
+  assertSealedCustodyHonesty({
+    kind: "local-sealed-kms",
+    provider: localSealedKms.provider,
+    hardwareBacked: localSealedKms.hardwareBacked,
+    live: localSealedKms.live,
+    liveServiceVerified: localSealedKms.liveServiceVerified,
+    wholeProductFips1403Claimed: localSealedKms.wholeProductFips1403Claimed,
+    cloudVendor: localSealedKms.cloudVendor,
+    notes: localSealedKms.notes,
+  });
+
   return {
     productId: "enterprise-key-custody",
     productVersion,
     hardwareCloudRelease: soak || aws.configured ? "adapter-ready" : "not-released",
     softHsm,
     cloudKms,
+    sealedHsm,
+    localSealedKms,
     prioritizedAdapterPath: {
       id: "cloud-kms-alias-interface",
       status,
@@ -184,6 +261,6 @@ export function custodyStatusReport(
     },
     limitations: ["L-HSM-01", "L-HSM-02", "L-HSM-03", "L-HSM-04", "L-PQC-04"],
     disclaimer:
-      "Custody status is gate-backed honesty. AWS KMS adapter can be live; SoftHSM is not hardware; cloud-kms-mock is not live. No certification claim is implied.",
+      "Custody status is gate-backed honesty. AWS KMS adapter can be live; SoftHSM is not hardware; cloud-kms-mock is not live; hsm-sealed/local-sealed-kms are software SIMULATED. No certification claim is implied.",
   };
 }
