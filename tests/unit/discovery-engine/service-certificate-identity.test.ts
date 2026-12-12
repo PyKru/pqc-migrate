@@ -9,6 +9,7 @@ import {
   computeAssetId,
   computeCertificateAssetId,
   deduplicateAssets,
+  discoveryInventoryToCbom,
   runDiscovery,
 } from "../../../discovery";
 
@@ -67,6 +68,23 @@ describe("E2E-EXP-02 service vs certificate identity", () => {
     for (const s of services) {
       expect(s.relatedAssetIds).toContain(certId);
       expect(s.fingerprintSha256).toBe(SHARED_FP);
+    }
+
+    // CBOM-EX-002: inventory associations survive bridge as evidence-backed dependsOn.
+    const cbom = discoveryInventoryToCbom(inv);
+    const certBom = `pqcmigrate:discovery:${certId}`;
+    for (const s of services) {
+      const dep = cbom.dependencies?.find(
+        (d) => d.ref === `pqcmigrate:discovery:${s.assetId}`,
+      );
+      expect(dep?.dependsOn, s.assetId).toContain(certBom);
+      const comp = cbom.components.find(
+        (c) => c["bom-ref"] === `pqcmigrate:discovery:${s.assetId}`,
+      );
+      expect(
+        comp?.properties?.find((p) => p.name === "pqcmigrate:relatedAssetIds")
+          ?.value,
+      ).toContain(certId);
     }
   });
 

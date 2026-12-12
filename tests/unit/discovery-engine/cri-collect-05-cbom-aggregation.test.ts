@@ -273,6 +273,40 @@ describe("CRI-COLLECT-05 CBOM multi-observation aggregation", () => {
     expect(keys).toEqual([...keys].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)));
   });
 
+  it("CBOM-EX-002: relatedAssetIds emit property + evidence-backed dependsOn", () => {
+    const relatedId = "related-cert-001";
+    const asset = multiObservationAsset([
+      makeEvidence({
+        collectorId: "certificates",
+        sourceReference: "file:///lab/a.pem",
+      }),
+    ]);
+    asset.relatedAssetIds = [relatedId];
+    const related: CryptographicAsset = {
+      ...multiObservationAsset([
+        makeEvidence({
+          collectorId: "certificates",
+          sourceReference: "file:///lab/b.pem",
+          observedAt: "2026-01-01T00:00:05.000Z",
+        }),
+      ]),
+      assetId: relatedId,
+      fingerprintSha256: "bb".repeat(32),
+      relatedAssetIds: [],
+    };
+    const inv = inventoryWithAssets([asset, related]);
+    const cbom = discoveryInventoryToCbom(inv);
+    const bom = `pqcmigrate:discovery:${asset.assetId}`;
+    const relatedBom = `pqcmigrate:discovery:${relatedId}`;
+    const comp = cbom.components.find((c) => c["bom-ref"] === bom);
+    expect(
+      comp?.properties?.find((p) => p.name === "pqcmigrate:relatedAssetIds")
+        ?.value,
+    ).toBe(relatedId);
+    const dep = cbom.dependencies?.find((d) => d.ref === bom);
+    expect(dep?.dependsOn).toContain(relatedBom);
+  });
+
   it("does not invent runtime relationships from static config assets", async () => {
     const inv = await runDiscovery({
       filesystemRoots: [LAB],

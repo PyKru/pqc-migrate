@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   CbomComponent,
   CbomDocument,
+  CbomEvidenceSlot,
   CbomIngestedAsset,
   CbomIngestResult,
   CbomProperty,
@@ -9,10 +10,111 @@ import type {
 import { RELATED_TYPE_SIGNATURE_ALGORITHM } from "./schema-map";
 import { validateCbomDocument } from "./validate";
 
+const EVIDENCE_PROP_RE = /^pqcmigrate:evidence\.(\d+)\.(.+)$/;
+
 function propMap(properties: CbomProperty[] | undefined): Map<string, string> {
   const m = new Map<string, string>();
   for (const p of properties ?? []) {
     m.set(p.name, p.value);
+  }
+  return m;
+}
+
+/** Parse sorted discovery asset ids from pqcmigrate:relatedAssetIds. */
+export function parseRelatedDiscoveryAssetIds(
+  raw: string | undefined,
+): string[] | undefined {
+  if (!raw?.trim()) return undefined;
+  const ids = [
+    ...new Set(
+      raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  ].sort();
+  return ids.length > 0 ? ids : undefined;
+}
+
+/**
+ * Parse COLLECT-05 indexed evidence slots from namespaced properties.
+ * Does not invent slots; does not elevate trust classes.
+ */
+export function parseCollect05EvidenceSlots(
+  properties: CbomProperty[] | undefined,
+): CbomEvidenceSlot[] | undefined {
+  const byIndex = new Map<number, CbomEvidenceSlot>();
+  for (const p of properties ?? []) {
+    const m = EVIDENCE_PROP_RE.exec(p.name);
+    if (!m) continue;
+    const index = Number(m[1]);
+    const field = m[2]!;
+    if (!Number.isFinite(index) || index < 0) continue;
+    const slot = byIndex.get(index) ?? { index };
+    switch (field) {
+      case "collectorId":
+        slot.collectorId = p.value;
+        break;
+      case "collectorVersion":
+        slot.collectorVersion = p.value;
+        break;
+      case "observationKind":
+        slot.observationKind = p.value;
+        break;
+      case "method":
+        slot.method = p.value;
+        break;
+      case "sourceReference":
+        slot.sourceReference = p.value;
+        break;
+      case "confidence":
+        slot.confidence = p.value;
+        break;
+      case "bridged":
+        slot.bridged = p.value === "true";
+        break;
+      case "confidenceBand":
+        slot.confidenceBand = p.value;
+        break;
+      case "collectionSourceKind":
+        slot.collectionSourceKind = p.value;
+        break;
+      case "contentFingerprint":
+        slot.contentFingerprint = p.value;
+        break;
+      case "observationId":
+        slot.observationId = p.value;
+        break;
+      case "sharedProvenanceId":
+        slot.sharedProvenanceId = p.value;
+        break;
+      case "sharedProvenanceSourceKind":
+        slot.sharedProvenanceSourceKind = p.value;
+        break;
+      case "sharedEvidenceTrustClass":
+        slot.sharedEvidenceTrustClass = p.value;
+        break;
+      case "sharedEvidenceDigestSha256":
+        slot.sharedEvidenceDigestSha256 = p.value;
+        break;
+      default:
+        break;
+    }
+    byIndex.set(index, slot);
+  }
+  if (byIndex.size === 0) return undefined;
+  return [...byIndex.values()].sort((a, b) => a.index - b.index);
+}
+
+function dependsOnMap(
+  doc: CbomDocument,
+): Map<string, string[]> {
+  const m = new Map<string, string[]>();
+  for (const d of doc.dependencies ?? []) {
+    if (!d.ref) continue;
+    if (d.dependsOn?.length) {
+      m.set(d.ref, [...new Set(d.dependsOn.filter(Boolean))].sort());
+    }
   }
   return m;
 }
@@ -43,6 +145,7 @@ function signatureRefFromComponent(component: CbomComponent): string | undefined
 function normalizeCryptoComponent(
   component: CbomComponent,
   provenance: CbomIngestedAsset["provenance"],
+  dependsOnBomRefs?: string[],
 ): CbomIngestedAsset | { unsupported: true; reason: string } {
   if (component.type !== "cryptographic-asset") {
     return {
@@ -97,6 +200,12 @@ function normalizeCryptoComponent(
     });
   }
 
+  const relatedDiscoveryAssetIds = parseRelatedDiscoveryAssetIds(
+    p.get("pqcmigrate:relatedAssetIds"),
+  );
+  const evidenceSlots = parseCollect05EvidenceSlots(component.properties);
+  const confidencePolicy = p.get("pqcmigrate:confidencePolicy");
+
   return {
     id,
     bomRef: component["bom-ref"],
@@ -110,6 +219,8 @@ function normalizeCryptoComponent(
       crypto.algorithmProperties?.ellipticCurve ??
       crypto.algorithmProperties?.curve,
     sourcePath: p.get("pqcmigrate:source-path"),
+    // Estate path may set asset-level confidence; discovery COLLECT-05 does not —
+    // leave "unverified" and retain per-slot confidence in evidenceSlots.
     confidence: p.get("pqcmigrate:confidence") ?? "unverified",
     assessmentStatus: p.get("pqcmigrate:assessment-status") ?? "pending",
     evidenceReference:
@@ -119,6 +230,10 @@ function normalizeCryptoComponent(
     provenance,
     properties,
     rawComponentType: component.type,
+    ...(dependsOnBomRefs?.length ? { dependsOnBomRefs } : {}),
+    ...(relatedDiscoveryAssetIds ? { relatedDiscoveryAssetIds } : {}),
+    ...(evidenceSlots ? { evidenceSlots } : {}),
+    ...(confidencePolicy ? { confidencePolicy } : {}),
   };
 }
 
@@ -160,6 +275,7 @@ export function ingestCbom(
     .filter((i) => i.severity === "warning")
     .map((i) => `${i.path}: ${i.message}`);
   const seen = new Set<string>(options?.existingIds ?? []);
+  const dependsOnByRef = dependsOnMap(doc);
 
   for (const component of doc.components) {
     if (component.type !== "cryptographic-asset") {
@@ -172,7 +288,11 @@ export function ingestCbom(
       continue;
     }
 
-    const normalized = normalizeCryptoComponent(component, provenance);
+    const normalized = normalizeCryptoComponent(
+      component,
+      provenance,
+      dependsOnByRef.get(component["bom-ref"]),
+    );
     if ("unsupported" in normalized && normalized.unsupported) {
       unsupportedComponents.push({
         bomRef: component["bom-ref"],

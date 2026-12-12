@@ -188,6 +188,34 @@ export interface CbomExportResult {
   componentCount: number;
 }
 
+/**
+ * Parsed COLLECT-05 evidence slot (interop DTO only — not Model B DiscoveryEvidence).
+ * Confidence remains per-slot; never max-collapsed into asset-level trust.
+ */
+export interface CbomEvidenceSlot {
+  index: number;
+  collectorId?: string;
+  collectorVersion?: string;
+  observationKind?: string;
+  method?: string;
+  sourceReference?: string;
+  confidence?: string;
+  bridged?: boolean;
+  confidenceBand?: string;
+  collectionSourceKind?: string;
+  contentFingerprint?: string;
+  observationId?: string;
+  sharedProvenanceId?: string;
+  sharedProvenanceSourceKind?: string;
+  sharedEvidenceTrustClass?: string;
+  sharedEvidenceDigestSha256?: string;
+}
+
+/**
+ * Wire→DTO ingest row. Not a round-trip of Model B CryptographicAsset (ADR 0002).
+ * Relationship / evidence fields are optional enrichments parsed from the CBOM
+ * document — never invented when absent.
+ */
 export interface CbomIngestedAsset {
   id: string;
   bomRef: string;
@@ -211,6 +239,14 @@ export interface CbomIngestedAsset {
   };
   properties: CbomProperty[];
   rawComponentType: string;
+  /** From document.dependencies[].dependsOn for this bom-ref (sorted). */
+  dependsOnBomRefs?: string[];
+  /** From pqcmigrate:relatedAssetIds (sorted discovery asset ids). */
+  relatedDiscoveryAssetIds?: string[];
+  /** Parsed pqcmigrate:evidence.{i}.* slots (COLLECT-05). */
+  evidenceSlots?: CbomEvidenceSlot[];
+  /** From pqcmigrate:confidencePolicy when present (e.g. per-evidence-only). */
+  confidencePolicy?: string;
 }
 
 export interface CbomIngestResult {

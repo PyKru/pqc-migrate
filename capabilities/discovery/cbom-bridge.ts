@@ -42,6 +42,7 @@ import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 import {
   emitEvidenceProperties,
   evidenceBackedDependsOn,
+  emitRelatedAssetIdProperties,
   orderEvidenceRows,
   sortByBomRef,
 } from "./cbom-aggregation";
@@ -206,6 +207,9 @@ function assetToComponent(
       value: asset.conflicts.join(" | "),
     });
   }
+
+  // CBOM-EX-002: evidence-backed relatedAssetIds as namespaced prop (Wire→DTO).
+  props.push(...emitRelatedAssetIdProperties(asset.relatedAssetIds));
 
   // CRI-COLLECT-05: emit ALL evidence rows (bridged + unbridged). No first-row
   // break; no Math.max confidence elevation; no silent discard.

@@ -157,6 +157,7 @@ export {
   CBOM_AGGREGATION_CONTRACT_ID,
   CBOM_CONFIDENCE_POLICY,
   emitEvidenceProperties,
+  emitRelatedAssetIdProperties,
   evidenceBackedDependsOn,
   evidenceSortKey,
   orderEvidenceRows,
