@@ -1,7 +1,7 @@
 {
-  "cycleId": "CBOM-EX-012",
+  "cycleId": "CBOM-EX-014",
   "role": "seed-corpora-pointers",
-  "note": "Pointers only \u2014 living bytes remain under their source trees. Not tip-honesty APPROVED. EX-012 adds apache-tls+kubernetes-tls property-bag gold; remaining collectors still a gap (pkcs12, jwks, passive-network). No nginx-tls invent.",
+  "note": "Pointers only \u2014 living bytes remain under their source trees. Not tip-honesty APPROVED. EX-014 adds pkcs12+passive-network property-bag gold; remaining collector gap is jwks (Phase 3 STOPPED / no reopen). No nginx-tls invent.",
   "seeds": [
     {
       "id": "bench-04-interop",
@@ -42,7 +42,9 @@
         "source-code",
         "dependencies",
         "apache-tls",
-        "kubernetes-tls"
+        "kubernetes-tls",
+        "pkcs12",
+        "passive-network"
       ],
       "status": "living"
     }

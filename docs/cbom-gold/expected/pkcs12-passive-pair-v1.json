@@ -1,0 +1,67 @@
+{
+  "fixtureId": "pkcs12-passive-pair-v1",
+  "cycleId": "CBOM-EX-014",
+  "scoringPath": "B\u2192wire",
+  "collectorsCovered": [
+    "pkcs12",
+    "passive-network"
+  ],
+  "note": "Wire: certificate \u2192 certificate; tls-endpoint \u2192 protocol. Score namespaced props + COLLECT-05 slots. Local passive telemetry only \u2014 not live capture/decryption. PKCS#12 public certBag only \u2014 never private-key export. Does not reopen JWKS. Does not invent COLLECT-05 on real-discovery-cbom.",
+  "assets": [
+    {
+      "assetId": "p12-ex014",
+      "wireAssetType": "certificate",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "DIRECTLY_OBSERVED",
+        "pqcmigrate:discoverySources": "pkcs12",
+        "pqcmigrate:observationIds": "obs-p12-0",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "80",
+        "pqcmigrate:algorithm": "RSA-2048",
+        "pqcmigrate:roles": "certificate-authentication",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "pkcs12",
+        "pqcmigrate:evidence.0.confidence": "0.75",
+        "pqcmigrate:evidence.0.observationId": "obs-p12-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 1
+    },
+    {
+      "assetId": "passive-ex014",
+      "wireAssetType": "protocol",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "PARSED_FROM_TELEMETRY",
+        "pqcmigrate:discoverySources": "passive-network",
+        "pqcmigrate:observationIds": "obs-passive-0",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "65",
+        "pqcmigrate:algorithm": "X25519",
+        "pqcmigrate:roles": "tls",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "passive-network",
+        "pqcmigrate:evidence.0.confidence": "0.55",
+        "pqcmigrate:evidence.0.observationId": "obs-passive-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 1
+    }
+  ],
+  "globalForbiddenPatterns": [
+    "BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"
+  ]
+}

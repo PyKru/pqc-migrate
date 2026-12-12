@@ -1,4 +1,4 @@
-# CBOM property-bag gold contract (CBOM-EX-012)
+# CBOM property-bag gold contract (CBOM-EX-014)
 
 ## Purpose
 
@@ -11,11 +11,12 @@ Score **B→wire** namespaced property bags for labeled collectors without inven
 | `certificates` · `tls-endpoint` | [`fixtures/cert-tls-pair-v1.json`](./fixtures/cert-tls-pair-v1.json) | [`expected/cert-tls-pair-v1.json`](./expected/cert-tls-pair-v1.json) | EX-005 (retained) |
 | `ssh` · `tls-config` | [`fixtures/ssh-tls-config-pair-v1.json`](./fixtures/ssh-tls-config-pair-v1.json) | [`expected/ssh-tls-config-pair-v1.json`](./expected/ssh-tls-config-pair-v1.json) | EX-008 (retained) |
 | `source-code` · `dependencies` | [`fixtures/source-deps-pair-v1.json`](./fixtures/source-deps-pair-v1.json) | [`expected/source-deps-pair-v1.json`](./expected/source-deps-pair-v1.json) | EX-010 (retained) |
-| `apache-tls` · `kubernetes-tls` | [`fixtures/apache-k8s-tls-pair-v1.json`](./fixtures/apache-k8s-tls-pair-v1.json) | [`expected/apache-k8s-tls-pair-v1.json`](./expected/apache-k8s-tls-pair-v1.json) | **EX-012** |
+| `apache-tls` · `kubernetes-tls` | [`fixtures/apache-k8s-tls-pair-v1.json`](./fixtures/apache-k8s-tls-pair-v1.json) | [`expected/apache-k8s-tls-pair-v1.json`](./expected/apache-k8s-tls-pair-v1.json) | EX-012 (retained) |
+| `pkcs12` · `passive-network` | [`fixtures/pkcs12-passive-pair-v1.json`](./fixtures/pkcs12-passive-pair-v1.json) | [`expected/pkcs12-passive-pair-v1.json`](./expected/pkcs12-passive-pair-v1.json) | **EX-014** |
 
-Harness: `bench/cbom-property-bag-gold.ts` · cycle id **CBOM-EX-012**.
+Harness: `bench/cbom-property-bag-gold.ts` · cycle id **CBOM-EX-014**.
 
-Wire coarseness: Model B `configuration` / `source-reference` / `dependency` / `ssh-host-key` → CycloneDX `algorithm`; certificates remain `certificate`. Gold locks namespaced props + evidence slots. There is **no** `nginx-tls` collector in the registry (nginx files are covered by `tls-config`); do not invent one. Kubernetes-tls gold is filesystem-manifest only — not live cluster auth.
+Wire coarseness: Model B `configuration` / `source-reference` / `dependency` / `ssh-host-key` → CycloneDX `algorithm`; certificates remain `certificate`; `tls-endpoint` → `protocol`. Gold locks namespaced props + evidence slots. There is **no** `nginx-tls` collector in the registry (nginx files are covered by `tls-config`); do not invent one. Kubernetes-tls gold is filesystem-manifest only — not live cluster auth. Passive-network gold is **local passive telemetry only** — not live capture, not TLS decryption, not runtime-estate proof. PKCS#12 gold scores **public certBag** extract only — never private/secret key export.
 
 ## Scoring rules
 
@@ -32,9 +33,10 @@ Wire coarseness: Model B `configuration` / `source-reference` / `dependency` / `
 
 ## Explicit non-claims
 
-- Not complete for remaining collectors (pkcs12, jwks, passive-network).
+- Not complete for remaining collectors (**jwks** only — Phase 3 STOPPED / no JWKS reopen).
 - Does **not** invent a `nginx-tls` collector.
 - Does **not** invent COLLECT-05 slots on living `real-discovery-cbom`.
-- Does **not** claim live K8s/cloud API collection or runtime use.
+- Does **not** claim live K8s/cloud API collection, live capture, or runtime use.
+- Does **not** export private/secret key material from PKCS#12.
 - Tip honesty land **NOT APPROVED** · independent tooling **NE** · SoftHSM≠hardware · ADR 0002 **NOT_IMPLEMENTED**.
 - Not Model B reconstruct from ingest DTO (that remains a separate gap).
