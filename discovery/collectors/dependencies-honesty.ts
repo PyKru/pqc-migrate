@@ -170,6 +170,19 @@ export function noteClaimsDependenciesInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\b(?:manifest|sbom)\s+(?:presents|depicts)\s+the\s+live\s+runtime\s+use\b/i,
+    ) ||
+    // L-DEPS-VOCAB-INVENT-10: narrates/portrays/chronicles/summarizes · illustrates/recounts.
+    hasUnnegatedInventMatch(
+      note,
+      /\bmanifest\s+(?:narrates|portrays|chronicles|summarizes)\s+(?:the\s+)?live\s+runtime\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:dependency|sbom)\s+(?:narrates|portrays)\s+the\s+live\s+runtime\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:manifest|sbom)\s+(?:illustrates|recounts)\s+the\s+live\s+runtime\s+use\b/i,
     )
   );
 }

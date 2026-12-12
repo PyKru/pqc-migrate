@@ -37,3 +37,4 @@ Legacy Model A `POST /api/discover` (sample-estate) remains available; path cont
 - **L-DISC-PANEL-VOCAB-NEARMISS-6** — `continuous ingestion readiness becomes|stays|must be|proves|will be|got confirmed` invent.
 - **L-DISC-PANEL-VOCAB-NEARMISS-7** — `continuous ingestion readiness turns into|will remain|is sure to be|has become|shall be confirmed` invent.
 - **L-DISC-PANEL-VOCAB-NEARMISS-8** — `continuous ingestion readiness ends up|proves to be|will stay|is bound to be confirmed` invent.
+- **L-DISC-PANEL-VOCAB-NEARMISS-9** — `continuous ingestion readiness comes out|turns out|finishes as|shall stay confirmed` invent.

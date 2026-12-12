@@ -39,3 +39,4 @@
 - **L-CLOUD-VOCAB-NEARMISS-10** — `stays|must|should be|proves|turns into` · `=======` · `====== the production|prod`.
 - **L-CLOUD-VOCAB-NEARMISS-11** — `will remain|is sure to be|already stays|proves to be` · `========` · `======= the production|prod`.
 - **L-CLOUD-VOCAB-NEARMISS-12** — `ends up|has become|will stay|is bound to be|shall remain` · `=========` · `======== the production|prod`.
+- **L-CLOUD-VOCAB-NEARMISS-13** — `comes out|turns out|finishes as|shall stay` · `==========` · `========= the production|prod`.

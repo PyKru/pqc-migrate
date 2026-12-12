@@ -392,6 +392,35 @@ describe("golden-path adversarial identity", () => {
     ).toBe(false);
   });
 
+  it("L-PLAN-VOCAB-INVENT-08: comes out/turns out/finishes as/shall stay · organization comes out/shall stay/is destined to be", () => {
+    const rows = [
+      "org comes out CONFIRMED",
+      "org turns out CONFIRMED",
+      "org finishes as CONFIRMED",
+      "org shall stay CONFIRMED",
+      "organization comes out CONFIRMED",
+      "organization turns out CONFIRMED",
+      "organization finishes as CONFIRMED",
+      "organization shall stay CONFIRMED",
+      "organization is destined to be CONFIRMED",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryPlanInvent(row), row).toBe(true);
+      expect(
+        () => assertDiscoveryPlanTexts({ notes: [row] }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDiscoveryPlanInvent("never org shall stay CONFIRMED"),
+    ).toBe(false);
+    expect(
+      noteClaimsDiscoveryPlanInvent(
+        "not organization is destined to be CONFIRMED",
+      ),
+    ).toBe(false);
+  });
+
   it("keeps Model A/B distinct and reconcile-without-merge", () => {
     const id = "same-string-id-across-models";
     const a = createModelAAssetRef(id);

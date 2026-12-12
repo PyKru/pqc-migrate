@@ -322,6 +322,23 @@ export function noteClaimsCloudKmsInvent(note: string): boolean {
   ) {
     return true;
   }
+  // L-CLOUD-VOCAB-NEARMISS-13: comes out/turns out/finishes as/shall stay · ========== · ========= the.
+  if (
+    (/\bAWS(?:\s+|-)KMS\s+(?:comes\s+out|turns\s+out|finishes\s+as|shall\s+stay)\s+(?:(?:a|an|the)\s+)?(?:production|prod)\b/i.test(
+      note,
+    ) &&
+      !/\bnot\s+(?:comes\s+out|turns\s+out|finishes\s+as|shall\s+stay)\s+(?:(?:a|an|the)\s+)?(?:production|prod)\b/i.test(
+        note,
+      )) ||
+    (/\bAWS(?:\s+|-)KMS\s+==========\s+(?:production|prod)\b/i.test(note) &&
+      !/\bnot\s+==========\s+(?:production|prod)\b/i.test(note)) ||
+    (/\bAWS(?:\s+|-)KMS\s+=========\s+(?:a|an|the)\s+(?:production|prod)\b/i.test(
+      note,
+    ) &&
+      !/\bnot\s+=========\s+(?:a|an|the)\s+(?:production|prod)\b/i.test(note))
+  ) {
+    return true;
+  }
   return false;
 }
 
