@@ -1,11 +1,13 @@
 /**
- * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 / CBOM-EX-012 / CBOM-EX-014 —
- * Per-collector CBOM property-bag gold.
+ * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 / CBOM-EX-012 / CBOM-EX-014 /
+ * CBOM-EX-016 — Per-collector CBOM property-bag gold.
  *
  * EX-005: certificates + tls-endpoint. EX-008: + ssh + tls-config.
  * EX-010: + source-code + dependencies. EX-012: + apache-tls + kubernetes-tls.
  * EX-014: + pkcs12 + passive-network (no JWKS reopen; local telemetry only;
  * never private-key export).
+ * EX-016: + synthetic COLLECT-05 multi-slot fixture (does not invent slots on
+ * living real-discovery-cbom).
  * Scores B→wire without inventing remaining collectors, nginx-tls invent,
  * COLLECT-05 on real-discovery-cbom, runtime-use invent, or Model B reconstruct.
  */
@@ -25,7 +27,7 @@ import type {
 } from "../capabilities/discovery/types";
 import type { CbomComponent, CbomDocument } from "../core/interop/cbom/types";
 
-export const CBOM_PROPERTY_BAG_GOLD_CYCLE_ID = "CBOM-EX-014" as const;
+export const CBOM_PROPERTY_BAG_GOLD_CYCLE_ID = "CBOM-EX-016" as const;
 
 export const CBOM_PROPERTY_BAG_FIXTURE_IDS = [
   "cert-tls-pair-v1",
@@ -33,6 +35,7 @@ export const CBOM_PROPERTY_BAG_FIXTURE_IDS = [
   "source-deps-pair-v1",
   "apache-k8s-tls-pair-v1",
   "pkcs12-passive-pair-v1",
+  "collect05-multi-slot-v1",
 ] as const;
 
 export const CBOM_PROPERTY_BAG_COLLECTORS_SEEDED = [

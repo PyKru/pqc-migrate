@@ -1,0 +1,46 @@
+{
+  "fixtureId": "collect05-multi-slot-v1",
+  "cycleId": "CBOM-EX-016",
+  "scoringPath": "B\u2192wire",
+  "collectorsCovered": [
+    "certificates",
+    "pkcs12"
+  ],
+  "note": "Multi-slot COLLECT-05 gold: two evidence rows on one certificate (sorted certificates then pkcs12). Scores namespaced evidence.0/evidence.1 + evidenceCount=2. Does not invent COLLECT-05 on living real-discovery-cbom. No JWKS reopen. Never private-key export.",
+  "assets": [
+    {
+      "assetId": "cert-ex016",
+      "wireAssetType": "certificate",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "DIRECTLY_OBSERVED",
+        "pqcmigrate:discoverySources": "certificates,pkcs12",
+        "pqcmigrate:observationIds": "obs-cert-ex016,obs-p12-ex016",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "80",
+        "pqcmigrate:algorithm": "RSA-2048",
+        "pqcmigrate:roles": "certificate-authentication",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "2",
+        "pqcmigrate:evidence.0.collectorId": "certificates",
+        "pqcmigrate:evidence.0.confidence": "0.9",
+        "pqcmigrate:evidence.0.observationId": "obs-cert-ex016",
+        "pqcmigrate:evidence.1.collectorId": "pkcs12",
+        "pqcmigrate:evidence.1.confidence": "0.4",
+        "pqcmigrate:evidence.1.observationId": "obs-p12-ex016"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method",
+        "pqcmigrate:evidence.1.sourceReference",
+        "pqcmigrate:evidence.1.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 2
+    }
+  ],
+  "globalForbiddenPatterns": [
+    "BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"
+  ]
+}

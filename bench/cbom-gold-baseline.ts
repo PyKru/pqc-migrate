@@ -6,6 +6,7 @@
  * (certificates + tls-endpoint). CBOM-EX-008: + ssh + tls-config property-bag.
  * CBOM-EX-010: + source-code + dependencies. CBOM-EX-012: + apache-tls + kubernetes-tls.
  * CBOM-EX-014: + pkcs12 + passive-network (jwks remaining; no JWKS reopen).
+ * CBOM-EX-016: + synthetic COLLECT-05 multi-slot gold (not invent on real-discovery).
  * Machine-checks docs/cbom-gold/* against living PINNED.json, collector registry,
  * BENCH-04 metrics/manifest.
  * Does not authorize tip honesty land, independent tooling Pass, or Model A/B merge.
@@ -18,7 +19,7 @@ import {
   DEFAULT_CBOM_SPEC_VERSION,
 } from "../core/interop/cbom/types";
 
-export const CBOM_GOLD_CYCLE_ID = "CBOM-EX-014" as const;
+export const CBOM_GOLD_CYCLE_ID = "CBOM-EX-016" as const;
 
 export const CBOM_GOLD_TREE = "docs/cbom-gold" as const;
 

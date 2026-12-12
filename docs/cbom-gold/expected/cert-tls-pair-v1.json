@@ -1,6 +1,6 @@
 {
   "fixtureId": "cert-tls-pair-v1",
-  "cycleId": "CBOM-EX-014",
+  "cycleId": "CBOM-EX-016",
   "scoringPath": "B\u2192wire",
   "collectorsCovered": [
     "certificates",

@@ -1,7 +1,7 @@
 {
-  "cycleId": "CBOM-EX-014",
+  "cycleId": "CBOM-EX-016",
   "role": "seed-corpora-pointers",
-  "note": "Pointers only \u2014 living bytes remain under their source trees. Not tip-honesty APPROVED. EX-014 adds pkcs12+passive-network property-bag gold; remaining collector gap is jwks (Phase 3 STOPPED / no reopen). No nginx-tls invent.",
+  "note": "Pointers only \u2014 living bytes remain under their source trees. Not tip-honesty APPROVED. EX-016 adds synthetic COLLECT-05 multi-slot property-bag gold; real-discovery-cbom still lacks COLLECT-05 slots (no invent). Remaining collector gap is jwks (Phase 3 STOPPED / no reopen).",
   "seeds": [
     {
       "id": "bench-04-interop",

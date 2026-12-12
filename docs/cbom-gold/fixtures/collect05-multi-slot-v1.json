@@ -1,0 +1,40 @@
+{
+  "id": "collect05-multi-slot-v1",
+  "note": "CBOM-EX-016 synthetic Model B inventory seed — single certificate with two COLLECT-05 evidence rows (certificates + pkcs12). Scores multi-slot B→wire. Does NOT invent slots on living real-discovery-cbom. Not tip-honesty APPROVED. No JWKS reopen. Never private-key export.",
+  "assets": [
+    {
+      "assetId": "cert-ex016",
+      "assetType": "certificate",
+      "algorithm": "RSA-2048",
+      "signatureAlgorithm": "sha256WithRSAEncryption",
+      "subject": "CN=ex016-multi",
+      "issuer": "CN=lab-ex016",
+      "roles": ["certificate-authentication"],
+      "discoverySources": ["certificates", "pkcs12"],
+      "observationIds": ["obs-cert-ex016", "obs-p12-ex016"],
+      "observationKind": "DIRECTLY_OBSERVED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 80,
+      "classificationReasons": ["cbom-ex-016-fixture"],
+      "relatedAssetIds": [],
+      "evidence": [
+        {
+          "collectorId": "certificates",
+          "sourceReference": "file:///lab/ex016.pem",
+          "confidence": 0.9,
+          "confidenceBand": "direct-x509-parse",
+          "observationKind": "DIRECTLY_OBSERVED",
+          "method": "filesystem"
+        },
+        {
+          "collectorId": "pkcs12",
+          "sourceReference": "file:///lab/ex016.p12",
+          "confidence": 0.4,
+          "confidenceBand": "pkcs12-cert-bag-parse",
+          "observationKind": "DIRECTLY_OBSERVED",
+          "method": "pkcs12-cert-bag-parse"
+        }
+      ]
+    }
+  ]
+}
