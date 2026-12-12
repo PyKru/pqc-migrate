@@ -1,0 +1,54 @@
+{
+  "cycleId": "CBOM-EX-001",
+  "mission": "CRI-CBOM-ENGINE-EXCELLENCE-01",
+  "frozenAt": "2026-12-12",
+  "auditParentSha": "fd70e144eb85374e1a287a2d50109fc262657482",
+  "note": "M0 quality baseline freeze. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only.",
+  "schema": {
+    "defaultExportSpecVersion": "1.7",
+    "schemaPin": "1.7.2",
+    "supportedSpecVersions": ["1.6", "1.7"],
+    "pinnedPath": "core/interop/cbom/schemas/PINNED.json"
+  },
+  "domain": {
+    "modelBInventorySoT": "capabilities/discovery/types.ts",
+    "cycloneDxInteropOnly": true,
+    "adr0002ModelABMerge": "NOT_IMPLEMENTED"
+  },
+  "collectors": [
+    "certificates",
+    "pkcs12",
+    "jwks",
+    "tls-endpoint",
+    "source-code",
+    "dependencies",
+    "ssh",
+    "kubernetes-tls",
+    "tls-config",
+    "apache-tls",
+    "passive-network"
+  ],
+  "bench04BaselineMetrics": {
+    "fixturesAttempted": 7,
+    "schemaConformanceRate": 1,
+    "importExportSuccessRate": 1,
+    "meanSemanticPreservationScore": 1,
+    "dataLossEventCount": 0,
+    "unsupportedFieldEventCount": 2,
+    "determinismPassRate": 1,
+    "independentToolingCompatibility": "NE"
+  },
+  "fixtureExpectations": {
+    "synthetic-1.6-valid": "accept",
+    "synthetic-1.7-valid": "accept",
+    "synthetic-1.8-reject": "reject-unsupported-spec",
+    "synthetic-malformed": "reject-malformed"
+  },
+  "holds": {
+    "tipHonestyLand": "NOT APPROVED",
+    "independentToolingCompatibility": "NE",
+    "continuousIngestionReady": false,
+    "softHsmIsHardware": false,
+    "privateKeysInCbom": false
+  }
+}

@@ -90,9 +90,15 @@ describe("BENCH-04 CBOM interoperability workloads", () => {
     const summary = readRepo("docs/bench-04/executive-summary.md");
     expect(summary).toContain("NOT APPROVED");
     expect(summary).toMatch(/Distinct from ADV-DISC-008/i);
+    expect(summary).toMatch(/accept 1\.7/i);
+    expect(summary).toMatch(/reject 1\.8/i);
+    expect(summary).not.toMatch(/reject 1\.7/i);
     expect(summary).not.toContain(PHASE_3_AUTHORIZED_FORBIDDEN);
     expect(summary).not.toContain(BENCH_03_AUTHORIZED_FORBIDDEN);
     expect(summary).not.toMatch(/\bis enterprise ready\b/i);
+    const failure = readRepo("docs/bench-04/failure-analysis.md");
+    expect(failure).toContain("synthetic-1.8-reject");
+    expect(failure).not.toContain("synthetic-1.7-reject");
   });
 
   it("preserves ASSURANCE-BOUNDARY non-certification language", () => {

@@ -1,0 +1,29 @@
+{
+  "cycleId": "CBOM-EX-001",
+  "role": "seed-corpora-pointers",
+  "note": "Pointers only — living bytes remain under their source trees. Not tip-honesty APPROVED.",
+  "seeds": [
+    {
+      "id": "bench-04-interop",
+      "kind": "cbom-interop",
+      "path": "docs/bench-04/fixtures",
+      "manifest": "docs/bench-04/fixture-manifest.json",
+      "metrics": "docs/bench-04/metrics.json",
+      "scoringPath": "Wire→DTO",
+      "status": "living"
+    },
+    {
+      "id": "discovery-accuracy-v1",
+      "kind": "discovery-accuracy",
+      "path": "tests/fixtures/discovery-accuracy/v1",
+      "scoringPath": "inventory-only",
+      "status": "living",
+      "limitation": "Not CBOM field-fidelity gold"
+    }
+  ],
+  "gaps": [
+    "per-collector-cbom-property-bag-gold",
+    "independent-tooling-live-exchange",
+    "model-b-round-trip-from-ingest-dto"
+  ]
+}

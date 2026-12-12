@@ -85,6 +85,7 @@
     "test:bench-02-holdout": "vitest run tests/unit/bench/bench-02-holdout-remediation.test.ts",
     "bench:04": "tsx docs/bench-04/harness/run-workloads.ts",
     "test:bench-04": "vitest run tests/unit/bench/bench-04-workloads.test.ts",
+    "test:cbom-gold": "vitest run tests/unit/bench/cbom-gold-baseline.test.ts",
     "test:phase3-kickoff": "vitest run tests/unit/cvr/phase-3-kickoff-gate.test.ts",
     "test:phase3-residual": "vitest run tests/unit/cvr/phase-3-residual-disposition.test.ts",
     "test:phase3-auth": "vitest run tests/unit/cvr/phase3-authorization.test.ts",
