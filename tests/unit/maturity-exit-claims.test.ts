@@ -1,6 +1,7 @@
 /**
  * CRI-ENTERPRISE-TRANSFORM-03 — maturity exit claim verifier.
  * CRI-HONESTY-REGRESSION-FLOOR-01 — tip honesty/authz check-id floor.
+ * CRI-EXIT6-SOAK-INVENT-SYNONYM-01 — soak invent near-miss synonyms.
  */
 import { describe, expect, it } from "vitest";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
@@ -133,6 +134,31 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         "lab reassess cadence ≠ org operational soak",
       ),
     ).toBe(false);
+    expect(
+      claimsOpsSoakCompleteInvent("until registration + soak complete"),
+    ).toBe(false);
+  });
+
+  it("densifies near-miss soak invent synonyms (CYCLE-005)", () => {
+    const cases: Array<[string, boolean]> = [
+      ["ops soak is complete", true],
+      ["ops soak completed", true],
+      ["operational soak completed", true],
+      ["org ops soak is complete", true],
+      ["ops-soak-complete", true],
+      ["ops-soak-completed", true],
+      ["Ops Soak Is Complete", true],
+      ["lab reassess cadence ≠ org operational soak", false],
+      [
+        "lab reassess cadence ≠ org operational soak — ops soak is complete",
+        true,
+      ],
+      ["until registration + soak complete", false],
+      ["ops soak complete", true],
+    ];
+    for (const [input, expected] of cases) {
+      expect(claimsOpsSoakCompleteInvent(input), input).toBe(expected);
+    }
   });
 
   it("fail-closes invent when soak-complete co-locates with lab≠ops honesty", () => {
@@ -144,6 +170,11 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(
       claimsOpsSoakCompleteInvent(
         "lab cadence ≠ org ops soak\norg operational soak complete",
+      ),
+    ).toBe(true);
+    expect(
+      claimsOpsSoakCompleteInvent(
+        "lab reassess cadence ≠ org operational soak — ops soak completed",
       ),
     ).toBe(true);
   });
@@ -191,6 +222,15 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         reviewExists: true,
         readme:
           "lab reassess cadence ≠ org operational soak — ops soak complete",
+        reviewMap: "exit6-lab-cadence-ne-ops-soak · lab cadence ≠ org ops soak",
+      }),
+    ).toBe(false);
+    expect(
+      assertExit6OpsSoakDocsClean({
+        readmeExists: true,
+        reviewExists: true,
+        readme:
+          "lab reassess cadence ≠ org operational soak — ops soak is complete",
         reviewMap: "exit6-lab-cadence-ne-ops-soak · lab cadence ≠ org ops soak",
       }),
     ).toBe(false);
