@@ -124,4 +124,22 @@ describe("discovery reassess (R7)", () => {
       }),
     ).not.toThrow();
   });
+
+  it("L-REASSESS-VOCAB-INVENT-02: Model A and/& B inventories invent", () => {
+    const rows = [
+      "Merges Model A and B inventories",
+      "Merges Model A & B inventories",
+      "merges Model A&B inventory",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryReassessInvent(row), row).toBe(true);
+      expect(
+        () => assertDiscoveryReassessTexts({ honestyBanners: [row] }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDiscoveryReassessInvent("never Merges Model A & B inventories"),
+    ).toBe(false);
+  });
 });

@@ -322,6 +322,15 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bdefault\s+OpenSSL\s+PQ\s+execution\s+(?:is\s+)?enabled\b/i,
+    ) ||
+    // L-OPENSSL-VOCAB-NEARMISS-10: got/was/has been validated · runs as production.
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+FIPS\s+module\s+(?:got|was|has\s+been)\s+validated\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+runs\s+as\s+production\s+PQC\s+backend\b/i,
     )
   ) {
     return true;

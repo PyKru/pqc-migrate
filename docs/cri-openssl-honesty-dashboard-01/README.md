@@ -11,3 +11,4 @@
 - OpenSSL provider SoT remains delegated for shared vocab.
 - **L-OPENSSL-PANEL-VOCAB-INVENT-01** — panel-local invent: `OpenSSL FIPS module is validated` · `oqsprovider changes dispatch` · `OpenSSL is the production PQC backend` · `default OpenSSL PQ execution enabled`; claim-local clears.
 - **L-OPENSSL-PANEL-VOCAB-INVENT-02** — residual: `FIPS module validated` · `oqsprovider change(s) (the) dispatch` · `is|equals (the) production PQC backend` · `default … execution is enabled|exec enabled`.
+- **L-OPENSSL-PANEL-VOCAB-INVENT-03** — `OpenSSL runs as (the) production PQC backend` · `FIPS module got|was|has been validated`.

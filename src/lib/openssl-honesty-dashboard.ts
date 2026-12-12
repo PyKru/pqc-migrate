@@ -121,6 +121,15 @@ export function noteClaimsOpenSslPanelInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bdefault\s+OpenSSL\s+PQ\s+(?:execution\s+is\s+enabled|exec\s+enabled)\b/i,
+    ) ||
+    // L-OPENSSL-PANEL-VOCAB-INVENT-03: CYCLE-040 residual runs-as production.
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+runs\s+as\s+(?:the\s+)?production\s+PQC\s+backend\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+FIPS\s+module\s+(?:got|was|has\s+been)\s+validated\b/i,
     )
   );
 }

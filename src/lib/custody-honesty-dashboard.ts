@@ -168,7 +168,9 @@ export function noteClaimsCustodyPanelInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bhardware-cloud\s+release\s+(?:is\s+)?ready\b/i,
-    )
+    ) ||
+    // L-CUSTODY-PANEL-VOCAB-INVENT-03: CYCLE-040 residual GATE has got.
+    hasUnnegatedInventMatch(note, /\bGATE\s+has\s+got\s+promoted\b/i)
   );
 }
 

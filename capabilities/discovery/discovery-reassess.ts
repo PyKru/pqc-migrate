@@ -169,7 +169,12 @@ export function noteClaimsDiscoveryReassessInvent(note: string): boolean {
       /\breassessment\s+implies\s+continuous\s+ingestion\s+ready\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\blive\s+estate\s+(?:is\s+)?complete\b/i) ||
-    hasUnnegatedInventMatch(note, /\bproduction\s+scale\s+complete\b/i)
+    hasUnnegatedInventMatch(note, /\bproduction\s+scale\s+complete\b/i) ||
+    // L-REASSESS-VOCAB-INVENT-02: CYCLE-041 residual Model A and/& B merge.
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Mm]erges?\s+Model\s+A\s*(?:&|and)\s*B\s+inventor(?:y|ies)\b/i,
+    )
   );
 }
 

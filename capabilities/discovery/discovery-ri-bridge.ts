@@ -347,6 +347,11 @@ export function noteClaimsDiscoveryRiInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bproduction\s+vulnerability\s+(?:declaration|confirmed)\b/i,
+    ) ||
+    // L-RI-VOCAB-INVENT-02: CYCLE-041 residual Model A and/& B merge.
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Mm]erges?\s+Model\s+A\s*(?:&|and)\s*B\s+inventor(?:y|ies)\b/i,
     )
   );
 }

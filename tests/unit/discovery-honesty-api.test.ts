@@ -388,4 +388,25 @@ describe("discovery honesty API", () => {
       noteClaimsDiscoveryApiInvent("never planning means execution"),
     ).toBe(false);
   });
+
+  it("L-API-VOCAB-INVENT-03: CYCLE-040 residual is-now-ready · A & B merge", () => {
+    const rows = [
+      "continuous ingestion is now ready",
+      "Merges Model A & B inventories",
+      "Merges Model A&B inventories",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryApiInvent(row), row).toBe(true);
+      expect(
+        () => assertDiscoveryHonestyApiTexts({ honestyBanners: [row] }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDiscoveryApiInvent("never continuous ingestion is now ready"),
+    ).toBe(false);
+    expect(
+      noteClaimsDiscoveryApiInvent("not Merges Model A & B inventories"),
+    ).toBe(false);
+  });
 });
