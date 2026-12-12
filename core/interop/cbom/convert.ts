@@ -14,6 +14,9 @@
  * CBOM-EX-028: locks explicit losses for relatedCryptoMaterialProperties
  * non-algorithm relatedCryptographicAssets dropped on 1.7→1.6; algorithm
  * related projects to algorithmRef.
+ * CBOM-EX-030: locks explicit losses for 1.6→1.7 unmappable deprecated
+ * algorithmProperties.curve (dropped; never silent); mappable curve projects
+ * to ellipticCurve without inventing a loss.
  */
 
 import {
