@@ -124,6 +124,8 @@ CBOM-EX-018 extends typed ingest + field-fidelity for namespaced posture props `
 
 CBOM-EX-020 extends typed ingest + field-fidelity for wire `algorithmProperties.executionEnvironment`, `implementationPlatform`, `cryptoFunctions`, `classicalSecurityLevel`, and `nistQuantumSecurityLevel` — Wire→DTO only; **never invent** when omitted. Cycle id **CBOM-EX-020**. Still not Model B reconstruct · not ADR 0002 A/B merge · not JWKS reopen · not convert-loss reopen (see CBOM-EX-019).
 
+CBOM-EX-025 extends field-fidelity for `pqcmigrate:source-path` → DTO `sourcePath` and numeric-only `parameterSetIdentifier` → DTO `keySize` — Wire→DTO only; **never invent** when omitted or non-numeric. Cycle id **CBOM-EX-025**. Still not Model B reconstruct · not JWKS reopen.
+
 ## 8. Schema compatibility analysis (no upgrade shortcut)
 
 | Option | Decision |

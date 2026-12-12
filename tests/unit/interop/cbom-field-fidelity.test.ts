@@ -1,6 +1,6 @@
 /**
- * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 / CBOM-EX-020 —
- * Inventory→wire→DTO field-fidelity scorer locks.
+ * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 / CBOM-EX-020 /
+ * CBOM-EX-025 — Inventory→wire→DTO field-fidelity scorer locks.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -144,12 +144,12 @@ function inventoryFixture(): DiscoveryRunResult {
   };
 }
 
-describe("CBOM-EX-004/006/015/018/020 field fidelity", () => {
-  it("scores Inventory→wire→DTO identity + relationship + EX-006/015/018/020 axes", () => {
+describe("CBOM-EX-004/006/015/018/020/025 field fidelity", () => {
+  it("scores Inventory→wire→DTO identity + relationship + EX-006/015/018/020/025 axes", () => {
     const inv = inventoryFixture();
     const report = scoreDiscoveryCbomFieldFidelity(inv);
     expect(report.cycleId).toBe(CBOM_FIELD_FIDELITY_CYCLE_ID);
-    expect(report.cycleId).toBe("CBOM-EX-020");
+    expect(report.cycleId).toBe("CBOM-EX-025");
     expect(report.scoredAssets).toBe(2);
     expect(report.findings.filter((f) => !f.ok)).toEqual([]);
     expect(report.ok).toBe(true);
@@ -415,6 +415,73 @@ describe("CBOM-EX-004/006/015/018/020 field fidelity", () => {
           f.axis === "nistQuantumSecurityLevel"),
     );
     expect(axes).toHaveLength(5);
+    expect(axes.every((f) => f.ok)).toBe(true);
+  });
+
+  it("CBOM-EX-025: typed ingest + fidelity for sourcePath and numeric keySize", () => {
+    const inv = inventoryFixture();
+    inv.assets[0]!.sourceLocation = "/lab/ex004.pem";
+    inv.assets[0]!.parameterSet = "2048";
+    inv.assets[0]!.algorithm = "RSA";
+
+    const doc = discoveryInventoryToCbom(inv, { specVersion: "1.7" });
+    const certWire = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:cert-ex004",
+    );
+    expect(
+      certWire?.properties?.some(
+        (p) => p.name === "pqcmigrate:source-path" && p.value === "/lab/ex004.pem",
+      ),
+    ).toBe(true);
+    expect(
+      certWire?.cryptoProperties?.algorithmProperties?.parameterSetIdentifier,
+    ).toBe("2048");
+
+    const ingested = ingestCbom(doc);
+    const cert = ingested.assets.find((a) => a.discoveryAssetId === "cert-ex004");
+    expect(cert?.sourcePath).toBe("/lab/ex004.pem");
+    expect(cert?.keySize).toBe(2048);
+
+    const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
+    expect(
+      report.findings
+        .filter(
+          (f) =>
+            f.assetId === "cert-ex004" &&
+            (f.axis === "sourcePath" || f.axis === "keySize"),
+        )
+        .every((f) => f.ok),
+    ).toBe(true);
+    expect(report.ok).toBe(true);
+  });
+
+  it("CBOM-EX-025: does not invent sourcePath/keySize when wire omits them", () => {
+    const inv = inventoryFixture();
+    // Default fixture has no sourceLocation; parameterSetIdentifier is non-numeric (RSA-2048/X25519).
+    const doc = discoveryInventoryToCbom(inv, { specVersion: "1.7" });
+    for (const c of doc.components ?? []) {
+      if (!c["bom-ref"]?.startsWith("pqcmigrate:discovery:")) continue;
+      c.properties = (c.properties ?? []).filter(
+        (p) => p.name !== "pqcmigrate:source-path",
+      );
+    }
+    const ingested = ingestCbom(doc);
+    for (const a of ingested.assets.filter((x) => x.discoveryAssetId)) {
+      expect(a.sourcePath).toBeUndefined();
+      // Non-numeric parameterSetIdentifier must not invent keySize.
+      if (
+        a.parameterSet !== undefined &&
+        !Number.isFinite(Number(a.parameterSet))
+      ) {
+        expect(a.keySize).toBeUndefined();
+      }
+    }
+
+    const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
+    const axes = report.findings.filter(
+      (f) => f.axis === "sourcePath" || f.axis === "keySize",
+    );
+    expect(axes.length).toBeGreaterThan(0);
     expect(axes.every((f) => f.ok)).toBe(true);
   });
 });
