@@ -17,6 +17,8 @@
  * Wire→DTO from algorithmProperties (no invent when omitted).
  * EX-025: scores sourcePath (pqcmigrate:source-path) and keySize (numeric
  * parameterSetIdentifier only) Wire→DTO (no invent when omitted / non-numeric).
+ * EX-029: scores detectionCategory / negotiatedKeyExchange /
+ * selectedKeyExchangeGroup from namespaced wire props (no invent when omitted).
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
@@ -29,7 +31,7 @@ import type {
 import { discoveryInventoryToCbom } from "./cbom-bridge";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-025" as const;
+export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-029" as const;
 
 export type CbomFieldFidelityAxis =
   | "discoveryAssetId"
@@ -53,6 +55,9 @@ export type CbomFieldFidelityAxis =
   | "nistQuantumSecurityLevel"
   | "sourcePath"
   | "keySize"
+  | "detectionCategory"
+  | "negotiatedKeyExchange"
+  | "selectedKeyExchangeGroup"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -430,6 +435,51 @@ function scoreAsset(
       wireKeySize === undefined
         ? "wire parameterSetIdentifier not numeric — DTO must not invent keySize"
         : `dto=${dto.keySize ?? "∅"} wire=${wireKeySize}`,
+  });
+
+  // CBOM-EX-029: detectionCategory + KEX namespaced props Wire→DTO (no invent).
+  const wireDetectionCategory = wireProps.get("pqcmigrate:detectionCategory");
+  findings.push({
+    axis: "detectionCategory",
+    assetId: id,
+    ok:
+      wireDetectionCategory === undefined
+        ? dto.detectionCategory === undefined
+        : dto.detectionCategory === wireDetectionCategory,
+    detail:
+      wireDetectionCategory === undefined
+        ? "wire omits detectionCategory — DTO must not invent"
+        : `dto=${dto.detectionCategory ?? "∅"} wire=${wireDetectionCategory}`,
+  });
+
+  const wireNegotiatedKex = wireProps.get("pqcmigrate:negotiatedKeyExchange");
+  findings.push({
+    axis: "negotiatedKeyExchange",
+    assetId: id,
+    ok:
+      wireNegotiatedKex === undefined
+        ? dto.negotiatedKeyExchange === undefined
+        : dto.negotiatedKeyExchange === wireNegotiatedKex,
+    detail:
+      wireNegotiatedKex === undefined
+        ? "wire omits negotiatedKeyExchange — DTO must not invent"
+        : `dto=${dto.negotiatedKeyExchange ?? "∅"} wire=${wireNegotiatedKex}`,
+  });
+
+  const wireSelectedKexGroup = wireProps.get(
+    "pqcmigrate:selectedKeyExchangeGroup",
+  );
+  findings.push({
+    axis: "selectedKeyExchangeGroup",
+    assetId: id,
+    ok:
+      wireSelectedKexGroup === undefined
+        ? dto.selectedKeyExchangeGroup === undefined
+        : dto.selectedKeyExchangeGroup === wireSelectedKexGroup,
+    detail:
+      wireSelectedKexGroup === undefined
+        ? "wire omits selectedKeyExchangeGroup — DTO must not invent"
+        : `dto=${dto.selectedKeyExchangeGroup ?? "∅"} wire=${wireSelectedKexGroup}`,
   });
 
   const expectedSlots = asset.evidence.length;
