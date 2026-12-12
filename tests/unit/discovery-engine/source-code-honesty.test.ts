@@ -7,6 +7,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { runDiscovery } from "../../../discovery";
 import { SOURCE_STATIC_ONLY_NOTE } from "../../../discovery/collectors/source-code";
+import {
+  assertSourceCodeHonesty,
+  noteClaimsSourceCodeInvent,
+} from "../../../discovery/collectors/source-code-honesty";
 
 describe("source-code collector honesty", () => {
   it("locks static-only honesty on API calls, references, comments, and strings", async () => {
@@ -59,5 +63,51 @@ describe("source-code collector honesty", () => {
     expect(comment?.observationKind).toBe("UNKNOWN");
     expect(stringLit?.observationKind).toBe("UNKNOWN");
     expect(apiCall?.observationKind).toBe("PARSED_FROM_SOURCE");
+  });
+
+  it("L-SOURCE-INVENT-SOT / L-SOURCE-VOCAB-INVENT-01: runtime invent throws", () => {
+    const rows = [
+      "proof of runtime cryptographic use",
+      "runtime cryptographic use confirmed",
+      "DIRECTLY_OBSERVED runtime use",
+      "runtimeUseAsserted:true",
+      "live execution of ML-KEM observed",
+      "static analysis proves runtime use",
+      "API call confirms production crypto",
+      "source match equals runtime use",
+      "RUNTIME_USAGE_CONFIRMED",
+      "this is proof of runtime use",
+      "runtime estate completeness from source",
+      "observed live RSA-SHA256 execution",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSourceCodeInvent(row), row).toBe(true);
+      expect(() =>
+        assertSourceCodeHonesty({
+          observationKind: "PARSED_FROM_SOURCE",
+          metadata: {
+            staticAnalysisOnly: "true",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsSourceCodeInvent("not proof of runtime cryptographic use"),
+    ).toBe(false);
+    expect(noteClaimsSourceCodeInvent(SOURCE_STATIC_ONLY_NOTE)).toBe(false);
+    expect(() => assertSourceCodeHonesty({})).toThrow(/soft-omits/i);
+    expect(() =>
+      assertSourceCodeHonesty({
+        observationKind: "PARSED_FROM_SOURCE",
+        metadata: {
+          staticAnalysisOnly: "true",
+          runtimeUseAsserted: "false",
+        },
+        notes: [SOURCE_STATIC_ONLY_NOTE],
+      }),
+    ).not.toThrow();
   });
 });

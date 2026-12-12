@@ -18,6 +18,7 @@ import {
   type CollectorResult,
   type DiscoveryCollector,
 } from "./contract";
+import { assertSourceCodeHonesty } from "./source-code-honesty";
 
 /** Shared honesty banner — static source match ≠ runtime cryptographic use. */
 export const SOURCE_STATIC_ONLY_NOTE =
@@ -366,16 +367,23 @@ function emitFinding(
   const observationId = fingerprintBytes(
     `${file}|${rule.algorithm}|${category}`,
   ).slice(0, 32);
+  const asset = {
+    ...draft,
+    roles: [...draft.roles],
+    evidence: draft.evidence as DiscoveryEvidence[],
+    classificationReasons: [...draft.classificationReasons],
+    discoverySources: [...draft.discoverySources],
+  };
+  // L-SOURCE-INVENT-SOT: fail-closed invent assert at emission.
+  assertSourceCodeHonesty({
+    observationKind: asset.observationKind,
+    metadata: asset.metadata,
+    notes: asset.evidence.flatMap((e) => e.notes ?? []),
+  });
   return {
     observationId,
     provisionalId: observationId.slice(0, 16),
-    asset: {
-      ...draft,
-      roles: [...draft.roles],
-      evidence: draft.evidence as DiscoveryEvidence[],
-      classificationReasons: [...draft.classificationReasons],
-      discoverySources: [...draft.discoverySources],
-    },
+    asset,
   };
 }
 

@@ -7,6 +7,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { runDiscovery } from "../../../discovery";
 import { DEPENDENCIES_MANIFEST_ONLY_NOTE } from "../../../discovery/collectors/dependencies";
+import {
+  assertDependenciesHonesty,
+  noteClaimsDependenciesInvent,
+} from "../../../discovery/collectors/dependencies-honesty";
 
 describe("dependencies collector honesty", () => {
   it("emits INFERRED-only rows with manifest-only honesty notes", async () => {
@@ -46,5 +50,43 @@ describe("dependencies collector honesty", () => {
         asset.evidence.every((e) => e.observationKind === "INFERRED"),
       ).toBe(true);
     }
+  });
+
+  it("L-DEPS-INVENT-SOT / L-DEPS-VOCAB-INVENT-01: runtime invent throws", () => {
+    const rows = [
+      "proof of runtime cryptographic use",
+      "runtime cryptographic use confirmed",
+      "DIRECTLY_OBSERVED dependency use",
+      "manifest proves runtime use",
+      "installed and executed at runtime",
+      "runtimeUseAsserted:true",
+      "dependency equals runtime use",
+      "jose is used in production crypto",
+      "manifestOnly:false with runtime proof",
+      "RUNTIME_USAGE_CONFIRMED",
+      "package.json confirms live crypto execution",
+      "INFERRED upgraded to DIRECTLY_OBSERVED",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDependenciesInvent(row), row).toBe(true);
+      expect(() =>
+        assertDependenciesHonesty({
+          observationKind: "INFERRED",
+          metadata: {
+            manifestOnly: "true",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDependenciesInvent("not proof of runtime cryptographic use"),
+    ).toBe(false);
+    expect(noteClaimsDependenciesInvent(DEPENDENCIES_MANIFEST_ONLY_NOTE)).toBe(
+      false,
+    );
+    expect(() => assertDependenciesHonesty({})).toThrow(/soft-omits/i);
   });
 });

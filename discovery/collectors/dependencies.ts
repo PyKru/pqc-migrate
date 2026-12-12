@@ -15,6 +15,7 @@ import {
   type CollectorResult,
   type DiscoveryCollector,
 } from "./contract";
+import { assertDependenciesHonesty } from "./dependencies-honesty";
 
 /** Shared honesty banner — manifest presence ≠ runtime cryptographic use. */
 export const DEPENDENCIES_MANIFEST_ONLY_NOTE =
@@ -214,16 +215,23 @@ export const dependenciesCollector: DiscoveryCollector = {
               const observationId = fingerprintBytes(
                 `dependencies|${file}|${name}`,
               ).slice(0, 32);
+              const asset = {
+                ...draft,
+                roles: [...draft.roles],
+                evidence: draft.evidence as DiscoveryEvidence[],
+                classificationReasons: [...draft.classificationReasons],
+                discoverySources: [...draft.discoverySources],
+              };
+              // L-DEPS-INVENT-SOT: fail-closed invent assert at emission.
+              assertDependenciesHonesty({
+                observationKind: asset.observationKind,
+                metadata: asset.metadata,
+                notes: asset.evidence.flatMap((e) => e.notes ?? []),
+              });
               observations.push({
                 observationId,
                 provisionalId: observationId.slice(0, 16),
-                asset: {
-                  ...draft,
-                  roles: [...draft.roles],
-                  evidence: draft.evidence as DiscoveryEvidence[],
-                  classificationReasons: [...draft.classificationReasons],
-                  discoverySources: [...draft.discoverySources],
-                },
+                asset,
               });
             }
           }
