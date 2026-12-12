@@ -1,9 +1,10 @@
 /**
- * CBOM-EX-001 — gold-standard baseline freeze (product infrastructure).
+ * CBOM gold-standard baseline freeze (product infrastructure).
  *
- * Machine-checks docs/cbom-gold/* against living PINNED.json, collector
- * registry, and BENCH-04 metrics. Does not authorize tip honesty land,
- * independent tooling Pass, or Model A/B merge.
+ * CBOM-EX-001: initial freeze. CBOM-EX-003: 7/7 fixture expectation bijection
+ * + identity/evidence coverage contract. Machine-checks docs/cbom-gold/* against
+ * living PINNED.json, collector registry, BENCH-04 metrics/manifest.
+ * Does not authorize tip honesty land, independent tooling Pass, or Model A/B merge.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -13,7 +14,7 @@ import {
   DEFAULT_CBOM_SPEC_VERSION,
 } from "../core/interop/cbom/types";
 
-export const CBOM_GOLD_CYCLE_ID = "CBOM-EX-001" as const;
+export const CBOM_GOLD_CYCLE_ID = "CBOM-EX-003" as const;
 
 export const CBOM_GOLD_TREE = "docs/cbom-gold" as const;
 
@@ -23,10 +24,14 @@ export const CBOM_GOLD_BASELINE_PATH =
 export const CBOM_GOLD_SEED_MANIFEST_PATH =
   "docs/cbom-gold/seed-manifest.json" as const;
 
+export const CBOM_GOLD_IDENTITY_CONTRACT_PATH =
+  "docs/cbom-gold/identity-evidence-contract.md" as const;
+
 export const CBOM_GOLD_PACK_DOCUMENTS = [
   "docs/cbom-gold/README.md",
   "docs/cbom-gold/capability-map.md",
   "docs/cbom-gold/corpus-contract.md",
+  CBOM_GOLD_IDENTITY_CONTRACT_PATH,
   CBOM_GOLD_BASELINE_PATH,
   CBOM_GOLD_SEED_MANIFEST_PATH,
 ] as const;
@@ -39,6 +44,7 @@ export const CBOM_GOLD_NON_CLAIMS = [
   "not_model_ab_merged",
   "not_cyclonedx_as_domain_model",
   "not_per_collector_property_bag_gold_complete",
+  "not_real_discovery_collect05_complete",
 ] as const;
 
 export interface CbomGoldBaseline {
@@ -86,6 +92,12 @@ export interface CbomGoldSeedManifest {
   gaps: string[];
 }
 
+export interface Bench04FixtureManifestEntry {
+  id: string;
+  expectedOutcome: string;
+  path: string;
+}
+
 function readJson<T>(repoRoot: string, rel: string): T {
   return JSON.parse(readFileSync(path.join(repoRoot, rel), "utf8")) as T;
 }
@@ -121,12 +133,26 @@ export function loadBench04Metrics(repoRoot: string): {
   return readJson(repoRoot, "docs/bench-04/metrics.json");
 }
 
-/** Assert frozen baseline matches living product surfaces. */
+export function loadBench04FixtureManifest(
+  repoRoot: string,
+): Bench04FixtureManifestEntry[] {
+  const raw = readJson<{ fixtures: Bench04FixtureManifestEntry[] }>(
+    repoRoot,
+    "docs/bench-04/fixture-manifest.json",
+  );
+  return raw.fixtures;
+}
+
+/**
+ * Assert frozen baseline matches living product surfaces.
+ * CBOM-EX-003: fixtureExpectations must be a bijection with living manifest.
+ */
 export function assertCbomGoldBaselineConsistent(repoRoot: string): void {
   const baseline = loadCbomGoldBaseline(repoRoot);
   const pinned = loadPinnedMeta(repoRoot);
   const metrics = loadBench04Metrics(repoRoot);
   const seeds = loadCbomGoldSeedManifest(repoRoot);
+  const fixtures = loadBench04FixtureManifest(repoRoot);
   const collectors = listCollectors().map((c) => c.id);
 
   if (baseline.cycleId !== CBOM_GOLD_CYCLE_ID) {
@@ -184,19 +210,40 @@ export function assertCbomGoldBaselineConsistent(repoRoot: string): void {
   if (baseline.holds.privateKeysInCbom !== false) {
     throw new Error("private keys must never be claimed in CBOM baseline");
   }
-  if (baseline.fixtureExpectations["synthetic-1.7-valid"] !== "accept") {
-    throw new Error("gold baseline must expect synthetic-1.7-valid accept");
+
+  // L-PARTIAL-EXPECTATIONS closure: bijection with living fixture-manifest.
+  const expectedIds = Object.keys(baseline.fixtureExpectations).sort();
+  const livingIds = fixtures.map((f) => f.id).sort();
+  if (JSON.stringify(expectedIds) !== JSON.stringify(livingIds)) {
+    throw new Error(
+      `fixtureExpectations ids must match living manifest (got ${expectedIds.join(",")} vs ${livingIds.join(",")})`,
+    );
   }
-  if (
-    baseline.fixtureExpectations["synthetic-1.8-reject"] !==
-    "reject-unsupported-spec"
-  ) {
-    throw new Error("gold baseline must expect synthetic-1.8-reject");
+  for (const f of fixtures) {
+    if (baseline.fixtureExpectations[f.id] !== f.expectedOutcome) {
+      throw new Error(
+        `fixtureExpectations[${f.id}] expected ${f.expectedOutcome}, got ${baseline.fixtureExpectations[f.id]}`,
+      );
+    }
   }
+  if (expectedIds.length !== metrics.fixturesAttempted) {
+    throw new Error(
+      `fixtureExpectations count ${expectedIds.length} != fixturesAttempted ${metrics.fixturesAttempted}`,
+    );
+  }
+
   if (seeds.cycleId !== CBOM_GOLD_CYCLE_ID) {
     throw new Error("seed-manifest cycleId mismatch");
   }
   if (!seeds.gaps.includes("per-collector-cbom-property-bag-gold")) {
     throw new Error("seed-manifest must retain property-bag gold gap");
+  }
+  if (!seeds.gaps.includes("real-discovery-cbom-collect-05-slots")) {
+    throw new Error(
+      "seed-manifest must retain real-discovery COLLECT-05 slots gap",
+    );
+  }
+  if (!seeds.seeds.some((s) => s.id === "identity-evidence-contract")) {
+    throw new Error("seed-manifest must point at identity-evidence-contract");
   }
 }

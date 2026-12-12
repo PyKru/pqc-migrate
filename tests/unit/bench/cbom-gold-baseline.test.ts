@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-001 gold baseline + narrative hygiene locks.
+ * CBOM gold baseline locks (EX-001 + EX-003 L-PARTIAL closure).
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -7,9 +7,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   CBOM_GOLD_CYCLE_ID,
+  CBOM_GOLD_IDENTITY_CONTRACT_PATH,
   CBOM_GOLD_NON_CLAIMS,
   CBOM_GOLD_PACK_DOCUMENTS,
   assertCbomGoldBaselineConsistent,
+  loadBench04FixtureManifest,
   loadCbomGoldBaseline,
   loadCbomGoldSeedManifest,
 } from "../../../bench/cbom-gold-baseline";
@@ -21,7 +23,7 @@ function readRepo(rel: string): string {
   return readFileSync(path.join(REPO, rel), "utf8");
 }
 
-describe("CBOM-EX-001 gold baseline", () => {
+describe("CBOM gold baseline", () => {
   it("pack documents exist", () => {
     for (const rel of CBOM_GOLD_PACK_DOCUMENTS) {
       expect(existsSync(path.join(REPO, rel)), rel).toBe(true);
@@ -40,12 +42,31 @@ describe("CBOM-EX-001 gold baseline", () => {
     expect(baseline.holds.tipHonestyLand).toBe("NOT APPROVED");
   });
 
+  it("L-PARTIAL-EXPECTATIONS closed: 7/7 fixtureExpectations bijection", () => {
+    const baseline = loadCbomGoldBaseline(REPO);
+    const fixtures = loadBench04FixtureManifest(REPO);
+    expect(Object.keys(baseline.fixtureExpectations)).toHaveLength(7);
+    expect(fixtures).toHaveLength(7);
+    for (const f of fixtures) {
+      expect(baseline.fixtureExpectations[f.id]).toBe(f.expectedOutcome);
+    }
+  });
+
   it("seed manifest retains gaps and points at living trees", () => {
     const seeds = loadCbomGoldSeedManifest(REPO);
     expect(seeds.gaps).toContain("per-collector-cbom-property-bag-gold");
+    expect(seeds.gaps).toContain("real-discovery-cbom-collect-05-slots");
     for (const seed of seeds.seeds) {
       expect(existsSync(path.join(REPO, seed.path)), seed.path).toBe(true);
     }
+  });
+
+  it("identity/evidence contract forbids invent and notes real-discovery gap", () => {
+    const contract = readRepo(CBOM_GOLD_IDENTITY_CONTRACT_PATH);
+    expect(contract).toContain("NOT APPROVED");
+    expect(contract).toMatch(/no.*evidence\.\{i\}/i);
+    expect(contract).toMatch(/private/i);
+    expect(CBOM_GOLD_NON_CLAIMS).toContain("not_real_discovery_collect05_complete");
   });
 
   it("non-claims forbid CycloneDX-as-domain and tip honesty invent", () => {

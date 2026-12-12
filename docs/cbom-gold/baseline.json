@@ -1,9 +1,9 @@
 {
-  "cycleId": "CBOM-EX-001",
+  "cycleId": "CBOM-EX-003",
   "mission": "CRI-CBOM-ENGINE-EXCELLENCE-01",
   "frozenAt": "2026-12-12",
-  "auditParentSha": "fd70e144eb85374e1a287a2d50109fc262657482",
-  "note": "M0 quality baseline freeze. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only.",
+  "auditParentSha": "a455fc8bdb4de90bf8d44298d521b46f2c88700f",
+  "note": "CBOM-EX-003: close L-PARTIAL-EXPECTATIONS (7/7 fixtureExpectations bijection) + identity/evidence contract. Tip honesty land NOT APPROVED. Independent tooling NE. CycloneDX is interop-only.",
   "schema": {
     "defaultExportSpecVersion": "1.7",
     "schemaPin": "1.7.2",
@@ -40,9 +40,12 @@
   },
   "fixtureExpectations": {
     "synthetic-1.6-valid": "accept",
+    "synthetic-1.6-unknown-fields": "accept-with-unknown-fields",
     "synthetic-1.7-valid": "accept",
     "synthetic-1.8-reject": "reject-unsupported-spec",
-    "synthetic-malformed": "reject-malformed"
+    "synthetic-malformed": "reject-malformed",
+    "synthetic-relationships": "accept",
+    "real-discovery-cbom": "accept"
   },
   "holds": {
     "tipHonestyLand": "NOT APPROVED",
