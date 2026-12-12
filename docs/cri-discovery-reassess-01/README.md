@@ -20,3 +20,4 @@ Optional `--include-ri` / `includeRi: true` reuses R2 binding; risk feed still r
 - **L-PATH-ENOENT:** Missing in-workspace roots fail as **400** via shared `resolveWorkspacePath` (not 500 from `runDiscovery`).
 - **L-REASSESS-HTTP-COV:** Reassess HTTP suite covers empty collectors, sibling-prefix, and `/tmp` escape like plan.
 - **L-CC-YES:** Control Center default **Discovery reassess (honesty)** stays unauthorized; **Discovery reassess + YES feed (honesty)** sends exact `authorizeRiFeed: "YES"`.
+- **L-REASSESS-INVENT-SOT** / **L-REASSESS-VOCAB-INVENT-01** — empty text surface soft-omit THROW; READY/CONFIRMED/execution/dual-inventory free-text invent+THROW; claim-local clears (incl. does-not-emit / never-claimed).
