@@ -11,7 +11,7 @@ This matrix records **what was checked in-repo** and what remains **NE** (not ev
 |----------|----------------|--------------|-----|-------------|---------------------|
 | PQC Migrate structural validator | this tree | `validateCbomDocument` unit tests | **Pass** | **Pass** | Rejects `1.8+` |
 | PQC Migrate AJV official schema | pinned `core/interop/cbom/schemas` | `validateCbomAgainstOfficialSchema` + `npm run cbom:schema-validate` | **Pass** (bom-1.6) | **Pass** (bom-1.7 + cryptography-defs @ 1.7.2) | — |
-| PQC Migrate XML subset | this tree | `serializeCbomToXml` / `parseCbomFromXml` / protocol `relatedCryptographicAssets` + `cipherSuites` (CBOM-EX-007) + `oid` / cert `serialNumber`+`certificateState` / component `version` (CBOM-EX-009) | Round-trip ST | Round-trip ST; XSD via `xmllint` when available else **NE** | Not a full CycloneDX XML suite |
+| PQC Migrate XML subset | this tree | `serializeCbomToXml` / `parseCbomFromXml` / protocol `relatedCryptographicAssets` + `cipherSuites` (CBOM-EX-007) + `oid` / cert fields / component `version` (CBOM-EX-009) + `relatedCryptoMaterialProperties` (CBOM-EX-011) | Round-trip ST | Round-trip ST; XSD via `xmllint` when available else **NE** | Not a full CycloneDX XML suite; never private/secret key bytes |
 | CycloneDX CLI | **v0.33.1** (linux-x64 release binary, agent probe 2026-12-12) | `cyclonedx validate --input-file` on sample-estate export | **Pass** (JSON) | **Pass** (JSON `specVersion=1.7`) | Subset XML from `serializeCbomToXml` **failed** CLI XML validate — JSON is evidenced; full XML interchange **NE**. Not pinned into CI image. |
 | Dependency-Track | — | — | **NE** | **NE** | No live DT instance authorized |
 | CBOMkit | — | public docs only | Plausible 1.6 ingest (**NE** live) | Public epic for 1.7 emit; consume **NE** | See BENCH-01 interop report |
@@ -27,6 +27,7 @@ This matrix records **what was checked in-repo** and what remains **NE** (not ev
 | `relatedCryptographicAssets` | Yes on certs (signatureAlgorithm); protocols when attached | 1.6 tools need conversion to deprecated refs |
 | `certificateState` / extensions | Typed; emitted when source has data; XML serialize+parse round-trip (CBOM-EX-009) | Often empty on discovery path |
 | `oid` / cert `serialNumber` / component `version` | Typed; XML serialize+parse round-trip (CBOM-EX-009) | Subset only — not full CycloneDX XML |
+| `relatedCryptoMaterialProperties` | Typed; XML serialize+parse round-trip (CBOM-EX-011) for type/id/state/algorithmRef/relatedCryptographicAssets | Metadata refs only — never private/secret key material; discovery sparsely populated |
 | `cipherSuites` | Typed; XML serialize+parse round-trip (CBOM-EX-007); JSON emit when inventory has protocol+negotiatedCipher (EX-006, separate PR) | Loss recorded on 1.7→1.6; TLS assessor populate still sparse |
 | `key-wrap` primitive | Mapped when algorithm name implies wrap | Becomes `other` on 1.6 conversion (lossy) |
 

@@ -5,6 +5,8 @@
  * relatedCryptographicAssets alignment).
  * CBOM-EX-009: parse oid, certificate serialNumber/certificateState/certificateExtension,
  * and component version (serialize already emitted these).
+ * CBOM-EX-011: serialize+parse relatedCryptoMaterialProperties (type/id/state/
+ * algorithmRef/relatedCryptographicAssets) — never private/secret key material.
  */
 
 import {
@@ -155,6 +157,24 @@ function certificatePropsXml(
   return el("certificateProperties", {}, parts.join(""));
 }
 
+function relatedCryptoMaterialPropsXml(
+  rp: NonNullable<
+    NonNullable<
+      CbomComponent["cryptoProperties"]
+    >["relatedCryptoMaterialProperties"]
+  >,
+): string {
+  // CBOM-EX-011: subset fields already typed in CbomRelatedCryptoMaterialProperties.
+  // Never emit private/secret key bytes — metadata refs only.
+  const parts: string[] = [];
+  if (rp.type) parts.push(el("type", {}, esc(rp.type)));
+  if (rp.id) parts.push(el("id", {}, esc(rp.id)));
+  if (rp.state) parts.push(el("state", {}, esc(rp.state)));
+  if (rp.algorithmRef) parts.push(el("algorithmRef", {}, esc(rp.algorithmRef)));
+  parts.push(relatedXml(rp.relatedCryptographicAssets));
+  return el("relatedCryptoMaterialProperties", {}, parts.join(""));
+}
+
 function protocolPropsXml(
   pp: NonNullable<
     NonNullable<CbomComponent["cryptoProperties"]>["protocolProperties"]
@@ -228,6 +248,11 @@ function componentXml(component: CbomComponent): string {
     }
     if (cp.protocolProperties) {
       cryptoParts.push(protocolPropsXml(cp.protocolProperties));
+    }
+    if (cp.relatedCryptoMaterialProperties) {
+      cryptoParts.push(
+        relatedCryptoMaterialPropsXml(cp.relatedCryptoMaterialProperties),
+      );
     }
     if (cp.oid) cryptoParts.push(el("oid", {}, esc(cp.oid)));
     parts.push(el("cryptoProperties", {}, cryptoParts.join("")));
@@ -612,6 +637,23 @@ export function parseCbomFromXml(xml: string): CbomDocument {
           version: textContent(`<p>${proto}</p>`, "version"),
           ...(cipherSuites ? { cipherSuites } : {}),
           ...(cryptoRefArray ? { cryptoRefArray } : {}),
+          ...(relatedCryptographicAssets.length > 0
+            ? { relatedCryptographicAssets }
+            : {}),
+        };
+      }
+      // CBOM-EX-011: relatedCryptoMaterialProperties (metadata only; no key bytes).
+      const material = textContent(
+        `<c>${cryptoBlock}</c>`,
+        "relatedCryptoMaterialProperties",
+      );
+      if (material) {
+        const relatedCryptographicAssets = parseRelated(material);
+        cryptoProperties.relatedCryptoMaterialProperties = {
+          type: textContent(`<m>${material}</m>`, "type"),
+          id: textContent(`<m>${material}</m>`, "id"),
+          state: textContent(`<m>${material}</m>`, "state"),
+          algorithmRef: textContent(`<m>${material}</m>`, "algorithmRef"),
           ...(relatedCryptographicAssets.length > 0
             ? { relatedCryptographicAssets }
             : {}),
