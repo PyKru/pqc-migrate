@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   claimsFleetCutoverOrExit5MetInvent,
+  claimsOpsSoakCompleteInvent,
   verifyMaturityExitClaims,
 } from "../../core/security-assessment/maturity-exit-claims";
 
@@ -57,6 +58,10 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         ?.status,
     ).toBe("pass");
     expect(
+      report.checks.find((c) => c.id === "exit6-ops-soak-invent-reject")
+        ?.status,
+    ).toBe("pass");
+    expect(
       report.checks.find((c) => c.id === "exit1-pkcs12-lab-hygiene")?.status,
     ).toBe("pass");
     expect(
@@ -93,6 +98,20 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(
       claimsFleetCutoverOrExit5MetInvent(
         "lab orch smoke — Exit 5 Not Met; gap remains open",
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects ops soak complete invent; honesty lab≠ops phrases stay non-invent", () => {
+    expect(claimsOpsSoakCompleteInvent("ops soak complete")).toBe(true);
+    expect(claimsOpsSoakCompleteInvent("operational soak complete")).toBe(true);
+    expect(claimsOpsSoakCompleteInvent("org ops soak complete")).toBe(true);
+    expect(
+      claimsOpsSoakCompleteInvent("lab cadence ≠ org ops soak"),
+    ).toBe(false);
+    expect(
+      claimsOpsSoakCompleteInvent(
+        "lab reassess cadence ≠ org operational soak",
       ),
     ).toBe(false);
   });

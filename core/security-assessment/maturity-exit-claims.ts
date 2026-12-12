@@ -75,6 +75,28 @@ export function claimsFleetCutoverOrExit5MetInvent(note: string): boolean {
   return false;
 }
 
+/**
+ * True when free text invents org/ops soak complete (Exit 6 non-claim).
+ * Honesty phrases that deny soak (lab cadence ≠ ops soak) are not invent.
+ */
+export function claimsOpsSoakCompleteInvent(note: string): boolean {
+  if (
+    /lab\s+(?:reassess\s+)?cadence\s*(?:≠|!=)\s*org\s+(?:operational\s+|ops\s+)?soak/i.test(
+      note,
+    )
+  ) {
+    return false;
+  }
+  if (
+    /\b(?:ops|operational|org\s+ops|org\s+operational)\s+soak\s+complete\b/i.test(
+      note,
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -356,13 +378,24 @@ export async function verifyMaturityExitClaims(
       "utf8",
     )
     .catch(() => "");
+  const exit5LabReview = await fs
+    .readFile(
+      path.join(repoRoot, "docs/cri-exit5-lab-orch-evidence/REVIEW_MAP.md"),
+      "utf8",
+    )
+    .catch(() => "");
   const labCadenceBanner =
     /lab reassess cadence ≠ org operational soak/i.test(exit5LabReadme) ||
     /lab reassess cadence != org operational soak/i.test(exit5LabReadme);
+  const labCadenceReviewLock =
+    /exit6-lab-cadence-ne-ops-soak/i.test(exit5LabReview) ||
+    /lab cadence ≠ org ops soak/i.test(exit5LabReview) ||
+    /lab≠ops-soak/i.test(exit5LabReview);
   const labCadenceHonesty =
     labOrchScenario &&
     labOrchDocs &&
     labCadenceBanner &&
+    labCadenceReviewLock &&
     readyInventCaught;
   checks.push({
     id: "exit6-lab-cadence-ne-ops-soak",
@@ -371,8 +404,26 @@ export async function verifyMaturityExitClaims(
       "Lab reassess / Exit-5 lab orch cadence ≠ org operational soak (Exit 6 Not Met)",
     status: labCadenceHonesty ? "pass" : "fail",
     evidence: labCadenceHonesty
-      ? "lab≠ops-soak banner + scenario + READY-forbidden locked; claimsExit6Met=false"
+      ? "lab≠ops-soak banner + REVIEW_MAP lock + scenario + READY-forbidden; claimsExit6Met=false"
       : "lab cadence ≠ ops soak honesty incomplete",
+  });
+
+  const soakInventCaught =
+    claimsOpsSoakCompleteInvent("ops soak complete") === true &&
+    claimsOpsSoakCompleteInvent("operational soak complete") === true &&
+    claimsOpsSoakCompleteInvent("org ops soak complete") === true &&
+    claimsOpsSoakCompleteInvent(
+      "lab reassess cadence ≠ org operational soak",
+    ) === false;
+  checks.push({
+    id: "exit6-ops-soak-invent-reject",
+    exit: 6,
+    claim:
+      "Ops/operational soak-complete invent language is rejected (Exit 6 Not Met)",
+    status: soakInventCaught ? "pass" : "fail",
+    evidence: soakInventCaught
+      ? "ops-soak invent detector ok; claimsExit6Met=false"
+      : "ops-soak invent detector failed",
   });
 
   // CRI-ENTERPRISE-TRANSFORM-02/03 surfaces (still Not Met for Exits 5–6).

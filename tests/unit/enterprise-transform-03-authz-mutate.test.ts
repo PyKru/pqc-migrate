@@ -1,10 +1,13 @@
 /**
  * CRI-ENTERPRISE-TRANSFORM-03 — mutate-path AuthorizationDecision / exact-YES.
  * CRI-EXIT6-LAB-CADENCE-HONESTY-01 — `planTargetMigration` Decision parity.
+ * CRI-AUTHZ-MUTATE-EDGE-DENSITY-01 — adversarial edges + targets source lock.
  *
  * Soft tokens refuse; authorized Decision never implies production cutover;
  * Exit 5/6 Met seals stay false.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AUTHORIZE_MUTATE_TOKEN,
@@ -16,7 +19,17 @@ import {
   createOrchestratorJob,
   CRI_PQM_LEAF_EXTRACT_ORCHESTRATION,
   planTargetMigration,
+  type MigrationTargetKind,
 } from "../../capabilities/pqc_migration";
+
+const ALL_TARGET_KINDS: MigrationTargetKind[] = [
+  "application-envelope",
+  "database-tde",
+  "backup-kek",
+  "cloud-kms",
+  "certificate",
+  "tls-terminator",
+];
 
 describe("CRI-ENTERPRISE-TRANSFORM-03 authz mutate wiring", () => {
   it("refuses soft authorize tokens on mutate resolve", () => {
@@ -125,5 +138,49 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 authz mutate wiring", () => {
     });
     expect(boolPlan.dryRun).toBe(false);
     expect(boolPlan.autoReplaceProductionCerts).toBe(false);
+  });
+
+  it("confused deputy: authorize true + soft authorizeToken still refuses", () => {
+    expect(() =>
+      planTargetMigration("certificate", {
+        dryRun: false,
+        authorize: true,
+        authorizeToken: "yes",
+      }),
+    ).toThrow(/Authorization required/);
+  });
+
+  it("whitespace / empty authorizeToken refuses on planTargetMigration", () => {
+    for (const soft of [" YES ", "YES\n", ""]) {
+      expect(() =>
+        planTargetMigration("backup-kek", {
+          dryRun: false,
+          authorizeToken: soft,
+        }),
+      ).toThrow(/Authorization required/);
+    }
+  });
+
+  it("soft-refuse covers every MigrationTargetKind", () => {
+    for (const kind of ALL_TARGET_KINDS) {
+      expect(() =>
+        planTargetMigration(kind, {
+          dryRun: false,
+          authorizeToken: "yes",
+        }),
+      ).toThrow(/Authorization required/);
+    }
+  });
+
+  it("targets.ts SoT no longer imports requireAuthorization", () => {
+    const src = readFileSync(
+      path.join(
+        process.cwd(),
+        "capabilities/pqc_migration/targets.ts",
+      ),
+      "utf8",
+    );
+    expect(src).not.toMatch(/\brequireAuthorization\b/);
+    expect(src).toMatch(/\brequireMutateAuthorization\b/);
   });
 });
