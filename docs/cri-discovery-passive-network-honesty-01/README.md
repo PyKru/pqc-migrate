@@ -7,4 +7,7 @@
 
 Locks: `observationKind=PARSED_FROM_TELEMETRY` only (never `DIRECTLY_OBSERVED`); shared note `PASSIVE_TELEMETRY_ONLY_NOTE`; metadata `passiveOnly=true` / `liveCapture=false` / `runtimeUseAsserted=false`.
 
+- **L-PASSIVE-INVENT-SOT** — `assertPassiveNetworkHonesty` fail-closed (soft-omit `{}`; emission-time assert).
+- **L-PASSIVE-VOCAB-INVENT-01** — live/runtime invent paraphrases (`live capture completed` · `liveCapture:true` · `DIRECTLY_OBSERVED from wire` · …) invent+THROW; claim-local clears.
+
 Does **not** enable live capture/decryption, remotes, JWKS/PKCS12 IR reopen, or claim estate completeness.

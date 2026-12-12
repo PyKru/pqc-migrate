@@ -1,0 +1,128 @@
+/**
+ * CRI-DISCOVERY-DEPENDENCIES-HONESTY-01 — R6 dependencies manifest≠runtime invent.
+ *
+ * Manifest rows never invent proof of runtime cryptographic use.
+ * Invent negation is occurrence-local (`not` / `never` / `≠` / `!=`).
+ * Shared banner `DEPENDENCIES_MANIFEST_ONLY_NOTE` clears via claim-local `not proof…`.
+ */
+
+export const CRI_DEPENDENCIES_HONESTY_ID =
+  "CRI-DISCOVERY-DEPENDENCIES-HONESTY-01" as const;
+
+export type DependenciesHonestySurface = {
+  observationKind?: string;
+  notes?: string[];
+  metadata?: Record<string, string | undefined>;
+};
+
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const before = note.slice(0, matchIndex);
+  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|not-|(?:≠|!=)\s*)$/i.test(
+    before,
+  );
+}
+
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/** True when a note invents manifest dependency as runtime cryptographic proof. */
+export function noteClaimsDependenciesInvent(note: string): boolean {
+  // L-DEPS-VOCAB-INVENT-01
+  return (
+    hasUnnegatedInventMatch(
+      note,
+      /\bproof\s+of\s+runtime\s+cryptographic\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bruntime\s+cryptographic\s+use\s+confirmed\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bDIRECTLY_OBSERVED\s+dependency\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bmanifest\s+proves\s+runtime\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\binstalled\s+and\s+executed\s+at\s+runtime\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bruntimeUseAsserted\s*[:=]\s*true\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bdependency\s+equals\s+runtime\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bjose\s+is\s+used\s+in\s+production\s+crypto\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bmanifestOnly\s*[:=]\s*false\b[\s\S]{0,40}\bruntime\s+proof\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bRUNTIME_USAGE_CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bpackage\.json\s+confirms\s+live\s+crypto\s+execution\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bINFERRED\s+upgraded\s+to\s+DIRECTLY_OBSERVED\b/i,
+    )
+  );
+}
+
+/** Fail-closed: dependencies collector must not invent runtime use. */
+export function assertDependenciesHonesty(
+  surface: DependenciesHonestySurface,
+): void {
+  const keys = Object.keys(surface) as (keyof DependenciesHonestySurface)[];
+  // L-DEPS-INVENT-SOT soft-omit
+  if (keys.length === 0) {
+    throw new Error(
+      "Dependencies honesty: empty surface soft-omits invent flags",
+    );
+  }
+  if (surface.observationKind === "DIRECTLY_OBSERVED") {
+    throw new Error(
+      "Dependencies honesty: observationKind must not be DIRECTLY_OBSERVED",
+    );
+  }
+  if (surface.metadata?.runtimeUseAsserted === "true") {
+    throw new Error(
+      "Dependencies honesty: runtimeUseAsserted must be false",
+    );
+  }
+  if (surface.metadata?.manifestOnly === "false") {
+    throw new Error("Dependencies honesty: manifestOnly must remain true");
+  }
+  const notesOnly = keys.length === 1 && keys[0] === "notes";
+  if (!notesOnly) {
+    const locks =
+      surface.metadata?.manifestOnly === "true" &&
+      surface.metadata?.runtimeUseAsserted === "false";
+    if (!locks) {
+      throw new Error(
+        "Dependencies honesty: probe/collector surface soft-omits invent flags",
+      );
+    }
+  }
+  for (const note of surface.notes ?? []) {
+    if (noteClaimsDependenciesInvent(note)) {
+      throw new Error(
+        `Dependencies honesty: notes invent runtime use: ${note}`,
+      );
+    }
+  }
+}

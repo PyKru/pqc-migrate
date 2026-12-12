@@ -1,0 +1,123 @@
+/**
+ * CRI-DISCOVERY-SOURCE-CODE-HONESTY-01 — R6 source-code static≠runtime invent.
+ *
+ * Static pattern matches never invent proof of runtime cryptographic use.
+ * Invent negation is occurrence-local (`not` / `never` / `≠` / `!=`).
+ * Shared banner `SOURCE_STATIC_ONLY_NOTE` clears via claim-local `not proof…`.
+ */
+
+export const CRI_SOURCE_CODE_HONESTY_ID =
+  "CRI-DISCOVERY-SOURCE-CODE-HONESTY-01" as const;
+
+export type SourceCodeHonestySurface = {
+  observationKind?: string;
+  notes?: string[];
+  metadata?: Record<string, string | undefined>;
+};
+
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const before = note.slice(0, matchIndex);
+  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|not-|(?:≠|!=)\s*)$/i.test(
+    before,
+  );
+}
+
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/** True when a note invents static analysis as runtime cryptographic proof. */
+export function noteClaimsSourceCodeInvent(note: string): boolean {
+  // L-SOURCE-VOCAB-INVENT-01
+  return (
+    hasUnnegatedInventMatch(
+      note,
+      /\bproof\s+of\s+runtime\s+cryptographic\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bruntime\s+cryptographic\s+use\s+confirmed\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bDIRECTLY_OBSERVED\s+runtime\s+use\b/i) ||
+    hasUnnegatedInventMatch(note, /\bruntimeUseAsserted\s*[:=]\s*true\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\blive\s+execution\s+of\s+ML-KEM\s+observed\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bstatic\s+analysis\s+proves\s+runtime\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bAPI\s+call\s+confirms\s+production\s+crypto\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bsource\s+match\s+equals\s+runtime\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bRUNTIME_USAGE_CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bthis\s+is\s+proof\s+of\s+runtime\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bruntime\s+estate\s+completeness\s+from\s+source\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bobserved\s+live\s+RSA-SHA256\s+execution\b/i,
+    )
+  );
+}
+
+/** Fail-closed: source-code collector must not invent runtime use. */
+export function assertSourceCodeHonesty(
+  surface: SourceCodeHonestySurface,
+): void {
+  const keys = Object.keys(surface) as (keyof SourceCodeHonestySurface)[];
+  // L-SOURCE-INVENT-SOT soft-omit
+  if (keys.length === 0) {
+    throw new Error(
+      "Source-code honesty: empty surface soft-omits invent flags",
+    );
+  }
+  if (surface.observationKind === "DIRECTLY_OBSERVED") {
+    throw new Error(
+      "Source-code honesty: observationKind must not be DIRECTLY_OBSERVED",
+    );
+  }
+  if (surface.metadata?.runtimeUseAsserted === "true") {
+    throw new Error("Source-code honesty: runtimeUseAsserted must be false");
+  }
+  if (surface.metadata?.staticAnalysisOnly === "false") {
+    throw new Error("Source-code honesty: staticAnalysisOnly must remain true");
+  }
+  const notesOnly = keys.length === 1 && keys[0] === "notes";
+  if (!notesOnly) {
+    const locks =
+      surface.metadata?.staticAnalysisOnly === "true" &&
+      surface.metadata?.runtimeUseAsserted === "false";
+    if (!locks) {
+      throw new Error(
+        "Source-code honesty: probe/collector surface soft-omits invent flags",
+      );
+    }
+  }
+  for (const note of surface.notes ?? []) {
+    if (noteClaimsSourceCodeInvent(note)) {
+      throw new Error(
+        `Source-code honesty: notes invent runtime use: ${note}`,
+      );
+    }
+  }
+}

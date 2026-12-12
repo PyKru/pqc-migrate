@@ -11,6 +11,7 @@ import { applyClassification, familyOf } from "../../classify";
 import { calibrateConfidence, confidenceNotes } from "../../confidence";
 import { computeCertificateAssetId } from "../../identity";
 import type { DiscoveryEvidence, DiscoveryObservation } from "../../types";
+import { assertPassiveNetworkHonesty } from "../passive-network-honesty";
 import { isGreaseTlsIdentifier } from "./adapters/common";
 import type { CorrelatedPassiveObservation } from "./correlate";
 import type { NormalizedPassiveEvent } from "./types";
@@ -304,6 +305,12 @@ export function correlatedToObservations(
       certFp ?? "",
     ]);
 
+    // L-PASSIVE-INVENT-SOT: fail-closed invent assert at emission.
+    assertPassiveNetworkHonesty({
+      observationKind: draft.observationKind,
+      metadata: draft.metadata,
+      notes: draft.evidence.flatMap((e) => e.notes ?? []),
+    });
     out.push({
       observationId: provisionalId(["obs", corr.correlationId, ev.eventId]),
       provisionalId: pid,
@@ -352,6 +359,15 @@ export function correlatedToObservations(
           sourceArtifactByteLength: String(ev.source.sourceArtifactByteLength ?? ""),
         },
       });
+      const certAsset = {
+        ...certClassified,
+        assetId: computeCertificateAssetId(certFp, environment),
+      };
+      assertPassiveNetworkHonesty({
+        observationKind: certAsset.observationKind,
+        metadata: certAsset.metadata,
+        notes: certAsset.evidence.flatMap((e) => e.notes ?? []),
+      });
       out.push({
         observationId: provisionalId([
           "obs-cert",
@@ -360,10 +376,7 @@ export function correlatedToObservations(
           certFp,
         ]),
         provisionalId: provisionalId(["cert", certFp, environment]),
-        asset: {
-          ...certClassified,
-          assetId: computeCertificateAssetId(certFp, environment),
-        },
+        asset: certAsset,
       });
     }
   }

@@ -7,4 +7,7 @@
 
 Locks: `observationKind=INFERRED`, `method=manifest-parse`, shared note `DEPENDENCIES_MANIFEST_ONLY_NOTE`, metadata `manifestOnly=true` / `runtimeUseAsserted=false`.
 
+- **L-DEPS-INVENT-SOT** — `assertDependenciesHonesty` fail-closed (soft-omit `{}`; emission-time assert).
+- **L-DEPS-VOCAB-INVENT-01** — runtime invent paraphrases (`proof of runtime…` · `manifest proves runtime use` · `INFERRED upgraded to DIRECTLY_OBSERVED` · …) invent+THROW; claim-local clears.
+
 Does **not** reopen JWKS/PKCS12 IR residuals or enable live collectors.

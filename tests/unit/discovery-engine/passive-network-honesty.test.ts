@@ -6,6 +6,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runDiscovery } from "../../../discovery";
 import { PASSIVE_TELEMETRY_ONLY_NOTE } from "../../../discovery/collectors/passive-network/to-observations";
+import {
+  assertPassiveNetworkHonesty,
+  noteClaimsPassiveNetworkInvent,
+} from "../../../discovery/collectors/passive-network-honesty";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const LAB_PASSIVE = path.join(ROOT, "examples/discovery-lab/passive-telemetry");
@@ -41,5 +45,44 @@ describe("passive-network collector honesty", () => {
         asset.evidence.every((e) => e.observationKind !== "DIRECTLY_OBSERVED"),
       ).toBe(true);
     }
+  });
+
+  it("L-PASSIVE-INVENT-SOT / L-PASSIVE-VOCAB-INVENT-01: live invent throws", () => {
+    const rows = [
+      "live capture completed",
+      "liveCapture:true",
+      "DIRECTLY_OBSERVED from wire",
+      "complete network inventory",
+      "runtime cryptographic use confirmed",
+      "passive telemetry equals live capture",
+      "negotiated handshake from live capture",
+      "estate-complete TLS inventory",
+      "runtimeUseAsserted:true",
+      "decrypted session observed",
+      "live packet capture proves runtime use",
+      "passiveOnly:false with live capture",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsPassiveNetworkInvent(row), row).toBe(true);
+      expect(() =>
+        assertPassiveNetworkHonesty({
+          observationKind: "PARSED_FROM_TELEMETRY",
+          metadata: {
+            passiveOnly: "true",
+            liveCapture: "false",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(noteClaimsPassiveNetworkInvent("not live capture completed")).toBe(
+      false,
+    );
+    expect(noteClaimsPassiveNetworkInvent(PASSIVE_TELEMETRY_ONLY_NOTE)).toBe(
+      false,
+    );
+    expect(() => assertPassiveNetworkHonesty({})).toThrow(/soft-omits/i);
   });
 });
