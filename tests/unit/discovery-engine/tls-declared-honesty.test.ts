@@ -145,7 +145,7 @@ describe("TLS declared-config honesty (R6)", () => {
     expect(
       noteClaimsTlsDeclaredInvent("Not a live Kubernetes API inventory"),
     ).toBe(false);
-    // Distant not must not clear invent
+    // Distant unrelated not must not clear invent
     expect(
       noteClaimsTlsDeclaredInvent(
         "not deprecated; negotiated handshake observed",
@@ -156,5 +156,44 @@ describe("TLS declared-config honesty (R6)", () => {
         "This is not a typo. live Kubernetes API inventory",
       ),
     ).toBe(true);
+  });
+
+  it("L-TLS-SAME-CLAIM-NEGATION-MASK: earlier same-claim not/≠ must not clear later invent", () => {
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "not negotiated; negotiated handshake observed",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "not a live Kubernetes API; live Kubernetes API inventory",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "paths are not opened; opened private key material",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "not HARDWARE-VERIFIED; HARDWARE-VERIFIED achieved",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "not a physical HSM; physical HSM ready",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "config only ≠ handshake; negotiated handshake observed",
+      ),
+    ).toBe(true);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        notes: ["not negotiated; negotiated handshake observed"],
+      }),
+    ).toThrow(/invent/i);
   });
 });
