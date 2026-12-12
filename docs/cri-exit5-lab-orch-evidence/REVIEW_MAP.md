@@ -4,7 +4,7 @@
 |---|---|
 | Baseline SHA | `85a29de4e924532c56da231f01933f45b2936893` (post-#162 `main`) |
 | Branch | `cursor/exit5-lab-orch-evidence-a8f6` |
-| Tip SHA | `1068f017b81c1c58b6aa5d24001e2f10932bfe6e` (Origin PR head / `git rev-parse HEAD`) |
+| Tip SHA | **Authoritative:** Origin PR [#163](https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/163) head / `git rev-parse HEAD` (do not pin a lagged parent hash in-tree) |
 | PR | [#163](https://cursor.com/codebase/krutik-shah/pqc-migrate/pull/163) |
 | Status | **Awaiting Coordinator IR** (never self-merge) |
 | Exit 5 | **Not Met** |
