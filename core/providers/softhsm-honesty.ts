@@ -11,6 +11,9 @@ export const CRI_SOFTHSM_HONESTY_ID = "CRI-SOFTHSM-HONESTY-01" as const;
 export const SOFTHSM_SOFTWARE_FIXTURE_NOTE =
   "SoftHSM is a software PKCS#11 fixture — not hardware-backed, not HARDWARE-VERIFIED, not FIPS token certification" as const;
 
+/** Roles SoftHSM surfaces may declare — never hardware-*. */
+export const SOFTHSM_ALLOWED_ROLES = ["fixture", "software-fixture"] as const;
+
 export type SoftHsmHonestySurface = {
   hardwareBacked: boolean;
   backendClass?: string;
@@ -20,6 +23,32 @@ export type SoftHsmHonestySurface = {
   algorithms?: Record<string, string>;
 };
 
+/**
+ * True when a single note invents SoftHSM-as-hardware.
+ * Evaluated per note so SOFTHSM_SOFTWARE_FIXTURE_NOTE cannot mask invents.
+ */
+export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
+  if (note === SOFTHSM_SOFTWARE_FIXTURE_NOTE) return false;
+  // Bare / positive HARDWARE-VERIFIED without same-note "not HARDWARE-VERIFIED".
+  if (
+    /\bHARDWARE-VERIFIED\b/i.test(note) &&
+    !/\bnot\s+HARDWARE-VERIFIED\b/i.test(note)
+  ) {
+    return true;
+  }
+  // SoftHSM (or generic token) claimed as hardware-backed.
+  if (/\b(?:is|as)\s+hardware[- ]backed\b/i.test(note)) return true;
+  if (/^\s*hardware[- ]backed\s*$/i.test(note)) return true;
+  // Positive "physical HSM validated" without same-note negation.
+  if (
+    /\bphysical HSM validated\b/i.test(note) &&
+    !/\bnot\b.{0,40}\bphysical HSM\b/i.test(note)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export function assertSoftHsmHonesty(surface: SoftHsmHonestySurface): void {
   if (surface.hardwareBacked !== false) {
     throw new Error("SoftHSM honesty: hardwareBacked must be false");
@@ -27,10 +56,13 @@ export function assertSoftHsmHonesty(surface: SoftHsmHonestySurface): void {
   if (surface.backendClass && surface.backendClass.includes("hardware")) {
     throw new Error("SoftHSM honesty: backendClass must not claim hardware");
   }
-  if (surface.role && surface.role !== "fixture" && surface.role !== "software-fixture") {
-    // allow undefined; when set must be fixture-class
-    if (!/fixture|software/i.test(surface.role)) {
-      throw new Error(`SoftHSM honesty: role must be fixture-class, got ${surface.role}`);
+  if (surface.role !== undefined) {
+    if (
+      !(SOFTHSM_ALLOWED_ROLES as readonly string[]).includes(surface.role)
+    ) {
+      throw new Error(
+        `SoftHSM honesty: role must be fixture or software-fixture, got ${surface.role}`,
+      );
     }
   }
   if (surface.algorithms) {
@@ -41,9 +73,13 @@ export function assertSoftHsmHonesty(surface: SoftHsmHonestySurface): void {
       throw new Error("SoftHSM honesty: ML-DSA must not be verified on SoftHSM");
     }
   }
-  const notes = (surface.notes ?? []).join("\n");
-  if (notes && /hardware[- ]backed|HARDWARE-VERIFIED|physical HSM validated/i.test(notes) && !/not hardware|≠|not a physical|not HARDWARE/i.test(notes)) {
-    throw new Error("SoftHSM honesty: notes appear to claim hardware validation");
+  // L-NOTES-ASSERT: each note alone — shared fixture note must not mask invent.
+  for (const note of surface.notes ?? []) {
+    if (noteClaimsSoftHsmHardwareInvent(note)) {
+      throw new Error(
+        `SoftHSM honesty: notes invent hardware validation: ${note}`,
+      );
+    }
   }
 }
 

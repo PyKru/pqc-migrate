@@ -65,4 +65,53 @@ describe("SoftHSM honesty (R10)", () => {
       }),
     ).toThrow(/ML-KEM/);
   });
+
+  it("L-NOTES-ASSERT: shared fixture note does not mask co-present HARDWARE-VERIFIED", () => {
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        notes: [SOFTHSM_SOFTWARE_FIXTURE_NOTE, "HARDWARE-VERIFIED"],
+      }),
+    ).toThrow(/HARDWARE-VERIFIED|hardware validation/i);
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        notes: [SOFTHSM_SOFTWARE_FIXTURE_NOTE, "token is hardware-backed"],
+      }),
+    ).toThrow(/hardware validation/i);
+    // Honest shared note alone still passes.
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        notes: [SOFTHSM_SOFTWARE_FIXTURE_NOTE],
+      }),
+    ).not.toThrow();
+  });
+
+  it("L-ROLE-ASSERT: rejects hardware-fixture and other role slips", () => {
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        role: "hardware-fixture",
+      }),
+    ).toThrow(/role must be fixture or software-fixture/i);
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        role: "physical-hsm",
+      }),
+    ).toThrow(/role must be fixture or software-fixture/i);
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        role: "fixture",
+      }),
+    ).not.toThrow();
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        role: "software-fixture",
+      }),
+    ).not.toThrow();
+  });
 });
