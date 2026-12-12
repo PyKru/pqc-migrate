@@ -1,6 +1,6 @@
 /**
  * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 / CBOM-EX-020 /
- * CBOM-EX-025 — Inventory→wire→DTO field-fidelity scorer locks.
+ * CBOM-EX-025 / CBOM-EX-029 — Inventory→wire→DTO field-fidelity scorer locks.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -144,12 +144,12 @@ function inventoryFixture(): DiscoveryRunResult {
   };
 }
 
-describe("CBOM-EX-004/006/015/018/020/025 field fidelity", () => {
-  it("scores Inventory→wire→DTO identity + relationship + EX-006/015/018/020/025 axes", () => {
+describe("CBOM-EX-004/006/015/018/020/025/029 field fidelity", () => {
+  it("scores Inventory→wire→DTO identity + relationship + EX-006/015/018/020/025/029 axes", () => {
     const inv = inventoryFixture();
     const report = scoreDiscoveryCbomFieldFidelity(inv);
     expect(report.cycleId).toBe(CBOM_FIELD_FIDELITY_CYCLE_ID);
-    expect(report.cycleId).toBe("CBOM-EX-025");
+    expect(report.cycleId).toBe("CBOM-EX-029");
     expect(report.scoredAssets).toBe(2);
     expect(report.findings.filter((f) => !f.ok)).toEqual([]);
     expect(report.ok).toBe(true);
@@ -480,6 +480,100 @@ describe("CBOM-EX-004/006/015/018/020/025 field fidelity", () => {
     const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
     const axes = report.findings.filter(
       (f) => f.axis === "sourcePath" || f.axis === "keySize",
+    );
+    expect(axes.length).toBeGreaterThan(0);
+    expect(axes.every((f) => f.ok)).toBe(true);
+  });
+
+  it("CBOM-EX-029: typed ingest + fidelity for detectionCategory and KEX props", () => {
+    const inv = inventoryFixture();
+    inv.assets[0]!.detectionCategory = "API_CALL_DETECTED";
+    inv.assets[1]!.negotiatedKeyExchange = "X25519";
+    inv.assets[1]!.selectedKeyExchangeGroup = "x25519";
+
+    const doc = discoveryInventoryToCbom(inv, { specVersion: "1.7" });
+    const certWire = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:cert-ex004",
+    );
+    const svcWire = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:svc-ex004",
+    );
+    expect(
+      certWire?.properties?.some(
+        (p) =>
+          p.name === "pqcmigrate:detectionCategory" &&
+          p.value === "API_CALL_DETECTED",
+      ),
+    ).toBe(true);
+    expect(
+      svcWire?.properties?.some(
+        (p) =>
+          p.name === "pqcmigrate:negotiatedKeyExchange" && p.value === "X25519",
+      ),
+    ).toBe(true);
+    expect(
+      svcWire?.properties?.some(
+        (p) =>
+          p.name === "pqcmigrate:selectedKeyExchangeGroup" &&
+          p.value === "x25519",
+      ),
+    ).toBe(true);
+
+    const ingested = ingestCbom(doc);
+    const cert = ingested.assets.find((a) => a.discoveryAssetId === "cert-ex004");
+    const svc = ingested.assets.find((a) => a.discoveryAssetId === "svc-ex004");
+    expect(cert?.detectionCategory).toBe("API_CALL_DETECTED");
+    expect(svc?.negotiatedKeyExchange).toBe("X25519");
+    expect(svc?.selectedKeyExchangeGroup).toBe("x25519");
+
+    const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
+    expect(report.cycleId).toBe("CBOM-EX-029");
+    expect(
+      report.findings
+        .filter(
+          (f) =>
+            (f.assetId === "cert-ex004" && f.axis === "detectionCategory") ||
+            (f.assetId === "svc-ex004" &&
+              (f.axis === "negotiatedKeyExchange" ||
+                f.axis === "selectedKeyExchangeGroup")),
+        )
+        .every((f) => f.ok),
+    ).toBe(true);
+    expect(report.ok).toBe(true);
+  });
+
+  it("CBOM-EX-029: does not invent detectionCategory/KEX when wire omits them", () => {
+    const inv = inventoryFixture();
+    inv.assets[0]!.detectionCategory = undefined;
+    inv.assets[1]!.negotiatedKeyExchange = undefined;
+    inv.assets[1]!.selectedKeyExchangeGroup = undefined;
+
+    const doc = discoveryInventoryToCbom(inv, { specVersion: "1.7" });
+    for (const c of doc.components ?? []) {
+      if (!c["bom-ref"]?.startsWith("pqcmigrate:discovery:")) continue;
+      c.properties = (c.properties ?? []).filter(
+        (p) =>
+          p.name !== "pqcmigrate:detectionCategory" &&
+          p.name !== "pqcmigrate:negotiatedKeyExchange" &&
+          p.name !== "pqcmigrate:selectedKeyExchangeGroup",
+      );
+    }
+    const ingested = ingestCbom(doc);
+    for (const a of ingested.assets.filter((x) => x.discoveryAssetId)) {
+      expect(a.detectionCategory).toBeUndefined();
+      expect(a.negotiatedKeyExchange).toBeUndefined();
+      expect(a.selectedKeyExchangeGroup).toBeUndefined();
+    }
+
+    const report = scoreDiscoveryCbomFieldFidelity(inv, {
+      document: doc,
+      specVersion: "1.7",
+    });
+    const axes = report.findings.filter(
+      (f) =>
+        f.axis === "detectionCategory" ||
+        f.axis === "negotiatedKeyExchange" ||
+        f.axis === "selectedKeyExchangeGroup",
     );
     expect(axes.length).toBeGreaterThan(0);
     expect(axes.every((f) => f.ok)).toBe(true);

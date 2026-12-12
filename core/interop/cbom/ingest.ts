@@ -251,6 +251,10 @@ function normalizeCryptoComponent(
     : undefined;
   const classicalSecurityLevel = ap?.classicalSecurityLevel;
   const nistQuantumSecurityLevel = ap?.nistQuantumSecurityLevel;
+  // CBOM-EX-029: detectionCategory + KEX namespaced props — never invent.
+  const detectionCategory = p.get("pqcmigrate:detectionCategory");
+  const negotiatedKeyExchange = p.get("pqcmigrate:negotiatedKeyExchange");
+  const selectedKeyExchangeGroup = p.get("pqcmigrate:selectedKeyExchangeGroup");
 
   return {
     id,
@@ -297,6 +301,9 @@ function normalizeCryptoComponent(
     ...(nistQuantumSecurityLevel !== undefined
       ? { nistQuantumSecurityLevel }
       : {}),
+    ...(detectionCategory ? { detectionCategory } : {}),
+    ...(negotiatedKeyExchange ? { negotiatedKeyExchange } : {}),
+    ...(selectedKeyExchangeGroup ? { selectedKeyExchangeGroup } : {}),
   };
 }
 

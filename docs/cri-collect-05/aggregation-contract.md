@@ -126,6 +126,8 @@ CBOM-EX-020 extends typed ingest + field-fidelity for wire `algorithmProperties.
 
 CBOM-EX-025 extends field-fidelity for `pqcmigrate:source-path` → DTO `sourcePath` and numeric-only `parameterSetIdentifier` → DTO `keySize` — Wire→DTO only; **never invent** when omitted or non-numeric. Cycle id **CBOM-EX-025**. Still not Model B reconstruct · not JWKS reopen.
 
+CBOM-EX-029 extends typed ingest + field-fidelity for namespaced `pqcmigrate:detectionCategory`, `pqcmigrate:negotiatedKeyExchange`, and `pqcmigrate:selectedKeyExchangeGroup` — Wire→DTO only; **never invent** when omitted. Cycle id **CBOM-EX-029**. Still not Model B reconstruct · not JWKS reopen.
+
 ## 8. Schema compatibility analysis (no upgrade shortcut)
 
 | Option | Decision |

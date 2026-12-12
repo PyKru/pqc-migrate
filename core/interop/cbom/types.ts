@@ -300,6 +300,21 @@ export interface CbomIngestedAsset {
    * Never invented.
    */
   nistQuantumSecurityLevel?: number;
+  /**
+   * From pqcmigrate:detectionCategory when present (CBOM-EX-029).
+   * Never invented — not a Model B reconstruct.
+   */
+  detectionCategory?: string;
+  /**
+   * From pqcmigrate:negotiatedKeyExchange when present (CBOM-EX-029).
+   * Never invented.
+   */
+  negotiatedKeyExchange?: string;
+  /**
+   * From pqcmigrate:selectedKeyExchangeGroup when present (CBOM-EX-029).
+   * Never invented.
+   */
+  selectedKeyExchangeGroup?: string;
 }
 
 export interface CbomIngestResult {
