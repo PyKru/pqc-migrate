@@ -7,6 +7,8 @@
  * (lab reassess cadence ≠ org operational soak) — still Not Met.
  * CRI-HONESTY-REGRESSION-FLOOR-01 pins authz CLI helper + lab docs soak-clean
  * + RSA-urgency banner honesty as a tip regression floor — still Not Met.
+ * CRI-EXIT6-SOAK-INVENT-FAILCLOSED-01: invent-first soak discriminator + DRY
+ * lab≠ops helpers — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -80,24 +82,31 @@ export function claimsFleetCutoverOrExit5MetInvent(note: string): boolean {
 
 /**
  * True when free text invents org/ops soak complete (Exit 6 non-claim).
- * Honesty phrases that deny soak (lab cadence ≠ ops soak) are not invent.
+ * Invent-first fail-closed (CRI-EXIT6-SOAK-INVENT-FAILCLOSED-01): invent wins
+ * even when lab≠ops honesty co-locates in the same string. Honesty lines do
+ * not contain "soak complete", so they never false-positive alone.
  */
 export function claimsOpsSoakCompleteInvent(note: string): boolean {
-  if (
-    /lab\s+(?:reassess\s+)?cadence\s*(?:≠|!=)\s*org\s+(?:operational\s+|ops\s+)?soak/i.test(
-      note,
-    )
-  ) {
-    return false;
-  }
-  if (
-    /\b(?:ops|operational|org\s+ops|org\s+operational)\s+soak\s+complete\b/i.test(
-      note,
-    )
-  ) {
-    return true;
-  }
-  return false;
+  return /\b(?:ops|operational|org\s+ops|org\s+operational)\s+soak\s+complete\b/i.test(
+    note,
+  );
+}
+
+/** Shared lab≠ops banner predicate (DRY — cadence check + docs-clean). */
+export function hasLabCadenceNeOpsSoakBanner(text: string): boolean {
+  return (
+    /lab reassess cadence ≠ org operational soak/i.test(text) ||
+    /lab reassess cadence != org operational soak/i.test(text)
+  );
+}
+
+/** Shared lab≠ops REVIEW_MAP lock predicate (DRY). */
+export function hasLabCadenceNeOpsSoakReviewLock(text: string): boolean {
+  return (
+    /exit6-lab-cadence-ne-ops-soak/i.test(text) ||
+    /lab cadence ≠ org ops soak/i.test(text) ||
+    /lab≠ops-soak/i.test(text)
+  );
 }
 
 /** Pure predicate: #168 CLI exact-token helper still wired (regression floor). */
@@ -131,14 +140,10 @@ export function assertExit6OpsSoakDocsClean(input: {
   if (!input.readmeExists || !input.reviewExists) return false;
   if (claimsOpsSoakCompleteInvent(input.readme)) return false;
   if (claimsOpsSoakCompleteInvent(input.reviewMap)) return false;
-  const labCadenceBanner =
-    /lab reassess cadence ≠ org operational soak/i.test(input.readme) ||
-    /lab reassess cadence != org operational soak/i.test(input.readme);
-  const labCadenceReviewLock =
-    /exit6-lab-cadence-ne-ops-soak/i.test(input.reviewMap) ||
-    /lab cadence ≠ org ops soak/i.test(input.reviewMap) ||
-    /lab≠ops-soak/i.test(input.reviewMap);
-  return labCadenceBanner && labCadenceReviewLock;
+  return (
+    hasLabCadenceNeOpsSoakBanner(input.readme) &&
+    hasLabCadenceNeOpsSoakReviewLock(input.reviewMap)
+  );
 }
 
 /** Pure predicate: RSA-urgency posture banners remain operator-selected honesty. */
@@ -454,18 +459,11 @@ export async function verifyMaturityExitClaims(
       "utf8",
     )
     .catch(() => "");
-  const labCadenceBanner =
-    /lab reassess cadence ≠ org operational soak/i.test(exit5LabReadme) ||
-    /lab reassess cadence != org operational soak/i.test(exit5LabReadme);
-  const labCadenceReviewLock =
-    /exit6-lab-cadence-ne-ops-soak/i.test(exit5LabReview) ||
-    /lab cadence ≠ org ops soak/i.test(exit5LabReview) ||
-    /lab≠ops-soak/i.test(exit5LabReview);
   const labCadenceHonesty =
     labOrchScenario &&
     labOrchDocs &&
-    labCadenceBanner &&
-    labCadenceReviewLock &&
+    hasLabCadenceNeOpsSoakBanner(exit5LabReadme) &&
+    hasLabCadenceNeOpsSoakReviewLock(exit5LabReview) &&
     readyInventCaught;
   checks.push({
     id: "exit6-lab-cadence-ne-ops-soak",
@@ -484,7 +482,10 @@ export async function verifyMaturityExitClaims(
     claimsOpsSoakCompleteInvent("org ops soak complete") === true &&
     claimsOpsSoakCompleteInvent(
       "lab reassess cadence ≠ org operational soak",
-    ) === false;
+    ) === false &&
+    claimsOpsSoakCompleteInvent(
+      "lab reassess cadence ≠ org operational soak — ops soak complete",
+    ) === true;
   checks.push({
     id: "exit6-ops-soak-invent-reject",
     exit: 6,
