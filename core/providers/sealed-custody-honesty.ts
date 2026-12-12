@@ -4,6 +4,9 @@
  * Default local backends `hsm-sealed` and `local-sealed-kms` are SIMULATED
  * software boundaries: not hardware-backed, not HARDWARE-VERIFIED, not cloud
  * vendor KMS, not LIVE-SERVICE-VERIFIED, not whole-product FIPS 140-3.
+ *
+ * Note invent negation is claim-local (cloud-kms / SoftHSM style). A distant
+ * `not` on another claim must not clear invent (L-NOTE-NEGATION-SCOPE).
  */
 
 export const CRI_SEALED_CUSTODY_HONESTY_ID =
@@ -31,29 +34,42 @@ export type SealedCustodyHonestySurface = {
   notes?: string[];
 };
 
-function noteHasClaimLocalHardwareNegation(note: string): boolean {
-  return (
-    /\bnot\s+HARDWARE-VERIFIED\b/i.test(note) ||
-    /\bnot\s+hardware[- ]backed\b/i.test(note) ||
-    /(?:≠|!=).{0,40}\bhardware\b/i.test(note)
-  );
+/** HARDWARE-VERIFIED invent cleared only by adjacent `not HARDWARE-VERIFIED`. */
+function hardwareVerifiedNegated(note: string): boolean {
+  return /\bnot\s+HARDWARE-VERIFIED\b/i.test(note);
 }
 
-function noteHasClaimLocalLiveNegation(note: string): boolean {
-  return (
-    /\bnot\s+LIVE-SERVICE-VERIFIED\b/i.test(note) ||
-    /\bnot\b[\s\S]{0,40}\bcloud vendor\b/i.test(note) ||
-    /(?:≠|!=).{0,40}\b(?:live|cloud)\b/i.test(note)
-  );
+/** hardware-backed invent cleared only by adjacent `not hardware-backed`. */
+function hardwareBackedNegated(note: string): boolean {
+  return /\bnot\s+hardware[- ]backed\b/i.test(note);
 }
 
-function noteHasClaimLocalFipsNegation(note: string): boolean {
+/** physical HSM / hardware module invent cleared only by claim-local not. */
+function physicalHsmNegated(note: string): boolean {
+  return /\bnot\b[\s\S]{0,40}\b(?:physical HSM|hardware module)\b/i.test(note);
+}
+
+/** LIVE-SERVICE-VERIFIED invent cleared only by adjacent `not LIVE-SERVICE-VERIFIED`. */
+function liveServiceVerifiedNegated(note: string): boolean {
+  return /\bnot\s+LIVE-SERVICE-VERIFIED\b/i.test(note);
+}
+
+/** cloud-vendor invent cleared only by claim-local `not a? cloud vendor KMS`. */
+function cloudVendorKmsNegated(note: string): boolean {
+  return /\bnot\s+(?:a\s+)?cloud vendor KMS\b/i.test(note);
+}
+
+/**
+ * FIPS + whole-product invent cleared only when `not` binds the FIPS/whole-product
+ * claim itself — not a distant `not FIPS token` elsewhere (L-NOTE-NEGATION-SCOPE).
+ */
+function fipsWholeProductClaimNegated(note: string): boolean {
   return (
-    /\bnot\b[\s\S]{0,40}\b(?:a\s+)?whole[- ]product\b[\s\S]{0,40}\bFIPS(?:\s*140-3)?\b/i.test(
+    /\bnot\s+(?:a\s+)?whole[- ]product\b[\s\S]{0,40}\bFIPS(?:\s*140-3)?\b/i.test(
       note,
     ) ||
-    /\bnot\b[\s\S]{0,40}\bFIPS(?:\s*140-3)?\b/i.test(note) ||
-    /\bnot\s+FIPS\s+token\b/i.test(note)
+    /\bnot\s+FIPS(?:\s*140-3)?\s+whole[- ]product\b/i.test(note) ||
+    /\bnot\s+(?:a\s+)?whole[- ]product\s+FIPS(?:\s*140-3)?\b/i.test(note)
   );
 }
 
@@ -70,31 +86,26 @@ export function noteClaimsSealedCustodyInvent(
     return false;
   }
 
-  if (
-    /\bHARDWARE-VERIFIED\b/i.test(note) &&
-    !noteHasClaimLocalHardwareNegation(note)
-  ) {
+  if (/\bHARDWARE-VERIFIED\b/i.test(note) && !hardwareVerifiedNegated(note)) {
     return true;
   }
   if (
     /\b(?:is|as)\s+hardware[- ]backed\b/i.test(note) &&
-    !noteHasClaimLocalHardwareNegation(note)
+    !hardwareBackedNegated(note)
   ) {
     return true;
   }
   if (
     kind === "hsm-sealed" &&
-    /\bhsm-sealed\b/i.test(note) &&
     /\b(?:physical HSM|hardware module)\b/i.test(note) &&
-    !noteHasClaimLocalHardwareNegation(note) &&
-    !/\bnot\b/i.test(note)
+    !physicalHsmNegated(note)
   ) {
     return true;
   }
 
   if (
     /\bLIVE-SERVICE-VERIFIED\b/i.test(note) &&
-    !noteHasClaimLocalLiveNegation(note)
+    !liveServiceVerifiedNegated(note)
   ) {
     return true;
   }
@@ -102,15 +113,15 @@ export function noteClaimsSealedCustodyInvent(
     kind === "local-sealed-kms" &&
     /\blocal-sealed-kms\b/i.test(note) &&
     /\b(?:is|as)\s+(?:live|cloud)\b/i.test(note) &&
-    !noteHasClaimLocalLiveNegation(note)
+    !/\bis\s+not\s+(?:live|cloud)\b/i.test(note) &&
+    !/\bnot\s+(?:live|cloud)\b/i.test(note)
   ) {
     return true;
   }
   if (
     kind === "local-sealed-kms" &&
     /\bcloud vendor KMS\b/i.test(note) &&
-    !noteHasClaimLocalLiveNegation(note) &&
-    !/\bnot\b/i.test(note)
+    !cloudVendorKmsNegated(note)
   ) {
     return true;
   }
@@ -118,7 +129,7 @@ export function noteClaimsSealedCustodyInvent(
   if (
     /\bFIPS(?:\s*140-3)?\b/i.test(note) &&
     /\bwhole[- ]product\b/i.test(note) &&
-    !noteHasClaimLocalFipsNegation(note)
+    !fipsWholeProductClaimNegated(note)
   ) {
     return true;
   }
