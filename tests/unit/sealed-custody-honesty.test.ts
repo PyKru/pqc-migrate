@@ -412,6 +412,30 @@ describe("Sealed custody honesty (R10)", () => {
     }
   });
 
+  it("L-SEALED-VOCAB-NEARMISS-5: works/functions like hardware invent", () => {
+    const rows = [
+      "hsm-sealed works like hardware",
+      "sealed custody works like hardware",
+      "hsm-sealed functions like a hardware",
+      "sealed custody functions like hardware",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSealedCustodyInvent(row, "hsm-sealed"), row).toBe(true);
+      expect(() =>
+        assertSealedCustodyHonesty({
+          kind: "hsm-sealed",
+          hardwareBacked: false,
+          live: false,
+          liveServiceVerified: false,
+          wholeProductFips1403Claimed: false,
+          cloudVendor: false,
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+  });
+
   it("L-PANEL-BANNER-SOFTHSM-GAP: panel assert rejects SoftHSM invent banners", () => {
     const inventSoft = summarizeCustodyStatusResponse({
       honestyBanners: ["SoftHSM is hardware"],

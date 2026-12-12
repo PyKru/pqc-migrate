@@ -471,6 +471,27 @@ describe("OpenSSL honesty (R10)", () => {
     expect(noteClaimsOpenSslInvent("never utilising oqsprovider")).toBe(false);
   });
 
+  it("L-OPENSSL-VOCAB-NEARMISS-8: operates the PQC backend · employed oqsprovider", () => {
+    const rows = [
+      "OpenSSL operates the PQC backend",
+      "operates the PQC backend",
+      "OpenSSL operates our PQC backend",
+      "employed oqsprovider",
+      "employed the oqs-provider",
+      "employed an oqsprovider",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+    expect(noteClaimsOpenSslInvent("not operates the PQC backend")).toBe(
+      false,
+    );
+    expect(noteClaimsOpenSslInvent("never employed oqsprovider")).toBe(false);
+  });
+
   it("L-OPENSSL-STRUCTURAL-DENIAL-NEARMISS: no longer/none clear; bare yet invents", () => {
     expect(
       noteClaimsOpenSslInvent(

@@ -94,6 +94,14 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
   ) {
     return true;
   }
+  // L-SOFTHSM-VOCAB-NEARMISS-6: operates hardware|physical HSM without required "as".
+  if (
+    /\bSoftHSM\s+operates\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    )
+  ) {
+    return true;
+  }
   // Positive physical HSM invent — claim-local negation only (L-SOFTHSM-PHYSICAL-HSM-WINDOW).
   if (
     /\b(?:physical HSM|hardware module)\s+(?:validated|ready)\b/i.test(note) &&

@@ -337,7 +337,14 @@ export function noteClaimsDiscoveryPanelInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\breassessment\s+implies\s+continuous\s+ingestion\s+ready\b/i,
-    )
+    ) ||
+    // L-DISC-PANEL-VOCAB-NEARMISS-1: prose READY/CONFIRMED paraphrases.
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+is\s+ready\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bCONFIRMED\s+by\s+org\b/i) ||
+    hasUnnegatedInventMatch(note, /\borganizationally\s+CONFIRMED\b/i)
   ) {
     return true;
   }

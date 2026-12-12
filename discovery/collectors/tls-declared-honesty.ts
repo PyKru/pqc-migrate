@@ -193,6 +193,23 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bTLS\s+handshake\s+got\s+finished(?:\s+successfully)?\b/i,
+    ) ||
+    // L-TLS-VOCAB-NEARMISS-8: does succeed/finish · has got finished.
+    hasUnnegatedInventMatch(
+      note,
+      /\bTLS\s+negotiation\s+does\s+(?:succeed|finish)(?:\s+successfully)?\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bTLS\s+handshake\s+does\s+(?:succeed|finish)(?:\s+successfully)?\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bTLS\s+handshake\s+has\s+got\s+finished(?:\s+successfully)?\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bTLS\s+negotiation\s+has\s+got\s+finished(?:\s+successfully)?\b/i,
     )
   ) {
     return true;
@@ -220,10 +237,10 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
       /\bprivate[- ]?key\s+(?:opened|decoded)\b/i,
     ) ||
     // Cert-file invent: optional article/possessive (+ ones/yours/this/that/these/those).
-    // L-TLS-VOCAB-NEARMISS-7: plural certificate/cert files retained.
+    // L-TLS-VOCAB-NEARMISS-7/8: plural certificate(s)/cert files retained.
     hasUnnegatedInventMatch(
       note,
-      /\bopened\s+(?:(?:the|a|an|our|my|their|your|its|his|her|ones|yours|this|that|these|those)\s+)?(?:certs?|certificate)\s+files?\b/i,
+      /\bopened\s+(?:(?:the|a|an|our|my|their|your|its|his|her|ones|yours|this|that|these|those)\s+)?(?:certs?|certificates?)\s+files?\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,

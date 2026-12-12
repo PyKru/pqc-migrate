@@ -277,6 +277,15 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
       note,
       /\butili[sz]ing\s+(?:(?:the|an|a)\s+)?oqs[- ]?provider\b/i,
     ) ||
+    // L-OPENSSL-VOCAB-NEARMISS-8: operates the PQC backend · employed oqsprovider.
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:OpenSSL\s+)?operates\s+(?:(?:the|our|my|a|your|their)\s+)?PQC\s+backend\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bemployed\s+(?:(?:the|an|a)\s+)?oqs[- ]?provider\b/i,
+    ) ||
     hasUnnegatedInventMatch(
       note,
       /\bPQC\s+(?:is\s+|gets\s+)?executed\s+by\s+OpenSSL\b/i,
