@@ -403,6 +403,22 @@ describe("OpenSSL honesty (R10)", () => {
     ).toThrow(/invent/i);
   });
 
+  it("L-OPENSSL-STRUCTURAL-WINDOW: punctuation between module(s) and aux invents", () => {
+    const rows = [
+      "modules, are validated under FIPS 140-3",
+      "modules — are validated under FIPS 140-3",
+      "modules' are validated under FIPS 140-3",
+      "modules; are validated under FIPS 140-3",
+      "module, was validated under FIPS 140-3",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+  });
+
   it("L-OPENSSL-ASSERT-PROBE-SUITE: probe-shaped missing invent flags fail closed", () => {
     expect(() =>
       assertOpenSslHonesty({

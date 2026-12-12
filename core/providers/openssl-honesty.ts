@@ -82,14 +82,15 @@ function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
   return false;
 }
 
+/** L-OPENSSL-STRUCTURAL-WINDOW: allow punct/apostrophe/em-dash between module(s) and aux. */
 const UNDER_FIPS_STRUCTURAL_RE =
-  /\bmodules?\b(?:\s+(?!validated\b)[\w'-]+){0,6}\s+validated\s+under\s+FIPS\s*140-3\b/gi;
+  /\bmodules?\b(?:[\s,;:—'-]+(?!validated\b)[\w'-]+){0,6}[\s,;:—'-]+validated\s+under\s+FIPS\s*140-3\b/gi;
 
 /** True when aux chain between module(s) and validated contains claim-local denial. */
 function underFipsAuxChainDenied(matchText: string): boolean {
   const aux = matchText
-    .replace(/^\s*modules?\s*/i, "")
-    .replace(/\s+validated\s+under\s+FIPS\s*140-3\s*$/i, "");
+    .replace(/^\s*modules?[\s,;:—'-]*/i, "")
+    .replace(/[\s,;:—'-]+validated\s+under\s+FIPS\s*140-3\s*$/i, "");
   if (!aux.trim()) return false;
   // Mid-chain denials (L-OPENSSL-STRUCTURAL-MID-NEGATION + DENIAL-NEARMISS).
   // Bare `yet` alone is NOT a denial (`modules yet validated…` stays invent).

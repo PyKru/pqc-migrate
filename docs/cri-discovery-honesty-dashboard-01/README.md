@@ -26,4 +26,5 @@ Legacy Model A `POST /api/discover` (sample-estate) remains available; path cont
 
 - **L-CC-FEED-AUTH-DESYNC** — `assertDiscoveryHonestyPanelSafe` fails closed when `riFeedAttached=true` without `riskFeedAuthorized` (RI + reassess).
 - **L-CC-YES-INVENT-FEED-SUITE** — suite locks invent+feed READY composition throws.
+- **L-CC-BUILDER-SOFT-PASSTHRU** — request builders emit `authorizeRiFeed` only for exact `YES`; soft tokens omitted (API remains SoT gate).
 - RI panel summarizes `assessmentWithRiFeed` as `riFeedAttached` / disclaimer (parity with reassess); Control Center exposes RI + YES feed action.

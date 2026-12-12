@@ -2,6 +2,8 @@
  * R9/R7 dashboard honesty helpers — map plan/RI/reassess HTTP surfaces into Control Center panels.
  * Local fixture UX only; no remotes; no READY/CONFIRMED invent.
  */
+import { AUTHORIZE_RI_RISK_ANNOTATION_FEED } from "../../discovery";
+
 export const DISCOVERY_HONESTY_DASHBOARD_ID =
   "CRI-DISCOVERY-HONESTY-DASHBOARD-01" as const;
 
@@ -154,8 +156,9 @@ export function buildDiscoveryRiRequestBody(options?: {
     path: options?.path ?? DISCOVERY_HONESTY_DASHBOARD_PATH,
     posture: options?.posture ?? "baseline",
   };
-  if (options?.authorizeRiFeed !== undefined) {
-    body.authorizeRiFeed = options.authorizeRiFeed;
+  // L-CC-BUILDER-SOFT-PASSTHRU: emit token only for exact YES (API remains SoT gate).
+  if (options?.authorizeRiFeed === AUTHORIZE_RI_RISK_ANNOTATION_FEED) {
+    body.authorizeRiFeed = AUTHORIZE_RI_RISK_ANNOTATION_FEED;
   }
   return body;
 }
@@ -181,8 +184,9 @@ export function buildDiscoveryReassessRequestBody(options?: {
     posture: options?.posture ?? "baseline",
     includeRi: options?.includeRi === true,
   };
-  if (options?.authorizeRiFeed !== undefined) {
-    body.authorizeRiFeed = options.authorizeRiFeed;
+  // L-CC-BUILDER-SOFT-PASSTHRU: emit token only for exact YES (API remains SoT gate).
+  if (options?.authorizeRiFeed === AUTHORIZE_RI_RISK_ANNOTATION_FEED) {
+    body.authorizeRiFeed = AUTHORIZE_RI_RISK_ANNOTATION_FEED;
   }
   return body;
 }

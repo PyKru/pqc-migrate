@@ -23,6 +23,7 @@
 - **L-OPENSSL-VOCAB-NEARMISS-2** — next-layer paraphrases invent + suite locks.
 - **L-OPENSSL-VOCAB-NEARMISS-3** — FIPS-first plural · `using an oqsprovider` · `your`/`their` PQC backend.
 - Under-FIPS invent is **structural**: `module(s)` + optional aux/tense chain + `validated under FIPS 140-3` (not a tense enum); mid-chain `not`/`never`/`without`/`none`/`no longer` stay non-invent (**L-OPENSSL-STRUCTURAL-MID-NEGATION** + **L-OPENSSL-STRUCTURAL-DENIAL-NEARMISS**). Bare `yet` alone does **not** clear invent.
+- **L-OPENSSL-STRUCTURAL-WINDOW** — punctuation / apostrophe / em-dash between `module(s)` and aux still invents.
 - **L-OPENSSL-ASSERT-PROBE-SUITE** — probe-shaped missing invent flags fail-closed in suite.
 
 ## Non-claims
