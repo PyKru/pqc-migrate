@@ -21,6 +21,8 @@
  * into maturity tip floor (synthetic fragments; closes L-UNIT-ONLY) — still Not Met.
  * CRI-RSA-URGENCY-REPORT-FLOOR-HARDEN-01: report-unique chrome + live render
  * bind (closes L-CHROME-COINCIDENT; bridges L-SYNTHETIC-CHROME) — still Not Met.
+ * CRI-RSA-URGENCY-HISTORICAL-PLAYBOOK-FLOOR-01: Wave 3 historical playbook
+ * honesty tip floor (HISTORICAL_HONESTY + canMigrateWithMlKemAlone=false) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -39,6 +41,11 @@ import {
 } from "../../capabilities/pqc_migration/boundary";
 import { PURE_PQ_CUTOVER_WAVES } from "../../capabilities/pqc_migration/destination-profile";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
+import {
+  HISTORICAL_HONESTY,
+  buildHistoricalRsaPlaybook,
+} from "../../capabilities/pqc_migration/historical-playbook";
+import type { DiscoveryReport } from "../../migration/discovery";
 import {
   RI_RANKING_DELTA_EXACT,
   RI_RANKING_DELTA_PARTIAL_PARAMS,
@@ -395,6 +402,118 @@ export function assertRsaUrgencyReportHonestyFloor(
     ) {
       return false;
     }
+  }
+  return true;
+}
+
+/** Minimal empty discovery — no estate I/O; validates honesty constant path. */
+function emptyDiscoveryForHistoricalFloor(): DiscoveryReport {
+  return {
+    scannedAt: "1970-01-01T00:00:00.000Z",
+    rootPath: "/diagnose-historical-empty",
+    readOnly: true,
+    dependencies: [],
+    summary: {
+      total: 0,
+      rsaCount: 0,
+      eccCount: 0,
+      tlsHints: 0,
+      highPriority: 0,
+      codeSigning: 0,
+      apiAuth: 0,
+      database: 0,
+      caInfrastructure: 0,
+    },
+  };
+}
+
+/**
+ * Pure predicate: Wave 3 historical RSA playbook honesty.
+ * CRI-RSA-URGENCY-HISTORICAL-PLAYBOOK-FLOOR-01 — tip-floor HISTORICAL_HONESTY
+ * + canMigrateWithMlKemAlone === false on every finding.
+ */
+export function assertHistoricalPlaybookHonesty(playbook: {
+  honesty: string;
+  classifiedFindings: { canMigrateWithMlKemAlone: boolean }[];
+  title?: string;
+}): boolean {
+  const { honesty } = playbook;
+  if (typeof honesty !== "string" || honesty.length < 40) return false;
+  if (!/does not un-leak past harvests/i.test(honesty)) return false;
+  if (!/ML-KEM/i.test(honesty)) return false;
+  if (
+    !/decrypt historical RSA|historical RSA ciphertext|cannot\s+(?:open|decrypt)/i.test(
+      honesty,
+    )
+  ) {
+    return false;
+  }
+  if (!/not a claim that RSA-2048 is classically broken/i.test(honesty)) {
+    return false;
+  }
+  if (claimsOpsSoakCompleteInvent(honesty)) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(honesty)) return false;
+  if (claimsRsa2048ClassicallyBrokenInvent(honesty)) return false;
+  if (playbook.title !== undefined && !/Break glass/i.test(playbook.title)) {
+    return false;
+  }
+  for (const finding of playbook.classifiedFindings) {
+    if (finding.canMigrateWithMlKemAlone !== false) return false;
+  }
+  return true;
+}
+
+/**
+ * Tip-floor: live HISTORICAL_HONESTY + empty-discovery playbook build remain
+ * honest; adversarial self-tests fail-closed (diagnose; no estate walk).
+ */
+export function assertHistoricalPlaybookHonestyFloor(): boolean {
+  if (typeof HISTORICAL_HONESTY !== "string") return false;
+  if (
+    !assertHistoricalPlaybookHonesty({
+      honesty: HISTORICAL_HONESTY,
+      classifiedFindings: [],
+      title: "Break glass while keys still work",
+    })
+  ) {
+    return false;
+  }
+  const playbook = buildHistoricalRsaPlaybook(emptyDiscoveryForHistoricalFloor());
+  if (playbook.honesty !== HISTORICAL_HONESTY) return false;
+  if (!assertHistoricalPlaybookHonesty(playbook)) return false;
+
+  // Self-test: stripped honesty must fail.
+  if (
+    assertHistoricalPlaybookHonesty({
+      honesty: HISTORICAL_HONESTY.replace(
+        /does not un-leak past harvests/gi,
+        "reduces past harvest risk",
+      ),
+      classifiedFindings: [],
+      title: playbook.title,
+    })
+  ) {
+    return false;
+  }
+  // Self-test: ML-KEM-alone migrate invent must fail.
+  if (
+    assertHistoricalPlaybookHonesty({
+      honesty: HISTORICAL_HONESTY,
+      classifiedFindings: [{ canMigrateWithMlKemAlone: true }],
+      title: playbook.title,
+    })
+  ) {
+    return false;
+  }
+  // Self-test: Met invent in honesty must fail.
+  if (
+    assertHistoricalPlaybookHonesty({
+      honesty: `${HISTORICAL_HONESTY} Exit 5 Met`,
+      classifiedFindings: [],
+      title: playbook.title,
+    })
+  ) {
+    return false;
   }
   return true;
 }
@@ -826,6 +945,18 @@ export async function verifyMaturityExitClaims(
     evidence: reportHonestyFloorOk
       ? "report honesty floor: synthetic HTML/CSV + report-unique chrome (classical RSA break) for baseline/elevated/emergency invent-clean"
       : "rsa-urgency report honesty floor regression",
+  });
+
+  const historicalPlaybookHonestyOk = assertHistoricalPlaybookHonestyFloor();
+  checks.push({
+    id: "rsa-urgency-historical-playbook-honesty",
+    exit: "cross",
+    claim:
+      "RSA-urgency Wave 3 historical playbook honesty tip floor (un-leak + ML-KEM/historical + not-a-break; non-Met)",
+    status: historicalPlaybookHonestyOk ? "pass" : "fail",
+    evidence: historicalPlaybookHonestyOk
+      ? "historical playbook floor: live HISTORICAL_HONESTY + empty-discovery build; canMigrateWithMlKemAlone=false; invent-clean"
+      : "rsa-urgency historical playbook honesty floor regression",
   });
 
   // CRI-ENTERPRISE-TRANSFORM-02/03 surfaces (still Not Met for Exits 5–6).
