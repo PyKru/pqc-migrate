@@ -2,7 +2,12 @@
  * R9/R7 dashboard honesty helpers — map plan/RI/reassess HTTP surfaces into Control Center panels.
  * Local fixture UX only; no remotes; no READY/CONFIRMED invent.
  */
-import { AUTHORIZE_RI_RISK_ANNOTATION_FEED } from "../../discovery";
+/**
+ * Client-safe mirror of capabilities/discovery AUTHORIZE_RI_RISK_ANNOTATION_FEED.
+ * Do not import from `discovery` here — Control Center is `"use client"` and would
+ * pull Node builtins (node:fs) into the browser Turbopack graph.
+ */
+export const AUTHORIZE_RI_RISK_ANNOTATION_FEED = "YES" as const;
 
 export const DISCOVERY_HONESTY_DASHBOARD_ID =
   "CRI-DISCOVERY-HONESTY-DASHBOARD-01" as const;
@@ -298,13 +303,16 @@ function matchLocallyNegated(note: string, matchIndex: number): boolean {
 }
 
 function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
-  const flags = pattern.flags.includes("g")
-    ? pattern.flags
-    : `${pattern.flags}g`;
-  const re = new RegExp(pattern.source, flags);
-  for (const match of note.matchAll(re)) {
-    if (match.index === undefined) continue;
-    if (!matchLocallyNegated(note, match.index)) return true;
+  // Walk successive matches without `new RegExp(pattern.source)` (Semgrep
+  // detect-non-literal-regexp). Callers pass compile-time literal patterns.
+  let searchFrom = 0;
+  while (searchFrom <= note.length) {
+    const slice = note.slice(searchFrom);
+    const match = slice.match(pattern);
+    if (!match || match.index === undefined) return false;
+    const absIndex = searchFrom + match.index;
+    if (!matchLocallyNegated(note, absIndex)) return true;
+    searchFrom = absIndex + Math.max(match[0].length, 1);
   }
   return false;
 }

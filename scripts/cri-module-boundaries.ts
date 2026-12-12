@@ -1981,7 +1981,20 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
     "benchmarks",
     "cli",
   ],
-  src: ["core", "engines", "infrastructure", "migration", "shared", "src"],
+  /**
+   * Next.js Control Center + honesty API routes under src/ may reach discovery
+   * SoT and capability façades (local-first dashboard; no remotes).
+   */
+  src: [
+    "core",
+    "engines",
+    "infrastructure",
+    "migration",
+    "shared",
+    "src",
+    "discovery",
+    "capabilities",
+  ],
   scripts: [
     "core",
     "cri",
@@ -2053,7 +2066,10 @@ export const IDEAL_ALLOWED_EDGES: Readonly<Record<BoundaryPackage, readonly Boun
   ],
   shared: ["shared"],
   integrations: ["integrations", "shared"],
-  bench: ["core", "bench", "shared"],
+  /**
+   * CBOM gold / property-bag harnesses score B→wire via capabilities/discovery.
+   */
+  bench: ["core", "bench", "shared", "capabilities"],
   benchmarks: ["core", "migration", "benchmarks", "shared"],
 };
 
@@ -2367,9 +2383,9 @@ export function scanBoundaries(root: string = ROOT): BoundaryScanResult {
     const from = topOf(file);
     if (!from) continue;
     const text = fs.readFileSync(file, "utf8");
-    const re = new RegExp(IMPORT_RE.source, "g");
+    IMPORT_RE.lastIndex = 0;
     let m: RegExpExecArray | null;
-    while ((m = re.exec(text))) {
+    while ((m = IMPORT_RE.exec(text))) {
       const to = resolveImportTop(file, m[1]);
       if (!to) continue;
       matrix[from][to] = (matrix[from][to] ?? 0) + 1;

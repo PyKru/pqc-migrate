@@ -133,13 +133,16 @@ function matchLocallyNegated(note: string, matchIndex: number): boolean {
 }
 
 function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
-  const flags = pattern.flags.includes("g")
-    ? pattern.flags
-    : `${pattern.flags}g`;
-  const re = new RegExp(pattern.source, flags);
-  for (const match of note.matchAll(re)) {
-    if (match.index === undefined) continue;
-    if (!matchLocallyNegated(note, match.index)) return true;
+  // Walk successive matches without `new RegExp(pattern.source)` (Semgrep
+  // detect-non-literal-regexp). Callers pass compile-time literal patterns.
+  let searchFrom = 0;
+  while (searchFrom <= note.length) {
+    const slice = note.slice(searchFrom);
+    const match = slice.match(pattern);
+    if (!match || match.index === undefined) return false;
+    const absIndex = searchFrom + match.index;
+    if (!matchLocallyNegated(note, absIndex)) return true;
+    searchFrom = absIndex + Math.max(match[0].length, 1);
   }
   return false;
 }
