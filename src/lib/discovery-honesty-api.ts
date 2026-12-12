@@ -1,5 +1,5 @@
 /**
- * Shared helpers for R9 discovery plan / RI honesty HTTP surfaces.
+ * Shared helpers for R9/R7 discovery plan / RI / reassess honesty HTTP surfaces.
  * Local-first; no remotes; fail-closed collectors (L-SILENT-COLLECTOR).
  */
 import path from "node:path";
@@ -25,10 +25,22 @@ export const DEFAULT_RI_COLLECTORS = [
   "tls-config",
 ] as const;
 
+export const DEFAULT_REASSESS_COLLECTORS = [
+  "certificates",
+  "apache-tls",
+  "jwks",
+  "ssh",
+  "kubernetes-tls",
+  "tls-config",
+  "source-code",
+] as const;
+
 export const DISCOVERY_HONESTY_BANNERS = {
   planning:
     "Planning ≠ execution. Local Discovery→CBOM→Assess→Plan only. Not production orchestration.",
   ri: "Lab RI applicability only. Quarantined research trust. Not org CONFIRMED. Not CONTINUOUS_INGESTION_READY.",
+  reassess:
+    "Local reassessment cycle only. Not continuous ingestion. Not production scale. Not CONTINUOUS_INGESTION_READY.",
   dualInventory:
     "Does not merge Model A/B inventories (ADR 0002). Opaque assetId correlation only.",
 } as const;

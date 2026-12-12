@@ -4,13 +4,15 @@ import {
   DISCOVERY_HONESTY_DASHBOARD_PATH,
   assertDiscoveryHonestyPanelSafe,
   buildDiscoveryPlanRequestBody,
+  buildDiscoveryReassessRequestBody,
   buildDiscoveryRiRequestBody,
   summarizeDiscoveryPlanResponse,
+  summarizeDiscoveryReassessResponse,
   summarizeDiscoveryRiResponse,
 } from "../../src/lib/discovery-honesty-dashboard";
 
-describe("discovery honesty dashboard helpers (R9)", () => {
-  it("defaults plan/RI requests to discovery-lab fixture", () => {
+describe("discovery honesty dashboard helpers (R9/R7)", () => {
+  it("defaults plan/RI/reassess requests to discovery-lab fixture", () => {
     expect(DISCOVERY_HONESTY_DASHBOARD_ID).toBe(
       "CRI-DISCOVERY-HONESTY-DASHBOARD-01",
     );
@@ -22,12 +24,29 @@ describe("discovery honesty dashboard helpers (R9)", () => {
       path: DISCOVERY_HONESTY_DASHBOARD_PATH,
       posture: "baseline",
     });
+    expect(buildDiscoveryReassessRequestBody()).toEqual({
+      path: DISCOVERY_HONESTY_DASHBOARD_PATH,
+      posture: "baseline",
+      includeRi: false,
+    });
+    expect(buildDiscoveryReassessRequestBody({ includeRi: true })).toEqual({
+      path: DISCOVERY_HONESTY_DASHBOARD_PATH,
+      posture: "baseline",
+      includeRi: true,
+    });
   });
 
   it("omits soft authorizeRiFeed unless caller passes exact token", () => {
     expect(buildDiscoveryRiRequestBody().authorizeRiFeed).toBeUndefined();
     expect(
       buildDiscoveryRiRequestBody({ authorizeRiFeed: "YES" }).authorizeRiFeed,
+    ).toBe("YES");
+    expect(
+      buildDiscoveryReassessRequestBody().authorizeRiFeed,
+    ).toBeUndefined();
+    expect(
+      buildDiscoveryReassessRequestBody({ authorizeRiFeed: "YES" })
+        .authorizeRiFeed,
     ).toBe("YES");
   });
 
@@ -75,6 +94,35 @@ describe("discovery honesty dashboard helpers (R9)", () => {
     expect(() => assertDiscoveryHonestyPanelSafe(panel)).not.toThrow();
   });
 
+  it("summarizes reassess response with anti-READY locks", () => {
+    const panel = summarizeDiscoveryReassessResponse({
+      honestyBanners: ["Local reassessment cycle only."],
+      limitations: ["Not CONTINUOUS_INGESTION_READY"],
+      reassessId: "CRI-DISCOVERY-REASSESS-01",
+      goldenPathId: "CRI-DISCOVERY-PLAN-GOLDEN-PATH-01",
+      inventoryAssetCount: 13,
+      correlatedAssetIds: Array.from({ length: 12 }, (_, i) => `a${i}`),
+      planWaveCount: 12,
+      includeRi: true,
+      riBindingId: "CRI-DISCOVERY-RI-BINDING-01",
+      riskFeedAuthorized: false,
+      continuousIngestionReady: false,
+      reassessmentImpliesIngestionReady: false,
+      organizationalConfirmed: false,
+      readinessClaim: null,
+      mergesDualInventory: false,
+      planningImpliesExecution: false,
+      forbiddenReadinessToken: "CONTINUOUS_INGESTION_READY",
+    });
+    expect(panel.surface).toBe("discovery-reassess");
+    expect(panel.reassessId).toBe("CRI-DISCOVERY-REASSESS-01");
+    expect(panel.includeRi).toBe(true);
+    expect(panel.riskFeedAuthorized).toBe(false);
+    expect(panel.continuousIngestionReady).toBe(false);
+    expect(panel.reassessmentImpliesIngestionReady).toBe(false);
+    expect(() => assertDiscoveryHonestyPanelSafe(panel)).not.toThrow();
+  });
+
   it("assertDiscoveryHonestyPanelSafe rejects READY/CONFIRMED invent", () => {
     expect(() =>
       assertDiscoveryHonestyPanelSafe(
@@ -91,6 +139,30 @@ describe("discovery honesty dashboard helpers (R9)", () => {
           promotesToConfirmed: false,
           organizationalConfirmed: false,
           readinessClaim: null,
+        }),
+      ),
+    ).toThrow(/invent/);
+    expect(() =>
+      assertDiscoveryHonestyPanelSafe(
+        summarizeDiscoveryReassessResponse({
+          continuousIngestionReady: true,
+          reassessmentImpliesIngestionReady: false,
+          organizationalConfirmed: false,
+          readinessClaim: null,
+          mergesDualInventory: false,
+          planningImpliesExecution: false,
+        }),
+      ),
+    ).toThrow(/invent/);
+    expect(() =>
+      assertDiscoveryHonestyPanelSafe(
+        summarizeDiscoveryReassessResponse({
+          continuousIngestionReady: false,
+          reassessmentImpliesIngestionReady: true,
+          organizationalConfirmed: false,
+          readinessClaim: null,
+          mergesDualInventory: false,
+          planningImpliesExecution: false,
         }),
       ),
     ).toThrow(/invent/);

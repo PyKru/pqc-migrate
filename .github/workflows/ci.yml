@@ -150,9 +150,9 @@ jobs:
       - name: Source-code static≠runtime honesty locks
         run: npm run test:source-code-honesty
 
-  # CRI-DISCOVERY-HONESTY-API-01 — R9 HTTP honesty surfaces for plan / RI
+  # CRI-DISCOVERY-HONESTY-API-01 — R9/R7 HTTP honesty surfaces for plan / RI / reassess
   discovery-honesty-api:
-    name: Discovery plan/RI honesty API
+    name: Discovery plan/RI/reassess honesty API
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -161,12 +161,12 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - name: Honesty HTTP surfaces for discovery plan / RI
+      - name: Honesty HTTP surfaces for discovery plan / RI / reassess
         run: npm run test:discovery-honesty-api
 
-  # CRI-DISCOVERY-HONESTY-DASHBOARD-01 — R9 Control Center honesty UX
+  # CRI-DISCOVERY-HONESTY-DASHBOARD-01 — R9/R7 Control Center honesty UX
   discovery-honesty-dashboard:
-    name: Discovery plan/RI honesty dashboard
+    name: Discovery plan/RI/reassess honesty dashboard
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -175,7 +175,7 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - name: Honesty dashboard helpers for discovery plan / RI
+      - name: Honesty dashboard helpers for discovery plan / RI / reassess
         run: npm run test:discovery-honesty-dashboard
 
   # Track 1 — release-blocking
