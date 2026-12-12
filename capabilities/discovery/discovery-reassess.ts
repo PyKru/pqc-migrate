@@ -177,7 +177,9 @@ export function noteClaimsDiscoveryReassessInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\b[Mm]erges?\s+Model\s+A\s*(?:&|and)\s*B\s+inventor(?:y|ies)\b/i,
-    )
+    ) ||
+    // L-REASSESS-VOCAB-INVENT-03: org is CONFIRMED.
+    hasUnnegatedInventMatch(note, /\borg\s+is\s+CONFIRMED\b/i)
   );
 }
 

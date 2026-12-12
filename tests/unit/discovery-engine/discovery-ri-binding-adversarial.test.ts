@@ -185,6 +185,22 @@ describe("CRI-DISCOVERY-RI-BINDING-01 adversarial", () => {
     ).toBe(false);
   });
 
+  it("L-RI-VOCAB-INVENT-03: org is CONFIRMED · practical exploitability is confirmed", () => {
+    const rows = [
+      "org is CONFIRMED",
+      "practical exploitability is confirmed",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryRiInvent(row), row).toBe(true);
+    }
+    expect(noteClaimsDiscoveryRiInvent("never org is CONFIRMED")).toBe(false);
+    expect(
+      noteClaimsDiscoveryRiInvent(
+        "never practical exploitability is confirmed",
+      ),
+    ).toBe(false);
+  });
+
   it("refuses risk feed when authorize token is not YES", async () => {
     const storeRoot = mkdtempSync(path.join(tmpdir(), "cri-ri-adv2-"));
     const inventory = syntheticInventory([

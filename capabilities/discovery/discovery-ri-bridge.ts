@@ -355,6 +355,12 @@ export function noteClaimsDiscoveryRiInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\b[Mm]erges?\s+Model\s+A\s*(?:&|and)\s*B\s+inventor(?:y|ies)\b/i,
+    ) ||
+    // L-RI-VOCAB-INVENT-03: org is CONFIRMED · practical exploitability is confirmed.
+    hasUnnegatedInventMatch(note, /\borg\s+is\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bpractical\s+exploitability\s+is\s+confirmed\b/i,
     )
   );
 }

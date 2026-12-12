@@ -79,6 +79,12 @@ export function noteClaimsPassiveNetworkInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\b(?:passive\s+)?wire\s+capture\s+finished\b/i,
+    ) ||
+    // L-PASSIVE-VOCAB-INVENT-04: live capture is complete · wire capture is finished.
+    hasUnnegatedInventMatch(note, /\blive\s+capture\s+is\s+complete\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:passive\s+)?wire\s+capture\s+is\s+finished\b/i,
     )
   );
 }

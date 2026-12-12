@@ -142,4 +142,18 @@ describe("discovery reassess (R7)", () => {
       noteClaimsDiscoveryReassessInvent("never Merges Model A & B inventories"),
     ).toBe(false);
   });
+
+  it("L-REASSESS-VOCAB-INVENT-03: org is CONFIRMED", () => {
+    const rows = ["org is CONFIRMED"];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryReassessInvent(row), row).toBe(true);
+      expect(
+        () => assertDiscoveryReassessTexts({ honestyBanners: [row] }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(noteClaimsDiscoveryReassessInvent("never org is CONFIRMED")).toBe(
+      false,
+    );
+  });
 });

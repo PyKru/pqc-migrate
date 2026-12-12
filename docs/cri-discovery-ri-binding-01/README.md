@@ -42,6 +42,7 @@ runDiscovery (lab collectors incl. source-code)
 - Model A/B merge forbidden (ADR 0002)
 - **L-RI-INVENT-SOT** / **L-RI-VOCAB-INVENT-01** — RI epistemicNotes scanned for READY/CONFIRMED/practical-vuln invent; claim-local clears
 - **L-RI-VOCAB-INVENT-02** — `Merges Model A and|& B inventories` invent+THROW
+- **L-RI-VOCAB-INVENT-03** — `org is CONFIRMED` · `practical exploitability is confirmed` invent+THROW
 
 ## Operator reproduction
 

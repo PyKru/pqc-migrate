@@ -245,6 +245,11 @@ export function noteClaimsDiscoveryApiInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\b[Mm]erges?\s+Model\s+A\s*(?:&|and)\s*B\s+inventor(?:y|ies)\b/i,
+    ) ||
+    // L-API-VOCAB-INVENT-04: continuous ingestion is already ready.
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+is\s+already\s+ready\b/i,
     )
   );
 }
