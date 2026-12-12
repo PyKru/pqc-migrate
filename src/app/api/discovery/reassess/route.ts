@@ -101,6 +101,8 @@ export async function POST(request: Request) {
       riBindingId: result.riBinding?.bindingId ?? null,
       riskFeedAuthorized: result.riBinding?.riskFeedAuthorized ?? false,
       authorizeRiFeedRequiredToken: AUTHORIZE_RI_RISK_ANNOTATION_FEED,
+      // L-FEED-BODY: parity with POST /api/discovery/ri
+      assessmentWithRiFeed: result.riBinding?.assessmentWithRiFeed ?? null,
       note: `Local reassess only; never claims ${CONTINUOUS_INGESTION_READY_FORBIDDEN}`,
       limitations: result.limitations,
     });

@@ -50,6 +50,21 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
     ).toBe("YES");
   });
 
+  it("L-CC-YES: reassess builder can opt into exact YES with includeRi", () => {
+    const defaultReassess = buildDiscoveryReassessRequestBody({
+      includeRi: true,
+    });
+    expect(defaultReassess.includeRi).toBe(true);
+    expect(defaultReassess.authorizeRiFeed).toBeUndefined();
+
+    const yesFeed = buildDiscoveryReassessRequestBody({
+      includeRi: true,
+      authorizeRiFeed: "YES",
+    });
+    expect(yesFeed.includeRi).toBe(true);
+    expect(yesFeed.authorizeRiFeed).toBe("YES");
+  });
+
   it("summarizes plan response with locked non-merge / non-execution flags", () => {
     const panel = summarizeDiscoveryPlanResponse({
       honestyBanners: ["Planning ≠ execution."],
@@ -106,6 +121,7 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
       includeRi: true,
       riBindingId: "CRI-DISCOVERY-RI-BINDING-01",
       riskFeedAuthorized: false,
+      assessmentWithRiFeed: null,
       continuousIngestionReady: false,
       reassessmentImpliesIngestionReady: false,
       organizationalConfirmed: false,
@@ -118,8 +134,43 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
     expect(panel.reassessId).toBe("CRI-DISCOVERY-REASSESS-01");
     expect(panel.includeRi).toBe(true);
     expect(panel.riskFeedAuthorized).toBe(false);
+    expect(panel.riFeedAttached).toBe(false);
+    expect(panel.riFeedDisclaimer).toBeNull();
     expect(panel.continuousIngestionReady).toBe(false);
     expect(panel.reassessmentImpliesIngestionReady).toBe(false);
+    expect(() => assertDiscoveryHonestyPanelSafe(panel)).not.toThrow();
+  });
+
+  it("summarizes authorized YES feed as invent-safe panel (L-CC-YES / L-FEED-BODY)", () => {
+    const panel = summarizeDiscoveryReassessResponse({
+      honestyBanners: ["Local reassessment cycle only."],
+      limitations: ["Not CONTINUOUS_INGESTION_READY"],
+      reassessId: "CRI-DISCOVERY-REASSESS-01",
+      goldenPathId: "CRI-DISCOVERY-PLAN-GOLDEN-PATH-01",
+      inventoryAssetCount: 13,
+      correlatedAssetIds: Array.from({ length: 12 }, (_, i) => `a${i}`),
+      planWaveCount: 12,
+      includeRi: true,
+      riBindingId: "CRI-DISCOVERY-RI-BINDING-01",
+      riskFeedAuthorized: true,
+      assessmentWithRiFeed: {
+        disclaimer:
+          "RI applicability annotations were operator-authorized for display only; they do not declare production vulnerabilities, org CONFIRMED exposure, or CONTINUOUS_INGESTION_READY.",
+      },
+      continuousIngestionReady: false,
+      reassessmentImpliesIngestionReady: false,
+      organizationalConfirmed: false,
+      readinessClaim: null,
+      mergesDualInventory: false,
+      planningImpliesExecution: false,
+      forbiddenReadinessToken: "CONTINUOUS_INGESTION_READY",
+    });
+    expect(panel.riskFeedAuthorized).toBe(true);
+    expect(panel.riFeedAttached).toBe(true);
+    expect(panel.riFeedDisclaimer).toMatch(/display only/i);
+    expect(panel.continuousIngestionReady).toBe(false);
+    expect(panel.organizationalConfirmed).toBe(false);
+    expect(panel.readinessClaim).toBeNull();
     expect(() => assertDiscoveryHonestyPanelSafe(panel)).not.toThrow();
   });
 

@@ -1,7 +1,9 @@
 /**
  * Shared helpers for R9/R7 discovery plan / RI / reassess honesty HTTP surfaces.
  * Local-first; no remotes; fail-closed collectors (L-SILENT-COLLECTOR).
+ * L-PATH-ENOENT: missing in-workspace roots fail-closed as 400 before runDiscovery.
  */
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { listCollectors } from "../../discovery";
 import { parseRiskPosture, type RiskPosture } from "../../migration/assessment";
@@ -80,6 +82,14 @@ export function resolveWorkspacePath(inputPath: string | undefined): {
     return {
       ok: false,
       error: "Path must remain inside the workspace",
+      status: 400,
+    };
+  }
+  // L-PATH-ENOENT: containment-pass but missing FS root → 400 (not 500).
+  if (!existsSync(/* turbopackIgnore: true */ root)) {
+    return {
+      ok: false,
+      error: `Path does not exist inside the workspace: ${root}`,
       status: 400,
     };
   }

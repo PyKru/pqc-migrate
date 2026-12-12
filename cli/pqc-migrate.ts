@@ -1276,6 +1276,8 @@ async function main() {
         includeRi,
         riBindingId: result.riBinding?.bindingId ?? null,
         riskFeedAuthorized: result.riBinding?.riskFeedAuthorized ?? false,
+        // L-FEED-BODY: parity with discovery ri CLI / reassess HTTP
+        assessmentWithRiFeed: result.riBinding?.assessmentWithRiFeed ?? null,
         limitations: result.limitations,
         note: `Local reassess only; never claims ${CONTINUOUS_INGESTION_READY_FORBIDDEN}`,
       };

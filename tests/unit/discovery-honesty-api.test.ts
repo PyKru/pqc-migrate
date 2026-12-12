@@ -41,6 +41,16 @@ describe("workspace path containment (L-PATH-PREFIX)", () => {
       expect(ok.root).toBe(path.resolve("examples/discovery-lab"));
     }
   });
+
+  it("rejects missing in-workspace root as 400 shape (L-PATH-ENOENT)", () => {
+    const missing = `examples/no-such-discovery-lab-${Date.now()}`;
+    const rejected = resolveWorkspacePath(missing);
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) {
+      expect(rejected.status).toBe(400);
+      expect(rejected.error).toMatch(/does not exist/i);
+    }
+  });
 });
 
 describe("discovery honesty API", () => {
@@ -194,11 +204,12 @@ describe("discovery honesty API", () => {
     expect(body.includeRi).toBe(true);
     expect(body.riBindingId).toBe("CRI-DISCOVERY-RI-BINDING-01");
     expect(body.riskFeedAuthorized).toBe(false);
+    expect(body.assessmentWithRiFeed).toBeNull();
     expect(body.continuousIngestionReady).toBe(false);
     expect(body.organizationalConfirmed).toBe(false);
   });
 
-  it("reassess attaches RI feed only with authorizeRiFeed YES", async () => {
+  it("reassess attaches RI feed only with authorizeRiFeed YES (L-FEED-BODY)", async () => {
     const res = await reassessPost(
       jsonRequest({
         path: "examples/discovery-lab",
@@ -209,8 +220,15 @@ describe("discovery honesty API", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.riskFeedAuthorized).toBe(true);
+    expect(body.assessmentWithRiFeed).toBeTruthy();
+    expect(String(body.assessmentWithRiFeed?.disclaimer ?? "")).toMatch(
+      /display only/i,
+    );
     expect(body.continuousIngestionReady).toBe(false);
     expect(body.reassessmentImpliesIngestionReady).toBe(false);
+    expect(body.organizationalConfirmed).toBe(false);
+    expect(body.readinessClaim).toBeNull();
+    expect(body.honestyBanners).toContain(DISCOVERY_HONESTY_BANNERS.tlsDeclared);
   });
 
   it("reassess fail-closes on unknown collectors", async () => {
@@ -225,11 +243,49 @@ describe("discovery honesty API", () => {
     expect(body.error).toMatch(/Unknown collectors/i);
   });
 
+  it("reassess fail-closes on empty collectors (L-REASSESS-HTTP-COV)", async () => {
+    const res = await reassessPost(
+      jsonRequest({ path: "examples/discovery-lab", collectors: ",,," }),
+    );
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toMatch(/empty list/i);
+  });
+
   it("reassess fail-closes on path escape", async () => {
     const res = await reassessPost(jsonRequest({ path: "../outside" }));
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.error).toMatch(/inside the workspace/i);
+  });
+
+  it("reassess fail-closes on sibling absolute path prefix (L-REASSESS-HTTP-COV)", async () => {
+    const res = await reassessPost(
+      jsonRequest({ path: `${process.cwd()}-evil` }),
+    );
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toMatch(/inside the workspace/i);
+  });
+
+  it("reassess fail-closes on absolute /tmp escape (L-REASSESS-HTTP-COV)", async () => {
+    const res = await reassessPost(jsonRequest({ path: "/tmp" }));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toMatch(/inside the workspace/i);
+  });
+
+  it("plan and reassess fail-close missing in-workspace root as 400 (L-PATH-ENOENT)", async () => {
+    const missing = `examples/no-such-discovery-lab-${Date.now()}`;
+    const planRes = await planPost(jsonRequest({ path: missing }));
+    expect(planRes.status).toBe(400);
+    const planBody = await planRes.json();
+    expect(planBody.error).toMatch(/does not exist/i);
+
+    const reassessRes = await reassessPost(jsonRequest({ path: missing }));
+    expect(reassessRes.status).toBe(400);
+    const reassessBody = await reassessRes.json();
+    expect(reassessBody.error).toMatch(/does not exist/i);
   });
 
   it.each(["yes", "Yes", "YEAH", " YES"])(
@@ -245,6 +301,7 @@ describe("discovery honesty API", () => {
       expect(res.status).toBe(200);
       const body = await res.json();
       expect(body.riskFeedAuthorized).toBe(false);
+      expect(body.assessmentWithRiFeed).toBeNull();
     },
   );
 });

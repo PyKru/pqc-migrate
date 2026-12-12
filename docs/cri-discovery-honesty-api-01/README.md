@@ -10,7 +10,7 @@
 
 Planning ≠ execution · ADR 0002 non-merge · no READY · no org CONFIRMED · RI feed requires exact `authorizeRiFeed=YES` (display only; soft tokens rejected) · local reassess ≠ continuous ingestion · no remotes.
 
-Path containment uses `path.relative` boundary checks (not naive `startsWith(cwd)`), rejecting sibling absolute prefixes.
+Path containment uses `path.relative` boundary checks (not naive `startsWith(cwd)`), rejecting sibling absolute prefixes. Missing in-workspace roots fail-closed as **400** (`does not exist`) before collectors run (**L-PATH-ENOENT**). Reassess echoes `assessmentWithRiFeed` for parity with RI when exact `authorizeRiFeed=YES` (**L-FEED-BODY**).
 
 ## Example
 
