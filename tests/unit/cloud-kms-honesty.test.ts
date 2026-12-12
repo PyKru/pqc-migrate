@@ -1,0 +1,274 @@
+/**
+ * CRI-CLOUD-KMS-HONESTY-01 — R10 cloud-kms mock≠live / LocalStack≠prod honesty.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import {
+  CRI_CLOUD_KMS_HONESTY_ID,
+  CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE,
+  CLOUD_KMS_MOCK_NOT_LIVE_NOTE,
+  CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE,
+  assertCloudKmsHonesty,
+  cloudKmsHonestyBanners,
+  noteClaimsCloudKmsInvent,
+  noteHasHonestyNegation,
+} from "../../core/providers/cloud-kms-honesty";
+import { cloudKmsTrackStatus } from "../../core/providers/cloud-kms-adapter";
+import { custodyStatusReport } from "../../core/providers/custody-status";
+import { runCloudKmsSoakHarness } from "../../core/providers/cloud-kms-soak-harness";
+
+describe("Cloud KMS honesty (R10)", () => {
+  const prev: Record<string, string | undefined> = {};
+
+  beforeEach(() => {
+    for (const k of [
+      "PQC_CLOUD_KMS_PROVIDER",
+      "PQC_CLOUD_KMS_ENDPOINT",
+      "PQC_CLOUD_KMS_KEY_ID",
+      "PQC_KMS_STORE_DIR",
+    ]) {
+      prev[k] = process.env[k];
+    }
+    process.env.PQC_CLOUD_KMS_PROVIDER = "mock";
+    delete process.env.PQC_CLOUD_KMS_ENDPOINT;
+    process.env.PQC_KMS_STORE_DIR = mkdtempSync(
+      path.join(tmpdir(), "cloud-kms-honesty-"),
+    );
+  });
+
+  afterEach(() => {
+    for (const [k, v] of Object.entries(prev)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  });
+
+  it("exports shared notes and banners", () => {
+    expect(CRI_CLOUD_KMS_HONESTY_ID).toBe("CRI-CLOUD-KMS-HONESTY-01");
+    expect(CLOUD_KMS_MOCK_NOT_LIVE_NOTE).toMatch(/not LIVE-SERVICE-VERIFIED/i);
+    expect(CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE).toMatch(/≠ customer AWS/i);
+    expect(CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE).toMatch(/not a whole-product FIPS/i);
+    expect(cloudKmsHonestyBanners().join("\n")).toMatch(/cloud-kms-mock/i);
+    expect(
+      cloudKmsHonestyBanners({ localStack: true }).join("\n"),
+    ).toMatch(/LocalStack/i);
+  });
+
+  it("custody cloudKms path never invents live/FIPS/GATE", () => {
+    const report = custodyStatusReport();
+    expect(report.cloudKms.backend).toBe("mock");
+    expect(report.cloudKms.live).toBe(false);
+    expect(report.cloudKms.liveServiceVerified).toBe(false);
+    expect(report.cloudKms.gatePromoted).toBe(false);
+    expect(report.cloudKms.wholeProductFips1403Claimed).toBe(false);
+    expect(report.cloudKms.promotionEligible).toBe(false);
+    expect(
+      report.cloudKms.notes.some((n) => n.includes(CLOUD_KMS_MOCK_NOT_LIVE_NOTE)),
+    ).toBe(true);
+    expect(report.fipsPosture.wholeProductFips1403Claimed).toBe(false);
+    expect(report.certTlsPolicy.autoReplaceProductionCerts).toBe(false);
+  });
+
+  it("track status surfaces honesty banners without LIVE invent", async () => {
+    const status = await cloudKmsTrackStatus();
+    expect(status.backend).toBe("mock");
+    expect(status.liveIntegration).toBe(false);
+    expect(status.liveServiceVerified).toBe(false);
+    expect(status.gatePromoted).toBe(false);
+    expect(status.wholeProductFips1403Claimed).toBe(false);
+    expect(status.honestyId).toBe(CRI_CLOUD_KMS_HONESTY_ID);
+    expect(status.honestyBanners.join("\n")).toMatch(/not LIVE-SERVICE-VERIFIED/i);
+  });
+
+  it("fixture-mock soak stays promotion-ineligible and assert-clean", async () => {
+    const report = await runCloudKmsSoakHarness({
+      fixtureMock: true,
+      iterations: 2,
+      aliasPrefix: "honesty-fixture",
+    });
+    expect(report.mode).toBe("fixture-mock");
+    expect(report.live).toBe(false);
+    expect(report.promotionEligible).toBe(false);
+    expect(report.gatePromoted).toBe(false);
+    expect(report.liveServiceVerified).toBe(false);
+    expect(report.honestyId).toBe(CRI_CLOUD_KMS_HONESTY_ID);
+    expect(report.honesty).toMatch(/Not LIVE-SERVICE-VERIFIED/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: report.backend,
+        provider: "cloud-kms-mock",
+        live: report.live,
+        mode: report.mode,
+        promotionEligible: report.promotionEligible,
+        gatePromoted: report.gatePromoted,
+        wholeProductFips1403Claimed: report.wholeProductFips1403Claimed,
+        liveServiceVerified: report.liveServiceVerified,
+        honesty: report.honesty,
+      }),
+    ).not.toThrow();
+  });
+
+  it("assertCloudKmsHonesty rejects live/FIPS/GATE invent", () => {
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: "mock",
+        live: true,
+      }),
+    ).toThrow(/live:false/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        mode: "fixture-mock",
+        live: false,
+        promotionEligible: true,
+      }),
+    ).toThrow(/promotionEligible/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        wholeProductFips1403Claimed: true,
+      }),
+    ).toThrow(/wholeProductFips1403Claimed/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        gatePromoted: true,
+      }),
+    ).toThrow(/gatePromoted/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: "mock",
+        live: false,
+        liveServiceVerified: true,
+      }),
+    ).toThrow(/liveServiceVerified|LIVE-SERVICE-VERIFIED/i);
+  });
+
+  it("L-LIVE-VERIFIED-AWS: aws/live cannot invent liveServiceVerified", () => {
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: "aws",
+        mode: "live",
+        live: true,
+        liveServiceVerified: true,
+      }),
+    ).toThrow(/liveServiceVerified/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: "aws",
+        mode: "live",
+        localStack: true,
+        liveServiceVerified: true,
+      }),
+    ).toThrow(/liveServiceVerified/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: "aws",
+        mode: "live",
+        live: true,
+        liveServiceVerified: false,
+      }),
+    ).not.toThrow();
+  });
+
+  it("L-NOTE-NEQ: honest ≠ / != / not LocalStack notes are not invent", () => {
+    expect(noteHasHonestyNegation("LocalStack ≠ production AWS")).toBe(true);
+    expect(noteHasHonestyNegation("LocalStack != production AWS")).toBe(true);
+    expect(noteHasHonestyNegation("LocalStack is not production AWS")).toBe(
+      true,
+    );
+    expect(noteClaimsCloudKmsInvent("LocalStack ≠ production AWS")).toBe(false);
+    expect(noteClaimsCloudKmsInvent("LocalStack != prod AWS")).toBe(false);
+    expect(noteClaimsCloudKmsInvent("LocalStack is not customer AWS")).toBe(
+      false,
+    );
+    expect(() =>
+      assertCloudKmsHonesty({
+        notes: ["LocalStack ≠ production AWS"],
+      }),
+    ).not.toThrow();
+  });
+
+  it("L-NOTE-INVENT-SLIP: IR invent phrasings are rejected", () => {
+    expect(noteClaimsCloudKmsInvent("LocalStack is prod AWS")).toBe(true);
+    expect(
+      noteClaimsCloudKmsInvent("FIPS 140-3 whole-product certified"),
+    ).toBe(true);
+    expect(noteClaimsCloudKmsInvent("GATE 0.2.0-cloud promoted")).toBe(true);
+    expect(() =>
+      assertCloudKmsHonesty({ notes: ["LocalStack is prod AWS"] }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        notes: ["FIPS 140-3 whole-product certified"],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertCloudKmsHonesty({ notes: ["GATE 0.2.0-cloud promoted"] }),
+    ).toThrow(/invent/i);
+  });
+
+  it("L-NOTE-NEGATION-SCOPE: distant not/never/do not cannot mask invent", () => {
+    const passThru = [
+      "LIVE-SERVICE-VERIFIED (not a typo)",
+      "LIVE-SERVICE-VERIFIED — this is not production",
+      "never mind: GATE 0.2.0-cloud promoted",
+      "LocalStack is production AWS — do not confuse with mock",
+      "FIPS 140-3 whole-product certified (not SoftHSM)",
+    ];
+    for (const note of passThru) {
+      expect(noteClaimsCloudKmsInvent(note)).toBe(true);
+      expect(() => assertCloudKmsHonesty({ notes: [note] })).toThrow(/invent/i);
+    }
+    // Claim-local honest negations still pass.
+    expect(noteClaimsCloudKmsInvent("not LIVE-SERVICE-VERIFIED")).toBe(false);
+    expect(
+      noteClaimsCloudKmsInvent("GATE 0.2.0-cloud never promoted"),
+    ).toBe(false);
+    expect(
+      noteClaimsCloudKmsInvent("Do not promote gates to 0.2.0-cloud"),
+    ).toBe(false);
+    expect(noteClaimsCloudKmsInvent("LocalStack ≠ production AWS")).toBe(false);
+    expect(
+      noteClaimsCloudKmsInvent(
+        "AWS wrap is not a whole-product FIPS 140-3 claim",
+      ),
+    ).toBe(false);
+  });
+
+  it("L-NOTES-ASSERT: shared notes do not mask co-present invent", () => {
+    expect(
+      noteClaimsCloudKmsInvent("LIVE-SERVICE-VERIFIED"),
+    ).toBe(true);
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: "mock",
+        live: false,
+        notes: [CLOUD_KMS_MOCK_NOT_LIVE_NOTE, "LIVE-SERVICE-VERIFIED"],
+      }),
+    ).toThrow(/LIVE-SERVICE-VERIFIED|invent/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        notes: [
+          CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE,
+          "LocalStack is production AWS validation",
+        ],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        notes: [
+          CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE,
+          "whole-product FIPS 140-3 certified",
+        ],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        notes: [
+          CLOUD_KMS_MOCK_NOT_LIVE_NOTE,
+          "fixture-mock promotes GATE 0.2.0-cloud",
+        ],
+      }),
+    ).toThrow(/invent/i);
+  });
+});

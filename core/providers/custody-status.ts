@@ -7,11 +7,16 @@ import {
   SOFTHSM_SOFTWARE_FIXTURE_NOTE,
   assertSoftHsmHonesty,
 } from "./softhsm-honesty";
+import {
+  assertCloudKmsHonesty,
+  cloudKmsHonestyBanners,
+} from "./cloud-kms-honesty";
 
 /**
  * Wave 4 — custody & cutover realism (honest status, not marketing).
  * SoftHSM classical RSA is a fixture / software PKCS#11 token — not hardware validated.
  * AWS KMS adapter is live-capable; promotion to GATE 0.2.0-cloud needs soak evidence.
+ * cloud-kms-mock ≠ live; LocalStack ≠ production AWS; no whole-product FIPS invent.
  */
 
 export type CustodyClass =
@@ -30,6 +35,16 @@ export interface CustodyStatusReport {
     available: boolean;
     hardwareBacked: false;
     role: "fixture";
+    notes: string[];
+  };
+  cloudKms: {
+    backend: "mock" | "aws";
+    live: boolean;
+    liveServiceVerified: false;
+    promotionEligible: boolean;
+    gatePromoted: false;
+    wholeProductFips1403Claimed: false;
+    status: "planned" | "scaffolded-mock" | "aws-configured" | "soak-recorded";
     notes: string[];
   };
   prioritizedAdapterPath: {
@@ -115,11 +130,44 @@ export function custodyStatusReport(
     algorithms: matrix.algorithms,
   });
 
+  const cloudBackend = backend === "aws" ? ("aws" as const) : ("mock" as const);
+  const localStack = Boolean(process.env.PQC_CLOUD_KMS_ENDPOINT);
+  const cloudLive = cloudBackend === "aws" && soak;
+  const cloudKms = {
+    backend: cloudBackend,
+    live: cloudLive,
+    liveServiceVerified: false as const,
+    promotionEligible: cloudBackend === "mock" ? false : soak,
+    gatePromoted: false as const,
+    wholeProductFips1403Claimed: false as const,
+    status,
+    notes: [
+      ...cloudKmsHonestyBanners({
+        backend: cloudBackend,
+        localStack,
+      }),
+      `backend=${cloudBackend}; adapterStatus=${status}; soakRecorded=${String(soak)}`,
+    ],
+  };
+  assertCloudKmsHonesty({
+    backend: cloudKms.backend,
+    provider: cloudBackend === "mock" ? "cloud-kms-mock" : "aws-kms",
+    live: cloudKms.live,
+    mode: cloudBackend === "mock" ? "fixture-mock" : "live",
+    localStack,
+    promotionEligible: cloudKms.promotionEligible,
+    gatePromoted: cloudKms.gatePromoted,
+    wholeProductFips1403Claimed: cloudKms.wholeProductFips1403Claimed,
+    liveServiceVerified: cloudKms.liveServiceVerified,
+    notes: cloudKms.notes,
+  });
+
   return {
     productId: "enterprise-key-custody",
     productVersion,
     hardwareCloudRelease: soak || aws.configured ? "adapter-ready" : "not-released",
     softHsm,
+    cloudKms,
     prioritizedAdapterPath: {
       id: "cloud-kms-alias-interface",
       status,
@@ -136,6 +184,6 @@ export function custodyStatusReport(
     },
     limitations: ["L-HSM-01", "L-HSM-02", "L-HSM-03", "L-HSM-04", "L-PQC-04"],
     disclaimer:
-      "Custody status is gate-backed honesty. AWS KMS adapter can be live; SoftHSM is not hardware. No certification claim is implied.",
+      "Custody status is gate-backed honesty. AWS KMS adapter can be live; SoftHSM is not hardware; cloud-kms-mock is not live. No certification claim is implied.",
   };
 }

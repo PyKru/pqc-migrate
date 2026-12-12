@@ -108,6 +108,20 @@ jobs:
       - name: SoftHSM ≠ hardware honesty locks
         run: npm run test:softhsm-honesty
 
+  # CRI-CLOUD-KMS-HONESTY-01 — R10 cloud-kms mock≠live / LocalStack≠prod
+  cloud-kms-honesty:
+    name: Cloud KMS mock≠live honesty
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: cloud-kms-mock ≠ live / LocalStack ≠ prod honesty locks
+        run: npm run test:cloud-kms-honesty
+
   # CRI-DISCOVERY-REASSESS-01 — R7 local reassessment (no READY)
   discovery-reassess:
     name: Discovery local reassessment

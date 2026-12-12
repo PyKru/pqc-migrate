@@ -6,6 +6,8 @@
 
 **Honesty invariants:** SoftHSM ≠ physical HSM · `cloud-kms-mock` ≠ live cloud · LocalStack ≠ production AWS · KATs ≠ FIPS validation.
 
+Runtime locks: [`docs/cri-softhsm-honesty-01/`](../cri-softhsm-honesty-01/) · [`docs/cri-cloud-kms-honesty-01/`](../cri-cloud-kms-honesty-01/) (`npm run pqc -- kms status`).
+
 ---
 
 ## Capability-state definitions

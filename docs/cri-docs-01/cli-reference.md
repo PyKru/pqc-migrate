@@ -38,6 +38,7 @@ ssh assess --path <dir>
 plan --path <dir> [--weights <json>] [--posture …]
 hsm probe|provision --label <name>
 kms create --alias <name>
+kms status
 ```
 
 **Authz note:** live TLS endpoint uses `--authorize YES`; discovery TLS probe uses `--authorize-tls YES`. Do not demo unbounded live scans.

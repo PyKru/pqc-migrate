@@ -1,0 +1,20 @@
+# CRI-CLOUD-KMS-HONESTY-01 — R10 cloud-kms mock≠live honesty
+
+| Field | Value |
+|---|---|
+| Mission | Lock cloud-kms mock / LocalStack / FIPS honesty on custody, track status, soak, and CLI |
+| CLI | `npm run pqc -- kms status` |
+| Test | `npm run test:cloud-kms-honesty` |
+
+## Non-claims
+
+`cloud-kms-mock` ≠ live vendor custody · fixture-mock soak ≠ GATE `0.2.0-cloud` promotion · LocalStack ≠ customer AWS compliance · AWS/LocalStack wrap ≠ whole-product FIPS 140-3 · SoftHSM remains a software PKCS#11 fixture · no auto prod cert/key replace.
+
+## Locks
+
+- `assertCloudKmsHonesty` rejects `live:true` / `promotionEligible:true` on mock/fixture-mock
+- Rejects `liveServiceVerified:true` on **all** surfaces (mock, LocalStack, aws/live) until an evidenced LIVE-SERVICE-VERIFIED path exists
+- Rejects `gatePromoted:true` and `wholeProductFips1403Claimed:true`
+- Per-note invent checks so shared honesty banners cannot mask co-present LIVE/FIPS/GATE invent
+- Honest claim-local `≠` / `!=` / `not … claim` negations are recognized (Unicode `≠` is not word-bounded); distant `not`/`never`/`do not` elsewhere in the same note cannot mask invent
+- IR invent slips rejected: `LocalStack is prod AWS`, `FIPS 140-3 whole-product certified`, `GATE 0.2.0-cloud promoted`, plus distant-negation masks such as `LIVE-SERVICE-VERIFIED (not a typo)`

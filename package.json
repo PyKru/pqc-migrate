@@ -101,6 +101,7 @@
     "test:passive-network-honesty": "vitest run tests/unit/discovery-engine/passive-network-honesty.test.ts",
     "test:discovery-reassess": "vitest run tests/unit/discovery-engine/discovery-reassess.test.ts tests/integration/discovery-reassess-cli.test.ts",
     "test:softhsm-honesty": "vitest run tests/unit/softhsm-honesty.test.ts",
+    "test:cloud-kms-honesty": "vitest run tests/unit/cloud-kms-honesty.test.ts",
     "test:discovery:conformance": "vitest run tests/unit/discovery-engine/conformance",
     "test:passive-network": "vitest run tests/unit/discovery-engine/passive-network",
     "test:intelligence": "vitest run tests/unit/intelligence",
