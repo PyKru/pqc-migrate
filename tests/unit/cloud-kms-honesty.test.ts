@@ -54,6 +54,14 @@ describe("Cloud KMS honesty (R10)", () => {
     expect(
       cloudKmsHonestyBanners({ localStack: true }).join("\n"),
     ).toMatch(/LocalStack/i);
+    // L-BANNER-AWS: aws omits mock≠live + LocalStack unless localStack:true
+    const awsBanners = cloudKmsHonestyBanners({ backend: "aws" }).join("\n");
+    expect(awsBanners).toMatch(/not a whole-product FIPS/i);
+    expect(awsBanners).not.toMatch(/cloud-kms-mock/i);
+    expect(awsBanners).not.toMatch(/LocalStack/i);
+    expect(
+      cloudKmsHonestyBanners({ backend: "aws", localStack: true }).join("\n"),
+    ).toMatch(/LocalStack/i);
   });
 
   it("custody cloudKms path never invents live/FIPS/GATE", () => {

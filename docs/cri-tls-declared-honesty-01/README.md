@@ -19,6 +19,7 @@
 - Cert-file invent is article-optional (`opened certificate file`, `opened a cert file`) — **L-TLS-CERT-ARTICLE-REGRESS** / **L-TLS-A-CERT-NEARMISS**
 - Next-layer near-miss locked (**L-TLS-VOCAB-NEARMISS-2**: successfully negotiated · our/an · reverse `was opened` · `certs`)
 - Near-miss-3 locked (**L-TLS-VOCAB-NEARMISS-3**: `opened my/their certificate file` · `TLS successfully negotiated` · `TLS was fully negotiated`)
+- **L-TLS-ASSERT-SOFT-OMIT** — empty / collector-only assert fails closed; probe requires invent metadata locks explicitly false
 
 ## Non-claims
 

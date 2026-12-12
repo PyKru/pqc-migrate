@@ -233,12 +233,14 @@ export function cloudKmsHonestyBanners(options?: {
   backend?: string;
   localStack?: boolean;
 }): string[] {
-  const banners: string[] = [
-    CLOUD_KMS_MOCK_NOT_LIVE_NOTE,
-    CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE,
-  ];
-  if (options?.localStack || options?.backend === "aws") {
-    banners.splice(1, 0, CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE);
+  // L-BANNER-AWS: aws must not over-banner mock≠live or LocalStack≠prod.
+  const banners: string[] = [];
+  if (options?.backend !== "aws") {
+    banners.push(CLOUD_KMS_MOCK_NOT_LIVE_NOTE);
   }
+  if (options?.localStack === true) {
+    banners.push(CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE);
+  }
+  banners.push(CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE);
   return banners;
 }

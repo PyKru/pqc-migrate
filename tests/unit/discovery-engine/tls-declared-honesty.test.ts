@@ -336,4 +336,25 @@ describe("TLS declared-config honesty (R6)", () => {
       ).toThrow(/invent/i);
     }
   });
+
+  it("L-TLS-ASSERT-SOFT-OMIT: empty/collector-only surfaces fail closed", () => {
+    expect(() => assertTlsDeclaredHonesty({})).toThrow(
+      /soft-omits invent flags/i,
+    );
+    expect(() =>
+      assertTlsDeclaredHonesty({ collectorId: "tls-config" }),
+    ).toThrow(/soft-omits invent flags/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        observationKind: "PARSED_FROM_CONFIGURATION",
+        metadata: {
+          declaredConfigOnly: "true",
+          negotiatedTlsAsserted: "false",
+          liveK8sApiAsserted: "false",
+          certOrKeyPathsOpened: "false",
+        },
+      }),
+    ).not.toThrow();
+  });
 });
