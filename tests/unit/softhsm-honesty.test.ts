@@ -138,4 +138,26 @@ describe("SoftHSM honesty (R10)", () => {
       }),
     ).toThrow(/hardware validation/i);
   });
+
+  it("L-SOFTHSM-VOCAB-NEARMISS-2: SoftHSM-as-physical-HSM paraphrases invent", () => {
+    const rows = [
+      "SoftHSM is a physical HSM",
+      "SoftHSM is the physical HSM",
+      "SoftHSM serves as a physical HSM",
+      "SoftHSM acts as a physical HSM",
+      "SoftHSM equals physical HSM",
+      "SoftHSM = physical HSM",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSoftHsmHardwareInvent(row), row).toBe(true);
+      expect(() =>
+        assertSoftHsmHonesty({ hardwareBacked: false, notes: [row] }),
+        row,
+      ).toThrow(/hardware validation/i);
+    }
+    // Honest claim-local denial still clears
+    expect(
+      noteClaimsSoftHsmHardwareInvent("SoftHSM is not a physical HSM"),
+    ).toBe(false);
+  });
 });

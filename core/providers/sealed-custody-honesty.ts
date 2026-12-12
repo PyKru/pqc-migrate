@@ -105,6 +105,24 @@ export function noteClaimsSealedCustodyInvent(
   ) {
     return true;
   }
+  // L-SEALED-VOCAB-NEARMISS: hsm-sealed live / serves-as-hardware invent.
+  if (
+    kind === "hsm-sealed" &&
+    /\bhsm-sealed\b/i.test(note) &&
+    /\b(?:is|as)\s+live\b/i.test(note) &&
+    !/\bis\s+not\s+live\b/i.test(note) &&
+    !/\bnot\s+live\b/i.test(note)
+  ) {
+    return true;
+  }
+  if (
+    kind === "hsm-sealed" &&
+    /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+serves\s+as\s+hardware\b/i.test(
+      note,
+    )
+  ) {
+    return true;
+  }
 
   if (
     /\bLIVE-SERVICE-VERIFIED\b/i.test(note) &&
