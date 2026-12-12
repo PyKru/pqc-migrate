@@ -567,6 +567,34 @@ describe("Sealed custody honesty (R10)", () => {
     }
   });
 
+  it("L-SEALED-VOCAB-NEARMISS-11: will remain/already stays/is sure to be/has become · hardware-backed", () => {
+    const rows = [
+      "hsm-sealed will remain hardware",
+      "hsm-sealed already stays hardware",
+      "hsm-sealed is sure to be hardware",
+      "hsm-sealed has become hardware",
+      "sealed custody will remain hardware-backed",
+      "sealed custody already stays hardware-backed",
+      "sealed custody is sure to be hardware-backed",
+      "sealed custody proves hardware-backed",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSealedCustodyInvent(row, "hsm-sealed"), row).toBe(true);
+      expect(() =>
+        assertSealedCustodyHonesty({
+          kind: "hsm-sealed",
+          hardwareBacked: false,
+          live: false,
+          liveServiceVerified: false,
+          wholeProductFips1403Claimed: false,
+          cloudVendor: false,
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+  });
+
   it("L-PANEL-BANNER-SOFTHSM-GAP: panel assert rejects SoftHSM invent banners", () => {
     const inventSoft = summarizeCustodyStatusResponse({
       honestyBanners: ["SoftHSM is hardware"],

@@ -258,4 +258,36 @@ describe("dependencies collector honesty", () => {
       noteClaimsDependenciesInvent("never manifest shows live runtime use"),
     ).toBe(false);
   });
+
+  it("L-DEPS-VOCAB-INVENT-08: documents/records/captures/reflects · conveys/substantiates", () => {
+    const rows = [
+      "manifest documents live runtime use",
+      "manifest records live runtime use",
+      "manifest captures live runtime use",
+      "manifest reflects live runtime use",
+      "dependency documents the live runtime use",
+      "sbom records the live runtime use",
+      "manifest conveys the live runtime use",
+      "sbom substantiates the live runtime use",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDependenciesInvent(row), row).toBe(true);
+      expect(() =>
+        assertDependenciesHonesty({
+          observationKind: "INFERRED",
+          metadata: {
+            manifestOnly: "true",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDependenciesInvent(
+        "never manifest documents live runtime use",
+      ),
+    ).toBe(false);
+  });
 });

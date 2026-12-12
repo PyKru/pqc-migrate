@@ -169,6 +169,17 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
   ) {
     return true;
   }
+  // L-SOFTHSM-VOCAB-NEARMISS-12: will remain/already stays/is sure to be/has become · will stay as/proves as/ends up as.
+  if (
+    /\bSoftHSM\s+(?:will\s+remain|already\s+stays|is\s+sure\s+to\s+be|has\s+become)\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+(?:will\s+stay\s+as|proves\s+as|ends\s+up\s+as)\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    )
+  ) {
+    return true;
+  }
   // Positive physical HSM invent — claim-local negation only (L-SOFTHSM-PHYSICAL-HSM-WINDOW).
   if (
     /\b(?:physical HSM|hardware module)\s+(?:validated|ready)\b/i.test(note) &&

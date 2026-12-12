@@ -37,3 +37,4 @@
 - **L-CLOUD-VOCAB-NEARMISS-8** — `acts|runs|behaves as production|prod` · `will|shall|is going to be` · `=====` · `==== the production|prod`.
 - **L-CLOUD-VOCAB-NEARMISS-9** — `becomes|remains|already is|serves as` · `======` · `===== the production|prod`.
 - **L-CLOUD-VOCAB-NEARMISS-10** — `stays|must|should be|proves|turns into` · `=======` · `====== the production|prod`.
+- **L-CLOUD-VOCAB-NEARMISS-11** — `will remain|is sure to be|already stays|proves to be` · `========` · `======= the production|prod`.
