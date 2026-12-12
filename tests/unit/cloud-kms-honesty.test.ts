@@ -54,14 +54,19 @@ describe("Cloud KMS honesty (R10)", () => {
     expect(
       cloudKmsHonestyBanners({ localStack: true }).join("\n"),
     ).toMatch(/LocalStack/i);
-    // L-BANNER-AWS: aws omits mock≠live + LocalStack unless localStack:true
-    const awsBanners = cloudKmsHonestyBanners({ backend: "aws" }).join("\n");
-    expect(awsBanners).toMatch(/not a whole-product FIPS/i);
-    expect(awsBanners).not.toMatch(/cloud-kms-mock/i);
-    expect(awsBanners).not.toMatch(/LocalStack/i);
-    expect(
-      cloudKmsHonestyBanners({ backend: "aws", localStack: true }).join("\n"),
-    ).toMatch(/LocalStack/i);
+    // L-BANNER-AWS / L-BANNER-AWS-SUITE-LOCK: assert note-identity omit of
+    // mock≠live + LocalStack≠prod (FIPS note may mention LocalStack).
+    const awsBanners = cloudKmsHonestyBanners({ backend: "aws" });
+    expect(awsBanners).toContain(CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE);
+    expect(awsBanners).not.toContain(CLOUD_KMS_MOCK_NOT_LIVE_NOTE);
+    expect(awsBanners).not.toContain(CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE);
+    const awsLocalStack = cloudKmsHonestyBanners({
+      backend: "aws",
+      localStack: true,
+    });
+    expect(awsLocalStack).toContain(CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE);
+    expect(awsLocalStack).toContain(CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE);
+    expect(awsLocalStack).not.toContain(CLOUD_KMS_MOCK_NOT_LIVE_NOTE);
   });
 
   it("custody cloudKms path never invents live/FIPS/GATE", () => {
