@@ -470,6 +470,90 @@ export function projectDiscoveryInventoryForPlanning(
   };
 }
 
+/** Occurrence-local invent negation for planning free-text. */
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const beforeNear = note.slice(Math.max(0, matchIndex - 64), matchIndex);
+  if (
+    /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|do(?:es)?\s+not\s+|not-|(?:≠|!=)\s*)(?:[\w/-]+\s+){0,4}$/i.test(
+      beforeNear,
+    )
+  ) {
+    return true;
+  }
+  const beforeWide = note.slice(Math.max(0, matchIndex - 160), matchIndex);
+  if (/\bdo\s+not\s+declare\b[\s\S]*$/i.test(beforeWide)) {
+    return true;
+  }
+  const after = note.slice(matchIndex, matchIndex + 96);
+  return /\b(?:—|-)?\s*never\s+claimed\b/i.test(after);
+}
+
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/**
+ * L-PLAN-INVENT-SOT / L-PLAN-VOCAB-INVENT-01 — planning notes must not invent
+ * READY/CONFIRMED/execution/dual-inventory/live-estate free-text.
+ */
+export function noteClaimsDiscoveryPlanInvent(note: string): boolean {
+  return (
+    hasUnnegatedInventMatch(note, /\bCONTINUOUS_INGESTION_READY\b/i) ||
+    hasUnnegatedInventMatch(note, /\borg(?:anizational)?\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(note, /\bpromotes?\s+to\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(note, /\bCONFIRMED\s+by\s+org\b/i) ||
+    hasUnnegatedInventMatch(note, /\borganizationally\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Pp]lanning\s+(?:equals|implies|=|means)\s+execution\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Mm]erges?\s+(?:Model\s+A\/B\s+)?(?:dual\s+)?inventor(?:y|ies)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Mm]erges?\s+Model\s+A\s+and\s+B\s+inventor(?:y|ies)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+(?:is\s+)?ready(?:\s+now)?\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\blive\s+estate\s+(?:is\s+)?complete\b/i) ||
+    hasUnnegatedInventMatch(note, /\bproduction\s+scale\s+complete\b/i)
+  );
+}
+
+export type DiscoveryPlanTextSurface = {
+  notes?: string[];
+};
+
+/** Fail-closed: planning projection notes must not invent READY/CONFIRMED. */
+export function assertDiscoveryPlanTexts(
+  surface: DiscoveryPlanTextSurface,
+): void {
+  const keys = Object.keys(surface) as (keyof DiscoveryPlanTextSurface)[];
+  // L-PLAN-INVENT-SOT soft-omit
+  if (keys.length === 0) {
+    throw new Error(
+      "Discovery plan projection: empty surface soft-omits invent text flags",
+    );
+  }
+  for (const text of surface.notes ?? []) {
+    if (noteClaimsDiscoveryPlanInvent(text)) {
+      throw new Error(`Discovery plan invent text: ${text}`);
+    }
+  }
+}
+
 /** Assert honesty locks for IR / CI gates. */
 export function assertPlanningProjectionHonesty(
   result: DiscoveryPlanningProjectionResult,
@@ -507,4 +591,6 @@ export function assertPlanningProjectionHonesty(
       throw new Error("trust promotion forbid label missing");
     }
   }
+  // L-PLAN-INVENT-SOT: scan projection notes for READY/CONFIRMED invent.
+  assertDiscoveryPlanTexts({ notes: result.notes });
 }

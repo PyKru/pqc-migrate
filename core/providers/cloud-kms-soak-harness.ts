@@ -32,6 +32,95 @@ export const CLOUD_KMS_SOAK_SCHEMA_VERSION = 1 as const;
 
 export type SoakHarnessMode = "live" | "fixture-mock";
 
+/** Occurrence-local invent negation for soak free-text. */
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const beforeNear = note.slice(Math.max(0, matchIndex - 64), matchIndex);
+  if (
+    /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|do(?:es)?\s+not\s+|not-|(?:≠|!=)\s*)(?:[\w/-]+\s+){0,4}$/i.test(
+      beforeNear,
+    )
+  ) {
+    return true;
+  }
+  const beforeWide = note.slice(Math.max(0, matchIndex - 160), matchIndex);
+  if (/\bdo\s+not\s+declare\b[\s\S]*$/i.test(beforeWide)) {
+    return true;
+  }
+  const after = note.slice(matchIndex, matchIndex + 96);
+  return /\b(?:—|-)?\s*never\s+claimed\b/i.test(after);
+}
+
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/**
+ * L-SOAK-INVENT-SOT / L-SOAK-VOCAB-INVENT-01 — soak-local invent beyond
+ * delegated cloud-kms SoT (GATE promote · SoftHSM=hardware · READY · prod).
+ */
+export function noteClaimsCloudKmsSoakInvent(note: string): boolean {
+  return (
+    hasUnnegatedInventMatch(
+      note,
+      /\bGATE\s+(?:is|was|got|has\s+been)\s+promoted\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bGATE\s+promoted\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bsoak\s+(?:proves|proved|proves?\s+to\s+be)\s+production(?:\s+ready)?\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bendurance\s+(?:completes|completed)\s+GATE\s+promotion\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bSoftHSM\s+is\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bCONTINUOUS_INGESTION_READY\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+(?:is\s+)?ready(?:\s+now)?\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bAWS(?:\s+|-)KMS\s+is\s+(?:production|prod)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\blive\s+estate\s+(?:is\s+)?complete\b/i)
+  );
+}
+
+export type CloudKmsSoakTextSurface = {
+  honesty?: string;
+  honestyBanners?: string[];
+};
+
+/** Fail-closed: soak free-text must not invent GATE/READY/SoftHSM=hardware. */
+export function assertCloudKmsSoakTexts(surface: CloudKmsSoakTextSurface): void {
+  const keys = Object.keys(surface) as (keyof CloudKmsSoakTextSurface)[];
+  // L-SOAK-INVENT-SOT soft-omit
+  if (keys.length === 0) {
+    throw new Error("Cloud KMS soak: empty surface soft-omits invent text flags");
+  }
+  for (const text of [
+    surface.honesty,
+    ...(surface.honestyBanners ?? []),
+  ]) {
+    if (!text) continue;
+    if (noteClaimsCloudKmsSoakInvent(text)) {
+      throw new Error(`Cloud KMS soak invent text: ${text}`);
+    }
+  }
+}
+
 export interface SoakLatencyStats {
   min: number;
   max: number;
@@ -338,6 +427,8 @@ export async function runCloudKmsSoakHarness(
       liveServiceVerified: report.liveServiceVerified,
       honesty,
     });
+    // L-SOAK-INVENT-SOT: soak-local free-text invent beyond delegated cloud SoT.
+    assertCloudKmsSoakTexts({ honesty });
     return report;
   } finally {
     if (fixtureMock) {

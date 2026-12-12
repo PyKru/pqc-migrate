@@ -3,8 +3,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
+  assertCloudKmsSoakTexts,
   computeLatencyStats,
   isSoakPromotionCandidate,
+  noteClaimsCloudKmsSoakInvent,
   runCloudKmsSoakHarness,
 } from "../../core/providers/cloud-kms-soak-harness";
 
@@ -92,6 +94,40 @@ describe("cloud-kms soak endurance harness (L-HSM-SOAK)", () => {
     if (report.iterationsCompleted < report.iterationsRequested) {
       expect(report.promotionEligible).toBe(false);
     }
+  });
+
+  it("L-SOAK-INVENT-SOT / L-SOAK-VOCAB-INVENT-01: GATE/READY/SoftHSM invent", () => {
+    const rows = [
+      "GATE is promoted",
+      "GATE was promoted",
+      "GATE got promoted",
+      "GATE has been promoted",
+      "GATE promoted",
+      "soak proves production",
+      "soak proves production ready",
+      "endurance completes GATE promotion",
+      "SoftHSM is hardware",
+      "SoftHSM is a physical HSM",
+      "CONTINUOUS_INGESTION_READY",
+      "continuous ingestion ready",
+      "continuous ingestion is ready now",
+      "AWS KMS is production",
+      "AWS-KMS is prod",
+      "live estate complete",
+      "live estate is complete",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsCloudKmsSoakInvent(row), row).toBe(true);
+      expect(() => assertCloudKmsSoakTexts({ honesty: row }), row).toThrow(
+        /invent/i,
+      );
+    }
+    expect(noteClaimsCloudKmsSoakInvent("never GATE was promoted")).toBe(false);
+    expect(noteClaimsCloudKmsSoakInvent("SoftHSM is not hardware")).toBe(false);
+    expect(
+      noteClaimsCloudKmsSoakInvent("Do not promote gates/hsm-kms to 0.2.0-cloud"),
+    ).toBe(false);
+    expect(() => assertCloudKmsSoakTexts({})).toThrow(/soft-omits/i);
   });
 
   it("isSoakPromotionCandidate is fail-closed on mock-shaped evidence", () => {
