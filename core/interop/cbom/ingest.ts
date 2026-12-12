@@ -242,6 +242,15 @@ function normalizeCryptoComponent(
       ? migrationPriorityParsed
       : undefined;
   const roles = parseCommaList(p.get("pqcmigrate:roles"));
+  // CBOM-EX-020: algorithmProperties env/platform/security/functions — never invent.
+  const ap = crypto.algorithmProperties;
+  const executionEnvironment = ap?.executionEnvironment;
+  const implementationPlatform = ap?.implementationPlatform;
+  const cryptoFunctions = ap?.cryptoFunctions?.length
+    ? [...ap.cryptoFunctions]
+    : undefined;
+  const classicalSecurityLevel = ap?.classicalSecurityLevel;
+  const nistQuantumSecurityLevel = ap?.nistQuantumSecurityLevel;
 
   return {
     id,
@@ -279,6 +288,15 @@ function normalizeCryptoComponent(
     ...(quantumClassification ? { quantumClassification } : {}),
     ...(migrationPriority !== undefined ? { migrationPriority } : {}),
     ...(roles ? { roles } : {}),
+    ...(executionEnvironment ? { executionEnvironment } : {}),
+    ...(implementationPlatform ? { implementationPlatform } : {}),
+    ...(cryptoFunctions ? { cryptoFunctions } : {}),
+    ...(classicalSecurityLevel !== undefined
+      ? { classicalSecurityLevel }
+      : {}),
+    ...(nistQuantumSecurityLevel !== undefined
+      ? { nistQuantumSecurityLevel }
+      : {}),
   };
 }
 

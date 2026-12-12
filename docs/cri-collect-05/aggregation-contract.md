@@ -122,6 +122,8 @@ CBOM-EX-015 extends the same scorer with Wire→DTO axes for `algorithmFamily`, 
 
 CBOM-EX-018 extends typed ingest + field-fidelity for namespaced posture props `pqcmigrate:quantumClassification`, `pqcmigrate:migrationPriority`, and `pqcmigrate:roles` — Wire→DTO only; **never invent** when omitted. Cycle id **CBOM-EX-018**. Still not Model B reconstruct.
 
+CBOM-EX-020 extends typed ingest + field-fidelity for wire `algorithmProperties.executionEnvironment`, `implementationPlatform`, `cryptoFunctions`, `classicalSecurityLevel`, and `nistQuantumSecurityLevel` — Wire→DTO only; **never invent** when omitted. Cycle id **CBOM-EX-020**. Still not Model B reconstruct · not ADR 0002 A/B merge · not JWKS reopen · not convert-loss reopen (see CBOM-EX-019).
+
 ## 8. Schema compatibility analysis (no upgrade shortcut)
 
 | Option | Decision |
