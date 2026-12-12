@@ -9,5 +9,6 @@ Locks: never `DIRECTLY_OBSERVED`; API/reference → `PARSED_FROM_SOURCE`; commen
 
 - **L-SOURCE-INVENT-SOT** — `assertSourceCodeHonesty` fail-closed (soft-omit `{}`; emission-time assert).
 - **L-SOURCE-VOCAB-INVENT-01** — runtime invent paraphrases (`proof of runtime…` · `DIRECTLY_OBSERVED runtime use` · `runtimeUseAsserted:true` · …) invent+THROW; claim-local `not`/`never` clears.
+- **L-SOURCE-VOCAB-INVENT-02** — `proves runtime cryptographic use` · `runtime use confirmed` · `this/source proves runtime (cryptographic) use` invent+THROW.
 
 Does **not** reopen JWKS/PKCS12 IR residuals, enable live collectors, or claim runtime estate completeness.

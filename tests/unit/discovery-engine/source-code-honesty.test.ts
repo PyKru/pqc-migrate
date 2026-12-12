@@ -110,4 +110,34 @@ describe("source-code collector honesty", () => {
       }),
     ).not.toThrow();
   });
+
+  it("L-SOURCE-VOCAB-INVENT-02: proves runtime / runtime use confirmed invent", () => {
+    const rows = [
+      "proves runtime cryptographic use",
+      "runtime use confirmed",
+      "this proves runtime cryptographic use",
+      "source proves runtime use",
+      "this proves runtime use",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSourceCodeInvent(row), row).toBe(true);
+      expect(() =>
+        assertSourceCodeHonesty({
+          observationKind: "PARSED_FROM_SOURCE",
+          metadata: {
+            staticAnalysisOnly: "true",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsSourceCodeInvent("never proves runtime cryptographic use"),
+    ).toBe(false);
+    expect(noteClaimsSourceCodeInvent("not runtime use confirmed")).toBe(
+      false,
+    );
+  });
 });
