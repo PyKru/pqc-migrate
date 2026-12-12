@@ -11,6 +11,9 @@
  * classicalSecurityLevel, nistQuantumSecurityLevel.
  * CBOM-EX-017: lock serialize+parse algorithmProperties executionEnvironment +
  * cryptoFunctions (no invent when absent).
+ * CBOM-EX-022: lock serialize+parse certificate subjectName/issuerName/
+ * notValidBefore/notValidAfter/certificateFormat/certificateFileExtension
+ * (no invent when absent).
  */
 
 import {
