@@ -5,7 +5,7 @@
 | Mission | Lock OpenSSL classical probe / OQS detection as ≠ PQC execution / ≠ FIPS 140-3 module |
 | CLI | `npm run pqc -- openssl probe` |
 | HTTP | `GET /api/providers/openssl-probe` |
-| Test | `npm run test:openssl-honesty` |
+| Test | `npm run test:openssl-honesty` · `npm run test:openssl-cli-honesty` |
 
 ## Locks
 
@@ -25,6 +25,8 @@
 - Under-FIPS invent is **structural**: `module(s)` + optional aux/tense chain + `validated under FIPS 140-3` (not a tense enum); mid-chain `not`/`never`/`without`/`none`/`no longer` stay non-invent (**L-OPENSSL-STRUCTURAL-MID-NEGATION** + **L-OPENSSL-STRUCTURAL-DENIAL-NEARMISS**). Bare `yet` alone does **not** clear invent.
 - **L-OPENSSL-STRUCTURAL-WINDOW** — punctuation / apostrophe / em-dash between `module(s)` and aux still invents.
 - **L-OPENSSL-ASSERT-PROBE-SUITE** — probe-shaped missing invent flags fail-closed in suite.
+- **L-OPENSSL-CLI-PROBE** — `openssl probe --format json` surfaces top-level `honestyId` / `honestyBanners` (custody CLI parity); locked in `tests/integration/openssl-cli-honesty.test.ts`.
+- **L-OPENSSL-VOCAB-NEARMISS-4** — `serves as…PQC backend` · `utilizing oqsprovider…` · `provides PQ execution` invent + suite locks.
 
 ## Non-claims
 

@@ -290,6 +290,7 @@ async function main() {
       ensureOpenSslProviderRegistered,
       openSslHonestyBanners,
       assertOpenSslHonesty,
+      CRI_OPENSSL_HONESTY_ID,
     } = await import("../core/providers/openssl-provider");
     ensureOpenSslProviderRegistered();
     const probe = probeOpenSsl();
@@ -302,10 +303,20 @@ async function main() {
       wholeProductFips1403Claimed: false,
       notes: probe.notes,
     });
-    for (const line of openSslHonestyBanners()) {
+    const honestyBanners = openSslHonestyBanners();
+    for (const line of honestyBanners) {
       console.error(`[honesty] ${line}`);
     }
-    print({ probe, cliRsa: opensslCliRsaRoundTrip() }, format);
+    // L-OPENSSL-CLI-PROBE: top-level honestyId/banners parity with custody CLI.
+    print(
+      {
+        honestyId: CRI_OPENSSL_HONESTY_ID,
+        honestyBanners,
+        probe,
+        cliRsa: opensslCliRsaRoundTrip(),
+      },
+      format,
+    );
     return;
   }
 

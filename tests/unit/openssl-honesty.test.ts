@@ -379,6 +379,32 @@ describe("OpenSSL honesty (R10)", () => {
     }
   });
 
+  it("L-OPENSSL-VOCAB-NEARMISS-4: serves-as / utilizing / provides invent", () => {
+    const rows = [
+      "OpenSSL serves as the PQC backend",
+      "OpenSSL serves as our PQC backend",
+      "serves as the PQC backend",
+      "utilizing oqsprovider for PQ execution",
+      "utilizing an oqsprovider",
+      "utilizing the oqs-provider",
+      "OpenSSL provides PQ execution",
+      "OpenSSL provides the PQ execution",
+      "provides a PQ execution",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+    // Honest occurrence-local negation still clears
+    expect(noteClaimsOpenSslInvent("not serves as the PQC backend")).toBe(
+      false,
+    );
+    expect(noteClaimsOpenSslInvent("never utilizing oqsprovider")).toBe(false);
+    expect(noteClaimsOpenSslInvent("not provides PQ execution")).toBe(false);
+  });
+
   it("L-OPENSSL-STRUCTURAL-DENIAL-NEARMISS: no longer/none clear; bare yet invents", () => {
     expect(
       noteClaimsOpenSslInvent(
