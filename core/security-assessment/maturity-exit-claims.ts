@@ -10,7 +10,9 @@
  * CRI-EXIT6-SOAK-INVENT-FAILCLOSED-01: invent-first soak discriminator + DRY
  * lab≠ops helpers — still Not Met.
  * CRI-EXIT6-SOAK-INVENT-SYNONYM-01: densify soak invent near-miss synonyms —
- * still Not Met (L-BANNER-EMERGENCY deferred).
+ * still Not Met.
+ * CRI-RSA-URGENCY-BANNER-HONESTY-DENSITY-01: emergency not-a-claim parity +
+ * banner invent pin via soak invent discriminator — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -156,7 +158,12 @@ export function assertExit6OpsSoakDocsClean(input: {
   );
 }
 
-/** Pure predicate: RSA-urgency posture banners remain operator-selected honesty. */
+/**
+ * Pure predicate: RSA-urgency posture banners remain operator-selected honesty.
+ * CRI-RSA-URGENCY-BANNER-HONESTY-DENSITY-01: all postures require not-a-claim /
+ * not-cryptographic-proof language; soak invent reject uses synonym-aware
+ * `claimsOpsSoakCompleteInvent` (closes L-BANNER-EMERGENCY + L-BANNER-SOAK-SYNONYM).
+ */
 export function assertRsaUrgencyBannerHonesty(
   banners: Record<string, string>,
 ): boolean {
@@ -165,15 +172,10 @@ export function assertRsaUrgencyBannerHonesty(
     const banner = banners[key];
     if (typeof banner !== "string" || banner.length < 20) return false;
     if (!/operator-selected/i.test(banner)) return false;
-    if (/ops soak complete/i.test(banner)) return false;
+    if (claimsOpsSoakCompleteInvent(banner)) return false;
     if (/Exit\s*[56]\s*Met/i.test(banner)) return false;
     if (/\bRSA-2048 is classically broken\b/i.test(banner)) return false;
-  }
-  // baseline / elevated carry explicit not-a-break language in SoT.
-  for (const key of ["baseline", "elevated"] as const) {
-    if (
-      !/not\s+(?:a\s+claim|cryptographic\s+proof)/i.test(banners[key] ?? "")
-    ) {
+    if (!/not\s+(?:a\s+claim|cryptographic\s+proof)/i.test(banner)) {
       return false;
     }
   }

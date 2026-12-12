@@ -36,6 +36,10 @@ describe("Wave 1 RSA urgency posture", () => {
       );
     }
     expect(RISK_POSTURE_BANNERS.elevated).toMatch(/not a claim that RSA-2048 is broken/i);
+    expect(RISK_POSTURE_BANNERS.emergency).toMatch(
+      /not a claim that RSA-2048 is broken/i,
+    );
+    expect(RISK_POSTURE_BANNERS.emergency).toMatch(/independently/i);
   });
 
   it("defaults to baseline with zero urgency boost and honest disclaimer", async () => {
