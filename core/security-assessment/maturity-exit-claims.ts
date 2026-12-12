@@ -19,6 +19,8 @@
  * (doesn't / no Exit Met / never claims / or-list) — still Not Met.
  * CRI-RSA-URGENCY-REPORT-HONESTY-FLOOR-01: promote report HTML/CSV honesty
  * into maturity tip floor (synthetic fragments; closes L-UNIT-ONLY) — still Not Met.
+ * CRI-RSA-URGENCY-REPORT-FLOOR-HARDEN-01: report-unique chrome + live render
+ * bind (closes L-CHROME-COINCIDENT; bridges L-SYNTHETIC-CHROME) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -255,6 +257,13 @@ export function escapeRsaUrgencyReportFragment(s: string): string {
 export type RsaUrgencyReportPosture = "baseline" | "elevated" | "emergency";
 
 /**
+ * Report-unique chrome from `discovery-report.ts` Risk posture banner section.
+ * Differs from banner SoT (“that RSA is broken”) — closes L-CHROME-COINCIDENT.
+ */
+export const RSA_URGENCY_REPORT_UNIQUE_CHROME =
+  /not cryptographic proof of a classical RSA break/i;
+
+/**
  * Synthetic report chrome fragments (no estate I/O) mirroring
  * `renderFoundationReport` posture banner section + CSV banner line.
  */
@@ -290,6 +299,24 @@ function postureBannerHonestyOk(
   return true;
 }
 
+/**
+ * Affirmative “RSA-2048 is classically broken” invent.
+ * Honest denials in live reports (“does not claim…”, “not a claim that…”)
+ * are stripped first so live `renderFoundationReport` can bind to the floor.
+ */
+export function claimsRsa2048ClassicallyBrokenInvent(note: string): boolean {
+  const stripped = note
+    .replace(
+      /(?:does\s+not|do\s+not|doesn't|doesnt)\s+claim\s+RSA-2048\s+is\s+classically\s+broken(?:\s+today)?(?:\s+without[^.<\n]*)?/gi,
+      " ",
+    )
+    .replace(
+      /not\s+(?:a\s+claim|evidence)\s+that\s+RSA-2048\s+is\s+classically\s+broken(?:\s+today)?/gi,
+      " ",
+    );
+  return /\bRSA-2048 is classically broken\b/i.test(stripped);
+}
+
 function reportSurfaceHonestyOk(
   posture: RsaUrgencyReportPosture,
   surface: string,
@@ -297,7 +324,7 @@ function reportSurfaceHonestyOk(
 ): boolean {
   if (claimsOpsSoakCompleteInvent(surface)) return false;
   if (claimsFleetCutoverOrExit5MetInvent(surface)) return false;
-  if (/\bRSA-2048 is classically broken\b/i.test(surface)) return false;
+  if (claimsRsa2048ClassicallyBrokenInvent(surface)) return false;
   if (!/not\s+(?:a\s+claim|cryptographic\s+proof)/i.test(surface)) {
     return false;
   }
@@ -315,6 +342,8 @@ function reportSurfaceHonestyOk(
 /**
  * Pure predicate: foundation report HTML/CSV honesty for one posture.
  * CRI-RSA-URGENCY-REPORT-HONESTY-FLOOR-01 — closes IR #175 L-UNIT-ONLY.
+ * CRI-RSA-URGENCY-REPORT-FLOOR-HARDEN-01 — requires report-unique chrome
+ * (not banner-SoT-coincident) so banner-only HTML fails.
  */
 export function assertRsaUrgencyReportRenderHonesty(input: {
   posture: RsaUrgencyReportPosture;
@@ -326,6 +355,8 @@ export function assertRsaUrgencyReportRenderHonesty(input: {
     return false;
   }
   if (!input.html.includes("Posture is operator-selected")) return false;
+  // Report-unique: banner SoT alone does not contain this phrase.
+  if (!RSA_URGENCY_REPORT_UNIQUE_CHROME.test(input.html)) return false;
   if (!reportSurfaceHonestyOk(input.posture, input.html, input.postureBanner)) {
     return false;
   }
@@ -793,7 +824,7 @@ export async function verifyMaturityExitClaims(
       "RSA-urgency foundation report HTML/CSV honesty tip floor (baseline/elevated/emergency; non-Met)",
     status: reportHonestyFloorOk ? "pass" : "fail",
     evidence: reportHonestyFloorOk
-      ? "report honesty floor: synthetic HTML/CSV fragments for baseline/elevated/emergency invent-clean + chrome pinned"
+      ? "report honesty floor: synthetic HTML/CSV + report-unique chrome (classical RSA break) for baseline/elevated/emergency invent-clean"
       : "rsa-urgency report honesty floor regression",
   });
 

@@ -13,6 +13,7 @@ import {
   renderFoundationReport,
 } from "../../core/reporting/discovery-report";
 import {
+  assertRsaUrgencyReportRenderHonesty,
   claimsFleetCutoverOrExit5MetInvent,
   claimsOpsSoakCompleteInvent,
 } from "../../core/security-assessment/maturity-exit-claims";
@@ -247,6 +248,34 @@ describe("Wave 1 RSA urgency posture", () => {
     expect(csv).toMatch(/independently/i);
     expect(csv).toContain("riskPosture");
     expect(csv).toContain("emergency");
+  });
+
+  it("live renderFoundationReport passes report honesty assert for all postures (CYCLE-011)", async () => {
+    const discovery = await discoverCryptoEstate("./examples/sample-estate");
+    for (const posture of ["baseline", "elevated", "emergency"] as const) {
+      const assessment = assessDiscovery(discovery, undefined, undefined, {
+        riskPosture: posture,
+      });
+      const maturity = assessMaturity({ discovery, assessment });
+      const bundle = buildFoundationReportBundle({
+        discovery,
+        assessment,
+        maturity,
+      });
+      expect(bundle.postureBanner).toBe(RISK_POSTURE_BANNERS[posture]);
+      const html = renderFoundationReport(bundle, "html");
+      const csv = renderFoundationReport(bundle, "csv");
+      expect(html).toMatch(/not cryptographic proof of a classical RSA break/i);
+      expect(
+        assertRsaUrgencyReportRenderHonesty({
+          posture,
+          postureBanner: bundle.postureBanner,
+          html,
+          csv,
+        }),
+        `${posture} live render must pass report honesty assert`,
+      ).toBe(true);
+    }
   });
 
   it("enterprise estate assess emits posture-aware priorities under elevated", async () => {
