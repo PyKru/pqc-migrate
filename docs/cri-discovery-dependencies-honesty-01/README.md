@@ -17,5 +17,6 @@ Locks: `observationKind=INFERRED`, `method=manifest-parse`, shared note `DEPENDE
 - **L-DEPS-VOCAB-INVENT-07** — `manifest shows|demonstrates|establishes|verifies` · `dependency|sbom shows|demonstrates the live` · `manifest|sbom affirms|attests the live`.
 - **L-DEPS-VOCAB-INVENT-08** — `manifest documents|records|captures|reflects` · `dependency|sbom documents|records the live` · `manifest|sbom conveys|substantiates the live`.
 - **L-DEPS-VOCAB-INVENT-09** — `manifest reports|describes|details|outlines` · `dependency|sbom reports|describes the live` · `manifest|sbom presents|depicts the live`.
+- **L-DEPS-VOCAB-INVENT-10** — `manifest narrates|portrays|chronicles|summarizes` · `dependency|sbom narrates|portrays the live` · `manifest|sbom illustrates|recounts the live`.
 
 Does **not** reopen JWKS/PKCS12 IR residuals or enable live collectors.

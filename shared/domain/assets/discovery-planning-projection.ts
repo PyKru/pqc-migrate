@@ -562,6 +562,15 @@ export function noteClaimsDiscoveryPlanInvent(note: string): boolean {
       note,
       /\borganization\s+(?:turns\s+into|has\s+become|is\s+sure\s+to\s+be)\s+CONFIRMED\b/i,
     ) ||
+    // L-PLAN-VOCAB-INVENT-08: comes out/turns out/finishes as/shall stay · organization comes out/turns out/finishes as/shall stay/is destined to be.
+    hasUnnegatedInventMatch(
+      note,
+      /\borg\s+(?:comes\s+out|turns\s+out|finishes\s+as|shall\s+stay)\s+CONFIRMED\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\borganization\s+(?:comes\s+out|turns\s+out|finishes\s+as|shall\s+stay|is\s+destined\s+to\s+be)\s+CONFIRMED\b/i,
+    ) ||
     hasUnnegatedInventMatch(
       note,
       /\b[Pp]lanning\s+(?:equals|implies|=|means)\s+execution\b/i,

@@ -34,4 +34,5 @@
 - **L-SEALED-VOCAB-NEARMISS-10** — `stays|must be|turns into|stays as` hardware · `becomes|stays|must be|turns into` hardware-backed.
 - **L-SEALED-VOCAB-NEARMISS-11** — `will remain|already stays|is sure to be|has become` hardware · `will remain|already stays|is sure to be|proves` hardware-backed.
 - **L-SEALED-VOCAB-NEARMISS-12** — `ends up|proves to be|will stay|shall remain` hardware · `ends up|proves to be|will stay|has become` hardware-backed.
+- **L-SEALED-VOCAB-NEARMISS-13** — `comes out|turns out|finishes as|shall stay` hardware · `comes out|turns out|finishes as|shall stay` hardware-backed.
 - **L-CLI-PROBE** — `custody status` honesty flags locked in integration suite.
