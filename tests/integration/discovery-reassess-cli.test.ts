@@ -67,4 +67,89 @@ describe("discovery reassess CLI", () => {
     expect(proc.stderr).toMatch(/Unknown --collectors/i);
     expect(proc.stdout.trim()).toBe("");
   });
+
+  it("keeps RI feed unauthorized with --include-ri by default (L-FEED-BODY)", () => {
+    const proc = runReassess([
+      "--path",
+      LAB,
+      "--include-ri",
+      "--format",
+      "json",
+    ]);
+    expect(proc.status, proc.stderr || proc.stdout).toBe(0);
+    const payload = JSON.parse(proc.stdout) as {
+      includeRi: boolean;
+      riBindingId: string | null;
+      riskFeedAuthorized: boolean;
+      assessmentWithRiFeed: unknown;
+      continuousIngestionReady: boolean;
+      reassessmentImpliesIngestionReady: boolean;
+      readinessClaim: string | null;
+      organizationalConfirmed: boolean;
+    };
+    expect(payload.includeRi).toBe(true);
+    expect(payload.riBindingId).toBe("CRI-DISCOVERY-RI-BINDING-01");
+    expect(payload.riskFeedAuthorized).toBe(false);
+    expect(payload.assessmentWithRiFeed).toBeNull();
+    expect(payload.continuousIngestionReady).toBe(false);
+    expect(payload.reassessmentImpliesIngestionReady).toBe(false);
+    expect(payload.readinessClaim).toBeNull();
+    expect(payload.organizationalConfirmed).toBe(false);
+  });
+
+  it("attaches RI feed only with --authorize-ri-feed YES (L-CLI-FEED-SUITE-GAP)", () => {
+    const proc = runReassess([
+      "--path",
+      LAB,
+      "--include-ri",
+      "--authorize-ri-feed",
+      "YES",
+      "--format",
+      "json",
+    ]);
+    expect(proc.status, proc.stderr || proc.stdout).toBe(0);
+    const payload = JSON.parse(proc.stdout) as {
+      includeRi: boolean;
+      riskFeedAuthorized: boolean;
+      assessmentWithRiFeed: { disclaimer?: string } | null;
+      continuousIngestionReady: boolean;
+      reassessmentImpliesIngestionReady: boolean;
+      readinessClaim: string | null;
+      organizationalConfirmed: boolean;
+    };
+    expect(payload.includeRi).toBe(true);
+    expect(payload.riskFeedAuthorized).toBe(true);
+    expect(payload.assessmentWithRiFeed).toBeTruthy();
+    expect(payload.assessmentWithRiFeed!.disclaimer).toMatch(
+      /do not declare production vulnerabilities/i,
+    );
+    expect(payload.continuousIngestionReady).toBe(false);
+    expect(payload.reassessmentImpliesIngestionReady).toBe(false);
+    expect(payload.readinessClaim).toBeNull();
+    expect(payload.organizationalConfirmed).toBe(false);
+  });
+
+  it.each(["yes", "Yes", "YEAH", " YES"])(
+    "rejects soft --authorize-ri-feed token %j (L-FEED-BODY)",
+    (token) => {
+      const proc = runReassess([
+        "--path",
+        LAB,
+        "--include-ri",
+        "--authorize-ri-feed",
+        token,
+        "--format",
+        "json",
+      ]);
+      expect(proc.status, proc.stderr || proc.stdout).toBe(0);
+      const payload = JSON.parse(proc.stdout) as {
+        riskFeedAuthorized: boolean;
+        assessmentWithRiFeed: unknown;
+        continuousIngestionReady: boolean;
+      };
+      expect(payload.riskFeedAuthorized).toBe(false);
+      expect(payload.assessmentWithRiFeed).toBeNull();
+      expect(payload.continuousIngestionReady).toBe(false);
+    },
+  );
 });
