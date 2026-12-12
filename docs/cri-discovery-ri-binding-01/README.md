@@ -26,8 +26,13 @@ runDiscovery (lab collectors incl. source-code)
   → runResearchIntelligencePipeline (fixture Module-LWE research)
   → assertNoSilentFamilyApplicable
   → assessAndPlanFromDiscoveryInventory (R1 spine reuse)
-  → optional RI annotations on assessment (authorizeRiskAnnotationFeed: "YES")
+  → optional RI annotations + lab priority ranking deltas on assessment
+    (authorizeRiskAnnotationFeed: "YES")
 ```
+
+## Ranking feed (CRI-ENTERPRISE-TRANSFORM-01 W1)
+
+When the operator token is exactly `YES`, matchQuality drives deterministic lab priority deltas (`EXACT=+12`, `PARTIAL_PARAMS=+6`; family-only/unknown = 0 fail-closed). Scores and `recommendedSequence` may change for **planning priority only**. Still not a vulnerability declaration, org CONFIRMED, classical-break claim, or `CONTINUOUS_INGESTION_READY`.
 
 ## Non-claims (preserved)
 

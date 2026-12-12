@@ -65,6 +65,16 @@ Status: **Accepted** as an additive honesty contract under this ADR. **Does not*
 2. Typed bridge: `capabilities/discovery/discovery-ri-bridge.ts` (`bindDiscoveryInventoryToRiApplicability`).
 3. Output is a **matching-only** `AssetMatchInput`-shaped view for local RI applicability. It **must** set `mergesDualInventory: false`, `promotesToConfirmed: false`, `readinessClaim: null`, and `continuousIngestionReady: false`.
 4. Opaque string correlation (`AssetMatchInput.assetId` ↔ Model B `assetId` ↔ planning `dependency.id` ↔ CBOM `pqcmigrate:discovery:${assetId}`) is allowed; `inventoryAssetIdsEqual` across models remains **false**; `refuseCrossModelMerge` still throws.
-5. Optional Risk feed requires operator token `authorizeRiskAnnotationFeed: "YES"` and attaches display annotations only — never invents org CONFIRMED, vulnerability declarations, or `CONTINUOUS_INGESTION_READY`.
+5. Optional Risk feed requires operator token `authorizeRiskAnnotationFeed: "YES"` and attaches display annotations — never invents org CONFIRMED, vulnerability declarations, or `CONTINUOUS_INGESTION_READY`.
 6. Family-only / ambiguous parameter rows fail closed (no silent parameter-specific APPLICABLE).
 7. Unification (asserted equivalence / single SoT) still requires a further ADR amendment + explicit grant.
+
+## Amendment — CRI-ENTERPRISE-TRANSFORM-01 (RI lab priority ranking without merge)
+
+Status: **Accepted** as an additive honesty contract under this ADR. **Does not** authorize type unification, org criticality maps (R4), durable Model B store (R3), or flipping `crossModelEquivalence` away from `"not_asserted"`.
+
+1. When `authorizeRiskAnnotationFeed: "YES"`, the RI bridge may apply **deterministic lab priority ranking deltas** from applicability `matchQuality` (`EXACT` / `PARTIAL_PARAMS` only; family-only / unknown → delta 0 fail-closed).
+2. Ranking deltas adjust `AssetRisk.score` / `recommendedSequence` for migration **planning priority** only. They **must** set `promotesToConfirmed: false` and `vulnerabilityDeclared: false`.
+3. Ranking deltas are **not** classical-break evidence, actuarial risk, org CONFIRMED exposure, or `CONTINUOUS_INGESTION_READY`.
+4. Without the exact operator token, scores and sequences remain unchanged (no silent ranking feed).
+5. ADR 0002 dual-inventory non-merge and opaque-id correlation rules are unchanged.

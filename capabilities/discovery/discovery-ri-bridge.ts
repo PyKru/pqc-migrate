@@ -47,7 +47,8 @@ export interface DiscoveryRiBindingOptions {
   failClosedOnConflicts?: boolean;
   failClosedOnAmbiguity?: boolean;
   /**
-   * When `YES`, attach determination summaries to assessment asset rationale.
+   * When `YES`, attach determination summaries to assessment asset rationale
+   * and apply deterministic lab priority ranking deltas from match quality.
    * Does not rewrite scores as proven vulnerabilities; never promotes CONFIRMED.
    */
   authorizeRiskAnnotationFeed?: typeof AUTHORIZE_RI_RISK_ANNOTATION_FEED | string;
@@ -64,6 +65,23 @@ export interface RiRiskAnnotation {
   promotesToConfirmed: false;
 }
 
+/**
+ * Lab priority delta from RI match quality — not a vulnerability score,
+ * not org CONFIRMED, not classical-break evidence.
+ */
+export interface RiRankingDelta {
+  assetId: string;
+  matchQuality: ApplicabilityDetermination["matchQuality"] | "NONE";
+  delta: number;
+  reason: string;
+  promotesToConfirmed: false;
+  vulnerabilityDeclared: false;
+}
+
+/** Deterministic lab priority boosts (points added to AssetRisk.score, capped 100). */
+export const RI_RANKING_DELTA_EXACT = 12 as const;
+export const RI_RANKING_DELTA_PARTIAL_PARAMS = 6 as const;
+
 export interface DiscoveryRiBindingResult {
   bindingId: typeof CRI_DISCOVERY_RI_BINDING_ID;
   inventory: DiscoveryRunResult;
@@ -76,6 +94,9 @@ export interface DiscoveryRiBindingResult {
   goldenPath?: DiscoveryPlanGoldenPathResult;
   assessmentWithRiFeed?: AssessmentReport;
   riAnnotations: RiRiskAnnotation[];
+  /** Present when operator authorized the risk feed; empty when none apply. */
+  rankingDeltas: RiRankingDelta[];
+  rankingFeedApplied: boolean;
   riskFeedAuthorized: boolean;
   sourceTrustClass: ResearchSource["trustClass"];
   mergesDualInventory: false;
@@ -153,9 +174,71 @@ function buildAnnotations(
   }));
 }
 
-function attachAnnotationsToAssessment(
+/**
+ * Map RI match quality → lab priority delta. Family-only / unknown → 0 (fail closed).
+ * Highest qualifying determination per asset wins.
+ */
+export function rankingDeltaForMatchQuality(
+  matchQuality: ApplicabilityDetermination["matchQuality"] | undefined,
+): number {
+  if (matchQuality === "EXACT") return RI_RANKING_DELTA_EXACT;
+  if (matchQuality === "PARTIAL_PARAMS") return RI_RANKING_DELTA_PARTIAL_PARAMS;
+  return 0;
+}
+
+/**
+ * Build deterministic ranking deltas from applicability determinations.
+ * Does not invent CONFIRMED or declare production vulnerabilities.
+ */
+export function buildRankingDeltas(
+  determinations: ApplicabilityDetermination[],
+): RiRankingDelta[] {
+  const best = new Map<string, ApplicabilityDetermination>();
+  for (const d of determinations) {
+    const id = d.assetId;
+    if (!id) continue;
+    const delta = rankingDeltaForMatchQuality(d.matchQuality);
+    if (delta <= 0) continue;
+    const prev = best.get(id);
+    if (
+      !prev ||
+      rankingDeltaForMatchQuality(d.matchQuality) >
+        rankingDeltaForMatchQuality(prev.matchQuality)
+    ) {
+      best.set(id, d);
+    }
+  }
+
+  const deltas: RiRankingDelta[] = [];
+  for (const [assetId, d] of [...best.entries()].sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
+    const delta = rankingDeltaForMatchQuality(d.matchQuality);
+    deltas.push({
+      assetId,
+      matchQuality: d.matchQuality,
+      delta,
+      reason: [
+        `RI lab priority delta +${delta} from matchQuality=${d.matchQuality}`,
+        "operator-authorized ranking annotation — not a vulnerability declaration",
+        "promotesToConfirmed=false",
+        "not CONTINUOUS_INGESTION_READY",
+      ].join("; "),
+      promotesToConfirmed: false,
+      vulnerabilityDeclared: false,
+    });
+  }
+  return deltas;
+}
+
+/**
+ * Apply operator-authorized RI annotations + lab priority ranking deltas.
+ * Re-sorts assets and recomputes recommendedSequence / organizationScore.
+ */
+export function applyRiRiskFeedToAssessment(
   assessment: AssessmentReport,
   annotations: RiRiskAnnotation[],
+  rankingDeltas: RiRankingDelta[],
 ): AssessmentReport {
   const byAsset = new Map<string, RiRiskAnnotation[]>();
   for (const a of annotations) {
@@ -163,27 +246,70 @@ function attachAnnotationsToAssessment(
     list.push(a);
     byAsset.set(a.assetId, list);
   }
+  const deltaByAsset = new Map(rankingDeltas.map((d) => [d.assetId, d]));
 
   const assets: AssetRisk[] = assessment.assets.map((asset) => {
-    const notes = byAsset.get(asset.dependencyId);
-    if (!notes?.length) return asset;
+    const notes = byAsset.get(asset.dependencyId) ?? [];
+    const ranking = deltaByAsset.get(asset.dependencyId);
+    const delta = ranking?.delta ?? 0;
+    const score = Math.min(100, asset.score + delta);
+    const rationale = [
+      ...asset.rationale,
+      ...notes.map(
+        (n) =>
+          `[RI-FEED operator-authorized] ${n.epistemicNote} (claim=${n.claimId})`,
+      ),
+    ];
+    if (ranking) {
+      rationale.push(`[RI-RANKING operator-authorized] ${ranking.reason}`);
+    }
     return {
       ...asset,
-      rationale: [
-        ...asset.rationale,
-        ...notes.map(
-          (n) =>
-            `[RI-FEED operator-authorized] ${n.epistemicNote} (claim=${n.claimId})`,
-        ),
-      ],
+      score,
+      category: categorizeRiskFromScore(score),
+      factors: {
+        ...asset.factors,
+        riApplicabilityPriority: delta,
+      },
+      rationale,
     };
   });
+
+  assets.sort((a, b) => b.score - a.score || a.dependencyId.localeCompare(b.dependencyId));
+  assets.forEach((a, i) => {
+    a.recommendedSequence = i + 1;
+  });
+
+  const organizationScore =
+    assets.length === 0
+      ? 0
+      : Math.round(assets.reduce((s, a) => s + a.score, 0) / assets.length);
+
+  const categoryDistribution = {
+    critical: 0,
+    high: 0,
+    medium: 0,
+    low: 0,
+    informational: 0,
+  } as AssessmentReport["categoryDistribution"];
+  for (const a of assets) categoryDistribution[a.category] += 1;
 
   return {
     ...assessment,
     assets,
-    disclaimer: `${assessment.disclaimer} RI applicability annotations were operator-authorized for display only; they do not declare production vulnerabilities, org CONFIRMED exposure, or CONTINUOUS_INGESTION_READY.`,
+    organizationScore,
+    quantumReadiness: Math.max(0, 100 - organizationScore),
+    categoryDistribution,
+    disclaimer: `${assessment.disclaimer} RI applicability annotations and lab priority ranking deltas were operator-authorized; they do not declare production vulnerabilities, org CONFIRMED exposure, or CONTINUOUS_INGESTION_READY. Ranking deltas are planning priority only — not classical-break evidence.`,
   };
+}
+
+function categorizeRiskFromScore(score: number): AssetRisk["category"] {
+  if (score >= 85) return "critical";
+  if (score >= 70) return "high";
+  if (score >= 45) return "medium";
+  if (score >= 25) return "low";
+  return "informational";
 }
 
 /**
@@ -264,10 +390,17 @@ export function bindDiscoveryInventoryToRiApplicability(
     failClosedOnConflicts: options.failClosedOnConflicts,
   });
 
+  const rankingDeltas = riskFeedAuthorized
+    ? buildRankingDeltas(pipeline.determinations)
+    : [];
+  const rankingFeedApplied =
+    riskFeedAuthorized && rankingDeltas.some((d) => d.delta > 0);
+
   if (riskFeedAuthorized) {
-    assessmentWithRiFeed = attachAnnotationsToAssessment(
+    assessmentWithRiFeed = applyRiRiskFeedToAssessment(
       goldenPath.assessment,
       riAnnotations,
+      rankingDeltas,
     );
   }
 
@@ -282,6 +415,8 @@ export function bindDiscoveryInventoryToRiApplicability(
     goldenPath,
     assessmentWithRiFeed,
     riAnnotations,
+    rankingDeltas,
+    rankingFeedApplied,
     riskFeedAuthorized,
     sourceTrustClass: pipeline.source.trustClass,
     mergesDualInventory: false,
@@ -445,12 +580,23 @@ export function assertDiscoveryRiBindingHonesty(
   if (result.riAnnotations.some((a) => a.promotesToConfirmed !== false)) {
     throw new Error("RI annotations must keep promotesToConfirmed: false");
   }
+  if (result.rankingDeltas.some((d) => d.promotesToConfirmed !== false)) {
+    throw new Error("ranking deltas must keep promotesToConfirmed: false");
+  }
+  if (result.rankingDeltas.some((d) => d.vulnerabilityDeclared !== false)) {
+    throw new Error("ranking deltas must keep vulnerabilityDeclared: false");
+  }
   // L-RI-INVENT-SOT: scan epistemic notes for READY/CONFIRMED invent.
   for (const annotation of result.riAnnotations) {
     if (noteClaimsDiscoveryRiInvent(annotation.epistemicNote)) {
       throw new Error(
         `Discovery RI invent epistemicNote: ${annotation.epistemicNote}`,
       );
+    }
+  }
+  for (const delta of result.rankingDeltas) {
+    if (noteClaimsDiscoveryRiInvent(delta.reason)) {
+      throw new Error(`Discovery RI invent ranking reason: ${delta.reason}`);
     }
   }
   if (
@@ -464,6 +610,35 @@ export function assertDiscoveryRiBindingHonesty(
     result.assessmentWithRiFeed
   ) {
     throw new Error("risk feed attached without operator authorization");
+  }
+  if (!result.riskFeedAuthorized && result.rankingDeltas.length > 0) {
+    throw new Error("ranking deltas present without operator authorization");
+  }
+  if (
+    result.rankingFeedApplied &&
+    !result.rankingDeltas.some((d) => d.delta > 0)
+  ) {
+    throw new Error("rankingFeedApplied requires positive ranking deltas");
+  }
+  if (result.assessmentWithRiFeed) {
+    const fed = result.assessmentWithRiFeed;
+    for (let i = 1; i < fed.assets.length; i++) {
+      const prev = fed.assets[i - 1]!;
+      const cur = fed.assets[i]!;
+      if (prev.score < cur.score) {
+        throw new Error("RI-fed assessment must remain score-descending");
+      }
+      if (prev.recommendedSequence !== i) {
+        throw new Error("RI-fed recommendedSequence must be contiguous from 1");
+      }
+    }
+    if (
+      fed.assets.length > 0 &&
+      fed.assets[fed.assets.length - 1]!.recommendedSequence !==
+        fed.assets.length
+    ) {
+      throw new Error("RI-fed recommendedSequence must cover all assets");
+    }
   }
   assertNoSilentFamilyApplicable(result.determinations);
 }

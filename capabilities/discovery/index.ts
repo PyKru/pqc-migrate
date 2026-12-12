@@ -145,14 +145,20 @@ export type {
 export {
   CRI_DISCOVERY_RI_BINDING_ID,
   AUTHORIZE_RI_RISK_ANNOTATION_FEED,
+  RI_RANKING_DELTA_EXACT,
+  RI_RANKING_DELTA_PARTIAL_PARAMS,
   bindDiscoveryInventoryToRiApplicability,
   assertDiscoveryRiBindingHonesty,
   noteClaimsDiscoveryRiInvent,
+  rankingDeltaForMatchQuality,
+  buildRankingDeltas,
+  applyRiRiskFeedToAssessment,
 } from "./discovery-ri-bridge";
 export type {
   DiscoveryRiBindingOptions,
   DiscoveryRiBindingResult,
   RiRiskAnnotation,
+  RiRankingDelta,
 } from "./discovery-ri-bridge";
 export {
   CBOM_AGGREGATION_CONTRACT_ID,
