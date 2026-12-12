@@ -1,8 +1,9 @@
 /**
- * CBOM-EX-005 — Per-collector CBOM property-bag gold (seed: certificates + tls-endpoint).
+ * CBOM-EX-005 / CBOM-EX-008 — Per-collector CBOM property-bag gold.
  *
- * Scores B→wire namespaced props against labeled expectations without inventing
- * remaining collectors, COLLECT-05 on real-discovery-cbom, or Model B reconstruct.
+ * EX-005: certificates + tls-endpoint. EX-008: + ssh + tls-config (wire coarseness
+ * → algorithm; score namespaced props). Scores B→wire without inventing remaining
+ * collectors, COLLECT-05 on real-discovery-cbom, or Model B reconstruct.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -20,13 +21,18 @@ import type {
 } from "../capabilities/discovery/types";
 import type { CbomComponent, CbomDocument } from "../core/interop/cbom/types";
 
-export const CBOM_PROPERTY_BAG_GOLD_CYCLE_ID = "CBOM-EX-005" as const;
+export const CBOM_PROPERTY_BAG_GOLD_CYCLE_ID = "CBOM-EX-008" as const;
 
-export const CBOM_PROPERTY_BAG_FIXTURE_IDS = ["cert-tls-pair-v1"] as const;
+export const CBOM_PROPERTY_BAG_FIXTURE_IDS = [
+  "cert-tls-pair-v1",
+  "ssh-tls-config-pair-v1",
+] as const;
 
 export const CBOM_PROPERTY_BAG_COLLECTORS_SEEDED = [
   "certificates",
   "tls-endpoint",
+  "ssh",
+  "tls-config",
 ] as const;
 
 export interface PropertyBagEvidenceSeed {
@@ -163,6 +169,9 @@ export function expandPropertyBagInventory(
   for (const a of assets) {
     byType[a.assetType] = (byType[a.assetType] ?? 0) + 1;
   }
+  const includeCollectors = [
+    ...new Set(assets.flatMap((a) => a.discoverySources)),
+  ].sort();
 
   return {
     kind: "pqc-migrate-discovery-inventory",
@@ -182,7 +191,7 @@ export function expandPropertyBagInventory(
       concurrency: 1,
       timeoutMs: 5_000,
       followSymlinks: false,
-      includeCollectors: [...CBOM_PROPERTY_BAG_COLLECTORS_SEEDED],
+      includeCollectors,
       maxPassiveRecords: 0,
     },
     assets,

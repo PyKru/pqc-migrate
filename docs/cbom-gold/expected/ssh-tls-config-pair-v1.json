@@ -1,0 +1,62 @@
+{
+  "fixtureId": "ssh-tls-config-pair-v1",
+  "cycleId": "CBOM-EX-008",
+  "scoringPath": "B→wire",
+  "collectorsCovered": ["ssh", "tls-config"],
+  "note": "Wire assetType coarseness: ssh-host-key + configuration → algorithm. Score namespaced props + COLLECT-05 slots. Does not invent COLLECT-05 on real-discovery-cbom.",
+  "assets": [
+    {
+      "assetId": "ssh-ex008",
+      "wireAssetType": "algorithm",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "DIRECTLY_OBSERVED",
+        "pqcmigrate:discoverySources": "ssh",
+        "pqcmigrate:observationIds": "obs-ssh-0",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "65",
+        "pqcmigrate:algorithm": "ssh-ed25519",
+        "pqcmigrate:roles": "ssh-authentication",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "ssh",
+        "pqcmigrate:evidence.0.confidence": "0.85",
+        "pqcmigrate:evidence.0.observationId": "obs-ssh-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 1
+    },
+    {
+      "assetId": "cfg-ex008",
+      "wireAssetType": "algorithm",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "PARSED_FROM_CONFIGURATION",
+        "pqcmigrate:discoverySources": "tls-config",
+        "pqcmigrate:observationIds": "obs-cfg-0",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "55",
+        "pqcmigrate:algorithm": "TLS1_3",
+        "pqcmigrate:roles": "tls",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "tls-config",
+        "pqcmigrate:evidence.0.confidence": "0.6",
+        "pqcmigrate:evidence.0.observationId": "obs-cfg-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 1
+    }
+  ],
+  "globalForbiddenPatterns": ["BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"]
+}

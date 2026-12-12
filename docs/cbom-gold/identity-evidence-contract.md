@@ -26,7 +26,7 @@
 
 ## Explicit non-scores (gaps retained)
 
-- Remaining-collector CBOM property-bag TP/FP/FN gold (EX-005 seeds certificates + tls-endpoint only; see `property-bag-contract.md`)
+- Remaining-collector CBOM property-bag TP/FP/FN gold (EX-008 seeds certificates + tls-endpoint + ssh + tls-config; see `property-bag-contract.md`)
 - Model B reconstruct from ingest DTO
 - Independent tooling live exchange (metric **NE**)
 - Tip honesty land (**NOT APPROVED**)

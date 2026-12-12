@@ -3,8 +3,9 @@
  *
  * CBOM-EX-001: initial freeze. CBOM-EX-003: 7/7 fixture expectation bijection
  * + identity/evidence coverage contract. CBOM-EX-005: property-bag gold seed
- * (certificates + tls-endpoint). Machine-checks docs/cbom-gold/* against living
- * PINNED.json, collector registry, BENCH-04 metrics/manifest.
+ * (certificates + tls-endpoint). CBOM-EX-008: + ssh + tls-config property-bag.
+ * Machine-checks docs/cbom-gold/* against living PINNED.json, collector registry,
+ * BENCH-04 metrics/manifest.
  * Does not authorize tip honesty land, independent tooling Pass, or Model A/B merge.
  */
 import { readFileSync } from "node:fs";
@@ -15,7 +16,7 @@ import {
   DEFAULT_CBOM_SPEC_VERSION,
 } from "../core/interop/cbom/types";
 
-export const CBOM_GOLD_CYCLE_ID = "CBOM-EX-005" as const;
+export const CBOM_GOLD_CYCLE_ID = "CBOM-EX-008" as const;
 
 export const CBOM_GOLD_TREE = "docs/cbom-gold" as const;
 

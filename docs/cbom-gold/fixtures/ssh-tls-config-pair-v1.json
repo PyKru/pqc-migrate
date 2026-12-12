@@ -1,0 +1,52 @@
+{
+  "id": "ssh-tls-config-pair-v1",
+  "note": "CBOM-EX-008 synthetic Model B inventory seed — ssh + tls-config only. Wire assetType coarseness → algorithm; score namespaced props. Not tip-honesty APPROVED. Not live estate.",
+  "assets": [
+    {
+      "assetId": "ssh-ex008",
+      "assetType": "ssh-host-key",
+      "algorithm": "ssh-ed25519",
+      "roles": ["ssh-authentication"],
+      "discoverySources": ["ssh"],
+      "observationIds": ["obs-ssh-0"],
+      "observationKind": "DIRECTLY_OBSERVED",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 65,
+      "classificationReasons": ["cbom-ex-008-fixture"],
+      "relatedAssetIds": [],
+      "evidence": [
+        {
+          "collectorId": "ssh",
+          "sourceReference": "file:///lab/ssh/ssh_host_ed25519_key.pub",
+          "confidence": 0.85,
+          "confidenceBand": "direct-ssh-host-key",
+          "observationKind": "DIRECTLY_OBSERVED",
+          "method": "filesystem"
+        }
+      ]
+    },
+    {
+      "assetId": "cfg-ex008",
+      "assetType": "configuration",
+      "algorithm": "TLS1_3",
+      "roles": ["tls"],
+      "discoverySources": ["tls-config"],
+      "observationIds": ["obs-cfg-0"],
+      "observationKind": "PARSED_FROM_CONFIGURATION",
+      "quantumClassification": "QUANTUM_VULNERABLE",
+      "migrationPriority": 55,
+      "classificationReasons": ["cbom-ex-008-fixture"],
+      "relatedAssetIds": [],
+      "evidence": [
+        {
+          "collectorId": "tls-config",
+          "sourceReference": "file:///lab/nginx/nginx.conf",
+          "confidence": 0.6,
+          "confidenceBand": "parsed-tls-config",
+          "observationKind": "PARSED_FROM_CONFIGURATION",
+          "method": "filesystem"
+        }
+      ]
+    }
+  ]
+}

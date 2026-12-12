@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-005 property-bag gold locks (certificates + tls-endpoint seed).
+ * CBOM-EX-005 / CBOM-EX-008 property-bag gold locks.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -22,12 +22,15 @@ const REPO = path.resolve(
   "../../..",
 );
 
-describe("CBOM-EX-005 property-bag gold", () => {
+describe("CBOM-EX-008 property-bag gold", () => {
   it("seed fixtures and expectations exist for labeled collectors", () => {
     expect(CBOM_PROPERTY_BAG_COLLECTORS_SEEDED).toEqual([
       "certificates",
       "tls-endpoint",
+      "ssh",
+      "tls-config",
     ]);
+    expect(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID).toBe("CBOM-EX-008");
     for (const id of CBOM_PROPERTY_BAG_FIXTURE_IDS) {
       expect(
         existsSync(path.join(REPO, `docs/cbom-gold/fixtures/${id}.json`)),
@@ -53,6 +56,24 @@ describe("CBOM-EX-005 property-bag gold", () => {
     expect(report.tp).toBeGreaterThan(0);
   });
 
+  it("scores ssh-tls-config-pair-v1 wire coarseness (algorithm) with zero FN/FP", () => {
+    const report = scorePropertyBagGoldFixture(REPO, "ssh-tls-config-pair-v1");
+    expect(report.ok).toBe(true);
+    expect(report.findings.filter((f) => f.kind !== "tp")).toEqual([]);
+    const inv = expandPropertyBagInventory(
+      loadPropertyBagInventoryFixture(REPO, "ssh-tls-config-pair-v1"),
+    );
+    const doc = discoveryInventoryToCbom(inv);
+    const ssh = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:ssh-ex008",
+    );
+    const cfg = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:cfg-ex008",
+    );
+    expect(ssh?.cryptoProperties?.assetType).toBe("algorithm");
+    expect(cfg?.cryptoProperties?.assetType).toBe("algorithm");
+  });
+
   it("assertPropertyBagGoldConsistent passes", () => {
     expect(() => assertPropertyBagGoldConsistent(REPO)).not.toThrow();
   });
@@ -70,11 +91,16 @@ describe("CBOM-EX-005 property-bag gold", () => {
     ).toBe(false);
   });
 
-  it("expectation declares B→wire and seeded collectors only", () => {
-    const exp = loadPropertyBagExpectation(REPO, "cert-tls-pair-v1");
-    expect(exp.scoringPath).toBe("B→wire");
-    expect(exp.collectorsCovered).toEqual(["certificates", "tls-endpoint"]);
-    expect(exp.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
+  it("expectation declares B→wire for each seeded fixture", () => {
+    const certTls = loadPropertyBagExpectation(REPO, "cert-tls-pair-v1");
+    expect(certTls.scoringPath).toBe("B→wire");
+    expect(certTls.collectorsCovered).toEqual(["certificates", "tls-endpoint"]);
+    expect(certTls.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
+
+    const sshCfg = loadPropertyBagExpectation(REPO, "ssh-tls-config-pair-v1");
+    expect(sshCfg.scoringPath).toBe("B→wire");
+    expect(sshCfg.collectorsCovered).toEqual(["ssh", "tls-config"]);
+    expect(sshCfg.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
   });
 
   it("contract forbids inventing remaining collectors / real-discovery COLLECT-05", () => {
@@ -86,5 +112,6 @@ describe("CBOM-EX-005 property-bag gold", () => {
     expect(contract).toMatch(/remaining collectors/i);
     expect(contract).toMatch(/real-discovery-cbom/i);
     expect(contract).toContain("NOT_IMPLEMENTED");
+    expect(contract).toMatch(/coarseness/i);
   });
 });
