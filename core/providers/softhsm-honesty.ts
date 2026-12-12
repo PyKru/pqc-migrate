@@ -80,6 +80,20 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
   ) {
     return true;
   }
+  // L-SOFTHSM-VOCAB-NEARMISS-5: operates/represents/constitutes hardware (no "as").
+  if (
+    /\bSoftHSM\s+operates\s+as\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+represents\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+constitutes\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    )
+  ) {
+    return true;
+  }
   // Positive physical HSM invent — claim-local negation only (L-SOFTHSM-PHYSICAL-HSM-WINDOW).
   if (
     /\b(?:physical HSM|hardware module)\s+(?:validated|ready)\b/i.test(note) &&

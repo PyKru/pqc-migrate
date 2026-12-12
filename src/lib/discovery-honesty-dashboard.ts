@@ -279,6 +279,82 @@ export function summarizeDiscoveryReassessResponse(
   };
 }
 
+/**
+ * L-DISC-PANEL-BANNER-UNCHECKED: claim-local invent for banner/disclaimer/limitation text.
+ * Occurrence-local `not` / `never` / `≠` / `do not` clear READY/CONFIRMED/execution invent.
+ * Also clears tokens inside a nearby `do not declare …` denial list (honest RI disclaimer).
+ */
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const beforeNear = note.slice(Math.max(0, matchIndex - 48), matchIndex);
+  if (
+    /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|do\s+not\s+|not-|(?:≠|!=)\s*)$/i.test(
+      beforeNear,
+    )
+  ) {
+    return true;
+  }
+  const beforeWide = note.slice(Math.max(0, matchIndex - 160), matchIndex);
+  return /\bdo\s+not\s+declare\b[\s\S]*$/i.test(beforeWide);
+}
+
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/** True when panel free-text invents READY / CONFIRMED / execution / live K8s / runtime. */
+export function noteClaimsDiscoveryPanelInvent(note: string): boolean {
+  if (
+    hasUnnegatedInventMatch(note, /\bCONTINUOUS_INGESTION_READY\b/i) ||
+    hasUnnegatedInventMatch(note, /\borg(?:anizational)?\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(note, /\bpromotes?\s+to\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Pp]lanning\s+(?:equals|implies)\s+execution\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Mm]erges?\s+(?:Model\s+A\/B\s+)?(?:dual\s+)?inventor(?:y|ies)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\b[Ll]ive\s+Kubernetes\s+API\b/i) ||
+    hasUnnegatedInventMatch(note, /\bnegotiated\s+handshake\s+observed\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bruntime\s+cryptographic\s+use\s+confirmed\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bDIRECTLY_OBSERVED\s+runtime\s+use\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bproduction\s+orchestration\s+complete\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\breassessment\s+implies\s+continuous\s+ingestion\s+ready\b/i,
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function assertPanelTextHonest(
+  texts: Array<string | null | undefined>,
+): void {
+  for (const text of texts) {
+    if (!text) continue;
+    if (noteClaimsDiscoveryPanelInvent(text)) {
+      throw new Error(`Honesty panel invent text: ${text}`);
+    }
+  }
+}
+
 /** Fail-closed: honesty panel must never imply READY / org CONFIRMED. */
 export function assertDiscoveryHonestyPanelSafe(
   panel:
@@ -286,6 +362,14 @@ export function assertDiscoveryHonestyPanelSafe(
     | DiscoveryHonestyRiPanel
     | DiscoveryHonestyReassessPanel,
 ): void {
+  // L-DISC-PANEL-BANNER-UNCHECKED · L-DISC-PANEL-DISCLAIMER-INVENT ·
+  // L-DISC-PANEL-LIMITATION-INVENT — scan free-text alongside boolean locks.
+  assertPanelTextHonest([
+    ...panel.honestyBanners,
+    ...panel.limitations,
+    "riFeedDisclaimer" in panel ? panel.riFeedDisclaimer : null,
+  ]);
+
   if (panel.surface === "discovery-plan") {
     if (panel.mergesDualInventory || panel.planningImpliesExecution) {
       throw new Error(

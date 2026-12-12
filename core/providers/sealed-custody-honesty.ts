@@ -150,6 +150,15 @@ export function noteClaimsSealedCustodyInvent(
   ) {
     return true;
   }
+  // L-SEALED-VOCAB-NEARMISS-4: works/functions as hardware (hsm-sealed / sealed custody).
+  if (
+    kind === "hsm-sealed" &&
+    /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:works|functions)\s+as\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+      note,
+    )
+  ) {
+    return true;
+  }
   if (
     kind === "local-sealed-kms" &&
     (/\blocal-sealed-kms\s+is\s+(?:(?:a|an|the)\s+)?hardware(?:\s+HSM)?\b/i.test(

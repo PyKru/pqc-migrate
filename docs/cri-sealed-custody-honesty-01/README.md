@@ -25,4 +25,5 @@
 - **L-SEALED-NOTES-KIND-SOFT-OMIT** — notes-only without `kind` evaluates invent against both sealed kinds (cannot soft-pass kind-scoped invent).
 - **L-SEALED-VOCAB-NEARMISS-2** — `hsm-sealed/sealed custody is (a) hardware (HSM)` · `acts as / equals hardware` · article-tolerant hardware-backed.
 - **L-SEALED-VOCAB-NEARMISS-3** — `behaves as / == / equals a hardware` · `sealed custody acts as a hardware` · `local-sealed-kms is|acts|behaves as hardware`.
+- **L-SEALED-VOCAB-NEARMISS-4** — `hsm-sealed|sealed custody works|functions as hardware` invent.
 - **L-CLI-PROBE** — `custody status` honesty flags locked in integration suite.

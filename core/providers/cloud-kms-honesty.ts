@@ -195,6 +195,21 @@ export function noteClaimsCloudKmsInvent(note: string): boolean {
   ) {
     return true;
   }
+  // L-CLOUD-VOCAB-NEARMISS-4: AWS KMS equals prod · LocalStack ==/equals prod.
+  if (
+    (/\bAWS(?:\s+|-)KMS\s+equals\s+(?:production|prod)\b/i.test(note) &&
+      !/\bnot\s+equals?\s+(?:production|prod)\b/i.test(note)) ||
+    (/\bLocalStack\b/i.test(note) &&
+      /==\s+(?:production|prod)\b/i.test(note) &&
+      !localStackAwsClaimNegated(note) &&
+      !/\bnot\s+==\s+(?:production|prod)\b/i.test(note)) ||
+    (/\bLocalStack\b/i.test(note) &&
+      /\bequals\s+prod\b/i.test(note) &&
+      !localStackAwsClaimNegated(note) &&
+      !/\bnot\s+equals?\s+prod\b/i.test(note))
+  ) {
+    return true;
+  }
   return false;
 }
 

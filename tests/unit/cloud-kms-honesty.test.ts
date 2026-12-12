@@ -352,4 +352,25 @@ describe("Cloud KMS honesty (R10)", () => {
     expect(noteClaimsCloudKmsInvent("AWS-KMS is not live")).toBe(false);
     expect(noteClaimsCloudKmsInvent("LocalStack is not prod")).toBe(false);
   });
+
+  it("L-CLOUD-VOCAB-NEARMISS-4: AWS KMS equals prod / LocalStack ==/equals prod", () => {
+    const rows = [
+      "AWS KMS equals production",
+      "AWS KMS equals prod",
+      "AWS-KMS equals production",
+      "LocalStack == production",
+      "LocalStack == prod",
+      "LocalStack equals prod",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsCloudKmsInvent(row), row).toBe(true);
+      expect(() => assertCloudKmsHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+    expect(noteClaimsCloudKmsInvent("AWS KMS not equals production")).toBe(
+      false,
+    );
+    expect(noteClaimsCloudKmsInvent("LocalStack not equals prod")).toBe(false);
+  });
 });
