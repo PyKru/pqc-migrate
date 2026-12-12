@@ -4,6 +4,9 @@
  * CBOM-EX-019: locks explicit losses for algorithmProperties.implementationPlatform /
  * classicalSecurityLevel / nistQuantumSecurityLevel; preserves executionEnvironment +
  * cryptoFunctions (present in both schema pins).
+ * CBOM-EX-021: locks explicit losses for certificateProperties.certificateState,
+ * non-migratable relatedCryptographicAssets types, and protocolProperties.cipherSuites;
+ * migratable related (signatureAlgorithm / subjectPublicKey) project to 1.6 refs.
  */
 
 import {
