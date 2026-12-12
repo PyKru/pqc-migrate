@@ -448,4 +448,30 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
     ).toBe(false);
     expect(noteClaimsDiscoveryPanelInvent("not CONFIRMED by org")).toBe(false);
   });
+
+  it("L-DISC-PANEL-VOCAB-NEARMISS-2: continuous ingestion ready (now) invent", () => {
+    const rows = [
+      "continuous ingestion ready",
+      "continuous ingestion ready now",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertDiscoveryHonestyPanelSafe(
+          summarizeDiscoveryPlanResponse({
+            honestyBanners: [row],
+            mergesDualInventory: false,
+            planningImpliesExecution: false,
+          }),
+        ),
+        row,
+      ).toThrow(/invent text/i);
+    }
+    expect(
+      noteClaimsDiscoveryPanelInvent("never continuous ingestion ready"),
+    ).toBe(false);
+    expect(
+      noteClaimsDiscoveryPanelInvent("not continuous ingestion ready now"),
+    ).toBe(false);
+  });
 });

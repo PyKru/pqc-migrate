@@ -32,3 +32,4 @@
 - **L-CLOUD-VOCAB-NEARMISS-3** — hyphenated `AWS-KMS is live` · `GATE was promoted` · `LocalStack is prod` / `equals production` · plural `FIPS 140-3 validated modules` invent.
 - **L-CLOUD-VOCAB-NEARMISS-4** — `AWS KMS equals production|prod` · `LocalStack == production|prod` · `LocalStack equals prod` invent.
 - **L-CLOUD-VOCAB-NEARMISS-5** — `AWS KMS =|== production|prod` invent.
+- **L-CLOUD-VOCAB-NEARMISS-6** — `AWS KMS === production|prod` invent.
