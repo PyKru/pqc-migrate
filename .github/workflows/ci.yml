@@ -94,6 +94,20 @@ jobs:
       - name: Discovery inventory → RI applicability → optional Risk feed
         run: npm run test:discovery-ri-binding
 
+  # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
+  softhsm-honesty:
+    name: SoftHSM software-fixture honesty
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: SoftHSM ≠ hardware honesty locks
+        run: npm run test:softhsm-honesty
+
   # CRI-DISCOVERY-REASSESS-01 — R7 local reassessment (no READY)
   discovery-reassess:
     name: Discovery local reassessment

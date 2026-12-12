@@ -1,0 +1,117 @@
+/**
+ * CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware honesty.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  CRI_SOFTHSM_HONESTY_ID,
+  SOFTHSM_SOFTWARE_FIXTURE_NOTE,
+  assertSoftHsmHonesty,
+  softHsmHonestyBanners,
+} from "../../core/providers/softhsm-honesty";
+import { pkcs11CapabilityMatrix } from "../../core/providers/pkcs11-softhsm";
+import { custodyStatusReport } from "../../core/providers/custody-status";
+
+describe("SoftHSM honesty (R10)", () => {
+  it("exports shared fixture note and banners", () => {
+    expect(CRI_SOFTHSM_HONESTY_ID).toBe("CRI-SOFTHSM-HONESTY-01");
+    expect(SOFTHSM_SOFTWARE_FIXTURE_NOTE).toMatch(/not hardware-backed/i);
+    expect(softHsmHonestyBanners().join("\n")).toMatch(/software PKCS#11 fixture/i);
+  });
+
+  it("capability matrix stays software-fixture with hardwareBacked false", () => {
+    const matrix = pkcs11CapabilityMatrix();
+    expect(matrix.hardwareBacked).toBe(false);
+    expect(matrix.fixtureRole).toBe("software-fixture");
+    expect(matrix.backendClass).not.toMatch(/hardware/i);
+    expect(matrix.algorithms["ML-KEM"]).toBe("unsupported-by-softhsm");
+    expect(matrix.algorithms["ML-DSA"]).toBe("unsupported-by-softhsm");
+    expect(matrix.notes.some((n) => n.includes(SOFTHSM_SOFTWARE_FIXTURE_NOTE))).toBe(
+      true,
+    );
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: matrix.hardwareBacked,
+        backendClass: matrix.backendClass,
+        provider: matrix.provider,
+        role: matrix.fixtureRole,
+        notes: matrix.notes,
+        algorithms: matrix.algorithms,
+      }),
+    ).not.toThrow();
+  });
+
+  it("custody status SoftHSM path never invents hardware", () => {
+    const report = custodyStatusReport();
+    expect(report.softHsm.hardwareBacked).toBe(false);
+    expect(report.softHsm.role).toBe("fixture");
+    expect(report.softHsm.notes.some((n) => n.includes(SOFTHSM_SOFTWARE_FIXTURE_NOTE))).toBe(
+      true,
+    );
+    expect(report.fipsPosture.wholeProductFips1403Claimed).toBe(false);
+    expect(report.certTlsPolicy.autoReplaceProductionCerts).toBe(false);
+  });
+
+  it("assertSoftHsmHonesty rejects hardware invent", () => {
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: true,
+        backendClass: "pkcs11-software-token",
+      }),
+    ).toThrow(/hardwareBacked/);
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        algorithms: { "ML-KEM": "verified" },
+      }),
+    ).toThrow(/ML-KEM/);
+  });
+
+  it("L-NOTES-ASSERT: shared fixture note does not mask co-present HARDWARE-VERIFIED", () => {
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        notes: [SOFTHSM_SOFTWARE_FIXTURE_NOTE, "HARDWARE-VERIFIED"],
+      }),
+    ).toThrow(/HARDWARE-VERIFIED|hardware validation/i);
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        notes: [SOFTHSM_SOFTWARE_FIXTURE_NOTE, "token is hardware-backed"],
+      }),
+    ).toThrow(/hardware validation/i);
+    // Honest shared note alone still passes.
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        notes: [SOFTHSM_SOFTWARE_FIXTURE_NOTE],
+      }),
+    ).not.toThrow();
+  });
+
+  it("L-ROLE-ASSERT: rejects hardware-fixture and other role slips", () => {
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        role: "hardware-fixture",
+      }),
+    ).toThrow(/role must be fixture or software-fixture/i);
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        role: "physical-hsm",
+      }),
+    ).toThrow(/role must be fixture or software-fixture/i);
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        role: "fixture",
+      }),
+    ).not.toThrow();
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        role: "software-fixture",
+      }),
+    ).not.toThrow();
+  });
+});

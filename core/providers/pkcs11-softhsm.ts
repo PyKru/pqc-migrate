@@ -4,6 +4,10 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { recordOperationEvidence } from "../evidence/operation-evidence";
+import {
+  SOFTHSM_SOFTWARE_FIXTURE_NOTE,
+  assertSoftHsmHonesty,
+} from "./softhsm-honesty";
 
 /** Lazy-load native addon so Next.js dashboard routes never bundle pkcs11.node. */
 function loadPkcs11(): typeof import("pkcs11js") {
@@ -297,21 +301,31 @@ export function pkcs11PrivateKeyExtractable(keyLabel: string): boolean {
 
 export function pkcs11CapabilityMatrix() {
   const soft = softhsmAvailable();
-  return {
+  const matrix = {
     provider: "softhsm2-pkcs11",
     productVersion: "0.1.0",
     backendClass: soft.available ? "pkcs11-software-token" : "unavailable",
-    hardwareBacked: false,
+    hardwareBacked: false as const,
+    fixtureRole: "software-fixture" as const,
     algorithms: {
       "RSA-2048-sign": soft.available ? "verified" : "unavailable",
       "ML-KEM": "unsupported-by-softhsm",
       "ML-DSA": "unsupported-by-softhsm",
     },
     nonExportableKeys: soft.available ? "verified" : "unavailable",
-    notes: soft.notes,
+    notes: [...soft.notes, SOFTHSM_SOFTWARE_FIXTURE_NOTE],
     modulePath: soft.modulePath,
     utilVersion: soft.utilVersion,
   };
+  assertSoftHsmHonesty({
+    hardwareBacked: matrix.hardwareBacked,
+    backendClass: matrix.backendClass,
+    provider: matrix.provider,
+    role: matrix.fixtureRole,
+    notes: matrix.notes,
+    algorithms: matrix.algorithms,
+  });
+  return matrix;
 }
 
 // silence unused import in some builds
