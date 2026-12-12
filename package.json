@@ -132,7 +132,7 @@
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
     "@noble/post-quantum": "^0.7.1",
-    "@simplewebauthn/server": "^13.3.3",
+    "@simplewebauthn/server": "^14.1.0",
     "asn1js": "4.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
