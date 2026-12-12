@@ -258,4 +258,25 @@ describe("TLS declared-config honesty (R6)", () => {
       }),
     ).toThrow(/invent/i);
   });
+
+  it("L-TLS-CERT-ARTICLE-REGRESS / L-TLS-A-CERT-NEARMISS: article-optional cert invent", () => {
+    expect(noteClaimsTlsDeclaredInvent("opened certificate file")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent("opened a cert file")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent("opened the certificate file")).toBe(
+      true,
+    );
+    expect(noteClaimsTlsDeclaredInvent("opened cert file")).toBe(true);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        notes: ["opened certificate file"],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "apache-tls",
+        notes: ["opened a cert file"],
+      }),
+    ).toThrow(/invent/i);
+  });
 });
