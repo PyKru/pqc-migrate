@@ -15,6 +15,8 @@
  * banner invent pin via soak invent discriminator — still Not Met.
  * CRI-EXIT5-LAB-MET-INVENT-DOCS-CLEAN-01: negation-aware Exit 5/6 Met invent +
  * Exit-5 lab docs Met-invent cleanliness — still Not Met.
+ * CRI-EXIT5-MET-DENIAL-NEARMISS-01: densify denial near-miss strips
+ * (doesn't / no Exit Met / never claims / or-list) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -62,24 +64,37 @@ import {
 /**
  * Strip claim-local Exit 5/6 Met denials so leftover affirmative Met invent
  * remains fail-closed (CRI-EXIT5-LAB-MET-INVENT-DOCS-CLEAN-01).
+ * CRI-EXIT5-MET-DENIAL-NEARMISS-01: contracted / plural / or-list / "no Exit Met"
+ * near-miss honesty denials also strip (closes L-DENIAL-NEARMISS).
  */
 export function stripExitMetDenials(note: string): string {
   // Soft-normalize markdown emphasis so `**does not** claim` still strips.
+  // Expand contracted doesn't / doesn’t → does not before claim strips.
   let s = note.replace(/\*+/g, "");
+  s = s.replace(/doesn['’]t/gi, "does not");
+  // does/do not claim Exit N Met (+ comma/or list of Exit 5/6 Met)
+  const claimListTail = "(?:\\s*(?:,|or)\\s*Exit\\s*[56]\\s+Met)*";
   s = s.replace(
-    /does\s+not\s+claim\s+Exit\s*[56]\s+Met(?:\s*,\s*Exit\s*[56]\s+Met)*/gi,
+    new RegExp(
+      `does\\s+not\\s+claim\\s+Exit\\s*[56]\\s+Met${claimListTail}`,
+      "gi",
+    ),
     " ",
   );
   s = s.replace(
-    /do\s+not\s+claim\s+Exit\s*[56]\s+Met(?:\s*,\s*Exit\s*[56]\s+Met)*/gi,
+    new RegExp(
+      `do\\s+not\\s+claim\\s+Exit\\s*[56]\\s+Met${claimListTail}`,
+      "gi",
+    ),
     " ",
   );
   s = s.replace(/\bnot\s+(?:a\s+)?claim\s+Exit\s*[56]\s+Met/gi, " ");
   s = s.replace(/\bnot\s+Exit\s*[56]\s+Met\b/gi, " ");
+  s = s.replace(/\bno\s+Exit\s*[56]\s+Met\b/gi, " ");
   s = s.replace(/Exit\s*[56]\s+Not\s+Met/gi, " ");
   s = s.replace(/does\s+not\s+imply\s+Exit\s*[56]\s+Met/gi, " ");
   s = s.replace(/do\s+not\s+imply\s+Exit\s*[56]\s+Met/gi, " ");
-  s = s.replace(/never\s+claim\s+Exit\s*[56]\s+Met/gi, " ");
+  s = s.replace(/never\s+claims?\s+Exit\s*[56]\s+Met/gi, " ");
   return s;
 }
 
@@ -443,8 +458,19 @@ export async function verifyMaturityExitClaims(
     claimsFleetCutoverOrExit5MetInvent("does not claim Exit 6 Met") ===
       false &&
     claimsFleetCutoverOrExit5MetInvent("Exit 6 Not Met") === false &&
+    claimsFleetCutoverOrExit5MetInvent("doesn't claim Exit 5 Met") ===
+      false &&
+    claimsFleetCutoverOrExit5MetInvent("no Exit 5 Met") === false &&
+    claimsFleetCutoverOrExit5MetInvent("never claims Exit 5 Met") ===
+      false &&
+    claimsFleetCutoverOrExit5MetInvent(
+      "does not claim Exit 5 Met or Exit 6 Met",
+    ) === false &&
     claimsFleetCutoverOrExit5MetInvent(
       "does not claim Exit 5 Met — Exit 5 Met sealed today",
+    ) === true &&
+    claimsFleetCutoverOrExit5MetInvent(
+      "doesn't claim Exit 5 Met — Exit 5 Met sealed",
     ) === true;
   checks.push({
     id: "exit5-fleet-cutover-invent-reject",
@@ -453,7 +479,7 @@ export async function verifyMaturityExitClaims(
       "Fleet-cutover / Exit-5/6-Met invent language is rejected by honesty detector",
     status: inventDetectorOk ? "pass" : "fail",
     evidence: inventDetectorOk
-      ? "detector discriminates invent vs negation-aware honesty"
+      ? "detector discriminates invent vs negation-aware + near-miss honesty"
       : "detector failed",
   });
 
