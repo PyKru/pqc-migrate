@@ -4,7 +4,7 @@
 |---|---|
 | Baseline SHA | `9990ab02635ca3cb14668506d535c505946788a2` |
 | Branch | `feat/cri-enterprise-transformation` |
-| Tip SHA | `6b194b8d69a6f33fe3030b177ed1355803003f52` |
+| Tip SHA | `742976cd952445d1b48f05ed211229eeafda77be` |
 | Independent challenge | Coordinator IR required; never self-merge |
 
 ## How to review (order)
