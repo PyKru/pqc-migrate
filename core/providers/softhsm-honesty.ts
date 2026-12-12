@@ -56,12 +56,27 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
   }
   // L-SOFTHSM-VOCAB-NEARMISS-3: SoftHSM-as-hardware paraphrases + FIPS token.
   if (
-    /\bSoftHSM\s+is\s+(?:(?:a|the)\s+)?hardware\s+HSM\b/i.test(note) ||
+    /\bSoftHSM\s+is\s+(?:(?:a|an|the)\s+)?hardware\s+HSM\b/i.test(note) ||
     /\bSoftHSM\s+(?:serves|acts|behaves)\s+as\s+hardware\b/i.test(note) ||
-    /\bSoftHSM\s+provides\s+hardware\b/i.test(note) ||
-    /\bSoftHSM\s+(?:equals|=)\s+hardware\b/i.test(note) ||
+    /\bSoftHSM\s+provides\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(note) ||
+    /\bSoftHSM\s+(?:equals|=)\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(note) ||
     /\btoken\s+is\s+FIPS\s+certified\b/i.test(note) ||
     /\bFIPS-certified\s+token\b/i.test(note)
+  ) {
+    return true;
+  }
+  // L-SOFTHSM-VOCAB-NEARMISS-4: functions/works/constitutes · == · article equals.
+  if (
+    /\bSoftHSM\s+(?:functions|works|constitutes)\s+as\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+==\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+(?:equals|=)\s+(?:(?:a|an|the)\s+)?physical\s+HSM\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+is\s+(?:(?:a|an|the)\s+)?physical\s+HSM\b/i.test(note)
   ) {
     return true;
   }
