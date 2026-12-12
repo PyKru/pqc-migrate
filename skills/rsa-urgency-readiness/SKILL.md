@@ -157,7 +157,7 @@ Use in README / report banners:
 
 - **Baseline:** “RSA-2048 remains the public baseline for classical hardness; this tool prioritizes quantum / HNDL migration.”  
 - **Elevated:** “Operator selected elevated posture: prioritize RSA-1024 and long-lived RSA key-transport for accelerated migration planning. This is not a claim that RSA-2048 is broken.”  
-- **Emergency:** “Operator selected emergency posture: treat all RSA key-transport and signature authentication as immediate cutover candidates while private keys remain usable. Verify external cryptanalysis evidence independently.”
+- **Emergency:** “Operator selected emergency posture: treat all RSA key-transport and signature authentication as immediate cutover candidates while private keys remain usable. This is not a claim that RSA-2048 is broken — verify external cryptanalysis evidence independently.”
 
 ---
 

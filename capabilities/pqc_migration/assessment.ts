@@ -52,7 +52,7 @@ export const RISK_POSTURE_BANNERS: Record<RiskPosture, string> = {
   elevated:
     "Operator selected elevated posture: prioritize RSA-1024 and long-lived RSA key-transport for accelerated migration planning. This is not a claim that RSA-2048 is broken. Posture is operator-selected.",
   emergency:
-    "Operator selected emergency posture: treat all RSA key-transport and signature authentication as immediate cutover candidates while private keys remain usable. Verify external cryptanalysis evidence independently. Posture is operator-selected.",
+    "Operator selected emergency posture: treat all RSA key-transport and signature authentication as immediate cutover candidates while private keys remain usable. This is not a claim that RSA-2048 is broken — verify external cryptanalysis evidence independently. Posture is operator-selected.",
 };
 
 export type RiskCategory =

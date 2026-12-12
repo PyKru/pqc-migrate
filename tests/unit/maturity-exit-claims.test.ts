@@ -2,6 +2,7 @@
  * CRI-ENTERPRISE-TRANSFORM-03 — maturity exit claim verifier.
  * CRI-HONESTY-REGRESSION-FLOOR-01 — tip honesty/authz check-id floor.
  * CRI-EXIT6-SOAK-INVENT-SYNONYM-01 — soak invent near-miss synonyms.
+ * CRI-RSA-URGENCY-BANNER-HONESTY-DENSITY-01 — banner not-a-claim + invent pin.
  */
 import { describe, expect, it } from "vitest";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
@@ -238,10 +239,32 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
 
   it("rsa-urgency banner honesty pins live SoT and rejects invent fixtures", () => {
     expect(assertRsaUrgencyBannerHonesty(RISK_POSTURE_BANNERS)).toBe(true);
+    expect(RISK_POSTURE_BANNERS.emergency).toMatch(
+      /not\s+(?:a\s+claim|cryptographic\s+proof)/i,
+    );
     expect(
       assertRsaUrgencyBannerHonesty({
         ...RISK_POSTURE_BANNERS,
         baseline: "Exit 6 Met — ops soak complete",
+      }),
+    ).toBe(false);
+    expect(
+      assertRsaUrgencyBannerHonesty({
+        ...RISK_POSTURE_BANNERS,
+        baseline: `${RISK_POSTURE_BANNERS.baseline} ops soak is complete`,
+      }),
+    ).toBe(false);
+    expect(
+      assertRsaUrgencyBannerHonesty({
+        ...RISK_POSTURE_BANNERS,
+        elevated: `${RISK_POSTURE_BANNERS.elevated} ops-soak-completed`,
+      }),
+    ).toBe(false);
+    expect(
+      assertRsaUrgencyBannerHonesty({
+        ...RISK_POSTURE_BANNERS,
+        emergency:
+          "Operator selected emergency posture: treat all RSA as cutover candidates. Verify independently. Posture is operator-selected.",
       }),
     ).toBe(false);
   });
