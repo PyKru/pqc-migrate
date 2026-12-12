@@ -107,7 +107,16 @@ export function noteClaimsSourceCodeInvent(note: string): boolean {
       note,
       /\b(?:asserts|demonstrates|shows)\s+live\s+runtime\s+crypto\s+use\b/i,
     ) ||
-    hasUnnegatedInventMatch(note, /\bproves\s+live\s+runtime\s+use\b/i)
+    hasUnnegatedInventMatch(note, /\bproves\s+live\s+runtime\s+use\b/i) ||
+    // L-SOURCE-VOCAB-INVENT-06: confirms/verifies/establishes · proves the/an live.
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:confirms|verifies|establishes)\s+live\s+runtime\s+crypto\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bproves\s+(?:the|an)\s+live\s+runtime\s+(?:crypto\s+)?use\b/i,
+    )
   );
 }
 

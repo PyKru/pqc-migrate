@@ -13,5 +13,6 @@ Locks: never `DIRECTLY_OBSERVED`; API/reference → `PARSED_FROM_SOURCE`; commen
 - **L-SOURCE-VOCAB-INVENT-03** — `proves live runtime cryptographic use` · `runtime usage confirmed` invent+THROW.
 - **L-SOURCE-VOCAB-INVENT-04** — `proves live runtime crypto use` invent+THROW.
 - **L-SOURCE-VOCAB-INVENT-05** — `proves the live runtime crypto use` · `asserts|demonstrates|shows live runtime crypto use` · `proves live runtime use`.
+- **L-SOURCE-VOCAB-INVENT-06** — `confirms|verifies|establishes live runtime crypto use` · `proves the|an live runtime (crypto) use`.
 
 Does **not** reopen JWKS/PKCS12 IR residuals, enable live collectors, or claim runtime estate completeness.

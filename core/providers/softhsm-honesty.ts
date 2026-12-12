@@ -135,6 +135,26 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
   ) {
     return true;
   }
+  // L-SOFTHSM-VOCAB-NEARMISS-10: turns into · proves to be · must/should be · essentially/counts as/qualifies as.
+  if (
+    /\bSoftHSM\s+turns\s+into\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+proves\s+to\s+be\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+(?:must|should)\s+be\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+is\s+essentially\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+(?:counts|qualifies)\s+as\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i.test(
+      note,
+    )
+  ) {
+    return true;
+  }
   // Positive physical HSM invent — claim-local negation only (L-SOFTHSM-PHYSICAL-HSM-WINDOW).
   if (
     /\b(?:physical HSM|hardware module)\s+(?:validated|ready)\b/i.test(note) &&

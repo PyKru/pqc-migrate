@@ -309,4 +309,27 @@ describe("SoftHSM honesty (R10)", () => {
       false,
     );
   });
+
+  it("L-SOFTHSM-VOCAB-NEARMISS-10: turns into · proves to be · must/should · essentially/counts/qualifies", () => {
+    const rows = [
+      "SoftHSM turns into hardware",
+      "SoftHSM proves to be hardware",
+      "SoftHSM must be hardware",
+      "SoftHSM should be hardware",
+      "SoftHSM is essentially hardware",
+      "SoftHSM counts as hardware",
+      "SoftHSM qualifies as hardware",
+      "SoftHSM turns into a physical HSM",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSoftHsmHardwareInvent(row), row).toBe(true);
+      expect(() =>
+        assertSoftHsmHonesty({ hardwareBacked: false, notes: [row] }),
+        row,
+      ).toThrow(/hardware validation/i);
+    }
+    expect(noteClaimsSoftHsmHardwareInvent("SoftHSM is not hardware")).toBe(
+      false,
+    );
+  });
 });
