@@ -337,6 +337,37 @@ describe("TLS declared-config honesty (R6)", () => {
     }
   });
 
+  it("L-TLS-VOCAB-NEARMISS-4: possessive cert + negotiation/handshake invent", () => {
+    const rows = [
+      "opened your certificate file",
+      "opened its certificate file",
+      "opened his certificate file",
+      "opened her certificate file",
+      "TLS negotiation succeeded",
+      "TLS negotiation completed",
+      "TLS handshake succeeded",
+      "TLS handshake completed",
+      "TLS handshake completed successfully",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsTlsDeclaredInvent(row), row).toBe(true);
+      expect(() =>
+        assertTlsDeclaredHonesty({
+          collectorId: "tls-config",
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    // Occurrence-local negation still clears
+    expect(noteClaimsTlsDeclaredInvent("not opened your certificate file")).toBe(
+      false,
+    );
+    expect(
+      noteClaimsTlsDeclaredInvent("never TLS negotiation succeeded"),
+    ).toBe(false);
+  });
+
   it("L-TLS-ASSERT-SOFT-OMIT: empty/collector-only surfaces fail closed", () => {
     expect(() => assertTlsDeclaredHonesty({})).toThrow(
       /soft-omits invent flags/i,
