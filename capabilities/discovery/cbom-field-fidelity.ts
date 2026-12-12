@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 —
+ * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 / CBOM-EX-020 —
  * Inventory → wire → DTO field-fidelity scorer.
  *
  * Scores explicit Wire→DTO enrichments against Model B inventory without
@@ -12,18 +12,22 @@
  * (no invent when wire algorithmProperties omit them).
  * EX-018: scores quantumClassification / migrationPriority / roles from
  * namespaced wire props (no invent when omitted).
+ * EX-020: scores executionEnvironment / implementationPlatform /
+ * cryptoFunctions / classicalSecurityLevel / nistQuantumSecurityLevel
+ * Wire→DTO from algorithmProperties (no invent when omitted).
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
 import type {
   CbomComponent,
+  CbomDocument,
   CbomIngestedAsset,
   CbomSpecVersion,
 } from "../../core/interop/cbom/types";
 import { discoveryInventoryToCbom } from "./cbom-bridge";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-018" as const;
+export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-020" as const;
 
 export type CbomFieldFidelityAxis =
   | "discoveryAssetId"
@@ -40,6 +44,11 @@ export type CbomFieldFidelityAxis =
   | "quantumClassification"
   | "migrationPriority"
   | "roles"
+  | "executionEnvironment"
+  | "implementationPlatform"
+  | "cryptoFunctions"
+  | "classicalSecurityLevel"
+  | "nistQuantumSecurityLevel"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -313,6 +322,77 @@ function scoreAsset(
         : `dto=${(dto.roles ?? []).join(",") || "∅"} wire=${wireRoles.join(",")}`,
   });
 
+  // CBOM-EX-020: Wire→DTO algorithmProperties env/platform/security/functions.
+  const wireExecEnv = wireAp?.executionEnvironment;
+  findings.push({
+    axis: "executionEnvironment",
+    assetId: id,
+    ok:
+      wireExecEnv === undefined
+        ? dto.executionEnvironment === undefined
+        : dto.executionEnvironment === wireExecEnv,
+    detail:
+      wireExecEnv === undefined
+        ? "wire omits executionEnvironment — DTO must not invent"
+        : `dto=${dto.executionEnvironment ?? "∅"} wire=${wireExecEnv}`,
+  });
+
+  const wirePlatform = wireAp?.implementationPlatform;
+  findings.push({
+    axis: "implementationPlatform",
+    assetId: id,
+    ok:
+      wirePlatform === undefined
+        ? dto.implementationPlatform === undefined
+        : dto.implementationPlatform === wirePlatform,
+    detail:
+      wirePlatform === undefined
+        ? "wire omits implementationPlatform — DTO must not invent"
+        : `dto=${dto.implementationPlatform ?? "∅"} wire=${wirePlatform}`,
+  });
+
+  const wireCryptoFns = wireAp?.cryptoFunctions;
+  findings.push({
+    axis: "cryptoFunctions",
+    assetId: id,
+    ok:
+      wireCryptoFns === undefined || wireCryptoFns.length === 0
+        ? dto.cryptoFunctions === undefined || dto.cryptoFunctions.length === 0
+        : sortedEq(dto.cryptoFunctions, wireCryptoFns),
+    detail:
+      wireCryptoFns === undefined || wireCryptoFns.length === 0
+        ? "wire omits cryptoFunctions — DTO must not invent"
+        : `dto=${(dto.cryptoFunctions ?? []).join(",") || "∅"} wire=${wireCryptoFns.join(",")}`,
+  });
+
+  const wireClassical = wireAp?.classicalSecurityLevel;
+  findings.push({
+    axis: "classicalSecurityLevel",
+    assetId: id,
+    ok:
+      wireClassical === undefined
+        ? dto.classicalSecurityLevel === undefined
+        : dto.classicalSecurityLevel === wireClassical,
+    detail:
+      wireClassical === undefined
+        ? "wire omits classicalSecurityLevel — DTO must not invent"
+        : `dto=${dto.classicalSecurityLevel ?? "∅"} wire=${wireClassical}`,
+  });
+
+  const wireNist = wireAp?.nistQuantumSecurityLevel;
+  findings.push({
+    axis: "nistQuantumSecurityLevel",
+    assetId: id,
+    ok:
+      wireNist === undefined
+        ? dto.nistQuantumSecurityLevel === undefined
+        : dto.nistQuantumSecurityLevel === wireNist,
+    detail:
+      wireNist === undefined
+        ? "wire omits nistQuantumSecurityLevel — DTO must not invent"
+        : `dto=${dto.nistQuantumSecurityLevel ?? "∅"} wire=${wireNist}`,
+  });
+
   const expectedSlots = asset.evidence.length;
   findings.push({
     axis: "evidenceSlotCount",
@@ -359,9 +439,9 @@ function scoreAsset(
  */
 export function scoreDiscoveryCbomFieldFidelity(
   inventory: DiscoveryRunResult,
-  options?: { specVersion?: CbomSpecVersion },
+  options?: { specVersion?: CbomSpecVersion; document?: CbomDocument },
 ): CbomFieldFidelityReport {
-  const doc = discoveryInventoryToCbom(inventory, options);
+  const doc = options?.document ?? discoveryInventoryToCbom(inventory, options);
   const exportJson = JSON.stringify(doc);
   const ingested = ingestCbom(doc);
   const byAssetId = new Map<string, CbomIngestedAsset>();

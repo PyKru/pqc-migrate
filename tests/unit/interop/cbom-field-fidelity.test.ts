@@ -1,5 +1,6 @@
 /**
- * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 — Inventory→wire→DTO field-fidelity scorer locks.
+ * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 / CBOM-EX-020 —
+ * Inventory→wire→DTO field-fidelity scorer locks.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -143,12 +144,12 @@ function inventoryFixture(): DiscoveryRunResult {
   };
 }
 
-describe("CBOM-EX-004/006/015/018 field fidelity", () => {
-  it("scores Inventory→wire→DTO identity + relationship + EX-006/015/018 axes", () => {
+describe("CBOM-EX-004/006/015/018/020 field fidelity", () => {
+  it("scores Inventory→wire→DTO identity + relationship + EX-006/015/018/020 axes", () => {
     const inv = inventoryFixture();
     const report = scoreDiscoveryCbomFieldFidelity(inv);
     expect(report.cycleId).toBe(CBOM_FIELD_FIDELITY_CYCLE_ID);
-    expect(report.cycleId).toBe("CBOM-EX-018");
+    expect(report.cycleId).toBe("CBOM-EX-020");
     expect(report.scoredAssets).toBe(2);
     expect(report.findings.filter((f) => !f.ok)).toEqual([]);
     expect(report.ok).toBe(true);
@@ -334,6 +335,86 @@ describe("CBOM-EX-004/006/015/018 field fidelity", () => {
           f.axis === "parameterSet"),
     );
     expect(axes).toHaveLength(3);
+    expect(axes.every((f) => f.ok)).toBe(true);
+  });
+
+  it("CBOM-EX-020: typed ingest + fidelity for algo env/platform/security/functions", () => {
+    const inv = inventoryFixture();
+    const doc = discoveryInventoryToCbom(inv, { specVersion: "1.7" });
+    const certWire = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:cert-ex004",
+    );
+    expect(certWire?.cryptoProperties?.algorithmProperties).toBeTruthy();
+    certWire!.cryptoProperties!.algorithmProperties = {
+      ...certWire!.cryptoProperties!.algorithmProperties!,
+      executionEnvironment: "software-plain-ram",
+      implementationPlatform: "generic",
+      classicalSecurityLevel: 112,
+      nistQuantumSecurityLevel: 1,
+      cryptoFunctions: ["sign", "verify"],
+    };
+
+    const ingested = ingestCbom(doc);
+    const cert = ingested.assets.find((a) => a.discoveryAssetId === "cert-ex004");
+    expect(cert?.executionEnvironment).toBe("software-plain-ram");
+    expect(cert?.implementationPlatform).toBe("generic");
+    expect(cert?.classicalSecurityLevel).toBe(112);
+    expect(cert?.nistQuantumSecurityLevel).toBe(1);
+    expect(cert?.cryptoFunctions).toEqual(["sign", "verify"]);
+
+    const report = scoreDiscoveryCbomFieldFidelity(inv, {
+      specVersion: "1.7",
+      document: doc,
+    });
+    expect(
+      report.findings
+        .filter(
+          (f) =>
+            f.assetId === "cert-ex004" &&
+            (f.axis === "executionEnvironment" ||
+              f.axis === "implementationPlatform" ||
+              f.axis === "cryptoFunctions" ||
+              f.axis === "classicalSecurityLevel" ||
+              f.axis === "nistQuantumSecurityLevel"),
+        )
+        .every((f) => f.ok),
+    ).toBe(true);
+    expect(report.ok).toBe(true);
+  });
+
+  it("CBOM-EX-020: does not invent algo env/platform/security when wire omits them", () => {
+    const inv = inventoryFixture();
+    // Strip algorithm so bridge omits algorithmProperties entirely.
+    inv.assets[0]!.algorithm = undefined;
+    inv.assets[0]!.algorithmFamily = undefined;
+    inv.assets[0]!.parameterSet = undefined;
+    inv.assets[0]!.negotiatedKeyExchange = undefined;
+
+    const doc = discoveryInventoryToCbom(inv, { specVersion: "1.7" });
+    const certWire = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:cert-ex004",
+    );
+    expect(certWire?.cryptoProperties?.algorithmProperties).toBeUndefined();
+
+    const ingested = ingestCbom(doc);
+    const cert = ingested.assets.find((a) => a.discoveryAssetId === "cert-ex004");
+    expect(cert?.executionEnvironment).toBeUndefined();
+    expect(cert?.implementationPlatform).toBeUndefined();
+    expect(cert?.classicalSecurityLevel).toBeUndefined();
+    expect(cert?.nistQuantumSecurityLevel).toBeUndefined();
+    expect(cert?.cryptoFunctions).toBeUndefined();
+
+    const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
+    const axes = report.findings.filter(
+      (f) =>
+        f.assetId === "cert-ex004" &&
+        (f.axis === "executionEnvironment" ||
+          f.axis === "implementationPlatform" ||
+          f.axis === "cryptoFunctions" ||
+          f.axis === "classicalSecurityLevel" ||
+          f.axis === "nistQuantumSecurityLevel"),
+    );
+    expect(axes).toHaveLength(5);
     expect(axes.every((f) => f.ok)).toBe(true);
   });
 });

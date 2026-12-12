@@ -275,6 +275,31 @@ export interface CbomIngestedAsset {
    * Never invented.
    */
   roles?: string[];
+  /**
+   * From algorithmProperties.executionEnvironment when present (CBOM-EX-020).
+   * Never invented.
+   */
+  executionEnvironment?: string;
+  /**
+   * From algorithmProperties.implementationPlatform when present (CBOM-EX-020).
+   * Never invented.
+   */
+  implementationPlatform?: string;
+  /**
+   * From algorithmProperties.cryptoFunctions when present (CBOM-EX-020).
+   * Never invented.
+   */
+  cryptoFunctions?: string[];
+  /**
+   * From algorithmProperties.classicalSecurityLevel when present (CBOM-EX-020).
+   * Never invented.
+   */
+  classicalSecurityLevel?: number;
+  /**
+   * From algorithmProperties.nistQuantumSecurityLevel when present (CBOM-EX-020).
+   * Never invented.
+   */
+  nistQuantumSecurityLevel?: number;
 }
 
 export interface CbomIngestResult {
