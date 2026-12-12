@@ -115,7 +115,7 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bmodules?\s+(?:(?:is|are)\s+)?validated\s+under\s+FIPS\s*140-3\b/i,
+      /\bmodules?\s+(?:(?:is|are|was|has\s+been)\s+)?validated\s+under\s+FIPS\s*140-3\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\bis\s+FIPS\s*140-3\b/i) ||
     hasUnnegatedInventMatch(note, /\bfips1403ModuleValidated\s*[:=]\s*true\b/i) ||
@@ -184,7 +184,7 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bML-(?:KEM|DSA)\s+executed\s+via\s+OpenSSL\b/i,
+      /\bML-(?:KEM|DSA)\s+(?:is\s+)?executed\s+(?:via|through)\s+OpenSSL\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
@@ -205,7 +205,11 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
   if (
     hasUnnegatedInventMatch(note, /\bexecutedThroughOpenSsl\s*[:=]\s*true\b/i) ||
     hasUnnegatedInventMatch(note, /\bexecutedThroughOpenSsl\s+enabled\b/i) ||
-    hasUnnegatedInventMatch(note, /\bPQC\s+executes?\s+through\s+OpenSSL\b/i)
+    hasUnnegatedInventMatch(note, /\bPQC\s+executes?\s+through\s+OpenSSL\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:is\s+)?executed\s+(?:via|through)\s+OpenSSL\b/i,
+    )
   ) {
     return true;
   }

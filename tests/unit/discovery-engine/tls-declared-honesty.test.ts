@@ -299,4 +299,22 @@ describe("TLS declared-config honesty (R6)", () => {
       ).toThrow(/invent/i);
     }
   });
+
+  it("L-TLS-WAS-SUCCESS-NEARMISS / L-TLS-CERT-REVERSE-ASYMMETRY: family invent", () => {
+    const rows = [
+      "TLS was successfully negotiated",
+      "cert file was opened",
+      "certs file was opened",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsTlsDeclaredInvent(row), row).toBe(true);
+      expect(() =>
+        assertTlsDeclaredHonesty({
+          collectorId: "tls-config",
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+  });
 });

@@ -299,6 +299,21 @@ describe("OpenSSL honesty (R10)", () => {
     }
   });
 
+  it("L-OPENSSL-EXECUTED-CROSSOVER / L-OPENSSL-MODULE-TENSE-UNDER: family invent", () => {
+    const rows = [
+      "ML-KEM executed through OpenSSL",
+      "ML-KEM is executed via OpenSSL",
+      "module has been validated under FIPS 140-3",
+      "module was validated under FIPS 140-3",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+  });
+
   it("L-OPENSSL-ASSERT-PROBE-SUITE: probe-shaped missing invent flags fail closed", () => {
     expect(() =>
       assertOpenSslHonesty({
