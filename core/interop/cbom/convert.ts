@@ -11,6 +11,9 @@
  * projection, and key-wrap→other primitive remap on 1.7→1.6.
  * CBOM-EX-026: locks explicit losses for 1.7-only protocolProperties.type remap
  * and non-protocolCrypto relatedCryptographicAssets projected into cryptoRefArray.
+ * CBOM-EX-028: locks explicit losses for relatedCryptoMaterialProperties
+ * non-algorithm relatedCryptographicAssets dropped on 1.7→1.6; algorithm
+ * related projects to algorithmRef.
  */
 
 import {
