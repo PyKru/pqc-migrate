@@ -16,8 +16,51 @@ import {
   RI_RANKING_DELTA_EXACT,
 } from "../../capabilities/discovery/discovery-ri-bridge";
 import type { ApplicabilityDetermination } from "../../cri";
-import type { AssessmentReport } from "../../capabilities/pqc_migration/assessment";
+import type {
+  AssessmentReport,
+  RsaUrgencyBriefing,
+} from "../../capabilities/pqc_migration/assessment";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
+
+function stubRsaUrgency(
+  posture: AssessmentReport["riskPosture"],
+): RsaUrgencyBriefing {
+  return {
+    title: "What changes if classical RSA pressure rises",
+    posture,
+    postureOperatorSelected: true,
+    disclaimer: "fixture",
+    inventory: {
+      rsaTotal: 0,
+      rsa1024: 0,
+      rsa2048: 0,
+      keyTransport: 0,
+      backupWrap: 0,
+      databaseWrap: 0,
+      longRetentionEnvelopes: 0,
+      classicalTls: 0,
+      signatureAuth: 0,
+    },
+    topAssets: [],
+    first72HourActions: [],
+  };
+}
+
+function detExact(assetId: string): ApplicabilityDetermination {
+  return {
+    id: `det-${assetId}-EXACT`,
+    version: 1,
+    claimId: "c1",
+    parameterSetId: "ps-test",
+    assetId,
+    matchQuality: "EXACT",
+    verdict: "NOT_APPLICABLE",
+    lifecycle: "ACTIVE",
+    rationale: ["lab fixture"],
+    dependentEvidenceIds: [],
+    createdAt: "2026-12-12T00:00:00.000Z",
+  };
+}
 
 describe("CRI-ENTERPRISE-TRANSFORM-01 policy × posture × RI feed", () => {
   it("forbids silent downgrade under every operator posture", () => {
@@ -81,17 +124,9 @@ describe("CRI-ENTERPRISE-TRANSFORM-01 policy × posture × RI feed", () => {
         low: 0,
         informational: 0,
       },
+      rsaUrgency: stubRsaUrgency("emergency"),
     };
-    const deltas = buildRankingDeltas([
-      {
-        claimId: "c1",
-        assetId: "a1",
-        verdict: "NOT_APPLICABLE",
-        matchQuality: "EXACT",
-        algorithmFamilyId: "af",
-        reasons: [],
-      } as ApplicabilityDetermination,
-    ]);
+    const deltas = buildRankingDeltas([detExact("a1")]);
     const fed = applyRiRiskFeedToAssessment(assessment, [], deltas);
     expect(fed.assets[0]!.score).toBe(70 + RI_RANKING_DELTA_EXACT);
     expect(allowsSilentDowngrade()).toBe(false);

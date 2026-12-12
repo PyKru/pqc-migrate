@@ -10,23 +10,58 @@ import {
   RI_RANKING_DELTA_PARTIAL_PARAMS,
 } from "../../../capabilities/discovery/discovery-ri-bridge";
 import type { ApplicabilityDetermination } from "../../../cri";
-import type { AssessmentReport, AssetRisk } from "../../../capabilities/pqc_migration/assessment";
+import type {
+  AssessmentReport,
+  AssetRisk,
+  RsaUrgencyBriefing,
+} from "../../../capabilities/pqc_migration/assessment";
+
+function stubRsaUrgency(
+  posture: AssessmentReport["riskPosture"] = "baseline",
+): RsaUrgencyBriefing {
+  return {
+    title: "What changes if classical RSA pressure rises",
+    posture,
+    postureOperatorSelected: true,
+    disclaimer: "fixture",
+    inventory: {
+      rsaTotal: 0,
+      rsa1024: 0,
+      rsa2048: 0,
+      keyTransport: 0,
+      backupWrap: 0,
+      databaseWrap: 0,
+      longRetentionEnvelopes: 0,
+      classicalTls: 0,
+      signatureAuth: 0,
+    },
+    topAssets: [],
+    first72HourActions: [],
+  };
+}
 
 function det(
-  partial: Partial<ApplicabilityDetermination> & {
-    assetId: string;
-    matchQuality: ApplicabilityDetermination["matchQuality"];
-  },
+  partial: Pick<ApplicabilityDetermination, "assetId" | "matchQuality"> &
+    Partial<
+      Pick<
+        ApplicabilityDetermination,
+        "claimId" | "verdict" | "parameterSetId" | "rationale"
+      >
+    >,
 ): ApplicabilityDetermination {
   return {
+    id: `det-${partial.assetId}-${partial.matchQuality}`,
+    version: 1,
     claimId: partial.claimId ?? "claim-1",
+    parameterSetId: partial.parameterSetId ?? "ps-test",
     assetId: partial.assetId,
-    verdict: partial.verdict ?? "NOT_APPLICABLE",
     matchQuality: partial.matchQuality,
-    algorithmFamilyId: partial.algorithmFamilyId ?? "af-mlkem",
-    parameterSetId: partial.parameterSetId,
-    reasons: partial.reasons ?? ["lab"],
-  } as ApplicabilityDetermination;
+    verdict: partial.verdict ?? "NOT_APPLICABLE",
+    lifecycle: "ACTIVE",
+    rationale: partial.rationale ?? ["lab fixture"],
+    dependentEvidenceIds: [],
+    createdAt: "2026-12-12T00:00:00.000Z",
+  };
 }
 
 function baseAssessment(assets: AssetRisk[]): AssessmentReport {
@@ -53,6 +88,7 @@ function baseAssessment(assets: AssetRisk[]): AssessmentReport {
       low: 0,
       informational: 0,
     },
+    rsaUrgency: stubRsaUrgency("baseline"),
   };
 }
 

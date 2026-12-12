@@ -4,8 +4,10 @@
 |---|---|
 | Baseline SHA | `9990ab02635ca3cb14668506d535c505946788a2` |
 | Branch | `feat/cri-enterprise-transformation` |
-| Tip SHA | `742976cd952445d1b48f05ed211229eeafda77be` |
-| Independent challenge | Coordinator IR required; never self-merge |
+| Tip SHA | `e37a768e1585dbc8f86aeef676faa3efbcf621a6` |
+| IR | **VERIFIED_WITH_LIMITATIONS** @ `b4361537c957abcf06f18107b5398523f3d63630` (blocking: none) — hygiene tip may differ; see below |
+| Verdict | store `docs/cri-enterprise-transform/ENTERPRISE-TRANSFORM-01-ir-verdict.md` |
+| Status | **IR VERIFIED_WITH_LIMITATIONS — ready for human merge** (never self-merge) |
 
 ## How to review (order)
 
