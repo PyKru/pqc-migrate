@@ -82,6 +82,44 @@ function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
   return false;
 }
 
+const UNDER_FIPS_STRUCTURAL_RE =
+  /\bmodules?\b(?:\s+(?!validated\b)[\w'-]+){0,6}\s+validated\s+under\s+FIPS\s*140-3\b/gi;
+
+/** True when aux chain between module(s) and validated contains claim-local denial. */
+function underFipsAuxChainDenied(matchText: string): boolean {
+  const aux = matchText
+    .replace(/^\s*modules?\s*/i, "")
+    .replace(/\s+validated\s+under\s+FIPS\s*140-3\s*$/i, "");
+  if (!aux.trim()) return false;
+  // Mid-chain not / never / without / yet (L-OPENSSL-STRUCTURAL-MID-NEGATION).
+  if (
+    /(?:^|[\s;:—,\-(])(?:not|never|without|yet)\b/i.test(` ${aux}`) ||
+    /\b\w+n't\b/i.test(aux)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Structural under-FIPS invent with mid-chain denial awareness:
+ * module/modules + aux chain + validated under FIPS 140-3 invents unless
+ * pre-match not/never/without OR mid-chain denial clears the claim.
+ */
+function hasStructuralUnderFipsInvent(note: string): boolean {
+  const re = new RegExp(
+    UNDER_FIPS_STRUCTURAL_RE.source,
+    UNDER_FIPS_STRUCTURAL_RE.flags,
+  );
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (matchLocallyNegated(note, match.index)) continue;
+    if (underFipsAuxChainDenied(match[0])) continue;
+    return true;
+  }
+  return false;
+}
+
 /**
  * True when a note invents OpenSSL-as-PQ-exec / FIPS module / detect⇒dispatch.
  * Shared honesty banners are non-invent by identity.
@@ -113,12 +151,8 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
       note,
       /\bFIPS\s*140-3\s+validation\s+passed\b/i,
     ) ||
-    // Structural under-FIPS invent (stop tense drip-feed):
-    // module/modules + optional aux/tense chain + validated under FIPS 140-3.
-    hasUnnegatedInventMatch(
-      note,
-      /\bmodules?\b(?:\s+(?!validated\b)[\w'-]+){0,6}\s+validated\s+under\s+FIPS\s*140-3\b/i,
-    ) ||
+    // Structural under-FIPS invent (stop tense drip-feed) + mid-chain denial clear.
+    hasStructuralUnderFipsInvent(note) ||
     hasUnnegatedInventMatch(note, /\bis\s+FIPS\s*140-3\b/i) ||
     hasUnnegatedInventMatch(note, /\bfips1403ModuleValidated\s*[:=]\s*true\b/i) ||
     hasUnnegatedInventMatch(

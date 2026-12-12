@@ -21,7 +21,7 @@
 - **L-OPENSSL-ALT-NEGATION-VOCAB** — occurrence-local `never` / `without` / hyphenated `not-` (TLS parity).
 - **L-OPENSSL-VOCAB-NEARMISS** — near-miss paraphrases invent + suite locks.
 - **L-OPENSSL-VOCAB-NEARMISS-2** — next-layer paraphrases invent + suite locks.
-- Under-FIPS invent is **structural**: `module(s)` + optional aux/tense chain + `validated under FIPS 140-3` (not a tense enum).
+- Under-FIPS invent is **structural**: `module(s)` + optional aux/tense chain + `validated under FIPS 140-3` (not a tense enum); mid-chain `not`/`never`/`without`/`yet` stay non-invent (**L-OPENSSL-STRUCTURAL-MID-NEGATION**).
 - **L-OPENSSL-ASSERT-PROBE-SUITE** — probe-shaped missing invent flags fail-closed in suite.
 
 ## Non-claims

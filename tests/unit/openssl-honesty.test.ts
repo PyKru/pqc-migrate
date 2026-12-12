@@ -331,6 +331,39 @@ describe("OpenSSL honesty (R10)", () => {
     }
   });
 
+  it("L-OPENSSL-STRUCTURAL-MID-NEGATION: mid-chain denials stay non-invent", () => {
+    expect(
+      noteClaimsOpenSslInvent(
+        "modules were not validated under FIPS 140-3",
+      ),
+    ).toBe(false);
+    expect(
+      noteClaimsOpenSslInvent(
+        "modules have not been validated under FIPS 140-3",
+      ),
+    ).toBe(false);
+    // Pre-match denial still clears
+    expect(
+      noteClaimsOpenSslInvent(
+        "never modules get validated under FIPS 140-3",
+      ),
+    ).toBe(false);
+    // Positive invents remain invent
+    expect(
+      noteClaimsOpenSslInvent("modules get validated under FIPS 140-3"),
+    ).toBe(true);
+    expect(
+      noteClaimsOpenSslInvent(
+        "module had been validated under FIPS 140-3",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsOpenSslInvent(
+        "modules will have been validated under FIPS 140-3",
+      ),
+    ).toBe(true);
+  });
+
   it("L-OPENSSL-ASSERT-PROBE-SUITE: probe-shaped missing invent flags fail closed", () => {
     expect(() =>
       assertOpenSslHonesty({
