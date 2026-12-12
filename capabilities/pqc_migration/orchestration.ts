@@ -12,7 +12,10 @@
 
 import { randomUUID } from "node:crypto";
 import type { MigrationPhase } from "../../core/policy-engine";
-import { requireAuthorization } from "../../core/policy-engine";
+import {
+  authorizationImpliesProductionCutover,
+  requireMutateAuthorization,
+} from "../../core/policy-engine";
 import { rollbackGuidance } from "./rollback";
 
 export type OrchestratorStage =
@@ -70,18 +73,31 @@ function stageIndex(stage: OrchestratorStage) {
 export function createOrchestratorJob(options: {
   targetPhase?: MigrationPhase;
   dryRun?: boolean;
+  /** Legacy boolean gate; soft strings never reach here from CLI. */
   authorize?: boolean;
+  /**
+   * Optional exact-token gate (only `"YES"`). Soft tokens (`yes`/`true`/`1`)
+   * refuse. When set, overrides boolean `authorize`.
+   */
+  authorizeToken?: string;
   actor?: string;
   canaryPercent?: number;
 }): OrchestratorJob {
   const dryRun = options.dryRun ?? true;
-  const authorized = options.authorize ?? false;
+  let authorized = options.authorize ?? false;
   if (!dryRun) {
-    requireAuthorization({
+    const decision = requireMutateAuthorization({
       action: "orchestrator.execute",
-      authorized,
+      authorize: options.authorize,
+      authorizeToken: options.authorizeToken,
       actor: options.actor,
+      reason: "explicit orchestrator non-dry-run approval — not fleet cutover",
     });
+    authorized = decision.authorized;
+    // Authorized Decision never implies production cutover / Exit 5–6 Met.
+    if (authorizationImpliesProductionCutover(decision) !== false) {
+      throw new Error("orchestrator.execute must never imply production cutover");
+    }
   }
 
   const canaryPercent = Math.min(100, Math.max(1, options.canaryPercent ?? 5));

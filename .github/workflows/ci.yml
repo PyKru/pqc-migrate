@@ -139,6 +139,21 @@ jobs:
       - name: TRANSFORM-02 PKCS12 + reassess + CBOM-EX-031 + verifier (non-Met)
         run: npm run test:enterprise-transform-02
 
+  # CRI-ENTERPRISE-TRANSFORM-03 — post-#164 comprehensive honesty spine
+  # (expanded goldens, CBOM-EX-035/036, mutate authz Decision, Exits 5–6 Not Met).
+  enterprise-transform-03:
+    name: Enterprise transform 03 honesty spine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: TRANSFORM-03 goldens + CBOM-EX-035 + authz mutate + verifier (non-Met)
+        run: npm run test:enterprise-transform-03
+
   # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
   softhsm-honesty:
     name: SoftHSM software-fixture honesty

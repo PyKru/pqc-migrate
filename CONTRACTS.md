@@ -662,7 +662,7 @@ interface OrchestratorJob {
 
 ### 5.3 Transitions
 
-**`createOrchestratorJob`:** if `dryRun === false`, requires `authorize` via `requireAuthorization({ action: "orchestrator.execute" })`. Starts `status: "active"`, `currentStage: "discovery"`.
+**`createOrchestratorJob`:** if `dryRun === false`, requires mutate authorization via `requireMutateAuthorization({ action: "orchestrator.execute" })` (boolean `authorize` and/or exact `authorizeToken: "YES"`; soft tokens refuse). Authorized Decision **never** implies production cutover. Starts `status: "active"`, `currentStage: "discovery"`. CLI mutations additionally require `--authorize YES`.
 
 **`advanceOrchestrator(job, { health?, fail? })`:**
 

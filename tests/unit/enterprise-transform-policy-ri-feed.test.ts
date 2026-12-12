@@ -82,6 +82,35 @@ describe("CRI-ENTERPRISE-TRANSFORM-01 policy × posture × RI feed", () => {
     }
   });
 
+  it("elevated never auto-enables explicit downgrade and requires elevated-audit prefix", () => {
+    const policy = createPolicyForPosture("elevated");
+    expect(policy.allowExplicitDowngrade).toBe(false);
+    expect(policy.allowedDowngrades).toEqual([]);
+
+    const unaudited = enforceNegotiationForPosture(policy, "elevated", {
+      requested: "X25519+ML-KEM-768",
+      negotiated: "RSA-OAEP-SHA256",
+      actor: "test",
+      reason: "operator-ok",
+    });
+    expect(unaudited.ok).toBe(false);
+    if (!unaudited.ok) {
+      expect(unaudited.error).toMatch(/elevated-audit:/);
+    }
+
+    const hybridClassical = enforceNegotiationForPosture(
+      createPolicyForPosture("emergency"),
+      "emergency",
+      {
+        requested: "X25519+ML-KEM-768",
+        negotiated: "RSA-OAEP-SHA256",
+        actor: "test",
+        reason: "would-weaken-hybrid",
+      },
+    );
+    expect(hybridClassical.ok).toBe(false);
+  });
+
   it("RI ranking feed does not authorize silent algorithm downgrade", () => {
     const policy = createDefaultPolicy();
     const negotiation = enforceNegotiation(policy, {

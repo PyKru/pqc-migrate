@@ -88,3 +88,59 @@ export function authorizationImpliesProductionCutover(
 ): false {
   return false;
 }
+
+/**
+ * Exact token for programmatic mutate gates (mirrors CLI `--authorize YES`
+ * and RI-feed exact-YES doctrine). Soft strings (`yes`/`true`/`1`) never
+ * authorize.
+ */
+export const AUTHORIZE_MUTATE_TOKEN = "YES" as const;
+
+/**
+ * Resolve a mutate AuthorizationDecision from boolean and/or exact-token.
+ * When `authorizeToken` is present, only the exact token `"YES"` authorizes;
+ * soft tokens force unauthorized. Boolean `authorize` applies when token is
+ * omitted. Authorized never implies production cutover.
+ */
+export function resolveMutateAuthorization(input: {
+  action: string;
+  authorize?: boolean;
+  authorizeToken?: string;
+  actor?: string;
+  reason?: string;
+  scope?: AuthorizationScope;
+}): AuthorizationDecision {
+  let authorized = input.authorize === true;
+  if (input.authorizeToken !== undefined) {
+    authorized = input.authorizeToken === AUTHORIZE_MUTATE_TOKEN;
+  }
+  return createAuthorizationDecision({
+    action: input.action,
+    authorized,
+    scope: input.scope ?? "operator_approval",
+    ...(input.actor !== undefined ? { actor: input.actor } : {}),
+    ...(input.reason !== undefined ? { reason: input.reason } : {}),
+  });
+}
+
+/**
+ * Hard gate for non-dry-run mutate paths. Builds a Decision, refuses soft
+ * tokens / unauthorized, and reasserts authorized≠production cutover.
+ */
+export function requireMutateAuthorization(input: {
+  action: string;
+  authorize?: boolean;
+  authorizeToken?: string;
+  actor?: string;
+  reason?: string;
+  scope?: AuthorizationScope;
+}): AuthorizationDecision & { authorized: true } {
+  const decision = resolveMutateAuthorization(input);
+  requireExplicitAuthorization(decision);
+  if (authorizationImpliesProductionCutover(decision) !== false) {
+    throw new Error(
+      `AuthorizationDecision for "${decision.action}" must never imply production cutover.`,
+    );
+  }
+  return decision;
+}
