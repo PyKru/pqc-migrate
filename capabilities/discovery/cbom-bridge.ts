@@ -290,12 +290,17 @@ function assetToComponent(
     };
   }
   if (asset.protocol) {
+    // CBOM-EX-006: emit cipherSuites only when inventory has negotiatedCipher
+    // (never invent suites). Namespaced pqcmigrate:negotiatedCipher retained.
     cryptoProperties.protocolProperties = {
       type: protocolTypeForSpecVersion(
         mapCbomProtocolType(asset.protocol),
         specVersion,
       ),
       version: asset.protocolVersion,
+      ...(asset.negotiatedCipher
+        ? { cipherSuites: [{ name: asset.negotiatedCipher }] }
+        : {}),
     };
   }
 

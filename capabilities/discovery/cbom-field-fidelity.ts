@@ -1,11 +1,15 @@
 /**
- * CBOM-EX-004 — Inventory → wire → DTO field-fidelity scorer.
+ * CBOM-EX-004 / CBOM-EX-006 — Inventory → wire → DTO field-fidelity scorer.
  *
- * Scores explicit Wire→DTO enrichments (EX-002 + identity axes) against Model B
- * inventory without reconstructing Model B or inventing missing fields.
+ * Scores explicit Wire→DTO enrichments against Model B inventory without
+ * reconstructing Model B or inventing missing fields.
  * Lives in discovery capability (not core/interop) to avoid layer inversion.
+ *
+ * EX-006: closes L-DEPENDS-ON-SCORE-SUBSET (discovery dependsOn bijection),
+ * scores signature-algorithm companion dependsOn, and cipherSuites fidelity.
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
+import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
 import type {
   CbomIngestedAsset,
   CbomSpecVersion,
@@ -13,7 +17,7 @@ import type {
 import { discoveryInventoryToCbom } from "./cbom-bridge";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-004" as const;
+export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-006" as const;
 
 export type CbomFieldFidelityAxis =
   | "discoveryAssetId"
@@ -22,6 +26,8 @@ export type CbomFieldFidelityAxis =
   | "fingerprintSha256"
   | "relatedDiscoveryAssetIds"
   | "dependsOnBomRefs"
+  | "signatureAlgorithmDependsOn"
+  | "cipherSuiteNames"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -47,7 +53,7 @@ function sortedEq(a: string[] | undefined, b: string[] | undefined): boolean {
   return JSON.stringify(aa) === JSON.stringify(bb);
 }
 
-function expectedDependsOn(
+function expectedDiscoveryDependsOn(
   asset: CryptographicAsset,
   knownAssetIds: Set<string>,
 ): string[] {
@@ -58,6 +64,16 @@ function expectedDependsOn(
     }
   }
   return [...new Set(deps)].sort();
+}
+
+function expectedSignatureAlgorithmRef(
+  asset: CryptographicAsset,
+): string | undefined {
+  if (asset.assetType !== "certificate") return undefined;
+  if (!asset.signatureAlgorithm || asset.signatureAlgorithm === "unknown") {
+    return undefined;
+  }
+  return algorithmBomRef(asset.signatureAlgorithm);
 }
 
 function scoreAsset(
@@ -130,16 +146,54 @@ function scoreAsset(
     detail: `dto=${(dto.relatedDiscoveryAssetIds ?? []).join(",") || "∅"}`,
   });
 
-  const expectedDeps = expectedDependsOn(asset, knownAssetIds);
-  const actualDeps = [...(dto.dependsOnBomRefs ?? [])].filter((r) =>
-    r.startsWith("pqcmigrate:discovery:"),
-  );
+  // CBOM-EX-006: discovery dependsOn bijection (closes L-DEPENDS-ON-SCORE-SUBSET).
+  const expectedDeps = expectedDiscoveryDependsOn(asset, knownAssetIds);
+  const actualDiscoveryDeps = [...(dto.dependsOnBomRefs ?? [])]
+    .filter((r) => r.startsWith("pqcmigrate:discovery:"))
+    .sort();
   findings.push({
     axis: "dependsOnBomRefs",
     assetId: id,
-    ok: expectedDeps.every((d) => actualDeps.includes(d)),
-    detail: `expected discovery deps ${expectedDeps.join(",") || "∅"}; actual ${actualDeps.join(",") || "∅"}`,
+    ok: sortedEq(expectedDeps, actualDiscoveryDeps),
+    detail: `expected ${expectedDeps.join(",") || "∅"}; actual ${actualDiscoveryDeps.join(",") || "∅"}`,
   });
+
+  const expectedSig = expectedSignatureAlgorithmRef(asset);
+  const actualAlgDeps = [...(dto.dependsOnBomRefs ?? [])]
+    .filter((r) => r.startsWith("pqcmigrate:alg:"))
+    .sort();
+  if (expectedSig) {
+    findings.push({
+      axis: "signatureAlgorithmDependsOn",
+      assetId: id,
+      ok: actualAlgDeps.includes(expectedSig),
+      detail: `expected ${expectedSig}; actual ${actualAlgDeps.join(",") || "∅"}`,
+    });
+  } else {
+    findings.push({
+      axis: "signatureAlgorithmDependsOn",
+      assetId: id,
+      ok: actualAlgDeps.length === 0,
+      detail: "no signature algorithm companion expected",
+    });
+  }
+
+  // CBOM-EX-006: cipherSuites only when protocol + negotiatedCipher present.
+  if (asset.protocol && asset.negotiatedCipher) {
+    findings.push({
+      axis: "cipherSuiteNames",
+      assetId: id,
+      ok: sortedEq(dto.cipherSuiteNames, [asset.negotiatedCipher]),
+      detail: `dto=${(dto.cipherSuiteNames ?? []).join(",") || "∅"}`,
+    });
+  } else {
+    findings.push({
+      axis: "cipherSuiteNames",
+      assetId: id,
+      ok: dto.cipherSuiteNames === undefined || dto.cipherSuiteNames.length === 0,
+      detail: "inventory lacks protocol+negotiatedCipher — DTO must not invent suites",
+    });
+  }
 
   const expectedSlots = asset.evidence.length;
   findings.push({
@@ -183,7 +237,7 @@ function scoreAsset(
 
 /**
  * Score discovery inventory → CBOM → ingest DTO field fidelity.
- * Companion algorithm components (non-inventory bom-refs) are ignored.
+ * Companion algorithm components are scored only via signatureAlgorithmDependsOn.
  */
 export function scoreDiscoveryCbomFieldFidelity(
   inventory: DiscoveryRunResult,

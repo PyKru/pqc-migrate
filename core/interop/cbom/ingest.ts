@@ -222,6 +222,13 @@ function normalizeCryptoComponent(
   const observationKind = p.get("pqcmigrate:observationKind");
   const observationIds = parseCommaList(p.get("pqcmigrate:observationIds"));
   const fingerprintSha256 = p.get("pqcmigrate:fingerprintSha256");
+  const cipherSuiteNames = [
+    ...new Set(
+      (crypto.protocolProperties?.cipherSuites ?? [])
+        .map((s) => s.name?.trim())
+        .filter((n): n is string => Boolean(n)),
+    ),
+  ].sort();
 
   return {
     id,
@@ -255,6 +262,7 @@ function normalizeCryptoComponent(
     ...(observationKind ? { observationKind } : {}),
     ...(observationIds ? { observationIds } : {}),
     ...(fingerprintSha256 ? { fingerprintSha256 } : {}),
+    ...(cipherSuiteNames.length > 0 ? { cipherSuiteNames } : {}),
   };
 }
 
