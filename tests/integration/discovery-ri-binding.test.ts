@@ -109,6 +109,27 @@ describe("CRI-DISCOVERY-RI-BINDING-01 platform binding", () => {
       /do not declare production vulnerabilities/i,
     );
 
+    // W1: authorized feed applies deterministic lab priority ranking deltas.
+    expect(result.rankingFeedApplied).toBe(true);
+    expect(result.rankingDeltas.length).toBeGreaterThan(0);
+    expect(
+      result.rankingDeltas.every(
+        (d) => d.promotesToConfirmed === false && d.vulnerabilityDeclared === false,
+      ),
+    ).toBe(true);
+    const baselineById = new Map(
+      result.goldenPath!.assessment.assets.map((a) => [a.dependencyId, a]),
+    );
+    const rankedAsset = result.assessmentWithRiFeed!.assets.find((a) =>
+      (a.factors.riApplicabilityPriority ?? 0) > 0,
+    );
+    expect(rankedAsset).toBeTruthy();
+    const before = baselineById.get(rankedAsset!.dependencyId)!;
+    expect(rankedAsset!.score).toBeGreaterThan(before.score);
+    expect(rankedAsset!.rationale.some((r) => r.includes("[RI-RANKING"))).toBe(
+      true,
+    );
+
     // ADR 0002 — same string id is not cross-model equal; merge refused.
     const sampleId = result.correlatedAssetIds[0];
     expect(
@@ -139,6 +160,8 @@ describe("CRI-DISCOVERY-RI-BINDING-01 platform binding", () => {
     assertDiscoveryRiBindingHonesty(result);
     expect(result.riskFeedAuthorized).toBe(false);
     expect(result.assessmentWithRiFeed).toBeUndefined();
+    expect(result.rankingFeedApplied).toBe(false);
+    expect(result.rankingDeltas).toEqual([]);
     expect(result.goldenPath!.assessment.assets.every(
       (a) => !a.rationale.some((r) => r.includes("[RI-FEED")),
     )).toBe(true);

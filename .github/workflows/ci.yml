@@ -94,6 +94,21 @@ jobs:
       - name: Discovery inventory → RI applicability → optional Risk feed
         run: npm run test:discovery-ri-binding
 
+  # CRI-ENTERPRISE-TRANSFORM-01 — ranking feed / multi-posture / maturity honesty
+  # (does not seal Exits 5–6; no READY / remotes / SoftHSM=hardware claims).
+  enterprise-transform:
+    name: Enterprise transform honesty spine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: RI ranking + multi-posture + maturity claim verifier
+        run: npm run test:enterprise-transform
+
   # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
   softhsm-honesty:
     name: SoftHSM software-fixture honesty
