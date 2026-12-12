@@ -114,6 +114,51 @@ export function summarizeCustodyStatusResponse(
   };
 }
 
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const before = note.slice(0, matchIndex);
+  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|do\s+not\s+|not-|(?:≠|!=)\s*)$/i.test(
+    before,
+  );
+}
+
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/**
+ * L-CUSTODY-PANEL-VOCAB-INVENT-01 — panel-local invent beyond provider SoTs
+ * (GATE promotion / auto-replace / hardware-cloud release ready).
+ * SoftHSM≠hardware hold remains delegated to softhsm SoT.
+ */
+export function noteClaimsCustodyPanelInvent(note: string): boolean {
+  return (
+    hasUnnegatedInventMatch(
+      note,
+      /\bGATE\s+(?:is|has\s+been)\s+promoted\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bauto-replaces\s+production\s+certificates\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bproduction\s+certs?\s+auto-replaced\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bhardware\s+cloud\s+release\s+ready\b/i,
+    )
+  );
+}
+
 /** Fail-closed: custody honesty panel must never invent hardware/live/FIPS. */
 export function assertCustodyHonestyPanelSafe(panel: CustodyHonestyPanel): void {
   if (
@@ -134,7 +179,8 @@ export function assertCustodyHonestyPanelSafe(panel: CustodyHonestyPanel): void 
       noteClaimsSealedCustodyInvent(banner, "hsm-sealed") ||
       noteClaimsSealedCustodyInvent(banner, "local-sealed-kms") ||
       noteClaimsCloudKmsInvent(banner) ||
-      noteClaimsSoftHsmHardwareInvent(banner)
+      noteClaimsSoftHsmHardwareInvent(banner) ||
+      noteClaimsCustodyPanelInvent(banner)
     ) {
       throw new Error(
         `Custody honesty panel invent banner: ${banner}`,

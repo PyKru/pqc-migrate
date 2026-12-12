@@ -14,6 +14,7 @@ import {
   runDiscovery,
 } from "../../../../../discovery";
 import {
+  assertDiscoveryHonestyApiTexts,
   DEFAULT_REASSESS_COLLECTORS,
   DISCOVERY_HONESTY_API_ID,
   DISCOVERY_HONESTY_BANNERS,
@@ -76,15 +77,23 @@ export async function POST(request: Request) {
     });
     assertDiscoveryReassessHonesty(result);
 
+    const honestyBanners = [
+      DISCOVERY_HONESTY_BANNERS.reassess,
+      DISCOVERY_HONESTY_BANNERS.tlsDeclared,
+      ...result.honestyBanners,
+      DISCOVERY_HONESTY_BANNERS.dualInventory,
+    ];
+    const note = `Local reassess only; never claims ${CONTINUOUS_INGESTION_READY_FORBIDDEN}`;
+    assertDiscoveryHonestyApiTexts({
+      honestyBanners,
+      limitations: result.limitations,
+      note,
+    });
+
     return NextResponse.json({
       apiId: DISCOVERY_HONESTY_API_ID,
       surface: "discovery-reassess",
-      honestyBanners: [
-        DISCOVERY_HONESTY_BANNERS.reassess,
-        DISCOVERY_HONESTY_BANNERS.tlsDeclared,
-        ...result.honestyBanners,
-        DISCOVERY_HONESTY_BANNERS.dualInventory,
-      ],
+      honestyBanners,
       reassessId: result.reassessId,
       reassessmentImpliesIngestionReady: result.reassessmentImpliesIngestionReady,
       continuousIngestionReady: result.continuousIngestionReady,
@@ -103,7 +112,7 @@ export async function POST(request: Request) {
       authorizeRiFeedRequiredToken: AUTHORIZE_RI_RISK_ANNOTATION_FEED,
       // L-FEED-BODY: parity with POST /api/discovery/ri
       assessmentWithRiFeed: result.riBinding?.assessmentWithRiFeed ?? null,
-      note: `Local reassess only; never claims ${CONTINUOUS_INGESTION_READY_FORBIDDEN}`,
+      note,
       limitations: result.limitations,
     });
   } catch (err) {

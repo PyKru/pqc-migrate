@@ -145,3 +145,100 @@ export function resolveRiskPosture(raw: string | undefined): {
     };
   }
 }
+
+/** Occurrence-local invent negation for API free-text (banner/limitation). */
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const beforeNear = note.slice(Math.max(0, matchIndex - 64), matchIndex);
+  // Allow a few bridging words: "does not emit X", "never claims X".
+  if (
+    /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|do(?:es)?\s+not\s+|not-|(?:≠|!=)\s*)(?:[\w/-]+\s+){0,4}$/i.test(
+      beforeNear,
+    )
+  ) {
+    return true;
+  }
+  const beforeWide = note.slice(Math.max(0, matchIndex - 160), matchIndex);
+  if (/\bdo\s+not\s+declare\b[\s\S]*$/i.test(beforeWide)) {
+    return true;
+  }
+  // Trailing denial: "CONTINUOUS_INGESTION_READY — never claimed by this surface."
+  const after = note.slice(matchIndex, matchIndex + 96);
+  return /\b(?:—|-)?\s*never\s+claimed\b/i.test(after);
+}
+
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/**
+ * L-API-INVENT-SOT / L-API-VOCAB-INVENT-01 — true when API free-text invents
+ * READY / CONFIRMED / execution / dual-inventory merge / live estate.
+ */
+export function noteClaimsDiscoveryApiInvent(note: string): boolean {
+  return (
+    hasUnnegatedInventMatch(note, /\bCONTINUOUS_INGESTION_READY\b/i) ||
+    hasUnnegatedInventMatch(note, /\borg(?:anizational)?\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(note, /\bpromotes?\s+to\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Pp]lanning\s+(?:equals|implies)\s+execution\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Mm]erges?\s+(?:Model\s+A\/B\s+)?(?:dual\s+)?inventor(?:y|ies)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+is\s+ready\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bCONFIRMED\s+by\s+org\b/i) ||
+    hasUnnegatedInventMatch(note, /\borganizationally\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bproduction\s+orchestration\s+complete\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\breassessment\s+implies\s+continuous\s+ingestion\s+ready\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\blive\s+estate\s+complete\b/i)
+  );
+}
+
+export type DiscoveryHonestyApiTextSurface = {
+  honestyBanners?: string[];
+  limitations?: string[];
+  note?: string;
+};
+
+/** Fail-closed: discovery honesty API must not invent READY/CONFIRMED free-text. */
+export function assertDiscoveryHonestyApiTexts(
+  surface: DiscoveryHonestyApiTextSurface,
+): void {
+  const keys = Object.keys(surface) as (keyof DiscoveryHonestyApiTextSurface)[];
+  // L-API-INVENT-SOT soft-omit
+  if (keys.length === 0) {
+    throw new Error(
+      "Discovery honesty API: empty surface soft-omits invent text flags",
+    );
+  }
+  const texts = [
+    ...(surface.honestyBanners ?? []),
+    ...(surface.limitations ?? []),
+    surface.note,
+  ];
+  for (const text of texts) {
+    if (!text) continue;
+    if (noteClaimsDiscoveryApiInvent(text)) {
+      throw new Error(`Discovery honesty API invent text: ${text}`);
+    }
+  }
+}

@@ -67,6 +67,47 @@ export function summarizeOpenSslProbeResponse(
   };
 }
 
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const before = note.slice(0, matchIndex);
+  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|do\s+not\s+|not-|(?:≠|!=)\s*)$/i.test(
+    before,
+  );
+}
+
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/**
+ * L-OPENSSL-PANEL-VOCAB-INVENT-01 — panel-local invent beyond openssl SoT
+ * (FIPS module validated · oqsprovider changes dispatch · production PQC backend · default PQ exec).
+ */
+export function noteClaimsOpenSslPanelInvent(note: string): boolean {
+  return (
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+FIPS\s+module\s+is\s+validated\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\boqsprovider\s+changes\s+dispatch\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+is\s+the\s+production\s+PQC\s+backend\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bdefault\s+OpenSSL\s+PQ\s+execution\s+enabled\b/i,
+    )
+  );
+}
+
 export function assertOpenSslHonestyPanelSafe(panel: OpenSslHonestyPanel): void {
   if (panel.fips1403ModuleValidated || panel.oqsDetectionChangesDispatch) {
     throw new Error(
@@ -82,7 +123,10 @@ export function assertOpenSslHonestyPanelSafe(panel: OpenSslHonestyPanel): void 
     );
   }
   for (const banner of panel.honestyBanners) {
-    if (noteClaimsOpenSslInvent(banner)) {
+    if (
+      noteClaimsOpenSslInvent(banner) ||
+      noteClaimsOpenSslPanelInvent(banner)
+    ) {
       throw new Error(`OpenSSL honesty panel invent banner: ${banner}`);
     }
   }
