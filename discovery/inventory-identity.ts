@@ -41,12 +41,15 @@ export {
   CRI_DISCOVERY_PLANNING_PROJECTION_ID,
   projectDiscoveryInventoryForPlanning,
   assertPlanningProjectionHonesty,
+  assertDiscoveryPlanTexts,
+  noteClaimsDiscoveryPlanInvent,
 } from "../shared/domain/assets/discovery-planning-projection";
 export type {
   ModelBPlanningInput,
   DiscoveryPlanningProjectionResult,
   PlanningAssetCorrelation,
   PlanningUnresolvedAsset,
+  DiscoveryPlanTextSurface,
 } from "../shared/domain/assets/discovery-planning-projection";
 
 /** CRI-DISCOVERY-RI-BINDING-01 — RI match projection without merge. */

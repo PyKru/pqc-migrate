@@ -1,0 +1,18 @@
+# CRI-CLOUD-KMS-SOAK-INVENT-01 — Soak-local invent free-text SoT
+
+| Field | Value |
+|---|---|
+| Mission | Soak harness free-text invent SoT (disjoint from cloud-kms provider SoT packs) |
+| Module | `core/providers/cloud-kms-soak-harness.ts` |
+| Test | `vitest run tests/unit/cloud-kms-soak-harness.test.ts` |
+
+## Locks
+
+- **L-SOAK-INVENT-SOT** / **L-SOAK-VOCAB-INVENT-01** — `noteClaimsCloudKmsSoakInvent` + soft-omit `{}` THROW; emission-time `assertCloudKmsSoakTexts` on soak honesty banners.
+- Invent rows: `GATE (is|was|got|has been) promoted` · bare `GATE promoted` · `soak proves production (ready)` · `endurance completes GATE promotion` · `SoftHSM is hardware|physical HSM` · READY / continuous ingestion ready · `AWS KMS is production|prod` · `live estate (is) complete`.
+- Claim-local clears (`not`/`never`/`do not`); honest “Do not promote gates…” clear.
+- SoftHSM≠hardware hold retained. Does **not** edit `cloud-kms-honesty.ts` provider SoT.
+
+## Non-claims
+
+Fixture-mock ≠ GATE `0.2.0-cloud` · LocalStack ≠ prod · remotes/live K8s · CONTINUOUS_INGESTION_READY seals · ADR 0002 · SoftHSM≠hardware.

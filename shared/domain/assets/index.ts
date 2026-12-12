@@ -42,6 +42,8 @@ export {
   CRI_DISCOVERY_PLANNING_PROJECTION_ID,
   projectDiscoveryInventoryForPlanning,
   assertPlanningProjectionHonesty,
+  assertDiscoveryPlanTexts,
+  noteClaimsDiscoveryPlanInvent,
 } from "./discovery-planning-projection";
 
 export type {
@@ -55,6 +57,7 @@ export type {
   PlanningUnresolvedAsset,
   DiscoveryPlanningProjectionResult,
   ProjectDiscoveryInventoryForPlanningOptions,
+  DiscoveryPlanTextSurface,
 } from "./discovery-planning-projection";
 
 export {

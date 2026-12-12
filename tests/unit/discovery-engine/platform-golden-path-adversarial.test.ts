@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   projectDiscoveryInventoryForPlanning,
   assertPlanningProjectionHonesty,
+  assertDiscoveryPlanTexts,
+  noteClaimsDiscoveryPlanInvent,
   createModelAAssetRef,
   createModelBAssetRef,
   inventoryAssetIdsEqual,
@@ -209,6 +211,46 @@ describe("golden-path adversarial identity", () => {
     expect(labels).toContain("trustPromotion:CONFIRMED=forbidden");
     expect(labels.some((l) => /ASSERTED_UNVERIFIED/.test(l))).toBe(true);
     assertPlanningProjectionHonesty(projection);
+  });
+
+  it("L-PLAN-INVENT-SOT / L-PLAN-VOCAB-INVENT-01: READY/CONFIRMED invent", () => {
+    const rows = [
+      "CONTINUOUS_INGESTION_READY",
+      "org CONFIRMED",
+      "promotes to CONFIRMED",
+      "CONFIRMED by org",
+      "organizationally CONFIRMED",
+      "Planning equals execution",
+      "planning means execution",
+      "Planning = execution",
+      "merges dual inventories",
+      "Merges Model A and B inventories",
+      "continuous ingestion ready",
+      "continuous ingestion is ready now",
+      "live estate complete",
+      "live estate is complete",
+      "production scale complete",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryPlanInvent(row), row).toBe(true);
+      expect(
+        () => assertDiscoveryPlanTexts({ notes: [row] }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(noteClaimsDiscoveryPlanInvent("Not CONTINUOUS_INGESTION_READY")).toBe(
+      false,
+    );
+    expect(noteClaimsDiscoveryPlanInvent("not org CONFIRMED")).toBe(false);
+    expect(
+      noteClaimsDiscoveryPlanInvent("Planning ≠ execution; auto production"),
+    ).toBe(false);
+    expect(
+      noteClaimsDiscoveryPlanInvent(
+        "Model A confidence 'confirmed' is never emitted from this projection.",
+      ),
+    ).toBe(false);
+    expect(() => assertDiscoveryPlanTexts({})).toThrow(/soft-omits/i);
   });
 
   it("keeps Model A/B distinct and reconcile-without-merge", () => {
