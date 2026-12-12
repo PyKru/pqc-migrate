@@ -305,6 +305,7 @@ describe("OpenSSL honesty (R10)", () => {
       "ML-KEM is executed via OpenSSL",
       "module has been validated under FIPS 140-3",
       "module was validated under FIPS 140-3",
+      "modules have been validated under FIPS 140-3",
     ];
     for (const row of rows) {
       expect(noteClaimsOpenSslInvent(row), row).toBe(true);

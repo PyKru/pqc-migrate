@@ -115,7 +115,7 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bmodules?\s+(?:(?:is|are|was|has\s+been)\s+)?validated\s+under\s+FIPS\s*140-3\b/i,
+      /\bmodules?\s+(?:(?:is|are|was|has\s+been|have\s+been)\s+)?validated\s+under\s+FIPS\s*140-3\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\bis\s+FIPS\s*140-3\b/i) ||
     hasUnnegatedInventMatch(note, /\bfips1403ModuleValidated\s*[:=]\s*true\b/i) ||
