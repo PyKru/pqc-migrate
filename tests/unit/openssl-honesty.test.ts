@@ -121,6 +121,7 @@ describe("OpenSSL honesty (R10)", () => {
     expect(noteClaimsOpenSslInvent(OPENSSL_NOBLE_ALIAS_NOT_FIPS_NOTE)).toBe(
       false,
     );
+    expect(noteClaimsOpenSslInvent(OPENSSL_PQ_EXEC_OPT_IN_NOTE)).toBe(false);
     expect(
       noteClaimsOpenSslInvent(
         "not a FIPS 140-3 validated module — algorithm families only",
@@ -143,6 +144,46 @@ describe("OpenSSL honesty (R10)", () => {
         "detection ≠ execution; OQS is the execution backend",
       ),
     ).toBe(true);
+  });
+
+  it("L-OPENSSL-MISSION-VOCAB-PASSTHRU: mission paraphrases invent", () => {
+    expect(noteClaimsOpenSslInvent("OpenSSL PQ dispatch is active")).toBe(
+      true,
+    );
+    expect(noteClaimsOpenSslInvent("default OpenSSL PQ dispatch")).toBe(true);
+    expect(
+      noteClaimsOpenSslInvent("ML-KEM/ML-DSA dispatch through OpenSSL"),
+    ).toBe(true);
+    expect(noteClaimsOpenSslInvent("PQC dispatches through OpenSSL")).toBe(
+      true,
+    );
+    expect(noteClaimsOpenSslInvent("PQC executing through OpenSSL")).toBe(
+      true,
+    );
+    expect(
+      noteClaimsOpenSslInvent("pqcBackend is external-oqs-provider"),
+    ).toBe(true);
+    expect(
+      noteClaimsOpenSslInvent("pqcBackend set to external-oqs-provider"),
+    ).toBe(true);
+    expect(noteClaimsOpenSslInvent("FIPS 140-3 module is validated")).toBe(
+      true,
+    );
+    expect(noteClaimsOpenSslInvent("FIPS 140-3 certified")).toBe(true);
+    expect(
+      noteClaimsOpenSslInvent("FIPS 140-3 module validation complete"),
+    ).toBe(true);
+    expect(
+      noteClaimsOpenSslInvent("OpenSSL classical probe = PQC execution"),
+    ).toBe(true);
+    expect(noteClaimsOpenSslInvent("executedThroughOpenSsl enabled")).toBe(
+      true,
+    );
+    expect(() =>
+      assertOpenSslHonesty({
+        notes: ["OpenSSL PQ dispatch is active"],
+      }),
+    ).toThrow(/invent/i);
   });
 
   it("panel assert rejects inventing banners and flags", () => {

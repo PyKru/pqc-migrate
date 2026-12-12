@@ -7,6 +7,7 @@ import { POST as planPost } from "../../src/app/api/discovery/plan/route";
 import { POST as reassessPost } from "../../src/app/api/discovery/reassess/route";
 import { POST as riPost } from "../../src/app/api/discovery/ri/route";
 import {
+  DISCOVERY_HONESTY_BANNERS,
   isPathInsideWorkspace,
   resolveWorkspacePath,
 } from "../../src/lib/discovery-honesty-api";
@@ -55,7 +56,7 @@ describe("discovery honesty API", () => {
     expect(body.planningImpliesExecution).toBe(false);
     expect(body.correlatedAssetIds.length).toBeGreaterThan(0);
     expect(body.honestyBanners.join(" ")).toMatch(/Planning ≠ execution/i);
-    expect(body.honestyBanners.join(" ")).toMatch(/declared config only/i);
+    expect(body.honestyBanners).toContain(DISCOVERY_HONESTY_BANNERS.tlsDeclared);
     expect(body.limitations.join("\n")).toMatch(/Not CONTINUOUS_INGESTION_READY/i);
   });
 
@@ -175,7 +176,7 @@ describe("discovery honesty API", () => {
     expect(body.riBindingId).toBeNull();
     expect(body.riskFeedAuthorized).toBe(false);
     expect(body.honestyBanners.join(" ")).toMatch(/Local reassessment/i);
-    expect(body.honestyBanners.join(" ")).toMatch(/declared config only/i);
+    expect(body.honestyBanners).toContain(DISCOVERY_HONESTY_BANNERS.tlsDeclared);
     expect(body.limitations.join("\n")).toMatch(
       /Does not emit CONTINUOUS_INGESTION_READY/i,
     );

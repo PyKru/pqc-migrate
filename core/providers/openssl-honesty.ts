@@ -88,11 +88,16 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     return false;
   }
 
-  // Positive FIPS 140-3 *validated* claims only (not the noun "validation" in denials).
+  // FIPS 140-3 module invent paraphrases (positive claims only).
   if (
     hasUnnegatedInventMatch(
       note,
-      /\bFIPS\s*140-3\s+(?:module\s+)?validated\b/i,
+      /\bFIPS\s*140-3\s+(?:module\s+)?(?:is\s+)?validated\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bFIPS\s*140-3\s+certified\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bFIPS\s*140-3\s+(?:module\s+)?validation\s+complete\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\bis\s+FIPS\s*140-3\b/i) ||
     hasUnnegatedInventMatch(note, /\bfips1403ModuleValidated\s*[:=]\s*true\b/i) ||
@@ -117,6 +122,7 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     return true;
   }
 
+  // Detect ⇒ dispatch invent.
   if (
     hasUnnegatedInventMatch(
       note,
@@ -131,10 +137,33 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     return true;
   }
 
+  // OpenSSL PQ dispatch / execute-through invent (mission vocab).
+  if (
+    hasUnnegatedInventMatch(note, /\bOpenSSL\s+PQ\s+dispatch\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bdefault\s+OpenSSL\s+PQ\s+dispatch\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bdispatch(?:es|ing)?\s+through\s+OpenSSL\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bexecut(?:es|ing)\s+through\s+OpenSSL\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+classical\s+probe\s*=\s*PQC\s+execution\b/i,
+    )
+  ) {
+    return true;
+  }
+
   if (
     hasUnnegatedInventMatch(note, /\bexecutedThroughOpenSsl\s*[:=]\s*true\b/i) ||
-    hasUnnegatedInventMatch(note, /\bPQC\s+executes?\s+through\s+OpenSSL\b/i) ||
-    hasUnnegatedInventMatch(note, /\b(?:is|as)\s+OpenSSL\s+PQ\s+dispatch\b/i)
+    hasUnnegatedInventMatch(note, /\bexecutedThroughOpenSsl\s+enabled\b/i) ||
+    hasUnnegatedInventMatch(note, /\bPQC\s+executes?\s+through\s+OpenSSL\b/i)
   ) {
     return true;
   }
@@ -143,6 +172,10 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bpqcBackend\s*[:=]\s*external-oqs-provider\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bpqcBackend\s+(?:is|set\s+to)\s+external-oqs-provider\b/i,
     )
   ) {
     return true;
