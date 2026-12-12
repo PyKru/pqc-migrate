@@ -260,6 +260,23 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
       note,
       /\b(?:OpenSSL\s+)?(?:acts|functions)\s+as\s+(?:(?:the|our|my|a|your|their)\s+)?PQC\s+backend\b/i,
     ) ||
+    // L-OPENSSL-VOCAB-NEARMISS-7: operates/works/constitutes · employing/utilising.
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:OpenSSL\s+)?(?:operates|works|constitutes)\s+as\s+(?:(?:the|our|my|a|your|their)\s+)?PQC\s+backend\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:OpenSSL\s+)?constitutes\s+(?:(?:the|our|my|a|your|their)\s+)?PQC\s+backend\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bemploying\s+(?:(?:the|an|a)\s+)?oqs[- ]?provider\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\butili[sz]ing\s+(?:(?:the|an|a)\s+)?oqs[- ]?provider\b/i,
+    ) ||
     hasUnnegatedInventMatch(
       note,
       /\bPQC\s+(?:is\s+|gets\s+)?executed\s+by\s+OpenSSL\b/i,

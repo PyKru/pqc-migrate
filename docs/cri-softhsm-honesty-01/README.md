@@ -20,4 +20,5 @@ Assert edges: each note is checked alone (shared fixture note cannot mask co-pre
 - **L-SOFTHSM-VOCAB-NEARMISS-2** — `SoftHSM is (a|the) physical HSM` · `serves as / acts as / equals / = physical HSM` invent.
 - **L-SOFTHSM-VOCAB-NEARMISS-3** — `serves/acts/behaves as hardware` · `equals/= hardware` · `is (a|the) hardware HSM` · article-tolerant hardware-backed · `provides hardware` · `token is FIPS certified` / `FIPS-certified token`.
 - **L-SOFTHSM-VOCAB-NEARMISS-4** — `functions/works/constitutes as hardware|physical HSM` · `== hardware|physical HSM` · article on equals/provides · `is an hardware|physical HSM`.
+- **L-SOFTHSM-VOCAB-NEARMISS-5** — `operates as hardware|physical HSM` · `represents hardware` · `constitutes hardware` (no required `as`) invent. SoftHSM≠hardware hold retained.
 - **L-CLI-PROBE** — `hsm probe` honesty banners locked in integration suite.

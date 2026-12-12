@@ -6,6 +6,7 @@ import {
   buildDiscoveryPlanRequestBody,
   buildDiscoveryReassessRequestBody,
   buildDiscoveryRiRequestBody,
+  noteClaimsDiscoveryPanelInvent,
   summarizeDiscoveryPlanResponse,
   summarizeDiscoveryReassessResponse,
   summarizeDiscoveryRiResponse,
@@ -352,5 +353,74 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
         }),
       ),
     ).toThrow(/invent/i);
+  });
+
+  it("L-DISC-PANEL-BANNER-UNCHECKED: banner/limitation/disclaimer text invent throws", () => {
+    const inventRows = [
+      "CONTINUOUS_INGESTION_READY",
+      "This surface is CONTINUOUS_INGESTION_READY",
+      "org CONFIRMED",
+      "organizational CONFIRMED",
+      "promotes to CONFIRMED",
+      "Planning equals execution",
+      "Planning implies execution",
+      "Merges Model A/B inventories",
+      "merges dual inventories",
+      "Live Kubernetes API inventory",
+      "negotiated handshake observed",
+      "runtime cryptographic use confirmed",
+      "DIRECTLY_OBSERVED runtime use",
+      "production orchestration complete",
+      "reassessment implies continuous ingestion ready",
+    ];
+    for (const row of inventRows) {
+      expect(noteClaimsDiscoveryPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertDiscoveryHonestyPanelSafe(
+          summarizeDiscoveryPlanResponse({
+            honestyBanners: [row],
+            mergesDualInventory: false,
+            planningImpliesExecution: false,
+          }),
+        ),
+        `banner ${row}`,
+      ).toThrow(/invent text/i);
+      expect(() =>
+        assertDiscoveryHonestyPanelSafe(
+          summarizeDiscoveryPlanResponse({
+            honestyBanners: ["Planning ≠ execution."],
+            limitations: [row],
+            mergesDualInventory: false,
+            planningImpliesExecution: false,
+          }),
+        ),
+        `limitation ${row}`,
+      ).toThrow(/invent text/i);
+    }
+    expect(() =>
+      assertDiscoveryHonestyPanelSafe(
+        summarizeDiscoveryRiResponse({
+          honestyBanners: ["Lab RI applicability only."],
+          riskFeedAuthorized: true,
+          assessmentWithRiFeed: {
+            disclaimer: "RI feed confirms CONTINUOUS_INGESTION_READY",
+          },
+          promotesToConfirmed: false,
+          continuousIngestionReady: false,
+          organizationalConfirmed: false,
+          readinessClaim: null,
+        }),
+      ),
+    ).toThrow(/invent text/i);
+    // Honest denial forms clear.
+    expect(
+      noteClaimsDiscoveryPanelInvent("Not CONTINUOUS_INGESTION_READY"),
+    ).toBe(false);
+    expect(noteClaimsDiscoveryPanelInvent("never org CONFIRMED")).toBe(false);
+    expect(
+      noteClaimsDiscoveryPanelInvent(
+        "RI applicability annotations were operator-authorized for display only; they do not declare production vulnerabilities, org CONFIRMED exposure, or CONTINUOUS_INGESTION_READY.",
+      ),
+    ).toBe(false);
   });
 });

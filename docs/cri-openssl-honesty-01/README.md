@@ -29,6 +29,7 @@
 - **L-OPENSSL-VOCAB-NEARMISS-4** — `serves as…PQC backend` · `utilizing oqsprovider…` · `provides PQ execution` invent + suite locks.
 - **L-OPENSSL-VOCAB-NEARMISS-5** — `serving as…PQC backend` · British `utilises oqsprovider` · plural `provides PQ executions` invent + suite locks.
 - **L-OPENSSL-VOCAB-NEARMISS-6** — imperative/US `utilise|utilizes|utilised|utilized oqsprovider` · `acts/functions as…PQC backend` invent + suite locks.
+- **L-OPENSSL-VOCAB-NEARMISS-7** — `operates/works/constitutes as…PQC backend` · `constitutes the PQC backend` · `employing/utilising oqsprovider` invent + suite locks.
 
 ## Non-claims
 
