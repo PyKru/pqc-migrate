@@ -401,6 +401,40 @@ describe("TLS declared-config honesty (R6)", () => {
     ).toBe(false);
   });
 
+  it("L-TLS-VOCAB-NEARMISS-6: truncated succeed / has-was-finished / these-those", () => {
+    const rows = [
+      "TLS negotiation succeed",
+      "TLS handshake has finished",
+      "TLS handshake has finished successfully",
+      "TLS negotiation has finished",
+      "TLS negotiation has finished successfully",
+      "TLS handshake was finished",
+      "TLS negotiation was finished",
+      "opened these certificate file",
+      "opened those certificate file",
+      "opened these cert file",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsTlsDeclaredInvent(row), row).toBe(true);
+      expect(() =>
+        assertTlsDeclaredHonesty({
+          collectorId: "tls-config",
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsTlsDeclaredInvent("never TLS negotiation succeed"),
+    ).toBe(false);
+    expect(
+      noteClaimsTlsDeclaredInvent("not opened these certificate file"),
+    ).toBe(false);
+    expect(
+      noteClaimsTlsDeclaredInvent("never TLS handshake has finished"),
+    ).toBe(false);
+  });
+
   it("L-TLS-ASSERT-SOFT-OMIT: empty/collector-only surfaces fail closed", () => {
     expect(() => assertTlsDeclaredHonesty({})).toThrow(
       /soft-omits invent flags/i,
