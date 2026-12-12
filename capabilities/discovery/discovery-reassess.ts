@@ -179,7 +179,14 @@ export function noteClaimsDiscoveryReassessInvent(note: string): boolean {
       /\b[Mm]erges?\s+Model\s+A\s*(?:&|and)\s*B\s+inventor(?:y|ies)\b/i,
     ) ||
     // L-REASSESS-VOCAB-INVENT-03: org is CONFIRMED.
-    hasUnnegatedInventMatch(note, /\borg\s+is\s+CONFIRMED\b/i)
+    hasUnnegatedInventMatch(note, /\borg\s+is\s+CONFIRMED\b/i) ||
+    // L-REASSESS-VOCAB-INVENT-04: shall/will be · organization is · equals/got.
+    hasUnnegatedInventMatch(
+      note,
+      /\borg\s+(?:shall|will)\s+be\s+CONFIRMED\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\borganization\s+is\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(note, /\borg\s+(?:equals|got)\s+CONFIRMED\b/i)
   );
 }
 

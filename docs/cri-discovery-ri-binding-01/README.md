@@ -43,6 +43,7 @@ runDiscovery (lab collectors incl. source-code)
 - **L-RI-INVENT-SOT** / **L-RI-VOCAB-INVENT-01** — RI epistemicNotes scanned for READY/CONFIRMED/practical-vuln invent; claim-local clears
 - **L-RI-VOCAB-INVENT-02** — `Merges Model A and|& B inventories` invent+THROW
 - **L-RI-VOCAB-INVENT-03** — `org is CONFIRMED` · `practical exploitability is confirmed` invent+THROW
+- **L-RI-VOCAB-INVENT-04** — `org shall|will be CONFIRMED` · `organization is CONFIRMED` · `practical exploitability got|remains|shall be confirmed`
 
 ## Operator reproduction
 

@@ -361,6 +361,16 @@ export function noteClaimsDiscoveryRiInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bpractical\s+exploitability\s+is\s+confirmed\b/i,
+    ) ||
+    // L-RI-VOCAB-INVENT-04: shall/will be · organization is · got/remains/shall be confirmed.
+    hasUnnegatedInventMatch(
+      note,
+      /\borg\s+(?:shall|will)\s+be\s+CONFIRMED\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\borganization\s+is\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bpractical\s+exploitability\s+(?:got|remains|shall\s+be)\s+confirmed\b/i,
     )
   );
 }

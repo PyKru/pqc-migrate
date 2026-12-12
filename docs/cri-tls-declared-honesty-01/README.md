@@ -26,6 +26,7 @@
 - Near-miss-8 locked (**L-TLS-VOCAB-NEARMISS-8**: `does succeed|finish` · `has got finished` · plural `certificates files`)
 - Near-miss-9 locked (**L-TLS-VOCAB-NEARMISS-9**: `TLS negotiation|handshake will succeed|finish`)
 - Near-miss-10 locked (**L-TLS-VOCAB-NEARMISS-10**: `TLS negotiation|handshake is going to succeed|finish` · `shall succeed|finish`)
+- Near-miss-11 locked (**L-TLS-VOCAB-NEARMISS-11**: `remains successful` · `is about to succeed` · `must succeed` · `will complete`)
 - **L-TLS-ASSERT-SOFT-OMIT** — empty / collector-only assert fails closed; probe requires invent metadata locks explicitly false
 
 ## Non-claims

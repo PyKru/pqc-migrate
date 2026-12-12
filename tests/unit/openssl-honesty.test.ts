@@ -553,6 +553,28 @@ describe("OpenSSL honesty (R10)", () => {
     ).toBe(false);
   });
 
+  it("L-OPENSSL-VOCAB-NEARMISS-12: shall/is going to/remains validated · acts as production", () => {
+    const rows = [
+      "OpenSSL FIPS module shall be validated",
+      "OpenSSL FIPS module is going to be validated",
+      "OpenSSL FIPS module remains validated",
+      "OpenSSL acts as production PQC backend",
+      "OpenSSL acts as the production PQC backend",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+    expect(
+      noteClaimsOpenSslInvent("never OpenSSL FIPS module shall be validated"),
+    ).toBe(false);
+    expect(
+      noteClaimsOpenSslInvent("not OpenSSL acts as production PQC backend"),
+    ).toBe(false);
+  });
+
   it("L-OPENSSL-STRUCTURAL-DENIAL-NEARMISS: no longer/none clear; bare yet invents", () => {
     expect(
       noteClaimsOpenSslInvent(

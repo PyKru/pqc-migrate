@@ -34,6 +34,7 @@
 - **L-OPENSSL-VOCAB-NEARMISS-9** — `OpenSSL FIPS module (is) validated` · `oqsprovider changes (the) dispatch` · `is/equals/runs as (the) production PQC backend` · `default OpenSSL PQ execution (is) enabled` invent + suite locks.
 - **L-OPENSSL-VOCAB-NEARMISS-10** — `OpenSSL FIPS module got|was|has been validated` · `OpenSSL runs as production PQC backend` invent + suite locks.
 - **L-OPENSSL-VOCAB-NEARMISS-11** — `OpenSSL FIPS module will be validated` invent + suite locks.
+- **L-OPENSSL-VOCAB-NEARMISS-12** — `shall|is going to be validated` · `remains validated` · `acts as (the) production PQC backend`.
 
 ## Non-claims
 

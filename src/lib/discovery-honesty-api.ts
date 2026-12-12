@@ -250,6 +250,15 @@ export function noteClaimsDiscoveryApiInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bcontinuous\s+ingestion\s+is\s+already\s+ready\b/i,
+    ) ||
+    // L-API-VOCAB-INVENT-05: still/remains/got/shall be ready · Merges Model A with B.
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+(?:is\s+still|remains|got|shall\s+be)\s+ready\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Mm]erges?\s+Model\s+A\s+with\s+B\s+inventor(?:y|ies)\b/i,
     )
   );
 }

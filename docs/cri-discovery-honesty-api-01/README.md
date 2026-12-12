@@ -19,6 +19,7 @@ Path containment uses `path.relative` boundary checks (not naive `startsWith(cwd
 - **L-API-VOCAB-INVENT-02** — `continuous ingestion ready (now)` · readiness now · `org is CONFIRMED` · `planning =|means execution` · `Merges Model A and B inventories` · `live estate is complete` invent+THROW.
 - **L-API-VOCAB-INVENT-03** — `continuous ingestion is now ready` · `Merges Model A & B inventories` (ampersand) invent+THROW.
 - **L-API-VOCAB-INVENT-04** — `continuous ingestion is already ready` invent+THROW.
+- **L-API-VOCAB-INVENT-05** — `is still|remains|got|shall be ready` · `Merges Model A with B inventories`.
 
 ## Example
 

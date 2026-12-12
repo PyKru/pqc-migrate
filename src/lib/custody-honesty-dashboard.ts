@@ -175,7 +175,14 @@ export function noteClaimsCustodyPanelInvent(note: string): boolean {
     // L-CUSTODY-PANEL-VOCAB-INVENT-03: CYCLE-040 residual GATE has got.
     hasUnnegatedInventMatch(note, /\bGATE\s+has\s+got\s+promoted\b/i) ||
     // L-CUSTODY-PANEL-VOCAB-INVENT-04: GATE will be promoted.
-    hasUnnegatedInventMatch(note, /\bGATE\s+will\s+be\s+promoted\b/i)
+    hasUnnegatedInventMatch(note, /\bGATE\s+will\s+be\s+promoted\b/i) ||
+    // L-CUSTODY-PANEL-VOCAB-INVENT-05: GATE shall/is going to/remains promoted.
+    hasUnnegatedInventMatch(note, /\bGATE\s+shall\s+be\s+promoted\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bGATE\s+is\s+going\s+to\s+be\s+promoted\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bGATE\s+remains\s+promoted\b/i)
   );
 }
 
