@@ -9,6 +9,8 @@
  * algorithmRef/relatedCryptographicAssets) — never private/secret key material.
  * CBOM-EX-013: serialize+parse algorithmProperties implementationPlatform,
  * classicalSecurityLevel, nistQuantumSecurityLevel.
+ * CBOM-EX-017: lock serialize+parse algorithmProperties executionEnvironment +
+ * cryptoFunctions (no invent when absent).
  */
 
 import {
