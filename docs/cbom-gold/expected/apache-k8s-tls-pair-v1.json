@@ -1,0 +1,62 @@
+{
+  "fixtureId": "apache-k8s-tls-pair-v1",
+  "cycleId": "CBOM-EX-012",
+  "scoringPath": "B→wire",
+  "collectorsCovered": ["apache-tls", "kubernetes-tls"],
+  "note": "Wire: configuration → algorithm; certificate → certificate. Score namespaced props + COLLECT-05 slots. Does not invent COLLECT-05 on real-discovery-cbom. Does not invent nginx-tls collector. Not live K8s auth.",
+  "assets": [
+    {
+      "assetId": "apache-ex012",
+      "wireAssetType": "algorithm",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "PARSED_FROM_CONFIGURATION",
+        "pqcmigrate:discoverySources": "apache-tls",
+        "pqcmigrate:observationIds": "obs-apache-0",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "55",
+        "pqcmigrate:algorithm": "TLSv1.3",
+        "pqcmigrate:roles": "tls",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "apache-tls",
+        "pqcmigrate:evidence.0.confidence": "0.6",
+        "pqcmigrate:evidence.0.observationId": "obs-apache-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 1
+    },
+    {
+      "assetId": "k8s-ex012",
+      "wireAssetType": "certificate",
+      "requiredExact": {
+        "pqcmigrate:observationKind": "PARSED_FROM_CONFIGURATION",
+        "pqcmigrate:discoverySources": "kubernetes-tls",
+        "pqcmigrate:observationIds": "obs-k8s-0",
+        "pqcmigrate:quantumClassification": "QUANTUM_VULNERABLE",
+        "pqcmigrate:migrationPriority": "75",
+        "pqcmigrate:algorithm": "RSA-2048",
+        "pqcmigrate:roles": "certificate-authentication",
+        "pqcmigrate:confidencePolicy": "per-evidence-only",
+        "pqcmigrate:evidenceCount": "1",
+        "pqcmigrate:evidence.0.collectorId": "kubernetes-tls",
+        "pqcmigrate:evidence.0.confidence": "0.7",
+        "pqcmigrate:evidence.0.observationId": "obs-k8s-0"
+      },
+      "requiredPresent": [
+        "pqcmigrate:evidence.0.sourceReference",
+        "pqcmigrate:evidence.0.method"
+      ],
+      "forbiddenExact": {
+        "pqcmigrate:relatedAssetIds": "*"
+      },
+      "minEvidenceSlots": 1
+    }
+  ],
+  "globalForbiddenPatterns": ["BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"]
+}

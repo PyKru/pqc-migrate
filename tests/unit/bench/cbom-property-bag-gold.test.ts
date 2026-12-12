@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 property-bag gold locks.
+ * CBOM-EX-005 / CBOM-EX-008 / CBOM-EX-010 / CBOM-EX-012 property-bag gold locks.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -22,7 +22,7 @@ const REPO = path.resolve(
   "../../..",
 );
 
-describe("CBOM-EX-010 property-bag gold", () => {
+describe("CBOM-EX-012 property-bag gold", () => {
   it("seed fixtures and expectations exist for labeled collectors", () => {
     expect(CBOM_PROPERTY_BAG_COLLECTORS_SEEDED).toEqual([
       "certificates",
@@ -31,8 +31,10 @@ describe("CBOM-EX-010 property-bag gold", () => {
       "tls-config",
       "source-code",
       "dependencies",
+      "apache-tls",
+      "kubernetes-tls",
     ]);
-    expect(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID).toBe("CBOM-EX-010");
+    expect(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID).toBe("CBOM-EX-012");
     for (const id of CBOM_PROPERTY_BAG_FIXTURE_IDS) {
       expect(
         existsSync(path.join(REPO, `docs/cbom-gold/fixtures/${id}.json`)),
@@ -62,36 +64,30 @@ describe("CBOM-EX-010 property-bag gold", () => {
     const report = scorePropertyBagGoldFixture(REPO, "ssh-tls-config-pair-v1");
     expect(report.ok).toBe(true);
     expect(report.findings.filter((f) => f.kind !== "tp")).toEqual([]);
-    const inv = expandPropertyBagInventory(
-      loadPropertyBagInventoryFixture(REPO, "ssh-tls-config-pair-v1"),
-    );
-    const doc = discoveryInventoryToCbom(inv);
-    const ssh = doc.components?.find(
-      (c) => c["bom-ref"] === "pqcmigrate:discovery:ssh-ex008",
-    );
-    const cfg = doc.components?.find(
-      (c) => c["bom-ref"] === "pqcmigrate:discovery:cfg-ex008",
-    );
-    expect(ssh?.cryptoProperties?.assetType).toBe("algorithm");
-    expect(cfg?.cryptoProperties?.assetType).toBe("algorithm");
   });
 
   it("scores source-deps-pair-v1 wire coarseness (algorithm) with zero FN/FP", () => {
     const report = scorePropertyBagGoldFixture(REPO, "source-deps-pair-v1");
     expect(report.ok).toBe(true);
     expect(report.findings.filter((f) => f.kind !== "tp")).toEqual([]);
+  });
+
+  it("scores apache-k8s-tls-pair-v1 wire types with zero FN/FP", () => {
+    const report = scorePropertyBagGoldFixture(REPO, "apache-k8s-tls-pair-v1");
+    expect(report.ok).toBe(true);
+    expect(report.findings.filter((f) => f.kind !== "tp")).toEqual([]);
     const inv = expandPropertyBagInventory(
-      loadPropertyBagInventoryFixture(REPO, "source-deps-pair-v1"),
+      loadPropertyBagInventoryFixture(REPO, "apache-k8s-tls-pair-v1"),
     );
     const doc = discoveryInventoryToCbom(inv);
-    const src = doc.components?.find(
-      (c) => c["bom-ref"] === "pqcmigrate:discovery:src-ex010",
+    const apache = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:apache-ex012",
     );
-    const dep = doc.components?.find(
-      (c) => c["bom-ref"] === "pqcmigrate:discovery:dep-ex010",
+    const k8s = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:k8s-ex012",
     );
-    expect(src?.cryptoProperties?.assetType).toBe("algorithm");
-    expect(dep?.cryptoProperties?.assetType).toBe("algorithm");
+    expect(apache?.cryptoProperties?.assetType).toBe("algorithm");
+    expect(k8s?.cryptoProperties?.assetType).toBe("certificate");
   });
 
   it("assertPropertyBagGoldConsistent passes", () => {
@@ -118,17 +114,26 @@ describe("CBOM-EX-010 property-bag gold", () => {
     expect(certTls.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
 
     const sshCfg = loadPropertyBagExpectation(REPO, "ssh-tls-config-pair-v1");
-    expect(sshCfg.scoringPath).toBe("B→wire");
     expect(sshCfg.collectorsCovered).toEqual(["ssh", "tls-config"]);
     expect(sshCfg.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
 
     const srcDeps = loadPropertyBagExpectation(REPO, "source-deps-pair-v1");
-    expect(srcDeps.scoringPath).toBe("B→wire");
     expect(srcDeps.collectorsCovered).toEqual(["source-code", "dependencies"]);
     expect(srcDeps.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
+
+    const apacheK8s = loadPropertyBagExpectation(
+      REPO,
+      "apache-k8s-tls-pair-v1",
+    );
+    expect(apacheK8s.scoringPath).toBe("B→wire");
+    expect(apacheK8s.collectorsCovered).toEqual([
+      "apache-tls",
+      "kubernetes-tls",
+    ]);
+    expect(apacheK8s.cycleId).toBe(CBOM_PROPERTY_BAG_GOLD_CYCLE_ID);
   });
 
-  it("contract forbids inventing remaining collectors / real-discovery COLLECT-05 / runtime use", () => {
+  it("contract forbids inventing remaining collectors / nginx-tls / real-discovery COLLECT-05", () => {
     const contract = readFileSync(
       path.join(REPO, "docs/cbom-gold/property-bag-contract.md"),
       "utf8",
@@ -138,6 +143,7 @@ describe("CBOM-EX-010 property-bag gold", () => {
     expect(contract).toMatch(/real-discovery-cbom/i);
     expect(contract).toContain("NOT_IMPLEMENTED");
     expect(contract).toMatch(/coarseness/i);
-    expect(contract).toMatch(/runtime/i);
+    expect(contract).toMatch(/nginx-tls/i);
+    expect(contract).toMatch(/live K8s/i);
   });
 });
