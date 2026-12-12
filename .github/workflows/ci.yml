@@ -109,6 +109,21 @@ jobs:
       - name: RI ranking + multi-posture + maturity claim verifier
         run: npm run test:enterprise-transform
 
+  # CRI-EXIT5-LAB-ORCH-EVIDENCE-01 — integrated lab orch/recovery honesty
+  # (Exit 5 Not Met; does not close production orchestration gap).
+  exit5-lab-orch:
+    name: Exit-5 lab orch honesty evidence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Lab orch scenario + Exit-5 verifier honesty (non-Met)
+        run: npm run test:exit5-lab-orch
+
   # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
   softhsm-honesty:
     name: SoftHSM software-fixture honesty
