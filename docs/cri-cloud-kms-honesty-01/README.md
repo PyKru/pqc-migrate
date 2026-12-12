@@ -12,6 +12,9 @@
 
 ## Locks
 
-- `assertCloudKmsHonesty` rejects `live:true` / `promotionEligible:true` / `liveServiceVerified:true` on mock/fixture-mock
+- `assertCloudKmsHonesty` rejects `live:true` / `promotionEligible:true` on mock/fixture-mock
+- Rejects `liveServiceVerified:true` on **all** surfaces (mock, LocalStack, aws/live) until an evidenced LIVE-SERVICE-VERIFIED path exists
 - Rejects `gatePromoted:true` and `wholeProductFips1403Claimed:true`
 - Per-note invent checks so shared honesty banners cannot mask co-present LIVE/FIPS/GATE invent
+- Honest `≠` / `!=` / `not` negations are recognized (Unicode `≠` is not word-bounded)
+- IR invent slips rejected: `LocalStack is prod AWS`, `FIPS 140-3 whole-product certified`, `GATE 0.2.0-cloud promoted`

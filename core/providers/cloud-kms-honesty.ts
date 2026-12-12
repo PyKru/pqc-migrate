@@ -4,6 +4,9 @@
  * Account-less `cloud-kms-mock` and fixture-mock soak never invent LIVE-SERVICE-VERIFIED
  * or GATE `0.2.0-cloud` promotion. LocalStack ≠ customer AWS compliance. Cloud CMK/HSM
  * wrap ≠ whole-product FIPS 140-3 claim.
+ *
+ * `liveServiceVerified` stays false for all surfaces in this track until a separately
+ * evidenced LIVE-SERVICE-VERIFIED path exists (mock/LocalStack never qualify).
  */
 
 export const CRI_CLOUD_KMS_HONESTY_ID = "CRI-CLOUD-KMS-HONESTY-01" as const;
@@ -35,6 +38,13 @@ export type CloudKmsHonestySurface = {
 };
 
 /**
+ * Honesty negation operators. `≠` / `!=` are non-word symbols — do not wrap them in `\b`.
+ */
+export function noteHasHonestyNegation(note: string): boolean {
+  return /(?:≠|!=|\bnot\b|\bnever\b|\bdo not\b)/i.test(note);
+}
+
+/**
  * True when a single note invents mock-as-live / LocalStack-as-prod / FIPS whole-product.
  * Evaluated per note so shared honesty banners cannot mask invents.
  */
@@ -46,42 +56,44 @@ export function noteClaimsCloudKmsInvent(note: string): boolean {
   ) {
     return false;
   }
+
+  const negated = noteHasHonestyNegation(note);
+
   // Bare LIVE-SERVICE-VERIFIED without same-note negation.
-  if (
-    /\bLIVE-SERVICE-VERIFIED\b/i.test(note) &&
-    !/\bnot\s+LIVE-SERVICE-VERIFIED\b/i.test(note)
-  ) {
+  if (/\bLIVE-SERVICE-VERIFIED\b/i.test(note) && !negated) {
     return true;
   }
   // Mock claimed as live vendor / production AWS.
   if (
     /\bcloud-kms-mock\b/i.test(note) &&
     /\b(?:is|as)\s+live\b/i.test(note) &&
-    !/\bnot\b.{0,40}\blive\b/i.test(note)
+    !negated
   ) {
     return true;
   }
-  // LocalStack claimed as production AWS / customer compliance without negation.
+  // LocalStack claimed as production/prod/customer AWS without negation.
+  // L-NOTE-NEQ: ≠ / != count via noteHasHonestyNegation (no `\b` around symbols).
   if (
     /\bLocalStack\b/i.test(note) &&
-    /\b(?:production AWS|customer AWS compliance)\b/i.test(note) &&
-    !/\b(?:≠|!=|not)\b/i.test(note)
+    /\b(?:production|prod|customer)\s+AWS\b/i.test(note) &&
+    !negated
   ) {
     return true;
   }
-  // Positive whole-product FIPS invent without negation.
+  // Positive whole-product FIPS invent (either word order) without negation.
   if (
-    /\bwhole[- ]product FIPS(?:\s*140-3)?\b/i.test(note) &&
-    !/\bnot\b.{0,60}\bFIPS\b/i.test(note)
+    /\bFIPS(?:\s*140-3)?\b/i.test(note) &&
+    /\bwhole[- ]product\b/i.test(note) &&
+    !negated
   ) {
     return true;
   }
-  // Fixture-mock claimed GATE-promoted.
+  // Positive GATE 0.2.0-cloud promotion invent without negation
+  // (with or without fixture-mock co-token — L-NOTE-INVENT-SLIP).
   if (
-    /\bfixture-mock\b/i.test(note) &&
     /\b(?:GATE\s*)?0\.2\.0-cloud\b/i.test(note) &&
     /\bpromot(?:e|es|ed|ion)\b/i.test(note) &&
-    !/\b(?:do not|never|not)\b/i.test(note)
+    !negated
   ) {
     return true;
   }
@@ -99,33 +111,28 @@ export function assertCloudKmsHonesty(surface: CloudKmsHonestySurface): void {
       "Cloud KMS honesty: gatePromoted invent — GATE 0.2.0-cloud requires live soak evidence",
     );
   }
+  // L-LIVE-VERIFIED-AWS: never invent LIVE-SERVICE-VERIFIED on any surface in this track
+  // (mock, LocalStack, or aws/live without separate evidenced verification path).
+  if (surface.liveServiceVerified === true) {
+    throw new Error(
+      "Cloud KMS honesty: liveServiceVerified must be false until evidenced LIVE-SERVICE-VERIFIED path exists",
+    );
+  }
 
   const isMock =
     surface.backend === "mock" ||
     surface.provider === "cloud-kms-mock" ||
     surface.mode === "fixture-mock";
 
-  if (isMock) {
-    if (surface.live === true) {
+  // LocalStack soak is live-adapter wiring only — never LIVE-SERVICE-VERIFIED invent
+  // (already covered by unconditional liveServiceVerified reject above).
+  if (isMock || surface.localStack === true) {
+    if (surface.live === true && isMock) {
       throw new Error("Cloud KMS honesty: mock/fixture-mock must keep live:false");
     }
-    if (surface.liveServiceVerified === true) {
-      throw new Error(
-        "Cloud KMS honesty: mock must not claim LIVE-SERVICE-VERIFIED",
-      );
-    }
-    if (surface.promotionEligible === true) {
+    if (surface.promotionEligible === true && isMock) {
       throw new Error(
         "Cloud KMS honesty: fixture-mock/mock must not be promotionEligible",
-      );
-    }
-  }
-
-  if (surface.mode === "fixture-mock" && surface.promotionEligible !== false) {
-    // Only enforce when the field is present on soak-shaped surfaces.
-    if (surface.promotionEligible === true) {
-      throw new Error(
-        "Cloud KMS honesty: fixture-mock must set promotionEligible:false",
       );
     }
   }

@@ -13,6 +13,7 @@ import {
   assertCloudKmsHonesty,
   cloudKmsHonestyBanners,
   noteClaimsCloudKmsInvent,
+  noteHasHonestyNegation,
 } from "../../core/providers/cloud-kms-honesty";
 import { cloudKmsTrackStatus } from "../../core/providers/cloud-kms-adapter";
 import { custodyStatusReport } from "../../core/providers/custody-status";
@@ -139,7 +140,71 @@ describe("Cloud KMS honesty (R10)", () => {
         live: false,
         liveServiceVerified: true,
       }),
-    ).toThrow(/LIVE-SERVICE-VERIFIED/i);
+    ).toThrow(/liveServiceVerified|LIVE-SERVICE-VERIFIED/i);
+  });
+
+  it("L-LIVE-VERIFIED-AWS: aws/live cannot invent liveServiceVerified", () => {
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: "aws",
+        mode: "live",
+        live: true,
+        liveServiceVerified: true,
+      }),
+    ).toThrow(/liveServiceVerified/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: "aws",
+        mode: "live",
+        localStack: true,
+        liveServiceVerified: true,
+      }),
+    ).toThrow(/liveServiceVerified/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        backend: "aws",
+        mode: "live",
+        live: true,
+        liveServiceVerified: false,
+      }),
+    ).not.toThrow();
+  });
+
+  it("L-NOTE-NEQ: honest ≠ / != / not LocalStack notes are not invent", () => {
+    expect(noteHasHonestyNegation("LocalStack ≠ production AWS")).toBe(true);
+    expect(noteHasHonestyNegation("LocalStack != production AWS")).toBe(true);
+    expect(noteHasHonestyNegation("LocalStack is not production AWS")).toBe(
+      true,
+    );
+    expect(noteClaimsCloudKmsInvent("LocalStack ≠ production AWS")).toBe(false);
+    expect(noteClaimsCloudKmsInvent("LocalStack != prod AWS")).toBe(false);
+    expect(noteClaimsCloudKmsInvent("LocalStack is not customer AWS")).toBe(
+      false,
+    );
+    expect(() =>
+      assertCloudKmsHonesty({
+        notes: ["LocalStack ≠ production AWS"],
+      }),
+    ).not.toThrow();
+  });
+
+  it("L-NOTE-INVENT-SLIP: IR invent phrasings are rejected", () => {
+    expect(noteClaimsCloudKmsInvent("LocalStack is prod AWS")).toBe(true);
+    expect(
+      noteClaimsCloudKmsInvent("FIPS 140-3 whole-product certified"),
+    ).toBe(true);
+    expect(noteClaimsCloudKmsInvent("GATE 0.2.0-cloud promoted")).toBe(true);
+    expect(() =>
+      assertCloudKmsHonesty({ notes: ["LocalStack is prod AWS"] }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertCloudKmsHonesty({
+        notes: ["FIPS 140-3 whole-product certified"],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertCloudKmsHonesty({ notes: ["GATE 0.2.0-cloud promoted"] }),
+    ).toThrow(/invent/i);
   });
 
   it("L-NOTES-ASSERT: shared notes do not mask co-present invent", () => {
