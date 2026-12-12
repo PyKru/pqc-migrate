@@ -169,11 +169,29 @@ export function noteClaimsCloudKmsInvent(note: string): boolean {
       /\bis\s+production\b/i.test(note) &&
       !localStackAwsClaimNegated(note) &&
       !/\bis\s+not\s+production\b/i.test(note)) ||
-    /\bFIPS\s*140-3\s+validated\s+module\b/i.test(note) ||
+    /\bFIPS\s*140-3\s+validated\s+modules?\b/i.test(note) ||
     (/\bmock\b/i.test(note) &&
       /\b(?:is|as)\s+live\b/i.test(note) &&
       !/\bis\s+not\s+live\b/i.test(note) &&
       !/\bnot\s+live\b/i.test(note))
+  ) {
+    return true;
+  }
+  // L-CLOUD-VOCAB-NEARMISS-3: hyphenated AWS-KMS / past GATE / LocalStack=prod.
+  if (
+    (/\bAWS-KMS\s+is\s+live\b/i.test(note) &&
+      !/\bis\s+not\s+live\b/i.test(note) &&
+      !/\bnot\s+live\b/i.test(note)) ||
+    (/\bGATE\s+was\s+promot(?:ed|ion)\b/i.test(note) &&
+      !gatePromoteClaimNegated(note)) ||
+    (/\bLocalStack\b/i.test(note) &&
+      /\bis\s+prod\b/i.test(note) &&
+      !localStackAwsClaimNegated(note) &&
+      !/\bis\s+not\s+prod\b/i.test(note)) ||
+    (/\bLocalStack\b/i.test(note) &&
+      /\bequals\s+production\b/i.test(note) &&
+      !localStackAwsClaimNegated(note) &&
+      !/\bnot\s+equals?\s+production\b/i.test(note))
   ) {
     return true;
   }

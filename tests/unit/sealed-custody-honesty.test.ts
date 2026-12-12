@@ -339,6 +339,54 @@ describe("Sealed custody honesty (R10)", () => {
     }
   });
 
+  it("L-SEALED-VOCAB-NEARMISS-3: behaves/== / local-sealed hardware invent", () => {
+    const hsmRows = [
+      "hsm-sealed behaves as hardware",
+      "hsm-sealed equals a hardware",
+      "hsm-sealed == hardware",
+      "sealed custody acts as a hardware",
+    ];
+    for (const row of hsmRows) {
+      expect(noteClaimsSealedCustodyInvent(row, "hsm-sealed"), row).toBe(true);
+      expect(() =>
+        assertSealedCustodyHonesty({
+          kind: "hsm-sealed",
+          hardwareBacked: false,
+          live: false,
+          liveServiceVerified: false,
+          wholeProductFips1403Claimed: false,
+          cloudVendor: false,
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    const localRows = [
+      "local-sealed-kms is hardware",
+      "local-sealed-kms acts as hardware",
+      "local-sealed-kms behaves as hardware",
+      "local-sealed-kms is a hardware HSM",
+    ];
+    for (const row of localRows) {
+      expect(
+        noteClaimsSealedCustodyInvent(row, "local-sealed-kms"),
+        row,
+      ).toBe(true);
+      expect(() =>
+        assertSealedCustodyHonesty({
+          kind: "local-sealed-kms",
+          hardwareBacked: false,
+          live: false,
+          liveServiceVerified: false,
+          wholeProductFips1403Claimed: false,
+          cloudVendor: false,
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+  });
+
   it("L-PANEL-BANNER-SOFTHSM-GAP: panel assert rejects SoftHSM invent banners", () => {
     const inventSoft = summarizeCustodyStatusResponse({
       honestyBanners: ["SoftHSM is hardware"],

@@ -183,4 +183,27 @@ describe("SoftHSM honesty (R10)", () => {
       ).toThrow(/hardware validation/i);
     }
   });
+
+  it("L-SOFTHSM-VOCAB-NEARMISS-4: functions/works/== / article equals invent", () => {
+    const rows = [
+      "SoftHSM functions as hardware",
+      "SoftHSM works as hardware",
+      "SoftHSM constitutes as hardware",
+      "SoftHSM functions as a physical HSM",
+      "SoftHSM == hardware",
+      "SoftHSM == physical HSM",
+      "SoftHSM equals a hardware",
+      "SoftHSM equals a physical HSM",
+      "SoftHSM is an hardware HSM",
+      "SoftHSM is an physical HSM",
+      "SoftHSM provides a hardware",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSoftHsmHardwareInvent(row), row).toBe(true);
+      expect(() =>
+        assertSoftHsmHonesty({ hardwareBacked: false, notes: [row] }),
+        row,
+      ).toThrow(/hardware validation/i);
+    }
+  });
 });

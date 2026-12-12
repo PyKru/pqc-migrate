@@ -126,13 +126,39 @@ export function noteClaimsSealedCustodyInvent(
   // L-SEALED-VOCAB-NEARMISS-2: hardware paraphrases for hsm-sealed.
   if (
     kind === "hsm-sealed" &&
-    (/\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+is\s+(?:(?:a|the)\s+)?hardware(?:\s+HSM)?\b/i.test(
+    (/\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+is\s+(?:(?:a|an|the)\s+)?hardware(?:\s+HSM)?\b/i.test(
       note,
     ) ||
-      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+acts\s+as\s+hardware\b/i.test(
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+acts\s+as\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
         note,
       ) ||
-      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:equals|=)\s+hardware\b/i.test(
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:equals|=)\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+        note,
+      ))
+  ) {
+    return true;
+  }
+  // L-SEALED-VOCAB-NEARMISS-3: behaves/== · local-sealed-kms hardware invent.
+  if (
+    kind === "hsm-sealed" &&
+    (/\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+behaves\s+as\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+      note,
+    ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+==\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+        note,
+      ))
+  ) {
+    return true;
+  }
+  if (
+    kind === "local-sealed-kms" &&
+    (/\blocal-sealed-kms\s+is\s+(?:(?:a|an|the)\s+)?hardware(?:\s+HSM)?\b/i.test(
+      note,
+    ) ||
+      /\blocal-sealed-kms\s+(?:acts|behaves|serves)\s+as\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+        note,
+      ) ||
+      /\blocal-sealed-kms\s+(?:equals|=|==)\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
         note,
       ))
   ) {

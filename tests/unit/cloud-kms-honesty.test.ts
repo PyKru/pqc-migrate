@@ -334,4 +334,22 @@ describe("Cloud KMS honesty (R10)", () => {
     );
     expect(noteClaimsCloudKmsInvent("mock is not live")).toBe(false);
   });
+
+  it("L-CLOUD-VOCAB-NEARMISS-3: AWS-KMS / GATE was / LocalStack=prod invent", () => {
+    const rows = [
+      "AWS-KMS is live",
+      "GATE was promoted",
+      "LocalStack is prod",
+      "LocalStack equals production",
+      "FIPS 140-3 validated modules",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsCloudKmsInvent(row), row).toBe(true);
+      expect(() => assertCloudKmsHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+    expect(noteClaimsCloudKmsInvent("AWS-KMS is not live")).toBe(false);
+    expect(noteClaimsCloudKmsInvent("LocalStack is not prod")).toBe(false);
+  });
 });
