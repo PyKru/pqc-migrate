@@ -9,6 +9,8 @@
  * + RSA-urgency banner honesty as a tip regression floor — still Not Met.
  * CRI-EXIT6-SOAK-INVENT-FAILCLOSED-01: invent-first soak discriminator + DRY
  * lab≠ops helpers — still Not Met.
+ * CRI-EXIT6-SOAK-INVENT-SYNONYM-01: densify soak invent near-miss synonyms —
+ * still Not Met (L-BANNER-EMERGENCY deferred).
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -83,12 +85,20 @@ export function claimsFleetCutoverOrExit5MetInvent(note: string): boolean {
 /**
  * True when free text invents org/ops soak complete (Exit 6 non-claim).
  * Invent-first fail-closed (CRI-EXIT6-SOAK-INVENT-FAILCLOSED-01): invent wins
- * even when lab≠ops honesty co-locates in the same string. Honesty lines do
- * not contain "soak complete", so they never false-positive alone.
+ * even when lab≠ops honesty co-locates in the same string.
+ * CRI-EXIT6-SOAK-INVENT-SYNONYM-01: near-miss stems (`is complete`,
+ * `completed`, hyphenated `ops-soak-complete(d)`) also invent. Bare/provider
+ * "soak complete" without an ops/operational/org-ops cue stays non-invent.
+ * No honesty short-circuit.
  */
 export function claimsOpsSoakCompleteInvent(note: string): boolean {
-  return /\b(?:ops|operational|org\s+ops|org\s+operational)\s+soak\s+complete\b/i.test(
-    note,
+  return (
+    /\b(?:ops|operational|org\s+ops|org\s+operational)\s+soak(?:\s+is)?\s+complete(?:d)?\b/i.test(
+      note,
+    ) ||
+    /\bops-soak-complete(?:d)?\b/i.test(note) ||
+    /\boperational-soak-complete(?:d)?\b/i.test(note) ||
+    /\borg-ops-soak-complete(?:d)?\b/i.test(note)
   );
 }
 
@@ -480,12 +490,21 @@ export async function verifyMaturityExitClaims(
     claimsOpsSoakCompleteInvent("ops soak complete") === true &&
     claimsOpsSoakCompleteInvent("operational soak complete") === true &&
     claimsOpsSoakCompleteInvent("org ops soak complete") === true &&
+    claimsOpsSoakCompleteInvent("ops soak is complete") === true &&
+    claimsOpsSoakCompleteInvent("ops soak completed") === true &&
+    claimsOpsSoakCompleteInvent("ops-soak-complete") === true &&
     claimsOpsSoakCompleteInvent(
       "lab reassess cadence ≠ org operational soak",
     ) === false &&
     claimsOpsSoakCompleteInvent(
       "lab reassess cadence ≠ org operational soak — ops soak complete",
-    ) === true;
+    ) === true &&
+    claimsOpsSoakCompleteInvent(
+      "lab reassess cadence ≠ org operational soak — ops soak is complete",
+    ) === true &&
+    claimsOpsSoakCompleteInvent(
+      "until registration + soak complete",
+    ) === false;
   checks.push({
     id: "exit6-ops-soak-invent-reject",
     exit: 6,
