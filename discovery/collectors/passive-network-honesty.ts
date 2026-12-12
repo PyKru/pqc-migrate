@@ -103,6 +103,15 @@ export function noteClaimsPassiveNetworkInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\b(?:passive\s+)?wire\s+capture\s+(?:stays|becomes)\s+finished\b/i,
+    ) ||
+    // L-PASSIVE-VOCAB-INVENT-07: will remain/proves/turns into/already is complete · will remain/proves/turns into/must be finished.
+    hasUnnegatedInventMatch(
+      note,
+      /\blive\s+capture\s+(?:will\s+remain|proves|turns\s+into|already\s+is)\s+complete\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:passive\s+)?wire\s+capture\s+(?:will\s+remain|proves|turns\s+into|must\s+be)\s+finished\b/i,
     )
   );
 }

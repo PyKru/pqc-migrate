@@ -195,6 +195,15 @@ export function noteClaimsDiscoveryReassessInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\borganization\s+will\s+be\s+CONFIRMED\b/i,
+    ) ||
+    // L-REASSESS-VOCAB-INVENT-06: becomes/stays/proves/will remain · organization remains/stays/must/should.
+    hasUnnegatedInventMatch(
+      note,
+      /\borg\s+(?:becomes|stays|proves|will\s+remain)\s+CONFIRMED\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\borganization\s+(?:remains|stays|must\s+be|should\s+be)\s+CONFIRMED\b/i,
     )
   );
 }

@@ -28,6 +28,7 @@
 - Near-miss-10 locked (**L-TLS-VOCAB-NEARMISS-10**: `TLS negotiation|handshake is going to succeed|finish` · `shall succeed|finish`)
 - Near-miss-11 locked (**L-TLS-VOCAB-NEARMISS-11**: `remains successful` · `is about to succeed` · `must succeed` · `will complete`)
 - Near-miss-12 locked (**L-TLS-VOCAB-NEARMISS-12**: `becomes|stays successful` · `is sure to succeed` · `is guaranteed to succeed` · `will have succeeded`)
+- Near-miss-13 locked (**L-TLS-VOCAB-NEARMISS-13**: `turns into|will remain|proves|must be successful` · `is bound to succeed` · `is certain to succeed` · `shall have succeeded`)
 - **L-TLS-ASSERT-SOFT-OMIT** — empty / collector-only assert fails closed; probe requires invent metadata locks explicitly false
 
 ## Non-claims
