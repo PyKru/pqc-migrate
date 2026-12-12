@@ -1,0 +1,89 @@
+/**
+ * R10 dashboard honesty — map OpenSSL probe HTTP surface into Control Center.
+ * Classical≠PQ / detect≠execute only; no FIPS module invent; no default OpenSSL PQ exec.
+ */
+import {
+  CRI_OPENSSL_HONESTY_ID,
+  noteClaimsOpenSslInvent,
+} from "../../core/providers/openssl-honesty";
+import { ACTIVE_PQC_EXECUTION_BACKEND } from "../../core/providers/execution-backend";
+
+export const OPENSSL_HONESTY_DASHBOARD_ID = CRI_OPENSSL_HONESTY_ID;
+export const OPENSSL_HONESTY_API_PATH = "/api/providers/openssl-probe" as const;
+
+export type OpenSslHonestyPanel = {
+  surface: "openssl-probe";
+  honestyId: string;
+  honestyBanners: string[];
+  pqcBackend: string;
+  fips1403ModuleValidated: boolean;
+  oqsDetectionChangesDispatch: boolean;
+  oqsDetected: boolean;
+  classicalOk: boolean;
+};
+
+export type OpenSslProbeApiResponse = {
+  honestyId?: string;
+  honestyBanners?: string[];
+  probe?: {
+    pqcBackend?: string;
+    fips1403ModuleValidated?: boolean;
+    oqsDetectionChangesDispatch?: boolean;
+    oqsDetected?: boolean;
+    classicalOk?: boolean;
+    honestyBanners?: string[];
+    notes?: string[];
+  };
+  pqcBackend?: string;
+  fips1403ModuleValidated?: boolean;
+  oqsDetectionChangesDispatch?: boolean;
+  oqsDetected?: boolean;
+  classicalOk?: boolean;
+};
+
+export function summarizeOpenSslProbeResponse(
+  data: OpenSslProbeApiResponse,
+): OpenSslHonestyPanel {
+  const probe = data.probe;
+  return {
+    surface: "openssl-probe",
+    honestyId: String(data.honestyId ?? OPENSSL_HONESTY_DASHBOARD_ID),
+    honestyBanners: [
+      ...(data.honestyBanners ?? []),
+      ...(probe?.honestyBanners ?? []),
+    ],
+    pqcBackend: String(
+      data.pqcBackend ?? probe?.pqcBackend ?? ACTIVE_PQC_EXECUTION_BACKEND,
+    ),
+    fips1403ModuleValidated:
+      data.fips1403ModuleValidated === true ||
+      probe?.fips1403ModuleValidated === true,
+    oqsDetectionChangesDispatch:
+      data.oqsDetectionChangesDispatch === true ||
+      probe?.oqsDetectionChangesDispatch === true,
+    oqsDetected:
+      data.oqsDetected === true || probe?.oqsDetected === true,
+    classicalOk: data.classicalOk === true || probe?.classicalOk === true,
+  };
+}
+
+export function assertOpenSslHonestyPanelSafe(panel: OpenSslHonestyPanel): void {
+  if (panel.fips1403ModuleValidated || panel.oqsDetectionChangesDispatch) {
+    throw new Error(
+      "OpenSSL honesty panel invent: fips1403ModuleValidated/oqsDetectionChangesDispatch must be false",
+    );
+  }
+  if (
+    panel.pqcBackend !== ACTIVE_PQC_EXECUTION_BACKEND &&
+    panel.pqcBackend !== "noble-fips-algorithms"
+  ) {
+    throw new Error(
+      `OpenSSL honesty panel invent: unexpected pqcBackend ${panel.pqcBackend}`,
+    );
+  }
+  for (const banner of panel.honestyBanners) {
+    if (noteClaimsOpenSslInvent(banner)) {
+      throw new Error(`OpenSSL honesty panel invent banner: ${banner}`);
+    }
+  }
+}

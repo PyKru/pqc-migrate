@@ -136,6 +136,20 @@ jobs:
       - name: hsm-sealed / local-sealed-kms honesty + custody API
         run: npm run test:sealed-custody-honesty
 
+  # CRI-OPENSSL-HONESTY-01 — R10 OpenSSL classical≠PQ / detect≠execute
+  openssl-honesty:
+    name: OpenSSL classical≠PQ honesty
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: OpenSSL detect≠execute / noble≠FIPS 140-3 honesty locks
+        run: npm run test:openssl-honesty
+
   # CRI-DISCOVERY-REASSESS-01 — R7 local reassessment (no READY)
   discovery-reassess:
     name: Discovery local reassessment

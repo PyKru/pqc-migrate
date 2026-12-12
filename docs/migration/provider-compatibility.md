@@ -108,6 +108,8 @@ npm run cloud-kms:soak-endurance-fixture
 # PQC_CLOUD_KMS_SOAK_ITERATIONS=10 npm run cloud-kms:soak-evidence
 npm run pqc -- hsm probe
 npm run pqc -- openssl probe
+# Honesty lock: CRI-OPENSSL-HONESTY-01 / npm run test:openssl-honesty
+# (classical≠PQ · detect≠execute · noble-fips-algorithms ≠ FIPS 140-3)
 npm run custody:production-check
 ```
 

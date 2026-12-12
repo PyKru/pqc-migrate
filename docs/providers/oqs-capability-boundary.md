@@ -43,7 +43,7 @@ It must **never**:
 | `noble-fips-algorithms` | Legacy alias for the same noble path — **not** a FIPS 140-3 claim |
 | `external-oqs-provider` | Reserved for a **future** registered execution backend — unused for dispatch today |
 
-OpenSSL probe (`probeOpenSsl`) reports `pqcBackend: "noble-post-quantum"` plus `pqcBackendLegacyAlias` and `fips1403ModuleValidated: false`.
+OpenSSL probe (`probeOpenSsl`) reports `pqcBackend: "noble-post-quantum"` plus `pqcBackendLegacyAlias` and `fips1403ModuleValidated: false`. Honesty lock: **CRI-OPENSSL-HONESTY-01** (`npm run test:openssl-honesty`; `GET /api/providers/openssl-probe`).
 
 ---
 

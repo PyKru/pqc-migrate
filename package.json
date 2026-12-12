@@ -104,6 +104,7 @@
     "test:softhsm-honesty": "vitest run tests/unit/softhsm-honesty.test.ts",
     "test:cloud-kms-honesty": "vitest run tests/unit/cloud-kms-honesty.test.ts",
     "test:sealed-custody-honesty": "vitest run tests/unit/sealed-custody-honesty.test.ts",
+    "test:openssl-honesty": "vitest run tests/unit/openssl-honesty.test.ts",
     "test:discovery:conformance": "vitest run tests/unit/discovery-engine/conformance",
     "test:passive-network": "vitest run tests/unit/discovery-engine/passive-network",
     "test:intelligence": "vitest run tests/unit/intelligence",

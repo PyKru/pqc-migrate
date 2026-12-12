@@ -35,6 +35,12 @@ import {
   summarizeCustodyStatusResponse,
   type CustodyHonestyPanel,
 } from "@/lib/custody-honesty-dashboard";
+import {
+  assertOpenSslHonestyPanelSafe,
+  OPENSSL_HONESTY_API_PATH,
+  summarizeOpenSslProbeResponse,
+  type OpenSslHonestyPanel,
+} from "@/lib/openssl-honesty-dashboard";
 
 type MigrationPhase =
   | "rsa-legacy"
@@ -169,6 +175,8 @@ export function ControlCenter() {
     useState<DiscoveryHonestyReassessPanel | null>(null);
   const [custodyHonesty, setCustodyHonesty] =
     useState<CustodyHonestyPanel | null>(null);
+  const [openSslHonesty, setOpenSslHonesty] =
+    useState<OpenSslHonestyPanel | null>(null);
 
   const refresh = useCallback(() => {
     startTransition(async () => {
@@ -302,6 +310,24 @@ export function ControlCenter() {
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Custody honesty failed",
+        );
+      }
+    });
+  };
+
+  const runOpenSslHonesty = () => {
+    startTransition(async () => {
+      try {
+        const data = await api<Parameters<
+          typeof summarizeOpenSslProbeResponse
+        >[0]>(OPENSSL_HONESTY_API_PATH, { method: "GET" });
+        const panel = summarizeOpenSslProbeResponse(data);
+        assertOpenSslHonestyPanelSafe(panel);
+        setOpenSslHonesty(panel);
+        setError(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "OpenSSL honesty failed",
         );
       }
     });
@@ -883,6 +909,13 @@ export function ControlCenter() {
                 >
                   Custody status (honesty)
                 </Button>
+                <Button
+                  variant="outline"
+                  onClick={runOpenSslHonesty}
+                  disabled={pending}
+                >
+                  OpenSSL probe (honesty)
+                </Button>
                 <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
                   Full migration report
                 </Button>
@@ -1007,6 +1040,28 @@ export function ControlCenter() {
                     {String(custodyHonesty.wholeProductFips1403Claimed)} ·
                     autoReplace=
                     {String(custodyHonesty.autoReplaceProductionCerts)}
+                  </p>
+                </div>
+              ) : null}
+              {openSslHonesty ? (
+                <div className="space-y-2 rounded-xl border border-[color-mix(in_oklab,var(--teal)_16%,white)] bg-[var(--mist)] p-4 text-sm text-[var(--ink)]">
+                  <p className="font-medium">OpenSSL probe (R10 honesty)</p>
+                  <ul className="space-y-1 text-[var(--slate-soft)]">
+                    {openSslHonesty.honestyBanners.map((line) => (
+                      <li key={line}>· {line}</li>
+                    ))}
+                  </ul>
+                  <p>
+                    {openSslHonesty.honestyId} · pqcBackend=
+                    {openSslHonesty.pqcBackend} · classicalOk=
+                    {String(openSslHonesty.classicalOk)} · oqsDetected=
+                    {String(openSslHonesty.oqsDetected)}
+                  </p>
+                  <p>
+                    fips1403ModuleValidated=
+                    {String(openSslHonesty.fips1403ModuleValidated)} ·
+                    oqsDetectionChangesDispatch=
+                    {String(openSslHonesty.oqsDetectionChangesDispatch)}
                   </p>
                 </div>
               ) : null}
