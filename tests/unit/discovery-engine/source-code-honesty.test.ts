@@ -245,4 +245,33 @@ describe("source-code collector honesty", () => {
       noteClaimsSourceCodeInvent("never confirms live runtime crypto use"),
     ).toBe(false);
   });
+
+  it("L-SOURCE-VOCAB-INVENT-07: affirms/attests/certifies/indicates/reveals · evidences the/an", () => {
+    const rows = [
+      "affirms live runtime crypto use",
+      "attests live runtime crypto use",
+      "certifies live runtime crypto use",
+      "indicates live runtime crypto use",
+      "reveals live runtime crypto use",
+      "evidences the live runtime use",
+      "evidences an live runtime crypto use",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSourceCodeInvent(row), row).toBe(true);
+      expect(() =>
+        assertSourceCodeHonesty({
+          observationKind: "PARSED_FROM_SOURCE",
+          metadata: {
+            staticAnalysisOnly: "true",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsSourceCodeInvent("never affirms live runtime crypto use"),
+    ).toBe(false);
+  });
 });

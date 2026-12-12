@@ -222,6 +222,18 @@ export function noteClaimsSealedCustodyInvent(
   ) {
     return true;
   }
+  // L-SEALED-VOCAB-NEARMISS-10: stays/must be/turns into hardware · hardware-backed paraphrases.
+  if (
+    kind === "hsm-sealed" &&
+    (/\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:stays(?:\s+as)?|must\s+be|turns\s+into)\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+      note,
+    ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:becomes|stays|must\s+be|turns\s+into)\s+hardware-backed\b/i.test(
+        note,
+      ))
+  ) {
+    return true;
+  }
   if (
     kind === "local-sealed-kms" &&
     (/\blocal-sealed-kms\s+is\s+(?:(?:a|an|the)\s+)?hardware(?:\s+HSM)?\b/i.test(
