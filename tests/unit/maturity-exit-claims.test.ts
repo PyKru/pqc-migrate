@@ -8,6 +8,7 @@
  * CRI-RSA-URGENCY-REPORT-HONESTY-FLOOR-01 — report HTML/CSV tip floor (L-UNIT-ONLY).
  * CRI-RSA-URGENCY-REPORT-FLOOR-HARDEN-01 — unique chrome + coincident fixture.
  * CRI-RSA-URGENCY-HISTORICAL-PLAYBOOK-FLOOR-01 — Wave 3 historical playbook tip floor.
+ * CRI-RSA-URGENCY-CUSTODY-REALISM-FLOOR-01 — Wave 4 custody realism tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -17,9 +18,12 @@ import {
   HISTORICAL_HONESTY,
   buildHistoricalRsaPlaybook,
 } from "../../capabilities/pqc_migration/historical-playbook";
+import { custodyStatusReport } from "../../core/providers/custody-status";
 import type { DiscoveryReport } from "../../migration/discovery";
 import {
   assertAuthzCliMutateHelperPresent,
+  assertCustodyRealismHonesty,
+  assertCustodyRealismHonestyFloor,
   assertExit5LabDocsMetInventClean,
   assertExit6OpsSoakDocsClean,
   assertHistoricalPlaybookHonesty,
@@ -43,6 +47,7 @@ const HONESTY_FLOOR_IDS = [
   "rsa-urgency-banner-honesty",
   "rsa-urgency-report-honesty-floor",
   "rsa-urgency-historical-playbook-honesty",
+  "rsa-urgency-custody-realism-honesty",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -542,6 +547,60 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         honesty: `${HISTORICAL_HONESTY} Exit 6 Met`,
         classifiedFindings: [],
         title: playbook.title,
+      }),
+    ).toBe(false);
+  });
+
+  it("rsa-urgency custody realism honesty pins live SoT and rejects invent seals", () => {
+    expect(assertCustodyRealismHonestyFloor()).toBe(true);
+    const live = custodyStatusReport();
+    expect(assertCustodyRealismHonesty(live)).toBe(true);
+    expect(live.softHsm.hardwareBacked).toBe(false);
+    expect(live.softHsm.role).toBe("fixture");
+    expect(live.certTlsPolicy.autoReplaceProductionCerts).toBe(false);
+    expect(live.fipsPosture.wholeProductFips1403Claimed).toBe(false);
+    expect(live.cloudKms.gatePromoted).toBe(false);
+
+    expect(
+      assertCustodyRealismHonesty({
+        ...live,
+        softHsm: { ...live.softHsm, hardwareBacked: true },
+      }),
+    ).toBe(false);
+    expect(
+      assertCustodyRealismHonesty({
+        ...live,
+        certTlsPolicy: { autoReplaceProductionCerts: true },
+      }),
+    ).toBe(false);
+    expect(
+      assertCustodyRealismHonesty({
+        ...live,
+        fipsPosture: {
+          ...live.fipsPosture,
+          wholeProductFips1403Claimed: true,
+        },
+      }),
+    ).toBe(false);
+    expect(
+      assertCustodyRealismHonesty({
+        ...live,
+        cloudKms: { ...live.cloudKms, gatePromoted: true },
+      }),
+    ).toBe(false);
+    expect(
+      assertCustodyRealismHonesty({
+        ...live,
+        softHsm: {
+          ...live.softHsm,
+          notes: [...live.softHsm.notes, "SoftHSM is hardware"],
+        },
+      }),
+    ).toBe(false);
+    expect(
+      assertCustodyRealismHonesty({
+        ...live,
+        disclaimer: `${live.disclaimer} Exit 5 Met`,
       }),
     ).toBe(false);
   });
