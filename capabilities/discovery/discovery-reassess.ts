@@ -186,7 +186,16 @@ export function noteClaimsDiscoveryReassessInvent(note: string): boolean {
       /\borg\s+(?:shall|will)\s+be\s+CONFIRMED\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\borganization\s+is\s+CONFIRMED\b/i) ||
-    hasUnnegatedInventMatch(note, /\borg\s+(?:equals|got)\s+CONFIRMED\b/i)
+    hasUnnegatedInventMatch(note, /\borg\s+(?:equals|got)\s+CONFIRMED\b/i) ||
+    // L-REASSESS-VOCAB-INVENT-05: remains/must/should/already is · organization will · has been.
+    hasUnnegatedInventMatch(
+      note,
+      /\borg\s+(?:remains|must\s+be|should\s+be|already\s+is|has\s+been)\s+CONFIRMED\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\borganization\s+will\s+be\s+CONFIRMED\b/i,
+    )
   );
 }
 
