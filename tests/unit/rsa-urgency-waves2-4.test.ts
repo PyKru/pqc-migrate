@@ -18,6 +18,11 @@ import {
   buildFoundationReportBundle,
   renderFoundationReport,
 } from "../../core/reporting/discovery-report";
+import {
+  assertHistoricalPlaybookHonesty,
+  claimsFleetCutoverOrExit5MetInvent,
+  claimsOpsSoakCompleteInvent,
+} from "../../core/security-assessment/maturity-exit-claims";
 import { assessMaturity } from "../../engines/risk/maturity";
 import { custodyStatusReport } from "../../core/providers/custody-status";
 import { planTargetMigration } from "../../migration/workflows/targets";
@@ -158,6 +163,7 @@ describe("Waves 2–4 RSA urgency readiness", () => {
     expect(playbook.honesty.toLowerCase()).not.toMatch(
       /\bis rsa-2048 (classically )?broken\b/,
     );
+    expect(assertHistoricalPlaybookHonesty(playbook)).toBe(true);
   });
 
   it("Wave 3+4: foundation report includes destination, playbook appendix, custody", async () => {
@@ -174,6 +180,9 @@ describe("Waves 2–4 RSA urgency readiness", () => {
 
     expect(bundle.migrationPlan.purePqEndState).toContain("ML-KEM-768");
     expect(bundle.historicalPlaybook.title).toMatch(/Break glass/i);
+    expect(assertHistoricalPlaybookHonesty(bundle.historicalPlaybook)).toBe(
+      true,
+    );
     expect(bundle.custody.softHsm.role).toBe("fixture");
     expect(bundle.custody.softHsm.hardwareBacked).toBe(false);
     expect(bundle.custody.certTlsPolicy.autoReplaceProductionCerts).toBe(false);
@@ -182,9 +191,12 @@ describe("Waves 2–4 RSA urgency readiness", () => {
     const html = renderFoundationReport(bundle, "html");
     expect(html).toContain("Pure-PQ destination");
     expect(html).toContain("Break glass while keys still work");
+    expect(html).toContain("Appendix —");
     expect(html).toContain("Custody realism");
     expect(html).toMatch(/does not un-leak past harvests/i);
     expect(html.toLowerCase()).not.toMatch(/\bis rsa-2048 (classically )?broken\b/);
+    expect(claimsOpsSoakCompleteInvent(html)).toBe(false);
+    expect(claimsFleetCutoverOrExit5MetInvent(html)).toBe(false);
   });
 
   it("Wave 4: custody status and target plans stay honest", () => {

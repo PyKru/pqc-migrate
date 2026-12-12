@@ -7,15 +7,23 @@
  * CRI-EXIT5-MET-DENIAL-NEARMISS-01 — denial near-miss strips.
  * CRI-RSA-URGENCY-REPORT-HONESTY-FLOOR-01 — report HTML/CSV tip floor (L-UNIT-ONLY).
  * CRI-RSA-URGENCY-REPORT-FLOOR-HARDEN-01 — unique chrome + coincident fixture.
+ * CRI-RSA-URGENCY-HISTORICAL-PLAYBOOK-FLOOR-01 — Wave 3 historical playbook tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
 import {
+  HISTORICAL_HONESTY,
+  buildHistoricalRsaPlaybook,
+} from "../../capabilities/pqc_migration/historical-playbook";
+import type { DiscoveryReport } from "../../migration/discovery";
+import {
   assertAuthzCliMutateHelperPresent,
   assertExit5LabDocsMetInventClean,
   assertExit6OpsSoakDocsClean,
+  assertHistoricalPlaybookHonesty,
+  assertHistoricalPlaybookHonestyFloor,
   assertRsaUrgencyBannerHonesty,
   assertRsaUrgencyReportHonestyFloor,
   assertRsaUrgencyReportRenderHonesty,
@@ -34,7 +42,28 @@ const HONESTY_FLOOR_IDS = [
   "exit6-ops-soak-docs-clean",
   "rsa-urgency-banner-honesty",
   "rsa-urgency-report-honesty-floor",
+  "rsa-urgency-historical-playbook-honesty",
 ] as const;
+
+function emptyDiscoveryFixture(): DiscoveryReport {
+  return {
+    scannedAt: "1970-01-01T00:00:00.000Z",
+    rootPath: "/test-historical-empty",
+    readOnly: true,
+    dependencies: [],
+    summary: {
+      total: 0,
+      rsaCount: 0,
+      eccCount: 0,
+      tlsHints: 0,
+      highPriority: 0,
+      codeSigning: 0,
+      apiAuth: 0,
+      database: 0,
+      caInfrastructure: 0,
+    },
+  };
+}
 
 describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
   it("passes honesty locks without sealing Exits 5–6 or all-six Met", async () => {
@@ -464,6 +493,56 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
       claimsRsa2048ClassicallyBrokenInvent(
         "This report does not claim RSA-2048 is classically broken today.",
       ),
+    ).toBe(false);
+  });
+
+  it("rsa-urgency historical playbook honesty pins live SoT and rejects invent", () => {
+    expect(assertHistoricalPlaybookHonestyFloor()).toBe(true);
+    expect(
+      assertHistoricalPlaybookHonesty({
+        honesty: HISTORICAL_HONESTY,
+        classifiedFindings: [],
+        title: "Break glass while keys still work",
+      }),
+    ).toBe(true);
+
+    const playbook = buildHistoricalRsaPlaybook(emptyDiscoveryFixture());
+    expect(playbook.honesty).toBe(HISTORICAL_HONESTY);
+    expect(assertHistoricalPlaybookHonesty(playbook)).toBe(true);
+
+    expect(
+      assertHistoricalPlaybookHonesty({
+        honesty: HISTORICAL_HONESTY.replace(
+          /does not un-leak past harvests/gi,
+          "reduces past harvest risk",
+        ),
+        classifiedFindings: [],
+        title: playbook.title,
+      }),
+    ).toBe(false);
+
+    expect(
+      assertHistoricalPlaybookHonesty({
+        honesty: HISTORICAL_HONESTY,
+        classifiedFindings: [{ canMigrateWithMlKemAlone: true }],
+        title: playbook.title,
+      }),
+    ).toBe(false);
+
+    expect(
+      assertHistoricalPlaybookHonesty({
+        honesty: `${HISTORICAL_HONESTY} ops soak is complete`,
+        classifiedFindings: [],
+        title: playbook.title,
+      }),
+    ).toBe(false);
+
+    expect(
+      assertHistoricalPlaybookHonesty({
+        honesty: `${HISTORICAL_HONESTY} Exit 6 Met`,
+        classifiedFindings: [],
+        title: playbook.title,
+      }),
     ).toBe(false);
   });
 });
