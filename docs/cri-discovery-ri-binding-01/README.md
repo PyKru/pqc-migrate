@@ -47,6 +47,7 @@ runDiscovery (lab collectors incl. source-code)
 - **L-RI-VOCAB-INVENT-05** — `org remains|must be|should be|already is CONFIRMED` · `practical exploitability becomes|must be|stays confirmed`
 - **L-RI-VOCAB-INVENT-06** — `org becomes|stays|proves|will remain CONFIRMED` · `organization remains CONFIRMED` · `practical exploitability turns into|will remain|proves|already is confirmed`
 - **L-RI-VOCAB-INVENT-07** — `org turns into|already stays|is sure to be|has become CONFIRMED` · `organization becomes|will remain CONFIRMED` · `practical exploitability ends up|proves to be|will stay|is sure to be confirmed`
+- **L-RI-VOCAB-INVENT-08** — `org ends up|proves to be|will stay|shall remain CONFIRMED` · `organization turns into|has become CONFIRMED` · `practical exploitability comes out|turns out|finishes as|shall stay confirmed`
 
 ## Operator reproduction
 

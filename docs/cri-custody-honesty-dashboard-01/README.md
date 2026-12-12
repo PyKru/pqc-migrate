@@ -17,3 +17,4 @@
 - **L-CUSTODY-PANEL-VOCAB-INVENT-06** — `GATE becomes|stays|proves promoted` · `GATE must get promoted`.
 - **L-CUSTODY-PANEL-VOCAB-INVENT-07** — `GATE turns into|will remain|is sure to be|already stays|has become promoted`.
 - **L-CUSTODY-PANEL-VOCAB-INVENT-08** — `GATE ends up|proves to be|will stay|shall remain|is bound to be promoted`.
+- **L-CUSTODY-PANEL-VOCAB-INVENT-09** — `GATE comes out|turns out|finishes as|shall stay|is destined to be promoted`.

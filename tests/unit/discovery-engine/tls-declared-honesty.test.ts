@@ -705,6 +705,43 @@ describe("TLS declared-config honesty (R6)", () => {
     ).toBe(false);
   });
 
+  it("L-TLS-VOCAB-NEARMISS-15: comes out/turns out/finishes as/shall stay · poised to/primed to · ought to have", () => {
+    const rows = [
+      "TLS negotiation comes out successful",
+      "TLS handshake turns out successful",
+      "TLS negotiation finishes as successful",
+      "TLS handshake shall stay successful",
+      "TLS negotiation is poised to succeed",
+      "TLS handshake is primed to succeed",
+      "TLS negotiation ought to have succeeded",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsTlsDeclaredInvent(row), row).toBe(true);
+      expect(() =>
+        assertTlsDeclaredHonesty({
+          collectorId: "tls-config",
+          observationKind: "PARSED_FROM_CONFIGURATION",
+          metadata: {
+            declaredConfigOnly: "true",
+            negotiatedTlsAsserted: "false",
+            liveK8sApiAsserted: "false",
+            certOrKeyPathsOpened: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "never TLS negotiation comes out successful",
+      ),
+    ).toBe(false);
+    expect(
+      noteClaimsTlsDeclaredInvent("not TLS handshake is primed to succeed"),
+    ).toBe(false);
+  });
+
   it("L-TLS-ASSERT-SOFT-OMIT: empty/collector-only surfaces fail closed", () => {
     expect(() => assertTlsDeclaredHonesty({})).toThrow(
       /soft-omits invent flags/i,

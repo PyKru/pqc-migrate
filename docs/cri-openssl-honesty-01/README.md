@@ -38,6 +38,7 @@
 - **L-OPENSSL-VOCAB-NEARMISS-13** — `becomes|stays|must be validated` · `serves|behaves as (the) production PQC backend`.
 - **L-OPENSSL-VOCAB-NEARMISS-14** — `turns into|will remain|proves|already stays validated` · `turns into|will remain as|counts|qualifies as (the) production PQC backend`.
 - **L-OPENSSL-VOCAB-NEARMISS-15** — `ends up|proves to be|will stay|is sure to be validated` · `ends up as|proves to be|will stay as|is essentially (the) production PQC backend`.
+- **L-OPENSSL-VOCAB-NEARMISS-16** — `comes out|turns out|finishes as|shall stay validated` · `comes out as|turns out as|finishes as|shall stay as (the) production PQC backend`.
 
 ## Non-claims
 

@@ -260,4 +260,36 @@ describe("openssl honesty dashboard panel invent", () => {
       ),
     ).toBe(false);
   });
+
+  it("L-OPENSSL-PANEL-VOCAB-INVENT-09: comes out/turns out/finishes as/shall stay", () => {
+    const rows = [
+      "default OpenSSL PQ execution comes out enabled",
+      "default OpenSSL PQ execution turns out enabled",
+      "default OpenSSL PQ execution finishes as enabled",
+      "default OpenSSL PQ execution shall stay enabled",
+      "OpenSSL FIPS module comes out validated",
+      "OpenSSL FIPS module turns out validated",
+      "OpenSSL FIPS module finishes as validated",
+      "OpenSSL FIPS module shall stay validated",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertOpenSslHonestyPanelSafe(
+          summarizeOpenSslProbeResponse({
+            honestyBanners: [row],
+            pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
+            fips1403ModuleValidated: false,
+            oqsDetectionChangesDispatch: false,
+          }),
+        ),
+        row,
+      ).toThrow(/invent banner/i);
+    }
+    expect(
+      noteClaimsOpenSslPanelInvent(
+        "never default OpenSSL PQ execution shall stay enabled",
+      ),
+    ).toBe(false);
+  });
 });
