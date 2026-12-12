@@ -39,6 +39,9 @@ docs/evidence/cbom-schema/latest-schema-validate.json
 *.key
 *.p12
 *.pfx
+# Secret-safe discovery-lab PKCS#12 cert-bag-only fixtures (openssl -nokeys).
+!examples/discovery-lab/pkcs12/*.p12
+!examples/discovery-lab/pkcs12/*.pfx
 *.db
 *.sqlite
 *.sqlite3

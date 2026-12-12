@@ -1,6 +1,6 @@
 /**
  * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 / CBOM-EX-020 /
- * CBOM-EX-025 / CBOM-EX-029 — Inventory→wire→DTO field-fidelity scorer locks.
+ * CBOM-EX-025 / CBOM-EX-029 / CBOM-EX-031 — Inventory→wire→DTO field-fidelity.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -144,12 +144,12 @@ function inventoryFixture(): DiscoveryRunResult {
   };
 }
 
-describe("CBOM-EX-004/006/015/018/020/025/029 field fidelity", () => {
-  it("scores Inventory→wire→DTO identity + relationship + EX-006/015/018/020/025/029 axes", () => {
+describe("CBOM-EX-004/006/015/018/020/025/029/031 field fidelity", () => {
+  it("scores Inventory→wire→DTO identity + relationship + EX-006/015/018/020/025/029/031 axes", () => {
     const inv = inventoryFixture();
     const report = scoreDiscoveryCbomFieldFidelity(inv);
     expect(report.cycleId).toBe(CBOM_FIELD_FIDELITY_CYCLE_ID);
-    expect(report.cycleId).toBe("CBOM-EX-029");
+    expect(report.cycleId).toBe("CBOM-EX-032");
     expect(report.scoredAssets).toBe(2);
     expect(report.findings.filter((f) => !f.ok)).toEqual([]);
     expect(report.ok).toBe(true);
@@ -527,7 +527,7 @@ describe("CBOM-EX-004/006/015/018/020/025/029 field fidelity", () => {
     expect(svc?.selectedKeyExchangeGroup).toBe("x25519");
 
     const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
-    expect(report.cycleId).toBe("CBOM-EX-029");
+    expect(report.cycleId).toBe("CBOM-EX-032");
     expect(
       report.findings
         .filter(

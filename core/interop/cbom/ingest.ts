@@ -255,6 +255,26 @@ function normalizeCryptoComponent(
   const detectionCategory = p.get("pqcmigrate:detectionCategory");
   const negotiatedKeyExchange = p.get("pqcmigrate:negotiatedKeyExchange");
   const selectedKeyExchangeGroup = p.get("pqcmigrate:selectedKeyExchangeGroup");
+  // CBOM-EX-031: certificate identity / validity / format Wire→DTO — never invent.
+  const cp = crypto.certificateProperties;
+  const subjectName = cp?.subjectName;
+  const issuerName = cp?.issuerName;
+  const notValidBefore = cp?.notValidBefore;
+  const notValidAfter = cp?.notValidAfter;
+  const certificateFormat = cp?.certificateFormat;
+  const certificateSerialNumber = cp?.serialNumber;
+  // CBOM-EX-032: TLS handshake companions + discoverySources — never invent.
+  const offeredKeyExchangeGroups = parseCommaList(
+    p.get("pqcmigrate:offeredKeyExchangeGroups"),
+  );
+  const negotiatedSignatureScheme = p.get(
+    "pqcmigrate:negotiatedSignatureScheme",
+  );
+  const handshakeCompleteness = p.get("pqcmigrate:handshakeCompleteness");
+  const certificatePublicKeyAlgorithm =
+    p.get("pqcmigrate:certificatePublicKeyAlgorithm") ??
+    p.get("pqcmigrate:publicKeyAlgorithm");
+  const discoverySources = parseCommaList(p.get("pqcmigrate:discoverySources"));
 
   return {
     id,
@@ -304,6 +324,19 @@ function normalizeCryptoComponent(
     ...(detectionCategory ? { detectionCategory } : {}),
     ...(negotiatedKeyExchange ? { negotiatedKeyExchange } : {}),
     ...(selectedKeyExchangeGroup ? { selectedKeyExchangeGroup } : {}),
+    ...(subjectName ? { subjectName } : {}),
+    ...(issuerName ? { issuerName } : {}),
+    ...(notValidBefore ? { notValidBefore } : {}),
+    ...(notValidAfter ? { notValidAfter } : {}),
+    ...(certificateFormat ? { certificateFormat } : {}),
+    ...(certificateSerialNumber ? { certificateSerialNumber } : {}),
+    ...(offeredKeyExchangeGroups ? { offeredKeyExchangeGroups } : {}),
+    ...(negotiatedSignatureScheme ? { negotiatedSignatureScheme } : {}),
+    ...(handshakeCompleteness ? { handshakeCompleteness } : {}),
+    ...(certificatePublicKeyAlgorithm
+      ? { certificatePublicKeyAlgorithm }
+      : {}),
+    ...(discoverySources ? { discoverySources } : {}),
   };
 }
 

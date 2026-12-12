@@ -315,6 +315,62 @@ export interface CbomIngestedAsset {
    * Never invented.
    */
   selectedKeyExchangeGroup?: string;
+  /**
+   * From certificateProperties.subjectName when present (CBOM-EX-031).
+   * Never invented — not a Model B reconstruct.
+   */
+  subjectName?: string;
+  /**
+   * From certificateProperties.issuerName when present (CBOM-EX-031).
+   * Never invented.
+   */
+  issuerName?: string;
+  /**
+   * From certificateProperties.notValidBefore when present (CBOM-EX-031).
+   * Never invented.
+   */
+  notValidBefore?: string;
+  /**
+   * From certificateProperties.notValidAfter when present (CBOM-EX-031).
+   * Never invented.
+   */
+  notValidAfter?: string;
+  /**
+   * From certificateProperties.certificateFormat when present (CBOM-EX-031).
+   * Never invented.
+   */
+  certificateFormat?: string;
+  /**
+   * From certificateProperties.serialNumber when present (CBOM-EX-031).
+   * Certificate serial (distinct from BOM serialNumber on provenance).
+   * Never invented.
+   */
+  certificateSerialNumber?: string;
+  /**
+   * From pqcmigrate:offeredKeyExchangeGroups when present (CBOM-EX-032).
+   * Never invented.
+   */
+  offeredKeyExchangeGroups?: string[];
+  /**
+   * From pqcmigrate:negotiatedSignatureScheme when present (CBOM-EX-032).
+   * Never invented.
+   */
+  negotiatedSignatureScheme?: string;
+  /**
+   * From pqcmigrate:handshakeCompleteness when present (CBOM-EX-032).
+   * Never invented.
+   */
+  handshakeCompleteness?: string;
+  /**
+   * From pqcmigrate:certificatePublicKeyAlgorithm (prefer) or
+   * pqcmigrate:publicKeyAlgorithm when present (CBOM-EX-032). Never invented.
+   */
+  certificatePublicKeyAlgorithm?: string;
+  /**
+   * From pqcmigrate:discoverySources when present (CBOM-EX-032).
+   * Never invented.
+   */
+  discoverySources?: string[];
 }
 
 export interface CbomIngestResult {

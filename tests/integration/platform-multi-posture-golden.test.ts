@@ -23,6 +23,7 @@ const GOLDEN_COLLECTORS = [
   "ssh",
   "kubernetes-tls",
   "tls-config",
+  "pkcs12",
 ] as const;
 
 const POSTURES: RiskPosture[] = ["baseline", "elevated", "emergency"];

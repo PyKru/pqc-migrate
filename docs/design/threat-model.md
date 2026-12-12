@@ -176,8 +176,11 @@ Related product moves (still not break claims): pure-PQ destination planning ([`
 | Self-tests / KATs | `npm run pqc -- selftest` / `kats` |
 | Validation suite | `npm run pqc -- validate` |
 | Evidence pack | `npm run evidence` |
+| Maturity-exit honesty (Exits 5–6 stay Not Met) | `npm run diagnose:maturity-exit-claims` / `npm run test:enterprise-transform-02` |
 | Independent review record | `docs/evidence/external/REVIEW.md` |
 | Provenance snapshot | `npm run provenance` |
+
+**Enterprise readiness** means cryptographic semantics, asset identity, evidence, authorization, and operational controls — not SSO/K8s/dashboard/microservice theater. SoftHSM ≠ hardware.
 
 ---
 

@@ -19,6 +19,12 @@
  * parameterSetIdentifier only) Wire→DTO (no invent when omitted / non-numeric).
  * EX-029: scores detectionCategory / negotiatedKeyExchange /
  * selectedKeyExchangeGroup from namespaced wire props (no invent when omitted).
+ * EX-031: scores certificate subjectName / issuerName / notValidBefore /
+ * notValidAfter / certificateFormat / certificateSerialNumber from
+ * certificateProperties (no invent when omitted).
+ * EX-032: scores offeredKeyExchangeGroups / negotiatedSignatureScheme /
+ * handshakeCompleteness / certificatePublicKeyAlgorithm / discoverySources
+ * from namespaced wire props (no invent when omitted).
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
@@ -31,7 +37,7 @@ import type {
 import { discoveryInventoryToCbom } from "./cbom-bridge";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-029" as const;
+export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-032" as const;
 
 export type CbomFieldFidelityAxis =
   | "discoveryAssetId"
@@ -58,6 +64,17 @@ export type CbomFieldFidelityAxis =
   | "detectionCategory"
   | "negotiatedKeyExchange"
   | "selectedKeyExchangeGroup"
+  | "subjectName"
+  | "issuerName"
+  | "notValidBefore"
+  | "notValidAfter"
+  | "certificateFormat"
+  | "certificateSerialNumber"
+  | "offeredKeyExchangeGroups"
+  | "negotiatedSignatureScheme"
+  | "handshakeCompleteness"
+  | "certificatePublicKeyAlgorithm"
+  | "discoverySources"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -480,6 +497,147 @@ function scoreAsset(
       wireSelectedKexGroup === undefined
         ? "wire omits selectedKeyExchangeGroup — DTO must not invent"
         : `dto=${dto.selectedKeyExchangeGroup ?? "∅"} wire=${wireSelectedKexGroup}`,
+  });
+
+  // CBOM-EX-031: certificateProperties identity / validity / format Wire→DTO.
+  const wireCp = wireComponent?.cryptoProperties?.certificateProperties;
+  const certAxes: Array<{
+    axis: CbomFieldFidelityAxis;
+    wire?: string;
+    dto?: string;
+  }> = [
+    {
+      axis: "subjectName",
+      wire: wireCp?.subjectName,
+      dto: dto.subjectName,
+    },
+    {
+      axis: "issuerName",
+      wire: wireCp?.issuerName,
+      dto: dto.issuerName,
+    },
+    {
+      axis: "notValidBefore",
+      wire: wireCp?.notValidBefore,
+      dto: dto.notValidBefore,
+    },
+    {
+      axis: "notValidAfter",
+      wire: wireCp?.notValidAfter,
+      dto: dto.notValidAfter,
+    },
+    {
+      axis: "certificateFormat",
+      wire: wireCp?.certificateFormat,
+      dto: dto.certificateFormat,
+    },
+    {
+      axis: "certificateSerialNumber",
+      wire: wireCp?.serialNumber,
+      dto: dto.certificateSerialNumber,
+    },
+  ];
+  for (const row of certAxes) {
+    findings.push({
+      axis: row.axis,
+      assetId: id,
+      ok:
+        row.wire === undefined
+          ? row.dto === undefined
+          : row.dto === row.wire,
+      detail:
+        row.wire === undefined
+          ? `wire omits ${row.axis} — DTO must not invent`
+          : `dto=${row.dto ?? "∅"} wire=${row.wire}`,
+    });
+  }
+
+  // CBOM-EX-032: TLS handshake companions + discoverySources Wire→DTO.
+  const wireOffered = wireProps.get("pqcmigrate:offeredKeyExchangeGroups");
+  const wireOfferedList = wireOffered
+    ? wireOffered
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .sort()
+    : undefined;
+  findings.push({
+    axis: "offeredKeyExchangeGroups",
+    assetId: id,
+    ok:
+      wireOfferedList === undefined
+        ? dto.offeredKeyExchangeGroups === undefined ||
+          dto.offeredKeyExchangeGroups.length === 0
+        : sortedEq(dto.offeredKeyExchangeGroups, wireOfferedList),
+    detail:
+      wireOfferedList === undefined
+        ? "wire omits offeredKeyExchangeGroups — DTO must not invent"
+        : `dto=${(dto.offeredKeyExchangeGroups ?? []).join(",") || "∅"}`,
+  });
+
+  const wireNegSig = wireProps.get("pqcmigrate:negotiatedSignatureScheme");
+  findings.push({
+    axis: "negotiatedSignatureScheme",
+    assetId: id,
+    ok:
+      wireNegSig === undefined
+        ? dto.negotiatedSignatureScheme === undefined
+        : dto.negotiatedSignatureScheme === wireNegSig,
+    detail:
+      wireNegSig === undefined
+        ? "wire omits negotiatedSignatureScheme — DTO must not invent"
+        : `dto=${dto.negotiatedSignatureScheme ?? "∅"} wire=${wireNegSig}`,
+  });
+
+  const wireHandshake = wireProps.get("pqcmigrate:handshakeCompleteness");
+  findings.push({
+    axis: "handshakeCompleteness",
+    assetId: id,
+    ok:
+      wireHandshake === undefined
+        ? dto.handshakeCompleteness === undefined
+        : dto.handshakeCompleteness === wireHandshake,
+    detail:
+      wireHandshake === undefined
+        ? "wire omits handshakeCompleteness — DTO must not invent"
+        : `dto=${dto.handshakeCompleteness ?? "∅"} wire=${wireHandshake}`,
+  });
+
+  const wireCertPub =
+    wireProps.get("pqcmigrate:certificatePublicKeyAlgorithm") ??
+    wireProps.get("pqcmigrate:publicKeyAlgorithm");
+  findings.push({
+    axis: "certificatePublicKeyAlgorithm",
+    assetId: id,
+    ok:
+      wireCertPub === undefined
+        ? dto.certificatePublicKeyAlgorithm === undefined
+        : dto.certificatePublicKeyAlgorithm === wireCertPub,
+    detail:
+      wireCertPub === undefined
+        ? "wire omits certificatePublicKeyAlgorithm — DTO must not invent"
+        : `dto=${dto.certificatePublicKeyAlgorithm ?? "∅"} wire=${wireCertPub}`,
+  });
+
+  const wireSources = wireProps.get("pqcmigrate:discoverySources");
+  const wireSourcesList = wireSources
+    ? wireSources
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .sort()
+    : undefined;
+  findings.push({
+    axis: "discoverySources",
+    assetId: id,
+    ok:
+      wireSourcesList === undefined
+        ? dto.discoverySources === undefined || dto.discoverySources.length === 0
+        : sortedEq(dto.discoverySources, wireSourcesList),
+    detail:
+      wireSourcesList === undefined
+        ? "wire omits discoverySources — DTO must not invent"
+        : `dto=${(dto.discoverySources ?? []).join(",") || "∅"}`,
   });
 
   const expectedSlots = asset.evidence.length;

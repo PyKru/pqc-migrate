@@ -18,6 +18,8 @@
  * algorithmFamily / ellipticCurve / deprecated curve (no invent when absent).
  * CBOM-EX-027: lock serialize+parse certificate signatureAlgorithmRef /
  * subjectPublicKeyRef (no invent when absent).
+ * CBOM-EX-034: lock serialize+parse protocolProperties type / version /
+ * relatedCryptographicAssets (no invent when absent).
  */
 
 import {

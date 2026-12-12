@@ -33,6 +33,9 @@ This matrix records **what was checked in-repo** and what remains **NE** (not ev
 | `cipherSuites` | Typed; XML serialize+parse round-trip (CBOM-EX-007); JSON emit when inventory has protocol+negotiatedCipher (EX-006, separate PR) | Loss recorded on 1.7→1.6; TLS assessor populate still sparse |
 | `subjectName` / `issuerName` / `notValidBefore` / `notValidAfter` / `certificateFormat` / `certificateFileExtension` | Typed; XML serialize+parse round-trip (CBOM-EX-022); no invent when absent | Subset only — not full CycloneDX XML; discovery sparsely populated |
 | `signatureAlgorithmRef` / `subjectPublicKeyRef` | Typed; XML serialize+parse round-trip (CBOM-EX-027); no invent when absent | Metadata refs only — never private key material; discovery sparsely populated |
+| `subjectName` / `issuerName` / validity / `certificateFormat` / cert `serialNumber` Wire→DTO | Typed ingest + field-fidelity axes (CBOM-EX-031); no invent when absent | Complements XML locks (EX-022); discovery sparsely populated |
+| TLS handshake companions + `discoverySources` Wire→DTO | Typed ingest + field-fidelity axes (CBOM-EX-032); no invent when absent | Complements EX-029 KEX spine |
+| Protocol `type` / `version` / related XML | Serialize+parse round-trip (CBOM-EX-034); no invent when absent | Complements EX-007 cipherSuites |
 | `key-wrap` primitive | Mapped when algorithm name implies wrap | Becomes `other` on 1.6 conversion (lossy) |
 
 ## Holds
