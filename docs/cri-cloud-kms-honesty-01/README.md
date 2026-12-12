@@ -18,3 +18,8 @@
 - Per-note invent checks so shared honesty banners cannot mask co-present LIVE/FIPS/GATE invent
 - Honest claim-local `≠` / `!=` / `not … claim` negations are recognized (Unicode `≠` is not word-bounded); distant `not`/`never`/`do not` elsewhere in the same note cannot mask invent
 - IR invent slips rejected: `LocalStack is prod AWS`, `FIPS 140-3 whole-product certified`, `GATE 0.2.0-cloud promoted`, plus distant-negation masks such as `LIVE-SERVICE-VERIFIED (not a typo)`
+
+## Hygiene (`CRI-R10-CUSTODY-ASSERT-HYGIENE-01`)
+
+- **L-CLOUD-KMS-ASSERT-SOFT-OMIT** — empty / identity-only / missing invent-false locks fail closed.
+- **L-CLI-PROBE** — `kms status` honesty banners locked in integration suite.

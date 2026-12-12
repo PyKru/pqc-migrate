@@ -261,4 +261,23 @@ describe("Sealed custody honesty (R10)", () => {
       noteClaimsCloudKmsInvent("Do not promote to 0.2.0-cloud"),
     ).toBe(false);
   });
+
+  it("L-SEALED-ASSERT-SOFT-OMIT: empty/kind-only surfaces fail closed", () => {
+    expect(() => assertSealedCustodyHonesty({} as never)).toThrow(
+      /soft-omits invent flags/i,
+    );
+    expect(() =>
+      assertSealedCustodyHonesty({ kind: "hsm-sealed" }),
+    ).toThrow(/soft-omits invent flags/i);
+  });
+
+  it("L-PANEL-BANNER-SOFTHSM-GAP: panel assert rejects SoftHSM invent banners", () => {
+    const inventSoft = summarizeCustodyStatusResponse({
+      honestyBanners: ["SoftHSM is hardware"],
+      softHsm: { hardwareBacked: false },
+    });
+    expect(() => assertCustodyHonestyPanelSafe(inventSoft)).toThrow(
+      /invent banner/i,
+    );
+  });
 });

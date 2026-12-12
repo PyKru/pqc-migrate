@@ -15,7 +15,7 @@ export const SOFTHSM_SOFTWARE_FIXTURE_NOTE =
 export const SOFTHSM_ALLOWED_ROLES = ["fixture", "software-fixture"] as const;
 
 export type SoftHsmHonestySurface = {
-  hardwareBacked: boolean;
+  hardwareBacked?: boolean;
   backendClass?: string;
   provider?: string;
   role?: string;
@@ -39,10 +39,13 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
   // SoftHSM (or generic token) claimed as hardware-backed.
   if (/\b(?:is|as)\s+hardware[- ]backed\b/i.test(note)) return true;
   if (/^\s*hardware[- ]backed\s*$/i.test(note)) return true;
-  // Positive "physical HSM validated" without same-note negation.
+  // L-SOFTHSM-VOCAB-NEARMISS
+  if (/\bSoftHSM\s+is\s+hardware\b/i.test(note)) return true;
+  if (/\bFIPS\s+token\s+certified\b/i.test(note)) return true;
+  // Positive physical HSM invent — claim-local negation only (L-SOFTHSM-PHYSICAL-HSM-WINDOW).
   if (
-    /\bphysical HSM validated\b/i.test(note) &&
-    !/\bnot\b.{0,40}\bphysical HSM\b/i.test(note)
+    /\b(?:physical HSM|hardware module)\s+(?:validated|ready)\b/i.test(note) &&
+    !/\bnot\s+(?:a\s+)?(?:physical HSM|hardware module)\b/i.test(note)
   ) {
     return true;
   }
@@ -50,7 +53,17 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
 }
 
 export function assertSoftHsmHonesty(surface: SoftHsmHonestySurface): void {
-  if (surface.hardwareBacked !== false) {
+  const keys = Object.keys(surface) as (keyof SoftHsmHonestySurface)[];
+  // L-SOFTHSM-ASSERT-SOFT-OMIT: empty `{}` must not soft-pass invent locks.
+  if (keys.length === 0) {
+    throw new Error("SoftHSM honesty: empty surface soft-omits invent flags");
+  }
+  const notesOnly = keys.length === 1 && keys[0] === "notes";
+  if (!notesOnly) {
+    if (surface.hardwareBacked !== false) {
+      throw new Error("SoftHSM honesty: hardwareBacked must be false");
+    }
+  } else if (surface.hardwareBacked === true) {
     throw new Error("SoftHSM honesty: hardwareBacked must be false");
   }
   if (surface.backendClass && surface.backendClass.includes("hardware")) {

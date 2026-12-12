@@ -163,6 +163,21 @@ export function noteClaimsCloudKmsInvent(note: string): boolean {
 }
 
 export function assertCloudKmsHonesty(surface: CloudKmsHonestySurface): void {
+  const keys = Object.keys(surface) as (keyof CloudKmsHonestySurface)[];
+  // L-CLOUD-KMS-ASSERT-SOFT-OMIT: empty `{}` must not soft-pass invent locks.
+  if (keys.length === 0) {
+    throw new Error(
+      "Cloud KMS honesty: empty surface soft-omits invent flags",
+    );
+  }
+  const textOnly =
+    keys.every((k) => k === "notes" || k === "honesty") && keys.length > 0;
+  const isMock =
+    surface.backend === "mock" ||
+    surface.provider === "cloud-kms-mock" ||
+    surface.mode === "fixture-mock";
+
+  // Invent-true always fails closed (specific messages).
   if (surface.wholeProductFips1403Claimed === true) {
     throw new Error(
       "Cloud KMS honesty: wholeProductFips1403Claimed must be false",
@@ -173,26 +188,32 @@ export function assertCloudKmsHonesty(surface: CloudKmsHonestySurface): void {
       "Cloud KMS honesty: gatePromoted invent — GATE 0.2.0-cloud requires live soak evidence",
     );
   }
-  // L-LIVE-VERIFIED-AWS: never invent LIVE-SERVICE-VERIFIED on any surface in this track
-  // (mock, LocalStack, or aws/live without separate evidenced verification path).
   if (surface.liveServiceVerified === true) {
     throw new Error(
       "Cloud KMS honesty: liveServiceVerified must be false until evidenced LIVE-SERVICE-VERIFIED path exists",
     );
   }
+  if (isMock && surface.live === true) {
+    throw new Error("Cloud KMS honesty: mock/fixture-mock must keep live:false");
+  }
+  if (isMock && surface.promotionEligible === true) {
+    throw new Error(
+      "Cloud KMS honesty: fixture-mock/mock must not be promotionEligible",
+    );
+  }
 
-  const isMock =
-    surface.backend === "mock" ||
-    surface.provider === "cloud-kms-mock" ||
-    surface.mode === "fixture-mock";
-
-  if (isMock) {
-    if (surface.live === true) {
-      throw new Error("Cloud KMS honesty: mock/fixture-mock must keep live:false");
-    }
-    if (surface.promotionEligible === true) {
+  // Probe/identity surfaces require invent locks explicitly false (not soft-omit).
+  if (!textOnly) {
+    const coreLocksPresent =
+      surface.wholeProductFips1403Claimed === false &&
+      surface.gatePromoted === false &&
+      surface.liveServiceVerified === false;
+    const mockLocksPresent =
+      !isMock ||
+      (surface.live === false && surface.promotionEligible === false);
+    if (!coreLocksPresent || !mockLocksPresent) {
       throw new Error(
-        "Cloud KMS honesty: fixture-mock/mock must not be promotionEligible",
+        "Cloud KMS honesty: probe/identity surface soft-omits invent flags",
       );
     }
   }
