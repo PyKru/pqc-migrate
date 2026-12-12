@@ -13,5 +13,6 @@ Locks: `observationKind=PARSED_FROM_TELEMETRY` only (never `DIRECTLY_OBSERVED`);
 - **L-PASSIVE-VOCAB-INVENT-03** — `live capture complete` · `(passive) wire capture finished` invent+THROW.
 - **L-PASSIVE-VOCAB-INVENT-04** — `live capture is complete` · `(passive) wire capture is finished` invent+THROW.
 - **L-PASSIVE-VOCAB-INVENT-05** — `live capture remains|got|shall be complete` · `(passive) wire capture remains|got finished`.
+- **L-PASSIVE-VOCAB-INVENT-06** — `live capture stays|becomes|must be complete` · `(passive) wire capture stays|becomes finished`.
 
 Does **not** enable live capture/decryption, remotes, JWKS/PKCS12 IR reopen, or claim estate completeness.

@@ -244,6 +244,23 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bTLS\s+(?:negotiation|handshake)\s+will\s+complete(?:\s+successfully)?\b/i,
+    ) ||
+    // L-TLS-VOCAB-NEARMISS-12: becomes/stays successful · sure to/guaranteed · will have succeeded.
+    hasUnnegatedInventMatch(
+      note,
+      /\bTLS\s+(?:negotiation|handshake)\s+(?:becomes|stays)\s+successful\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bTLS\s+(?:negotiation|handshake)\s+is\s+sure\s+to\s+succeed\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bTLS\s+(?:negotiation|handshake)\s+is\s+guaranteed\s+to\s+succeed\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bTLS\s+(?:negotiation|handshake)\s+will\s+have\s+succeeded\b/i,
     )
   ) {
     return true;

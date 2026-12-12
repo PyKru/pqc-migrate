@@ -151,6 +151,15 @@ export function noteClaimsOpenSslPanelInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bOpenSSL\s+FIPS\s+module\s+shall\s+be\s+validated\b/i,
+    ) ||
+    // L-OPENSSL-PANEL-VOCAB-INVENT-06: becomes/stays/remains enabled · becomes/must be validated.
+    hasUnnegatedInventMatch(
+      note,
+      /\bdefault\s+OpenSSL\s+PQ\s+execution\s+(?:becomes|stays|remains)\s+enabled\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+FIPS\s+module\s+(?:becomes|must\s+be)\s+validated\b/i,
     )
   );
 }

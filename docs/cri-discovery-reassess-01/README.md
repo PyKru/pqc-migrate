@@ -24,3 +24,4 @@ Optional `--include-ri` / `includeRi: true` reuses R2 binding; risk feed still r
 - **L-REASSESS-VOCAB-INVENT-02** — `Merges Model A and|& B inventories` invent+THROW.
 - **L-REASSESS-VOCAB-INVENT-03** — `org is CONFIRMED` invent+THROW.
 - **L-REASSESS-VOCAB-INVENT-04** — `org shall|will be CONFIRMED` · `organization is CONFIRMED` · `org equals|got CONFIRMED`.
+- **L-REASSESS-VOCAB-INVENT-05** — `org remains|must be|should be|already is|has been CONFIRMED` · `organization will be CONFIRMED`.

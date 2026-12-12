@@ -14,3 +14,4 @@
 - **L-CUSTODY-PANEL-VOCAB-INVENT-03** — `GATE has got promoted` invent+THROW; claim-local clears.
 - **L-CUSTODY-PANEL-VOCAB-INVENT-04** — `GATE will be promoted` invent+THROW; claim-local clears.
 - **L-CUSTODY-PANEL-VOCAB-INVENT-05** — `GATE shall|is going to be promoted` · `GATE remains promoted`.
+- **L-CUSTODY-PANEL-VOCAB-INVENT-06** — `GATE becomes|stays|proves promoted` · `GATE must get promoted`.

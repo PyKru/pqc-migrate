@@ -14,3 +14,4 @@
 - **L-OPENSSL-PANEL-VOCAB-INVENT-03** — `OpenSSL runs as (the) production PQC backend` · `FIPS module got|was|has been validated`.
 - **L-OPENSSL-PANEL-VOCAB-INVENT-04** — `default OpenSSL PQ execution was enabled` · `FIPS module will be validated`.
 - **L-OPENSSL-PANEL-VOCAB-INVENT-05** — `shall be|is going to be|got enabled` · `FIPS module shall be validated`.
+- **L-OPENSSL-PANEL-VOCAB-INVENT-06** — `becomes|stays|remains enabled` · `FIPS module becomes|must be validated`.

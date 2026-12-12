@@ -182,7 +182,13 @@ export function noteClaimsCustodyPanelInvent(note: string): boolean {
       note,
       /\bGATE\s+is\s+going\s+to\s+be\s+promoted\b/i,
     ) ||
-    hasUnnegatedInventMatch(note, /\bGATE\s+remains\s+promoted\b/i)
+    hasUnnegatedInventMatch(note, /\bGATE\s+remains\s+promoted\b/i) ||
+    // L-CUSTODY-PANEL-VOCAB-INVENT-06: becomes/stays/proves promoted · must get promoted.
+    hasUnnegatedInventMatch(
+      note,
+      /\bGATE\s+(?:becomes|stays|proves)\s+promoted\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bGATE\s+must\s+get\s+promoted\b/i)
   );
 }
 

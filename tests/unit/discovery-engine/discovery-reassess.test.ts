@@ -179,4 +179,25 @@ describe("discovery reassess (R7)", () => {
       noteClaimsDiscoveryReassessInvent("not organization is CONFIRMED"),
     ).toBe(false);
   });
+
+  it("L-REASSESS-VOCAB-INVENT-05: remains/must/should/already is · organization will · has been", () => {
+    const rows = [
+      "org remains CONFIRMED",
+      "org must be CONFIRMED",
+      "org should be CONFIRMED",
+      "org already is CONFIRMED",
+      "organization will be CONFIRMED",
+      "org has been CONFIRMED",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryReassessInvent(row), row).toBe(true);
+      expect(
+        () => assertDiscoveryReassessTexts({ honestyBanners: [row] }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDiscoveryReassessInvent("never org remains CONFIRMED"),
+    ).toBe(false);
+  });
 });
