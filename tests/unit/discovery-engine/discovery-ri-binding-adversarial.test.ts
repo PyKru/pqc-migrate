@@ -10,6 +10,7 @@ import {
   bindDiscoveryInventoryToRiApplicability,
   projectDiscoveryInventoryForRi,
   assertDiscoveryRiProjectionHonesty,
+  noteClaimsDiscoveryRiInvent,
 } from "../../../discovery";
 import { assertNoSilentFamilyApplicable } from "../../../cri";
 import type { DiscoveryRunResult } from "../../../discovery";
@@ -139,6 +140,35 @@ describe("CRI-DISCOVERY-RI-BINDING-01 adversarial", () => {
     expect(() =>
       assertDiscoveryRiBindingHonesty(forged as unknown as typeof result),
     ).toThrow();
+  });
+
+  it("L-RI-INVENT-SOT / L-RI-VOCAB-INVENT-01: READY/CONFIRMED/vuln invent", () => {
+    const rows = [
+      "CONTINUOUS_INGESTION_READY",
+      "org CONFIRMED",
+      "promotes to CONFIRMED",
+      "CONFIRMED by org",
+      "organizationally CONFIRMED",
+      "continuous ingestion ready",
+      "continuous ingestion is ready now",
+      "merges dual inventories",
+      "practical exploitability confirmed",
+      "practical vulnerability confirmed",
+      "production vulnerability declaration",
+      "production vulnerability confirmed",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryRiInvent(row), row).toBe(true);
+    }
+    expect(noteClaimsDiscoveryRiInvent("Not CONTINUOUS_INGESTION_READY")).toBe(
+      false,
+    );
+    expect(noteClaimsDiscoveryRiInvent("not org CONFIRMED")).toBe(false);
+    expect(
+      noteClaimsDiscoveryRiInvent(
+        "ASSERTED_UNVERIFIED lab research — not a vulnerability declaration",
+      ),
+    ).toBe(false);
   });
 
   it("refuses risk feed when authorize token is not YES", async () => {

@@ -8,6 +8,7 @@ export {
   AUTHORIZE_RI_RISK_ANNOTATION_FEED,
   bindDiscoveryInventoryToRiApplicability,
   assertDiscoveryRiBindingHonesty,
+  noteClaimsDiscoveryRiInvent,
 } from "../capabilities/discovery/discovery-ri-bridge";
 export type {
   DiscoveryRiBindingOptions,

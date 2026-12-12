@@ -40,6 +40,7 @@ runDiscovery (lab collectors incl. source-code)
 - JWKS Phase 3 docs reconciliation remains STOPPED
 - SoftHSM ≠ hardware; BENCH-03/04 NOT_AUTHORIZED
 - Model A/B merge forbidden (ADR 0002)
+- **L-RI-INVENT-SOT** / **L-RI-VOCAB-INVENT-01** — RI epistemicNotes scanned for READY/CONFIRMED/practical-vuln invent; claim-local clears
 
 ## Operator reproduction
 

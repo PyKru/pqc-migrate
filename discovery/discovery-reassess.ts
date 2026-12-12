@@ -8,10 +8,13 @@ export {
   DISCOVERY_REASSESS_BANNERS,
   reassessDiscoveryInventory,
   assertDiscoveryReassessHonesty,
+  assertDiscoveryReassessTexts,
+  noteClaimsDiscoveryReassessInvent,
   AUTHORIZE_RI_RISK_ANNOTATION_FEED,
   CONTINUOUS_INGESTION_READY_FORBIDDEN,
 } from "../capabilities/discovery/discovery-reassess";
 export type {
   DiscoveryReassessOptions,
   DiscoveryReassessResult,
+  DiscoveryReassessTextSurface,
 } from "../capabilities/discovery/discovery-reassess";

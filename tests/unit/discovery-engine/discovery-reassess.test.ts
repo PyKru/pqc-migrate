@@ -9,8 +9,11 @@ import {
   runDiscovery,
   reassessDiscoveryInventory,
   assertDiscoveryReassessHonesty,
+  assertDiscoveryReassessTexts,
+  noteClaimsDiscoveryReassessInvent,
   CONTINUOUS_INGESTION_READY_FORBIDDEN,
   CRI_DISCOVERY_REASSESS_ID,
+  DISCOVERY_REASSESS_BANNERS,
 } from "../../../discovery";
 
 const LAB = path.resolve("examples/discovery-lab");
@@ -71,5 +74,54 @@ describe("discovery reassess (R7)", () => {
     expect(result.riBinding?.continuousIngestionReady).toBe(false);
     expect(result.riBinding?.riskFeedAuthorized).toBe(false);
     expect(result.continuousIngestionReady).toBe(false);
+  });
+
+  it("L-REASSESS-INVENT-SOT / L-REASSESS-VOCAB-INVENT-01: READY/CONFIRMED invent", () => {
+    const rows = [
+      "CONTINUOUS_INGESTION_READY",
+      "org CONFIRMED",
+      "promotes to CONFIRMED",
+      "Planning equals execution",
+      "planning means execution",
+      "merges dual inventories",
+      "continuous ingestion ready",
+      "continuous ingestion is ready now",
+      "reassessment implies continuous ingestion ready",
+      "live estate complete",
+      "live estate is complete",
+      "production scale complete",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryReassessInvent(row), row).toBe(true);
+      expect(
+        () => assertDiscoveryReassessTexts({ honestyBanners: [row] }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDiscoveryReassessInvent("Not CONTINUOUS_INGESTION_READY"),
+    ).toBe(false);
+    expect(noteClaimsDiscoveryReassessInvent("not org CONFIRMED")).toBe(false);
+    expect(
+      noteClaimsDiscoveryReassessInvent(DISCOVERY_REASSESS_BANNERS.cadence),
+    ).toBe(false);
+    expect(
+      noteClaimsDiscoveryReassessInvent(
+        DISCOVERY_REASSESS_BANNERS.readyForbidden,
+      ),
+    ).toBe(false);
+    expect(() => assertDiscoveryReassessTexts({})).toThrow(/soft-omits/i);
+    expect(() =>
+      assertDiscoveryReassessTexts({
+        honestyBanners: [
+          DISCOVERY_REASSESS_BANNERS.cadence,
+          DISCOVERY_REASSESS_BANNERS.readyForbidden,
+        ],
+        limitations: [
+          "Does not emit CONTINUOUS_INGESTION_READY",
+          "Not org CONFIRMED; not production scale",
+        ],
+      }),
+    ).not.toThrow();
   });
 });
