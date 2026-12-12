@@ -39,9 +39,9 @@ function hardwareVerifiedNegated(note: string): boolean {
   return /\bnot\s+HARDWARE-VERIFIED\b/i.test(note);
 }
 
-/** hardware-backed invent cleared only by adjacent `not hardware-backed`. */
+/** hardware-backed invent cleared only by adjacent `not (a|the)? hardware-backed`. */
 function hardwareBackedNegated(note: string): boolean {
-  return /\bnot\s+hardware[- ]backed\b/i.test(note);
+  return /\bnot\s+(?:(?:a|the)\s+)?hardware[- ]backed\b/i.test(note);
 }
 
 /**
@@ -93,7 +93,7 @@ export function noteClaimsSealedCustodyInvent(
     return true;
   }
   if (
-    /\b(?:is|as)\s+hardware[- ]backed\b/i.test(note) &&
+    /\b(?:is|as)\s+(?:(?:a|the)\s+)?hardware[- ]backed\b/i.test(note) &&
     !hardwareBackedNegated(note)
   ) {
     return true;
@@ -120,6 +120,21 @@ export function noteClaimsSealedCustodyInvent(
     /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+serves\s+as\s+hardware\b/i.test(
       note,
     )
+  ) {
+    return true;
+  }
+  // L-SEALED-VOCAB-NEARMISS-2: hardware paraphrases for hsm-sealed.
+  if (
+    kind === "hsm-sealed" &&
+    (/\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+is\s+(?:(?:a|the)\s+)?hardware(?:\s+HSM)?\b/i.test(
+      note,
+    ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+acts\s+as\s+hardware\b/i.test(
+        note,
+      ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:equals|=)\s+hardware\b/i.test(
+        note,
+      ))
   ) {
     return true;
   }
@@ -229,7 +244,18 @@ export function assertSealedCustodyHonesty(
     }
   }
   for (const note of surface.notes ?? []) {
-    if (noteClaimsSealedCustodyInvent(note, surface.kind)) {
+    // L-SEALED-NOTES-KIND-SOFT-OMIT: notes without kind evaluate invent against
+    // both sealed kinds so kind-scoped invent cannot soft-pass.
+    const kind =
+      "kind" in surface && surface.kind !== undefined
+        ? surface.kind
+        : undefined;
+    const invent =
+      kind !== undefined
+        ? noteClaimsSealedCustodyInvent(note, kind)
+        : noteClaimsSealedCustodyInvent(note, "hsm-sealed") ||
+          noteClaimsSealedCustodyInvent(note, "local-sealed-kms");
+    if (invent) {
       throw new Error(
         `Sealed custody honesty: notes invent hardware/live/FIPS: ${note}`,
       );

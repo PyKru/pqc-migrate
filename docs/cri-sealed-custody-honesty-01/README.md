@@ -22,4 +22,6 @@
 
 - **L-SEALED-ASSERT-SOFT-OMIT** — empty / kind-only / missing invent-false locks fail closed.
 - **L-SEALED-VOCAB-NEARMISS** — `hsm-sealed is live` · `sealed( custody)? serves as hardware` invent.
+- **L-SEALED-NOTES-KIND-SOFT-OMIT** — notes-only without `kind` evaluates invent against both sealed kinds (cannot soft-pass kind-scoped invent).
+- **L-SEALED-VOCAB-NEARMISS-2** — `hsm-sealed/sealed custody is (a) hardware (HSM)` · `acts as / equals hardware` · article-tolerant hardware-backed.
 - **L-CLI-PROBE** — `custody status` honesty flags locked in integration suite.

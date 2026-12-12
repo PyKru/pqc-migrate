@@ -36,8 +36,10 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
   ) {
     return true;
   }
-  // SoftHSM (or generic token) claimed as hardware-backed.
-  if (/\b(?:is|as)\s+hardware[- ]backed\b/i.test(note)) return true;
+  // SoftHSM (or generic token) claimed as hardware-backed (article-tolerant).
+  if (/\b(?:is|as)\s+(?:(?:a|the)\s+)?hardware[- ]backed\b/i.test(note)) {
+    return true;
+  }
   if (/^\s*hardware[- ]backed\s*$/i.test(note)) return true;
   // L-SOFTHSM-VOCAB-NEARMISS
   if (/\bSoftHSM\s+is\s+hardware\b/i.test(note)) return true;
@@ -49,6 +51,17 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
       note,
     ) ||
     /\bSoftHSM\s+(?:equals|=)\s+physical\s+HSM\b/i.test(note)
+  ) {
+    return true;
+  }
+  // L-SOFTHSM-VOCAB-NEARMISS-3: SoftHSM-as-hardware paraphrases + FIPS token.
+  if (
+    /\bSoftHSM\s+is\s+(?:(?:a|the)\s+)?hardware\s+HSM\b/i.test(note) ||
+    /\bSoftHSM\s+(?:serves|acts|behaves)\s+as\s+hardware\b/i.test(note) ||
+    /\bSoftHSM\s+provides\s+hardware\b/i.test(note) ||
+    /\bSoftHSM\s+(?:equals|=)\s+hardware\b/i.test(note) ||
+    /\btoken\s+is\s+FIPS\s+certified\b/i.test(note) ||
+    /\bFIPS-certified\s+token\b/i.test(note)
   ) {
     return true;
   }

@@ -160,4 +160,27 @@ describe("SoftHSM honesty (R10)", () => {
       noteClaimsSoftHsmHardwareInvent("SoftHSM is not a physical HSM"),
     ).toBe(false);
   });
+
+  it("L-SOFTHSM-VOCAB-NEARMISS-3: SoftHSM-as-hardware paraphrases invent", () => {
+    const rows = [
+      "SoftHSM serves as hardware",
+      "SoftHSM acts as hardware",
+      "SoftHSM behaves as hardware",
+      "SoftHSM equals hardware",
+      "SoftHSM = hardware",
+      "SoftHSM is a hardware HSM",
+      "SoftHSM is the hardware HSM",
+      "SoftHSM is a hardware-backed token",
+      "SoftHSM provides hardware",
+      "token is FIPS certified",
+      "FIPS-certified token",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsSoftHsmHardwareInvent(row), row).toBe(true);
+      expect(() =>
+        assertSoftHsmHonesty({ hardwareBacked: false, notes: [row] }),
+        row,
+      ).toThrow(/hardware validation/i);
+    }
+  });
 });
