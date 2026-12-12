@@ -81,6 +81,7 @@ export async function POST(request: Request) {
       surface: "discovery-reassess",
       honestyBanners: [
         DISCOVERY_HONESTY_BANNERS.reassess,
+        DISCOVERY_HONESTY_BANNERS.tlsDeclared,
         ...result.honestyBanners,
         DISCOVERY_HONESTY_BANNERS.dualInventory,
       ],

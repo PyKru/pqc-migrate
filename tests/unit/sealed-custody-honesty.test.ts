@@ -201,6 +201,19 @@ describe("Sealed custody honesty (R10)", () => {
         "hsm-sealed",
       ),
     ).toBe(false);
+    // L-PHYSICAL-HSM-NOT-WINDOW: loose not…physical HSM no longer clears invent
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "This is not deprecated; physical HSM ready",
+        "hsm-sealed",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsSealedCustodyInvent(
+        "not available: physical HSM ready",
+        "hsm-sealed",
+      ),
+    ).toBe(true);
   });
 
   it("L-PANEL-BANNER-UNCHECKED: panel assert rejects inventing banners and flags", () => {

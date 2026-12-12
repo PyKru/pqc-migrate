@@ -31,6 +31,11 @@ import {
   type CollectorResult,
   type DiscoveryCollector,
 } from "./contract";
+import {
+  assertTlsDeclaredHonesty,
+  tlsDeclaredHonestyMetadata,
+  tlsDeclaredHonestyNotes,
+} from "./tls-declared-honesty";
 
 const YAML_EXT = new Set([".yaml", ".yml", ".json"]);
 
@@ -225,6 +230,7 @@ function parseDecodedCert(
       confidenceBasis: cal.basis,
       notes: [
         ...confidenceNotes(cal),
+        ...tlsDeclaredHonestyNotes("kubernetes-tls"),
         "Parsed kubernetes.io/tls Secret filesystem manifest; tls.crt public material only",
         "Not a live Kubernetes API inventory (ADV-DISC-009 deferred)",
         "tls.key / private-key material never decoded",
@@ -267,19 +273,29 @@ function parseDecodedCert(
         k8sSecretType: "kubernetes.io/tls",
         ...(secretName ? { k8sSecretName: secretName } : {}),
         collectionProfile: "filesystem_k8s_tls",
+        ...tlsDeclaredHonestyMetadata(),
       },
+    });
+
+    const asset = {
+      ...draft,
+      roles: [...draft.roles],
+      evidence: draft.evidence as DiscoveryEvidence[],
+      classificationReasons: [...draft.classificationReasons],
+      discoverySources: [...draft.discoverySources],
+    };
+    assertTlsDeclaredHonesty({
+      collectorId: "kubernetes-tls",
+      discoverySources: asset.discoverySources,
+      observationKind: asset.observationKind,
+      metadata: asset.metadata,
+      notes: asset.evidence.flatMap((e) => e.notes ?? []),
     });
 
     return {
       observationId,
       provisionalId: fp.slice(0, 16),
-      asset: {
-        ...draft,
-        roles: [...draft.roles],
-        evidence: draft.evidence as DiscoveryEvidence[],
-        classificationReasons: [...draft.classificationReasons],
-        discoverySources: [...draft.discoverySources],
-      },
+      asset,
     };
   } catch {
     return null;

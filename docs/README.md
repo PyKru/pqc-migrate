@@ -67,6 +67,7 @@ PQC Migrate keeps a **small repo root** for conventions and normative SoTs. Narr
 | [`cri-discovery-dependencies-honesty-01/`](./cri-discovery-dependencies-honesty-01/) | R6 dependencies collector manifest≠runtime honesty |
 | [`cri-discovery-source-code-honesty-01/`](./cri-discovery-source-code-honesty-01/) | R6 source-code collector static≠runtime honesty |
 | [`cri-discovery-passive-network-honesty-01/`](./cri-discovery-passive-network-honesty-01/) | R6 passive-network telemetry≠live/runtime honesty |
+| [`cri-tls-declared-honesty-01/`](./cri-tls-declared-honesty-01/) | R6 TLS declared-config honesty (`tls-config` / `apache-tls` / `kubernetes-tls`) |
 | [`cri-discovery-reassess-01/`](./cri-discovery-reassess-01/) | R7 local Discovery reassessment — CLI + honesty HTTP/dashboard (no CONTINUOUS_INGESTION_READY) |
 | [`cri-softhsm-honesty-01/`](./cri-softhsm-honesty-01/) | R10 SoftHSM ≠ hardware honesty locks |
 | [`cri-cloud-kms-honesty-01/`](./cri-cloud-kms-honesty-01/) | R10 cloud-kms mock≠live / LocalStack≠prod honesty locks |
