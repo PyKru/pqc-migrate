@@ -260,6 +260,21 @@ export interface CbomIngestedAsset {
    * Never invented — only populated when wire has suites.
    */
   cipherSuiteNames?: string[];
+  /**
+   * From pqcmigrate:quantumClassification when present (CBOM-EX-018).
+   * Never invented — not a Model B reconstruct.
+   */
+  quantumClassification?: string;
+  /**
+   * From pqcmigrate:migrationPriority when present and numeric (CBOM-EX-018).
+   * Never invented.
+   */
+  migrationPriority?: number;
+  /**
+   * From pqcmigrate:roles (comma-separated) when present (CBOM-EX-018).
+   * Never invented.
+   */
+  roles?: string[];
 }
 
 export interface CbomIngestResult {

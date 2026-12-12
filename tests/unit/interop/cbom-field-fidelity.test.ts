@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 — Inventory→wire→DTO field-fidelity scorer locks.
+ * CBOM-EX-004 / CBOM-EX-006 / CBOM-EX-015 / CBOM-EX-018 — Inventory→wire→DTO field-fidelity scorer locks.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -143,12 +143,12 @@ function inventoryFixture(): DiscoveryRunResult {
   };
 }
 
-describe("CBOM-EX-004/006/015 field fidelity", () => {
-  it("scores Inventory→wire→DTO identity + relationship + EX-006/015 axes", () => {
+describe("CBOM-EX-004/006/015/018 field fidelity", () => {
+  it("scores Inventory→wire→DTO identity + relationship + EX-006/015/018 axes", () => {
     const inv = inventoryFixture();
     const report = scoreDiscoveryCbomFieldFidelity(inv);
     expect(report.cycleId).toBe(CBOM_FIELD_FIDELITY_CYCLE_ID);
-    expect(report.cycleId).toBe("CBOM-EX-015");
+    expect(report.cycleId).toBe("CBOM-EX-018");
     expect(report.scoredAssets).toBe(2);
     expect(report.findings.filter((f) => !f.ok)).toEqual([]);
     expect(report.ok).toBe(true);
@@ -167,6 +167,45 @@ describe("CBOM-EX-004/006/015 field fidelity", () => {
     expect(svc?.relatedDiscoveryAssetIds).toEqual(["cert-ex004"]);
     expect(svc?.dependsOnBomRefs).toContain("pqcmigrate:discovery:cert-ex004");
     expect(svc?.fingerprintSha256).toBeUndefined();
+  });
+
+  it("CBOM-EX-018: typed ingest exposes quantumClassification / migrationPriority / roles", () => {
+    const inv = inventoryFixture();
+    const ingested = ingestCbom(discoveryInventoryToCbom(inv));
+    const cert = ingested.assets.find((a) => a.discoveryAssetId === "cert-ex004");
+    expect(cert?.quantumClassification).toBe("QUANTUM_VULNERABLE");
+    expect(cert?.migrationPriority).toBe(80);
+    expect(cert?.roles).toEqual(["certificate-authentication"]);
+    const report = scoreDiscoveryCbomFieldFidelity(inv);
+    expect(
+      report.findings
+        .filter(
+          (f) =>
+            f.axis === "quantumClassification" ||
+            f.axis === "migrationPriority" ||
+            f.axis === "roles",
+        )
+        .every((f) => f.ok),
+    ).toBe(true);
+  });
+
+  it("CBOM-EX-018: does not invent posture props when wire omits them", () => {
+    const inv = inventoryFixture();
+    const doc = discoveryInventoryToCbom(inv);
+    for (const c of doc.components ?? []) {
+      if (!c["bom-ref"]?.startsWith("pqcmigrate:discovery:")) continue;
+      c.properties = (c.properties ?? []).filter(
+        (p) =>
+          p.name !== "pqcmigrate:quantumClassification" &&
+          p.name !== "pqcmigrate:migrationPriority" &&
+          p.name !== "pqcmigrate:roles",
+      );
+    }
+    const ingested = ingestCbom(doc);
+    const cert = ingested.assets.find((a) => a.discoveryAssetId === "cert-ex004");
+    expect(cert?.quantumClassification).toBeUndefined();
+    expect(cert?.migrationPriority).toBeUndefined();
+    expect(cert?.roles).toBeUndefined();
   });
 
   it("does not invent fingerprint when inventory lacks one", () => {

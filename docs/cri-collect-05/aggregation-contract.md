@@ -120,6 +120,8 @@ CBOM-EX-006 closes discovery `dependsOnBomRefs` **bijection** (L-DEPENDS-ON-SCOR
 
 CBOM-EX-015 extends the same scorer with Wire→DTO axes for `algorithmFamily`, `ellipticCurve` (or deprecated `curve`), and `parameterSet` (`parameterSetIdentifier` on wire) — match living bridge emission only; **never invent** when wire `algorithmProperties` omit them. Cycle id **CBOM-EX-015**. Still not Model B reconstruct · not ADR 0002 A/B merge · not JWKS reopen.
 
+CBOM-EX-018 extends typed ingest + field-fidelity for namespaced posture props `pqcmigrate:quantumClassification`, `pqcmigrate:migrationPriority`, and `pqcmigrate:roles` — Wire→DTO only; **never invent** when omitted. Cycle id **CBOM-EX-018**. Still not Model B reconstruct.
+
 ## 8. Schema compatibility analysis (no upgrade shortcut)
 
 | Option | Decision |
