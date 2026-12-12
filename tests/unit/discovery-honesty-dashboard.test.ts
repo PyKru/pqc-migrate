@@ -50,6 +50,25 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
     ).toBe("YES");
   });
 
+  it("L-CC-BUILDER-SOFT-PASSTHRU: soft authorizeRiFeed tokens are omitted", () => {
+    for (const token of ["yes", "Yes", "YEAH", " YES", "true", "1"]) {
+      expect(
+        buildDiscoveryRiRequestBody({ authorizeRiFeed: token }).authorizeRiFeed,
+        `ri ${token}`,
+      ).toBeUndefined();
+      expect(
+        buildDiscoveryReassessRequestBody({
+          includeRi: true,
+          authorizeRiFeed: token,
+        }).authorizeRiFeed,
+        `reassess ${token}`,
+      ).toBeUndefined();
+    }
+    expect(
+      buildDiscoveryRiRequestBody({ authorizeRiFeed: "YES" }).authorizeRiFeed,
+    ).toBe("YES");
+  });
+
   it("L-CC-YES: reassess builder can opt into exact YES with includeRi", () => {
     const defaultReassess = buildDiscoveryReassessRequestBody({
       includeRi: true,
