@@ -1,14 +1,14 @@
-# CRI-DISCOVERY-HONESTY-API-01 — R9 plan/RI honesty HTTP surfaces
+# CRI-DISCOVERY-HONESTY-API-01 — R9/R7 plan/RI/reassess honesty HTTP surfaces
 
 | Field | Value |
 |---|---|
-| Mission | Wire R1/R2 bridges into HTTP API with honesty banners |
-| Endpoints | `POST /api/discovery/plan` · `POST /api/discovery/ri` |
+| Mission | Wire R1/R2/R7 bridges into HTTP API with honesty banners |
+| Endpoints | `POST /api/discovery/plan` · `POST /api/discovery/ri` · `POST /api/discovery/reassess` |
 | Test | `npm run test:discovery-honesty-api` |
 
 ## Non-claims
 
-Planning ≠ execution · ADR 0002 non-merge · no READY · no org CONFIRMED · RI feed requires exact `authorizeRiFeed=YES` (display only; soft tokens rejected) · no remotes.
+Planning ≠ execution · ADR 0002 non-merge · no READY · no org CONFIRMED · RI feed requires exact `authorizeRiFeed=YES` (display only; soft tokens rejected) · local reassess ≠ continuous ingestion · no remotes.
 
 Path containment uses `path.relative` boundary checks (not naive `startsWith(cwd)`), rejecting sibling absolute prefixes.
 
@@ -18,4 +18,8 @@ Path containment uses `path.relative` boundary checks (not naive `startsWith(cwd
 curl -s -X POST http://localhost:3000/api/discovery/plan \
   -H 'content-type: application/json' \
   -d '{"path":"examples/discovery-lab","posture":"baseline"}'
+
+curl -s -X POST http://localhost:3000/api/discovery/reassess \
+  -H 'content-type: application/json' \
+  -d '{"path":"examples/discovery-lab","posture":"baseline","includeRi":true}'
 ```

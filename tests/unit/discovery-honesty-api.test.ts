@@ -1,9 +1,10 @@
 /**
- * R9 — discovery plan / RI honesty HTTP API surfaces.
+ * R9/R7 — discovery plan / RI / reassess honesty HTTP API surfaces.
  */
 import { describe, expect, it } from "vitest";
 import path from "node:path";
 import { POST as planPost } from "../../src/app/api/discovery/plan/route";
+import { POST as reassessPost } from "../../src/app/api/discovery/reassess/route";
 import { POST as riPost } from "../../src/app/api/discovery/ri/route";
 import {
   isPathInsideWorkspace,
@@ -149,6 +150,98 @@ describe("discovery honesty API", () => {
       const body = await res.json();
       expect(body.riskFeedAuthorized).toBe(false);
       expect(body.assessmentWithRiFeed).toBeNull();
+    },
+  );
+
+  it("reassess returns R7 honesty locks without READY invent", async () => {
+    const res = await reassessPost(
+      jsonRequest({ path: "examples/discovery-lab", posture: "baseline" }),
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.apiId).toBe("CRI-DISCOVERY-HONESTY-API-01");
+    expect(body.surface).toBe("discovery-reassess");
+    expect(body.reassessId).toBeTruthy();
+    expect(body.goldenPathId).toBe("CRI-DISCOVERY-PLAN-GOLDEN-PATH-01");
+    expect(body.continuousIngestionReady).toBe(false);
+    expect(body.reassessmentImpliesIngestionReady).toBe(false);
+    expect(body.organizationalConfirmed).toBe(false);
+    expect(body.readinessClaim).toBeNull();
+    expect(body.mergesDualInventory).toBe(false);
+    expect(body.planningImpliesExecution).toBe(false);
+    expect(body.forbiddenReadinessToken).toBe("CONTINUOUS_INGESTION_READY");
+    expect(body.includeRi).toBe(false);
+    expect(body.riBindingId).toBeNull();
+    expect(body.riskFeedAuthorized).toBe(false);
+    expect(body.honestyBanners.join(" ")).toMatch(/Local reassessment/i);
+    expect(body.limitations.join("\n")).toMatch(
+      /Does not emit CONTINUOUS_INGESTION_READY/i,
+    );
+  });
+
+  it("reassess with includeRi keeps feed unauthorized by default", async () => {
+    const res = await reassessPost(
+      jsonRequest({
+        path: "examples/discovery-lab",
+        includeRi: true,
+      }),
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.includeRi).toBe(true);
+    expect(body.riBindingId).toBe("CRI-DISCOVERY-RI-BINDING-01");
+    expect(body.riskFeedAuthorized).toBe(false);
+    expect(body.continuousIngestionReady).toBe(false);
+    expect(body.organizationalConfirmed).toBe(false);
+  });
+
+  it("reassess attaches RI feed only with authorizeRiFeed YES", async () => {
+    const res = await reassessPost(
+      jsonRequest({
+        path: "examples/discovery-lab",
+        includeRi: true,
+        authorizeRiFeed: "YES",
+      }),
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.riskFeedAuthorized).toBe(true);
+    expect(body.continuousIngestionReady).toBe(false);
+    expect(body.reassessmentImpliesIngestionReady).toBe(false);
+  });
+
+  it("reassess fail-closes on unknown collectors", async () => {
+    const res = await reassessPost(
+      jsonRequest({
+        path: "examples/discovery-lab",
+        collectors: ["not-a-real-collector"],
+      }),
+    );
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toMatch(/Unknown collectors/i);
+  });
+
+  it("reassess fail-closes on path escape", async () => {
+    const res = await reassessPost(jsonRequest({ path: "../outside" }));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toMatch(/inside the workspace/i);
+  });
+
+  it.each(["yes", "Yes", "YEAH", " YES"])(
+    "reassess rejects soft authorizeRiFeed token %j (L-GATE-NEG-TEST)",
+    async (token) => {
+      const res = await reassessPost(
+        jsonRequest({
+          path: "examples/discovery-lab",
+          includeRi: true,
+          authorizeRiFeed: token,
+        }),
+      );
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.riskFeedAuthorized).toBe(false);
     },
   );
 });

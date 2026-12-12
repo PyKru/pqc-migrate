@@ -19,11 +19,14 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   assertDiscoveryHonestyPanelSafe,
   buildDiscoveryPlanRequestBody,
+  buildDiscoveryReassessRequestBody,
   buildDiscoveryRiRequestBody,
   DISCOVERY_HONESTY_DASHBOARD_PATH,
   summarizeDiscoveryPlanResponse,
+  summarizeDiscoveryReassessResponse,
   summarizeDiscoveryRiResponse,
   type DiscoveryHonestyPlanPanel,
+  type DiscoveryHonestyReassessPanel,
   type DiscoveryHonestyRiPanel,
 } from "@/lib/discovery-honesty-dashboard";
 
@@ -156,6 +159,8 @@ export function ControlCenter() {
   const [riHonesty, setRiHonesty] = useState<DiscoveryHonestyRiPanel | null>(
     null,
   );
+  const [reassessHonesty, setReassessHonesty] =
+    useState<DiscoveryHonestyReassessPanel | null>(null);
 
   const refresh = useCallback(() => {
     startTransition(async () => {
@@ -246,6 +251,31 @@ export function ControlCenter() {
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Discovery RI honesty failed",
+        );
+      }
+    });
+  };
+
+  const runDiscoveryReassessHonesty = () => {
+    startTransition(async () => {
+      try {
+        const data = await api<Parameters<
+          typeof summarizeDiscoveryReassessResponse
+        >[0]>("/api/discovery/reassess", {
+          method: "POST",
+          body: JSON.stringify(
+            buildDiscoveryReassessRequestBody({ includeRi: true }),
+          ),
+        });
+        const panel = summarizeDiscoveryReassessResponse(data);
+        assertDiscoveryHonestyPanelSafe(panel);
+        setReassessHonesty(panel);
+        setError(null);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Discovery reassess honesty failed",
         );
       }
     });
@@ -813,6 +843,13 @@ export function ControlCenter() {
                 >
                   Discovery RI (honesty)
                 </Button>
+                <Button
+                  variant="outline"
+                  onClick={runDiscoveryReassessHonesty}
+                  disabled={pending}
+                >
+                  Discovery reassess (honesty)
+                </Button>
                 <Button variant="outline" onClick={runPhaseReport} disabled={pending}>
                   Full migration report
                 </Button>
@@ -873,6 +910,37 @@ export function ControlCenter() {
                   </p>
                   <ul className="space-y-1 text-xs text-[var(--slate-soft)]">
                     {riHonesty.limitations.map((line) => (
+                      <li key={line}>· {line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {reassessHonesty ? (
+                <div className="space-y-2 rounded-xl border border-[color-mix(in_oklab,var(--teal)_16%,white)] bg-[var(--mist)] p-4 text-sm text-[var(--ink)]">
+                  <p className="font-medium">Discovery reassess (R7 honesty)</p>
+                  <ul className="space-y-1 text-[var(--slate-soft)]">
+                    {reassessHonesty.honestyBanners.map((line) => (
+                      <li key={line}>· {line}</li>
+                    ))}
+                  </ul>
+                  <p>
+                    {reassessHonesty.reassessId} · {reassessHonesty.goldenPathId}{" "}
+                    · assets {reassessHonesty.assetCount} / correlated{" "}
+                    {reassessHonesty.correlatedAssetCount} / waves{" "}
+                    {reassessHonesty.planWaveCount}
+                  </p>
+                  <p>
+                    includeRi={String(reassessHonesty.includeRi)} · riBindingId=
+                    {String(reassessHonesty.riBindingId)} · riskFeedAuthorized=
+                    {String(reassessHonesty.riskFeedAuthorized)} (exact YES only)
+                    · continuousIngestionReady=
+                    {String(reassessHonesty.continuousIngestionReady)} ·
+                    reassessmentImpliesIngestionReady=
+                    {String(reassessHonesty.reassessmentImpliesIngestionReady)} ·
+                    forbidden={reassessHonesty.forbiddenReadinessToken}
+                  </p>
+                  <ul className="space-y-1 text-xs text-[var(--slate-soft)]">
+                    {reassessHonesty.limitations.map((line) => (
                       <li key={line}>· {line}</li>
                     ))}
                   </ul>

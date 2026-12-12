@@ -1,5 +1,5 @@
 /**
- * R9 dashboard honesty helpers — map plan/RI HTTP surfaces into Control Center panels.
+ * R9/R7 dashboard honesty helpers — map plan/RI/reassess HTTP surfaces into Control Center panels.
  * Local fixture UX only; no remotes; no READY/CONFIRMED invent.
  */
 export const DISCOVERY_HONESTY_DASHBOARD_ID =
@@ -38,6 +38,27 @@ export type DiscoveryHonestyRiPanel = {
   goldenPathId: string | null;
 };
 
+export type DiscoveryHonestyReassessPanel = {
+  surface: "discovery-reassess";
+  honestyBanners: string[];
+  limitations: string[];
+  reassessId: string;
+  goldenPathId: string;
+  assetCount: number;
+  correlatedAssetCount: number;
+  planWaveCount: number;
+  includeRi: boolean;
+  riBindingId: string | null;
+  riskFeedAuthorized: boolean;
+  continuousIngestionReady: boolean;
+  reassessmentImpliesIngestionReady: boolean;
+  organizationalConfirmed: boolean;
+  readinessClaim: string | null;
+  mergesDualInventory: boolean;
+  planningImpliesExecution: boolean;
+  forbiddenReadinessToken: string;
+};
+
 export type DiscoveryPlanApiResponse = {
   surface?: string;
   honestyBanners?: string[];
@@ -68,6 +89,27 @@ export type DiscoveryRiApiResponse = {
   goldenPathId?: string | null;
 };
 
+export type DiscoveryReassessApiResponse = {
+  surface?: string;
+  honestyBanners?: string[];
+  limitations?: string[];
+  reassessId?: string;
+  goldenPathId?: string;
+  inventoryAssetCount?: number;
+  correlatedAssetIds?: string[];
+  planWaveCount?: number;
+  includeRi?: boolean;
+  riBindingId?: string | null;
+  riskFeedAuthorized?: boolean;
+  continuousIngestionReady?: boolean;
+  reassessmentImpliesIngestionReady?: boolean;
+  organizationalConfirmed?: boolean;
+  readinessClaim?: string | null;
+  mergesDualInventory?: boolean;
+  planningImpliesExecution?: boolean;
+  forbiddenReadinessToken?: string;
+};
+
 export function buildDiscoveryPlanRequestBody(options?: {
   path?: string;
   posture?: string;
@@ -94,6 +136,33 @@ export function buildDiscoveryRiRequestBody(options?: {
   } = {
     path: options?.path ?? DISCOVERY_HONESTY_DASHBOARD_PATH,
     posture: options?.posture ?? "baseline",
+  };
+  if (options?.authorizeRiFeed !== undefined) {
+    body.authorizeRiFeed = options.authorizeRiFeed;
+  }
+  return body;
+}
+
+export function buildDiscoveryReassessRequestBody(options?: {
+  path?: string;
+  posture?: string;
+  includeRi?: boolean;
+  authorizeRiFeed?: string;
+}): {
+  path: string;
+  posture: string;
+  includeRi: boolean;
+  authorizeRiFeed?: string;
+} {
+  const body: {
+    path: string;
+    posture: string;
+    includeRi: boolean;
+    authorizeRiFeed?: string;
+  } = {
+    path: options?.path ?? DISCOVERY_HONESTY_DASHBOARD_PATH,
+    posture: options?.posture ?? "baseline",
+    includeRi: options?.includeRi === true,
   };
   if (options?.authorizeRiFeed !== undefined) {
     body.authorizeRiFeed = options.authorizeRiFeed;
@@ -142,14 +211,63 @@ export function summarizeDiscoveryRiResponse(
   };
 }
 
+export function summarizeDiscoveryReassessResponse(
+  data: DiscoveryReassessApiResponse,
+): DiscoveryHonestyReassessPanel {
+  return {
+    surface: "discovery-reassess",
+    honestyBanners: [...(data.honestyBanners ?? [])],
+    limitations: [...(data.limitations ?? [])],
+    reassessId: String(data.reassessId ?? ""),
+    goldenPathId: String(data.goldenPathId ?? ""),
+    assetCount: Number(data.inventoryAssetCount ?? 0),
+    correlatedAssetCount: Array.isArray(data.correlatedAssetIds)
+      ? data.correlatedAssetIds.length
+      : 0,
+    planWaveCount: Number(data.planWaveCount ?? 0),
+    includeRi: data.includeRi === true,
+    riBindingId: data.riBindingId ?? null,
+    riskFeedAuthorized: data.riskFeedAuthorized === true,
+    continuousIngestionReady: data.continuousIngestionReady === true,
+    reassessmentImpliesIngestionReady:
+      data.reassessmentImpliesIngestionReady === true,
+    organizationalConfirmed: data.organizationalConfirmed === true,
+    readinessClaim:
+      data.readinessClaim === undefined ? null : data.readinessClaim,
+    mergesDualInventory: data.mergesDualInventory === true,
+    planningImpliesExecution: data.planningImpliesExecution === true,
+    forbiddenReadinessToken: String(
+      data.forbiddenReadinessToken ?? "CONTINUOUS_INGESTION_READY",
+    ),
+  };
+}
+
 /** Fail-closed: honesty panel must never imply READY / org CONFIRMED. */
 export function assertDiscoveryHonestyPanelSafe(
-  panel: DiscoveryHonestyPlanPanel | DiscoveryHonestyRiPanel,
+  panel:
+    | DiscoveryHonestyPlanPanel
+    | DiscoveryHonestyRiPanel
+    | DiscoveryHonestyReassessPanel,
 ): void {
   if (panel.surface === "discovery-plan") {
     if (panel.mergesDualInventory || panel.planningImpliesExecution) {
       throw new Error(
         "Honesty panel invent: planning must not merge inventories or imply execution",
+      );
+    }
+    return;
+  }
+  if (panel.surface === "discovery-reassess") {
+    if (
+      panel.continuousIngestionReady ||
+      panel.reassessmentImpliesIngestionReady ||
+      panel.organizationalConfirmed ||
+      panel.readinessClaim != null ||
+      panel.mergesDualInventory ||
+      panel.planningImpliesExecution
+    ) {
+      throw new Error(
+        "Honesty panel invent: reassess must not claim READY/CONFIRMED/execution",
       );
     }
     return;
