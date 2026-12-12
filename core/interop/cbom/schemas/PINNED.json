@@ -1,11 +1,18 @@
 {
-  "source": "https://github.com/CycloneDX/specification/tree/1.6/schema",
-  "specVersion": "1.6",
+  "source": "https://github.com/CycloneDX/specification/tree/1.7.2/schema",
+  "specVersion": "1.7",
+  "schemaPin": "1.7.2",
+  "supportedSpecVersions": ["1.6", "1.7"],
   "files": [
     "bom-1.6.schema.json",
+    "bom-1.7.schema.json",
+    "cryptography-defs.schema.json",
+    "cryptography-defs.json",
+    "bom-1.6.xsd",
+    "bom-1.7.xsd",
     "spdx.schema.json",
     "jsf-0.82.schema.json"
   ],
   "license": "Apache-2.0",
-  "note": "Pinned for offline authoritative CBOM JSON Schema validation (ADV-DISC-008). Not BENCH-04."
+  "note": "Pinned for offline authoritative CBOM JSON/XML Schema validation (ADV-DISC-008 + CRI-CBOM-017). Dual 1.6 + 1.7 (schema patch 1.7.2). Not BENCH-04 tip honesty land."
 }

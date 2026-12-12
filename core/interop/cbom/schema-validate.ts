@@ -1,6 +1,7 @@
 /**
- * Authoritative CycloneDX 1.6 JSON Schema validation (ADV-DISC-008).
+ * Authoritative CycloneDX JSON Schema validation (ADV-DISC-008).
  * Uses pinned official schemas under ./schemas/ — offline, CI-safe.
+ * Supports CycloneDX 1.6 and 1.7 (schema pin 1.7.2).
  * Distinct from structural validateCbomDocument (local subset).
  * Not BENCH-04 workloads.
  */
@@ -8,21 +9,39 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import Ajv, { type ErrorObject, type ValidateFunction } from "ajv";
 import addFormats from "ajv-formats";
-import type { CbomValidationIssue, CbomValidationResult } from "./types";
+import {
+  CBOM_SCHEMA_PIN_1_7,
+  CBOM_SPEC_VERSION_1_6,
+  CBOM_SPEC_VERSION_1_7,
+  type CbomSpecVersion,
+  type CbomValidationIssue,
+  type CbomValidationResult,
+} from "./types";
+import { normalizeCbomSpecVersion } from "./convert";
 import { validateCbomDocument } from "./validate";
 
-export const CBOM_OFFICIAL_SCHEMA_ID =
+export const CBOM_OFFICIAL_SCHEMA_ID_1_6 =
   "http://cyclonedx.org/schema/bom-1.6.schema.json" as const;
+export const CBOM_OFFICIAL_SCHEMA_ID_1_7 =
+  "http://cyclonedx.org/schema/bom-1.7.schema.json" as const;
+
+/** Default schema id follows current default export (1.7). */
+export const CBOM_OFFICIAL_SCHEMA_ID = CBOM_OFFICIAL_SCHEMA_ID_1_7;
 
 export const CBOM_SCHEMA_FILES = {
-  bom: "bom-1.6.schema.json",
+  bom16: "bom-1.6.schema.json",
+  bom17: "bom-1.7.schema.json",
+  cryptoDefs: "cryptography-defs.schema.json",
   spdx: "spdx.schema.json",
   jsf: "jsf-0.82.schema.json",
+  xsd16: "bom-1.6.xsd",
+  xsd17: "bom-1.7.xsd",
   pin: "PINNED.json",
+  /** @deprecated use bom16 — retained for ADV-008 callers */
+  bom: "bom-1.7.schema.json",
 } as const;
 
-let cachedValidate: ValidateFunction | null = null;
-let cachedSchemaDir: string | null = null;
+const validatorCache = new Map<string, ValidateFunction>();
 
 export function cbomSchemaDirectory(baseDir = __dirname): string {
   return path.join(baseDir, "schemas");
@@ -31,9 +50,11 @@ export function cbomSchemaDirectory(baseDir = __dirname): string {
 export interface CbomSchemaPinMeta {
   source: string;
   specVersion: string;
+  schemaPin?: string;
   files: string[];
   license: string;
   note: string;
+  supportedSpecVersions?: string[];
 }
 
 export function readCbomSchemaPin(
@@ -47,17 +68,16 @@ function loadJson(filePath: string): object {
   return JSON.parse(readFileSync(filePath, "utf8")) as object;
 }
 
-/**
- * Compile (and cache) the official CycloneDX 1.6 BOM JSON Schema.
- * CycloneDX 1.6 declares JSON Schema draft-07.
- */
-export function getOfficialCbomSchemaValidator(
-  schemaDir = cbomSchemaDirectory(),
+function compileSchema(
+  schemaDir: string,
+  bomFile: string,
+  extraSchemas: string[] = [],
 ): ValidateFunction {
-  if (cachedValidate && cachedSchemaDir === schemaDir) {
-    return cachedValidate;
-  }
-  const bom = loadJson(path.join(schemaDir, CBOM_SCHEMA_FILES.bom));
+  const cacheKey = `${schemaDir}::${bomFile}::${extraSchemas.join(",")}`;
+  const cached = validatorCache.get(cacheKey);
+  if (cached) return cached;
+
+  const bom = loadJson(path.join(schemaDir, bomFile));
   const spdx = loadJson(path.join(schemaDir, CBOM_SCHEMA_FILES.spdx));
   const jsf = loadJson(path.join(schemaDir, CBOM_SCHEMA_FILES.jsf));
 
@@ -75,9 +95,27 @@ export function getOfficialCbomSchemaValidator(
   addFormats(ajv);
   ajv.addSchema(spdx);
   ajv.addSchema(jsf);
-  cachedValidate = ajv.compile(bom);
-  cachedSchemaDir = schemaDir;
-  return cachedValidate;
+  for (const extra of extraSchemas) {
+    ajv.addSchema(loadJson(path.join(schemaDir, extra)));
+  }
+  const compiled = ajv.compile(bom);
+  validatorCache.set(cacheKey, compiled);
+  return compiled;
+}
+
+/**
+ * Compile (and cache) the official CycloneDX BOM JSON Schema for a spec version.
+ */
+export function getOfficialCbomSchemaValidator(
+  schemaDir = cbomSchemaDirectory(),
+  specVersion: CbomSpecVersion = CBOM_SPEC_VERSION_1_7,
+): ValidateFunction {
+  if (specVersion === CBOM_SPEC_VERSION_1_6) {
+    return compileSchema(schemaDir, CBOM_SCHEMA_FILES.bom16);
+  }
+  return compileSchema(schemaDir, CBOM_SCHEMA_FILES.bom17, [
+    CBOM_SCHEMA_FILES.cryptoDefs,
+  ]);
 }
 
 function ajvErrorsToIssues(
@@ -100,18 +138,40 @@ function ajvErrorsToIssues(
 export interface OfficialCbomValidationResult extends CbomValidationResult {
   /** True when official JSON Schema compiled and ran. */
   authoritative: true;
-  schemaId: typeof CBOM_OFFICIAL_SCHEMA_ID;
+  schemaId: typeof CBOM_OFFICIAL_SCHEMA_ID_1_6 | typeof CBOM_OFFICIAL_SCHEMA_ID_1_7;
+  schemaPin?: string;
   /** Structural subset result (always run first for actionable paths). */
   structural: CbomValidationResult;
 }
 
+function resolveSpecVersionForSchema(
+  input: unknown,
+  structural: CbomValidationResult,
+  override?: CbomSpecVersion,
+): CbomSpecVersion | null {
+  if (override) return override;
+  if (structural.specVersion) {
+    return normalizeCbomSpecVersion(structural.specVersion);
+  }
+  if (input && typeof input === "object" && !Array.isArray(input)) {
+    const raw = (input as { specVersion?: unknown }).specVersion;
+    if (typeof raw === "string") return normalizeCbomSpecVersion(raw);
+  }
+  return null;
+}
+
 /**
- * Validate a document against the pinned CycloneDX 1.6 official JSON Schema.
+ * Validate a document against the pinned official CycloneDX JSON Schema
+ * matching its specVersion (1.6 or 1.7 / pin 1.7.2).
  * Also runs the local structural subset checker for clearer early errors.
  */
 export function validateCbomAgainstOfficialSchema(
   input: unknown,
-  options?: { schemaDir?: string; skipStructural?: boolean },
+  options?: {
+    schemaDir?: string;
+    skipStructural?: boolean;
+    specVersion?: CbomSpecVersion;
+  },
 ): OfficialCbomValidationResult {
   const structural = options?.skipStructural
     ? {
@@ -128,23 +188,52 @@ export function validateCbomAgainstOfficialSchema(
     : validateCbomDocument(input);
 
   const schemaDir = options?.schemaDir ?? cbomSchemaDirectory();
+  const resolved = resolveSpecVersionForSchema(
+    input,
+    structural,
+    options?.specVersion,
+  );
+
   let officialOk = false;
   let officialIssues: CbomValidationIssue[] = [];
-  try {
-    const validate = getOfficialCbomSchemaValidator(schemaDir);
-    officialOk = Boolean(validate(input));
-    officialIssues = ajvErrorsToIssues(validate.errors);
-  } catch (e) {
+  let schemaId:
+    | typeof CBOM_OFFICIAL_SCHEMA_ID_1_6
+    | typeof CBOM_OFFICIAL_SCHEMA_ID_1_7 = CBOM_OFFICIAL_SCHEMA_ID_1_7;
+  let schemaPin: string | undefined;
+
+  if (!resolved) {
     officialOk = false;
     officialIssues = [
       {
-        path: "$",
+        path: "specVersion",
         severity: "error",
-        message: `Failed to load/compile official CycloneDX schema: ${
-          e instanceof Error ? e.message : String(e)
-        }`,
+        message:
+          "Cannot select official schema — unsupported or missing specVersion",
       },
     ];
+  } else {
+    schemaId =
+      resolved === CBOM_SPEC_VERSION_1_6
+        ? CBOM_OFFICIAL_SCHEMA_ID_1_6
+        : CBOM_OFFICIAL_SCHEMA_ID_1_7;
+    schemaPin =
+      resolved === CBOM_SPEC_VERSION_1_7 ? CBOM_SCHEMA_PIN_1_7 : "1.6";
+    try {
+      const validate = getOfficialCbomSchemaValidator(schemaDir, resolved);
+      officialOk = Boolean(validate(input));
+      officialIssues = ajvErrorsToIssues(validate.errors);
+    } catch (e) {
+      officialOk = false;
+      officialIssues = [
+        {
+          path: "$",
+          severity: "error",
+          message: `Failed to load/compile official CycloneDX schema: ${
+            e instanceof Error ? e.message : String(e)
+          }`,
+        },
+      ];
+    }
   }
 
   const issues = [...structural.issues, ...officialIssues];
@@ -155,13 +244,13 @@ export function validateCbomAgainstOfficialSchema(
     specVersion: structural.specVersion,
     issues,
     authoritative: true,
-    schemaId: CBOM_OFFICIAL_SCHEMA_ID,
+    schemaId,
+    schemaPin,
     structural,
   };
 }
 
 /** Test helper: clear compiled schema cache. */
 export function resetOfficialCbomSchemaCache(): void {
-  cachedValidate = null;
-  cachedSchemaDir = null;
+  validatorCache.clear();
 }

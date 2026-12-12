@@ -140,8 +140,8 @@ Discovery & assessment (first product):
   custody status
 
 Interop (compose external intelligence — do not rebuild scanners):
-  cbom export --path <dir> [--out <file.json>]
-  cbom from-inventory --file <inventory.json> [--out <cbom.json>]
+  cbom export --path <dir> [--out <file.json>] [--spec-version 1.6|1.7]
+  cbom from-inventory --file <inventory.json> [--out <cbom.json>] [--spec-version 1.6|1.7]
   cbom import --file <cbom.json>
   cbom validate --file <cbom.json> [--schema]
   adapter pqcscan parse --file <scan.json>
@@ -338,8 +338,23 @@ async function main() {
       }
       try {
         const { discoveryInventoryToCbom } = await import("../discovery");
+        const { normalizeCbomSpecVersion } = await import("../core/interop/cbom");
         const inventory = JSON.parse(readFileSync(file, "utf8"));
-        const document = discoveryInventoryToCbom(inventory);
+        const specRaw = argValue(args, "--spec-version");
+        const specVersion = specRaw
+          ? normalizeCbomSpecVersion(specRaw)
+          : undefined;
+        if (specRaw && !specVersion) {
+          console.error(
+            `Unsupported --spec-version "${specRaw}"; use 1.6 or 1.7`,
+          );
+          process.exitCode = 3;
+          return;
+        }
+        const document = discoveryInventoryToCbom(
+          inventory,
+          specVersion ? { specVersion } : undefined,
+        );
         const body = JSON.stringify(document, null, 2);
         const dest = outPath || argValue(args, "--out");
         await writeOut(dest, body);
@@ -365,17 +380,31 @@ async function main() {
     }
     if (sub === "export") {
       const { assessSshConfigs } = await import("../infrastructure/ssh/assess");
-      const { exportCbom } = await import("../core/interop/cbom");
+      const { exportCbom, normalizeCbomSpecVersion } = await import(
+        "../core/interop/cbom"
+      );
       const discovery = await discoverCryptoEstate(root);
       const certificates = await inventoryCertificates(root);
       const tls = await assessTlsConfigs(root);
       const ssh = await assessSshConfigs(root);
+      const specRaw = argValue(args, "--spec-version");
+      const specVersion = specRaw
+        ? normalizeCbomSpecVersion(specRaw)
+        : undefined;
+      if (specRaw && !specVersion) {
+        console.error(
+          `Unsupported --spec-version "${specRaw}"; use 1.6 or 1.7`,
+        );
+        process.exitCode = 3;
+        return;
+      }
       const result = exportCbom({
         discovery,
         certificates,
         tls,
         ssh,
         rootName: root,
+        ...(specVersion ? { specVersion } : {}),
       });
       const body = JSON.stringify(result.document, null, 2);
       await writeOut(outPath || argValue(args, "--out"), body);

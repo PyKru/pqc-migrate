@@ -1,0 +1,34 @@
+# CycloneDX CBOM consumer matrix (CRI-CBOM-017)
+
+**Status:** documentation + local schema evidence only  
+**Date:** 2026-12-12  
+**Product pin context:** dual CycloneDX **1.6** + **1.7** (schema patch **1.7.2**)
+
+This matrix records **what was checked in-repo** and what remains **NE** (not evidenced).  
+**Do not** treat rows marked NE as production-certified compatibility.
+
+| Consumer | Version probed | Probe method | 1.6 | 1.7 / 1.7.2 | Unsupported / notes |
+|----------|----------------|--------------|-----|-------------|---------------------|
+| PQC Migrate structural validator | this tree | `validateCbomDocument` unit tests | **Pass** | **Pass** | Rejects `1.8+` |
+| PQC Migrate AJV official schema | pinned `core/interop/cbom/schemas` | `validateCbomAgainstOfficialSchema` + `npm run cbom:schema-validate` | **Pass** (bom-1.6) | **Pass** (bom-1.7 + cryptography-defs @ 1.7.2) | — |
+| PQC Migrate XML subset | this tree | `serializeCbomToXml` / `parseCbomFromXml` / protocol `relatedCryptographicAssets` | Round-trip ST | Round-trip ST; XSD via `xmllint` when available else **NE** | Not a full CycloneDX XML suite |
+| CycloneDX CLI | **v0.33.1** (linux-x64 release binary, agent probe 2026-12-12) | `cyclonedx validate --input-file` on sample-estate export | **Pass** (JSON) | **Pass** (JSON `specVersion=1.7`) | Subset XML from `serializeCbomToXml` **failed** CLI XML validate — JSON is evidenced; full XML interchange **NE**. Not pinned into CI image. |
+| Dependency-Track | — | — | **NE** | **NE** | No live DT instance authorized |
+| CBOMkit | — | public docs only | Plausible 1.6 ingest (**NE** live) | Public epic for 1.7 emit; consume **NE** | See BENCH-01 interop report |
+| CBOMkit-Theia | — | — | **NE** | **NE** | No fixture exchange |
+| PQC-MAT | — | — | **NE** live | **NE** | Prefer ingest over clone |
+
+## 1.7 properties CRI emits (when known)
+
+| Property | Emitted | Consumer caution |
+|----------|---------|------------------|
+| `algorithmFamily` | Yes when registry-mapped | Older 1.6-only tools ignore / may strip |
+| `ellipticCurve` | Yes when registry-mapped | Prefer over deprecated `curve` |
+| `relatedCryptographicAssets` | Yes on certs (signatureAlgorithm); protocols when attached | 1.6 tools need conversion to deprecated refs |
+| `certificateState` / extensions | Typed; emitted when source has data | Often empty on discovery path |
+| `cipherSuites` | Typed; not yet populated from TLS assessor | Loss recorded on 1.7→1.6 |
+| `key-wrap` primitive | Mapped when algorithm name implies wrap | Becomes `other` on 1.6 conversion (lossy) |
+
+## Holds
+
+BENCH-04 tip honesty land remains **NOT APPROVED**. Independent tooling compatibility metric remains **NE** unless a future authorized probe lands evidence.

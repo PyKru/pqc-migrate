@@ -7,20 +7,27 @@ import type { TlsAssessmentReport } from "../../../infrastructure/tls/assess";
 import type { SshFinding } from "../../../infrastructure/ssh/assess";
 import {
   CBOM_BOM_FORMAT,
-  CBOM_SPEC_VERSION,
+  DEFAULT_CBOM_SPEC_VERSION,
   type CbomComponent,
   type CbomDependency,
   type CbomDocument,
   type CbomExportResult,
   type CbomProperty,
+  type CbomSpecVersion,
   type CbomUnmappedField,
 } from "./types";
 import {
+  RELATED_TYPE_SIGNATURE_ALGORITHM,
   algorithmBomRef,
+  mapCbomAlgorithmFamily,
   mapCbomCryptoFunctions,
+  mapCbomEllipticCurve,
   mapCbomPrimitive,
   mapCbomProtocolType,
+  primitiveForSpecVersion,
+  protocolTypeForSpecVersion,
 } from "./schema-map";
+import { cbomSchemaUrlForSpecVersion, convertCbomSpecVersion } from "./convert";
 import { validateCbomDocument } from "./validate";
 
 function packageVersion(): string {
@@ -47,10 +54,47 @@ function primitiveForAlgorithm(algorithm: string): string | undefined {
   return mapCbomPrimitive(algorithm);
 }
 
-/** Ensure a cryptographic-asset algorithm component exists for signatureAlgorithmRef. */
+function algorithmPropsFor(
+  algorithmName: string,
+  options: {
+    parameterSet?: string;
+    cryptoFunctions?: string[];
+    executionEnvironment?: string;
+    specVersion: CbomSpecVersion;
+  },
+): NonNullable<CbomComponent["cryptoProperties"]>["algorithmProperties"] {
+  const family = mapCbomAlgorithmFamily(algorithmName);
+  const curve = mapCbomEllipticCurve(algorithmName);
+  const primitive = primitiveForSpecVersion(
+    primitiveForAlgorithm(algorithmName),
+    options.specVersion,
+  );
+  const base = {
+    primitive,
+    parameterSetIdentifier: options.parameterSet,
+    executionEnvironment: options.executionEnvironment ?? "other",
+    ...(options.cryptoFunctions
+      ? { cryptoFunctions: mapCbomCryptoFunctions(options.cryptoFunctions) }
+      : {}),
+  };
+  if (options.specVersion === "1.7") {
+    return {
+      ...base,
+      ...(family ? { algorithmFamily: family } : {}),
+      ...(curve ? { ellipticCurve: curve } : {}),
+    };
+  }
+  return {
+    ...base,
+    ...(curve ? { curve } : {}),
+  };
+}
+
+/** Ensure a cryptographic-asset algorithm component exists for signature refs. */
 function ensureAlgorithmComponent(
   algorithmName: string,
   byRef: Map<string, CbomComponent>,
+  specVersion: CbomSpecVersion,
 ): string {
   const ref = algorithmBomRef(algorithmName);
   if (!byRef.has(ref)) {
@@ -60,12 +104,11 @@ function ensureAlgorithmComponent(
       name: algorithmName,
       cryptoProperties: {
         assetType: "algorithm",
-        algorithmProperties: {
-          primitive: mapCbomPrimitive(algorithmName),
-          parameterSetIdentifier: algorithmName,
-          executionEnvironment: "other",
-          cryptoFunctions: mapCbomCryptoFunctions(["sign"]),
-        },
+        algorithmProperties: algorithmPropsFor(algorithmName, {
+          parameterSet: algorithmName,
+          cryptoFunctions: ["sign"],
+          specVersion,
+        }),
       },
       properties: props(
         prop("pqcmigrate:algorithm-name", algorithmName),
@@ -76,7 +119,10 @@ function ensureAlgorithmComponent(
   return ref;
 }
 
-function mapDiscoveryComponent(dep: DiscoveredDependency): {
+function mapDiscoveryComponent(
+  dep: DiscoveredDependency,
+  specVersion: CbomSpecVersion,
+): {
   component: CbomComponent;
   unmapped: CbomUnmappedField[];
 } {
@@ -109,9 +155,10 @@ function mapDiscoveryComponent(dep: DiscoveredDependency): {
     cryptoProperties: {
       assetType: "algorithm",
       algorithmProperties: {
-        primitive: primitiveForAlgorithm(dep.algorithm),
-        parameterSetIdentifier: parameterSet,
-        executionEnvironment: "other",
+        ...algorithmPropsFor(dep.algorithm, {
+          parameterSet,
+          specVersion,
+        }),
         ...(cryptoFunctions ? { cryptoFunctions } : {}),
       },
     },
@@ -143,11 +190,41 @@ function mapDiscoveryComponent(dep: DiscoveredDependency): {
 function mapCertificateComponent(
   cert: CertificateInventoryReport["certificates"][number],
   algorithmComponents: Map<string, CbomComponent>,
+  specVersion: CbomSpecVersion,
 ): CbomComponent {
-  const signatureAlgorithmRef =
+  const signatureRef =
     cert.signatureAlgorithm && cert.signatureAlgorithm !== "unknown"
-      ? ensureAlgorithmComponent(cert.signatureAlgorithm, algorithmComponents)
+      ? ensureAlgorithmComponent(
+          cert.signatureAlgorithm,
+          algorithmComponents,
+          specVersion,
+        )
       : undefined;
+
+  const certificateProperties =
+    specVersion === "1.7"
+      ? {
+          subjectName: cert.subject,
+          issuerName: cert.issuer,
+          notValidBefore: cert.validFrom,
+          notValidAfter: cert.validTo,
+          certificateFormat: "X.509",
+          ...(signatureRef
+            ? {
+                relatedCryptographicAssets: [
+                  { type: RELATED_TYPE_SIGNATURE_ALGORITHM, ref: signatureRef },
+                ],
+              }
+            : {}),
+        }
+      : {
+          subjectName: cert.subject,
+          issuerName: cert.issuer,
+          notValidBefore: cert.validFrom,
+          notValidAfter: cert.validTo,
+          ...(signatureRef ? { signatureAlgorithmRef: signatureRef } : {}),
+        };
+
   return {
     type: "cryptographic-asset",
     "bom-ref": `pqcmigrate:cert:${cert.id}`,
@@ -155,19 +232,12 @@ function mapCertificateComponent(
     description: `X.509 certificate ${cert.subject}`,
     cryptoProperties: {
       assetType: "certificate",
-      certificateProperties: {
-        subjectName: cert.subject,
-        issuerName: cert.issuer,
-        notValidBefore: cert.validFrom,
-        notValidAfter: cert.validTo,
-        ...(signatureAlgorithmRef ? { signatureAlgorithmRef } : {}),
-      },
-      algorithmProperties: {
-        primitive: primitiveForAlgorithm(cert.publicKeyAlgorithm),
-        parameterSetIdentifier:
+      certificateProperties,
+      algorithmProperties: algorithmPropsFor(cert.publicKeyAlgorithm, {
+        parameterSet:
           cert.keySize !== undefined ? String(cert.keySize) : undefined,
-        executionEnvironment: "other",
-      },
+        specVersion,
+      }),
     },
     properties: props(
       prop("pqcmigrate:confidence", cert.confidence),
@@ -188,7 +258,11 @@ function mapCertificateComponent(
   };
 }
 
-function mapTlsComponent(finding: TlsAssessmentReport["findings"][number], index: number): CbomComponent {
+function mapTlsComponent(
+  finding: TlsAssessmentReport["findings"][number],
+  index: number,
+  specVersion: CbomSpecVersion,
+): CbomComponent {
   const id = createHash("sha256")
     .update(`${finding.sourcePath}:${finding.system}:${index}`)
     .digest("hex")
@@ -201,7 +275,7 @@ function mapTlsComponent(finding: TlsAssessmentReport["findings"][number], index
     cryptoProperties: {
       assetType: "protocol",
       protocolProperties: {
-        type: mapCbomProtocolType("tls"),
+        type: protocolTypeForSpecVersion(mapCbomProtocolType("tls"), specVersion),
         version: finding.protocols.join(",") || "unknown",
       },
     },
@@ -221,7 +295,11 @@ function mapTlsComponent(finding: TlsAssessmentReport["findings"][number], index
   };
 }
 
-function mapSshComponent(finding: SshFinding, index: number): CbomComponent {
+function mapSshComponent(
+  finding: SshFinding,
+  index: number,
+  specVersion: CbomSpecVersion,
+): CbomComponent {
   const id = createHash("sha256")
     .update(`${finding.sourcePath}:${index}`)
     .digest("hex")
@@ -234,7 +312,7 @@ function mapSshComponent(finding: SshFinding, index: number): CbomComponent {
     cryptoProperties: {
       assetType: "protocol",
       protocolProperties: {
-        type: mapCbomProtocolType("ssh"),
+        type: protocolTypeForSpecVersion(mapCbomProtocolType("ssh"), specVersion),
         version: "unknown",
       },
     },
@@ -266,13 +344,17 @@ export interface CbomExportInput {
   ssh?: { findings: SshFinding[] };
   rootName?: string;
   gitCommit?: string;
+  /** Wire format; default CycloneDX 1.7 (schema pin 1.7.2). */
+  specVersion?: CbomSpecVersion;
 }
 
 /**
- * Export PQC Migrate inventory surfaces to CycloneDX 1.6 CBOM JSON.
+ * Export PQC Migrate inventory surfaces to CycloneDX CBOM JSON.
+ * Default specVersion is 1.7; pass `1.6` for backward-compatible wire output.
  * Never embeds private keys or credentials.
  */
 export function exportCbom(input: CbomExportInput): CbomExportResult {
+  const specVersion = input.specVersion ?? DEFAULT_CBOM_SPEC_VERSION;
   const components: CbomComponent[] = [];
   const algorithmComponents = new Map<string, CbomComponent>();
   const dependencies: CbomDependency[] = [];
@@ -280,7 +362,7 @@ export function exportCbom(input: CbomExportInput): CbomExportResult {
   const version = packageVersion();
 
   for (const dep of input.discovery?.dependencies ?? []) {
-    const mapped = mapDiscoveryComponent(dep);
+    const mapped = mapDiscoveryComponent(dep, specVersion);
     components.push(mapped.component);
     unmapped.push(...mapped.unmapped);
     if (dep.dependencies.length > 0) {
@@ -292,27 +374,28 @@ export function exportCbom(input: CbomExportInput): CbomExportResult {
   }
 
   for (const cert of input.certificates?.certificates ?? []) {
-    components.push(mapCertificateComponent(cert, algorithmComponents));
+    components.push(
+      mapCertificateComponent(cert, algorithmComponents, specVersion),
+    );
   }
 
   (input.tls?.findings ?? []).forEach((f, i) => {
-    components.push(mapTlsComponent(f, i));
+    components.push(mapTlsComponent(f, i, specVersion));
   });
 
   (input.ssh?.findings ?? []).forEach((f, i) => {
-    components.push(mapSshComponent(f, i));
+    components.push(mapSshComponent(f, i, specVersion));
   });
 
-  // Companion algorithm components for certificate signatureAlgorithmRef targets
+  // Companion algorithm components for certificate signature targets
   for (const alg of algorithmComponents.values()) {
     components.push(alg);
   }
 
   const document: CbomDocument = {
-    $schema:
-      "http://cyclonedx.org/schema/bom-1.6.schema.json",
+    $schema: cbomSchemaUrlForSpecVersion(specVersion),
     bomFormat: CBOM_BOM_FORMAT,
-    specVersion: CBOM_SPEC_VERSION,
+    specVersion,
     serialNumber: `urn:uuid:${randomUUID()}`,
     version: 1,
     metadata: {
@@ -338,6 +421,7 @@ export function exportCbom(input: CbomExportInput): CbomExportResult {
           "pqcmigrate:export-kind",
           "cryptographic-inventory-cbom",
         ),
+        prop("pqcmigrate:cbom-spec-version", specVersion),
         prop(
           "pqcmigrate:private-keys-included",
           "false",
@@ -362,4 +446,14 @@ export function exportCbom(input: CbomExportInput): CbomExportResult {
     unmapped,
     componentCount: components.length,
   };
+}
+
+/**
+ * Re-emit an existing CBOM at a target specVersion with explicit loss reporting.
+ */
+export function exportCbomAtSpecVersion(
+  document: CbomDocument,
+  specVersion: CbomSpecVersion,
+) {
+  return convertCbomSpecVersion(document, specVersion);
 }

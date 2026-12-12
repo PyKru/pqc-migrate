@@ -14,7 +14,7 @@ import { assessSshConfigs } from "../../../infrastructure/ssh/assess";
 const estate = path.resolve(__dirname, "../../../examples/sample-estate");
 
 describe("CycloneDX CBOM interop", () => {
-  it("exports valid 1.6 CBOM with RSA/ECC/TLS/SSH/cert coverage from sample-estate", async () => {
+  it("exports valid 1.7 CBOM with RSA/ECC/TLS/SSH/cert coverage from sample-estate", async () => {
     const discovery = await discoverCryptoEstate(estate);
     const certificates = await inventoryCertificates(estate);
     const tls = await assessTlsConfigs(estate);
@@ -29,7 +29,7 @@ describe("CycloneDX CBOM interop", () => {
     });
 
     expect(document.bomFormat).toBe("CycloneDX");
-    expect(document.specVersion).toBe("1.6");
+    expect(document.specVersion).toBe("1.7");
     expect(document.serialNumber.startsWith("urn:uuid:")).toBe(true);
     expect(componentCount).toBeGreaterThan(0);
     expect(validateCbomDocument(document).ok).toBe(true);
@@ -71,6 +71,38 @@ describe("CycloneDX CBOM interop", () => {
     expect(bad.ok).toBe(false);
     expect(bad.issues.some((i) => i.path === "specVersion")).toBe(true);
     expect(bad.issues.some((i) => i.path === "serialNumber")).toBe(true);
+    // 1.8 remains unsupported; 1.7 is accepted
+    expect(
+      validateCbomDocument({
+        bomFormat: "CycloneDX",
+        specVersion: "1.8",
+        serialNumber: "urn:uuid:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeee0001",
+        version: 1,
+        metadata: { timestamp: "2026-01-01T00:00:00Z" },
+        components: [],
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateCbomDocument({
+        bomFormat: "CycloneDX",
+        specVersion: "1.7",
+        serialNumber: "urn:uuid:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeee0001",
+        version: 1,
+        metadata: { timestamp: "2026-01-01T00:00:00Z" },
+        components: [],
+      }).ok,
+    ).toBe(true);
+  });
+
+  it("still exports valid 1.6 when requested", async () => {
+    const discovery = await discoverCryptoEstate(estate);
+    const { document } = exportCbom({
+      discovery,
+      rootName: "sample-estate",
+      specVersion: "1.6",
+    });
+    expect(document.specVersion).toBe("1.6");
+    expect(validateCbomDocument(document).ok).toBe(true);
   });
 
   it("ingests with provenance, dedupes, and lists unsupported components", async () => {

@@ -1,10 +1,12 @@
 import {
   CBOM_BOM_FORMAT,
-  CBOM_SPEC_VERSION,
+  CBOM_SPEC_VERSION_1_6,
+  CBOM_SPEC_VERSION_1_7,
   type CbomDocument,
   type CbomValidationIssue,
   type CbomValidationResult,
 } from "./types";
+import { isCbomSpecVersionSupported, normalizeCbomSpecVersion } from "./convert";
 
 const CRYPTO_ASSET_TYPES = new Set([
   "algorithm",
@@ -22,11 +24,12 @@ function warn(path: string, message: string): CbomValidationIssue {
 }
 
 function isSupportedSpecVersion(specVersion: string): boolean {
-  return specVersion === "1.6" || specVersion === "1.6.0";
+  return isCbomSpecVersionSupported(specVersion);
 }
 
 /**
- * Structural CycloneDX 1.6 CBOM validator for the cryptographic-asset subset.
+ * Structural CycloneDX CBOM validator for the cryptographic-asset subset.
+ * Accepts CycloneDX 1.6 and 1.7 (schema pin 1.7.2 for authoritative 1.7 checks).
  * Does not claim full JSON-Schema suite coverage; rejects malformed / unsupported
  * documents safely with actionable paths.
  *
@@ -53,15 +56,18 @@ export function validateCbomDocument(input: unknown): CbomValidationResult {
     );
   }
 
-  const specVersion =
+  const specVersionRaw =
     typeof doc.specVersion === "string" ? doc.specVersion : null;
-  if (!specVersion) {
+  const specVersion = specVersionRaw
+    ? normalizeCbomSpecVersion(specVersionRaw) ?? specVersionRaw
+    : null;
+  if (!specVersionRaw) {
     issues.push(err("specVersion", "Missing specVersion"));
-  } else if (!isSupportedSpecVersion(specVersion)) {
+  } else if (!isSupportedSpecVersion(specVersionRaw)) {
     issues.push(
       err(
         "specVersion",
-        `Unsupported specVersion "${specVersion}"; PQC Migrate supports CycloneDX ${CBOM_SPEC_VERSION}`,
+        `Unsupported specVersion "${specVersionRaw}"; PQC Migrate supports CycloneDX ${CBOM_SPEC_VERSION_1_6} and ${CBOM_SPEC_VERSION_1_7}`,
       ),
     );
   }
@@ -151,6 +157,62 @@ export function validateCbomDocument(input: unknown): CbomValidationResult {
                 `Unrecognized assetType "${cp.assetType}" — recorded as unsupported on ingest`,
               ),
             );
+          }
+
+          // Soft-check relatedCryptographicAssets shape when present
+          const checkRelated = (
+            container: Record<string, unknown>,
+            field: string,
+          ) => {
+            const related = container[field];
+            if (related === undefined) return;
+            if (!Array.isArray(related)) {
+              issues.push(
+                err(
+                  `${p}.cryptoProperties.${field}`,
+                  "relatedCryptographicAssets must be an array when present",
+                ),
+              );
+              return;
+            }
+            related.forEach((item, j) => {
+              if (!item || typeof item !== "object" || Array.isArray(item)) {
+                issues.push(
+                  err(
+                    `${p}.cryptoProperties.${field}[${j}]`,
+                    "relatedCryptographicAsset must be an object",
+                  ),
+                );
+                return;
+              }
+              const rel = item as Record<string, unknown>;
+              if (rel.ref !== undefined && typeof rel.ref !== "string") {
+                issues.push(
+                  err(
+                    `${p}.cryptoProperties.${field}[${j}].ref`,
+                    "ref must be a string bom-ref when present",
+                  ),
+                );
+              }
+            });
+          };
+
+          for (const nest of [
+            "certificateProperties",
+            "protocolProperties",
+            "relatedCryptoMaterialProperties",
+          ] as const) {
+            const nested = cp[nest];
+            if (
+              nested &&
+              typeof nested === "object" &&
+              !Array.isArray(nested)
+            ) {
+              checkRelated(
+                nested as Record<string, unknown>,
+                "relatedCryptographicAssets",
+              );
+            }
           }
         }
       }

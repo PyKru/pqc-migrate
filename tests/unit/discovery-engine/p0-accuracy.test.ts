@@ -28,7 +28,7 @@ describe("P0 ADV-DISC-001/002 CBOM + certificate signature", () => {
     }
   });
 
-  it("never places public-key algorithm into signatureAlgorithmRef", async () => {
+  it("never places public-key algorithm into signature relatedCryptographicAssets", async () => {
     const lab = path.resolve("examples/discovery-lab");
     const inv = await runDiscovery({
       filesystemRoots: [lab],
@@ -36,20 +36,23 @@ describe("P0 ADV-DISC-001/002 CBOM + certificate signature", () => {
     });
     const cbom = discoveryInventoryToCbom(inv);
     expect(validateCbomDocument(cbom).ok).toBe(true);
-    for (const comp of cbom.components) {
-      if (comp.cryptoProperties?.assetType !== "certificate") continue;
+    for (const cert of cbom.components) {
+      if (cert.cryptoProperties?.assetType !== "certificate") continue;
+      const cp = cert.cryptoProperties.certificateProperties;
       const sigRef =
-        comp.cryptoProperties.certificateProperties?.signatureAlgorithmRef;
-      const pk = comp.properties?.find(
+        cp?.relatedCryptographicAssets?.find(
+          (a) => a.type === "signatureAlgorithm" && a.ref,
+        )?.ref ?? cp?.signatureAlgorithmRef;
+      const pk = cert.properties?.find(
         (p) => p.name === "pqcmigrate:publicKeyAlgorithm",
       )?.value;
-      const sigName = comp.properties?.find(
+      const sigName = cert.properties?.find(
         (p) => p.name === "pqcmigrate:certificateSignatureAlgorithm",
       )?.value;
       expect(sigRef).toBeTruthy();
       expect(pk).toBeTruthy();
       expect(sigName).toBeTruthy();
-      // ADV-DISC-008: signatureAlgorithmRef is a bom-ref to an algorithm component
+      // ADV-DISC-008: signature ref is a bom-ref to an algorithm component
       expect(sigRef).toMatch(/^pqcmigrate:alg:/);
       const algComp = cbom.components.find((c) => c["bom-ref"] === sigRef);
       expect(algComp).toBeTruthy();

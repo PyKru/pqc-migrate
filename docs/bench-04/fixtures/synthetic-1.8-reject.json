@@ -1,6 +1,6 @@
 {
   "bomFormat": "CycloneDX",
-  "specVersion": "1.7",
+  "specVersion": "1.8",
   "serialNumber": "urn:uuid:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeee0003",
   "version": 1,
   "metadata": {
@@ -9,7 +9,7 @@
       "components": [
         {
           "type": "application",
-          "name": "bench-04-cyclonedx-1.7-probe",
+          "name": "bench-04-cyclonedx-unsupported-spec-probe",
           "version": "0.1.0"
         }
       ]

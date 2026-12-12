@@ -3,6 +3,7 @@
   "productBaseline": "944612e66ba69ae9fc86ec8150266f7699b35a7b",
   "schemaVersion": "cri-srm-1.6.0",
   "distinctFrom": "DISC-ADV-008-SCHEMA (CycloneDX JSON Schema CI)",
+  "note": "Fixture expectations updated for CRI-CBOM-017 dual 1.6/1.7 support; tip honesty land still NOT APPROVED; productCodeModified remains false for this BENCH-04 slice record.",
   "fixtures": [
     {
       "id": "synthetic-1.6-valid",
@@ -21,12 +22,20 @@
       "notes": "Unknown top-level + property extensions"
     },
     {
-      "id": "synthetic-1.7-reject",
-      "path": "docs/bench-04/fixtures/synthetic-1.7-reject.json",
+      "id": "synthetic-1.7-valid",
+      "path": "docs/bench-04/fixtures/synthetic-1.7-valid.json",
+      "class": "synthetic",
+      "expectedOutcome": "accept",
+      "sha256": "2c20805157a75bf9108e72d3c16380b7b2200792daa703837200c922768ac772",
+      "notes": "CycloneDX 1.7 accept after CRI-CBOM-017 (schema pin 1.7.2)"
+    },
+    {
+      "id": "synthetic-1.8-reject",
+      "path": "docs/bench-04/fixtures/synthetic-1.8-reject.json",
       "class": "synthetic",
       "expectedOutcome": "reject-unsupported-spec",
-      "sha256": "97b783bcfff7c1a26f58cbb85cb3127840dbce7efcbefd3ea845a0de0183c848",
-      "notes": "CycloneDX 1.7 must explicit-reject"
+      "sha256": "daa7bca07ec915b7594ea675662ed24a9d46fa3f32c76f596c591f33bebafb9e",
+      "notes": "Unsupported specVersion 1.8 must explicit-reject"
     },
     {
       "id": "synthetic-malformed",

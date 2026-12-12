@@ -17,7 +17,7 @@ Classification: **IMPLEMENTED AND TESTED** · **IMPLEMENTED, PARTIALLY TESTED** 
 | Noble ↔ mldsa-wasm ML-DSA interop | IMPLEMENTED AND TESTED | external interop evidence |
 | Independent hybrid multi-provider stack | NOT SUPPORTED / PLANNED | KEM and DSA interop ≠ full hybrid provider stack |
 | OpenSSL OQS PQ execution on this host | NOT SUPPORTED as demonstrated | detection ≠ execution; prior host notes |
-| CycloneDX 1.6 CBOM export/import/validate | IMPLEMENTED AND TESTED | `docs/cbom-interoperability.md` + unit tests |
+| CycloneDX 1.6 + 1.7 CBOM export/import/validate (schema pin 1.7.2) | IMPLEMENTED AND TESTED | `docs/cbom-interoperability.md` · `docs/cbom-1.7-consumer-matrix.md` + unit tests |
 | Migration assurance: evidence + independent verify | IMPLEMENTED AND TESTED | `demo:migration-assurance` 5/5; suites |
 | HMAC trust receipts (store-local) | IMPLEMENTED AND TESTED | `migration/assurance/trust.ts`; p0 tests |
 | Trust receipts = third-party attestation | NOT SUPPORTED | same-UID `private/` writer can replace key |
