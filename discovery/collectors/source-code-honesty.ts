@@ -97,7 +97,17 @@ export function noteClaimsSourceCodeInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(note, /\bruntime\s+usage\s+confirmed\b/i) ||
     // L-SOURCE-VOCAB-INVENT-04: proves live runtime crypto use.
-    hasUnnegatedInventMatch(note, /\bproves\s+live\s+runtime\s+crypto\s+use\b/i)
+    hasUnnegatedInventMatch(note, /\bproves\s+live\s+runtime\s+crypto\s+use\b/i) ||
+    // L-SOURCE-VOCAB-INVENT-05: proves the live · asserts/demonstrates/shows · proves live runtime use.
+    hasUnnegatedInventMatch(
+      note,
+      /\bproves\s+the\s+live\s+runtime\s+crypto\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:asserts|demonstrates|shows)\s+live\s+runtime\s+crypto\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bproves\s+live\s+runtime\s+use\b/i)
   );
 }
 

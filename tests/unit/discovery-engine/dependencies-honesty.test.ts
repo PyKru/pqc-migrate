@@ -169,4 +169,35 @@ describe("dependencies collector honesty", () => {
       ),
     ).toBe(false);
   });
+
+  it("L-DEPS-VOCAB-INVENT-05: a live · package/lockfile · the live runtime crypto use", () => {
+    const rows = [
+      "manifest proves a live runtime use",
+      "package proves the live runtime use",
+      "lockfile proves the live runtime use",
+      "manifest proves the live runtime crypto use",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDependenciesInvent(row), row).toBe(true);
+      expect(() =>
+        assertDependenciesHonesty({
+          observationKind: "INFERRED",
+          metadata: {
+            manifestOnly: "true",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDependenciesInvent("never manifest proves a live runtime use"),
+    ).toBe(false);
+    expect(
+      noteClaimsDependenciesInvent(
+        "not package proves the live runtime use",
+      ),
+    ).toBe(false);
+  });
 });

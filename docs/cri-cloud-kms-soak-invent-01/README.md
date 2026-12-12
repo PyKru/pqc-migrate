@@ -11,6 +11,7 @@
 - **L-SOAK-INVENT-SOT** / **L-SOAK-VOCAB-INVENT-01** — `noteClaimsCloudKmsSoakInvent` + soft-omit `{}` THROW; emission-time `assertCloudKmsSoakTexts` on soak honesty banners.
 - Invent rows: `GATE (is|was|got|has been) promoted` · bare `GATE promoted` · `soak proves production (ready)` · `endurance completes GATE promotion` · `SoftHSM is hardware|physical HSM` · READY / continuous ingestion ready · `AWS KMS is production|prod` · `live estate (is) complete`.
 - **L-SOAK-VOCAB-INVENT-02** — `GATE will be promoted` · `SoftHSM acts as hardware|physical HSM`.
+- **L-SOAK-VOCAB-INVENT-03** — `GATE shall|is going to be promoted` · `SoftHSM will|shall act as` · `behaves as` · `acts like` hardware|physical HSM.
 - Claim-local clears (`not`/`never`/`do not`); honest “Do not promote gates…” clear.
 - SoftHSM≠hardware hold retained. Does **not** edit `cloud-kms-honesty.ts` provider SoT.
 

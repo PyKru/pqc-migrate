@@ -231,6 +231,29 @@ export function noteClaimsCloudKmsInvent(note: string): boolean {
   ) {
     return true;
   }
+  // L-CLOUD-VOCAB-NEARMISS-8: acts/runs/behaves as · will/shall/is going to be · ===== · ==== the.
+  if (
+    (/\bAWS(?:\s+|-)KMS\s+(?:acts|runs|behaves)\s+as\s+(?:(?:a|an|the)\s+)?(?:production|prod)\b/i.test(
+      note,
+    ) &&
+      !/\bnot\s+(?:acts|runs|behaves)\s+as\s+(?:(?:a|an|the)\s+)?(?:production|prod)\b/i.test(
+        note,
+      )) ||
+    (/\bAWS(?:\s+|-)KMS\s+(?:will|shall|is\s+going\s+to)\s+be\s+(?:(?:a|an|the)\s+)?(?:production|prod)\b/i.test(
+      note,
+    ) &&
+      !/\bnot\s+(?:will|shall|is\s+going\s+to)\s+be\s+(?:(?:a|an|the)\s+)?(?:production|prod)\b/i.test(
+        note,
+      )) ||
+    (/\bAWS(?:\s+|-)KMS\s+=====\s+(?:production|prod)\b/i.test(note) &&
+      !/\bnot\s+=====\s+(?:production|prod)\b/i.test(note)) ||
+    (/\bAWS(?:\s+|-)KMS\s+====\s+(?:a|an|the)\s+(?:production|prod)\b/i.test(
+      note,
+    ) &&
+      !/\bnot\s+====\s+(?:a|an|the)\s+(?:production|prod)\b/i.test(note))
+  ) {
+    return true;
+  }
   return false;
 }
 
