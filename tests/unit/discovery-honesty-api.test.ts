@@ -471,4 +471,31 @@ describe("discovery honesty API", () => {
       noteClaimsDiscoveryApiInvent("not Merges Model A plus B inventories"),
     ).toBe(false);
   });
+
+  it("L-API-VOCAB-INVENT-07: turns into/will remain/already stays/is sure to be · alongside B", () => {
+    const rows = [
+      "continuous ingestion turns into ready",
+      "continuous ingestion will remain ready",
+      "continuous ingestion already stays ready",
+      "continuous ingestion is sure to be ready",
+      "Merges Model A alongside B inventories",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryApiInvent(row), row).toBe(true);
+      expect(
+        () => assertDiscoveryHonestyApiTexts({ honestyBanners: [row] }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDiscoveryApiInvent(
+        "never continuous ingestion will remain ready",
+      ),
+    ).toBe(false);
+    expect(
+      noteClaimsDiscoveryApiInvent(
+        "not Merges Model A alongside B inventories",
+      ),
+    ).toBe(false);
+  });
 });
