@@ -143,6 +143,14 @@ export function noteClaimsSealedCustodyInvent(
 export function assertSealedCustodyHonesty(
   surface: SealedCustodyHonestySurface,
 ): void {
+  const keys = Object.keys(surface) as (keyof SealedCustodyHonestySurface)[];
+  // L-SEALED-ASSERT-SOFT-OMIT: empty `{}` must not soft-pass invent locks.
+  if (keys.length === 0) {
+    throw new Error(
+      "Sealed custody honesty: empty surface soft-omits invent flags",
+    );
+  }
+  // Invent-true always fails closed (specific messages).
   if (surface.hardwareBacked === true) {
     throw new Error(
       "Sealed custody honesty: hardwareBacked must be false for sealed software backends",
@@ -167,6 +175,21 @@ export function assertSealedCustodyHonesty(
     throw new Error(
       "Sealed custody honesty: local-sealed-kms must not claim cloudVendor",
     );
+  }
+  const notesOnly = keys.length === 1 && keys[0] === "notes";
+  // Probe-shaped / kind-only surfaces require invent locks explicitly false.
+  if (!notesOnly) {
+    const inventLocksPresent =
+      surface.hardwareBacked === false &&
+      surface.live === false &&
+      surface.liveServiceVerified === false &&
+      surface.wholeProductFips1403Claimed === false &&
+      surface.cloudVendor === false;
+    if (!inventLocksPresent) {
+      throw new Error(
+        "Sealed custody honesty: probe/kind surface soft-omits invent flags",
+      );
+    }
   }
   if (surface.provider) {
     if (

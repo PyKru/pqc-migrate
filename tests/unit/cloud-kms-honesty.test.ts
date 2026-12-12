@@ -115,6 +115,10 @@ describe("Cloud KMS honesty (R10)", () => {
       assertCloudKmsHonesty({
         backend: "mock",
         live: true,
+        promotionEligible: false,
+        gatePromoted: false,
+        wholeProductFips1403Claimed: false,
+        liveServiceVerified: false,
       }),
     ).toThrow(/live:false/i);
     expect(() =>
@@ -122,6 +126,9 @@ describe("Cloud KMS honesty (R10)", () => {
         mode: "fixture-mock",
         live: false,
         promotionEligible: true,
+        gatePromoted: false,
+        wholeProductFips1403Claimed: false,
+        liveServiceVerified: false,
       }),
     ).toThrow(/promotionEligible/i);
     expect(() =>
@@ -138,9 +145,19 @@ describe("Cloud KMS honesty (R10)", () => {
       assertCloudKmsHonesty({
         backend: "mock",
         live: false,
+        promotionEligible: false,
+        gatePromoted: false,
+        wholeProductFips1403Claimed: false,
         liveServiceVerified: true,
       }),
     ).toThrow(/liveServiceVerified|LIVE-SERVICE-VERIFIED/i);
+  });
+
+  it("L-CLOUD-KMS-ASSERT-SOFT-OMIT: empty/identity surfaces fail closed", () => {
+    expect(() => assertCloudKmsHonesty({})).toThrow(/soft-omits invent flags/i);
+    expect(() => assertCloudKmsHonesty({ backend: "mock" })).toThrow(
+      /soft-omits invent flags/i,
+    );
   });
 
   it("L-LIVE-VERIFIED-AWS: aws/live cannot invent liveServiceVerified", () => {
@@ -150,6 +167,8 @@ describe("Cloud KMS honesty (R10)", () => {
         mode: "live",
         live: true,
         liveServiceVerified: true,
+        gatePromoted: false,
+        wholeProductFips1403Claimed: false,
       }),
     ).toThrow(/liveServiceVerified/i);
     expect(() =>
@@ -158,6 +177,8 @@ describe("Cloud KMS honesty (R10)", () => {
         mode: "live",
         localStack: true,
         liveServiceVerified: true,
+        gatePromoted: false,
+        wholeProductFips1403Claimed: false,
       }),
     ).toThrow(/liveServiceVerified/i);
     expect(() =>
@@ -166,6 +187,8 @@ describe("Cloud KMS honesty (R10)", () => {
         mode: "live",
         live: true,
         liveServiceVerified: false,
+        gatePromoted: false,
+        wholeProductFips1403Claimed: false,
       }),
     ).not.toThrow();
   });
@@ -243,6 +266,10 @@ describe("Cloud KMS honesty (R10)", () => {
       assertCloudKmsHonesty({
         backend: "mock",
         live: false,
+        promotionEligible: false,
+        gatePromoted: false,
+        wholeProductFips1403Claimed: false,
+        liveServiceVerified: false,
         notes: [CLOUD_KMS_MOCK_NOT_LIVE_NOTE, "LIVE-SERVICE-VERIFIED"],
       }),
     ).toThrow(/LIVE-SERVICE-VERIFIED|invent/i);

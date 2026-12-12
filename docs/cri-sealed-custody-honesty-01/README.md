@@ -15,5 +15,10 @@
 
 - Shared `assertSealedCustodyHonesty` + **claim-local** invent negation (distant `not` on another claim does not clear invent)
 - `custodyStatusReport().sealedHsm` / `.localSealedKms`
-- Control Center **Custody status (honesty)** — `assertCustodyHonestyPanelSafe` rejects inventing flags **and** inventing `honestyBanners`
+- Control Center **Custody status (honesty)** — `assertCustodyHonestyPanelSafe` rejects inventing flags **and** inventing `honestyBanners` (incl. SoftHSM invent — **L-PANEL-BANNER-SOFTHSM-GAP**)
 - Report demo HSM/KMS honesty banners
+
+## Hygiene (`CRI-R10-CUSTODY-ASSERT-HYGIENE-01`)
+
+- **L-SEALED-ASSERT-SOFT-OMIT** — empty / kind-only / missing invent-false locks fail closed.
+- **L-CLI-PROBE** — `custody status` honesty flags locked in integration suite.

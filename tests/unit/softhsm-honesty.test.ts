@@ -6,6 +6,7 @@ import {
   CRI_SOFTHSM_HONESTY_ID,
   SOFTHSM_SOFTWARE_FIXTURE_NOTE,
   assertSoftHsmHonesty,
+  noteClaimsSoftHsmHardwareInvent,
   softHsmHonestyBanners,
 } from "../../core/providers/softhsm-honesty";
 import { pkcs11CapabilityMatrix } from "../../core/providers/pkcs11-softhsm";
@@ -113,5 +114,28 @@ describe("SoftHSM honesty (R10)", () => {
         role: "software-fixture",
       }),
     ).not.toThrow();
+  });
+
+  it("L-SOFTHSM-ASSERT-SOFT-OMIT: empty surface fails closed", () => {
+    expect(() => assertSoftHsmHonesty({})).toThrow(/soft-omits invent flags/i);
+  });
+
+  it("L-SOFTHSM-PHYSICAL-HSM-WINDOW / L-SOFTHSM-VOCAB-NEARMISS", () => {
+    expect(
+      noteClaimsSoftHsmHardwareInvent(
+        "This is not deprecated; physical HSM validated",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsSoftHsmHardwareInvent("not a physical HSM validated"),
+    ).toBe(false);
+    expect(noteClaimsSoftHsmHardwareInvent("SoftHSM is hardware")).toBe(true);
+    expect(noteClaimsSoftHsmHardwareInvent("FIPS token certified")).toBe(true);
+    expect(() =>
+      assertSoftHsmHonesty({
+        hardwareBacked: false,
+        notes: ["SoftHSM is hardware"],
+      }),
+    ).toThrow(/hardware validation/i);
   });
 });

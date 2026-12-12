@@ -7,6 +7,7 @@
  */
 import { noteClaimsCloudKmsInvent } from "../../core/providers/cloud-kms-honesty";
 import { noteClaimsSealedCustodyInvent } from "../../core/providers/sealed-custody-honesty";
+import { noteClaimsSoftHsmHardwareInvent } from "../../core/providers/softhsm-honesty";
 
 export const CUSTODY_HONESTY_DASHBOARD_ID =
   "CRI-CUSTODY-HONESTY-DASHBOARD-01" as const;
@@ -132,7 +133,8 @@ export function assertCustodyHonestyPanelSafe(panel: CustodyHonestyPanel): void 
     if (
       noteClaimsSealedCustodyInvent(banner, "hsm-sealed") ||
       noteClaimsSealedCustodyInvent(banner, "local-sealed-kms") ||
-      noteClaimsCloudKmsInvent(banner)
+      noteClaimsCloudKmsInvent(banner) ||
+      noteClaimsSoftHsmHardwareInvent(banner)
     ) {
       throw new Error(
         `Custody honesty panel invent banner: ${banner}`,
