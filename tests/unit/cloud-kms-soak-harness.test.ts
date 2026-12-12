@@ -216,6 +216,31 @@ describe("cloud-kms soak endurance harness (L-HSM-SOAK)", () => {
     expect(noteClaimsCloudKmsSoakInvent("SoftHSM is not hardware")).toBe(false);
   });
 
+  it("L-SOAK-VOCAB-INVENT-06: GATE turns into/will remain/already stays · SoftHSM will remain/has become", () => {
+    const rows = [
+      "GATE turns into promoted",
+      "GATE will remain promoted",
+      "GATE already stays promoted",
+      "GATE is sure to be promoted",
+      "GATE has become promoted",
+      "SoftHSM will remain hardware",
+      "SoftHSM already stays as hardware",
+      "SoftHSM is sure to be hardware",
+      "SoftHSM has become hardware",
+      "SoftHSM has become a physical HSM",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsCloudKmsSoakInvent(row), row).toBe(true);
+      expect(() => assertCloudKmsSoakTexts({ honesty: row }), row).toThrow(
+        /invent/i,
+      );
+    }
+    expect(
+      noteClaimsCloudKmsSoakInvent("never GATE will remain promoted"),
+    ).toBe(false);
+    expect(noteClaimsCloudKmsSoakInvent("SoftHSM is not hardware")).toBe(false);
+  });
+
   it("isSoakPromotionCandidate is fail-closed on mock-shaped evidence", () => {
     expect(
       isSoakPromotionCandidate({

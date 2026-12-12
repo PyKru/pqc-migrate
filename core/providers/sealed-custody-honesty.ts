@@ -234,6 +234,18 @@ export function noteClaimsSealedCustodyInvent(
   ) {
     return true;
   }
+  // L-SEALED-VOCAB-NEARMISS-11: will remain/already stays/is sure to be/has become · hardware-backed paraphrases.
+  if (
+    kind === "hsm-sealed" &&
+    (/\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:will\s+remain|already\s+stays|is\s+sure\s+to\s+be|has\s+become)\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+      note,
+    ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:will\s+remain|already\s+stays|is\s+sure\s+to\s+be|proves)\s+hardware-backed\b/i.test(
+        note,
+      ))
+  ) {
+    return true;
+  }
   if (
     kind === "local-sealed-kms" &&
     (/\blocal-sealed-kms\s+is\s+(?:(?:a|an|the)\s+)?hardware(?:\s+HSM)?\b/i.test(

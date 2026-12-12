@@ -15,5 +15,6 @@ Locks: `observationKind=INFERRED`, `method=manifest-parse`, shared note `DEPENDE
 - **L-DEPS-VOCAB-INVENT-05** — `manifest proves a live runtime use` · `package|lockfile proves the live runtime use` · `manifest proves the live runtime crypto use`.
 - **L-DEPS-VOCAB-INVENT-06** — `manifest proves an live` · `manifest confirms the live` · `dependency|sbom proves the live runtime use`.
 - **L-DEPS-VOCAB-INVENT-07** — `manifest shows|demonstrates|establishes|verifies` · `dependency|sbom shows|demonstrates the live` · `manifest|sbom affirms|attests the live`.
+- **L-DEPS-VOCAB-INVENT-08** — `manifest documents|records|captures|reflects` · `dependency|sbom documents|records the live` · `manifest|sbom conveys|substantiates the live`.
 
 Does **not** reopen JWKS/PKCS12 IR residuals or enable live collectors.
