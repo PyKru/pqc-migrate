@@ -23,6 +23,8 @@
  * bind (closes L-CHROME-COINCIDENT; bridges L-SYNTHETIC-CHROME) — still Not Met.
  * CRI-RSA-URGENCY-HISTORICAL-PLAYBOOK-FLOOR-01: Wave 3 historical playbook
  * honesty tip floor (HISTORICAL_HONESTY + canMigrateWithMlKemAlone=false) — still Not Met.
+ * CRI-RSA-URGENCY-CUSTODY-REALISM-FLOOR-01: Wave 4 custody realism tip floor
+ * (SoftHSM fixture / no auto-replace / no whole-product FIPS) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -54,6 +56,7 @@ import {
 import { CONTINUOUS_INGESTION_READY_FORBIDDEN } from "../../capabilities/ri/ingest-scale-authorization-gate";
 import { buildExternalHoldScaffoldingEvidence } from "../../capabilities/ri/external-hold-scaffolding";
 import { noteClaimsSoftHsmHardwareInvent } from "../providers/softhsm-honesty";
+import { custodyStatusReport } from "../providers/custody-status";
 import {
   CRI_REASSESS_EVIDENCE_SCHEMA_ID,
   CRI_REASSESS_EVIDENCE_MISSION,
@@ -518,6 +521,182 @@ export function assertHistoricalPlaybookHonestyFloor(): boolean {
   return true;
 }
 
+/**
+ * Pure predicate: Wave 4 custody realism honesty.
+ * CRI-RSA-URGENCY-CUSTODY-REALISM-FLOOR-01 — SoftHSM fixture/non-hardware,
+ * auto-replace false, whole-product FIPS unclaimed, invent-clean disclaimer.
+ */
+export function assertCustodyRealismHonesty(custody: {
+  softHsm: { hardwareBacked: boolean; role: string; notes?: string[] };
+  certTlsPolicy: { autoReplaceProductionCerts: boolean };
+  fipsPosture: { wholeProductFips1403Claimed: boolean; note?: string };
+  cloudKms?: {
+    gatePromoted?: boolean;
+    wholeProductFips1403Claimed?: boolean;
+    liveServiceVerified?: boolean;
+  };
+  sealedHsm?: { hardwareBacked?: boolean; wholeProductFips1403Claimed?: boolean };
+  localSealedKms?: {
+    hardwareBacked?: boolean;
+    wholeProductFips1403Claimed?: boolean;
+  };
+  disclaimer: string;
+  hardwareCloudRelease?: string;
+}): boolean {
+  if (custody.softHsm.hardwareBacked !== false) return false;
+  if (
+    custody.softHsm.role !== "fixture" &&
+    custody.softHsm.role !== "software-fixture"
+  ) {
+    return false;
+  }
+  if (custody.certTlsPolicy.autoReplaceProductionCerts !== false) return false;
+  if (custody.fipsPosture.wholeProductFips1403Claimed !== false) return false;
+
+  if (custody.cloudKms) {
+    if (
+      custody.cloudKms.gatePromoted !== undefined &&
+      custody.cloudKms.gatePromoted !== false
+    ) {
+      return false;
+    }
+    if (
+      custody.cloudKms.wholeProductFips1403Claimed !== undefined &&
+      custody.cloudKms.wholeProductFips1403Claimed !== false
+    ) {
+      return false;
+    }
+  }
+  if (custody.sealedHsm) {
+    if (
+      custody.sealedHsm.hardwareBacked !== undefined &&
+      custody.sealedHsm.hardwareBacked !== false
+    ) {
+      return false;
+    }
+    if (
+      custody.sealedHsm.wholeProductFips1403Claimed !== undefined &&
+      custody.sealedHsm.wholeProductFips1403Claimed !== false
+    ) {
+      return false;
+    }
+  }
+  if (custody.localSealedKms) {
+    if (
+      custody.localSealedKms.hardwareBacked !== undefined &&
+      custody.localSealedKms.hardwareBacked !== false
+    ) {
+      return false;
+    }
+    if (
+      custody.localSealedKms.wholeProductFips1403Claimed !== undefined &&
+      custody.localSealedKms.wholeProductFips1403Claimed !== false
+    ) {
+      return false;
+    }
+  }
+
+  const inventSurfaces = [
+    ...(custody.softHsm.notes ?? []),
+    custody.disclaimer,
+    custody.fipsPosture.note ?? "",
+  ].filter((s) => s.length > 0);
+  for (const note of inventSurfaces) {
+    if (noteClaimsSoftHsmHardwareInvent(note)) return false;
+  }
+  if (claimsOpsSoakCompleteInvent(custody.disclaimer)) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(custody.disclaimer)) return false;
+  if (
+    !/not hardware/i.test(custody.disclaimer) &&
+    !/fixture/i.test(
+      `${custody.softHsm.role} ${(custody.softHsm.notes ?? []).join(" ")}`,
+    )
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Tip-floor: live custodyStatusReport() honesty seals + adversarial self-tests.
+ */
+export function assertCustodyRealismHonestyFloor(): boolean {
+  const live = custodyStatusReport();
+  if (!assertCustodyRealismHonesty(live)) return false;
+
+  if (
+    assertCustodyRealismHonesty({
+      ...live,
+      softHsm: { ...live.softHsm, hardwareBacked: true },
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertCustodyRealismHonesty({
+      ...live,
+      softHsm: { ...live.softHsm, role: "hardware-hsm" },
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertCustodyRealismHonesty({
+      ...live,
+      certTlsPolicy: { autoReplaceProductionCerts: true },
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertCustodyRealismHonesty({
+      ...live,
+      fipsPosture: {
+        ...live.fipsPosture,
+        wholeProductFips1403Claimed: true,
+      },
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertCustodyRealismHonesty({
+      ...live,
+      cloudKms: { ...live.cloudKms, gatePromoted: true },
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertCustodyRealismHonesty({
+      ...live,
+      softHsm: {
+        ...live.softHsm,
+        notes: [...live.softHsm.notes, "SoftHSM is hardware"],
+      },
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertCustodyRealismHonesty({
+      ...live,
+      disclaimer: `${live.disclaimer} Exit 5 Met`,
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertCustodyRealismHonesty({
+      ...live,
+      disclaimer: `${live.disclaimer} ops soak is complete`,
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -957,6 +1136,18 @@ export async function verifyMaturityExitClaims(
     evidence: historicalPlaybookHonestyOk
       ? "historical playbook floor: live HISTORICAL_HONESTY + empty-discovery build; canMigrateWithMlKemAlone=false; invent-clean"
       : "rsa-urgency historical playbook honesty floor regression",
+  });
+
+  const custodyRealismHonestyOk = assertCustodyRealismHonestyFloor();
+  checks.push({
+    id: "rsa-urgency-custody-realism-honesty",
+    exit: "cross",
+    claim:
+      "RSA-urgency Wave 4 custody realism honesty tip floor (SoftHSM fixture/non-hardware · no auto-replace · no whole-product FIPS; non-Met)",
+    status: custodyRealismHonestyOk ? "pass" : "fail",
+    evidence: custodyRealismHonestyOk
+      ? "custody realism floor: live custodyStatusReport SoftHSM fixture/hardwareBacked=false · autoReplace=false · FIPS whole-product=false · invent-clean"
+      : "rsa-urgency custody realism honesty floor regression",
   });
 
   // CRI-ENTERPRISE-TRANSFORM-02/03 surfaces (still Not Met for Exits 5–6).

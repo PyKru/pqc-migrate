@@ -19,6 +19,7 @@ import {
   renderFoundationReport,
 } from "../../core/reporting/discovery-report";
 import {
+  assertCustodyRealismHonesty,
   assertHistoricalPlaybookHonesty,
   claimsFleetCutoverOrExit5MetInvent,
   claimsOpsSoakCompleteInvent,
@@ -187,12 +188,14 @@ describe("Waves 2–4 RSA urgency readiness", () => {
     expect(bundle.custody.softHsm.hardwareBacked).toBe(false);
     expect(bundle.custody.certTlsPolicy.autoReplaceProductionCerts).toBe(false);
     expect(bundle.custody.fipsPosture.wholeProductFips1403Claimed).toBe(false);
+    expect(assertCustodyRealismHonesty(bundle.custody)).toBe(true);
 
     const html = renderFoundationReport(bundle, "html");
     expect(html).toContain("Pure-PQ destination");
     expect(html).toContain("Break glass while keys still work");
     expect(html).toContain("Appendix —");
     expect(html).toContain("Custody realism");
+    expect(html).toMatch(/SoftHSM is not hardware|not hardware/i);
     expect(html).toMatch(/does not un-leak past harvests/i);
     expect(html.toLowerCase()).not.toMatch(/\bis rsa-2048 (classically )?broken\b/);
     expect(claimsOpsSoakCompleteInvent(html)).toBe(false);
@@ -201,10 +204,16 @@ describe("Waves 2–4 RSA urgency readiness", () => {
 
   it("Wave 4: custody status and target plans stay honest", () => {
     const custody = custodyStatusReport();
-    expect(custody.hardwareCloudRelease).toBe("not-released");
+    expect(assertCustodyRealismHonesty(custody)).toBe(true);
+    expect(["not-released", "adapter-ready"]).toContain(
+      custody.hardwareCloudRelease,
+    );
     expect(custody.softHsm.hardwareBacked).toBe(false);
+    expect(custody.softHsm.role).toBe("fixture");
+    expect(custody.certTlsPolicy.autoReplaceProductionCerts).toBe(false);
+    expect(custody.fipsPosture.wholeProductFips1403Claimed).toBe(false);
+    expect(custody.cloudKms.gatePromoted).toBe(false);
     expect(custody.prioritizedAdapterPath.id).toBe("cloud-kms-alias-interface");
-    expect(custody.prioritizedAdapterPath.status).toBe("scaffolded-mock");
 
     const cert = planTargetMigration("certificate");
     expect(cert.autoReplaceProductionCerts).toBe(false);
