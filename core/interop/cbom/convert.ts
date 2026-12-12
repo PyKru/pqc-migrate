@@ -9,6 +9,8 @@
  * migratable related (signatureAlgorithm / subjectPublicKey) project to 1.6 refs.
  * CBOM-EX-023: locks explicit losses for algorithmFamily drop, ellipticCurve→curve
  * projection, and key-wrap→other primitive remap on 1.7→1.6.
+ * CBOM-EX-026: locks explicit losses for 1.7-only protocolProperties.type remap
+ * and non-protocolCrypto relatedCryptographicAssets projected into cryptoRefArray.
  */
 
 import {
