@@ -7,6 +7,8 @@
  * and component version (serialize already emitted these).
  * CBOM-EX-011: serialize+parse relatedCryptoMaterialProperties (type/id/state/
  * algorithmRef/relatedCryptographicAssets) — never private/secret key material.
+ * CBOM-EX-013: serialize+parse algorithmProperties implementationPlatform,
+ * classicalSecurityLevel, nistQuantumSecurityLevel.
  */
 
 import {
@@ -94,6 +96,26 @@ function algorithmPropsXml(
   }
   if (ap.executionEnvironment) {
     parts.push(el("executionEnvironment", {}, esc(ap.executionEnvironment)));
+  }
+  // CBOM-EX-013: platform + security levels (typed; sparsely populated on discovery).
+  if (ap.implementationPlatform) {
+    parts.push(
+      el("implementationPlatform", {}, esc(ap.implementationPlatform)),
+    );
+  }
+  if (ap.classicalSecurityLevel !== undefined) {
+    parts.push(
+      el("classicalSecurityLevel", {}, String(ap.classicalSecurityLevel)),
+    );
+  }
+  if (ap.nistQuantumSecurityLevel !== undefined) {
+    parts.push(
+      el(
+        "nistQuantumSecurityLevel",
+        {},
+        String(ap.nistQuantumSecurityLevel),
+      ),
+    );
   }
   if (ap.cryptoFunctions?.length) {
     parts.push(
@@ -570,6 +592,18 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       const ap = textContent(`<c>${cryptoBlock}</c>`, "algorithmProperties");
       if (ap) {
         const fnBlock = textContent(`<a>${ap}</a>`, "cryptoFunctions");
+        // CBOM-EX-013: restore implementationPlatform + security levels.
+        const classicalRaw = textContent(
+          `<a>${ap}</a>`,
+          "classicalSecurityLevel",
+        );
+        const nistRaw = textContent(`<a>${ap}</a>`, "nistQuantumSecurityLevel");
+        const classicalSecurityLevel =
+          classicalRaw !== undefined && classicalRaw !== ""
+            ? Number(classicalRaw)
+            : undefined;
+        const nistQuantumSecurityLevel =
+          nistRaw !== undefined && nistRaw !== "" ? Number(nistRaw) : undefined;
         cryptoProperties.algorithmProperties = {
           primitive: textContent(`<a>${ap}</a>`, "primitive"),
           algorithmFamily: textContent(`<a>${ap}</a>`, "algorithmFamily"),
@@ -583,6 +617,18 @@ export function parseCbomFromXml(xml: string): CbomDocument {
             `<a>${ap}</a>`,
             "executionEnvironment",
           ),
+          implementationPlatform: textContent(
+            `<a>${ap}</a>`,
+            "implementationPlatform",
+          ),
+          ...(classicalSecurityLevel !== undefined &&
+          Number.isFinite(classicalSecurityLevel)
+            ? { classicalSecurityLevel }
+            : {}),
+          ...(nistQuantumSecurityLevel !== undefined &&
+          Number.isFinite(nistQuantumSecurityLevel)
+            ? { nistQuantumSecurityLevel }
+            : {}),
           cryptoFunctions: fnBlock
             ? allBlocks(`<f>${fnBlock}</f>`, "cryptoFunction").map((f) =>
                 decodeXml(
