@@ -265,6 +265,7 @@ function componentXml(component: CbomComponent): string {
   const parts: string[] = [];
   parts.push(el("name", {}, esc(component.name)));
   if (component.version) parts.push(el("version", {}, esc(component.version)));
+  // CBOM-EX-037: emit description only when present — never invent.
   if (component.description) {
     parts.push(el("description", {}, esc(component.description)));
   }
@@ -733,7 +734,8 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       "bom-ref": bomRef,
       name,
       ...(version ? { version } : {}),
-      description,
+      // CBOM-EX-037: restore description only when wire present — never invent.
+      ...(description ? { description } : {}),
       cryptoProperties,
       properties: propsSection ? parseProperties(propsSection) : undefined,
     };
