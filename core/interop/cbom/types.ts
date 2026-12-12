@@ -255,6 +255,11 @@ export interface CbomIngestedAsset {
   observationIds?: string[];
   /** From pqcmigrate:fingerprintSha256 when emitted (never invented). */
   fingerprintSha256?: string;
+  /**
+   * From protocolProperties.cipherSuites[].name when present (CBOM-EX-006).
+   * Never invented — only populated when wire has suites.
+   */
+  cipherSuiteNames?: string[];
 }
 
 export interface CbomIngestResult {

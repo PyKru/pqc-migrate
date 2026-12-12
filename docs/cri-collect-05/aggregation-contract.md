@@ -116,6 +116,8 @@ Ingest of discovery CBOM (`core/interop/cbom/ingest.ts`) preserves `bom-ref` + n
 
 CBOM-EX-004 extends typed identity enrichments when present — `discoveryAssetId` (from bom-ref), `observationKind`, `observationIds`, `fingerprintSha256` (emitted only when inventory has fingerprint) — and provides `scoreDiscoveryCbomFieldFidelity` (`capabilities/discovery/cbom-field-fidelity.ts`) as an explicit Inventory→wire→DTO field map (interop scoring only; still not Model B reconstruct).
 
+CBOM-EX-006 closes discovery `dependsOnBomRefs` **bijection** (L-DEPENDS-ON-SCORE-SUBSET), scores certificate signature-algorithm companion dependsOn, emits/ingests `protocolProperties.cipherSuites` **only** when inventory has `protocol` + `negotiatedCipher` (typed DTO `cipherSuiteNames`; never invent), and bumps the field-fidelity cycle id to **CBOM-EX-006**.
+
 ## 8. Schema compatibility analysis (no upgrade shortcut)
 
 | Option | Decision |

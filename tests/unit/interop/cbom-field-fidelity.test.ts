@@ -1,5 +1,5 @@
 /**
- * CBOM-EX-004 — Inventory→wire→DTO field-fidelity scorer locks.
+ * CBOM-EX-004 / CBOM-EX-006 — Inventory→wire→DTO field-fidelity scorer locks.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -83,6 +83,9 @@ function inventoryFixture(): DiscoveryRunResult {
     assetType: "tls-endpoint",
     algorithm: "X25519",
     negotiatedKeyExchange: "X25519",
+    negotiatedCipher: "TLS_AES_128_GCM_SHA256",
+    protocol: "TLS",
+    protocolVersion: "1.3",
     endpoint: "svc.ex004.example:443",
     roles: ["tls"],
     discoverySources: ["tls-endpoint"],
@@ -140,11 +143,12 @@ function inventoryFixture(): DiscoveryRunResult {
   };
 }
 
-describe("CBOM-EX-004 field fidelity", () => {
-  it("scores Inventory→wire→DTO identity + EX-002 relationship axes", () => {
+describe("CBOM-EX-004/006 field fidelity", () => {
+  it("scores Inventory→wire→DTO identity + relationship + EX-006 axes", () => {
     const inv = inventoryFixture();
     const report = scoreDiscoveryCbomFieldFidelity(inv);
     expect(report.cycleId).toBe(CBOM_FIELD_FIDELITY_CYCLE_ID);
+    expect(report.cycleId).toBe("CBOM-EX-006");
     expect(report.scoredAssets).toBe(2);
     expect(report.findings.filter((f) => !f.ok)).toEqual([]);
     expect(report.ok).toBe(true);
@@ -174,5 +178,58 @@ describe("CBOM-EX-004 field fidelity", () => {
     );
     expect(fpFindings.every((f) => f.ok)).toBe(true);
     expect(report.ok).toBe(true);
+  });
+
+  it("L-DEPENDS-ON-SCORE-SUBSET closed: discovery dependsOn bijection", () => {
+    const inv = inventoryFixture();
+    const report = scoreDiscoveryCbomFieldFidelity(inv);
+    const depFindings = report.findings.filter(
+      (f) => f.axis === "dependsOnBomRefs",
+    );
+    expect(depFindings).toHaveLength(2);
+    expect(depFindings.every((f) => f.ok)).toBe(true);
+  });
+
+  it("emits cipherSuites only when protocol + negotiatedCipher present", () => {
+    const inv = inventoryFixture();
+    const doc = discoveryInventoryToCbom(inv);
+    const svcWire = doc.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:svc-ex004",
+    );
+    expect(svcWire?.cryptoProperties?.protocolProperties?.cipherSuites).toEqual([
+      { name: "TLS_AES_128_GCM_SHA256" },
+    ]);
+    const ingested = ingestCbom(doc);
+    const svc = ingested.assets.find((a) => a.discoveryAssetId === "svc-ex004");
+    expect(svc?.cipherSuiteNames).toEqual(["TLS_AES_128_GCM_SHA256"]);
+
+    inv.assets[1]!.negotiatedCipher = undefined;
+    const report = scoreDiscoveryCbomFieldFidelity(inv);
+    const cipherFindings = report.findings.filter(
+      (f) => f.axis === "cipherSuiteNames" && f.assetId === "svc-ex004",
+    );
+    expect(cipherFindings.every((f) => f.ok)).toBe(true);
+    const bare = discoveryInventoryToCbom(inv);
+    const bareSvc = bare.components?.find(
+      (c) => c["bom-ref"] === "pqcmigrate:discovery:svc-ex004",
+    );
+    expect(
+      bareSvc?.cryptoProperties?.protocolProperties?.cipherSuites,
+    ).toBeUndefined();
+  });
+
+  it("scores certificate signatureAlgorithm companion dependsOn", () => {
+    const inv = inventoryFixture();
+    const ingested = ingestCbom(discoveryInventoryToCbom(inv));
+    const cert = ingested.assets.find((a) => a.discoveryAssetId === "cert-ex004");
+    expect(cert?.dependsOnBomRefs?.some((r) => r.startsWith("pqcmigrate:alg:"))).toBe(
+      true,
+    );
+    const report = scoreDiscoveryCbomFieldFidelity(inv);
+    expect(
+      report.findings
+        .filter((f) => f.axis === "signatureAlgorithmDependsOn")
+        .every((f) => f.ok),
+    ).toBe(true);
   });
 });
