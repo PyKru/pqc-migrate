@@ -50,4 +50,33 @@ describe("openssl honesty dashboard panel invent", () => {
       ),
     ).not.toThrow();
   });
+
+  it("L-OPENSSL-PANEL-VOCAB-INVENT-02: residual FIPS/oqs/backend/default paraphrases", () => {
+    const rows = [
+      "OpenSSL FIPS module validated",
+      "oqsprovider change dispatch",
+      "oqsprovider changes the dispatch",
+      "OpenSSL equals the production PQC backend",
+      "OpenSSL is production PQC backend",
+      "default OpenSSL PQ execution is enabled",
+      "default OpenSSL PQ exec enabled",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertOpenSslHonestyPanelSafe(
+          summarizeOpenSslProbeResponse({
+            honestyBanners: [row],
+            pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
+            fips1403ModuleValidated: false,
+            oqsDetectionChangesDispatch: false,
+          }),
+        ),
+        row,
+      ).toThrow(/invent banner/i);
+    }
+    expect(
+      noteClaimsOpenSslPanelInvent("never OpenSSL FIPS module validated"),
+    ).toBe(false);
+  });
 });

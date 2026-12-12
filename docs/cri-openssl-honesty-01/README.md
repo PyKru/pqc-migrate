@@ -31,6 +31,7 @@
 - **L-OPENSSL-VOCAB-NEARMISS-6** — imperative/US `utilise|utilizes|utilised|utilized oqsprovider` · `acts/functions as…PQC backend` invent + suite locks.
 - **L-OPENSSL-VOCAB-NEARMISS-7** — `operates/works/constitutes as…PQC backend` · `constitutes the PQC backend` · `employing/utilising oqsprovider` invent + suite locks.
 - **L-OPENSSL-VOCAB-NEARMISS-8** — `operates the/our PQC backend` (no `as`) · past `employed oqsprovider` invent + suite locks.
+- **L-OPENSSL-VOCAB-NEARMISS-9** — `OpenSSL FIPS module (is) validated` · `oqsprovider changes (the) dispatch` · `is/equals/runs as (the) production PQC backend` · `default OpenSSL PQ execution (is) enabled` invent + suite locks.
 
 ## Non-claims
 

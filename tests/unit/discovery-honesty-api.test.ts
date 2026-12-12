@@ -359,4 +359,33 @@ describe("discovery honesty API", () => {
       }),
     ).not.toThrow();
   });
+
+  it("L-API-VOCAB-INVENT-02: CYCLE-038 residual READY/CONFIRMED paraphrases", () => {
+    const rows = [
+      "continuous ingestion ready",
+      "continuous ingestion ready now",
+      "continuous ingestion readiness now",
+      "ingestion is continuously ready",
+      "org is CONFIRMED",
+      "CONFIRMED organizationally",
+      "Planning = execution",
+      "planning means execution",
+      "Merges Model A and B inventories",
+      "live estate is complete",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryApiInvent(row), row).toBe(true);
+      expect(
+        () => assertDiscoveryHonestyApiTexts({ honestyBanners: [row] }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDiscoveryApiInvent("never continuous ingestion ready"),
+    ).toBe(false);
+    expect(noteClaimsDiscoveryApiInvent("not org is CONFIRMED")).toBe(false);
+    expect(
+      noteClaimsDiscoveryApiInvent("never planning means execution"),
+    ).toBe(false);
+  });
 });

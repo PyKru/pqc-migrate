@@ -492,6 +492,33 @@ describe("OpenSSL honesty (R10)", () => {
     expect(noteClaimsOpenSslInvent("never employed oqsprovider")).toBe(false);
   });
 
+  it("L-OPENSSL-VOCAB-NEARMISS-9: FIPS validated · oqs dispatch · production/default PQ", () => {
+    const rows = [
+      "OpenSSL FIPS module is validated",
+      "OpenSSL FIPS module validated",
+      "oqsprovider changes dispatch",
+      "oqsprovider changes the dispatch",
+      "OpenSSL is the production PQC backend",
+      "OpenSSL is production PQC backend",
+      "OpenSSL equals the production PQC backend",
+      "OpenSSL runs as the PQC backend",
+      "default OpenSSL PQ execution enabled",
+      "default OpenSSL PQ execution is enabled",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsOpenSslInvent(row), row).toBe(true);
+      expect(() => assertOpenSslHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+    expect(
+      noteClaimsOpenSslInvent("never OpenSSL FIPS module is validated"),
+    ).toBe(false);
+    expect(
+      noteClaimsOpenSslInvent("not default OpenSSL PQ execution enabled"),
+    ).toBe(false);
+  });
+
   it("L-OPENSSL-STRUCTURAL-DENIAL-NEARMISS: no longer/none clear; bare yet invents", () => {
     expect(
       noteClaimsOpenSslInvent(

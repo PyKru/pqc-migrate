@@ -155,6 +155,19 @@ export function noteClaimsCustodyPanelInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bhardware\s+cloud\s+release\s+ready\b/i,
+    ) ||
+    // L-CUSTODY-PANEL-VOCAB-INVENT-02: GATE was/got · auto replace · hardware-cloud.
+    hasUnnegatedInventMatch(
+      note,
+      /\bGATE\s+(?:was|got)\s+promoted\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bauto\s+replace\s+production\s+certificates\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bhardware-cloud\s+release\s+(?:is\s+)?ready\b/i,
     )
   );
 }

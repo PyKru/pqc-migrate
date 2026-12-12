@@ -209,7 +209,31 @@ export function noteClaimsDiscoveryApiInvent(note: string): boolean {
       note,
       /\breassessment\s+implies\s+continuous\s+ingestion\s+ready\b/i,
     ) ||
-    hasUnnegatedInventMatch(note, /\blive\s+estate\s+complete\b/i)
+    hasUnnegatedInventMatch(note, /\blive\s+estate\s+complete\b/i) ||
+    // L-API-VOCAB-INVENT-02: CYCLE-038 residual paraphrases.
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+ready(?:\s+now)?\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+readiness\s+now\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bingestion\s+is\s+continuously\s+ready\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\borg\s+is\s+CONFIRMED\b/i) ||
+    hasUnnegatedInventMatch(note, /\bCONFIRMED\s+organizationally\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Pp]lanning\s+(?:=|means)\s+execution\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b[Mm]erges?\s+Model\s+A\s+and\s+B\s+inventor(?:y|ies)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\blive\s+estate\s+is\s+complete\b/i)
   );
 }
 
