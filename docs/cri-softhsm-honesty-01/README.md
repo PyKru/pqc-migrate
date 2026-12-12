@@ -28,4 +28,5 @@ Assert edges: each note is checked alone (shared fixture note cannot mask co-pre
 - **L-SOFTHSM-VOCAB-NEARMISS-10** — `turns into` · `proves to be` · `must|should be` · `is essentially` · `counts|qualifies as` hardware|physical HSM. SoftHSM≠hardware hold retained.
 - **L-SOFTHSM-VOCAB-NEARMISS-11** — `stays` · `remains as` · `will|must|should act as` · `stays as` hardware|physical HSM. SoftHSM≠hardware hold retained.
 - **L-SOFTHSM-VOCAB-NEARMISS-12** — `will remain|already stays|is sure to be|has become` · `will stay as|proves as|ends up as` hardware|physical HSM. SoftHSM≠hardware hold retained.
+- **L-SOFTHSM-VOCAB-NEARMISS-13** — `shall remain|is bound to be` · `will prove as|comes out as|turns out as|finishes as` hardware|physical HSM. SoftHSM≠hardware hold retained.
 - **L-CLI-PROBE** — `hsm probe` honesty banners locked in integration suite.

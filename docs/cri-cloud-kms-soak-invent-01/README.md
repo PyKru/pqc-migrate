@@ -15,6 +15,7 @@
 - **L-SOAK-VOCAB-INVENT-04** — `GATE remains|must|should be promoted` · `SoftHSM must|should act as` · `remains as` hardware|physical HSM.
 - **L-SOAK-VOCAB-INVENT-05** — `GATE becomes|stays|proves|will get promoted` · `SoftHSM becomes|stays as|turns into|serves as` hardware|physical HSM.
 - **L-SOAK-VOCAB-INVENT-06** — `GATE turns into|will remain|already stays|is sure to be|has become promoted` · `SoftHSM will remain|already stays as|is sure to be|has become` hardware|physical HSM.
+- **L-SOAK-VOCAB-INVENT-07** — `GATE ends up|proves to be|will stay|shall remain|is bound to be promoted` · `SoftHSM shall remain|is bound to be|ends up as|proves to be` hardware|physical HSM.
 - Claim-local clears (`not`/`never`/`do not`); honest “Do not promote gates…” clear.
 - SoftHSM≠hardware hold retained. Does **not** edit `cloud-kms-honesty.ts` provider SoT.
 

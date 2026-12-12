@@ -386,6 +386,11 @@ export function noteClaimsDiscoveryPanelInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bcontinuous\s+ingestion\s+readiness\s+(?:turns\s+into|will\s+remain|is\s+sure\s+to\s+be|has\s+become|shall\s+be)\s+confirmed\b/i,
+    ) ||
+    // L-DISC-PANEL-VOCAB-NEARMISS-8: ends up/proves to be/will stay/is bound to be confirmed.
+    hasUnnegatedInventMatch(
+      note,
+      /\bcontinuous\s+ingestion\s+readiness\s+(?:ends\s+up|proves\s+to\s+be|will\s+stay|is\s+bound\s+to\s+be)\s+confirmed\b/i,
     )
   ) {
     return true;

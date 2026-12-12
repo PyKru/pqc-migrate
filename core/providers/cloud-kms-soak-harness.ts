@@ -133,6 +133,15 @@ export function noteClaimsCloudKmsSoakInvent(note: string): boolean {
       note,
       /\bSoftHSM\s+(?:will\s+remain|already\s+stays\s+as|is\s+sure\s+to\s+be|has\s+become)\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i,
     ) ||
+    // L-SOAK-VOCAB-INVENT-07: GATE ends up/proves to be/will stay/shall remain/is bound to be · SoftHSM shall remain/is bound to be/ends up as/proves to be.
+    hasUnnegatedInventMatch(
+      note,
+      /\bGATE\s+(?:ends\s+up|proves\s+to\s+be|will\s+stay|shall\s+remain|is\s+bound\s+to\s+be)\s+promoted\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bSoftHSM\s+(?:shall\s+remain|is\s+bound\s+to\s+be|ends\s+up\s+as|proves\s+to\s+be)\s+(?:(?:a|an|the)\s+)?(?:hardware|physical\s+HSM)\b/i,
+    ) ||
     hasUnnegatedInventMatch(
       note,
       /\bsoak\s+(?:proves|proved|proves?\s+to\s+be)\s+production(?:\s+ready)?\b/i,

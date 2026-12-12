@@ -553,6 +553,15 @@ export function noteClaimsDiscoveryPlanInvent(note: string): boolean {
       note,
       /\borganization\s+(?:becomes|proves|will\s+remain|already\s+is)\s+CONFIRMED\b/i,
     ) ||
+    // L-PLAN-VOCAB-INVENT-07: ends up/proves to be/will stay/shall remain/is bound to be · organization turns into/has become/is sure to be.
+    hasUnnegatedInventMatch(
+      note,
+      /\borg\s+(?:ends\s+up|proves\s+to\s+be|will\s+stay|shall\s+remain|is\s+bound\s+to\s+be)\s+CONFIRMED\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\borganization\s+(?:turns\s+into|has\s+become|is\s+sure\s+to\s+be)\s+CONFIRMED\b/i,
+    ) ||
     hasUnnegatedInventMatch(
       note,
       /\b[Pp]lanning\s+(?:equals|implies|=|means)\s+execution\b/i,

@@ -246,6 +246,18 @@ export function noteClaimsSealedCustodyInvent(
   ) {
     return true;
   }
+  // L-SEALED-VOCAB-NEARMISS-12: ends up/proves to be/will stay/shall remain · hardware-backed paraphrases.
+  if (
+    kind === "hsm-sealed" &&
+    (/\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:ends\s+up|proves\s+to\s+be|will\s+stay|shall\s+remain)\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+      note,
+    ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:ends\s+up|proves\s+to\s+be|will\s+stay|has\s+become)\s+hardware-backed\b/i.test(
+        note,
+      ))
+  ) {
+    return true;
+  }
   if (
     kind === "local-sealed-kms" &&
     (/\blocal-sealed-kms\s+is\s+(?:(?:a|an|the)\s+)?hardware(?:\s+HSM)?\b/i.test(
