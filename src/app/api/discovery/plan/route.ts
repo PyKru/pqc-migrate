@@ -63,6 +63,7 @@ export async function POST(request: Request) {
       surface: "discovery-plan",
       honestyBanners: [
         DISCOVERY_HONESTY_BANNERS.planning,
+        DISCOVERY_HONESTY_BANNERS.tlsDeclared,
         DISCOVERY_HONESTY_BANNERS.dualInventory,
       ],
       goldenPathId: result.goldenPathId,

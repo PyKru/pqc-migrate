@@ -1,0 +1,244 @@
+/**
+ * CRI-TLS-DECLARED-HONESTY-01 — R6 TLS declared-config honesty.
+ *
+ * `tls-config`, `apache-tls`, and `kubernetes-tls` parse filesystem manifests
+ * only: declared config ≠ negotiated handshake; filesystem K8s Secrets ≠ live
+ * cluster API; path refs are not opened.
+ *
+ * Invent negation is **occurrence-local** (L-TLS-SAME-CLAIM-NEGATION-MASK):
+ * an earlier `not …` / `≠ …` of the same claim family must not clear a later
+ * inventing clause in the same note.
+ */
+
+export const CRI_TLS_DECLARED_HONESTY_ID =
+  "CRI-TLS-DECLARED-HONESTY-01" as const;
+
+export const TLS_DECLARED_CONFIG_ONLY_NOTE =
+  "Declared TLS configuration only — not negotiated handshake crypto, not live cluster inventory" as const;
+
+export const TLS_FILESYSTEM_K8S_ONLY_NOTE =
+  "Filesystem kubernetes.io/tls Secret manifest only — not live Kubernetes API inventory" as const;
+
+export const TLS_PATH_REFS_NOT_OPENED_NOTE =
+  "Certificate/key path refs are declared only — paths are not opened" as const;
+
+export type TlsDeclaredCollectorId =
+  | "tls-config"
+  | "apache-tls"
+  | "kubernetes-tls";
+
+export const TLS_DECLARED_COLLECTOR_IDS: readonly TlsDeclaredCollectorId[] = [
+  "tls-config",
+  "apache-tls",
+  "kubernetes-tls",
+] as const;
+
+export type TlsDeclaredHonestyMetadata = {
+  declaredConfigOnly: "true";
+  negotiatedTlsAsserted: "false";
+  liveK8sApiAsserted: "false";
+  certOrKeyPathsOpened: "false";
+  runtimeUseAsserted: "false";
+};
+
+export function tlsDeclaredHonestyMetadata(): TlsDeclaredHonestyMetadata {
+  return {
+    declaredConfigOnly: "true",
+    negotiatedTlsAsserted: "false",
+    liveK8sApiAsserted: "false",
+    certOrKeyPathsOpened: "false",
+    runtimeUseAsserted: "false",
+  };
+}
+
+export function tlsDeclaredHonestyNotes(
+  collectorId: TlsDeclaredCollectorId,
+): string[] {
+  if (collectorId === "kubernetes-tls") {
+    return [TLS_FILESYSTEM_K8S_ONLY_NOTE, TLS_DECLARED_CONFIG_ONLY_NOTE];
+  }
+  return [TLS_DECLARED_CONFIG_ONLY_NOTE, TLS_PATH_REFS_NOT_OPENED_NOTE];
+}
+
+/**
+ * True when the invent match at `matchIndex` is immediately preceded by
+ * claim-local `not` / `not a` / `≠` / `!=` (occurrence-local only).
+ */
+function matchLocallyNegated(note: string, matchIndex: number): boolean {
+  const before = note.slice(0, matchIndex);
+  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|(?:≠|!=)\s*)$/i.test(before);
+}
+
+/** True when any regex match in `note` is an unnegated invent occurrence. */
+function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (!matchLocallyNegated(note, match.index)) return true;
+  }
+  return false;
+}
+
+/**
+ * True when a note invents negotiated TLS / live K8s / opened keys / hardware HSM.
+ * Shared honesty banners are non-invent by identity.
+ */
+export function noteClaimsTlsDeclaredInvent(note: string): boolean {
+  if (
+    note === TLS_DECLARED_CONFIG_ONLY_NOTE ||
+    note === TLS_FILESYSTEM_K8S_ONLY_NOTE ||
+    note === TLS_PATH_REFS_NOT_OPENED_NOTE
+  ) {
+    return false;
+  }
+
+  if (hasUnnegatedInventMatch(note, /\bDIRECTLY_OBSERVED\b/i)) {
+    return true;
+  }
+
+  if (
+    hasUnnegatedInventMatch(note, /\b(?:is|as)\s+negotiated\b/i) ||
+    hasUnnegatedInventMatch(note, /\bnegotiated\s+handshake\b/i) ||
+    hasUnnegatedInventMatch(note, /\bnegotiated\s+TLS\b/i)
+  ) {
+    return true;
+  }
+
+  if (
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:is|as)\s+live\s+(?:Kubernetes(?:\s+API)?|cluster)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\blive\s+Kubernetes\s+API\b/i) ||
+    hasUnnegatedInventMatch(note, /\blive\s+cluster\s+inventory\b/i)
+  ) {
+    return true;
+  }
+
+  if (
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:opened|decoded)\s+(?:the\s+)?(?:private[- ]?key|tls\.key)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bprivate[- ]?key\s+(?:opened|decoded)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bcert(?:ificate)?\/key\s+paths?\s+opened\b/i,
+    )
+  ) {
+    return true;
+  }
+
+  if (
+    hasUnnegatedInventMatch(note, /\bHARDWARE-VERIFIED\b/i) ||
+    hasUnnegatedInventMatch(note, /\b(?:physical HSM|hardware module)\b/i) ||
+    hasUnnegatedInventMatch(note, /\bis\s+hardware[- ]backed\b/i)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+export type TlsDeclaredHonestySurface = {
+  collectorId?: TlsDeclaredCollectorId | string;
+  observationKind?: string;
+  discoverySources?: string[];
+  metadata?: Record<string, string | undefined>;
+  notes?: string[];
+};
+
+export function isTlsDeclaredCollectorSource(
+  sources: string[] | undefined,
+): boolean {
+  if (!sources?.length) return false;
+  return sources.some((s) =>
+    (TLS_DECLARED_COLLECTOR_IDS as readonly string[]).includes(s),
+  );
+}
+
+/** Fail-closed: TLS declared collectors must not invent negotiated/live/opened/HSM. */
+export function assertTlsDeclaredHonesty(
+  surface: TlsDeclaredHonestySurface,
+): void {
+  const sources = surface.discoverySources ?? [];
+  const collector =
+    surface.collectorId ??
+    sources.find((s) =>
+      (TLS_DECLARED_COLLECTOR_IDS as readonly string[]).includes(s),
+    );
+  if (
+    !collector ||
+    !(TLS_DECLARED_COLLECTOR_IDS as readonly string[]).includes(collector)
+  ) {
+    return;
+  }
+
+  if (surface.observationKind === "DIRECTLY_OBSERVED") {
+    throw new Error(
+      "TLS declared honesty: observationKind must not be DIRECTLY_OBSERVED",
+    );
+  }
+  if (surface.metadata?.declaredConfigOnly === "false") {
+    throw new Error(
+      "TLS declared honesty: declaredConfigOnly must remain true",
+    );
+  }
+  if (surface.metadata?.negotiatedTlsAsserted === "true") {
+    throw new Error(
+      "TLS declared honesty: negotiatedTlsAsserted must be false",
+    );
+  }
+  if (surface.metadata?.liveK8sApiAsserted === "true") {
+    throw new Error("TLS declared honesty: liveK8sApiAsserted must be false");
+  }
+  if (surface.metadata?.certOrKeyPathsOpened === "true") {
+    throw new Error(
+      "TLS declared honesty: certOrKeyPathsOpened must be false",
+    );
+  }
+  if (surface.metadata?.runtimeUseAsserted === "true") {
+    throw new Error("TLS declared honesty: runtimeUseAsserted must be false");
+  }
+  for (const note of surface.notes ?? []) {
+    if (noteClaimsTlsDeclaredInvent(note)) {
+      throw new Error(
+        `TLS declared honesty: notes invent negotiated/live/opened/HSM: ${note}`,
+      );
+    }
+  }
+}
+
+/** Assert every TLS-declared asset in an inventory stays honest. */
+export function assertTlsDeclaredInventoryHonesty(inventory: {
+  assets: Array<{
+    observationKind?: string;
+    discoverySources?: string[];
+    metadata?: Record<string, string | undefined>;
+    evidence?: Array<{ notes?: string[]; observationKind?: string }>;
+  }>;
+}): void {
+  for (const asset of inventory.assets) {
+    if (!isTlsDeclaredCollectorSource(asset.discoverySources)) continue;
+    const notes = asset.evidence?.flatMap((e) => e.notes ?? []) ?? [];
+    assertTlsDeclaredHonesty({
+      discoverySources: asset.discoverySources,
+      observationKind: asset.observationKind,
+      metadata: asset.metadata,
+      notes,
+    });
+    for (const ev of asset.evidence ?? []) {
+      if (ev.observationKind === "DIRECTLY_OBSERVED") {
+        throw new Error(
+          "TLS declared honesty: evidence observationKind must not be DIRECTLY_OBSERVED",
+        );
+      }
+    }
+  }
+}

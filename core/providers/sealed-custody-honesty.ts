@@ -44,9 +44,12 @@ function hardwareBackedNegated(note: string): boolean {
   return /\bnot\s+hardware[- ]backed\b/i.test(note);
 }
 
-/** physical HSM / hardware module invent cleared only by claim-local not. */
+/**
+ * physical HSM / hardware module invent cleared only by adjacent claim-local not
+ * (L-PHYSICAL-HSM-NOT-WINDOW — do not allow loose `not…{0,40}…physical HSM`).
+ */
 function physicalHsmNegated(note: string): boolean {
-  return /\bnot\b[\s\S]{0,40}\b(?:physical HSM|hardware module)\b/i.test(note);
+  return /\bnot\s+(?:a\s+)?(?:physical HSM|hardware module)\b/i.test(note);
 }
 
 /** LIVE-SERVICE-VERIFIED invent cleared only by adjacent `not LIVE-SERVICE-VERIFIED`. */

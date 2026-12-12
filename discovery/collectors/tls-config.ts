@@ -26,6 +26,11 @@ import {
   type CollectorResult,
   type DiscoveryCollector,
 } from "./contract";
+import {
+  assertTlsDeclaredHonesty,
+  tlsDeclaredHonestyMetadata,
+  tlsDeclaredHonestyNotes,
+} from "./tls-declared-honesty";
 
 const CONFIG_EXT = new Set([".conf", ".cfg"]);
 
@@ -250,6 +255,7 @@ function toObservation(
     confidenceBasis: cal.basis,
     notes: [
       ...confidenceNotes(cal),
+      ...tlsDeclaredHonestyNotes("tls-config"),
       "TLS terminator configuration declared in filesystem config (artifact parsed as config text)",
       "Not certificate or private-key metadata observation — path refs are not opened",
       "Not runtime use observed — config file presence ≠ loaded process state",
@@ -293,19 +299,29 @@ function toObservation(
       declaredCertificatePathRefs:
         extracted.declaredCertificatePathRefs.join(","),
       declaredPrivateKeyPathRefs: extracted.declaredPrivateKeyPathRefs.join(","),
+      ...tlsDeclaredHonestyMetadata(),
     },
+  });
+
+  const asset = {
+    ...draft,
+    roles: [...draft.roles],
+    evidence: draft.evidence as DiscoveryEvidence[],
+    classificationReasons: [...draft.classificationReasons],
+    discoverySources: [...draft.discoverySources],
+  };
+  assertTlsDeclaredHonesty({
+    collectorId: "tls-config",
+    discoverySources: asset.discoverySources,
+    observationKind: asset.observationKind,
+    metadata: asset.metadata,
+    notes: asset.evidence.flatMap((e) => e.notes ?? []),
   });
 
   return {
     observationId,
     provisionalId: observationId.slice(0, 16),
-    asset: {
-      ...draft,
-      roles: [...draft.roles],
-      evidence: draft.evidence as DiscoveryEvidence[],
-      classificationReasons: [...draft.classificationReasons],
-      discoverySources: [...draft.discoverySources],
-    },
+    asset,
   };
 }
 

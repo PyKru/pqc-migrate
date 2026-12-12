@@ -43,6 +43,8 @@ export const DISCOVERY_HONESTY_BANNERS = {
     "Local reassessment cycle only. Not continuous ingestion. Not production scale. Not CONTINUOUS_INGESTION_READY.",
   dualInventory:
     "Does not merge Model A/B inventories (ADR 0002). Opaque assetId correlation only.",
+  tlsDeclared:
+    "TLS config / Apache TLS / filesystem K8s TLS Secrets are declared config only — not negotiated handshake, not live cluster API, path refs not opened.",
 } as const;
 
 /**

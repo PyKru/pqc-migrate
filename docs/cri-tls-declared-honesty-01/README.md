@@ -1,0 +1,19 @@
+# CRI-TLS-DECLARED-HONESTY-01 — R6 TLS declared-config honesty
+
+| Field | Value |
+|---|---|
+| Mission | Lock `tls-config` / `apache-tls` / `kubernetes-tls` as filesystem declared-config only |
+| Test | `npm run test:tls-declared-honesty` |
+| Collectors | nginx/HAProxy config · Apache/`httpd` SSL · filesystem `kubernetes.io/tls` Secrets |
+
+## Locks
+
+- `observationKind=PARSED_FROM_CONFIGURATION` (never `DIRECTLY_OBSERVED`)
+- Shared notes: `TLS_DECLARED_CONFIG_ONLY_NOTE`, `TLS_PATH_REFS_NOT_OPENED_NOTE`, `TLS_FILESYSTEM_K8S_ONLY_NOTE`
+- Metadata: `declaredConfigOnly=true` · `negotiatedTlsAsserted=false` · `liveK8sApiAsserted=false` · `certOrKeyPathsOpened=false`
+- Plan/reassess honesty banner: `DISCOVERY_HONESTY_BANNERS.tlsDeclared`
+- Invent assert: negotiated handshake / live K8s API / opened private keys / hardware HSM / `DIRECTLY_OBSERVED`
+
+## Non-claims
+
+Does **not** enable live Kubernetes/cloud APIs, tls-endpoint handshakes by default, remotes, JWKS/PKCS12 reopen, ADR 0002 dual-inventory merge, or estate completeness.

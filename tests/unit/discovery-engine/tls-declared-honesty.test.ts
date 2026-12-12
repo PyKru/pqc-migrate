@@ -1,0 +1,199 @@
+/**
+ * CRI-TLS-DECLARED-HONESTY-01 — R6 TLS declared-config honesty.
+ */
+import { describe, expect, it } from "vitest";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { runDiscovery } from "../../../discovery";
+import {
+  CRI_TLS_DECLARED_HONESTY_ID,
+  TLS_DECLARED_CONFIG_ONLY_NOTE,
+  TLS_FILESYSTEM_K8S_ONLY_NOTE,
+  TLS_PATH_REFS_NOT_OPENED_NOTE,
+  assertTlsDeclaredHonesty,
+  assertTlsDeclaredInventoryHonesty,
+  noteClaimsTlsDeclaredInvent,
+} from "../../../discovery/collectors/tls-declared-honesty";
+import { DISCOVERY_HONESTY_BANNERS } from "../../../src/lib/discovery-honesty-api";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const LAB_TLS = path.join(ROOT, "examples/discovery-lab/tls-config");
+const LAB_APACHE = path.join(ROOT, "examples/discovery-lab/apache-tls");
+const LAB_K8S = path.join(ROOT, "examples/discovery-lab/k8s-tls");
+
+describe("TLS declared-config honesty (R6)", () => {
+  it("exports shared notes and banner", () => {
+    expect(CRI_TLS_DECLARED_HONESTY_ID).toBe("CRI-TLS-DECLARED-HONESTY-01");
+    expect(TLS_DECLARED_CONFIG_ONLY_NOTE).toMatch(/not negotiated/i);
+    expect(TLS_FILESYSTEM_K8S_ONLY_NOTE).toMatch(/not live Kubernetes/i);
+    expect(TLS_PATH_REFS_NOT_OPENED_NOTE).toMatch(/not opened/i);
+    expect(DISCOVERY_HONESTY_BANNERS.tlsDeclared).toMatch(/declared config only/i);
+  });
+
+  it("locks honesty on tls-config lab fixtures", async () => {
+    const inventory = await runDiscovery({
+      filesystemRoots: [LAB_TLS],
+      includeCollectors: ["tls-config"],
+    });
+    const assets = inventory.assets.filter((a) =>
+      a.discoverySources.includes("tls-config"),
+    );
+    expect(assets.length).toBeGreaterThanOrEqual(1);
+    for (const asset of assets) {
+      expect(asset.observationKind).toBe("PARSED_FROM_CONFIGURATION");
+      expect(asset.observationKind).not.toBe("DIRECTLY_OBSERVED");
+      expect(asset.metadata?.declaredConfigOnly).toBe("true");
+      expect(asset.metadata?.negotiatedTlsAsserted).toBe("false");
+      expect(asset.metadata?.certOrKeyPathsOpened).toBe("false");
+      expect(asset.metadata?.liveK8sApiAsserted).toBe("false");
+      const notes = asset.evidence.flatMap((e) => e.notes ?? []);
+      expect(notes).toContain(TLS_DECLARED_CONFIG_ONLY_NOTE);
+      expect(notes).toContain(TLS_PATH_REFS_NOT_OPENED_NOTE);
+    }
+    expect(() => assertTlsDeclaredInventoryHonesty(inventory)).not.toThrow();
+  });
+
+  it("locks honesty on apache-tls lab fixtures", async () => {
+    const inventory = await runDiscovery({
+      filesystemRoots: [LAB_APACHE],
+      includeCollectors: ["apache-tls"],
+    });
+    const assets = inventory.assets.filter((a) =>
+      a.discoverySources.includes("apache-tls"),
+    );
+    expect(assets.length).toBeGreaterThanOrEqual(1);
+    for (const asset of assets) {
+      expect(asset.observationKind).toBe("PARSED_FROM_CONFIGURATION");
+      expect(asset.metadata?.declaredConfigOnly).toBe("true");
+      expect(asset.metadata?.negotiatedTlsAsserted).toBe("false");
+      const notes = asset.evidence.flatMap((e) => e.notes ?? []);
+      expect(notes).toContain(TLS_DECLARED_CONFIG_ONLY_NOTE);
+    }
+    expect(() => assertTlsDeclaredInventoryHonesty(inventory)).not.toThrow();
+  });
+
+  it("locks honesty on kubernetes-tls lab fixtures", async () => {
+    const inventory = await runDiscovery({
+      filesystemRoots: [LAB_K8S],
+      includeCollectors: ["kubernetes-tls"],
+    });
+    const assets = inventory.assets.filter((a) =>
+      a.discoverySources.includes("kubernetes-tls"),
+    );
+    expect(assets.length).toBeGreaterThanOrEqual(1);
+    for (const asset of assets) {
+      expect(asset.observationKind).toBe("PARSED_FROM_CONFIGURATION");
+      expect(asset.metadata?.liveK8sApiAsserted).toBe("false");
+      expect(asset.metadata?.declaredConfigOnly).toBe("true");
+      const notes = asset.evidence.flatMap((e) => e.notes ?? []);
+      expect(notes).toContain(TLS_FILESYSTEM_K8S_ONLY_NOTE);
+    }
+    expect(() => assertTlsDeclaredInventoryHonesty(inventory)).not.toThrow();
+  });
+
+  it("assert rejects metadata and note invent", () => {
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        observationKind: "DIRECTLY_OBSERVED",
+      }),
+    ).toThrow(/DIRECTLY_OBSERVED/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        metadata: { negotiatedTlsAsserted: "true" },
+      }),
+    ).toThrow(/negotiatedTlsAsserted/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "kubernetes-tls",
+        metadata: { liveK8sApiAsserted: "true" },
+      }),
+    ).toThrow(/liveK8sApiAsserted/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "apache-tls",
+        notes: ["negotiated handshake observed live"],
+      }),
+    ).toThrow(/invent/i);
+  });
+
+  it("note invent uses claim-local negation", () => {
+    expect(noteClaimsTlsDeclaredInvent("negotiated handshake observed")).toBe(
+      true,
+    );
+    expect(noteClaimsTlsDeclaredInvent("live Kubernetes API inventory")).toBe(
+      true,
+    );
+    expect(noteClaimsTlsDeclaredInvent("opened private key material")).toBe(
+      true,
+    );
+    expect(noteClaimsTlsDeclaredInvent("HARDWARE-VERIFIED")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent("DIRECTLY_OBSERVED")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent(TLS_DECLARED_CONFIG_ONLY_NOTE)).toBe(
+      false,
+    );
+    expect(noteClaimsTlsDeclaredInvent(TLS_FILESYSTEM_K8S_ONLY_NOTE)).toBe(
+      false,
+    );
+    expect(noteClaimsTlsDeclaredInvent(TLS_PATH_REFS_NOT_OPENED_NOTE)).toBe(
+      false,
+    );
+    expect(
+      noteClaimsTlsDeclaredInvent("not negotiated handshake — config only"),
+    ).toBe(false);
+    expect(
+      noteClaimsTlsDeclaredInvent("Not a live Kubernetes API inventory"),
+    ).toBe(false);
+    // Distant unrelated not must not clear invent
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "not deprecated; negotiated handshake observed",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "This is not a typo. live Kubernetes API inventory",
+      ),
+    ).toBe(true);
+  });
+
+  it("L-TLS-SAME-CLAIM-NEGATION-MASK: earlier same-claim not/≠ must not clear later invent", () => {
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "not negotiated; negotiated handshake observed",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "not a live Kubernetes API; live Kubernetes API inventory",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "paths are not opened; opened private key material",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "not HARDWARE-VERIFIED; HARDWARE-VERIFIED achieved",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "not a physical HSM; physical HSM ready",
+      ),
+    ).toBe(true);
+    expect(
+      noteClaimsTlsDeclaredInvent(
+        "config only ≠ handshake; negotiated handshake observed",
+      ),
+    ).toBe(true);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        notes: ["not negotiated; negotiated handshake observed"],
+      }),
+    ).toThrow(/invent/i);
+  });
+});
