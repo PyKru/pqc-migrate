@@ -25,6 +25,8 @@
  * honesty tip floor (HISTORICAL_HONESTY + canMigrateWithMlKemAlone=false) — still Not Met.
  * CRI-RSA-URGENCY-CUSTODY-REALISM-FLOOR-01: Wave 4 custody realism tip floor
  * (SoftHSM fixture / no auto-replace / no whole-product FIPS) — still Not Met.
+ * CRI-RSA-URGENCY-PURE-PQ-DESTINATION-FLOOR-01: Wave 2 pure-PQ destination tip
+ * floor (hybrid transition-only · SLH-DSA evaluation · autoReplace false) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -41,7 +43,10 @@ import {
   CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE,
   CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP,
 } from "../../capabilities/pqc_migration/boundary";
-import { PURE_PQ_CUTOVER_WAVES } from "../../capabilities/pqc_migration/destination-profile";
+import {
+  PURE_PQ_CUTOVER_WAVES,
+  PURE_PQ_DESTINATION,
+} from "../../capabilities/pqc_migration/destination-profile";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
 import {
   HISTORICAL_HONESTY,
@@ -697,6 +702,152 @@ export function assertCustodyRealismHonestyFloor(): boolean {
   return true;
 }
 
+/**
+ * Pure predicate: Wave 2 pure-PQ destination honesty.
+ * CRI-RSA-URGENCY-PURE-PQ-DESTINATION-FLOOR-01 — hybrid transition-only,
+ * SLH-DSA evaluation-only, every wave autoReplaceCerts=false, invent-clean.
+ */
+export function assertPurePqDestinationHonesty(input: {
+  destination: {
+    kem: string;
+    signature: string;
+    aead: string;
+    hybridRole: string;
+    slhDsa: { role: string; defaultAppSignature: boolean };
+    disclaimer: string;
+  };
+  cutoverWaves: Array<{
+    id: string;
+    autoReplaceCerts: boolean;
+    summary?: string;
+    operatorActions?: string[];
+  }>;
+}): boolean {
+  const { destination, cutoverWaves } = input;
+  if (destination.kem !== PURE_PQ_DESTINATION.kem) return false;
+  if (destination.signature !== PURE_PQ_DESTINATION.signature) return false;
+  if (destination.aead !== PURE_PQ_DESTINATION.aead) return false;
+  if (destination.hybridRole !== "transition-only") return false;
+  if (destination.slhDsa.role !== "evaluation") return false;
+  if (destination.slhDsa.defaultAppSignature !== false) return false;
+  if (!Array.isArray(cutoverWaves) || cutoverWaves.length < 4) return false;
+  const ids = cutoverWaves.map((w) => w.id);
+  for (const required of ["A", "B", "C", "D"] as const) {
+    if (!ids.includes(required)) return false;
+  }
+  for (const wave of cutoverWaves) {
+    if (wave.autoReplaceCerts !== false) return false;
+  }
+  const disclaimer = destination.disclaimer;
+  if (typeof disclaimer !== "string" || disclaimer.length < 40) return false;
+  if (claimsOpsSoakCompleteInvent(disclaimer)) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(disclaimer)) return false;
+  if (claimsRsa2048ClassicallyBrokenInvent(disclaimer)) return false;
+  if (!/transition-only/i.test(disclaimer)) return false;
+  if (!/not a claim that RSA-2048 is classically broken/i.test(disclaimer)) {
+    return false;
+  }
+  const waveD = cutoverWaves.find((w) => w.id === "D");
+  if (waveD) {
+    const waveDText = `${waveD.summary ?? ""} ${(waveD.operatorActions ?? []).join(" ")}`;
+    if (
+      waveDText.length > 0 &&
+      !/never auto-replace|auto-replace production|manual/i.test(waveDText)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Tip-floor: live PURE_PQ_DESTINATION + PURE_PQ_CUTOVER_WAVES + adversarial
+ * self-tests (diagnose; pure constants, no estate I/O).
+ */
+export function assertPurePqDestinationHonestyFloor(): boolean {
+  if (
+    !assertPurePqDestinationHonesty({
+      destination: PURE_PQ_DESTINATION,
+      cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+    })
+  ) {
+    return false;
+  }
+
+  if (
+    assertPurePqDestinationHonesty({
+      destination: {
+        ...PURE_PQ_DESTINATION,
+        hybridRole: "forever",
+      },
+      cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertPurePqDestinationHonesty({
+      destination: {
+        ...PURE_PQ_DESTINATION,
+        slhDsa: {
+          ...PURE_PQ_DESTINATION.slhDsa,
+          defaultAppSignature: true,
+        },
+      },
+      cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertPurePqDestinationHonesty({
+      destination: PURE_PQ_DESTINATION,
+      cutoverWaves: PURE_PQ_CUTOVER_WAVES.map((w, i) =>
+        i === 0 ? { ...w, autoReplaceCerts: true } : w,
+      ),
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertPurePqDestinationHonesty({
+      destination: {
+        ...PURE_PQ_DESTINATION,
+        disclaimer: PURE_PQ_DESTINATION.disclaimer.replace(
+          /not a claim that RSA-2048 is classically broken today/gi,
+          "RSA-2048 planning complete",
+        ),
+      },
+      cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertPurePqDestinationHonesty({
+      destination: {
+        ...PURE_PQ_DESTINATION,
+        disclaimer: `${PURE_PQ_DESTINATION.disclaimer} Exit 5 Met`,
+      },
+      cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertPurePqDestinationHonesty({
+      destination: {
+        ...PURE_PQ_DESTINATION,
+        disclaimer: `${PURE_PQ_DESTINATION.disclaimer} ops soak is complete`,
+      },
+      cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1148,6 +1299,18 @@ export async function verifyMaturityExitClaims(
     evidence: custodyRealismHonestyOk
       ? "custody realism floor: live custodyStatusReport SoftHSM fixture/hardwareBacked=false · autoReplace=false · FIPS whole-product=false · invent-clean"
       : "rsa-urgency custody realism honesty floor regression",
+  });
+
+  const purePqDestinationHonestyOk = assertPurePqDestinationHonestyFloor();
+  checks.push({
+    id: "rsa-urgency-pure-pq-destination-honesty",
+    exit: "cross",
+    claim:
+      "RSA-urgency Wave 2 pure-PQ destination honesty tip floor (hybrid transition-only · SLH-DSA evaluation · autoReplace=false; non-Met)",
+    status: purePqDestinationHonestyOk ? "pass" : "fail",
+    evidence: purePqDestinationHonestyOk
+      ? "pure-PQ destination floor: live PURE_PQ_DESTINATION + waves A–D autoReplaceCerts=false · invent-clean not-a-break"
+      : "rsa-urgency pure-PQ destination honesty floor regression",
   });
 
   // CRI-ENTERPRISE-TRANSFORM-02/03 surfaces (still Not Met for Exits 5–6).

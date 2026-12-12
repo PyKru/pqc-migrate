@@ -9,11 +9,16 @@
  * CRI-RSA-URGENCY-REPORT-FLOOR-HARDEN-01 — unique chrome + coincident fixture.
  * CRI-RSA-URGENCY-HISTORICAL-PLAYBOOK-FLOOR-01 — Wave 3 historical playbook tip floor.
  * CRI-RSA-URGENCY-CUSTODY-REALISM-FLOOR-01 — Wave 4 custody realism tip floor.
+ * CRI-RSA-URGENCY-PURE-PQ-DESTINATION-FLOOR-01 — Wave 2 pure-PQ destination tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
+import {
+  PURE_PQ_CUTOVER_WAVES,
+  PURE_PQ_DESTINATION,
+} from "../../capabilities/pqc_migration/destination-profile";
 import {
   HISTORICAL_HONESTY,
   buildHistoricalRsaPlaybook,
@@ -28,6 +33,8 @@ import {
   assertExit6OpsSoakDocsClean,
   assertHistoricalPlaybookHonesty,
   assertHistoricalPlaybookHonestyFloor,
+  assertPurePqDestinationHonesty,
+  assertPurePqDestinationHonestyFloor,
   assertRsaUrgencyBannerHonesty,
   assertRsaUrgencyReportHonestyFloor,
   assertRsaUrgencyReportRenderHonesty,
@@ -48,6 +55,7 @@ const HONESTY_FLOOR_IDS = [
   "rsa-urgency-report-honesty-floor",
   "rsa-urgency-historical-playbook-honesty",
   "rsa-urgency-custody-realism-honesty",
+  "rsa-urgency-pure-pq-destination-honesty",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -601,6 +609,55 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
       assertCustodyRealismHonesty({
         ...live,
         disclaimer: `${live.disclaimer} Exit 5 Met`,
+      }),
+    ).toBe(false);
+  });
+
+  it("rsa-urgency pure-PQ destination honesty pins live SoT and rejects invent", () => {
+    expect(assertPurePqDestinationHonestyFloor()).toBe(true);
+    expect(
+      assertPurePqDestinationHonesty({
+        destination: PURE_PQ_DESTINATION,
+        cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+      }),
+    ).toBe(true);
+
+    expect(
+      assertPurePqDestinationHonesty({
+        destination: {
+          ...PURE_PQ_DESTINATION,
+          hybridRole: "forever",
+        },
+        cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+      }),
+    ).toBe(false);
+    expect(
+      assertPurePqDestinationHonesty({
+        destination: {
+          ...PURE_PQ_DESTINATION,
+          slhDsa: {
+            ...PURE_PQ_DESTINATION.slhDsa,
+            defaultAppSignature: true,
+          },
+        },
+        cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+      }),
+    ).toBe(false);
+    expect(
+      assertPurePqDestinationHonesty({
+        destination: PURE_PQ_DESTINATION,
+        cutoverWaves: PURE_PQ_CUTOVER_WAVES.map((w, i) =>
+          i === 3 ? { ...w, autoReplaceCerts: true } : w,
+        ),
+      }),
+    ).toBe(false);
+    expect(
+      assertPurePqDestinationHonesty({
+        destination: {
+          ...PURE_PQ_DESTINATION,
+          disclaimer: `${PURE_PQ_DESTINATION.disclaimer} Exit 6 Met`,
+        },
+        cutoverWaves: PURE_PQ_CUTOVER_WAVES,
       }),
     ).toBe(false);
   });
