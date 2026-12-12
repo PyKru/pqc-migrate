@@ -76,6 +76,16 @@ export function noteClaimsSourceCodeInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bobserved\s+live\s+RSA-SHA256\s+execution\b/i,
+    ) ||
+    // L-SOURCE-VOCAB-INVENT-02: proves runtime · runtime use confirmed paraphrases.
+    hasUnnegatedInventMatch(
+      note,
+      /\bproves\s+runtime\s+cryptographic\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(note, /\bruntime\s+use\s+confirmed\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:this|source)\s+proves\s+runtime\s+(?:cryptographic\s+)?use\b/i,
     )
   );
 }

@@ -85,4 +85,34 @@ describe("passive-network collector honesty", () => {
     );
     expect(() => assertPassiveNetworkHonesty({})).toThrow(/soft-omits/i);
   });
+
+  it("L-PASSIVE-VOCAB-INVENT-02: live capture done/finished · wire capture invent", () => {
+    const rows = [
+      "live capture done",
+      "live capture finished",
+      "wire capture completed",
+      "passive wire capture completed",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsPassiveNetworkInvent(row), row).toBe(true);
+      expect(() =>
+        assertPassiveNetworkHonesty({
+          observationKind: "PARSED_FROM_TELEMETRY",
+          metadata: {
+            passiveOnly: "true",
+            liveCapture: "false",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(noteClaimsPassiveNetworkInvent("never live capture done")).toBe(
+      false,
+    );
+    expect(
+      noteClaimsPassiveNetworkInvent("not wire capture completed"),
+    ).toBe(false);
+  });
 });

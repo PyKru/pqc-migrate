@@ -89,4 +89,33 @@ describe("dependencies collector honesty", () => {
     );
     expect(() => assertDependenciesHonesty({})).toThrow(/soft-omits/i);
   });
+
+  it("L-DEPS-VOCAB-INVENT-02: manifest proves live use · equals runtime cryptographic use", () => {
+    const rows = [
+      "manifest proves live use",
+      "manifest proves live crypto use",
+      "equals runtime cryptographic use",
+      "dependency equals runtime cryptographic use",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDependenciesInvent(row), row).toBe(true);
+      expect(() =>
+        assertDependenciesHonesty({
+          observationKind: "INFERRED",
+          metadata: {
+            manifestOnly: "true",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsDependenciesInvent("never manifest proves live use"),
+    ).toBe(false);
+    expect(
+      noteClaimsDependenciesInvent("not equals runtime cryptographic use"),
+    ).toBe(false);
+  });
 });
