@@ -60,7 +60,7 @@ describe("CRI-ENTERPRISE-TRANSFORM-02 maturity exit claims", () => {
         ?.status,
     ).toBe("pass");
     expect(
-      report.checks.find((c) => c.id === "cbom-ex-031-cycle-id")?.status,
+      report.checks.find((c) => c.id === "cbom-ex-032-cycle-id")?.status,
     ).toBe("pass");
     expect(
       report.checks.find((c) => c.id === "transform-02-docs-present")?.status,

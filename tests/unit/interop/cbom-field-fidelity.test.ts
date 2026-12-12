@@ -149,7 +149,7 @@ describe("CBOM-EX-004/006/015/018/020/025/029/031 field fidelity", () => {
     const inv = inventoryFixture();
     const report = scoreDiscoveryCbomFieldFidelity(inv);
     expect(report.cycleId).toBe(CBOM_FIELD_FIDELITY_CYCLE_ID);
-    expect(report.cycleId).toBe("CBOM-EX-031");
+    expect(report.cycleId).toBe("CBOM-EX-032");
     expect(report.scoredAssets).toBe(2);
     expect(report.findings.filter((f) => !f.ok)).toEqual([]);
     expect(report.ok).toBe(true);
@@ -527,7 +527,7 @@ describe("CBOM-EX-004/006/015/018/020/025/029/031 field fidelity", () => {
     expect(svc?.selectedKeyExchangeGroup).toBe("x25519");
 
     const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
-    expect(report.cycleId).toBe("CBOM-EX-031");
+    expect(report.cycleId).toBe("CBOM-EX-032");
     expect(
       report.findings
         .filter(

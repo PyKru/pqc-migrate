@@ -13,9 +13,10 @@
 1. **Honesty first** — confirm `claimsExit5Met` / `claimsExit6Met` / `claimsAllSixExitsMet` remain hard-false; SoftHSM≠hardware; orch gap open.
 2. **PKCS12 lab** — `examples/discovery-lab/pkcs12/*` cert-only; `tests/unit/discovery-engine/pkcs12-lab-hygiene.test.ts`; golden collectors include `pkcs12`.
 3. **Reassess evidence** — `capabilities/discovery/discovery-reassess-evidence.ts` + unit test; READY forbidden.
-4. **CBOM-EX-031** — ingest + field-fidelity cert identity axes + dedicated unit test.
-5. **Verifier / authz** — `maturity-exit-claims.ts` mission=`CRI-ENTERPRISE-TRANSFORM-02`; authz honesty unit.
-6. **CI** — `npm run test:enterprise-transform-02`.
+4. **CBOM-EX-031/032** — cert identity + TLS handshake Wire→DTO fidelity.  
+5. **CBOM-EX-033/034** — convert 1.6→1.7 ref migrate / unknown-specVersion; XML protocol type/version.
+6. **Verifier / authz** — `maturity-exit-claims.ts` mission=`CRI-ENTERPRISE-TRANSFORM-02`; authz honesty unit.
+7. **CI** — `npm run test:enterprise-transform-02`.
 
 ## File groups
 

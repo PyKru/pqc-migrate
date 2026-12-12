@@ -17,6 +17,9 @@
  * CBOM-EX-030: locks explicit losses for 1.6→1.7 unmappable deprecated
  * algorithmProperties.curve (dropped; never silent); mappable curve projects
  * to ellipticCurve without inventing a loss.
+ * CBOM-EX-033: locks 1.6→1.7 deprecated-ref migrations (sig/spk/algoRef/
+ * cryptoRefArray/extension) as lossless when present; unknown specVersion
+ * records explicit loss; same-version convert stays non-lossy when clean.
  */
 
 import {

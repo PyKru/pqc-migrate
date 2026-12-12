@@ -139,8 +139,8 @@ describe("CBOM-EX-031 certificate identity Wire→DTO fidelity", () => {
     expect(dto?.certificateFormat).toBeUndefined();
 
     const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
-    expect(report.cycleId).toBe("CBOM-EX-031");
-    expect(CBOM_FIELD_FIDELITY_CYCLE_ID).toBe("CBOM-EX-031");
+    expect(report.cycleId).toBe("CBOM-EX-032");
+    expect(CBOM_FIELD_FIDELITY_CYCLE_ID).toBe("CBOM-EX-032");
     const axes = report.findings.filter(
       (f) =>
         f.assetId === "cert-ex031" &&

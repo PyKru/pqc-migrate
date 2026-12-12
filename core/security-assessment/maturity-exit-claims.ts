@@ -381,10 +381,11 @@ export async function verifyMaturityExitClaims(
   });
 
   checks.push({
-    id: "cbom-ex-031-cycle-id",
+    id: "cbom-ex-032-cycle-id",
     exit: 1,
-    claim: "CBOM field-fidelity cycle id advanced to CBOM-EX-031 (cert identity)",
-    status: CBOM_FIELD_FIDELITY_CYCLE_ID === "CBOM-EX-031" ? "pass" : "fail",
+    claim:
+      "CBOM field-fidelity cycle id advanced to CBOM-EX-032 (cert identity + TLS handshake)",
+    status: CBOM_FIELD_FIDELITY_CYCLE_ID === "CBOM-EX-032" ? "pass" : "fail",
     evidence: `cycleId=${CBOM_FIELD_FIDELITY_CYCLE_ID}`,
   });
 

@@ -346,6 +346,31 @@ export interface CbomIngestedAsset {
    * Never invented.
    */
   certificateSerialNumber?: string;
+  /**
+   * From pqcmigrate:offeredKeyExchangeGroups when present (CBOM-EX-032).
+   * Never invented.
+   */
+  offeredKeyExchangeGroups?: string[];
+  /**
+   * From pqcmigrate:negotiatedSignatureScheme when present (CBOM-EX-032).
+   * Never invented.
+   */
+  negotiatedSignatureScheme?: string;
+  /**
+   * From pqcmigrate:handshakeCompleteness when present (CBOM-EX-032).
+   * Never invented.
+   */
+  handshakeCompleteness?: string;
+  /**
+   * From pqcmigrate:certificatePublicKeyAlgorithm (prefer) or
+   * pqcmigrate:publicKeyAlgorithm when present (CBOM-EX-032). Never invented.
+   */
+  certificatePublicKeyAlgorithm?: string;
+  /**
+   * From pqcmigrate:discoverySources when present (CBOM-EX-032).
+   * Never invented.
+   */
+  discoverySources?: string[];
 }
 
 export interface CbomIngestResult {

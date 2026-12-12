@@ -15,7 +15,8 @@
 |---|---|---|
 | **W4** | PKCS12 cert-bag-only fixtures in `examples/discovery-lab/pkcs12` + golden collector include + secret-safety tests | Exit 1 hygiene |
 | **W8** | Reassess→RI→plan evidence schema lock (`discovery-reassess-evidence.ts`) | Exit 6-adjacent lab ops honesty (still Not Met) |
-| **CBOM-EX-031** | Certificate identity Wire→DTO field fidelity (subject/issuer/validity/format/serial) | Evidence quality |
+| **CBOM-EX-031/032** | Cert identity + TLS handshake companions Wire→DTO fidelity | Evidence quality |
+| **CBOM-EX-033/034** | 1.6→1.7 ref migrate + unknown-specVersion locks; XML protocol type/version | Evidence quality |
 | **Verifier** | Mission label → TRANSFORM-02; Exit-6 READY/auto-replace cites; PKCS12/reassess/CBOM/docs/authz checks | Cross-cutting honesty |
 | **Authz** | Unauthorized production-mutate refuse + authorized≠cutover goldens | Operational controls |
 | **CI** | `test:enterprise-transform-02` + CI job | Continuous challenge |

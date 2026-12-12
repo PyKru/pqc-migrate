@@ -263,6 +263,18 @@ function normalizeCryptoComponent(
   const notValidAfter = cp?.notValidAfter;
   const certificateFormat = cp?.certificateFormat;
   const certificateSerialNumber = cp?.serialNumber;
+  // CBOM-EX-032: TLS handshake companions + discoverySources — never invent.
+  const offeredKeyExchangeGroups = parseCommaList(
+    p.get("pqcmigrate:offeredKeyExchangeGroups"),
+  );
+  const negotiatedSignatureScheme = p.get(
+    "pqcmigrate:negotiatedSignatureScheme",
+  );
+  const handshakeCompleteness = p.get("pqcmigrate:handshakeCompleteness");
+  const certificatePublicKeyAlgorithm =
+    p.get("pqcmigrate:certificatePublicKeyAlgorithm") ??
+    p.get("pqcmigrate:publicKeyAlgorithm");
+  const discoverySources = parseCommaList(p.get("pqcmigrate:discoverySources"));
 
   return {
     id,
@@ -318,6 +330,13 @@ function normalizeCryptoComponent(
     ...(notValidAfter ? { notValidAfter } : {}),
     ...(certificateFormat ? { certificateFormat } : {}),
     ...(certificateSerialNumber ? { certificateSerialNumber } : {}),
+    ...(offeredKeyExchangeGroups ? { offeredKeyExchangeGroups } : {}),
+    ...(negotiatedSignatureScheme ? { negotiatedSignatureScheme } : {}),
+    ...(handshakeCompleteness ? { handshakeCompleteness } : {}),
+    ...(certificatePublicKeyAlgorithm
+      ? { certificatePublicKeyAlgorithm }
+      : {}),
+    ...(discoverySources ? { discoverySources } : {}),
   };
 }
 
