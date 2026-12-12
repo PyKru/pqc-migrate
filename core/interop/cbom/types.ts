@@ -247,6 +247,14 @@ export interface CbomIngestedAsset {
   evidenceSlots?: CbomEvidenceSlot[];
   /** From pqcmigrate:confidencePolicy when present (e.g. per-evidence-only). */
   confidencePolicy?: string;
+  /** Discovery assetId parsed from bom-ref `pqcmigrate:discovery:{assetId}`. */
+  discoveryAssetId?: string;
+  /** From pqcmigrate:observationKind when present. */
+  observationKind?: string;
+  /** From pqcmigrate:observationIds (comma-separated, stable). */
+  observationIds?: string[];
+  /** From pqcmigrate:fingerprintSha256 when emitted (never invented). */
+  fingerprintSha256?: string;
 }
 
 export interface CbomIngestResult {

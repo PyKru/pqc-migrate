@@ -24,6 +24,11 @@ function propMap(properties: CbomProperty[] | undefined): Map<string, string> {
 export function parseRelatedDiscoveryAssetIds(
   raw: string | undefined,
 ): string[] | undefined {
+  return parseCommaList(raw);
+}
+
+/** Comma-separated list → sorted unique ids (or undefined if empty). */
+export function parseCommaList(raw: string | undefined): string[] | undefined {
   if (!raw?.trim()) return undefined;
   const ids = [
     ...new Set(
@@ -34,6 +39,14 @@ export function parseRelatedDiscoveryAssetIds(
     ),
   ].sort();
   return ids.length > 0 ? ids : undefined;
+}
+
+const DISCOVERY_BOM_REF_RE = /^pqcmigrate:discovery:(.+)$/;
+
+/** Extract Model B assetId from discovery bom-ref (never invents). */
+export function parseDiscoveryAssetId(bomRef: string): string | undefined {
+  const m = DISCOVERY_BOM_REF_RE.exec(bomRef);
+  return m?.[1] || undefined;
 }
 
 /**
@@ -205,6 +218,10 @@ function normalizeCryptoComponent(
   );
   const evidenceSlots = parseCollect05EvidenceSlots(component.properties);
   const confidencePolicy = p.get("pqcmigrate:confidencePolicy");
+  const discoveryAssetId = parseDiscoveryAssetId(component["bom-ref"]);
+  const observationKind = p.get("pqcmigrate:observationKind");
+  const observationIds = parseCommaList(p.get("pqcmigrate:observationIds"));
+  const fingerprintSha256 = p.get("pqcmigrate:fingerprintSha256");
 
   return {
     id,
@@ -234,6 +251,10 @@ function normalizeCryptoComponent(
     ...(relatedDiscoveryAssetIds ? { relatedDiscoveryAssetIds } : {}),
     ...(evidenceSlots ? { evidenceSlots } : {}),
     ...(confidencePolicy ? { confidencePolicy } : {}),
+    ...(discoveryAssetId ? { discoveryAssetId } : {}),
+    ...(observationKind ? { observationKind } : {}),
+    ...(observationIds ? { observationIds } : {}),
+    ...(fingerprintSha256 ? { fingerprintSha256 } : {}),
   };
 }
 
