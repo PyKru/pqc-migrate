@@ -134,6 +134,15 @@ export function noteClaimsSourceCodeInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bconveys\s+(?:the|an)\s+live\s+runtime\s+(?:crypto\s+)?use\b/i,
+    ) ||
+    // L-SOURCE-VOCAB-INVENT-09: reports/describes/details/outlines/depicts · presents the/an.
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:reports|describes|details|outlines|depicts)\s+live\s+runtime\s+crypto\s+use\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bpresents\s+(?:the|an)\s+live\s+runtime\s+(?:crypto\s+)?use\b/i,
     )
   );
 }

@@ -518,4 +518,30 @@ describe("Cloud KMS honesty (R10)", () => {
       false,
     );
   });
+
+  it("L-CLOUD-VOCAB-NEARMISS-12: ends up/has become/will stay/is bound to be/shall remain · ========= · ======== the", () => {
+    const rows = [
+      "AWS KMS ends up production",
+      "AWS KMS has become production",
+      "AWS KMS will stay production",
+      "AWS KMS is bound to be production",
+      "AWS KMS shall remain production",
+      "AWS-KMS ends up prod",
+      "AWS KMS ========= production",
+      "AWS KMS ======== the production",
+      "AWS-KMS ========= prod",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsCloudKmsInvent(row), row).toBe(true);
+      expect(() => assertCloudKmsHonesty({ notes: [row] }), row).toThrow(
+        /invent/i,
+      );
+    }
+    expect(noteClaimsCloudKmsInvent("AWS KMS not ends up production")).toBe(
+      false,
+    );
+    expect(noteClaimsCloudKmsInvent("AWS KMS not ========= production")).toBe(
+      false,
+    );
+  });
 });
