@@ -7,6 +7,8 @@
  * CBOM-EX-021: locks explicit losses for certificateProperties.certificateState,
  * non-migratable relatedCryptographicAssets types, and protocolProperties.cipherSuites;
  * migratable related (signatureAlgorithm / subjectPublicKey) project to 1.6 refs.
+ * CBOM-EX-023: locks explicit losses for algorithmFamily drop, ellipticCurve→curve
+ * projection, and key-wrap→other primitive remap on 1.7→1.6.
  */
 
 import {
