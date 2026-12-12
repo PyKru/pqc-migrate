@@ -14,9 +14,9 @@
 
 1. **Honesty first** — Confirm README Not Met banner; verifier literals `claimsExit5Met` / `claimsExit6Met` / `claimsAllSixExitsMet` remain `false`.
 2. **Integrated scenario** — `tests/integration/exit5-lab-orch-evidence.test.ts` (dry-run → complete → rollback; auth refuse; interrupt recovery; gap/cutover flags false).
-3. **Verifier extensions** — `core/security-assessment/maturity-exit-claims.ts` (`exit5-auto-replace-forbidden`, `exit5-orch-cutover-flags-false`, `exit5-fleet-cutover-invent-reject`, `exit5-lab-orch-scenario-present`, `exit6-softhsm-ne-hardware`).
+3. **Verifier extensions** — `core/security-assessment/maturity-exit-claims.ts` (`exit5-auto-replace-forbidden`, `exit5-orch-cutover-flags-false`, `exit5-fleet-cutover-invent-reject`, `exit5-lab-orch-scenario-present`, `exit6-softhsm-ne-hardware`, `exit6-lab-cadence-ne-ops-soak`).
 4. **Non-theater** — Diff path ∩ {SSO, K8s deploy, dashboard rewrite, microservices} = ∅.
-5. **Holds** — SoftHSM≠hardware · JWKS STOPPED · invent CLOSED · no remotes/live · Rank 11 auto-replace FORBIDDEN.
+5. **Holds** — SoftHSM≠hardware · JWKS STOPPED · invent CLOSED · no remotes/live · Rank 11 auto-replace FORBIDDEN · lab cadence ≠ org ops soak (Exit 6 Not Met).
 
 ## File groups
 
@@ -33,7 +33,7 @@
 |---|---|
 | 1–4 | Unchanged from #162 posture |
 | 5 Lab validation/recovery | **Not Met** — integrated lab evidence density ↑; R5 Met grant absent |
-| 6 Enterprise ops | **Not Met** — SoftHSM honesty cite only; externally gated |
+| 6 Enterprise ops | **Not Met** — SoftHSM + lab-cadence≠ops-soak honesty cites; externally gated |
 
 ## Externally blocked / out of scope
 

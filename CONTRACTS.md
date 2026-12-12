@@ -664,6 +664,8 @@ interface OrchestratorJob {
 
 **`createOrchestratorJob`:** if `dryRun === false`, requires mutate authorization via `requireMutateAuthorization({ action: "orchestrator.execute" })` (boolean `authorize` and/or exact `authorizeToken: "YES"`; soft tokens refuse). Authorized Decision **never** implies production cutover. Starts `status: "active"`, `currentStage: "discovery"`. CLI mutations additionally require `--authorize YES`.
 
+**`planTargetMigration(kind, options?)`:** SoT `capabilities/pqc_migration/targets.ts` (compat re-export `migration/workflows/targets.ts`). Default `dryRun: true` is authorization-free. If `dryRun === false`, requires `requireMutateAuthorization({ action: "migration.target.<kind>" })` with boolean `authorize` and/or exact `authorizeToken: "YES"` (soft tokens refuse). Authorized Decision **never** implies production cutover; returned plans keep `autoReplaceProductionCerts: false` and `hybridRole: "transition-only"`.
+
 **`advanceOrchestrator(job, { health?, fail? })`:**
 
 1. No-op if `status !== "active"`.  
