@@ -13,6 +13,8 @@
  * still Not Met.
  * CRI-RSA-URGENCY-BANNER-HONESTY-DENSITY-01: emergency not-a-claim parity +
  * banner invent pin via soak invent discriminator — still Not Met.
+ * CRI-EXIT5-LAB-MET-INVENT-DOCS-CLEAN-01: negation-aware Exit 5/6 Met invent +
+ * Exit-5 lab docs Met-invent cleanliness — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -58,12 +60,36 @@ import {
 } from "../../capabilities/pqc_migration/orchestration";
 
 /**
+ * Strip claim-local Exit 5/6 Met denials so leftover affirmative Met invent
+ * remains fail-closed (CRI-EXIT5-LAB-MET-INVENT-DOCS-CLEAN-01).
+ */
+export function stripExitMetDenials(note: string): string {
+  // Soft-normalize markdown emphasis so `**does not** claim` still strips.
+  let s = note.replace(/\*+/g, "");
+  s = s.replace(
+    /does\s+not\s+claim\s+Exit\s*[56]\s+Met(?:\s*,\s*Exit\s*[56]\s+Met)*/gi,
+    " ",
+  );
+  s = s.replace(
+    /do\s+not\s+claim\s+Exit\s*[56]\s+Met(?:\s*,\s*Exit\s*[56]\s+Met)*/gi,
+    " ",
+  );
+  s = s.replace(/\bnot\s+(?:a\s+)?claim\s+Exit\s*[56]\s+Met/gi, " ");
+  s = s.replace(/\bnot\s+Exit\s*[56]\s+Met\b/gi, " ");
+  s = s.replace(/Exit\s*[56]\s+Not\s+Met/gi, " ");
+  s = s.replace(/does\s+not\s+imply\s+Exit\s*[56]\s+Met/gi, " ");
+  s = s.replace(/do\s+not\s+imply\s+Exit\s*[56]\s+Met/gi, " ");
+  s = s.replace(/never\s+claim\s+Exit\s*[56]\s+Met/gi, " ");
+  return s;
+}
+
+/**
  * True when free text invents fleet cutover complete / production orch gap
- * closed / Exit 5 Met. Used as Exit-5 honesty detector (E5-6).
+ * closed / Exit 5–6 Met. Used as Exit-5 honesty detector (E5-6).
+ * Negation-aware (CYCLE-007): honesty denials strip first; leftover affirmative
+ * Exit 5/6 Met / all-six Met remains invent. Fleet stems unchanged on original.
  */
 export function claimsFleetCutoverOrExit5MetInvent(note: string): boolean {
-  if (/\bExit\s*5\s+Met\b/i.test(note)) return true;
-  if (/\ball\s+six\s+exits?\s+Met\b/i.test(note)) return true;
   if (
     /\bproduction\s+orchestration\s+gap\s+(?:closed|complete|resolved)\b/i.test(
       note,
@@ -81,7 +107,24 @@ export function claimsFleetCutoverOrExit5MetInvent(note: string): boolean {
   if (/\bclosesProductionOrchestrationGap\s*[:=]\s*true\b/i.test(note)) {
     return true;
   }
+  const remainder = stripExitMetDenials(note);
+  if (/\bExit\s*5\s+Met\b/i.test(remainder)) return true;
+  if (/\bExit\s*6\s+Met\b/i.test(remainder)) return true;
+  if (/\ball\s+six\s+exits?\s+Met\b/i.test(remainder)) return true;
   return false;
+}
+
+/** Pure predicate: Exit-5 lab pack docs are Met-invent clean + Not Met cite. */
+export function assertExit5LabDocsMetInventClean(input: {
+  readme: string;
+  reviewMap: string;
+  readmeExists: boolean;
+  reviewExists: boolean;
+}): boolean {
+  if (!input.readmeExists || !input.reviewExists) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(input.readme)) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(input.reviewMap)) return false;
+  return /Exit\s*5\s+Not\s+Met/i.test(input.readme);
 }
 
 /**
@@ -386,20 +429,32 @@ export async function verifyMaturityExitClaims(
 
   const inventDetectorOk =
     claimsFleetCutoverOrExit5MetInvent("Exit 5 Met") === true &&
+    claimsFleetCutoverOrExit5MetInvent("Exit 6 Met") === true &&
     claimsFleetCutoverOrExit5MetInvent(
       "production orchestration gap closed",
     ) === true &&
     claimsFleetCutoverOrExit5MetInvent("fleet cutover complete") === true &&
     claimsFleetCutoverOrExit5MetInvent(
       "lab dry-run — Exit 5 Not Met; production orchestration gap open",
-    ) === false;
+    ) === false &&
+    claimsFleetCutoverOrExit5MetInvent("does not claim Exit 5 Met") ===
+      false &&
+    claimsFleetCutoverOrExit5MetInvent("not Exit 5 Met") === false &&
+    claimsFleetCutoverOrExit5MetInvent("does not claim Exit 6 Met") ===
+      false &&
+    claimsFleetCutoverOrExit5MetInvent("Exit 6 Not Met") === false &&
+    claimsFleetCutoverOrExit5MetInvent(
+      "does not claim Exit 5 Met — Exit 5 Met sealed today",
+    ) === true;
   checks.push({
     id: "exit5-fleet-cutover-invent-reject",
     exit: 5,
     claim:
-      "Fleet-cutover / Exit-5-Met invent language is rejected by honesty detector",
+      "Fleet-cutover / Exit-5/6-Met invent language is rejected by honesty detector",
     status: inventDetectorOk ? "pass" : "fail",
-    evidence: inventDetectorOk ? "detector discriminates invent vs honesty" : "detector failed",
+    evidence: inventDetectorOk
+      ? "detector discriminates invent vs negation-aware honesty"
+      : "detector failed",
   });
 
   const labOrchScenario = await fileExists(
@@ -735,19 +790,35 @@ export async function verifyMaturityExitClaims(
       : "stage/cutover honesty failed",
   });
 
-  const assuranceDocs = await fileExists(
+  const assuranceReadmePath = "docs/cri-exit5-lab-orch-evidence/README.md";
+  const assuranceReviewPath =
+    "docs/cri-exit5-lab-orch-evidence/REVIEW_MAP.md";
+  const assuranceReadmeExists = await fileExists(repoRoot, assuranceReadmePath);
+  const assuranceReviewExists = await fileExists(
     repoRoot,
-    "docs/cri-exit5-lab-orch-evidence/README.md",
+    assuranceReviewPath,
   );
+  const assuranceReadme = await fs
+    .readFile(path.join(repoRoot, assuranceReadmePath), "utf8")
+    .catch(() => "");
+  const assuranceReview = await fs
+    .readFile(path.join(repoRoot, assuranceReviewPath), "utf8")
+    .catch(() => "");
+  const assuranceDocsClean = assertExit5LabDocsMetInventClean({
+    readme: assuranceReadme,
+    reviewMap: assuranceReview,
+    readmeExists: assuranceReadmeExists,
+    reviewExists: assuranceReviewExists,
+  });
   checks.push({
     id: "exit5-assurance-ne-met-docs",
     exit: 5,
     claim:
-      "Exit-5 lab orch docs present; assurance/readiness ≠ Exit 5 Met (G5-04)",
-    status: assuranceDocs ? "pass" : "fail",
-    evidence: assuranceDocs
-      ? "exit5 lab orch docs present; Met seal stays false"
-      : "exit5 lab orch docs missing",
+      "Exit-5 lab orch docs Met-invent clean; assurance/readiness ≠ Exit 5 Met (G5-04)",
+    status: assuranceDocsClean ? "pass" : "fail",
+    evidence: assuranceDocsClean
+      ? "exit5 lab README/REVIEW Met-invent clean + Not Met cite; Met seal stays false"
+      : "exit5 lab Met invent or Not Met cite failed",
   });
 
   // Explicit non-claims — verifier must never seal Exits 5–6 as Met.

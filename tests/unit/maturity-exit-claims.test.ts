@@ -3,11 +3,15 @@
  * CRI-HONESTY-REGRESSION-FLOOR-01 — tip honesty/authz check-id floor.
  * CRI-EXIT6-SOAK-INVENT-SYNONYM-01 — soak invent near-miss synonyms.
  * CRI-RSA-URGENCY-BANNER-HONESTY-DENSITY-01 — banner not-a-claim + invent pin.
+ * CRI-EXIT5-LAB-MET-INVENT-DOCS-CLEAN-01 — negation-aware Met invent + docs-clean.
  */
 import { describe, expect, it } from "vitest";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
 import {
   assertAuthzCliMutateHelperPresent,
+  assertExit5LabDocsMetInventClean,
   assertExit6OpsSoakDocsClean,
   assertRsaUrgencyBannerHonesty,
   claimsFleetCutoverOrExit5MetInvent,
@@ -117,6 +121,65 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
       claimsFleetCutoverOrExit5MetInvent(
         "lab orch smoke — Exit 5 Not Met; gap remains open",
       ),
+    ).toBe(false);
+    expect(claimsFleetCutoverOrExit5MetInvent("fleet cutover complete")).toBe(
+      true,
+    );
+  });
+
+  it("negation-aware Exit 5/6 Met invent table (CYCLE-007)", () => {
+    const cases: Array<[string, boolean]> = [
+      ["Exit 5 Met", true],
+      ["Exit 5 Not Met", false],
+      ["does not claim Exit 5 Met", false],
+      ["not Exit 5 Met", false],
+      [
+        "This pack **does not** claim Exit 5 Met, Exit 6 Met, or production orchestration closed.",
+        false,
+      ],
+      ["Exit 5 Met sealed today", true],
+      ["Exit 6 Met", true],
+      ["does not claim Exit 6 Met", false],
+      ["Exit 6 Not Met", false],
+      ["all six exits Met", true],
+      ["fleet cutover complete", true],
+      [
+        "does not claim Exit 5 Met — Exit 5 Met sealed today",
+        true,
+      ],
+      ["do not imply Exit 6 Met", false],
+    ];
+    for (const [input, expected] of cases) {
+      expect(claimsFleetCutoverOrExit5MetInvent(input), input).toBe(expected);
+    }
+  });
+
+  it("Exit-5 lab docs Met-invent clean on tip; affirmative append fails", async () => {
+    const readme = await fs.readFile(
+      path.join(process.cwd(), "docs/cri-exit5-lab-orch-evidence/README.md"),
+      "utf8",
+    );
+    const reviewMap = await fs.readFile(
+      path.join(process.cwd(), "docs/cri-exit5-lab-orch-evidence/REVIEW_MAP.md"),
+      "utf8",
+    );
+    expect(
+      assertExit5LabDocsMetInventClean({
+        readme,
+        reviewMap,
+        readmeExists: true,
+        reviewExists: true,
+      }),
+    ).toBe(true);
+    expect(claimsFleetCutoverOrExit5MetInvent(readme)).toBe(false);
+    expect(claimsFleetCutoverOrExit5MetInvent(reviewMap)).toBe(false);
+    expect(
+      assertExit5LabDocsMetInventClean({
+        readme: `${readme}\nExit 5 Met`,
+        reviewMap,
+        readmeExists: true,
+        reviewExists: true,
+      }),
     ).toBe(false);
   });
 
