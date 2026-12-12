@@ -5,8 +5,9 @@
 | Baseline SHA | `d4048164088b405c62d5b11513cc2145ddfdfe4e` |
 | Branch | `feat/cri-enterprise-transformation-02` |
 | Tip SHA | **Authoritative:** Origin PR head / `git rev-parse HEAD` (do not pin a lagged parent hash in-tree) |
-| Status | **Awaiting Coordinator IR** (never self-merge) |
-| Exits 5–6 | **Not Met** |
+| IR tip | `7b5b69e4574064931d6a8896d7f9b13bfe2137bf` (**VERIFIED_WITH_LIMITATIONS**) |
+| Status | **IR VERIFIED_WITH_LIMITATIONS** @ IR tip · current tip may advance — re-IR if head ≠ IR tip · never self-merge |
+| Exits 5–6 | **Not Met** · SoftHSM≠hardware |
 
 ## How to review (order)
 
