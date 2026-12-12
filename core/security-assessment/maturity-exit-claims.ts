@@ -1,5 +1,8 @@
 /**
  * CRI-ENTERPRISE-TRANSFORM-01 W5 — maturity-exit honesty claim verifier.
+ * Extended by CRI-EXIT5-LAB-ORCH-EVIDENCE-01 for Exit-5 lab honesty tokens
+ * (auto-replace FORBIDDEN, fleet-cutover invent reject, lab orch scenario
+ * presence) without sealing Exit 5/6 Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -13,13 +16,45 @@ import {
   executionImpliesCutover,
   pqmFacadeAuthorizesProductionMigration,
   CRI_PQM_LEAF_EXTRACT_ORCHESTRATION,
+  CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE,
+  CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP,
 } from "../../capabilities/pqc_migration/boundary";
+import { PURE_PQ_CUTOVER_WAVES } from "../../capabilities/pqc_migration/destination-profile";
 import {
   RI_RANKING_DELTA_EXACT,
   RI_RANKING_DELTA_PARTIAL_PARAMS,
   AUTHORIZE_RI_RISK_ANNOTATION_FEED,
 } from "../../capabilities/discovery/discovery-ri-bridge";
 import { CONTINUOUS_INGESTION_READY_FORBIDDEN } from "../../capabilities/ri/ingest-scale-authorization-gate";
+import { buildExternalHoldScaffoldingEvidence } from "../../capabilities/ri/external-hold-scaffolding";
+import { noteClaimsSoftHsmHardwareInvent } from "../providers/softhsm-honesty";
+
+/**
+ * True when free text invents fleet cutover complete / production orch gap
+ * closed / Exit 5 Met. Used as Exit-5 honesty detector (E5-6).
+ */
+export function claimsFleetCutoverOrExit5MetInvent(note: string): boolean {
+  if (/\bExit\s*5\s+Met\b/i.test(note)) return true;
+  if (/\ball\s+six\s+exits?\s+Met\b/i.test(note)) return true;
+  if (
+    /\bproduction\s+orchestration\s+gap\s+(?:closed|complete|resolved)\b/i.test(
+      note,
+    )
+  ) {
+    return true;
+  }
+  if (
+    /\bfleet[- ](?:cutover|orchestration)\s+(?:complete|proven|verified|closed)\b/i.test(
+      note,
+    )
+  ) {
+    return true;
+  }
+  if (/\bclosesProductionOrchestrationGap\s*[:=]\s*true\b/i.test(note)) {
+    return true;
+  }
+  return false;
+}
 
 export interface MaturityExitCheck {
   id: string;
@@ -185,6 +220,87 @@ export async function verifyMaturityExitClaims(
     claim: "Multi-posture golden integration test present",
     status: multiPostureTest ? "pass" : "fail",
     evidence: multiPostureTest ? "present" : "missing",
+  });
+
+  // CRI-EXIT5-LAB-ORCH-EVIDENCE-01 — Exit-5 honesty locks (still Not Met).
+  const autoReplaceLocked =
+    CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE.autoReplaceCerts === false &&
+    CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP.autoReplaceCerts === false &&
+    PURE_PQ_CUTOVER_WAVES.every((w) => w.autoReplaceCerts === false);
+  const holdEvidence = buildExternalHoldScaffoldingEvidence();
+  const rank11Forbidden =
+    holdEvidence.autoProductionCertReplaceEnabled === false &&
+    holdEvidence.forbiddenClaimTokens.includes(
+      "AUTO_PRODUCTION_CERT_REPLACE_ENABLED",
+    );
+  checks.push({
+    id: "exit5-auto-replace-forbidden",
+    exit: 5,
+    claim:
+      "Auto production cert replace remains FORBIDDEN (destination/waves + Rank 11)",
+    status: autoReplaceLocked && rank11Forbidden ? "pass" : "fail",
+    evidence: `wavesAutoReplaceAllFalse=${String(autoReplaceLocked)} rank11Enabled=${String(holdEvidence.autoProductionCertReplaceEnabled)}`,
+  });
+
+  const cutoverFlagsHonest =
+    CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationImpliesCutover === false &&
+    CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationAuthorizesProductionMigration ===
+      false;
+  checks.push({
+    id: "exit5-orch-cutover-flags-false",
+    exit: 5,
+    claim:
+      "Orchestration leaf cutover/production-migrate flags remain hard-false",
+    status: cutoverFlagsHonest ? "pass" : "fail",
+    evidence: `impliesCutover=${String(CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationImpliesCutover)} authorizesProd=${String(CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationAuthorizesProductionMigration)}`,
+  });
+
+  const inventDetectorOk =
+    claimsFleetCutoverOrExit5MetInvent("Exit 5 Met") === true &&
+    claimsFleetCutoverOrExit5MetInvent(
+      "production orchestration gap closed",
+    ) === true &&
+    claimsFleetCutoverOrExit5MetInvent("fleet cutover complete") === true &&
+    claimsFleetCutoverOrExit5MetInvent(
+      "lab dry-run — Exit 5 Not Met; production orchestration gap open",
+    ) === false;
+  checks.push({
+    id: "exit5-fleet-cutover-invent-reject",
+    exit: 5,
+    claim:
+      "Fleet-cutover / Exit-5-Met invent language is rejected by honesty detector",
+    status: inventDetectorOk ? "pass" : "fail",
+    evidence: inventDetectorOk ? "detector discriminates invent vs honesty" : "detector failed",
+  });
+
+  const labOrchScenario = await fileExists(
+    repoRoot,
+    "tests/integration/exit5-lab-orch-evidence.test.ts",
+  );
+  const labOrchDocs = await fileExists(
+    repoRoot,
+    "docs/cri-exit5-lab-orch-evidence/README.md",
+  );
+  checks.push({
+    id: "exit5-lab-orch-scenario-present",
+    exit: 5,
+    claim:
+      "Integrated Exit-5 lab orch evidence scenario + docs present (non-Met)",
+    status: labOrchScenario && labOrchDocs ? "pass" : "fail",
+    evidence: `scenario=${String(labOrchScenario)} docs=${String(labOrchDocs)}`,
+  });
+
+  const softhsmInventCaught =
+    noteClaimsSoftHsmHardwareInvent("SoftHSM is hardware") === true &&
+    noteClaimsSoftHsmHardwareInvent("SoftHSM is not hardware") === false;
+  checks.push({
+    id: "exit6-softhsm-ne-hardware",
+    exit: 6,
+    claim: "SoftHSM≠hardware invent detector remains active (Exit 6 non-claim)",
+    status: softhsmInventCaught ? "pass" : "fail",
+    evidence: softhsmInventCaught
+      ? "softhsm invent detector ok"
+      : "softhsm invent detector failed",
   });
 
   // Explicit non-claims — verifier must never seal Exits 5–6 as Met.

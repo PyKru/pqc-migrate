@@ -183,7 +183,10 @@ export function runSecurityAssessment(): SecurityAssessmentReport {
 }
 
 export { verifySecurityClaims } from "./verify-claims";
-export { verifyMaturityExitClaims } from "./maturity-exit-claims";
+export {
+  claimsFleetCutoverOrExit5MetInvent,
+  verifyMaturityExitClaims,
+} from "./maturity-exit-claims";
 export type {
   MaturityExitCheck,
   MaturityExitClaimReport,

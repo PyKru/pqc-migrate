@@ -1,0 +1,51 @@
+# CRI-EXIT5-LAB-ORCH-EVIDENCE-01
+
+| Field | Value |
+|---|---|
+| Mission | Integrated lab orchestrator / recovery honesty evidence |
+| Posture | **Exit 5 Not Met** · **Exit 6 Not Met** · all-six Met **false** |
+| Base | post-#162 `main` |
+| Delivery | One narrow PR — never self-merge |
+| Claim seals | `claimsExit5Met` / `claimsExit6Met` / `claimsAllSixExitsMet` remain hard-false |
+
+## Not Met banner
+
+This pack **does not** claim Exit 5 Met, Exit 6 Met, or production orchestration closed.  
+It raises **reviewable lab evidence density** for Exit 5 criteria E5-1…E5-6 under existing authorization. Formal R5 mig-validation / Met seal remains **grant-dependent**.
+
+## What this is vs is not
+
+| Surface | Role |
+|---|---|
+| This pack (lab orch scenario + verifier locks) | Integrated dry-run orch + auth refuse + rollback/recovery + gap/cutover honesty |
+| `migration/assurance` / `test:assurance*` | Local-first **single-op** durable evidence — not Exit 5 Met; not fleet |
+| `demo:migration-readiness` | Partner demo path — not Exit 5 Met |
+| SoftHSM / LocalStack green | **≠** hardware custody · **≠** Exit 6 |
+
+## Evidence map (E5-1…E6)
+
+| ID | Criterion | Evidence in this pack |
+|---|---|---|
+| E5-1 | Lab orchestrator stages on synthetic fixtures | `tests/integration/exit5-lab-orch-evidence.test.ts` dry-run advance → completed |
+| E5-2 | Authorize-gated mutate refuse | Same file — unauthorized non-dry-run throws |
+| E5-3 | Rollback / recovery checkpoint | `rollbackOrchestrator` + `recoverInterruptedOrchestrator` |
+| E5-4 | Validation / KAT floor | Retained via `npm run test:gate:pqc` (CI `gate-pqc-correctness`) — not weakened |
+| E5-5 | `closesProductionOrchestrationGap === false` | Scenario + `exit5-orch-gap-open` / `exit5-orch-cutover-flags-false` verifier checks |
+| E5-6 | Reject auto-replace + fleet-cutover invent | `exit5-auto-replace-forbidden` · `exit5-fleet-cutover-invent-reject` |
+| Exit 6 non-claim | SoftHSM≠hardware | `exit6-softhsm-ne-hardware` (rank-4 cheap honesty) |
+
+## Test commands
+
+```bash
+npm run test:exit5-lab-orch
+npm run test:enterprise-transform
+npm run test:gate:pqc
+```
+
+## Holds preserved
+
+SoftHSM ≠ hardware · JWKS Phase 3 STOPPED · invent stream CLOSED · ADR 0002 A/B non-merge · no READY seal · no remotes/live cloud/K8s · never export secrets · auto prod replace FORBIDDEN · never self-merge · no SSO/K8s/dashboard theater as Exit 5/6 evidence.
+
+## Review
+
+See [REVIEW_MAP.md](./REVIEW_MAP.md).
