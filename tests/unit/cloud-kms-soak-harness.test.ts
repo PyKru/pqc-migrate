@@ -115,8 +115,23 @@ describe("cloud-kms soak endurance harness (L-HSM-SOAK)", () => {
         promotionEligible: false,
       }),
     ).toBe(false);
+    // L-SOAK-CANDIDATE: missing mode / fixture-mock fail closed
     expect(
       isSoakPromotionCandidate({
+        live: true,
+        roundTripOk: true,
+      }),
+    ).toBe(false);
+    expect(
+      isSoakPromotionCandidate({
+        mode: "fixture-mock",
+        live: true,
+        roundTripOk: true,
+      }),
+    ).toBe(false);
+    expect(
+      isSoakPromotionCandidate({
+        mode: "live",
         live: true,
         roundTripOk: true,
       }),

@@ -192,6 +192,14 @@ export function isTlsDeclaredCollectorSource(
 export function assertTlsDeclaredHonesty(
   surface: TlsDeclaredHonestySurface,
 ): void {
+  const keys = Object.keys(surface) as (keyof TlsDeclaredHonestySurface)[];
+  // L-TLS-ASSERT-SOFT-OMIT: empty `{}` must not soft-pass invent locks.
+  if (keys.length === 0) {
+    throw new Error(
+      "TLS declared honesty: empty surface soft-omits invent flags",
+    );
+  }
+
   const sources = surface.discoverySources ?? [];
   const collector =
     surface.collectorId ??
@@ -231,6 +239,28 @@ export function assertTlsDeclaredHonesty(
   if (surface.metadata?.runtimeUseAsserted === "true") {
     throw new Error("TLS declared honesty: runtimeUseAsserted must be false");
   }
+
+  const identityOnly = keys.every(
+    (k) =>
+      k === "notes" ||
+      k === "collectorId" ||
+      k === "discoverySources",
+  );
+  const notesOnly = identityOnly && keys.includes("notes");
+  // Probe/collector surfaces require invent metadata locks explicitly false.
+  if (!notesOnly) {
+    const locks =
+      surface.metadata?.declaredConfigOnly === "true" &&
+      surface.metadata?.negotiatedTlsAsserted === "false" &&
+      surface.metadata?.liveK8sApiAsserted === "false" &&
+      surface.metadata?.certOrKeyPathsOpened === "false";
+    if (!locks) {
+      throw new Error(
+        "TLS declared honesty: probe/collector surface soft-omits invent flags",
+      );
+    }
+  }
+
   for (const note of surface.notes ?? []) {
     if (noteClaimsTlsDeclaredInvent(note)) {
       throw new Error(

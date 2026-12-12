@@ -23,3 +23,8 @@
 
 - **L-CLOUD-KMS-ASSERT-SOFT-OMIT** — empty / identity-only / missing invent-false locks fail closed.
 - **L-CLI-PROBE** — `kms status` honesty banners locked in integration suite.
+
+## Hygiene (`CRI-CLOUD-KMS-SOAK-BANNER-TLS-01`)
+
+- **L-SOAK-CANDIDATE** — `isSoakPromotionCandidate` requires `mode:"live"` (fixture-mock / missing mode fail closed).
+- **L-BANNER-AWS** — `backend:"aws"` omits mock≠live + LocalStack≠prod unless `localStack:true`.

@@ -352,7 +352,11 @@ export function isSoakPromotionCandidate(evidence: {
   live?: boolean;
   roundTripOk?: boolean;
   promotionEligible?: boolean;
+  /** L-SOAK-CANDIDATE: fixture-mock / missing mode fail closed. */
+  mode?: string;
 }): boolean {
+  // L-SOAK-CANDIDATE: require explicit live mode — fixture-mock / omitted mode never promote.
+  if (evidence.mode !== "live") return false;
   if (evidence.live !== true || evidence.roundTripOk !== true) return false;
   if (evidence.promotionEligible === false) return false;
   return true;
