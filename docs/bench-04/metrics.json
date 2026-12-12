@@ -1,5 +1,5 @@
 {
-  "fixturesAttempted": 6,
+  "fixturesAttempted": 7,
   "schemaConformanceRate": 1,
   "importExportSuccessRate": 1,
   "meanSemanticPreservationScore": 1,
@@ -9,8 +9,8 @@
   "independentToolingCompatibility": "NE",
   "byExpectedOutcome": {
     "accept": {
-      "attempted": 3,
-      "matchedExpectation": 3
+      "attempted": 4,
+      "matchedExpectation": 4
     },
     "accept-with-unknown-fields": {
       "attempted": 1,

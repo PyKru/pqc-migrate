@@ -1,11 +1,24 @@
 /**
- * CycloneDX 1.6 CBOM subset used by PQC Migrate interop.
- * Spec: https://cyclonedx.org/docs/1.6/json/
+ * CycloneDX CBOM subset used by PQC Migrate interop.
+ * Domain fields are version-agnostic; wire `specVersion` is `1.6` or `1.7`
+ * (schema patch pin 1.7.2 for authoritative 1.7 validation).
+ *
+ * Specs: https://cyclonedx.org/docs/1.6/json/ · https://cyclonedx.org/docs/1.7/json/
  * Only standard fields are used for crypto assets; pqcmigrate:* properties
  * carry confidence / evidence / provenance when no standard field exists.
  */
 
-export const CBOM_SPEC_VERSION = "1.6" as const;
+export const CBOM_SPEC_VERSION_1_6 = "1.6" as const;
+export const CBOM_SPEC_VERSION_1_7 = "1.7" as const;
+/** @deprecated Prefer CBOM_SPEC_VERSION_1_6 / DEFAULT_CBOM_SPEC_VERSION */
+export const CBOM_SPEC_VERSION = CBOM_SPEC_VERSION_1_7;
+export const DEFAULT_CBOM_SPEC_VERSION = CBOM_SPEC_VERSION_1_7;
+export const CBOM_SCHEMA_PIN_1_7 = "1.7.2" as const;
+
+export type CbomSpecVersion =
+  | typeof CBOM_SPEC_VERSION_1_6
+  | typeof CBOM_SPEC_VERSION_1_7;
+
 export const CBOM_BOM_FORMAT = "CycloneDX" as const;
 export const PQCMIGRATE_PROP_PREFIX = "pqcmigrate:" as const;
 
@@ -21,26 +34,78 @@ export interface CbomProperty {
   value: string;
 }
 
+export interface CbomRelatedCryptographicAsset {
+  /** Relationship / role type (string per CycloneDX 1.7; not a closed enum). */
+  type?: string;
+  /** bom-ref of the related cryptographic-asset component. */
+  ref?: string;
+}
+
 export interface CbomAlgorithmProperties {
-  /** CycloneDX 1.6 algorithmProperties.primitive enum (see schema-map). */
+  /** CycloneDX algorithmProperties.primitive enum (see schema-map). */
   primitive?: string;
+  /** CycloneDX 1.7 cryptography-defs algorithmFamiliesEnum. */
+  algorithmFamily?: string;
   parameterSetIdentifier?: string;
+  /** @deprecated CycloneDX 1.7 — use ellipticCurve */
+  curve?: string;
+  /** CycloneDX 1.7 cryptography-defs ellipticCurvesEnum. */
+  ellipticCurve?: string;
   executionEnvironment?: string;
-  /** CycloneDX 1.6 cryptoFunctions enum values only. */
+  implementationPlatform?: string;
+  /** CycloneDX cryptoFunctions enum values only. */
   cryptoFunctions?: string[];
+  classicalSecurityLevel?: number;
+  nistQuantumSecurityLevel?: number;
+}
+
+export interface CbomCertificateLifecycleState {
+  state?: string;
+  name?: string;
+  description?: string;
+  reason?: string;
 }
 
 export interface CbomCertificateProperties {
+  serialNumber?: string;
   subjectName?: string;
   issuerName?: string;
   notValidBefore?: string;
   notValidAfter?: string;
+  /** @deprecated CycloneDX 1.7 — use relatedCryptographicAssets */
   signatureAlgorithmRef?: string;
+  /** @deprecated CycloneDX 1.7 — use relatedCryptographicAssets */
+  subjectPublicKeyRef?: string;
+  certificateFormat?: string;
+  /** @deprecated CycloneDX 1.7 — use certificateFileExtension */
+  certificateExtension?: string;
+  certificateFileExtension?: string;
+  certificateState?: CbomCertificateLifecycleState[];
+  relatedCryptographicAssets?: CbomRelatedCryptographicAsset[];
+}
+
+export interface CbomCipherSuite {
+  name?: string;
+  algorithms?: string[];
+  identifiers?: string[];
 }
 
 export interface CbomProtocolProperties {
   type?: string;
   version?: string;
+  cipherSuites?: CbomCipherSuite[];
+  /** @deprecated CycloneDX 1.7 — use relatedCryptographicAssets */
+  cryptoRefArray?: string[];
+  relatedCryptographicAssets?: CbomRelatedCryptographicAsset[];
+}
+
+export interface CbomRelatedCryptoMaterialProperties {
+  type?: string;
+  id?: string;
+  state?: string;
+  /** @deprecated CycloneDX 1.7 — use relatedCryptographicAssets */
+  algorithmRef?: string;
+  relatedCryptographicAssets?: CbomRelatedCryptographicAsset[];
 }
 
 export interface CbomCryptoProperties {
@@ -48,6 +113,7 @@ export interface CbomCryptoProperties {
   algorithmProperties?: CbomAlgorithmProperties;
   certificateProperties?: CbomCertificateProperties;
   protocolProperties?: CbomProtocolProperties;
+  relatedCryptoMaterialProperties?: CbomRelatedCryptoMaterialProperties;
   /** OID or similar when known; optional per CycloneDX. */
   oid?: string;
 }
@@ -75,7 +141,7 @@ export interface CbomDependency {
 export interface CbomDocument {
   $schema?: string;
   bomFormat: typeof CBOM_BOM_FORMAT;
-  specVersion: typeof CBOM_SPEC_VERSION | string;
+  specVersion: CbomSpecVersion | string;
   serialNumber: string;
   version: number;
   metadata: {
@@ -130,6 +196,8 @@ export interface CbomIngestedAsset {
   algorithm?: string;
   keySize?: number;
   parameterSet?: string;
+  algorithmFamily?: string;
+  ellipticCurve?: string;
   sourcePath?: string;
   confidence: string;
   assessmentStatus: string;
@@ -139,6 +207,7 @@ export interface CbomIngestedAsset {
     toolVersion?: string;
     importedAt: string;
     serialNumber?: string;
+    specVersion?: string;
   };
   properties: CbomProperty[];
   rawComponentType: string;
@@ -156,4 +225,18 @@ export interface CbomIngestResult {
   }>;
   duplicatesSkipped: string[];
   warnings: string[];
+}
+
+export interface CbomConversionLoss {
+  path: string;
+  field: string;
+  reason: string;
+}
+
+export interface CbomConversionResult {
+  document: CbomDocument;
+  fromSpecVersion: string;
+  toSpecVersion: CbomSpecVersion;
+  lossy: boolean;
+  losses: CbomConversionLoss[];
 }

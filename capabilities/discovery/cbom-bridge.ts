@@ -1,11 +1,15 @@
 /**
- * CRI-Discovery inventory → CycloneDX 1.6 CBOM bridge — SoT after
+ * CRI-Discovery inventory → CycloneDX CBOM bridge — SoT after
  * CRI-TRANSFORM-01-B42 leaf extract (TX-P4-DISC eleventh reversible leaf).
+ *
+ * Default wire format is CycloneDX **1.7** (schema pin 1.7.2); pass
+ * `specVersion: "1.6"` for backward-compatible emission.
  *
  * Extracted from `discovery/cbom-bridge.ts` (compatibility re-export retained at
  * old path). ADV-DISC-001: never substitute subject public-key for
- * signatureAlgorithmRef. ADV-DISC-008: emit schema-enum-safe primitives /
- * functions / protocol types. Does not merge Model A/B inventories (ADR 0002).
+ * signatureAlgorithmRef / relatedCryptographicAssets signature role.
+ * ADV-DISC-008: emit schema-enum-safe primitives / functions / protocol types.
+ * Does not merge Model A/B inventories (ADR 0002).
  *
  * CRI-COLLECT-05: multi-observation evidence-preserving aggregation (closes
  * CL-06 / K2-06 first-bridged-only). Holds unchanged.
@@ -16,18 +20,24 @@ import type {
   CbomComponent,
   CbomDependency,
   CbomDocument,
+  CbomSpecVersion,
 } from "../../core/interop/cbom/types";
 import {
   CBOM_BOM_FORMAT,
-  CBOM_SPEC_VERSION,
+  DEFAULT_CBOM_SPEC_VERSION,
 } from "../../core/interop/cbom/types";
 import {
+  RELATED_TYPE_SIGNATURE_ALGORITHM,
   algorithmBomRef,
+  mapCbomAlgorithmFamily,
   mapCbomCryptoFunctions,
+  mapCbomEllipticCurve,
   mapCbomPrimitive,
   mapCbomProtocolType,
+  primitiveForSpecVersion,
+  protocolTypeForSpecVersion,
 } from "../../core/interop/cbom/schema-map";
-import { CBOM_OFFICIAL_SCHEMA_ID } from "../../core/interop/cbom/schema-validate";
+import { cbomSchemaUrlForSpecVersion } from "../../core/interop/cbom/convert";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 import {
   emitEvidenceProperties,
@@ -39,9 +49,12 @@ import {
 function ensureAlgorithmComponent(
   algorithmName: string,
   byRef: Map<string, CbomComponent>,
+  specVersion: CbomSpecVersion,
 ): string {
   const ref = algorithmBomRef(algorithmName);
   if (!byRef.has(ref)) {
+    const family = mapCbomAlgorithmFamily(algorithmName);
+    const curve = mapCbomEllipticCurve(algorithmName);
     byRef.set(ref, {
       type: "cryptographic-asset",
       "bom-ref": ref,
@@ -49,9 +62,17 @@ function ensureAlgorithmComponent(
       cryptoProperties: {
         assetType: "algorithm",
         algorithmProperties: {
-          primitive: mapCbomPrimitive(algorithmName),
+          primitive: primitiveForSpecVersion(
+            mapCbomPrimitive(algorithmName),
+            specVersion,
+          ),
           parameterSetIdentifier: algorithmName,
           cryptoFunctions: mapCbomCryptoFunctions(["sign"]),
+          ...(specVersion === "1.7" && family
+            ? { algorithmFamily: family }
+            : {}),
+          ...(specVersion === "1.7" && curve ? { ellipticCurve: curve } : {}),
+          ...(specVersion === "1.6" && curve ? { curve } : {}),
         },
       },
       properties: [
@@ -66,6 +87,7 @@ function ensureAlgorithmComponent(
 function assetToComponent(
   asset: CryptographicAsset,
   algorithmComponents: Map<string, CbomComponent>,
+  specVersion: CbomSpecVersion,
 ): { component: CbomComponent; signatureAlgorithmRef?: string } {
   const bomRef = `pqcmigrate:discovery:${asset.assetId}`;
   const props = [
@@ -207,31 +229,60 @@ function assetToComponent(
         ? asset.algorithmFamily
         : algoPropSource;
     const cryptoFunctions = mapCbomCryptoFunctions(asset.roles);
+    const registryFamily = mapCbomAlgorithmFamily(familyHint);
+    const curve = mapCbomEllipticCurve(familyHint);
     cryptoProperties.algorithmProperties = {
-      primitive: mapCbomPrimitive(familyHint),
+      primitive: primitiveForSpecVersion(
+        mapCbomPrimitive(familyHint),
+        specVersion,
+      ),
       parameterSetIdentifier: asset.parameterSet ?? algoPropSource,
       ...(cryptoFunctions ? { cryptoFunctions } : {}),
+      ...(specVersion === "1.7" && registryFamily
+        ? { algorithmFamily: registryFamily }
+        : {}),
+      ...(specVersion === "1.7" && curve ? { ellipticCurve: curve } : {}),
+      ...(specVersion === "1.6" && curve ? { curve } : {}),
     };
   }
 
   let signatureAlgorithmRef: string | undefined;
   if (asset.assetType === "certificate") {
-    // signatureAlgorithmRef is a bom-ref to an algorithm component (ADV-DISC-001 + 008)
+    // Signature algorithm is a bom-ref to an algorithm component (ADV-DISC-001 + 008).
+    // 1.7 uses relatedCryptographicAssets; 1.6 uses deprecated signatureAlgorithmRef.
     signatureAlgorithmRef =
       asset.signatureAlgorithm && asset.signatureAlgorithm !== "unknown"
-        ? ensureAlgorithmComponent(asset.signatureAlgorithm, algorithmComponents)
+        ? ensureAlgorithmComponent(
+            asset.signatureAlgorithm,
+            algorithmComponents,
+            specVersion,
+          )
         : undefined;
     cryptoProperties.certificateProperties = {
       subjectName: asset.subject,
       issuerName: asset.issuer,
       notValidBefore: asset.validFrom,
       notValidAfter: asset.validTo,
-      ...(signatureAlgorithmRef ? { signatureAlgorithmRef } : {}),
+      ...(signatureAlgorithmRef
+        ? specVersion === "1.7"
+          ? {
+              relatedCryptographicAssets: [
+                {
+                  type: RELATED_TYPE_SIGNATURE_ALGORITHM,
+                  ref: signatureAlgorithmRef,
+                },
+              ],
+            }
+          : { signatureAlgorithmRef }
+        : {}),
     };
   }
   if (asset.protocol) {
     cryptoProperties.protocolProperties = {
-      type: mapCbomProtocolType(asset.protocol),
+      type: protocolTypeForSpecVersion(
+        mapCbomProtocolType(asset.protocol),
+        specVersion,
+      ),
       version: asset.protocolVersion,
     };
   }
@@ -265,10 +316,12 @@ function uuidFromSeed(seed: string): string {
 
 export function discoveryInventoryToCbom(
   inventory: DiscoveryRunResult,
+  options?: { specVersion?: CbomSpecVersion },
 ): CbomDocument {
+  const specVersion = options?.specVersion ?? DEFAULT_CBOM_SPEC_VERSION;
   const algorithmComponents = new Map<string, CbomComponent>();
   const built = inventory.assets.map((a) =>
-    assetToComponent(a, algorithmComponents),
+    assetToComponent(a, algorithmComponents, specVersion),
   );
   const assetComponents = built.map((b) => b.component);
   const components = sortByBomRef([
@@ -301,9 +354,9 @@ export function discoveryInventoryToCbom(
   const serialNumber = `urn:uuid:${uuidFromSeed(inventory.runId)}`;
 
   return {
-    $schema: CBOM_OFFICIAL_SCHEMA_ID,
+    $schema: cbomSchemaUrlForSpecVersion(specVersion),
     bomFormat: CBOM_BOM_FORMAT,
-    specVersion: CBOM_SPEC_VERSION,
+    specVersion,
     serialNumber,
     version: 1,
     metadata: {
@@ -326,6 +379,8 @@ export function discoveryInventoryToCbom(
         { name: "pqcmigrate:runId", value: inventory.runId },
         { name: "pqcmigrate:scopeId", value: inventory.scope.scopeId },
         { name: "pqcmigrate:cbomAggregation", value: "CRI-COLLECT-05" },
+        { name: "pqcmigrate:cbom-spec-version", value: specVersion },
+        { name: "pqcmigrate:private-keys-included", value: "false" },
       ],
     },
     components,

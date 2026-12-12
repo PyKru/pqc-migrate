@@ -42,7 +42,7 @@
   ],
   "evidencePath": "docs/evidence/bench/bench-04-workloads.json",
   "metrics": {
-    "fixturesAttempted": 6,
+    "fixturesAttempted": 7,
     "schemaConformanceRate": 1,
     "importExportSuccessRate": 1,
     "meanSemanticPreservationScore": 1,
@@ -52,8 +52,8 @@
     "independentToolingCompatibility": "NE",
     "byExpectedOutcome": {
       "accept": {
-        "attempted": 3,
-        "matchedExpectation": 3
+        "attempted": 4,
+        "matchedExpectation": 4
       },
       "accept-with-unknown-fields": {
         "attempted": 1,
@@ -69,5 +69,5 @@
       }
     }
   },
-  "digest": "08e5939b89ca3b964807aedb9c866e444a762037bb936c01827d7eb2a6f5005a"
+  "digest": "e5d41d3939fbec88f0bf13e4a2b7a568bebfde12c109874e316714c415950bd7"
 }

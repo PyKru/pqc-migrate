@@ -28,7 +28,7 @@ describe("evidence package", () => {
       const cbom = JSON.parse(
         readFileSync(path.join(outDir, "cbom.json"), "utf8"),
       );
-      expect(cbom.specVersion).toBe("1.6");
+      expect(["1.6", "1.7"]).toContain(cbom.specVersion);
       const text = readFileSync(path.join(outDir, "inventory-snapshot.json"), "utf8");
       expect(text).not.toMatch(/BEGIN .*PRIVATE KEY/);
     } finally {

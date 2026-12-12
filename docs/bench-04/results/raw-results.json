@@ -151,7 +151,79 @@
     "sha256": "b01418efdfe499a38483a43447b3803bd3de539d8d76a13ce88a8fac36b17274"
   },
   {
-    "fixtureId": "synthetic-1.7-reject",
+    "fixtureId": "synthetic-1.7-valid",
+    "class": "synthetic",
+    "expectedOutcome": "accept",
+    "structuralValidationOk": true,
+    "ingestOk": true,
+    "importExportSuccess": true,
+    "errorTaxonomy": [],
+    "semanticChecks": [
+      {
+        "id": "structural-accept",
+        "passed": true,
+        "detail": "CycloneDX 1.6 structural validation passed"
+      },
+      {
+        "id": "ingest-ok",
+        "passed": true,
+        "detail": "ingested 2 assets"
+      },
+      {
+        "id": "bom-ref-round-trip",
+        "passed": true,
+        "detail": "all cryptographic-asset bom-refs preserved"
+      },
+      {
+        "id": "parameter-set:bench04:alg:rsa",
+        "passed": true,
+        "detail": "parameterSetIdentifier preserved (2048)"
+      },
+      {
+        "id": "asset-type:bench04:alg:rsa",
+        "passed": true,
+        "detail": "assetType preserved (algorithm)"
+      },
+      {
+        "id": "algorithm-name:bench04:alg:rsa",
+        "passed": true,
+        "detail": "name preserved (RSA-2048)"
+      },
+      {
+        "id": "asset-type:bench04:cert:1",
+        "passed": true,
+        "detail": "assetType preserved (certificate)"
+      },
+      {
+        "id": "algorithm-name:bench04:cert:1",
+        "passed": true,
+        "detail": "name preserved (RSA)"
+      },
+      {
+        "id": "cert-metadata:bench04:cert:1",
+        "passed": true,
+        "detail": "certificate metadata present on component; asset typed certificate"
+      },
+      {
+        "id": "dependency-ref:bench04:cert:1",
+        "passed": true,
+        "detail": "dependency ref retained (1 dependsOn)"
+      },
+      {
+        "id": "determinism-canonical-json",
+        "passed": true,
+        "detail": "canonical JSON digest stable across 3 parses"
+      }
+    ],
+    "semanticPreservationScore": 1,
+    "dataLossEvents": [],
+    "unsupportedFieldEvents": [],
+    "determinismOk": true,
+    "independentTooling": "NE",
+    "sha256": "2c20805157a75bf9108e72d3c16380b7b2200792daa703837200c922768ac772"
+  },
+  {
+    "fixtureId": "synthetic-1.8-reject",
     "class": "synthetic",
     "expectedOutcome": "reject-unsupported-spec",
     "structuralValidationOk": false,
@@ -182,7 +254,7 @@
     "unsupportedFieldEvents": [],
     "determinismOk": null,
     "independentTooling": "NE",
-    "sha256": "97b783bcfff7c1a26f58cbb85cb3127840dbce7efcbefd3ea845a0de0183c848"
+    "sha256": "daa7bca07ec915b7594ea675662ed24a9d46fa3f32c76f596c591f33bebafb9e"
   },
   {
     "fixtureId": "synthetic-malformed",

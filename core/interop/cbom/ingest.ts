@@ -6,6 +6,7 @@ import type {
   CbomIngestResult,
   CbomProperty,
 } from "./types";
+import { RELATED_TYPE_SIGNATURE_ALGORITHM } from "./schema-map";
 import { validateCbomDocument } from "./validate";
 
 function propMap(properties: CbomProperty[] | undefined): Map<string, string> {
@@ -28,6 +29,15 @@ function parseKeySize(parameterSet?: string): number | undefined {
   if (!parameterSet) return undefined;
   const n = Number(parameterSet);
   return Number.isFinite(n) ? n : undefined;
+}
+
+function signatureRefFromComponent(component: CbomComponent): string | undefined {
+  const cp = component.cryptoProperties?.certificateProperties;
+  if (!cp) return undefined;
+  if (cp.signatureAlgorithmRef) return cp.signatureAlgorithmRef;
+  return cp.relatedCryptographicAssets?.find(
+    (a) => a.type === RELATED_TYPE_SIGNATURE_ALGORITHM && a.ref,
+  )?.ref;
 }
 
 function normalizeCryptoComponent(
@@ -74,6 +84,19 @@ function normalizeCryptoComponent(
     .digest("hex")
     .slice(0, 24);
 
+  // Preserve signature linkage via properties for downstream consumers
+  const sigRef = signatureRefFromComponent(component);
+  const properties = [...(component.properties ?? [])];
+  if (
+    sigRef &&
+    !properties.some((x) => x.name === "pqcmigrate:signatureAlgorithmRef")
+  ) {
+    properties.push({
+      name: "pqcmigrate:signatureAlgorithmRef",
+      value: sigRef,
+    });
+  }
+
   return {
     id,
     bomRef: component["bom-ref"],
@@ -82,6 +105,10 @@ function normalizeCryptoComponent(
     algorithm,
     keySize: parseKeySize(crypto.algorithmProperties?.parameterSetIdentifier),
     parameterSet: crypto.algorithmProperties?.parameterSetIdentifier,
+    algorithmFamily: crypto.algorithmProperties?.algorithmFamily,
+    ellipticCurve:
+      crypto.algorithmProperties?.ellipticCurve ??
+      crypto.algorithmProperties?.curve,
     sourcePath: p.get("pqcmigrate:source-path"),
     confidence: p.get("pqcmigrate:confidence") ?? "unverified",
     assessmentStatus: p.get("pqcmigrate:assessment-status") ?? "pending",
@@ -90,13 +117,13 @@ function normalizeCryptoComponent(
       component.externalReferences?.[0]?.url ??
       component["bom-ref"],
     provenance,
-    properties: component.properties ?? [],
+    properties,
     rawComponentType: component.type,
   };
 }
 
 /**
- * Ingest a CycloneDX 1.6 CBOM. Preserves provenance, dedupes by bom-ref+hash,
+ * Ingest a CycloneDX 1.6 or 1.7 CBOM. Preserves provenance, dedupes by bom-ref+hash,
  * and never silently drops unsupported components — they are listed explicitly.
  */
 export function ingestCbom(
@@ -123,6 +150,7 @@ export function ingestCbom(
     toolVersion,
     importedAt,
     serialNumber: doc.serialNumber,
+    specVersion: String(doc.specVersion),
   };
 
   const assets: CbomIngestedAsset[] = [];

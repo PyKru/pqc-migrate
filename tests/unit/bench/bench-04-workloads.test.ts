@@ -61,9 +61,11 @@ describe("BENCH-04 CBOM interoperability workloads", () => {
     expect(metrics.meanSemanticPreservationScore).toBe(1);
     expect(metrics.independentToolingCompatibility).toBe("NE");
     expect(metrics.determinismPassRate).toBe(1);
-    const reject17 = results.find((r) => r.fixtureId === "synthetic-1.7-reject");
-    expect(reject17?.structuralValidationOk).toBe(false);
-    expect(reject17?.errorTaxonomy).toContain("unsupported-spec-version");
+    const accept17 = results.find((r) => r.fixtureId === "synthetic-1.7-valid");
+    expect(accept17?.structuralValidationOk).toBe(true);
+    const reject18 = results.find((r) => r.fixtureId === "synthetic-1.8-reject");
+    expect(reject18?.structuralValidationOk).toBe(false);
+    expect(reject18?.errorTaxonomy).toContain("unsupported-spec-version");
   });
 
   it("evidence JSON matches module exports and digest", () => {

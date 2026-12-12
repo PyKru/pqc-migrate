@@ -1,0 +1,629 @@
+/**
+ * Minimal CycloneDX CBOM XML serialize / parse for the cryptographic-asset subset.
+ * Covers JSON↔XML round-trip for CRI-emitted fields; not a full CycloneDX XML suite.
+ * Official XSD pins: schemas/bom-1.6.xsd · schemas/bom-1.7.xsd (1.7.2 protocol
+ * relatedCryptographicAssets alignment).
+ */
+
+import {
+  CBOM_BOM_FORMAT,
+  CBOM_SPEC_VERSION_1_6,
+  CBOM_SPEC_VERSION_1_7,
+  type CbomComponent,
+  type CbomDocument,
+  type CbomProperty,
+  type CbomRelatedCryptographicAsset,
+  type CbomSpecVersion,
+  type CbomValidationIssue,
+  type CbomValidationResult,
+} from "./types";
+import { normalizeCbomSpecVersion } from "./convert";
+import { validateCbomDocument } from "./validate";
+
+function esc(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function el(
+  name: string,
+  attrs: Record<string, string | undefined>,
+  body?: string,
+): string {
+  const attrText = Object.entries(attrs)
+    .filter(([, v]) => v !== undefined && v !== "")
+    .map(([k, v]) => ` ${k}="${esc(v!)}"`)
+    .join("");
+  if (body === undefined || body === "") {
+    return `<${name}${attrText}/>`;
+  }
+  return `<${name}${attrText}>${body}</${name}>`;
+}
+
+function propsXml(properties: CbomProperty[] | undefined): string {
+  if (!properties?.length) return "";
+  return properties
+    .map((p) =>
+      el("property", { name: p.name }, esc(p.value)),
+    )
+    .join("");
+}
+
+function relatedXml(
+  assets: CbomRelatedCryptographicAsset[] | undefined,
+): string {
+  if (!assets?.length) return "";
+  const inner = assets
+    .map((a) => {
+      const parts: string[] = [];
+      if (a.type) parts.push(el("type", {}, esc(a.type)));
+      if (a.ref) parts.push(el("ref", {}, esc(a.ref)));
+      return el("relatedCryptographicAsset", {}, parts.join(""));
+    })
+    .join("");
+  return el("relatedCryptographicAssets", {}, inner);
+}
+
+function algorithmPropsXml(
+  ap: NonNullable<
+    NonNullable<CbomComponent["cryptoProperties"]>["algorithmProperties"]
+  >,
+): string {
+  const parts: string[] = [];
+  if (ap.primitive) parts.push(el("primitive", {}, esc(ap.primitive)));
+  if (ap.algorithmFamily) {
+    parts.push(el("algorithmFamily", {}, esc(ap.algorithmFamily)));
+  }
+  if (ap.parameterSetIdentifier) {
+    parts.push(
+      el("parameterSetIdentifier", {}, esc(ap.parameterSetIdentifier)),
+    );
+  }
+  if (ap.curve) parts.push(el("curve", {}, esc(ap.curve)));
+  if (ap.ellipticCurve) {
+    parts.push(el("ellipticCurve", {}, esc(ap.ellipticCurve)));
+  }
+  if (ap.executionEnvironment) {
+    parts.push(el("executionEnvironment", {}, esc(ap.executionEnvironment)));
+  }
+  if (ap.cryptoFunctions?.length) {
+    parts.push(
+      el(
+        "cryptoFunctions",
+        {},
+        ap.cryptoFunctions.map((f) => el("cryptoFunction", {}, esc(f))).join(""),
+      ),
+    );
+  }
+  return el("algorithmProperties", {}, parts.join(""));
+}
+
+function certificatePropsXml(
+  cp: NonNullable<
+    NonNullable<CbomComponent["cryptoProperties"]>["certificateProperties"]
+  >,
+): string {
+  const parts: string[] = [];
+  if (cp.serialNumber) parts.push(el("serialNumber", {}, esc(cp.serialNumber)));
+  if (cp.subjectName) parts.push(el("subjectName", {}, esc(cp.subjectName)));
+  if (cp.issuerName) parts.push(el("issuerName", {}, esc(cp.issuerName)));
+  if (cp.notValidBefore) {
+    parts.push(el("notValidBefore", {}, esc(cp.notValidBefore)));
+  }
+  if (cp.notValidAfter) {
+    parts.push(el("notValidAfter", {}, esc(cp.notValidAfter)));
+  }
+  if (cp.signatureAlgorithmRef) {
+    parts.push(el("signatureAlgorithmRef", {}, esc(cp.signatureAlgorithmRef)));
+  }
+  if (cp.subjectPublicKeyRef) {
+    parts.push(el("subjectPublicKeyRef", {}, esc(cp.subjectPublicKeyRef)));
+  }
+  if (cp.certificateFormat) {
+    parts.push(el("certificateFormat", {}, esc(cp.certificateFormat)));
+  }
+  if (cp.certificateFileExtension) {
+    parts.push(
+      el("certificateFileExtension", {}, esc(cp.certificateFileExtension)),
+    );
+  }
+  if (cp.certificateExtension) {
+    parts.push(el("certificateExtension", {}, esc(cp.certificateExtension)));
+  }
+  if (cp.certificateState?.length) {
+    const states = cp.certificateState
+      .map((s) => {
+        const sp: string[] = [];
+        if (s.state) sp.push(el("state", {}, esc(s.state)));
+        if (s.name) sp.push(el("name", {}, esc(s.name)));
+        if (s.description) sp.push(el("description", {}, esc(s.description)));
+        if (s.reason) sp.push(el("reason", {}, esc(s.reason)));
+        return el("certificateState", {}, sp.join(""));
+      })
+      .join("");
+    // CycloneDX uses repeating certificateState under certificateProperties
+    parts.push(states);
+  }
+  parts.push(relatedXml(cp.relatedCryptographicAssets));
+  return el("certificateProperties", {}, parts.join(""));
+}
+
+function protocolPropsXml(
+  pp: NonNullable<
+    NonNullable<CbomComponent["cryptoProperties"]>["protocolProperties"]
+  >,
+): string {
+  const parts: string[] = [];
+  if (pp.type) parts.push(el("type", {}, esc(pp.type)));
+  if (pp.version) parts.push(el("version", {}, esc(pp.version)));
+  if (pp.cipherSuites?.length) {
+    const suites = pp.cipherSuites
+      .map((cs) => {
+        const csp: string[] = [];
+        if (cs.name) csp.push(el("name", {}, esc(cs.name)));
+        if (cs.algorithms?.length) {
+          csp.push(
+            el(
+              "algorithms",
+              {},
+              cs.algorithms.map((a) => el("algorithm", {}, esc(a))).join(""),
+            ),
+          );
+        }
+        return el("cipherSuite", {}, csp.join(""));
+      })
+      .join("");
+    parts.push(el("cipherSuites", {}, suites));
+  }
+  if (pp.cryptoRefArray?.length) {
+    parts.push(
+      el(
+        "cryptoRefArray",
+        {},
+        pp.cryptoRefArray.map((r) => el("ref", {}, esc(r))).join(""),
+      ),
+    );
+  }
+  // 1.7.2 XML: protocolProperties/relatedCryptographicAssets/relatedCryptographicAsset
+  parts.push(relatedXml(pp.relatedCryptographicAssets));
+  return el("protocolProperties", {}, parts.join(""));
+}
+
+function componentXml(component: CbomComponent): string {
+  const parts: string[] = [];
+  parts.push(el("name", {}, esc(component.name)));
+  if (component.version) parts.push(el("version", {}, esc(component.version)));
+  if (component.description) {
+    parts.push(el("description", {}, esc(component.description)));
+  }
+  if (component.cryptoProperties) {
+    const cp = component.cryptoProperties;
+    const cryptoParts: string[] = [
+      el("assetType", {}, esc(cp.assetType)),
+    ];
+    if (cp.algorithmProperties) {
+      cryptoParts.push(algorithmPropsXml(cp.algorithmProperties));
+    }
+    if (cp.certificateProperties) {
+      cryptoParts.push(certificatePropsXml(cp.certificateProperties));
+    }
+    if (cp.protocolProperties) {
+      cryptoParts.push(protocolPropsXml(cp.protocolProperties));
+    }
+    if (cp.oid) cryptoParts.push(el("oid", {}, esc(cp.oid)));
+    parts.push(el("cryptoProperties", {}, cryptoParts.join("")));
+  }
+  if (component.properties?.length) {
+    parts.push(el("properties", {}, propsXml(component.properties)));
+  }
+  return el(
+    "component",
+    { type: component.type, "bom-ref": component["bom-ref"] },
+    parts.join(""),
+  );
+}
+
+/**
+ * Serialize a CBOM document to CycloneDX XML (cryptographic subset).
+ */
+export function serializeCbomToXml(document: CbomDocument): string {
+  const spec =
+    normalizeCbomSpecVersion(document.specVersion) ??
+    (document.specVersion as string);
+  const metaParts: string[] = [];
+  if (document.metadata.timestamp) {
+    metaParts.push(el("timestamp", {}, esc(document.metadata.timestamp)));
+  }
+  if (document.metadata.tools?.components?.length) {
+    const tools = document.metadata.tools.components
+      .map((t) => {
+        const tp: string[] = [el("name", {}, esc(t.name))];
+        if (t.version) tp.push(el("version", {}, esc(t.version)));
+        return el("component", { type: t.type }, tp.join(""));
+      })
+      .join("");
+    metaParts.push(
+      el("tools", {}, el("components", {}, tools)),
+    );
+  }
+  if (document.metadata.component) {
+    const mc = document.metadata.component;
+    const mp: string[] = [el("name", {}, esc(mc.name))];
+    if (mc.version) mp.push(el("version", {}, esc(mc.version)));
+    metaParts.push(el("component", { type: mc.type }, mp.join("")));
+  }
+  if (document.metadata.properties?.length) {
+    metaParts.push(el("properties", {}, propsXml(document.metadata.properties)));
+  }
+
+  const components = document.components.map(componentXml).join("");
+  const dependencies = (document.dependencies ?? [])
+    .map((d) => {
+      const deps = (d.dependsOn ?? [])
+        .map((ref) => el("dependency", { ref }, ""))
+        .join("");
+      return el("dependency", { ref: d.ref }, deps);
+    })
+    .join("");
+
+  const body = [
+    el("metadata", {}, metaParts.join("")),
+    el("components", {}, components),
+    dependencies ? el("dependencies", {}, dependencies) : "",
+  ].join("");
+
+  const ns =
+    spec === CBOM_SPEC_VERSION_1_6
+      ? "http://cyclonedx.org/schema/bom/1.6"
+      : "http://cyclonedx.org/schema/bom/1.7";
+
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    el(
+      "bom",
+      {
+        xmlns: ns,
+        version: String(document.version),
+        serialNumber: document.serialNumber,
+      },
+      body,
+    )
+  );
+}
+
+/**
+ * Very small XML tag extractor for CBOM round-trip tests (not a general XML parser).
+ */
+function textContent(xml: string, tag: string): string | undefined {
+  const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`);
+  const m = xml.match(re);
+  return m ? decodeXml(m[1]!.trim()) : undefined;
+}
+
+function decodeXml(value: string): string {
+  return value
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+function attr(xml: string, name: string): string | undefined {
+  const re = new RegExp(`${name}="([^"]*)"`);
+  const m = xml.match(re);
+  return m ? decodeXml(m[1]!) : undefined;
+}
+
+function allBlocks(xml: string, tag: string): string[] {
+  const re = new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, "g");
+  return xml.match(re) ?? [];
+}
+
+function parseProperties(xml: string): CbomProperty[] {
+  const blocks = allBlocks(xml, "property");
+  return blocks
+    .map((b) => {
+      const name = attr(b, "name");
+      const value = b.replace(/<property[^>]*>/, "").replace(/<\/property>/, "");
+      if (!name) return null;
+      return { name, value: decodeXml(value.trim()) };
+    })
+    .filter((p): p is CbomProperty => Boolean(p));
+}
+
+function parseRelated(xml: string): CbomRelatedCryptographicAsset[] {
+  const container = textContent(xml, "relatedCryptographicAssets");
+  if (!container) return [];
+  return allBlocks(`<x>${container}</x>`, "relatedCryptographicAsset").map(
+    (b) => ({
+      type: textContent(b, "type"),
+      ref: textContent(b, "ref"),
+    }),
+  );
+}
+
+/**
+ * Parse a CBOM XML document produced by serializeCbomToXml (subset parser).
+ */
+export function parseCbomFromXml(xml: string): CbomDocument {
+  const bomOpen = xml.match(/<bom\b[^>]*>/);
+  if (!bomOpen) {
+    throw new Error("Invalid CBOM XML: missing <bom> root");
+  }
+  const xmlns = attr(bomOpen[0]!, "xmlns") ?? "";
+  const specVersion: CbomSpecVersion = xmlns.includes("/1.6")
+    ? CBOM_SPEC_VERSION_1_6
+    : CBOM_SPEC_VERSION_1_7;
+  const serialNumber = attr(bomOpen[0]!, "serialNumber");
+  const versionRaw = attr(bomOpen[0]!, "version");
+  if (!serialNumber) {
+    throw new Error("Invalid CBOM XML: missing serialNumber");
+  }
+
+  const metadataBlock = textContent(xml, "metadata") ?? "";
+  const timestamp = textContent(`<m>${metadataBlock}</m>`, "timestamp") ?? "";
+  const metaProps = parseProperties(metadataBlock);
+
+  // Strip metadata so nested tools/components is not mistaken for BOM components.
+  const withoutMetadata = xml.replace(
+    /<metadata\b[^>]*>[\s\S]*?<\/metadata>/,
+    "",
+  );
+
+  const componentBlocks = (() => {
+    const componentsSection = textContent(withoutMetadata, "components") ?? "";
+    return allBlocks(`<c>${componentsSection}</c>`, "component");
+  })();
+
+  const components: CbomComponent[] = componentBlocks.map((block) => {
+    const type = attr(block, "type") ?? "cryptographic-asset";
+    const bomRef = attr(block, "bom-ref") ?? "";
+    const name = textContent(block, "name") ?? "";
+    const description = textContent(block, "description");
+    const cryptoBlock = textContent(block, "cryptoProperties");
+    let cryptoProperties: CbomComponent["cryptoProperties"];
+    if (cryptoBlock) {
+      const assetType = (textContent(`<c>${cryptoBlock}</c>`, "assetType") ??
+        "unknown") as NonNullable<
+        CbomComponent["cryptoProperties"]
+      >["assetType"];
+      cryptoProperties = { assetType };
+      const ap = textContent(`<c>${cryptoBlock}</c>`, "algorithmProperties");
+      if (ap) {
+        const fnBlock = textContent(`<a>${ap}</a>`, "cryptoFunctions");
+        cryptoProperties.algorithmProperties = {
+          primitive: textContent(`<a>${ap}</a>`, "primitive"),
+          algorithmFamily: textContent(`<a>${ap}</a>`, "algorithmFamily"),
+          parameterSetIdentifier: textContent(
+            `<a>${ap}</a>`,
+            "parameterSetIdentifier",
+          ),
+          curve: textContent(`<a>${ap}</a>`, "curve"),
+          ellipticCurve: textContent(`<a>${ap}</a>`, "ellipticCurve"),
+          executionEnvironment: textContent(
+            `<a>${ap}</a>`,
+            "executionEnvironment",
+          ),
+          cryptoFunctions: fnBlock
+            ? allBlocks(`<f>${fnBlock}</f>`, "cryptoFunction").map((f) =>
+                decodeXml(
+                  f
+                    .replace(/<cryptoFunction[^>]*>/, "")
+                    .replace(/<\/cryptoFunction>/, "")
+                    .trim(),
+                ),
+              )
+            : undefined,
+        };
+      }
+      const cert = textContent(`<c>${cryptoBlock}</c>`, "certificateProperties");
+      if (cert) {
+        cryptoProperties.certificateProperties = {
+          subjectName: textContent(`<c>${cert}</c>`, "subjectName"),
+          issuerName: textContent(`<c>${cert}</c>`, "issuerName"),
+          notValidBefore: textContent(`<c>${cert}</c>`, "notValidBefore"),
+          notValidAfter: textContent(`<c>${cert}</c>`, "notValidAfter"),
+          signatureAlgorithmRef: textContent(
+            `<c>${cert}</c>`,
+            "signatureAlgorithmRef",
+          ),
+          subjectPublicKeyRef: textContent(
+            `<c>${cert}</c>`,
+            "subjectPublicKeyRef",
+          ),
+          certificateFormat: textContent(`<c>${cert}</c>`, "certificateFormat"),
+          certificateFileExtension: textContent(
+            `<c>${cert}</c>`,
+            "certificateFileExtension",
+          ),
+          relatedCryptographicAssets: parseRelated(cert),
+        };
+      }
+      const proto = textContent(`<c>${cryptoBlock}</c>`, "protocolProperties");
+      if (proto) {
+        cryptoProperties.protocolProperties = {
+          type: textContent(`<p>${proto}</p>`, "type"),
+          version: textContent(`<p>${proto}</p>`, "version"),
+          relatedCryptographicAssets: parseRelated(proto),
+        };
+      }
+    }
+    const propsSection = textContent(block, "properties");
+    return {
+      type,
+      "bom-ref": bomRef,
+      name,
+      description,
+      cryptoProperties,
+      properties: propsSection ? parseProperties(propsSection) : undefined,
+    };
+  });
+
+  const depsSection = textContent(withoutMetadata, "dependencies");
+  const dependencies = depsSection
+    ? allBlocks(`<d>${depsSection}</d>`, "dependency")
+        .filter((d) => {
+          // Keep only top-level dependency elements (those that declare ref= on the opening tag
+          // and are not nested inside another dependency's children-only list).
+          // Heuristic: opening tag has ref attribute.
+          return /^<dependency\b[^>]*\bref=/.test(d);
+        })
+        .map((d) => {
+          const ref = attr(d, "ref") ?? "";
+          const inner = d.replace(/^<dependency\b[^>]*>/, "").replace(/<\/dependency>$/, "");
+          const dependsOn = allBlocks(`<x>${inner}</x>`, "dependency")
+            .map((n) => attr(n, "ref"))
+            .filter((r): r is string => Boolean(r));
+          return dependsOn.length > 0 ? { ref, dependsOn } : { ref };
+        })
+    : undefined;
+
+  return {
+    bomFormat: CBOM_BOM_FORMAT,
+    specVersion,
+    serialNumber,
+    version: versionRaw ? Number(versionRaw) || 1 : 1,
+    metadata: {
+      timestamp,
+      properties: metaProps.length ? metaProps : undefined,
+    },
+    components,
+    dependencies,
+  };
+}
+
+export interface CbomXmlValidationResult extends CbomValidationResult {
+  format: "xml";
+  /** True when XML parsed and structural JSON-equivalent validation passed. */
+  parsed: boolean;
+}
+
+/**
+ * Validate CBOM XML by parse → structural validateCbomDocument.
+ * Does not run full XSD (see validateCbomXmlAgainstXsd / CycloneDX CLI).
+ */
+export function validateCbomXmlDocument(xml: unknown): CbomXmlValidationResult {
+  if (typeof xml !== "string" || !xml.trim()) {
+    return {
+      ok: false,
+      parsed: false,
+      format: "xml",
+      specVersion: null,
+      issues: [
+        {
+          path: "$",
+          severity: "error",
+          message: "XML document must be a non-empty string",
+        },
+      ],
+    };
+  }
+  try {
+    const doc = parseCbomFromXml(xml);
+    const structural = validateCbomDocument(doc);
+    return {
+      ...structural,
+      parsed: true,
+      format: "xml",
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      parsed: false,
+      format: "xml",
+      specVersion: null,
+      issues: [
+        {
+          path: "$",
+          severity: "error",
+          message: e instanceof Error ? e.message : String(e),
+        },
+      ],
+    };
+  }
+}
+
+export function cbomXmlSchemaPath(
+  specVersion: CbomSpecVersion,
+  schemaDir: string,
+): string {
+  const file =
+    specVersion === CBOM_SPEC_VERSION_1_6 ? "bom-1.6.xsd" : "bom-1.7.xsd";
+  return `${schemaDir.replace(/\/$/, "")}/${file}`;
+}
+
+/**
+ * Attempt XSD validation via `xmllint` when available.
+ * Returns ok=null when the tool is not installed (caller must not claim XSD pass).
+ */
+export function tryXmllintCbomXml(options: {
+  xmlPath: string;
+  xsdPath: string;
+}): { available: boolean; ok: boolean | null; detail: string } {
+  try {
+    // Lazy require so unit tests without child_process mocks still import cleanly
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { spawnSync } = require("node:child_process") as typeof import("node:child_process");
+    const which = spawnSync("which", ["xmllint"], { encoding: "utf8" });
+    if (which.status !== 0) {
+      return {
+        available: false,
+        ok: null,
+        detail: "xmllint not installed — XSD validation NE",
+      };
+    }
+    const result = spawnSync(
+      "xmllint",
+      ["--noout", "--schema", options.xsdPath, options.xmlPath],
+      { encoding: "utf8" },
+    );
+    if (result.status === 0) {
+      return { available: true, ok: true, detail: "xmllint schema ok" };
+    }
+    return {
+      available: true,
+      ok: false,
+      detail: (result.stderr || result.stdout || "xmllint failed").trim(),
+    };
+  } catch (e) {
+    return {
+      available: false,
+      ok: null,
+      detail: e instanceof Error ? e.message : String(e),
+    };
+  }
+}
+
+export function xmlRoundTripCbomRefs(document: CbomDocument): {
+  ok: boolean;
+  missing: string[];
+  extra: string[];
+  issues: CbomValidationIssue[];
+} {
+  const xml = serializeCbomToXml(document);
+  const parsed = parseCbomFromXml(xml);
+  const original = new Set(
+    document.components
+      .filter((c) => c.type === "cryptographic-asset")
+      .map((c) => c["bom-ref"]),
+  );
+  const got = new Set(
+    parsed.components
+      .filter((c) => c.type === "cryptographic-asset")
+      .map((c) => c["bom-ref"]),
+  );
+  const missing = [...original].filter((r) => !got.has(r));
+  const extra = [...got].filter((r) => !original.has(r));
+  const validation = validateCbomDocument(parsed);
+  return {
+    ok: missing.length === 0 && extra.length === 0 && validation.ok,
+    missing,
+    extra,
+    issues: validation.issues,
+  };
+}

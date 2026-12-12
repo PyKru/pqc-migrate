@@ -304,7 +304,7 @@ describe("CRI-COLLECT-05 CBOM multi-observation aggregation", () => {
     }
   });
 
-  it("schema-validates adversarial multi-observation CBOM (CycloneDX 1.6)", () => {
+  it("schema-validates adversarial multi-observation CBOM (CycloneDX 1.7)", () => {
     const cbom = discoveryInventoryToCbom(buildCl06AdversarialFixture());
     expect(validateCbomDocument(cbom).ok).toBe(true);
     const official = validateCbomAgainstOfficialSchema(cbom);

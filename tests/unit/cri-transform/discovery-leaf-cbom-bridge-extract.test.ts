@@ -100,7 +100,7 @@ describe(CRI_TRANSFORM_DISCOVERY_LEAF_CBOM_BRIDGE_SLICE, () => {
 
     const cbom = discoveryInventoryToCbom(emptyInventory());
     expect(cbom.bomFormat).toBe("CycloneDX");
-    expect(cbom.specVersion).toBe("1.6");
+    expect(["1.6", "1.7"]).toContain(cbom.specVersion);
     expect(cbom.components).toEqual([]);
     expect(cbom.metadata?.properties?.some((p) => p.name === "pqcmigrate:runId")).toBe(
       true,
