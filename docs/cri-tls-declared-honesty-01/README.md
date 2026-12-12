@@ -21,6 +21,7 @@
 - Near-miss-3 locked (**L-TLS-VOCAB-NEARMISS-3**: `opened my/their certificate file` · `TLS successfully negotiated` · `TLS was fully negotiated`)
 - Near-miss-4 locked (**L-TLS-VOCAB-NEARMISS-4**: `opened your/its/his/her certificate file` · `TLS negotiation succeeded|completed` · `TLS handshake succeeded|completed(+successfully)`)
 - Near-miss-5 locked (**L-TLS-VOCAB-NEARMISS-5**: `TLS negotiation/handshake has succeeded|completed` · `handshake successfully completed` · `negotiation/handshake finished` · `opened ones/yours/this/that certificate file`)
+- Near-miss-6 locked (**L-TLS-VOCAB-NEARMISS-6**: truncated `TLS negotiation succeed` · `handshake/negotiation has|was finished(+successfully)` · `opened these/those certificate file`)
 - **L-TLS-ASSERT-SOFT-OMIT** — empty / collector-only assert fails closed; probe requires invent metadata locks explicitly false
 
 ## Non-claims
