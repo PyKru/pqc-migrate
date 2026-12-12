@@ -60,4 +60,27 @@ describe("custody honesty dashboard panel invent", () => {
       ),
     ).toThrow(/invent banner/i);
   });
+
+  it("L-CUSTODY-PANEL-VOCAB-INVENT-02: GATE was/got · auto replace · hardware-cloud", () => {
+    const rows = [
+      "GATE was promoted",
+      "GATE got promoted",
+      "auto replace production certificates",
+      "hardware-cloud release ready",
+      "hardware-cloud release is ready",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsCustodyPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertCustodyHonestyPanelSafe(
+          summarizeCustodyStatusResponse({ honestyBanners: [row] }),
+        ),
+        row,
+      ).toThrow(/invent banner/i);
+    }
+    expect(noteClaimsCustodyPanelInvent("never GATE was promoted")).toBe(false);
+    expect(
+      noteClaimsCustodyPanelInvent("not hardware-cloud release ready"),
+    ).toBe(false);
+  });
 });

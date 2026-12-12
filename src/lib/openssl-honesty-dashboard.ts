@@ -104,6 +104,23 @@ export function noteClaimsOpenSslPanelInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bdefault\s+OpenSSL\s+PQ\s+execution\s+enabled\b/i,
+    ) ||
+    // L-OPENSSL-PANEL-VOCAB-INVENT-02: residual paraphrases.
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+FIPS\s+module\s+validated\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\boqsprovider\s+changes?\s+(?:the\s+)?dispatch\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+(?:is|equals)\s+(?:the\s+)?production\s+PQC\s+backend\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bdefault\s+OpenSSL\s+PQ\s+(?:execution\s+is\s+enabled|exec\s+enabled)\b/i,
     )
   );
 }
