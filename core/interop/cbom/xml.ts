@@ -9,6 +9,7 @@ import {
   CBOM_BOM_FORMAT,
   CBOM_SPEC_VERSION_1_6,
   CBOM_SPEC_VERSION_1_7,
+  type CbomCipherSuite,
   type CbomComponent,
   type CbomDocument,
   type CbomProperty,
@@ -161,6 +162,7 @@ function protocolPropsXml(
   if (pp.type) parts.push(el("type", {}, esc(pp.type)));
   if (pp.version) parts.push(el("version", {}, esc(pp.version)));
   if (pp.cipherSuites?.length) {
+    // CBOM-EX-007: serialize name / algorithms / identifiers (parse must round-trip).
     const suites = pp.cipherSuites
       .map((cs) => {
         const csp: string[] = [];
@@ -171,6 +173,17 @@ function protocolPropsXml(
               "algorithms",
               {},
               cs.algorithms.map((a) => el("algorithm", {}, esc(a))).join(""),
+            ),
+          );
+        }
+        if (cs.identifiers?.length) {
+          csp.push(
+            el(
+              "identifiers",
+              {},
+              cs.identifiers
+                .map((i) => el("identifier", {}, esc(i)))
+                .join(""),
             ),
           );
         }
@@ -347,6 +360,48 @@ function parseRelated(xml: string): CbomRelatedCryptographicAsset[] {
   );
 }
 
+function parseSimpleTagList(
+  xml: string,
+  containerTag: string,
+  itemTag: string,
+): string[] | undefined {
+  const container = textContent(xml, containerTag);
+  if (!container) return undefined;
+  const values = allBlocks(`<x>${container}</x>`, itemTag).map((b) =>
+    decodeXml(
+      b
+        .replace(new RegExp(`^<${itemTag}\\b[^>]*>`), "")
+        .replace(new RegExp(`</${itemTag}>$`), "")
+        .trim(),
+    ),
+  );
+  return values.length > 0 ? values : undefined;
+}
+
+/**
+ * CBOM-EX-007 — restore protocol cipherSuites dropped by prior subset parse.
+ */
+function parseCipherSuites(protoXml: string): CbomCipherSuite[] | undefined {
+  const container = textContent(`<p>${protoXml}</p>`, "cipherSuites");
+  if (!container) return undefined;
+  const suites = allBlocks(`<x>${container}</x>`, "cipherSuite").map((b) => {
+    const name = textContent(b, "name");
+    const algorithms = parseSimpleTagList(b, "algorithms", "algorithm");
+    const identifiers = parseSimpleTagList(b, "identifiers", "identifier");
+    const suite: CbomCipherSuite = {
+      ...(name ? { name } : {}),
+      ...(algorithms ? { algorithms } : {}),
+      ...(identifiers ? { identifiers } : {}),
+    };
+    return suite;
+  });
+  return suites.length > 0 ? suites : undefined;
+}
+
+function parseCryptoRefArray(protoXml: string): string[] | undefined {
+  return parseSimpleTagList(`<p>${protoXml}</p>`, "cryptoRefArray", "ref");
+}
+
 /**
  * Parse a CBOM XML document produced by serializeCbomToXml (subset parser).
  */
@@ -446,10 +501,17 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       }
       const proto = textContent(`<c>${cryptoBlock}</c>`, "protocolProperties");
       if (proto) {
+        const cipherSuites = parseCipherSuites(proto);
+        const cryptoRefArray = parseCryptoRefArray(proto);
+        const relatedCryptographicAssets = parseRelated(proto);
         cryptoProperties.protocolProperties = {
           type: textContent(`<p>${proto}</p>`, "type"),
           version: textContent(`<p>${proto}</p>`, "version"),
-          relatedCryptographicAssets: parseRelated(proto),
+          ...(cipherSuites ? { cipherSuites } : {}),
+          ...(cryptoRefArray ? { cryptoRefArray } : {}),
+          ...(relatedCryptographicAssets.length > 0
+            ? { relatedCryptographicAssets }
+            : {}),
         };
       }
     }
