@@ -113,9 +113,11 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
       note,
       /\bFIPS\s*140-3\s+validation\s+passed\b/i,
     ) ||
+    // Under-FIPS module tense family (L-OPENSSL-MODULE-TENSE-UNDER / HAVE-BEEN / WERE):
+    // is|are|was|were|has been|have been|will be|got (+ bare validated).
     hasUnnegatedInventMatch(
       note,
-      /\bmodules?\s+(?:(?:is|are|was|has\s+been|have\s+been)\s+)?validated\s+under\s+FIPS\s*140-3\b/i,
+      /\bmodules?\s+(?:(?:is|are|was|were|has\s+been|have\s+been|will\s+be|got)\s+)?validated\s+under\s+FIPS\s*140-3\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\bis\s+FIPS\s*140-3\b/i) ||
     hasUnnegatedInventMatch(note, /\bfips1403ModuleValidated\s*[:=]\s*true\b/i) ||

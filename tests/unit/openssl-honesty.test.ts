@@ -306,6 +306,11 @@ describe("OpenSSL honesty (R10)", () => {
       "module has been validated under FIPS 140-3",
       "module was validated under FIPS 140-3",
       "modules have been validated under FIPS 140-3",
+      "modules were validated under FIPS 140-3",
+      "module is validated under FIPS 140-3",
+      "modules are validated under FIPS 140-3",
+      "module will be validated under FIPS 140-3",
+      "modules got validated under FIPS 140-3",
     ];
     for (const row of rows) {
       expect(noteClaimsOpenSslInvent(row), row).toBe(true);
