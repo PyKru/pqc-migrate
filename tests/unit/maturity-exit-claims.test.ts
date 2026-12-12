@@ -4,6 +4,7 @@
  * CRI-EXIT6-SOAK-INVENT-SYNONYM-01 — soak invent near-miss synonyms.
  * CRI-RSA-URGENCY-BANNER-HONESTY-DENSITY-01 — banner not-a-claim + invent pin.
  * CRI-EXIT5-LAB-MET-INVENT-DOCS-CLEAN-01 — negation-aware Met invent + docs-clean.
+ * CRI-EXIT5-MET-DENIAL-NEARMISS-01 — denial near-miss strips.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -154,6 +155,26 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     }
   });
 
+  it("densifies Met denial near-miss strips (CYCLE-008 / L-DENIAL-NEARMISS)", () => {
+    const cases: Array<[string, boolean]> = [
+      ["doesn't claim Exit 5 Met", false],
+      ["doesn’t claim Exit 5 Met", false],
+      ["no Exit 5 Met", false],
+      ["never claims Exit 5 Met", false],
+      ["does not claim Exit 5 Met or Exit 6 Met", false],
+      ["Exit 5 Met", true],
+      [
+        "doesn't claim Exit 5 Met — Exit 5 Met sealed",
+        true,
+      ],
+      ["does not claim Exit 5 Met", false],
+      ["fleet cutover complete", true],
+    ];
+    for (const [input, expected] of cases) {
+      expect(claimsFleetCutoverOrExit5MetInvent(input), input).toBe(expected);
+    }
+  });
+
   it("Exit-5 lab docs Met-invent clean on tip; affirmative append fails", async () => {
     const readme = await fs.readFile(
       path.join(process.cwd(), "docs/cri-exit5-lab-orch-evidence/README.md"),
@@ -176,6 +197,14 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(
       assertExit5LabDocsMetInventClean({
         readme: `${readme}\nExit 5 Met`,
+        reviewMap,
+        readmeExists: true,
+        reviewExists: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertExit5LabDocsMetInventClean({
+        readme: `${readme}\ndoesn't claim Exit 5 Met — Exit 5 Met sealed`,
         reviewMap,
         readmeExists: true,
         reviewExists: true,
