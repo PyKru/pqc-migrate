@@ -82,6 +82,44 @@ function hasUnnegatedInventMatch(note: string, pattern: RegExp): boolean {
   return false;
 }
 
+const UNDER_FIPS_STRUCTURAL_RE =
+  /\bmodules?\b(?:\s+(?!validated\b)[\w'-]+){0,6}\s+validated\s+under\s+FIPS\s*140-3\b/gi;
+
+/** True when aux chain between module(s) and validated contains claim-local denial. */
+function underFipsAuxChainDenied(matchText: string): boolean {
+  const aux = matchText
+    .replace(/^\s*modules?\s*/i, "")
+    .replace(/\s+validated\s+under\s+FIPS\s*140-3\s*$/i, "");
+  if (!aux.trim()) return false;
+  // Mid-chain not / never / without / yet (L-OPENSSL-STRUCTURAL-MID-NEGATION).
+  if (
+    /(?:^|[\s;:—,\-(])(?:not|never|without|yet)\b/i.test(` ${aux}`) ||
+    /\b\w+n't\b/i.test(aux)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Structural under-FIPS invent with mid-chain denial awareness:
+ * module/modules + aux chain + validated under FIPS 140-3 invents unless
+ * pre-match not/never/without OR mid-chain denial clears the claim.
+ */
+function hasStructuralUnderFipsInvent(note: string): boolean {
+  const re = new RegExp(
+    UNDER_FIPS_STRUCTURAL_RE.source,
+    UNDER_FIPS_STRUCTURAL_RE.flags,
+  );
+  for (const match of note.matchAll(re)) {
+    if (match.index === undefined) continue;
+    if (matchLocallyNegated(note, match.index)) continue;
+    if (underFipsAuxChainDenied(match[0])) continue;
+    return true;
+  }
+  return false;
+}
+
 /**
  * True when a note invents OpenSSL-as-PQ-exec / FIPS module / detect⇒dispatch.
  * Shared honesty banners are non-invent by identity.
@@ -102,7 +140,7 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
   if (
     hasUnnegatedInventMatch(
       note,
-      /\bFIPS\s*140-3\s+(?:module\s+)?(?:is\s+)?validated\b/i,
+      /\bFIPS\s*140-3\s+(?:module\s+)?(?:is\s+|has\s+been\s+)?validated\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\bFIPS\s*140-3\s+certified\b/i) ||
     hasUnnegatedInventMatch(
@@ -113,10 +151,8 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
       note,
       /\bFIPS\s*140-3\s+validation\s+passed\b/i,
     ) ||
-    hasUnnegatedInventMatch(
-      note,
-      /\bmodule\s+(?:is\s+)?validated\s+under\s+FIPS\s*140-3\b/i,
-    ) ||
+    // Structural under-FIPS invent (stop tense drip-feed) + mid-chain denial clear.
+    hasStructuralUnderFipsInvent(note) ||
     hasUnnegatedInventMatch(note, /\bis\s+FIPS\s*140-3\b/i) ||
     hasUnnegatedInventMatch(note, /\bfips1403ModuleValidated\s*[:=]\s*true\b/i) ||
     hasUnnegatedInventMatch(
@@ -176,23 +212,27 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bOpenSSL\s+is\s+(?:the|our)\s+PQC\s+backend\b/i,
+      /\bOpenSSL\s+is\s+(?:the|our|my|a)\s+PQC\s+backend\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bML-(?:KEM|DSA)\s+runs\s+via\s+OpenSSL\b/i,
+      /\bML-(?:KEM|DSA)\s+runs\s+(?:via|through)\s+OpenSSL\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\busing\s+oqs[- ]?provider\s+for\s+PQ\s+execution\b/i,
+      /\bML-(?:KEM|DSA)\s+(?:is\s+)?executed\s+(?:via|through)\s+OpenSSL\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bPQC\s+(?:is\s+)?executed\s+by\s+OpenSSL\b/i,
+      /\busing\s+(?:the\s+)?oqs[- ]?provider\s+for\s+PQ\s+execution\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
-      /\bOpenSSL\s+executes\s+(?:the\s+)?PQC\b/i,
+      /\bPQC\s+(?:is\s+|gets\s+)?executed\s+by\s+OpenSSL\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bOpenSSL\s+executes\s+(?:the\s+|all\s+)?PQC\b/i,
     )
   ) {
     return true;
@@ -201,7 +241,11 @@ export function noteClaimsOpenSslInvent(note: string): boolean {
   if (
     hasUnnegatedInventMatch(note, /\bexecutedThroughOpenSsl\s*[:=]\s*true\b/i) ||
     hasUnnegatedInventMatch(note, /\bexecutedThroughOpenSsl\s+enabled\b/i) ||
-    hasUnnegatedInventMatch(note, /\bPQC\s+executes?\s+through\s+OpenSSL\b/i)
+    hasUnnegatedInventMatch(note, /\bPQC\s+executes?\s+through\s+OpenSSL\b/i) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\b(?:is\s+)?executed\s+(?:via|through)\s+OpenSSL\b/i,
+    )
   ) {
     return true;
   }

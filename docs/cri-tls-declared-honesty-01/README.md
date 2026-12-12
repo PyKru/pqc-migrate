@@ -17,6 +17,7 @@
 - Residual positive paraphrases locked (**L-TLS-VOCAB-GAPS**: `TLS was negotiated`, `live K8s API`, `opened the certificate file`)
 - Near-miss positives locked (**L-TLS-VOCAB-NEARMISS**: `TLS has been negotiated`, `opened a certificate file`, `opened the cert file`)
 - Cert-file invent is article-optional (`opened certificate file`, `opened a cert file`) — **L-TLS-CERT-ARTICLE-REGRESS** / **L-TLS-A-CERT-NEARMISS**
+- Next-layer near-miss locked (**L-TLS-VOCAB-NEARMISS-2**: successfully negotiated · our/an · reverse `was opened` · `certs`)
 
 ## Non-claims
 
