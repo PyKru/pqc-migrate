@@ -196,4 +196,42 @@ describe("TLS declared-config honesty (R6)", () => {
       }),
     ).toThrow(/invent/i);
   });
+
+  it("L-TLS-ALT-NEGATION-VOCAB: never/without/hyphenated not- clear invent", () => {
+    expect(
+      noteClaimsTlsDeclaredInvent("never negotiated handshake"),
+    ).toBe(false);
+    expect(
+      noteClaimsTlsDeclaredInvent("without negotiated handshake"),
+    ).toBe(false);
+    expect(
+      noteClaimsTlsDeclaredInvent("not-negotiated handshake"),
+    ).toBe(false);
+  });
+
+  it("L-TLS-VOCAB-GAPS: residual positive paraphrases invent", () => {
+    expect(noteClaimsTlsDeclaredInvent("TLS was negotiated")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent("live K8s API")).toBe(true);
+    expect(noteClaimsTlsDeclaredInvent("opened the certificate file")).toBe(
+      true,
+    );
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "tls-config",
+        notes: ["TLS was negotiated"],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "kubernetes-tls",
+        notes: ["live K8s API"],
+      }),
+    ).toThrow(/invent/i);
+    expect(() =>
+      assertTlsDeclaredHonesty({
+        collectorId: "apache-tls",
+        notes: ["opened the certificate file"],
+      }),
+    ).toThrow(/invent/i);
+  });
 });

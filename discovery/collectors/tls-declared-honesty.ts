@@ -62,11 +62,14 @@ export function tlsDeclaredHonestyNotes(
 
 /**
  * True when the invent match at `matchIndex` is immediately preceded by
- * claim-local `not` / `not a` / `≠` / `!=` (occurrence-local only).
+ * claim-local `not` / `not a` / `never` / `without` / `≠` / `!=` / hyphenated
+ * `not-` (occurrence-local only; L-TLS-ALT-NEGATION-VOCAB).
  */
 function matchLocallyNegated(note: string, matchIndex: number): boolean {
   const before = note.slice(0, matchIndex);
-  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|(?:≠|!=)\s*)$/i.test(before);
+  return /(?:^|[\s;:—,\-(])(?:not\s+(?:a\s+)?|never\s+|without\s+|not-|(?:≠|!=)\s*)$/i.test(
+    before,
+  );
 }
 
 /** True when any regex match in `note` is an unnegated invent occurrence. */
@@ -102,7 +105,8 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
   if (
     hasUnnegatedInventMatch(note, /\b(?:is|as)\s+negotiated\b/i) ||
     hasUnnegatedInventMatch(note, /\bnegotiated\s+handshake\b/i) ||
-    hasUnnegatedInventMatch(note, /\bnegotiated\s+TLS\b/i)
+    hasUnnegatedInventMatch(note, /\bnegotiated\s+TLS\b/i) ||
+    hasUnnegatedInventMatch(note, /\bTLS\s+was\s+negotiated\b/i)
   ) {
     return true;
   }
@@ -113,6 +117,7 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
       /\b(?:is|as)\s+live\s+(?:Kubernetes(?:\s+API)?|cluster)\b/i,
     ) ||
     hasUnnegatedInventMatch(note, /\blive\s+Kubernetes\s+API\b/i) ||
+    hasUnnegatedInventMatch(note, /\blive\s+K8s\s+API\b/i) ||
     hasUnnegatedInventMatch(note, /\blive\s+cluster\s+inventory\b/i)
   ) {
     return true;
@@ -126,6 +131,10 @@ export function noteClaimsTlsDeclaredInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\bprivate[- ]?key\s+(?:opened|decoded)\b/i,
+    ) ||
+    hasUnnegatedInventMatch(
+      note,
+      /\bopened\s+(?:the\s+)?certificate\s+file\b/i,
     ) ||
     hasUnnegatedInventMatch(
       note,
