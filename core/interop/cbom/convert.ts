@@ -1,6 +1,9 @@
 /**
  * CycloneDX CBOM specVersion conversion with explicit loss detection.
  * 1.7 → 1.6 is lossy when 1.7-only fields cannot be represented; never silent.
+ * CBOM-EX-019: locks explicit losses for algorithmProperties.implementationPlatform /
+ * classicalSecurityLevel / nistQuantumSecurityLevel; preserves executionEnvironment +
+ * cryptoFunctions (present in both schema pins).
  */
 
 import {
