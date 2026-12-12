@@ -4,22 +4,23 @@
 
 | Spec | Platform support | Evidence | Notes |
 |---|---|---|---|
-| **1.6** | Export / validate / import | DOC + ST (`core/interop/cbom`, `docs/cbom-interoperability.md`) | Structural validator; full upstream JSON Schema suite **not** claimed |
-| **1.7** | **Not supported** | `isSupportedSpecVersion` accepts only `1.6` / `1.6.0` | Reject path exists; round-trip **NE** |
+| **1.6** | Export / validate / import | DOC + ST (`core/interop/cbom`, `docs/cbom-interoperability.md`) | Structural + pinned AJV; full upstream CLI XML suite **not** claimed |
+| **1.7** | **Supported** (dual with 1.6; schema pin **1.7.2**) | CRI-CBOM-017 / #104 · `PINNED.json` · BENCH-04 `synthetic-1.7-valid` · consumer matrix | Default export `specVersion=1.7`; `--spec-version 1.6` retained; unsupported reject retargeted to **1.8** |
 | 1.4 | Not a first-class target | — | Competitors may still ingest 1.4 |
 
-### Demonstrated 1.6 behaviors (DOC/ST)
+### Demonstrated 1.6 / 1.7 behaviors (DOC/ST)
 
 - Cryptographic-asset mapping with `parameterSetIdentifier` where available.  
 - Preserve producer tool metadata on ingest.  
 - Dedupe on `bom-ref`; unsupported types visible.  
 - Private keys never exported.  
-- Round-trip preservation of cryptographic-asset refs (documented).
+- Round-trip preservation of cryptographic-asset refs (documented).  
+- Lossy-detectable 1.7→1.6 conversion (`convertCbomSpecVersion`).  
+- 1.7 fields when known: `algorithmFamily`, `ellipticCurve`, `relatedCryptographicAssets`, `key-wrap`.
 
-### 1.7 gap analysis (public ecosystem)
+### 1.7 residual gaps (public ecosystem)
 
-CycloneDX 1.7 matures CBOM (cryptography registry enums, `relatedCryptographicAssets`, deprecations). CBOMkit/sonar-cryptography publicly tracks 1.7 output as an open epic while emitting 1.6 today.  
-**BENCH-01:** no product change authorized to add 1.7; record as interop gap + recommendation.
+CBOMkit/sonar-cryptography and Dependency-Track live exchange remain **NE**. CycloneDX CLI JSON Pass recorded for v0.33.1 (not CI-pinned). Tip honesty land **NOT APPROVED**. See `docs/cbom-1.7-consumer-matrix.md` and `docs/cbom-gold/`.
 
 ## CBOMkit relationship
 
@@ -41,6 +42,6 @@ CycloneDX 1.7 matures CBOM (cryptography registry enums, `relatedCryptographicAs
 
 ## Interop recommendations (non-authorizing)
 
-1. When authorized: add CycloneDX **1.7** validate/import path with explicit version selection; keep 1.6 default until consumers ready.  
-2. Acquire golden CBOMkit 1.6 (+ future 1.7) fixtures for IV interop probes.  
-3. Publish a conformance matrix (produce/consume) separate from marketing.
+1. Dual 1.6/1.7 product path landed (CRI-CBOM-017); keep consumer matrix honest (DT/CBOMkit/Theia **NE**).  
+2. Acquire golden CBOMkit 1.6 (+ 1.7) fixtures for authorized IV interop probes.  
+3. Expand `docs/cbom-gold/` per-collector property-bag gold without outrunning evidence quality.

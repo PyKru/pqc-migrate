@@ -1,0 +1,39 @@
+# CBOM gold corpus contract (M1 seed)
+
+## Purpose
+
+Define how CRI measures **cryptographic inventory / CBOM quality** without letting CycloneDX replace the domain model, and without inventing precision scores that fixtures cannot support.
+
+## Scoring paths (must be named)
+
+| Path | Domain input | Wire output | What gold may score |
+|---|---|---|---|
+| **B→wire** | Model B `DiscoveryRunResult` | `discoveryInventoryToCbom` | Per-evidence props, observationKind, private-keys-never, bom-ref stability, 1.7 fields when applicable |
+| **A→wire** | Model A estate discovery | `exportCbom` | Estate semantic checks; separate from B→wire |
+| **Wire→DTO** | CBOM document | `ingestCbom` → `CbomIngestedAsset` | bom-ref round-trip, fail-closed unsupported/malformed — **not** full Model B reconstruct |
+
+Gold metrics must declare which path they use. Mixing paths without labeling is a process failure.
+
+## Seed corpora (CBOM-EX-001)
+
+1. **Interop seed** — `docs/bench-04/fixtures/*` (living accept 1.6 / accept 1.7 / reject 1.8 / malformed / relationships / real discovery). Metrics frozen in `baseline.json` from `docs/bench-04/metrics.json`.
+2. **Discovery accuracy seed** — `tests/fixtures/discovery-accuracy/v1/` (source/deps precision/recall only). **Not** CBOM field-fidelity gold.
+
+## Explicit gaps (do not invent)
+
+- No labeled multi-collector **CBOM property-bag** gold (TP/FP/FN per field) yet.
+- Wire `assetType` coarseness (many Model B types → `algorithm`) — score namespaced props / inventory SoT, not only CycloneDX `assetType`.
+- Independent tooling compatibility remains **NE**.
+- Tip honesty land remains **NOT APPROVED**.
+
+## Future expansion (authorized later)
+
+Per-collector expected property bags under `docs/cbom-gold/expected/` with inventory fixtures under `docs/cbom-gold/fixtures/`, scored by a dedicated harness. Expansion must not outrun evidence quality (strategic protect #1).
+
+## Non-claims
+
+- Not industry certification
+- Not third-party CycloneDX CLI CI pin
+- Not CONTINUOUS_INGESTION_READY
+- Not SoftHSM=hardware
+- Not Model A/B merge
