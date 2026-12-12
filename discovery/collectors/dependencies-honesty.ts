@@ -97,6 +97,11 @@ export function noteClaimsDependenciesInvent(note: string): boolean {
     hasUnnegatedInventMatch(
       note,
       /\b(?:dependency\s+)?equals\s+live\s+cryptographic\s+use\b/i,
+    ) ||
+    // L-DEPS-VOCAB-INVENT-04: manifest proves the live runtime use.
+    hasUnnegatedInventMatch(
+      note,
+      /\bmanifest\s+proves\s+the\s+live\s+runtime\s+use\b/i,
     )
   );
 }

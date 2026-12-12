@@ -224,6 +224,13 @@ export function noteClaimsCloudKmsInvent(note: string): boolean {
   ) {
     return true;
   }
+  // L-CLOUD-VOCAB-NEARMISS-7: AWS KMS ==== production|prod.
+  if (
+    /\bAWS(?:\s+|-)KMS\s+====\s+(?:production|prod)\b/i.test(note) &&
+    !/\bnot\s+====\s+(?:production|prod)\b/i.test(note)
+  ) {
+    return true;
+  }
   return false;
 }
 

@@ -92,7 +92,9 @@ export function noteClaimsSourceCodeInvent(note: string): boolean {
       note,
       /\bproves\s+live\s+runtime\s+cryptographic\s+use\b/i,
     ) ||
-    hasUnnegatedInventMatch(note, /\bruntime\s+usage\s+confirmed\b/i)
+    hasUnnegatedInventMatch(note, /\bruntime\s+usage\s+confirmed\b/i) ||
+    // L-SOURCE-VOCAB-INVENT-04: proves live runtime crypto use.
+    hasUnnegatedInventMatch(note, /\bproves\s+live\s+runtime\s+crypto\s+use\b/i)
   );
 }
 

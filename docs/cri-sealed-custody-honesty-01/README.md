@@ -28,4 +28,5 @@
 - **L-SEALED-VOCAB-NEARMISS-4** — `hsm-sealed|sealed custody works|functions as hardware` invent.
 - **L-SEALED-VOCAB-NEARMISS-5** — `hsm-sealed|sealed custody works|functions like hardware` invent.
 - **L-SEALED-VOCAB-NEARMISS-6** — `hsm-sealed|sealed custody works|functions similar to hardware` invent.
+- **L-SEALED-VOCAB-NEARMISS-7** — `hsm-sealed|sealed custody works|functions similarly to hardware` invent.
 - **L-CLI-PROBE** — `custody status` honesty flags locked in integration suite.

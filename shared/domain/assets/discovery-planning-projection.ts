@@ -511,6 +511,8 @@ export function noteClaimsDiscoveryPlanInvent(note: string): boolean {
     hasUnnegatedInventMatch(note, /\bpromotes?\s+to\s+CONFIRMED\b/i) ||
     hasUnnegatedInventMatch(note, /\bCONFIRMED\s+by\s+org\b/i) ||
     hasUnnegatedInventMatch(note, /\borganizationally\s+CONFIRMED\b/i) ||
+    // L-PLAN-VOCAB-INVENT-02: org is CONFIRMED.
+    hasUnnegatedInventMatch(note, /\borg\s+is\s+CONFIRMED\b/i) ||
     hasUnnegatedInventMatch(
       note,
       /\b[Pp]lanning\s+(?:equals|implies|=|means)\s+execution\b/i,

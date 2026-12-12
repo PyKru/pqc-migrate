@@ -167,4 +167,25 @@ describe("source-code collector honesty", () => {
       false,
     );
   });
+
+  it("L-SOURCE-VOCAB-INVENT-04: proves live runtime crypto use invent", () => {
+    const rows = ["proves live runtime crypto use"];
+    for (const row of rows) {
+      expect(noteClaimsSourceCodeInvent(row), row).toBe(true);
+      expect(() =>
+        assertSourceCodeHonesty({
+          observationKind: "PARSED_FROM_SOURCE",
+          metadata: {
+            staticAnalysisOnly: "true",
+            runtimeUseAsserted: "false",
+          },
+          notes: [row],
+        }),
+        row,
+      ).toThrow(/invent/i);
+    }
+    expect(
+      noteClaimsSourceCodeInvent("never proves live runtime crypto use"),
+    ).toBe(false);
+  });
 });
