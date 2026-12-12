@@ -35,3 +35,4 @@
 - **L-CLOUD-VOCAB-NEARMISS-6** — `AWS KMS === production|prod` invent.
 - **L-CLOUD-VOCAB-NEARMISS-7** — `AWS KMS ==== production|prod` invent.
 - **L-CLOUD-VOCAB-NEARMISS-8** — `acts|runs|behaves as production|prod` · `will|shall|is going to be` · `=====` · `==== the production|prod`.
+- **L-CLOUD-VOCAB-NEARMISS-9** — `becomes|remains|already is|serves as` · `======` · `===== the production|prod`.

@@ -204,6 +204,24 @@ export function noteClaimsSealedCustodyInvent(
   ) {
     return true;
   }
+  // L-SEALED-VOCAB-NEARMISS-9: becomes/remains · counts/qualifies as · essentially · proves to be.
+  if (
+    kind === "hsm-sealed" &&
+    (/\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:becomes|remains)\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+      note,
+    ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+(?:counts|qualifies)\s+as\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+        note,
+      ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+is\s+essentially\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+        note,
+      ) ||
+      /\b(?:hsm-sealed|sealed(?:\s+custody)?)\s+proves\s+to\s+be\s+(?:(?:a|an|the)\s+)?hardware\b/i.test(
+        note,
+      ))
+  ) {
+    return true;
+  }
   if (
     kind === "local-sealed-kms" &&
     (/\blocal-sealed-kms\s+is\s+(?:(?:a|an|the)\s+)?hardware(?:\s+HSM)?\b/i.test(

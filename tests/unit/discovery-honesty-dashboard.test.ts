@@ -524,4 +524,31 @@ describe("discovery honesty dashboard helpers (R9/R7)", () => {
       ),
     ).toBe(false);
   });
+
+  it("L-DISC-PANEL-VOCAB-NEARMISS-5: readiness remains/still/forever/confirmed invent", () => {
+    const rows = [
+      "continuous ingestion readiness remains",
+      "continuous ingestion readiness still",
+      "continuous ingestion readiness forever",
+      "continuous ingestion readiness confirmed",
+    ];
+    for (const row of rows) {
+      expect(noteClaimsDiscoveryPanelInvent(row), row).toBe(true);
+      expect(() =>
+        assertDiscoveryHonestyPanelSafe(
+          summarizeDiscoveryPlanResponse({
+            honestyBanners: [row],
+            mergesDualInventory: false,
+            planningImpliesExecution: false,
+          }),
+        ),
+        row,
+      ).toThrow(/invent text/i);
+    }
+    expect(
+      noteClaimsDiscoveryPanelInvent(
+        "never continuous ingestion readiness remains",
+      ),
+    ).toBe(false);
+  });
 });
