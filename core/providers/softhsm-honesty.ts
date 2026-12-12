@@ -42,6 +42,16 @@ export function noteClaimsSoftHsmHardwareInvent(note: string): boolean {
   // L-SOFTHSM-VOCAB-NEARMISS
   if (/\bSoftHSM\s+is\s+hardware\b/i.test(note)) return true;
   if (/\bFIPS\s+token\s+certified\b/i.test(note)) return true;
+  // L-SOFTHSM-VOCAB-NEARMISS-2: SoftHSM-as-physical-HSM paraphrases.
+  if (
+    /\bSoftHSM\s+is\s+(?:(?:a|the)\s+)?physical\s+HSM\b/i.test(note) ||
+    /\bSoftHSM\s+(?:serves|acts)\s+as\s+(?:(?:a|the)\s+)?physical\s+HSM\b/i.test(
+      note,
+    ) ||
+    /\bSoftHSM\s+(?:equals|=)\s+physical\s+HSM\b/i.test(note)
+  ) {
+    return true;
+  }
   // Positive physical HSM invent — claim-local negation only (L-SOFTHSM-PHYSICAL-HSM-WINDOW).
   if (
     /\b(?:physical HSM|hardware module)\s+(?:validated|ready)\b/i.test(note) &&

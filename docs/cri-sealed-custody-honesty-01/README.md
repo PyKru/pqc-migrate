@@ -21,4 +21,5 @@
 ## Hygiene (`CRI-R10-CUSTODY-ASSERT-HYGIENE-01`)
 
 - **L-SEALED-ASSERT-SOFT-OMIT** — empty / kind-only / missing invent-false locks fail closed.
+- **L-SEALED-VOCAB-NEARMISS** — `hsm-sealed is live` · `sealed( custody)? serves as hardware` invent.
 - **L-CLI-PROBE** — `custody status` honesty flags locked in integration suite.
