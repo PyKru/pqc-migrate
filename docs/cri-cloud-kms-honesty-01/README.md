@@ -16,5 +16,5 @@
 - Rejects `liveServiceVerified:true` on **all** surfaces (mock, LocalStack, aws/live) until an evidenced LIVE-SERVICE-VERIFIED path exists
 - Rejects `gatePromoted:true` and `wholeProductFips1403Claimed:true`
 - Per-note invent checks so shared honesty banners cannot mask co-present LIVE/FIPS/GATE invent
-- Honest `≠` / `!=` / `not` negations are recognized (Unicode `≠` is not word-bounded)
-- IR invent slips rejected: `LocalStack is prod AWS`, `FIPS 140-3 whole-product certified`, `GATE 0.2.0-cloud promoted`
+- Honest claim-local `≠` / `!=` / `not … claim` negations are recognized (Unicode `≠` is not word-bounded); distant `not`/`never`/`do not` elsewhere in the same note cannot mask invent
+- IR invent slips rejected: `LocalStack is prod AWS`, `FIPS 140-3 whole-product certified`, `GATE 0.2.0-cloud promoted`, plus distant-negation masks such as `LIVE-SERVICE-VERIFIED (not a typo)`

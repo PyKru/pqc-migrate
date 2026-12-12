@@ -207,6 +207,34 @@ describe("Cloud KMS honesty (R10)", () => {
     ).toThrow(/invent/i);
   });
 
+  it("L-NOTE-NEGATION-SCOPE: distant not/never/do not cannot mask invent", () => {
+    const passThru = [
+      "LIVE-SERVICE-VERIFIED (not a typo)",
+      "LIVE-SERVICE-VERIFIED — this is not production",
+      "never mind: GATE 0.2.0-cloud promoted",
+      "LocalStack is production AWS — do not confuse with mock",
+      "FIPS 140-3 whole-product certified (not SoftHSM)",
+    ];
+    for (const note of passThru) {
+      expect(noteClaimsCloudKmsInvent(note)).toBe(true);
+      expect(() => assertCloudKmsHonesty({ notes: [note] })).toThrow(/invent/i);
+    }
+    // Claim-local honest negations still pass.
+    expect(noteClaimsCloudKmsInvent("not LIVE-SERVICE-VERIFIED")).toBe(false);
+    expect(
+      noteClaimsCloudKmsInvent("GATE 0.2.0-cloud never promoted"),
+    ).toBe(false);
+    expect(
+      noteClaimsCloudKmsInvent("Do not promote gates to 0.2.0-cloud"),
+    ).toBe(false);
+    expect(noteClaimsCloudKmsInvent("LocalStack ≠ production AWS")).toBe(false);
+    expect(
+      noteClaimsCloudKmsInvent(
+        "AWS wrap is not a whole-product FIPS 140-3 claim",
+      ),
+    ).toBe(false);
+  });
+
   it("L-NOTES-ASSERT: shared notes do not mask co-present invent", () => {
     expect(
       noteClaimsCloudKmsInvent("LIVE-SERVICE-VERIFIED"),
