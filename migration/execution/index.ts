@@ -18,7 +18,8 @@ import {
 } from "../../core/crypto";
 import {
   PHASE_META,
-  requireAuthorization,
+  authorizationImpliesProductionCutover,
+  requireMutateAuthorization,
   type MigrationPhase,
 } from "../../core/policy-engine";
 
@@ -65,10 +66,16 @@ export function migrateLegacyBlob(options: {
   keyring: HybridKeyring;
   targetPhase: MigrationPhase;
   authorize: boolean;
+  /** Exact-token override; only `"YES"` authorizes (soft tokens refuse). */
+  authorizeToken?: string;
   dryRun?: boolean;
   actor?: string;
 }): { job: MigrationJob; plaintext?: string; envelope?: HybridEnvelope } {
-  const { legacy, keyring, targetPhase, authorize, actor } = options;
+  const { legacy, keyring, targetPhase, actor } = options;
+  const authorize =
+    options.authorizeToken !== undefined
+      ? options.authorizeToken === "YES"
+      : options.authorize;
   const dryRun = options.dryRun ?? !authorize;
 
   if (targetPhase === "rsa-legacy") {
@@ -124,12 +131,16 @@ export function migrateLegacyBlob(options: {
     };
   }
 
-  requireAuthorization({
+  const decision = requireMutateAuthorization({
     action: "migration.execute",
-    authorized: authorize,
+    authorize: options.authorize,
+    authorizeToken: options.authorizeToken,
     actor,
-    reason: "explicit re-encryption approval",
+    reason: "explicit re-encryption approval — not fleet cutover",
   });
+  if (authorizationImpliesProductionCutover(decision) !== false) {
+    throw new Error("migration.execute must never imply production cutover");
+  }
 
   const envelope = encryptHybrid({
     plaintext,

@@ -24,6 +24,9 @@ const GOLDEN_COLLECTORS = [
   "kubernetes-tls",
   "tls-config",
   "pkcs12",
+  "source-code",
+  "dependencies",
+  "passive-network",
 ] as const;
 
 const POSTURES: RiskPosture[] = ["baseline", "elevated", "emergency"];
@@ -50,6 +53,7 @@ describe("CRI-ENTERPRISE-TRANSFORM-01 multi-posture golden", () => {
   it("produces posture-stable plans with ADR 0002 honesty", async () => {
     const inventory = await runDiscovery({
       filesystemRoots: [LAB],
+      passiveTelemetryRoots: [path.join(LAB, "passive-telemetry")],
       includeCollectors: [...GOLDEN_COLLECTORS],
     });
 

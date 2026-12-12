@@ -5,8 +5,11 @@
  */
 export {
   CRI_AUTHORIZATION_DECISION_SCHEMA_VERSION,
+  AUTHORIZE_MUTATE_TOKEN,
   createAuthorizationDecision,
   requireExplicitAuthorization,
+  resolveMutateAuthorization,
+  requireMutateAuthorization,
   toLegacyAuthorizationGate,
   authorizationImpliesProductionCutover,
 } from "../../shared/domain/policy/authorization";

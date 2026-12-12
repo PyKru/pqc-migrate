@@ -130,8 +130,8 @@ describe("CBOM-EX-032 TLS handshake Wire→DTO fidelity", () => {
     expect(dto?.discoverySources).toEqual(["tls-endpoint"]);
 
     const report = scoreDiscoveryCbomFieldFidelity(inv, { specVersion: "1.7" });
-    expect(report.cycleId).toBe("CBOM-EX-032");
-    expect(CBOM_FIELD_FIDELITY_CYCLE_ID).toBe("CBOM-EX-032");
+    expect(report.cycleId).toBe("CBOM-EX-035");
+    expect(CBOM_FIELD_FIDELITY_CYCLE_ID).toBe("CBOM-EX-035");
     const axes = report.findings.filter(
       (f) =>
         f.assetId === "svc-ex032" &&

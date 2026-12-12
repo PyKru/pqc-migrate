@@ -31,6 +31,9 @@ const GOLDEN_COLLECTORS = [
   "kubernetes-tls",
   "tls-config",
   "pkcs12",
+  "source-code",
+  "dependencies",
+  "passive-network",
 ] as const;
 
 describe("CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 platform spine", () => {
@@ -42,6 +45,7 @@ describe("CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 platform spine", () => {
 
     const inventory = await runDiscovery({
       filesystemRoots: [LAB],
+      passiveTelemetryRoots: [path.join(LAB, "passive-telemetry")],
       includeCollectors: [...GOLDEN_COLLECTORS],
     });
 
@@ -52,8 +56,13 @@ describe("CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 platform spine", () => {
       inventory.assets.flatMap((a) => a.discoverySources),
     );
     // Require each named REGISTRY collector (L-COLLECTOR-OR hygiene).
+    // passive-network assets tag as passive-network:<source> (zeek/suricata/netflow).
     for (const id of GOLDEN_COLLECTORS) {
-      expect(collectorHits.has(id)).toBe(true);
+      const hit =
+        collectorHits.has(id) ||
+        (id === "passive-network" &&
+          [...collectorHits].some((s) => s.startsWith("passive-network:")));
+      expect(hit).toBe(true);
     }
 
     // Identity: every asset has stable assetId; repeated run is deterministic.
@@ -61,6 +70,7 @@ describe("CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 platform spine", () => {
     expect(ids1.every((id) => id.length >= 16)).toBe(true);
     const again = await runDiscovery({
       filesystemRoots: [LAB],
+      passiveTelemetryRoots: [path.join(LAB, "passive-telemetry")],
       includeCollectors: [...GOLDEN_COLLECTORS],
     });
     expect(again.assets.map((a) => a.assetId).sort()).toEqual(ids1);

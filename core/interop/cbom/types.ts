@@ -371,6 +371,26 @@ export interface CbomIngestedAsset {
    * Never invented.
    */
   discoverySources?: string[];
+  /**
+   * From pqcmigrate:algorithmMeaning when present (CBOM-EX-035).
+   * Never invented.
+   */
+  algorithmMeaning?: string;
+  /**
+   * From pqcmigrate:conflicts when present (CBOM-EX-035). Pipe-joined on wire.
+   * Never invented.
+   */
+  conflicts?: string[];
+  /**
+   * From pqcmigrate:certificateSignatureAlgorithm when present (CBOM-EX-035).
+   * Never invented.
+   */
+  certificateSignatureAlgorithm?: string;
+  /**
+   * From pqcmigrate:negotiatedCipher when present (CBOM-EX-035).
+   * Distinct from protocol cipherSuites / cipherSuiteNames. Never invented.
+   */
+  negotiatedCipher?: string;
 }
 
 export interface CbomIngestResult {

@@ -25,6 +25,8 @@
  * EX-032: scores offeredKeyExchangeGroups / negotiatedSignatureScheme /
  * handshakeCompleteness / certificatePublicKeyAlgorithm / discoverySources
  * from namespaced wire props (no invent when omitted).
+ * EX-035: scores algorithmMeaning / conflicts / certificateSignatureAlgorithm /
+ * negotiatedCipher from namespaced wire props (no invent when omitted).
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
@@ -37,7 +39,7 @@ import type {
 import { discoveryInventoryToCbom } from "./cbom-bridge";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-032" as const;
+export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-035" as const;
 
 export type CbomFieldFidelityAxis =
   | "discoveryAssetId"
@@ -75,6 +77,10 @@ export type CbomFieldFidelityAxis =
   | "handshakeCompleteness"
   | "certificatePublicKeyAlgorithm"
   | "discoverySources"
+  | "algorithmMeaning"
+  | "conflicts"
+  | "certificateSignatureAlgorithm"
+  | "negotiatedCipher"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -638,6 +644,70 @@ function scoreAsset(
       wireSourcesList === undefined
         ? "wire omits discoverySources — DTO must not invent"
         : `dto=${(dto.discoverySources ?? []).join(",") || "∅"}`,
+  });
+
+  // CBOM-EX-035: semantic companions Wire→DTO (no invent).
+  const wireAlgoMeaning = wireProps.get("pqcmigrate:algorithmMeaning");
+  findings.push({
+    axis: "algorithmMeaning",
+    assetId: id,
+    ok:
+      wireAlgoMeaning === undefined
+        ? dto.algorithmMeaning === undefined
+        : dto.algorithmMeaning === wireAlgoMeaning,
+    detail:
+      wireAlgoMeaning === undefined
+        ? "wire omits algorithmMeaning — DTO must not invent"
+        : `dto=${dto.algorithmMeaning ?? "∅"} wire=${wireAlgoMeaning}`,
+  });
+
+  const wireConflicts = wireProps.get("pqcmigrate:conflicts");
+  const wireConflictsList = wireConflicts
+    ? wireConflicts
+        .split("|")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .sort()
+    : undefined;
+  findings.push({
+    axis: "conflicts",
+    assetId: id,
+    ok:
+      wireConflictsList === undefined
+        ? dto.conflicts === undefined || dto.conflicts.length === 0
+        : sortedEq(dto.conflicts, wireConflictsList),
+    detail:
+      wireConflictsList === undefined
+        ? "wire omits conflicts — DTO must not invent"
+        : `dto=${(dto.conflicts ?? []).join(" | ") || "∅"}`,
+  });
+
+  const wireCertSig = wireProps.get("pqcmigrate:certificateSignatureAlgorithm");
+  findings.push({
+    axis: "certificateSignatureAlgorithm",
+    assetId: id,
+    ok:
+      wireCertSig === undefined
+        ? dto.certificateSignatureAlgorithm === undefined
+        : dto.certificateSignatureAlgorithm === wireCertSig,
+    detail:
+      wireCertSig === undefined
+        ? "wire omits certificateSignatureAlgorithm — DTO must not invent"
+        : `dto=${dto.certificateSignatureAlgorithm ?? "∅"} wire=${wireCertSig}`,
+  });
+
+  const wireNegCipher = wireProps.get("pqcmigrate:negotiatedCipher");
+  findings.push({
+    axis: "negotiatedCipher",
+    assetId: id,
+    ok:
+      wireNegCipher === undefined
+        ? dto.negotiatedCipher === undefined
+        : dto.negotiatedCipher === wireNegCipher,
+    detail:
+      wireNegCipher === undefined
+        ? "wire omits negotiatedCipher — DTO must not invent"
+        : `dto=${dto.negotiatedCipher ?? "∅"} wire=${wireNegCipher}`,
   });
 
   const expectedSlots = asset.evidence.length;

@@ -132,12 +132,12 @@ Machine-readable snapshot: `npm run limitations:status` → `docs/evidence/limit
 
 ## Platform maturity exits (honesty — not certification)
 
-CRI platform maturity exits 1–6 are scored separately from CI green. See `docs/cri-enterprise-transform-02/` and `npm run diagnose:maturity-exit-claims`.
+CRI platform maturity exits 1–6 are scored separately from CI green. See `docs/cri-enterprise-transform-03/` and `npm run diagnose:maturity-exit-claims`.
 
-| Exit | Tip posture after TRANSFORM-02 | Notes |
+| Exit | Tip posture after TRANSFORM-03 | Notes |
 |------|--------------------------------|-------|
-| 1–4 | Lab Met / near-Met / Partial per prior #162 + PKCS12 hygiene | Not whole-estate quantum-safe |
-| 5 Lab validation/recovery | **Not Met** | #163 lab orch evidence present; R5 Met pack grant absent |
+| 1–4 | Lab Met / near-Met / Partial per #162/#164 + expanded golden collectors | Not whole-estate quantum-safe |
+| 5 Lab validation/recovery | **Not Met** | #163 lab orch evidence present; stage≠cutover honesty; R5 Met pack grant absent |
 | 6 Enterprise ops | **Not Met** | Externally gated (R3/R4/CRI-00/hardware/org IdP/pilot) |
 
 **Hard:** SoftHSM ≠ hardware · JWKS Phase 3 STOPPED · invent CLOSED · never claim all six exits from green CI.

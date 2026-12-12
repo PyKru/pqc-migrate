@@ -81,8 +81,11 @@ export function requireAuthorization(
 /** Shared authorization decision façade (CRI-TRANSFORM-01-B07). */
 export {
   CRI_AUTHORIZATION_DECISION_SCHEMA_VERSION,
+  AUTHORIZE_MUTATE_TOKEN,
   createAuthorizationDecision,
   requireExplicitAuthorization,
+  resolveMutateAuthorization,
+  requireMutateAuthorization,
   toLegacyAuthorizationGate,
   authorizationImpliesProductionCutover,
 } from "./authorization";
@@ -188,7 +191,8 @@ export function createPolicyForPosture(
 }
 
 /**
- * Under emergency posture, refuse downgrades even harder: require posture-tagged reason prefix.
+ * Under elevated/emergency posture, refuse downgrades even harder: require
+ * posture-tagged reason prefix (`elevated-audit:` / `emergency-audit:`).
  */
 export function enforceNegotiationForPosture(
   policy: CryptographicPolicy,
@@ -200,12 +204,17 @@ export function enforceNegotiationForPosture(
     reason?: string;
   },
 ): { ok: true } | { ok: false; error: string } {
-  if (posture === "emergency" && options.requested !== options.negotiated) {
+  if (
+    (posture === "emergency" || posture === "elevated") &&
+    options.requested !== options.negotiated
+  ) {
     const weaker =
       strengthOf(options.negotiated) < strengthOf(options.requested);
     if (weaker) {
       const reason = options.reason ?? "";
-      if (!reason.startsWith("emergency-audit:")) {
+      const prefix =
+        posture === "emergency" ? "emergency-audit:" : "elevated-audit:";
+      if (!reason.startsWith(prefix)) {
         const event = {
           at: new Date().toISOString(),
           requested: options.requested,
@@ -218,7 +227,7 @@ export function enforceNegotiationForPosture(
         policy.auditLog = policy.auditLog.slice(0, 100);
         return {
           ok: false,
-          error: `Emergency posture refuses downgrade ${options.requested} → ${options.negotiated} without an audited reason prefixed "emergency-audit:". Silent downgrades are never allowed.`,
+          error: `${posture === "emergency" ? "Emergency" : "Elevated"} posture refuses downgrade ${options.requested} → ${options.negotiated} without an audited reason prefixed "${prefix}". Silent downgrades are never allowed.`,
         };
       }
     }

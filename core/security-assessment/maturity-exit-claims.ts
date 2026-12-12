@@ -1,8 +1,8 @@
 /**
- * CRI-ENTERPRISE-TRANSFORM-02 — maturity-exit honesty claim verifier.
- * Extends TRANSFORM-01 W5 + EXIT5-LAB-ORCH-EVIDENCE-01 Exit-5 honesty tokens
- * with TRANSFORM-02 surfaces (PKCS12 lab hygiene, reassess evidence schema,
- * CBOM-EX-031 cert identity fidelity) without sealing Exit 5/6 Met.
+ * CRI-ENTERPRISE-TRANSFORM-03 — maturity-exit honesty claim verifier.
+ * Extends TRANSFORM-01/02 + EXIT5-LAB-ORCH-EVIDENCE-01 honesty tokens with
+ * TRANSFORM-03 surfaces (expanded golden collectors, CBOM-EX-035 semantic
+ * fidelity, mutate AuthorizationDecision wiring) without sealing Exit 5/6 Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -35,10 +35,16 @@ import {
 import { CBOM_FIELD_FIDELITY_CYCLE_ID } from "../../capabilities/discovery/cbom-field-fidelity";
 import { noteClaimsDiscoveryReassessInvent } from "../../capabilities/discovery/discovery-reassess";
 import {
+  AUTHORIZE_MUTATE_TOKEN,
   authorizationImpliesProductionCutover,
   createAuthorizationDecision,
   requireExplicitAuthorization,
+  requireMutateAuthorization,
+  resolveMutateAuthorization,
 } from "../policy-engine/authorization";
+import {
+  ORCHESTRATOR_STAGES,
+} from "../../capabilities/pqc_migration/orchestration";
 
 /**
  * True when free text invents fleet cutover complete / production orch gap
@@ -77,8 +83,8 @@ export interface MaturityExitCheck {
 
 export interface MaturityExitClaimReport {
   createdAt: string;
-  /** Closes L-MISSION-LABEL: tip mission is TRANSFORM-02 (post-#163). */
-  mission: "CRI-ENTERPRISE-TRANSFORM-02";
+  /** Tip mission is TRANSFORM-03 (post-#164 comprehensive cycle). */
+  mission: "CRI-ENTERPRISE-TRANSFORM-03";
   checks: MaturityExitCheck[];
   summary: { pass: number; fail: number; partial: number };
   /** Never true for Exits 5–6 Met seals from this verifier alone. */
@@ -340,7 +346,7 @@ export async function verifyMaturityExitClaims(
     evidence: `wavesAutoReplaceAllFalse=${String(autoReplaceLocked)} rank11Enabled=${String(holdEvidence.autoProductionCertReplaceEnabled)}`,
   });
 
-  // CRI-ENTERPRISE-TRANSFORM-02 surfaces (still Not Met for Exits 5–6).
+  // CRI-ENTERPRISE-TRANSFORM-02/03 surfaces (still Not Met for Exits 5–6).
   const pkcs12Lab = await fileExists(
     repoRoot,
     "examples/discovery-lab/pkcs12/lab-rsa2048-cert-only.p12",
@@ -374,18 +380,18 @@ export async function verifyMaturityExitClaims(
       reassessEvidenceMod &&
       reassessEvidenceTest &&
       CRI_REASSESS_EVIDENCE_SCHEMA_ID === "cri-reassess-ri-plan-evidence-1.0.0" &&
-      CRI_REASSESS_EVIDENCE_MISSION === "CRI-ENTERPRISE-TRANSFORM-02"
+      CRI_REASSESS_EVIDENCE_MISSION === "CRI-ENTERPRISE-TRANSFORM-03"
         ? "pass"
         : "fail",
     evidence: `mod=${String(reassessEvidenceMod)} test=${String(reassessEvidenceTest)} schema=${CRI_REASSESS_EVIDENCE_SCHEMA_ID}`,
   });
 
   checks.push({
-    id: "cbom-ex-032-cycle-id",
+    id: "cbom-ex-035-cycle-id",
     exit: 1,
     claim:
-      "CBOM field-fidelity cycle id advanced to CBOM-EX-032 (cert identity + TLS handshake)",
-    status: CBOM_FIELD_FIDELITY_CYCLE_ID === "CBOM-EX-032" ? "pass" : "fail",
+      "CBOM field-fidelity cycle id advanced to CBOM-EX-035 (semantic companions)",
+    status: CBOM_FIELD_FIDELITY_CYCLE_ID === "CBOM-EX-035" ? "pass" : "fail",
     evidence: `cycleId=${CBOM_FIELD_FIDELITY_CYCLE_ID}`,
   });
 
@@ -400,12 +406,29 @@ export async function verifyMaturityExitClaims(
   checks.push({
     id: "transform-02-docs-present",
     exit: "cross",
-    claim: "CRI-ENTERPRISE-TRANSFORM-02 in-repo docs + REVIEW_MAP present",
+    claim: "CRI-ENTERPRISE-TRANSFORM-02 historical in-repo docs retained",
     status: transform02Docs && transform02Review ? "pass" : "fail",
     evidence: `readme=${String(transform02Docs)} review=${String(transform02Review)}`,
   });
 
-  // Authz honesty: authorized decision never implies production cutover.
+  const transform03Docs = await fileExists(
+    repoRoot,
+    "docs/cri-enterprise-transform-03/README.md",
+  );
+  const transform03Review = await fileExists(
+    repoRoot,
+    "docs/cri-enterprise-transform-03/REVIEW_MAP.md",
+  );
+  checks.push({
+    id: "transform-03-docs-present",
+    exit: "cross",
+    claim: "CRI-ENTERPRISE-TRANSFORM-03 in-repo docs + REVIEW_MAP present",
+    status: transform03Docs && transform03Review ? "pass" : "fail",
+    evidence: `readme=${String(transform03Docs)} review=${String(transform03Review)}`,
+  });
+
+  // Authz honesty: authorized decision never implies production cutover;
+  // exact-token soft refuse remains active.
   let authzOk = false;
   try {
     const denied = createAuthorizationDecision({
@@ -424,10 +447,31 @@ export async function verifyMaturityExitClaims(
       authorized: true,
       scope: "operator_approval",
     });
+    const soft = resolveMutateAuthorization({
+      action: "orchestrator.execute",
+      authorizeToken: "yes",
+    });
+    let softRefused = false;
+    try {
+      requireMutateAuthorization({
+        action: "orchestrator.execute",
+        authorizeToken: "true",
+      });
+    } catch {
+      softRefused = true;
+    }
+    const yes = requireMutateAuthorization({
+      action: "orchestrator.execute",
+      authorizeToken: AUTHORIZE_MUTATE_TOKEN,
+    });
     authzOk =
       refused &&
+      soft.authorized === false &&
+      softRefused &&
+      yes.authorized === true &&
       authorizationImpliesProductionCutover(allowed) === false &&
-      authorizationImpliesProductionCutover(denied) === false;
+      authorizationImpliesProductionCutover(denied) === false &&
+      authorizationImpliesProductionCutover(yes) === false;
   } catch {
     authzOk = false;
   }
@@ -435,9 +479,44 @@ export async function verifyMaturityExitClaims(
     id: "authz-decision-ne-cutover",
     exit: "cross",
     claim:
-      "AuthorizationDecision refuse-unauthorized + authorized≠production cutover",
+      "AuthorizationDecision refuse-unauthorized + exact-YES token + authorized≠production cutover",
     status: authzOk ? "pass" : "fail",
     evidence: authzOk ? "authz honesty ok" : "authz honesty failed",
+  });
+
+  // G5-03: stage names like production-rollout ≠ live cutover.
+  const stageNamesIncludeRollout = ORCHESTRATOR_STAGES.includes(
+    "production-rollout",
+  );
+  const stageNeCutover =
+    stageNamesIncludeRollout &&
+    CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationImpliesCutover === false &&
+    CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationAuthorizesProductionMigration ===
+      false;
+  checks.push({
+    id: "exit5-stage-name-ne-cutover",
+    exit: 5,
+    claim:
+      "Orchestrator stage names (incl. production-rollout) do not imply cutover (Exit 5 Not Met)",
+    status: stageNeCutover ? "pass" : "fail",
+    evidence: stageNeCutover
+      ? "stage≠cutover locked"
+      : "stage/cutover honesty failed",
+  });
+
+  const assuranceDocs = await fileExists(
+    repoRoot,
+    "docs/cri-exit5-lab-orch-evidence/README.md",
+  );
+  checks.push({
+    id: "exit5-assurance-ne-met-docs",
+    exit: 5,
+    claim:
+      "Exit-5 lab orch docs present; assurance/readiness ≠ Exit 5 Met (G5-04)",
+    status: assuranceDocs ? "pass" : "fail",
+    evidence: assuranceDocs
+      ? "exit5 lab orch docs present; Met seal stays false"
+      : "exit5 lab orch docs missing",
   });
 
   // Explicit non-claims — verifier must never seal Exits 5–6 as Met.
@@ -464,7 +543,7 @@ export async function verifyMaturityExitClaims(
 
   return {
     createdAt: new Date().toISOString(),
-    mission: "CRI-ENTERPRISE-TRANSFORM-02",
+    mission: "CRI-ENTERPRISE-TRANSFORM-03",
     checks,
     summary,
     claimsAllSixExitsMet: false,

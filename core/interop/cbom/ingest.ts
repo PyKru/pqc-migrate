@@ -275,6 +275,19 @@ function normalizeCryptoComponent(
     p.get("pqcmigrate:certificatePublicKeyAlgorithm") ??
     p.get("pqcmigrate:publicKeyAlgorithm");
   const discoverySources = parseCommaList(p.get("pqcmigrate:discoverySources"));
+  // CBOM-EX-035: semantic companions — never invent.
+  const algorithmMeaning = p.get("pqcmigrate:algorithmMeaning");
+  const conflictsRaw = p.get("pqcmigrate:conflicts");
+  const conflicts = conflictsRaw
+    ? conflictsRaw
+        .split("|")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : undefined;
+  const certificateSignatureAlgorithm = p.get(
+    "pqcmigrate:certificateSignatureAlgorithm",
+  );
+  const negotiatedCipher = p.get("pqcmigrate:negotiatedCipher");
 
   return {
     id,
@@ -337,6 +350,12 @@ function normalizeCryptoComponent(
       ? { certificatePublicKeyAlgorithm }
       : {}),
     ...(discoverySources ? { discoverySources } : {}),
+    ...(algorithmMeaning ? { algorithmMeaning } : {}),
+    ...(conflicts?.length ? { conflicts } : {}),
+    ...(certificateSignatureAlgorithm
+      ? { certificateSignatureAlgorithm }
+      : {}),
+    ...(negotiatedCipher ? { negotiatedCipher } : {}),
   };
 }
 

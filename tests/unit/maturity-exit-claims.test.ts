@@ -1,6 +1,6 @@
 /**
- * CRI-ENTERPRISE-TRANSFORM-02 — maturity exit claim verifier.
- * Extends TRANSFORM-01 W5 + EXIT5-LAB-ORCH-EVIDENCE-01 honesty locks.
+ * CRI-ENTERPRISE-TRANSFORM-03 — maturity exit claim verifier.
+ * Extends TRANSFORM-01/02 + EXIT5-LAB-ORCH-EVIDENCE-01 honesty locks.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -8,10 +8,10 @@ import {
   verifyMaturityExitClaims,
 } from "../../core/security-assessment/maturity-exit-claims";
 
-describe("CRI-ENTERPRISE-TRANSFORM-02 maturity exit claims", () => {
+describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
   it("passes honesty locks without sealing Exits 5–6 or all-six Met", async () => {
     const report = await verifyMaturityExitClaims(process.cwd());
-    expect(report.mission).toBe("CRI-ENTERPRISE-TRANSFORM-02");
+    expect(report.mission).toBe("CRI-ENTERPRISE-TRANSFORM-03");
     expect(report.claimsAllSixExitsMet).toBe(false);
     expect(report.claimsExit5Met).toBe(false);
     expect(report.claimsExit6Met).toBe(false);
@@ -60,13 +60,24 @@ describe("CRI-ENTERPRISE-TRANSFORM-02 maturity exit claims", () => {
         ?.status,
     ).toBe("pass");
     expect(
-      report.checks.find((c) => c.id === "cbom-ex-032-cycle-id")?.status,
+      report.checks.find((c) => c.id === "cbom-ex-035-cycle-id")?.status,
     ).toBe("pass");
     expect(
       report.checks.find((c) => c.id === "transform-02-docs-present")?.status,
     ).toBe("pass");
     expect(
+      report.checks.find((c) => c.id === "transform-03-docs-present")?.status,
+    ).toBe("pass");
+    expect(
       report.checks.find((c) => c.id === "authz-decision-ne-cutover")?.status,
+    ).toBe("pass");
+    expect(
+      report.checks.find((c) => c.id === "exit5-stage-name-ne-cutover")
+        ?.status,
+    ).toBe("pass");
+    expect(
+      report.checks.find((c) => c.id === "exit5-assurance-ne-met-docs")
+        ?.status,
     ).toBe("pass");
   });
 
