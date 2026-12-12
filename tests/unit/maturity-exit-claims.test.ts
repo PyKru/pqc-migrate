@@ -53,6 +53,10 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         ?.status,
     ).toBe("pass");
     expect(
+      report.checks.find((c) => c.id === "exit6-lab-cadence-ne-ops-soak")
+        ?.status,
+    ).toBe("pass");
+    expect(
       report.checks.find((c) => c.id === "exit1-pkcs12-lab-hygiene")?.status,
     ).toBe("pass");
     expect(

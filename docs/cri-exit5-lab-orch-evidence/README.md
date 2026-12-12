@@ -13,6 +13,8 @@
 This pack **does not** claim Exit 5 Met, Exit 6 Met, or production orchestration closed.  
 It raises **reviewable lab evidence density** for Exit 5 criteria E5-1…E5-6 under existing authorization. Formal R5 mig-validation / Met seal remains **grant-dependent**.
 
+**Exit-6 honesty (CRI-EXIT6-LAB-CADENCE-HONESTY-01):** lab reassess cadence ≠ org operational soak — CI-green lab reassess / Exit-5 lab orch loops are **not** org ops soak evidence and do **not** imply Exit 6 Met.
+
 ## What this is vs is not
 
 | Surface | Role |
@@ -33,6 +35,7 @@ It raises **reviewable lab evidence density** for Exit 5 criteria E5-1…E5-6 un
 | E5-5 | `closesProductionOrchestrationGap === false` | Scenario + `exit5-orch-gap-open` / `exit5-orch-cutover-flags-false` verifier checks |
 | E5-6 | Reject auto-replace + fleet-cutover invent | `exit5-auto-replace-forbidden` · `exit5-fleet-cutover-invent-reject` |
 | Exit 6 non-claim | SoftHSM≠hardware | `exit6-softhsm-ne-hardware` (rank-4 cheap honesty) |
+| Exit 6 non-claim | Lab cadence ≠ org ops soak | `exit6-lab-cadence-ne-ops-soak` (G6-07 densification; Not Met) |
 
 ## Test commands
 

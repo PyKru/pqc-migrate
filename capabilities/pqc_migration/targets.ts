@@ -5,10 +5,17 @@
  * Extracted from `migration/workflows/targets.ts` (compatibility re-export
  * retained at old path). Target plans only — hybrid is transition-only;
  * never auto-replace production certificates; planning ≠ execution ≠ cutover.
+ *
+ * CRI-EXIT6-LAB-CADENCE-HONESTY-01: non-dry-run mutate gate matches orch/execute
+ * via `requireMutateAuthorization` (boolean and/or exact `authorizeToken: "YES"`;
+ * soft tokens refuse). Authorized Decision never implies production cutover.
  * Holds unchanged.
  */
 
-import { requireAuthorization } from "../../core/policy-engine";
+import {
+  authorizationImpliesProductionCutover,
+  requireMutateAuthorization,
+} from "../../core/policy-engine";
 import {
   PURE_PQ_DESTINATION,
   purePqEndStateSummary,
@@ -50,16 +57,32 @@ const STAGE_ORDER = [
 
 export function planTargetMigration(
   kind: MigrationTargetKind,
-  options?: { authorize?: boolean; dryRun?: boolean },
+  options?: {
+    authorize?: boolean;
+    /**
+     * Optional exact-token gate (only `"YES"`). Soft tokens (`yes`/`true`/`1`)
+     * refuse. When set, overrides boolean `authorize`.
+     */
+    authorizeToken?: string;
+    dryRun?: boolean;
+    actor?: string;
+  },
 ): TargetMigrationPlan {
   const dryRun = options?.dryRun ?? true;
-  const authorize = options?.authorize ?? false;
   if (!dryRun) {
-    requireAuthorization({
+    const decision = requireMutateAuthorization({
       action: `migration.target.${kind}`,
-      authorized: authorize,
-      reason: "production target migration",
+      authorize: options?.authorize,
+      authorizeToken: options?.authorizeToken,
+      actor: options?.actor,
+      reason:
+        "explicit target-plan non-dry-run approval — not production cutover / Exit 6 Met",
     });
+    if (authorizationImpliesProductionCutover(decision) !== false) {
+      throw new Error(
+        `migration.target.${kind} must never imply production cutover`,
+      );
+    }
   }
 
   const common = {

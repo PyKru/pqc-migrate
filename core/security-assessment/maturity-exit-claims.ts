@@ -3,6 +3,8 @@
  * Extends TRANSFORM-01/02 + EXIT5-LAB-ORCH-EVIDENCE-01 honesty tokens with
  * TRANSFORM-03 surfaces (expanded golden collectors, CBOM-EX-035 semantic
  * fidelity, mutate AuthorizationDecision wiring) without sealing Exit 5/6 Met.
+ * CRI-EXIT6-LAB-CADENCE-HONESTY-01 adds `exit6-lab-cadence-ne-ops-soak`
+ * (lab reassess cadence ≠ org operational soak) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -344,6 +346,33 @@ export async function verifyMaturityExitClaims(
       "Auto production cert replace FORBIDDEN remains locked (Exit 6 E6-7 non-claim)",
     status: autoReplaceLocked && rank11Forbidden ? "pass" : "fail",
     evidence: `wavesAutoReplaceAllFalse=${String(autoReplaceLocked)} rank11Enabled=${String(holdEvidence.autoProductionCertReplaceEnabled)}`,
+  });
+
+  // CRI-EXIT6-LAB-CADENCE-HONESTY-01 (G6-07 densification): lab reassess /
+  // Exit-5 lab orch cadence is not org ops soak and does not imply Exit 6 Met.
+  const exit5LabReadme = await fs
+    .readFile(
+      path.join(repoRoot, "docs/cri-exit5-lab-orch-evidence/README.md"),
+      "utf8",
+    )
+    .catch(() => "");
+  const labCadenceBanner =
+    /lab reassess cadence ≠ org operational soak/i.test(exit5LabReadme) ||
+    /lab reassess cadence != org operational soak/i.test(exit5LabReadme);
+  const labCadenceHonesty =
+    labOrchScenario &&
+    labOrchDocs &&
+    labCadenceBanner &&
+    readyInventCaught;
+  checks.push({
+    id: "exit6-lab-cadence-ne-ops-soak",
+    exit: 6,
+    claim:
+      "Lab reassess / Exit-5 lab orch cadence ≠ org operational soak (Exit 6 Not Met)",
+    status: labCadenceHonesty ? "pass" : "fail",
+    evidence: labCadenceHonesty
+      ? "lab≠ops-soak banner + scenario + READY-forbidden locked; claimsExit6Met=false"
+      : "lab cadence ≠ ops soak honesty incomplete",
   });
 
   // CRI-ENTERPRISE-TRANSFORM-02/03 surfaces (still Not Met for Exits 5–6).
