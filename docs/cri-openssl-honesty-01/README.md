@@ -27,6 +27,7 @@
 - **L-OPENSSL-ASSERT-PROBE-SUITE** — probe-shaped missing invent flags fail-closed in suite.
 - **L-OPENSSL-CLI-PROBE** — `openssl probe --format json` surfaces top-level `honestyId` / `honestyBanners` (custody CLI parity); locked in `tests/integration/openssl-cli-honesty.test.ts`.
 - **L-OPENSSL-VOCAB-NEARMISS-4** — `serves as…PQC backend` · `utilizing oqsprovider…` · `provides PQ execution` invent + suite locks.
+- **L-OPENSSL-VOCAB-NEARMISS-5** — `serving as…PQC backend` · British `utilises oqsprovider` · plural `provides PQ executions` invent + suite locks.
 
 ## Non-claims
 
