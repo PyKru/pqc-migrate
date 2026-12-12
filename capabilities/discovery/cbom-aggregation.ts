@@ -134,6 +134,19 @@ export function emitEvidenceProperties(
 }
 
 /**
+ * Emit sorted discovery relatedAssetIds as a namespaced property so Wire→DTO
+ * ingest can recover evidence-backed associations without inventing edges.
+ * Empty / absent → no property (no silent invent).
+ */
+export function emitRelatedAssetIdProperties(
+  relatedAssetIds: string[] | undefined,
+): CbomProperty[] {
+  const ids = [...new Set((relatedAssetIds ?? []).filter(Boolean))].sort();
+  if (ids.length === 0) return [];
+  return [{ name: "pqcmigrate:relatedAssetIds", value: ids.join(",") }];
+}
+
+/**
  * Evidence-backed dependency targets for an asset component.
  * Only includes refs that exist in `knownBomRefs`.
  */

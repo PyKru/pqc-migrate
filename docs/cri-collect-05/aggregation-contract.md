@@ -16,7 +16,7 @@
 | **Asset** | `assetId` via `computeAssetId` | Component `bom-ref` = `pqcmigrate:discovery:{assetId}` |
 | **Evidence row** | Deterministic index `i` over sorted evidence (see §3) | Property namespace `pqcmigrate:evidence.{i}.*` |
 | **Provenance** | `sharedProvenance.id` | `pqcmigrate:evidence.{i}.sharedProvenanceId` when bridged |
-| **Relationship** | Evidence-backed `relatedAssetIds` / `signatureAlgorithmRef` only | `dependencies[].dependsOn` |
+| **Relationship** | Evidence-backed `relatedAssetIds` / `signatureAlgorithmRef` only | `dependencies[].dependsOn` + `pqcmigrate:relatedAssetIds` (sorted ids; CBOM-EX-002) |
 | **Component** | `bom-ref` | Cryptographic-asset + companion algorithm components |
 
 Unbridged evidence (no `sharedProvenance`) **still emits** an evidence slot with `bridged=false`. Missing overlay ≠ forged and ≠ discard.
@@ -112,7 +112,7 @@ Forbidden:
 - All observation ids
 - Relationship refs that still resolve
 
-Ingest of discovery CBOM (`core/interop/cbom/ingest.ts`) continues to preserve `bom-ref` + namespaced properties; this mission does not invent a parallel ingest SoT.
+Ingest of discovery CBOM (`core/interop/cbom/ingest.ts`) preserves `bom-ref` + namespaced properties. CBOM-EX-002 additionally parses Wire→DTO enrichments when present — `dependsOnBomRefs` from `dependencies[]`, `relatedDiscoveryAssetIds` from `pqcmigrate:relatedAssetIds`, and typed `evidenceSlots` / `confidencePolicy` from COLLECT-05 props — without inventing edges or reconstructing Model B inventory (not a parallel ingest SoT).
 
 ## 8. Schema compatibility analysis (no upgrade shortcut)
 
