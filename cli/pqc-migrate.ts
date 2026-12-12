@@ -136,6 +136,7 @@ Discovery & assessment (first product):
   plan --path <dir> [--weights <json>] [--posture baseline|elevated|emergency]
   hsm probe|provision --label <name>
   kms create --alias <name>
+  kms status
 
 Interop (compose external intelligence — do not rebuild scanners):
   cbom export --path <dir> [--out <file.json>]
@@ -884,6 +885,37 @@ async function main() {
     const created = kmsCreateKey(alias);
     kmsAssertDescribeHasNoSecrets(alias);
     print(created, format);
+    return;
+  }
+
+  if (cmd === "kms" && sub === "status") {
+    const { cloudKmsTrackStatus } = await import(
+      "../core/providers/cloud-kms-adapter"
+    );
+    const { custodyStatusReport } = await import(
+      "../core/providers/custody-status"
+    );
+    const {
+      CRI_CLOUD_KMS_HONESTY_ID,
+      cloudKmsHonestyBanners,
+    } = await import("../core/providers/cloud-kms-honesty");
+    const track = await cloudKmsTrackStatus();
+    const custody = custodyStatusReport();
+    print(
+      {
+        honestyId: CRI_CLOUD_KMS_HONESTY_ID,
+        honestyBanners: cloudKmsHonestyBanners({
+          backend: track.backend,
+          localStack: Boolean(process.env.PQC_CLOUD_KMS_ENDPOINT),
+        }),
+        trackStatus: track,
+        cloudKms: custody.cloudKms,
+        softHsm: custody.softHsm,
+        fipsPosture: custody.fipsPosture,
+        certTlsPolicy: custody.certTlsPolicy,
+      },
+      format,
+    );
     return;
   }
 

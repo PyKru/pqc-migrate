@@ -28,6 +28,11 @@ import {
 } from "./aws-kms-live";
 import type { KemId } from "./types";
 import { auditEvent } from "../audit/log";
+import {
+  CRI_CLOUD_KMS_HONESTY_ID,
+  assertCloudKmsHonesty,
+  cloudKmsHonestyBanners,
+} from "./cloud-kms-honesty";
 
 export type CloudKmsBackend = "mock" | "aws";
 
@@ -154,7 +159,9 @@ export async function cloudKmsTrackStatus() {
   if (backend === "aws" && aws.configured) {
     liveProbe = await awsKmsProbe();
   }
-  return {
+  const localStack = Boolean(process.env.PQC_CLOUD_KMS_ENDPOINT);
+  const honestyBanners = cloudKmsHonestyBanners({ backend, localStack });
+  const status = {
     ...CLOUD_KMS_TRACK,
     backend,
     interfaceReady: true,
@@ -166,9 +173,27 @@ export async function cloudKmsTrackStatus() {
       backend === "aws"
         ? "docs/evidence/cloud-kms-soak-latest.json"
         : "docs/evidence/cloud-kms-mock-latest.json",
+    honestyId: CRI_CLOUD_KMS_HONESTY_ID,
+    honestyBanners,
+    liveServiceVerified: false as const,
+    gatePromoted: false as const,
+    wholeProductFips1403Claimed: false as const,
     auditIdSample: createHash("sha256")
       .update(`cloud-kms:${backend}:${randomBytes(4).toString("hex")}`)
       .digest("hex")
       .slice(0, 16),
   };
+  assertCloudKmsHonesty({
+    backend,
+    provider: backend === "mock" ? "cloud-kms-mock" : "aws-kms",
+    live: backend === "mock" ? false : undefined,
+    mode: backend === "mock" ? "fixture-mock" : "live",
+    localStack,
+    promotionEligible: backend === "mock" ? false : undefined,
+    gatePromoted: status.gatePromoted,
+    wholeProductFips1403Claimed: status.wholeProductFips1403Claimed,
+    liveServiceVerified: status.liveServiceVerified,
+    notes: honestyBanners,
+  });
+  return status;
 }

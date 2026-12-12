@@ -21,6 +21,12 @@ import {
   resolveCloudKmsBackend,
   type CloudKmsBackend,
 } from "./cloud-kms-adapter";
+import {
+  CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE,
+  CLOUD_KMS_MOCK_NOT_LIVE_NOTE,
+  CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE,
+  assertCloudKmsHonesty,
+} from "./cloud-kms-honesty";
 
 export const CLOUD_KMS_SOAK_SCHEMA_VERSION = 1 as const;
 
@@ -78,6 +84,10 @@ export interface CloudKmsSoakEnduranceReport {
   finishedAt: string;
   trackStatus: Awaited<ReturnType<typeof cloudKmsTrackStatus>>;
   honesty: string;
+  honestyId: "CRI-CLOUD-KMS-HONESTY-01";
+  gatePromoted: false;
+  wholeProductFips1403Claimed: false;
+  liveServiceVerified: false;
 }
 
 export interface RunCloudKmsSoakHarnessOptions {
@@ -141,18 +151,20 @@ function honestyFor(mode: SoakHarnessMode, localStack: boolean): string {
   if (mode === "fixture-mock") {
     return (
       "Fixture-mock endurance only (`live: false`). Not LIVE-SERVICE-VERIFIED. " +
-      "Do not promote gates/hsm-kms to 0.2.0-cloud from this report. SoftHSM remains a software fixture."
+      "Do not promote gates/hsm-kms to 0.2.0-cloud from this report. SoftHSM remains a software fixture. " +
+      CLOUD_KMS_MOCK_NOT_LIVE_NOTE
     );
   }
   if (localStack) {
     return (
       "Live endurance soak against LocalStack KMS API — proves adapter wiring under iteration load. " +
-      "LocalStack ≠ customer AWS compliance. SoftHSM remains a software fixture. Not a FIPS whole-product claim."
+      `${CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE}. SoftHSM remains a software fixture. ` +
+      CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE
     );
   }
   return (
     "Live endurance soak against AWS KMS — still not a FIPS whole-product claim. " +
-    "SoftHSM remains a software fixture."
+    `SoftHSM remains a software fixture. ${CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE}`
   );
 }
 
@@ -281,8 +293,8 @@ export async function runCloudKmsSoakHarness(
       live && roundTripOk && iterationsPassed === iterationsRequested;
 
     const finishedAt = new Date().toISOString();
-
-    return {
+    const honesty = honestyFor(mode, localStack);
+    const report: CloudKmsSoakEnduranceReport = {
       schemaVersion: CLOUD_KMS_SOAK_SCHEMA_VERSION,
       productVersion: "0.1.0",
       custodyTrack: CLOUD_KMS_TRACK,
@@ -308,8 +320,25 @@ export async function runCloudKmsSoakHarness(
       startedAt,
       finishedAt,
       trackStatus: await cloudKmsTrackStatus(),
-      honesty: honestyFor(mode, localStack),
+      honesty,
+      honestyId: "CRI-CLOUD-KMS-HONESTY-01" as const,
+      gatePromoted: false as const,
+      wholeProductFips1403Claimed: false as const,
+      liveServiceVerified: false as const,
     };
+    assertCloudKmsHonesty({
+      backend,
+      provider: mode === "fixture-mock" ? "cloud-kms-mock" : "aws-kms",
+      live,
+      mode,
+      localStack,
+      promotionEligible,
+      gatePromoted: report.gatePromoted,
+      wholeProductFips1403Claimed: report.wholeProductFips1403Claimed,
+      liveServiceVerified: report.liveServiceVerified,
+      honesty,
+    });
+    return report;
   } finally {
     if (fixtureMock) {
       if (prevProvider === undefined) delete process.env.PQC_CLOUD_KMS_PROVIDER;
