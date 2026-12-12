@@ -15,6 +15,8 @@
  * EX-020: scores executionEnvironment / implementationPlatform /
  * cryptoFunctions / classicalSecurityLevel / nistQuantumSecurityLevel
  * Wire→DTO from algorithmProperties (no invent when omitted).
+ * EX-025: scores sourcePath (pqcmigrate:source-path) and keySize (numeric
+ * parameterSetIdentifier only) Wire→DTO (no invent when omitted / non-numeric).
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
@@ -27,7 +29,7 @@ import type {
 import { discoveryInventoryToCbom } from "./cbom-bridge";
 import type { CryptographicAsset, DiscoveryRunResult } from "./types";
 
-export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-020" as const;
+export const CBOM_FIELD_FIDELITY_CYCLE_ID = "CBOM-EX-025" as const;
 
 export type CbomFieldFidelityAxis =
   | "discoveryAssetId"
@@ -49,10 +51,18 @@ export type CbomFieldFidelityAxis =
   | "cryptoFunctions"
   | "classicalSecurityLevel"
   | "nistQuantumSecurityLevel"
+  | "sourcePath"
+  | "keySize"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
   | "privateKeysNever";
+
+function parseNumericKeySize(parameterSet?: string): number | undefined {
+  if (!parameterSet) return undefined;
+  const n = Number(parameterSet);
+  return Number.isFinite(n) ? n : undefined;
+}
 
 export interface CbomFieldFidelityFinding {
   axis: CbomFieldFidelityAxis;
@@ -391,6 +401,35 @@ function scoreAsset(
       wireNist === undefined
         ? "wire omits nistQuantumSecurityLevel — DTO must not invent"
         : `dto=${dto.nistQuantumSecurityLevel ?? "∅"} wire=${wireNist}`,
+  });
+
+  // CBOM-EX-025: sourcePath + numeric keySize Wire→DTO (no invent).
+  const wireSourcePath = wireProps.get("pqcmigrate:source-path");
+  findings.push({
+    axis: "sourcePath",
+    assetId: id,
+    ok:
+      wireSourcePath === undefined
+        ? dto.sourcePath === undefined
+        : dto.sourcePath === wireSourcePath,
+    detail:
+      wireSourcePath === undefined
+        ? "wire omits source-path — DTO must not invent"
+        : `dto=${dto.sourcePath ?? "∅"} wire=${wireSourcePath}`,
+  });
+
+  const wireKeySize = parseNumericKeySize(wireAp?.parameterSetIdentifier);
+  findings.push({
+    axis: "keySize",
+    assetId: id,
+    ok:
+      wireKeySize === undefined
+        ? dto.keySize === undefined
+        : dto.keySize === wireKeySize,
+    detail:
+      wireKeySize === undefined
+        ? "wire parameterSetIdentifier not numeric — DTO must not invent keySize"
+        : `dto=${dto.keySize ?? "∅"} wire=${wireKeySize}`,
   });
 
   const expectedSlots = asset.evidence.length;
