@@ -29,6 +29,9 @@
  * negotiatedCipher from namespaced wire props (no invent when omitted).
  * EX-039: scores component.description Wire→DTO (no invent when omitted);
  * field-fidelity cycle id remains CBOM-EX-035 (diagnose floor; no bump).
+ * EX-043: scores evidenceReference Wire→DTO from externalReferences[0].url
+ * (or pqcmigrate:evidence-reference); when both omitted, DTO must equal
+ * bom-ref fallback only — never invent a tls:// URL. Cycle stays CBOM-EX-035.
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
@@ -84,6 +87,7 @@ export type CbomFieldFidelityAxis =
   | "certificateSignatureAlgorithm"
   | "negotiatedCipher"
   | "description"
+  | "evidenceReference"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -726,6 +730,24 @@ function scoreAsset(
       wireDescription === undefined
         ? "wire omits description — DTO must not invent"
         : `dto=${dto.description ?? "∅"} wire=${wireDescription}`,
+  });
+
+  // CBOM-EX-043: evidenceReference Wire→DTO (cycle id stays CBOM-EX-035).
+  // Prefer namespaced prop, then externalReferences[0].url; else bom-ref only.
+  const wireEvidenceProp = wireProps.get("pqcmigrate:evidence-reference");
+  const wireExternalUrl = wireComponent?.externalReferences?.[0]?.url;
+  const wireEvidence = wireEvidenceProp ?? wireExternalUrl ?? undefined;
+  const wireBomRef =
+    wireComponent?.["bom-ref"] ?? `pqcmigrate:discovery:${id}`;
+  const expectedEvidenceReference = wireEvidence ?? wireBomRef;
+  findings.push({
+    axis: "evidenceReference",
+    assetId: id,
+    ok: dto.evidenceReference === expectedEvidenceReference,
+    detail:
+      wireEvidence === undefined
+        ? `wire omits evidence URL — DTO must use bom-ref fallback only (dto=${dto.evidenceReference} bom-ref=${wireBomRef})`
+        : `dto=${dto.evidenceReference} wire=${wireEvidence}`,
   });
 
   const expectedSlots = asset.evidence.length;
