@@ -42,6 +42,8 @@
  * CRI-EXIT5-PQM-LEAF-CUTOVER-FLAGS-FLOOR-01: multi-leaf PQM cutover/authorize
  * hard-false tip floor (pilot/suite/estate/recovery/rollback/validation/bind + orch)
  * — still Not Met.
+ * CRI-EXIT5-PQM-PLANNING-LEAF-CUTOVER-FLAGS-FLOOR-01: residual planning/assessment/
+ * readiness leaf cutover tip floor (sibling; does not weaken CYCLE-021) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -64,6 +66,11 @@ import {
   CRI_PQM_LEAF_EXTRACT_ROLLBACK,
   CRI_PQM_LEAF_EXTRACT_VALIDATION,
   CRI_PQM_LEAF_EXTRACT_BIND_ASSURANCE,
+  CRI_PQM_LEAF_EXTRACT_ASSESSMENT,
+  CRI_PQM_LEAF_EXTRACT_HISTORICAL_PLAYBOOK,
+  CRI_PQM_LEAF_EXTRACT_PLANNING,
+  CRI_PQM_LEAF_EXTRACT_TARGETS,
+  CRI_PQM_LEAF_EXTRACT_READINESS_TYPES,
 } from "../../capabilities/pqc_migration/boundary";
 import {
   PURE_PQ_CUTOVER_WAVES,
@@ -1540,6 +1547,115 @@ export function assertPqmLeafCutoverFlagsHonestyFloor(): boolean {
   return true;
 }
 
+/** Residual planning/assessment/readiness leaf seals outside CYCLE-021 pack. */
+export type PqmPlanningLeafCutoverFlagsHonesty = {
+  assessmentImpliesCutover: boolean;
+  destinationPlanningImpliesCutover: boolean;
+  destinationAutoReplaceCerts: boolean;
+  historicalPlanningImpliesCutover: boolean;
+  unLeaksPastHarvests: boolean;
+  planningImpliesExecution: boolean;
+  planningImpliesCutover: boolean;
+  dependencyPlanningImpliesCutover: boolean;
+  dependencyAutoReplaceCerts: boolean;
+  targetsPlanningImpliesCutover: boolean;
+  autoReplaceProductionCerts: boolean;
+  hybridRole: string;
+  typesImplyProductionReadiness: boolean;
+  typesImplyFleetOrchestration: boolean;
+};
+
+export function livePqmPlanningLeafCutoverFlagsHonesty(): PqmPlanningLeafCutoverFlagsHonesty {
+  return {
+    assessmentImpliesCutover:
+      CRI_PQM_LEAF_EXTRACT_ASSESSMENT.assessmentImpliesCutover,
+    destinationPlanningImpliesCutover:
+      CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE.planningImpliesCutover,
+    destinationAutoReplaceCerts:
+      CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE.autoReplaceCerts,
+    historicalPlanningImpliesCutover:
+      CRI_PQM_LEAF_EXTRACT_HISTORICAL_PLAYBOOK.planningImpliesCutover,
+    unLeaksPastHarvests:
+      CRI_PQM_LEAF_EXTRACT_HISTORICAL_PLAYBOOK.unLeaksPastHarvests,
+    planningImpliesExecution:
+      CRI_PQM_LEAF_EXTRACT_PLANNING.planningImpliesExecution,
+    planningImpliesCutover: CRI_PQM_LEAF_EXTRACT_PLANNING.planningImpliesCutover,
+    dependencyPlanningImpliesCutover:
+      CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP.planningImpliesCutover,
+    dependencyAutoReplaceCerts:
+      CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP.autoReplaceCerts,
+    targetsPlanningImpliesCutover:
+      CRI_PQM_LEAF_EXTRACT_TARGETS.planningImpliesCutover,
+    autoReplaceProductionCerts:
+      CRI_PQM_LEAF_EXTRACT_TARGETS.autoReplaceProductionCerts,
+    hybridRole: CRI_PQM_LEAF_EXTRACT_TARGETS.hybridRole,
+    typesImplyProductionReadiness:
+      CRI_PQM_LEAF_EXTRACT_READINESS_TYPES.typesImplyProductionReadiness,
+    typesImplyFleetOrchestration:
+      CRI_PQM_LEAF_EXTRACT_READINESS_TYPES.typesImplyFleetOrchestration,
+  };
+}
+
+/**
+ * Predicate: residual planning/assessment/readiness leaf seals stay hard-false.
+ * CRI-EXIT5-PQM-PLANNING-LEAF-CUTOVER-FLAGS-FLOOR-01.
+ */
+export function assertPqmPlanningLeafCutoverFlagsHonesty(
+  flags: PqmPlanningLeafCutoverFlagsHonesty,
+): boolean {
+  return (
+    flags.assessmentImpliesCutover === false &&
+    flags.destinationPlanningImpliesCutover === false &&
+    flags.destinationAutoReplaceCerts === false &&
+    flags.historicalPlanningImpliesCutover === false &&
+    flags.unLeaksPastHarvests === false &&
+    flags.planningImpliesExecution === false &&
+    flags.planningImpliesCutover === false &&
+    flags.dependencyPlanningImpliesCutover === false &&
+    flags.dependencyAutoReplaceCerts === false &&
+    flags.targetsPlanningImpliesCutover === false &&
+    flags.autoReplaceProductionCerts === false &&
+    flags.hybridRole === "transition-only" &&
+    flags.typesImplyProductionReadiness === false &&
+    flags.typesImplyFleetOrchestration === false
+  );
+}
+
+/**
+ * Tip-floor: residual planning/assessment/readiness leaf cutover honesty.
+ * Sibling to CYCLE-021 floor — does not weaken assertPqmLeafCutoverFlagsHonestyFloor.
+ */
+export function assertPqmPlanningLeafCutoverFlagsHonestyFloor(): boolean {
+  // Retain CYCLE-021 floor as a hard prerequisite.
+  if (!assertPqmLeafCutoverFlagsHonestyFloor()) return false;
+
+  const live = livePqmPlanningLeafCutoverFlagsHonesty();
+  if (!assertPqmPlanningLeafCutoverFlagsHonesty(live)) return false;
+
+  const booleanKeys = (
+    Object.keys(live) as (keyof PqmPlanningLeafCutoverFlagsHonesty)[]
+  ).filter((k) => k !== "hybridRole");
+  for (const key of booleanKeys) {
+    if (
+      assertPqmPlanningLeafCutoverFlagsHonesty({
+        ...live,
+        [key]: true,
+      })
+    ) {
+      return false;
+    }
+  }
+  if (
+    assertPqmPlanningLeafCutoverFlagsHonesty({
+      ...live,
+      hybridRole: "production",
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1737,6 +1853,19 @@ export async function verifyMaturityExitClaims(
     evidence: leafCutoverFlagsFloorOk
       ? "pqm leaf cutover tip floor: live SoT pilot/suite/estate/recovery/rollback/validation/bind + orch ImpliesCutover/Authorize hard-false · adversarial invent fail-closed"
       : "pqm leaf cutover tip floor regression (orch-only insufficient)",
+  });
+
+  const planningLeafCutoverFlagsFloorOk =
+    assertPqmPlanningLeafCutoverFlagsHonestyFloor();
+  checks.push({
+    id: "exit5-pqm-planning-leaf-cutover-flags-false",
+    exit: 5,
+    claim:
+      "PQM planning/assessment/readiness leaf cutover tip floor (assessment/destination/historical/planning/dependency/targets/readiness; Exit 5 Not Met)",
+    status: planningLeafCutoverFlagsFloorOk ? "pass" : "fail",
+    evidence: planningLeafCutoverFlagsFloorOk
+      ? "pqm planning-leaf cutover tip floor: live SoT assessment/destination/historical/planning/dependency/targets/readiness hard-false · CYCLE-021 retained · adversarial invent fail-closed"
+      : "pqm planning-leaf cutover tip floor regression",
   });
 
   const inventDetectorOk =
