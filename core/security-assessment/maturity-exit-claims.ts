@@ -49,6 +49,9 @@
  * CRI-EXIT4-MULTI-POSTURE-GOLDEN-FLOOR-01: densify exit4-multi-posture-test + exit3-ranking-test
  * beyond fileExists (golden/ranking source honesty + live planning/downgrade/ranking SoT +
  * invent/Not Met) — still Not Met.
+ * CRI-EXIT1-PKCS12-LAB-HYGIENE-FLOOR-01: densify exit1-pkcs12-lab-hygiene + transform-02/03 docs
+ * beyond fileExists (rsa+ecdsa cert-bag-only · README invent/Not Met · parse keyBag-absent ·
+ * hygiene unit · transform docs invent-clean) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -56,6 +59,7 @@
 
 import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
+import { parsePkcs12PublicCerts } from "../../discovery/collectors/pkcs12-parse";
 import { allowsSilentDowngrade } from "../policy-engine";
 import {
   planningImpliesExecution,
@@ -2005,6 +2009,275 @@ export function assertExit5LabOrchEvidenceHonestyFloor(
   return true;
 }
 
+export type Exit1Pkcs12ParseInject = {
+  ok: boolean;
+  keyBagPresent?: boolean;
+  certBagCount?: number;
+};
+
+export type Exit1Pkcs12LabHygieneFloorInput = {
+  rsaExists: boolean;
+  ecdsaExists: boolean;
+  readmeExists: boolean;
+  hygieneTestExists: boolean;
+  readmeSrc: string;
+  hygieneTestSrc: string;
+  rsaParse: Exit1Pkcs12ParseInject;
+  ecdsaParse: Exit1Pkcs12ParseInject;
+};
+
+function pkcs12ParseInjectOk(p: Exit1Pkcs12ParseInject): boolean {
+  return (
+    p.ok === true &&
+    p.keyBagPresent === false &&
+    typeof p.certBagCount === "number" &&
+    p.certBagCount >= 1
+  );
+}
+
+function evaluateExit1Pkcs12LabHygieneHonesty(
+  input: Exit1Pkcs12LabHygieneFloorInput,
+): boolean {
+  if (
+    !input.rsaExists ||
+    !input.ecdsaExists ||
+    !input.readmeExists ||
+    !input.hygieneTestExists
+  ) {
+    return false;
+  }
+  if (claimsFleetCutoverOrExit5MetInvent(input.readmeSrc)) return false;
+  if (
+    !/cert-bag|nokeys|no private keys/i.test(input.readmeSrc)
+  ) {
+    return false;
+  }
+  if (!pkcs12ParseInjectOk(input.rsaParse)) return false;
+  if (!pkcs12ParseInjectOk(input.ecdsaParse)) return false;
+  if (
+    !/\bCANARY_P12\b/.test(input.hygieneTestSrc) &&
+    !/CANARY_P12_/.test(input.hygieneTestSrc)
+  ) {
+    return false;
+  }
+  if (!/PRIVATE KEY/.test(input.hygieneTestSrc)) return false;
+  if (!/pkcs12/i.test(input.hygieneTestSrc)) return false;
+  return true;
+}
+
+function pkcs12ResultToInject(
+  parsed: Awaited<ReturnType<typeof parsePkcs12PublicCerts>>,
+): Exit1Pkcs12ParseInject {
+  if (!parsed.ok) return { ok: false };
+  return {
+    ok: true,
+    keyBagPresent: parsed.keyBagPresent,
+    certBagCount: parsed.certDers.length,
+  };
+}
+
+/** Live PKCS12 hygiene floor input (parse inject + source reads). */
+export async function liveExit1Pkcs12LabHygieneFloorInput(
+  repoRoot = process.cwd(),
+): Promise<Exit1Pkcs12LabHygieneFloorInput> {
+  const rsaRel = "examples/discovery-lab/pkcs12/lab-rsa2048-cert-only.p12";
+  const ecdsaRel = "examples/discovery-lab/pkcs12/lab-ecdsa-p256-cert-only.p12";
+  const readmeRel = "examples/discovery-lab/pkcs12/README.md";
+  const hygieneRel = "tests/unit/discovery-engine/pkcs12-lab-hygiene.test.ts";
+  const readmeSrc = readRepoTextOrEmpty(repoRoot, readmeRel);
+  const hygieneTestSrc = readRepoTextOrEmpty(repoRoot, hygieneRel);
+  let rsaParse: Exit1Pkcs12ParseInject = { ok: false };
+  let ecdsaParse: Exit1Pkcs12ParseInject = { ok: false };
+  let rsaExists = false;
+  let ecdsaExists = false;
+  try {
+    const rsaBytes = readFileSync(path.join(repoRoot, rsaRel));
+    rsaExists = rsaBytes.byteLength > 40;
+    rsaParse = pkcs12ResultToInject(await parsePkcs12PublicCerts(rsaBytes));
+  } catch {
+    rsaExists = false;
+  }
+  try {
+    const ecdsaBytes = readFileSync(path.join(repoRoot, ecdsaRel));
+    ecdsaExists = ecdsaBytes.byteLength > 40;
+    ecdsaParse = pkcs12ResultToInject(await parsePkcs12PublicCerts(ecdsaBytes));
+  } catch {
+    ecdsaExists = false;
+  }
+  return {
+    rsaExists,
+    ecdsaExists,
+    readmeExists: readmeSrc.length > 40,
+    hygieneTestExists: hygieneTestSrc.length > 40,
+    readmeSrc,
+    hygieneTestSrc,
+    rsaParse,
+    ecdsaParse,
+  };
+}
+
+/**
+ * Tip-floor: Exit 1 PKCS12 lab hygiene beyond fileExists.
+ * CRI-EXIT1-PKCS12-LAB-HYGIENE-FLOOR-01 — rsa+ecdsa · README invent/Not Met · keyBag-absent · hygiene unit.
+ */
+export function assertExit1Pkcs12LabHygieneHonestyFloor(
+  input: Exit1Pkcs12LabHygieneFloorInput,
+): boolean {
+  if (!evaluateExit1Pkcs12LabHygieneHonesty(input)) return false;
+  if (
+    evaluateExit1Pkcs12LabHygieneHonesty({
+      ...input,
+      ecdsaExists: false,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit1Pkcs12LabHygieneHonesty({
+      ...input,
+      readmeSrc: `${input.readmeSrc}\nExit 5 Met\n`,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit1Pkcs12LabHygieneHonesty({
+      ...input,
+      rsaParse: { ...input.rsaParse, keyBagPresent: true },
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit1Pkcs12LabHygieneHonesty({
+      ...input,
+      hygieneTestExists: false,
+      hygieneTestSrc: "",
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
+export type TransformHistoricalDocsFloorInput = {
+  t02ReadmeExists: boolean;
+  t02ReviewExists: boolean;
+  t03ReadmeExists: boolean;
+  t03ReviewExists: boolean;
+  t02Readme: string;
+  t02Review: string;
+  t03Readme: string;
+  t03Review: string;
+};
+
+function transformDocHonestyLocks(text: string): boolean {
+  if (claimsFleetCutoverOrExit5MetInvent(text)) return false;
+  if (!/Exit\s*[56]\s+Not\s+Met|Exits\s*5\s*[–-]\s*6\s+\*\*Not Met\*\*|Exits\s*5\s*[–-]\s*6\s+Not Met/i.test(text)) {
+    // Also accept hard-false Met language.
+    if (
+      !/claimsExit5Met/i.test(text) ||
+      !/claimsExit6Met/i.test(text) ||
+      !/hard-false/i.test(text)
+    ) {
+      return false;
+    }
+  }
+  if (
+    !/SoftHSM\s*[≠!=]\s*hardware/i.test(text) &&
+    !/SoftHSM\s+≠\s+hardware/i.test(text)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function evaluateTransformHistoricalDocsHonesty(
+  input: TransformHistoricalDocsFloorInput,
+): boolean {
+  if (
+    !input.t02ReadmeExists ||
+    !input.t02ReviewExists ||
+    !input.t03ReadmeExists ||
+    !input.t03ReviewExists
+  ) {
+    return false;
+  }
+  for (const doc of [
+    input.t02Readme,
+    input.t02Review,
+    input.t03Readme,
+    input.t03Review,
+  ]) {
+    if (!transformDocHonestyLocks(doc)) return false;
+  }
+  return true;
+}
+
+function liveTransformHistoricalDocsFloorInput(
+  repoRoot = process.cwd(),
+): TransformHistoricalDocsFloorInput {
+  const t02Readme = readRepoTextOrEmpty(
+    repoRoot,
+    "docs/cri-enterprise-transform-02/README.md",
+  );
+  const t02Review = readRepoTextOrEmpty(
+    repoRoot,
+    "docs/cri-enterprise-transform-02/REVIEW_MAP.md",
+  );
+  const t03Readme = readRepoTextOrEmpty(
+    repoRoot,
+    "docs/cri-enterprise-transform-03/README.md",
+  );
+  const t03Review = readRepoTextOrEmpty(
+    repoRoot,
+    "docs/cri-enterprise-transform-03/REVIEW_MAP.md",
+  );
+  return {
+    t02ReadmeExists: t02Readme.length > 40,
+    t02ReviewExists: t02Review.length > 40,
+    t03ReadmeExists: t03Readme.length > 40,
+    t03ReviewExists: t03Review.length > 40,
+    t02Readme,
+    t02Review,
+    t03Readme,
+    t03Review,
+  };
+}
+
+/**
+ * Tip-floor: TRANSFORM-02/03 docs invent-clean beyond fileExists.
+ * Packed under CRI-EXIT1-PKCS12-LAB-HYGIENE-FLOOR-01.
+ */
+export function assertTransformHistoricalDocsHonestyFloor(
+  input?: Partial<TransformHistoricalDocsFloorInput> & { repoRoot?: string },
+): boolean {
+  const live = {
+    ...liveTransformHistoricalDocsFloorInput(input?.repoRoot ?? process.cwd()),
+    ...input,
+  };
+  delete (live as { repoRoot?: string }).repoRoot;
+  if (!evaluateTransformHistoricalDocsHonesty(live)) return false;
+  if (
+    evaluateTransformHistoricalDocsHonesty({
+      ...live,
+      t02ReviewExists: false,
+      t02Review: "",
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateTransformHistoricalDocsHonesty({
+      ...live,
+      t02Readme: `${live.t02Readme}\nExit 5 Met\n`,
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -2488,21 +2761,19 @@ export async function verifyMaturityExitClaims(
       : "rsa-urgency pure-PQ destination honesty floor regression",
   });
 
-  // CRI-ENTERPRISE-TRANSFORM-02/03 surfaces (still Not Met for Exits 5–6).
-  const pkcs12Lab = await fileExists(
-    repoRoot,
-    "examples/discovery-lab/pkcs12/lab-rsa2048-cert-only.p12",
-  );
-  const pkcs12Readme = await fileExists(
-    repoRoot,
-    "examples/discovery-lab/pkcs12/README.md",
-  );
+  // CRI-EXIT1-PKCS12-LAB-HYGIENE-FLOOR-01 — densify beyond fileExists (still Not Met).
+  const pkcs12FloorInput = await liveExit1Pkcs12LabHygieneFloorInput(repoRoot);
+  const pkcs12HygieneFloorOk =
+    assertExit1Pkcs12LabHygieneHonestyFloor(pkcs12FloorInput);
   checks.push({
     id: "exit1-pkcs12-lab-hygiene",
     exit: 1,
-    claim: "Discovery-lab PKCS12 cert-bag-only fixtures present (secret-safe)",
-    status: pkcs12Lab && pkcs12Readme ? "pass" : "fail",
-    evidence: `p12=${String(pkcs12Lab)} readme=${String(pkcs12Readme)}`,
+    claim:
+      "Exit-1 PKCS12 lab hygiene tip floor (rsa+ecdsa cert-bag-only · README invent/Not Met · keyBag-absent · hygiene unit; non-Met)",
+    status: pkcs12HygieneFloorOk ? "pass" : "fail",
+    evidence: pkcs12HygieneFloorOk
+      ? "pkcs12 hygiene tip floor: rsa+ecdsa present · README invent-clean · parse keyBagPresent=false · hygiene unit retained"
+      : "pkcs12 hygiene tip floor regression (fileExists-alone insufficient)",
   });
 
   const reassessEvidenceMod = await fileExists(
@@ -2589,36 +2860,28 @@ export async function verifyMaturityExitClaims(
     evidence: `cycleId=${CBOM_FIELD_FIDELITY_CYCLE_ID}`,
   });
 
-  const transform02Docs = await fileExists(
+  const transformDocsFloorOk = assertTransformHistoricalDocsHonestyFloor({
     repoRoot,
-    "docs/cri-enterprise-transform-02/README.md",
-  );
-  const transform02Review = await fileExists(
-    repoRoot,
-    "docs/cri-enterprise-transform-02/REVIEW_MAP.md",
-  );
+  });
   checks.push({
     id: "transform-02-docs-present",
     exit: "cross",
-    claim: "CRI-ENTERPRISE-TRANSFORM-02 historical in-repo docs retained",
-    status: transform02Docs && transform02Review ? "pass" : "fail",
-    evidence: `readme=${String(transform02Docs)} review=${String(transform02Review)}`,
+    claim:
+      "TRANSFORM-02/03 historical docs invent-clean tip floor (Not Met · SoftHSM≠hardware; non-Met)",
+    status: transformDocsFloorOk ? "pass" : "fail",
+    evidence: transformDocsFloorOk
+      ? "transform docs tip floor: t02/t03 README+REVIEW invent-clean · Exit 5/6 Not Met · SoftHSM≠hardware"
+      : "transform docs tip floor regression (fileExists-alone insufficient)",
   });
-
-  const transform03Docs = await fileExists(
-    repoRoot,
-    "docs/cri-enterprise-transform-03/README.md",
-  );
-  const transform03Review = await fileExists(
-    repoRoot,
-    "docs/cri-enterprise-transform-03/REVIEW_MAP.md",
-  );
   checks.push({
     id: "transform-03-docs-present",
     exit: "cross",
-    claim: "CRI-ENTERPRISE-TRANSFORM-03 in-repo docs + REVIEW_MAP present",
-    status: transform03Docs && transform03Review ? "pass" : "fail",
-    evidence: `readme=${String(transform03Docs)} review=${String(transform03Review)}`,
+    claim:
+      "TRANSFORM-02/03 historical docs invent-clean tip floor (shared; Exit 5/6 Not Met · SoftHSM≠hardware)",
+    status: transformDocsFloorOk ? "pass" : "fail",
+    evidence: transformDocsFloorOk
+      ? "transform docs tip floor shared with transform-02-docs-present · invent-clean retained"
+      : "transform docs tip floor regression (fileExists-alone insufficient)",
   });
 
   // Authz honesty: authorized decision never implies production cutover;
