@@ -125,6 +125,7 @@
     "test:cbom-ex-039": "vitest run tests/unit/interop/cbom-field-fidelity-description.test.ts",
     "test:cbom-ex-040": "vitest run tests/unit/interop/cbom-xml-metadata-tools.test.ts",
     "test:cbom-ex-041": "vitest run tests/unit/interop/cbom-xml-metadata-component.test.ts",
+    "test:cbom-ex-042": "vitest run tests/unit/interop/cbom-xml-metadata-properties.test.ts",
     "diagnose:maturity-exit-claims": "tsx scripts/maturity-exit-claims-diagnose.ts",
     "test:discovery-honesty-api": "vitest run tests/unit/discovery-honesty-api.test.ts",
     "test:discovery-honesty-dashboard": "vitest run tests/unit/discovery-honesty-dashboard.test.ts",
