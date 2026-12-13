@@ -1,5 +1,6 @@
 /**
  * CRI-SEALED-CUSTODY-HONESTY-01 — R10 sealed HSM/KMS honesty.
+ * CRI-SEALED-CUSTODY-HONESTY-FLOOR-01 — maturity tip-floor shared assert wire.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -20,8 +21,13 @@ import {
   summarizeCustodyStatusResponse,
 } from "../../src/lib/custody-honesty-dashboard";
 import { noteClaimsCloudKmsInvent } from "../../core/providers/cloud-kms-honesty";
+import { assertSealedCustodyHonestyFloor } from "../../core/security-assessment/maturity-exit-claims";
 
 describe("Sealed custody honesty (R10)", () => {
+  it("maturity tip floor locks live SoT + invent fail-closed", () => {
+    expect(assertSealedCustodyHonestyFloor()).toBe(true);
+  });
+
   it("exports shared notes and banners", () => {
     expect(CRI_SEALED_CUSTODY_HONESTY_ID).toBe("CRI-SEALED-CUSTODY-HONESTY-01");
     expect(SEALED_HSM_SOFTWARE_NOTE).toMatch(/not hardware-backed/i);

@@ -14,6 +14,7 @@
  * CRI-ASSURE-BIND-LOCAL-FIRST-FLOOR-01 — readiness→assurance bind local-first tip floor.
  * CRI-CLOUD-KMS-HONESTY-FLOOR-01 — Cloud KMS mock≠live / LIVE·GATE·FIPS tip floor.
  * CRI-OPENSSL-HONESTY-FLOOR-01 — OpenSSL classical≠PQ-exec / FIPS tip floor.
+ * CRI-SEALED-CUSTODY-HONESTY-FLOOR-01 — sealed custody software≠hardware tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -37,6 +38,10 @@ import {
   OPENSSL_CLASSICAL_NOT_PQC_NOTE,
   noteClaimsOpenSslInvent,
 } from "../../core/providers/openssl-honesty";
+import {
+  SEALED_HSM_SOFTWARE_NOTE,
+  noteClaimsSealedCustodyInvent,
+} from "../../core/providers/sealed-custody-honesty";
 import { custodyStatusReport } from "../../core/providers/custody-status";
 import type { DiscoveryReport } from "../../migration/discovery";
 import {
@@ -51,6 +56,7 @@ import {
   assertHistoricalPlaybookHonesty,
   assertHistoricalPlaybookHonestyFloor,
   assertOpenSslHonestyFloor,
+  assertSealedCustodyHonestyFloor,
   assertPurePqDestinationHonesty,
   assertPurePqDestinationHonestyFloor,
   assertReassessEvidenceHonestyFloor,
@@ -81,6 +87,7 @@ const HONESTY_FLOOR_IDS = [
   "assure-bind-local-first-honesty",
   "cloud-kms-honesty-floor",
   "openssl-honesty-floor",
+  "sealed-custody-honesty-floor",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -779,5 +786,15 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(assertOpenSslHonestyFloor()).toBe(true);
     expect(noteClaimsOpenSslInvent(OPENSSL_CLASSICAL_NOT_PQC_NOTE)).toBe(false);
     expect(noteClaimsOpenSslInvent("PQC executes through OpenSSL")).toBe(true);
+  });
+
+  it("sealed-custody honesty floor pins SoT banners and rejects hardware/live/FIPS invent", () => {
+    expect(assertSealedCustodyHonestyFloor()).toBe(true);
+    expect(
+      noteClaimsSealedCustodyInvent(SEALED_HSM_SOFTWARE_NOTE, "hsm-sealed"),
+    ).toBe(false);
+    expect(
+      noteClaimsSealedCustodyInvent("HARDWARE-VERIFIED", "hsm-sealed"),
+    ).toBe(true);
   });
 });
