@@ -75,6 +75,7 @@ import {
   assertExit3RankingFeedHonestyFloor,
   assertExit1Pkcs12LabHygieneHonestyFloor,
   assertTransformHistoricalDocsHonestyFloor,
+  assertGoldenEvidenceDocsHonestyFloor,
   liveExit1Pkcs12LabHygieneFloorInput,
   livePqmLeafCutoverFlagsHonesty,
   livePqmPlanningLeafCutoverFlagsHonesty,
@@ -118,6 +119,11 @@ const HONESTY_FLOOR_IDS = [
   "exit1-pkcs12-lab-hygiene",
   "transform-02-docs-present",
   "transform-03-docs-present",
+  "doc:docs/cri-discovery-plan-golden-path-01/README.md",
+  "doc:docs/cri-discovery-ri-binding-01/README.md",
+  "doc:docs/adr/0002-dual-inventory-sot.md",
+  "doc:docs/external-holds/external-hold-register.md",
+  "adr-0002-ranking-amendment",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -975,6 +981,26 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(
       assertTransformHistoricalDocsHonestyFloor({
         t03Readme: "Exit 5 Met sealed today",
+      }),
+    ).toBe(false);
+  });
+
+  it("golden evidence docs floor binds ADR/hold SoftHSM and rejects invent", () => {
+    expect(assertGoldenEvidenceDocsHonestyFloor()).toBe(true);
+    expect(
+      assertGoldenEvidenceDocsHonestyFloor({
+        adrExists: false,
+        adr: "",
+      }),
+    ).toBe(false);
+    expect(
+      assertGoldenEvidenceDocsHonestyFloor({
+        autoProductionCertReplaceEnabled: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertGoldenEvidenceDocsHonestyFloor({
+        holdRegister: "Rank 11 FORBIDDEN without approval banner",
       }),
     ).toBe(false);
   });

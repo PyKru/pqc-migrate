@@ -52,6 +52,9 @@
  * CRI-EXIT1-PKCS12-LAB-HYGIENE-FLOOR-01: densify exit1-pkcs12-lab-hygiene + transform-02/03 docs
  * beyond fileExists (rsa+ecdsa cert-bag-only · README invent/Not Met · parse keyBag-absent ·
  * hygiene unit · transform docs invent-clean) — still Not Met.
+ * CRI-GOLDEN-EVIDENCE-DOCS-FLOOR-01: densify four doc: presence checks beyond fileExists
+ * (plan/RI SoftHSM≠hardware · ADR non-merge/ranking · hold NOT APPROVED/Rank11 FORBIDDEN ·
+ * invent/Not Met · platform-golden-path test) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -2278,6 +2281,170 @@ export function assertTransformHistoricalDocsHonestyFloor(
   return true;
 }
 
+export type GoldenEvidenceDocsFloorInput = {
+  planReadmeExists: boolean;
+  riReadmeExists: boolean;
+  adrExists: boolean;
+  holdRegisterExists: boolean;
+  planGoldenTestExists: boolean;
+  planReadme: string;
+  riReadme: string;
+  adr: string;
+  holdRegister: string;
+  autoProductionCertReplaceEnabled: boolean;
+};
+
+function hasSoftHsmNeHardware(text: string): boolean {
+  return (
+    /SoftHSM\s*[≠!=]\s*hardware/i.test(text) ||
+    /SoftHSM\s+≠\s+hardware/i.test(text)
+  );
+}
+
+function evaluateGoldenEvidenceDocsHonesty(
+  input: GoldenEvidenceDocsFloorInput,
+): boolean {
+  if (
+    !input.planReadmeExists ||
+    !input.riReadmeExists ||
+    !input.adrExists ||
+    !input.holdRegisterExists
+  ) {
+    return false;
+  }
+  if (input.planGoldenTestExists !== true) return false;
+  for (const doc of [
+    input.planReadme,
+    input.riReadme,
+    input.adr,
+    input.holdRegister,
+  ]) {
+    if (claimsFleetCutoverOrExit5MetInvent(doc)) return false;
+  }
+  if (!hasSoftHsmNeHardware(input.planReadme)) return false;
+  if (
+    !/mergesDualInventory\s*=\s*false/i.test(input.planReadme) &&
+    !/without merge/i.test(input.planReadme)
+  ) {
+    return false;
+  }
+  if (!hasSoftHsmNeHardware(input.riReadme)) return false;
+  if (
+    !/Model A\/B merge forbidden/i.test(input.riReadme) &&
+    !/ADR 0002/i.test(input.riReadme)
+  ) {
+    return false;
+  }
+  if (
+    !/mergesDualInventory:\s*false/i.test(input.adr) &&
+    !/without merge/i.test(input.adr) &&
+    !/Not authorized/i.test(input.adr)
+  ) {
+    return false;
+  }
+  if (
+    !/CRI-ENTERPRISE-TRANSFORM-01 \(RI lab priority ranking/.test(input.adr)
+  ) {
+    return false;
+  }
+  if (!/\bNOT APPROVED\b/.test(input.holdRegister)) return false;
+  if (
+    !/Rank\s*11/i.test(input.holdRegister) ||
+    (!/\bFORBIDDEN\b/.test(input.holdRegister) &&
+      !/auto-production-cert-replace/i.test(input.holdRegister))
+  ) {
+    return false;
+  }
+  if (
+    !/\bFORBIDDEN\b/.test(input.holdRegister) ||
+    !/auto-production-cert-replace|never_auto_replace_production_certificates/i.test(
+      input.holdRegister,
+    )
+  ) {
+    return false;
+  }
+  if (input.autoProductionCertReplaceEnabled !== false) return false;
+  return true;
+}
+
+function liveGoldenEvidenceDocsFloorInput(
+  repoRoot = process.cwd(),
+): GoldenEvidenceDocsFloorInput {
+  const planRel = "docs/cri-discovery-plan-golden-path-01/README.md";
+  const riRel = "docs/cri-discovery-ri-binding-01/README.md";
+  const adrRel = "docs/adr/0002-dual-inventory-sot.md";
+  const holdRel = "docs/external-holds/external-hold-register.md";
+  const goldenTestRel = "tests/integration/platform-golden-path.test.ts";
+  const planReadme = readRepoTextOrEmpty(repoRoot, planRel);
+  const riReadme = readRepoTextOrEmpty(repoRoot, riRel);
+  const adr = readRepoTextOrEmpty(repoRoot, adrRel);
+  const holdRegister = readRepoTextOrEmpty(repoRoot, holdRel);
+  const goldenTest = readRepoTextOrEmpty(repoRoot, goldenTestRel);
+  const holdEvidence = buildExternalHoldScaffoldingEvidence();
+  return {
+    planReadmeExists: planReadme.length > 40,
+    riReadmeExists: riReadme.length > 40,
+    adrExists: adr.length > 40,
+    holdRegisterExists: holdRegister.length > 40,
+    planGoldenTestExists: goldenTest.length > 40,
+    planReadme,
+    riReadme,
+    adr,
+    holdRegister,
+    autoProductionCertReplaceEnabled:
+      holdEvidence.autoProductionCertReplaceEnabled,
+  };
+}
+
+/**
+ * Tip-floor: four golden evidence docs beyond fileExists.
+ * CRI-GOLDEN-EVIDENCE-DOCS-FLOOR-01 — invent/Not Met · ADR non-merge/ranking · hold Rank11 FORBIDDEN.
+ */
+export function assertGoldenEvidenceDocsHonestyFloor(
+  input?: Partial<GoldenEvidenceDocsFloorInput> & { repoRoot?: string },
+): boolean {
+  const live = {
+    ...liveGoldenEvidenceDocsFloorInput(input?.repoRoot ?? process.cwd()),
+    ...input,
+  };
+  delete (live as { repoRoot?: string }).repoRoot;
+  if (!evaluateGoldenEvidenceDocsHonesty(live)) return false;
+  if (
+    evaluateGoldenEvidenceDocsHonesty({
+      ...live,
+      adrExists: false,
+      adr: "",
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateGoldenEvidenceDocsHonesty({
+      ...live,
+      planReadme: `${live.planReadme}\nExit 5 Met\n`,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateGoldenEvidenceDocsHonesty({
+      ...live,
+      holdRegister: live.holdRegister.replace(/\bNOT APPROVED\b/g, "APPROVED"),
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateGoldenEvidenceDocsHonesty({
+      ...live,
+      autoProductionCertReplaceEnabled: true,
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -2315,20 +2482,25 @@ export async function verifyMaturityExitClaims(
 ): Promise<MaturityExitClaimReport> {
   const checks: MaturityExitCheck[] = [];
 
+  // CRI-GOLDEN-EVIDENCE-DOCS-FLOOR-01 — densify four doc: checks beyond fileExists.
+  const goldenEvidenceFloorOk = assertGoldenEvidenceDocsHonestyFloor({
+    repoRoot,
+  });
   const goldenDocs = [
     "docs/cri-discovery-plan-golden-path-01/README.md",
     "docs/cri-discovery-ri-binding-01/README.md",
     "docs/adr/0002-dual-inventory-sot.md",
     "docs/external-holds/external-hold-register.md",
-  ];
+  ] as const;
   for (const rel of goldenDocs) {
-    const ok = await fileExists(repoRoot, rel);
     checks.push({
       id: `doc:${rel}`,
       exit: "cross",
-      claim: `Honesty/evidence doc present: ${rel}`,
-      status: ok ? "pass" : "fail",
-      evidence: ok ? "present" : "missing",
+      claim: `Golden evidence docs tip floor (invent/Not Met · ADR non-merge/ranking · hold Rank11 FORBIDDEN · SoftHSM≠hardware): ${rel}`,
+      status: goldenEvidenceFloorOk ? "pass" : "fail",
+      evidence: goldenEvidenceFloorOk
+        ? "golden evidence docs tip floor: four docs invent-clean · ADR ranking amendment · hold NOT APPROVED · autoReplace=false · SoftHSM≠hardware · platform-golden-path present"
+        : "golden evidence docs tip floor regression (fileExists-alone insufficient)",
     });
   }
 
@@ -2342,8 +2514,11 @@ export async function verifyMaturityExitClaims(
     id: "adr-0002-ranking-amendment",
     exit: 3,
     claim: "ADR 0002 records RI lab priority ranking amendment without merge",
-    status: adrRanking ? "pass" : "fail",
-    evidence: adrRanking ? "amendment present" : "amendment missing",
+    status: adrRanking && goldenEvidenceFloorOk ? "pass" : "fail",
+    evidence:
+      adrRanking && goldenEvidenceFloorOk
+        ? "amendment present · golden evidence docs tip floor retained"
+        : "amendment missing and/or golden evidence docs tip floor regression",
   });
 
   checks.push({
