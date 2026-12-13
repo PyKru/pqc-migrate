@@ -38,6 +38,7 @@ This matrix records **what was checked in-repo** and what remains **NE** (not ev
 | `algorithmMeaning` / `conflicts` / `certificateSignatureAlgorithm` / `negotiatedCipher` Wire→DTO | Typed ingest + field-fidelity axes (CBOM-EX-035); no invent when absent | Bridge already emits; DTO lag closed |
 | Certificate `relatedCryptographicAssets` XML | Serialize+parse round-trip (CBOM-EX-036); no invent when absent | Complements EX-027/EX-034 related locks |
 | Component `description` XML | Serialize+parse round-trip (CBOM-EX-037); no invent when absent | Subset only — not full CycloneDX XML |
+| Component `externalReferences` XML | Serialize+parse round-trip (CBOM-EX-038); no invent when absent | type/url/comment subset; preserves ingest `evidenceReference` URL fallback after XML RT; hashes/properties on refs **NE** |
 | Protocol `type` / `version` / related XML | Serialize+parse round-trip (CBOM-EX-034); no invent when absent | Complements EX-007 cipherSuites |
 | `key-wrap` primitive | Mapped when algorithm name implies wrap | Becomes `other` on 1.6 conversion (lossy) |
 
