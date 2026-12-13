@@ -1,5 +1,6 @@
 /**
  * CRI-ENTERPRISE-TRANSFORM-02 W8 — reassess→RI→plan evidence schema lock.
+ * CRI-EXIT6-REASSESS-EVIDENCE-FLOOR-01 — shared maturity tip-floor wire.
  */
 import { describe, expect, it } from "vitest";
 import path from "node:path";
@@ -11,10 +12,20 @@ import {
   runDiscovery,
   validateReassessEvidenceEnvelope,
 } from "../../../discovery";
+import {
+  assertReassessEvidenceHonestyFloor,
+  buildHonestReassessEvidenceEnvelopeFixture,
+} from "../../../core/security-assessment/maturity-exit-claims";
 
 const LAB = path.resolve("examples/discovery-lab");
 
 describe("CRI-ENTERPRISE-TRANSFORM-02 reassess evidence schema", () => {
+  it("maturity tip floor locks live validate + invent fail-closed", () => {
+    expect(assertReassessEvidenceHonestyFloor()).toBe(true);
+    const synthetic = buildHonestReassessEvidenceEnvelopeFixture();
+    expect(validateReassessEvidenceEnvelope(synthetic).ok).toBe(true);
+  });
+
   it("builds a locked honesty envelope without READY / Exit Met seals", async () => {
     const inventory = await runDiscovery({
       filesystemRoots: [LAB],

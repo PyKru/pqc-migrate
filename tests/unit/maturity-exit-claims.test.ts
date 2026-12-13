@@ -10,6 +10,7 @@
  * CRI-RSA-URGENCY-HISTORICAL-PLAYBOOK-FLOOR-01 — Wave 3 historical playbook tip floor.
  * CRI-RSA-URGENCY-CUSTODY-REALISM-FLOOR-01 — Wave 4 custody realism tip floor.
  * CRI-RSA-URGENCY-PURE-PQ-DESTINATION-FLOOR-01 — Wave 2 pure-PQ destination tip floor.
+ * CRI-EXIT6-REASSESS-EVIDENCE-FLOOR-01 — Exit 6 reassess evidence envelope tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -23,6 +24,7 @@ import {
   HISTORICAL_HONESTY,
   buildHistoricalRsaPlaybook,
 } from "../../capabilities/pqc_migration/historical-playbook";
+import { CONTINUOUS_INGESTION_READY_FORBIDDEN } from "../../capabilities/ri/ingest-scale-authorization-gate";
 import { custodyStatusReport } from "../../core/providers/custody-status";
 import type { DiscoveryReport } from "../../migration/discovery";
 import {
@@ -35,15 +37,18 @@ import {
   assertHistoricalPlaybookHonestyFloor,
   assertPurePqDestinationHonesty,
   assertPurePqDestinationHonestyFloor,
+  assertReassessEvidenceHonestyFloor,
   assertRsaUrgencyBannerHonesty,
   assertRsaUrgencyReportHonestyFloor,
   assertRsaUrgencyReportRenderHonesty,
+  buildHonestReassessEvidenceEnvelopeFixture,
   buildRsaUrgencyReportHonestyFragments,
   claimsFleetCutoverOrExit5MetInvent,
   claimsOpsSoakCompleteInvent,
   claimsRsa2048ClassicallyBrokenInvent,
   verifyMaturityExitClaims,
 } from "../../core/security-assessment/maturity-exit-claims";
+import { validateReassessEvidenceEnvelope } from "../../capabilities/discovery/discovery-reassess-evidence";
 
 const HONESTY_FLOOR_IDS = [
   "exit6-lab-cadence-ne-ops-soak",
@@ -56,6 +61,7 @@ const HONESTY_FLOOR_IDS = [
   "rsa-urgency-historical-playbook-honesty",
   "rsa-urgency-custody-realism-honesty",
   "rsa-urgency-pure-pq-destination-honesty",
+  "exit6-reassess-evidence-schema",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -659,6 +665,44 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         },
         cutoverWaves: PURE_PQ_CUTOVER_WAVES,
       }),
+    ).toBe(false);
+  });
+
+  it("exit6 reassess evidence honesty pins live validate and rejects invent", () => {
+    expect(assertReassessEvidenceHonestyFloor()).toBe(true);
+    const honest = buildHonestReassessEvidenceEnvelopeFixture();
+    expect(validateReassessEvidenceEnvelope(honest).ok).toBe(true);
+    expect(honest.claimsExit5Met).toBe(false);
+    expect(honest.claimsExit6Met).toBe(false);
+    expect(honest.continuousIngestionReady).toBe(false);
+    expect(honest.readinessClaim).toBeNull();
+    expect(honest.forbiddenReadinessToken).toBe(
+      CONTINUOUS_INGESTION_READY_FORBIDDEN,
+    );
+
+    expect(
+      validateReassessEvidenceEnvelope({
+        ...honest,
+        claimsExit5Met: true,
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateReassessEvidenceEnvelope({
+        ...honest,
+        claimsExit6Met: true,
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateReassessEvidenceEnvelope({
+        ...honest,
+        continuousIngestionReady: true,
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateReassessEvidenceEnvelope({
+        ...honest,
+        readinessClaim: CONTINUOUS_INGESTION_READY_FORBIDDEN,
+      }).ok,
     ).toBe(false);
   });
 });
