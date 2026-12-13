@@ -1,8 +1,10 @@
 /**
  * CRI-EXIT5-LAB-ORCH-EVIDENCE-01 — integrated lab orch / recovery honesty.
+ * CRI-EXIT5-LAB-ORCH-EVIDENCE-FLOOR-01 — maturity tip-floor shared assert wire.
  *
- * Raises Exit-5 evidence density (E5-1…E5-5) without claiming Exit 5 Met,
- * closing the production orchestration gap, or implying fleet cutover.
+ * Raises Exit-5 evidence density (E5-1…E5-5); Exit 5 Not Met —
+ * does not claim Exit 5 Met, does not close the production orchestration gap,
+ * and does not imply fleet cutover.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -19,11 +21,16 @@ import {
 /** Recovery interrupt drill stays on the leaf path (off PQM façade by design). */
 import { recoverInterruptedOrchestrator } from "../../capabilities/pqc_migration/recovery";
 import {
+  assertExit5LabOrchEvidenceHonestyFloor,
   claimsFleetCutoverOrExit5MetInvent,
   verifyMaturityExitClaims,
 } from "../../core/security-assessment/maturity-exit-claims";
 
 describe("CRI-EXIT5-LAB-ORCH-EVIDENCE-01 lab orch honesty (non-Met)", () => {
+  it("maturity tip floor locks scenario+docs + leaf floors + stage≠cutover", () => {
+    expect(assertExit5LabOrchEvidenceHonestyFloor()).toBe(true);
+  });
+
   const priorCheckpointDir = process.env.PQC_CHECKPOINT_DIR;
   let checkpointRoot: string | undefined;
 
@@ -79,7 +86,7 @@ describe("CRI-EXIT5-LAB-ORCH-EVIDENCE-01 lab orch honesty (non-Met)", () => {
       rolled.checkpoints.some((c) => c.status === "rolled-back"),
     ).toBe(true);
 
-    // Stage names must not be re-read as live cutover / Exit 5 Met.
+    // Stage names do not claim Exit 5 Met or fleet cutover.
     expect(claimsFleetCutoverOrExit5MetInvent("Exit 5 Met")).toBe(true);
     expect(
       claimsFleetCutoverOrExit5MetInvent(

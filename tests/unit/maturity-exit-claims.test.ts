@@ -18,6 +18,7 @@
  * CRI-SOFTHSM-HONESTY-FLOOR-01 — SoftHSM fixture honesty tip floor densify.
  * CRI-EXIT5-PQM-LEAF-CUTOVER-FLAGS-FLOOR-01 — multi-leaf PQM cutover flags tip floor.
  * CRI-EXIT5-PQM-PLANNING-LEAF-CUTOVER-FLAGS-FLOOR-01 — residual planning-leaf tip floor.
+ * CRI-EXIT5-LAB-ORCH-EVIDENCE-FLOOR-01 — lab orch evidence beyond fileExists tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -69,6 +70,7 @@ import {
   assertPqmLeafCutoverFlagsHonestyFloor,
   assertPqmPlanningLeafCutoverFlagsHonesty,
   assertPqmPlanningLeafCutoverFlagsHonestyFloor,
+  assertExit5LabOrchEvidenceHonestyFloor,
   livePqmLeafCutoverFlagsHonesty,
   livePqmPlanningLeafCutoverFlagsHonesty,
   assertPurePqDestinationHonesty,
@@ -105,6 +107,7 @@ const HONESTY_FLOOR_IDS = [
   "exit6-softhsm-ne-hardware",
   "exit5-orch-cutover-flags-false",
   "exit5-pqm-planning-leaf-cutover-flags-false",
+  "exit5-lab-orch-scenario-present",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -873,6 +876,21 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
       assertPqmPlanningLeafCutoverFlagsHonesty({
         ...live,
         hybridRole: "production",
+      }),
+    ).toBe(false);
+  });
+
+  it("exit5 lab orch evidence floor binds scenario+docs+leaf floors and rejects invent", () => {
+    expect(assertExit5LabOrchEvidenceHonestyFloor()).toBe(true);
+    expect(
+      assertExit5LabOrchEvidenceHonestyFloor({
+        scenarioExists: false,
+        scenarioSrc: "",
+      }),
+    ).toBe(false);
+    expect(
+      assertExit5LabOrchEvidenceHonestyFloor({
+        orchImpliesCutover: true,
       }),
     ).toBe(false);
   });
