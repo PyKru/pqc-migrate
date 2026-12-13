@@ -35,6 +35,8 @@
  * LIVE/GATE/FIPS seals hard-false) — still Not Met.
  * CRI-OPENSSL-HONESTY-FLOOR-01: OpenSSL tip floor (classical≠PQ-exec · detect≠dispatch ·
  * FIPS module / whole-product FIPS hard-false) — still Not Met.
+ * CRI-SEALED-CUSTODY-HONESTY-FLOOR-01: sealed custody tip floor (hsm-sealed /
+ * local-sealed-kms software≠hardware · live/FIPS/cloudVendor hard-false) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -87,6 +89,13 @@ import {
   openSslHonestyBanners,
   type OpenSslHonestySurface,
 } from "../providers/openssl-honesty";
+import {
+  assertSealedCustodyHonesty,
+  noteClaimsSealedCustodyInvent,
+  sealedCustodyHonestyBanners,
+  type SealedCustodyHonestySurface,
+  type SealedCustodyKind,
+} from "../providers/sealed-custody-honesty";
 import {
   CRI_REASSESS_EVIDENCE_SCHEMA_ID,
   CRI_REASSESS_EVIDENCE_MISSION,
@@ -1231,6 +1240,99 @@ export function assertOpenSslHonestyFloor(): boolean {
   return true;
 }
 
+function sealedCustodyHonestyPasses(
+  surface: SealedCustodyHonestySurface,
+): boolean {
+  try {
+    assertSealedCustodyHonesty(surface);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function honestSealedCustodySurface(
+  kind: SealedCustodyKind,
+): SealedCustodyHonestySurface {
+  return {
+    kind,
+    provider: kind,
+    hardwareBacked: false,
+    live: false,
+    liveServiceVerified: false,
+    wholeProductFips1403Claimed: false,
+    cloudVendor: false,
+    notes: sealedCustodyHonestyBanners(kind),
+  };
+}
+
+/**
+ * Tip-floor: sealed custody hsm-sealed / local-sealed-kms software≠hardware.
+ * CRI-SEALED-CUSTODY-HONESTY-FLOOR-01 — wraps live assertSealedCustodyHonesty (no HSM I/O).
+ */
+export function assertSealedCustodyHonestyFloor(): boolean {
+  const defaultBanners = sealedCustodyHonestyBanners();
+  if (!Array.isArray(defaultBanners) || defaultBanners.length < 3) return false;
+  for (const banner of defaultBanners) {
+    if (typeof banner !== "string" || banner.length < 20) return false;
+    if (noteClaimsSealedCustodyInvent(banner, "hsm-sealed")) return false;
+    if (noteClaimsSealedCustodyInvent(banner, "local-sealed-kms")) return false;
+  }
+  for (const kind of ["hsm-sealed", "local-sealed-kms"] as const) {
+    const kindBanners = sealedCustodyHonestyBanners(kind);
+    if (!Array.isArray(kindBanners) || kindBanners.length < 2) return false;
+    for (const banner of kindBanners) {
+      if (typeof banner !== "string" || banner.length < 20) return false;
+      if (noteClaimsSealedCustodyInvent(banner, kind)) return false;
+    }
+  }
+
+  for (const kind of ["hsm-sealed", "local-sealed-kms"] as const) {
+    const honest = honestSealedCustodySurface(kind);
+    if (!sealedCustodyHonestyPasses(honest)) return false;
+
+    if (sealedCustodyHonestyPasses({ ...honest, hardwareBacked: true })) {
+      return false;
+    }
+    if (sealedCustodyHonestyPasses({ ...honest, liveServiceVerified: true })) {
+      return false;
+    }
+    if (
+      sealedCustodyHonestyPasses({
+        ...honest,
+        wholeProductFips1403Claimed: true,
+      })
+    ) {
+      return false;
+    }
+    if (sealedCustodyHonestyPasses({ ...honest, cloudVendor: true })) {
+      return false;
+    }
+    if (
+      sealedCustodyHonestyPasses({
+        ...honest,
+        notes: [...(honest.notes ?? []), "HARDWARE-VERIFIED"],
+      })
+    ) {
+      return false;
+    }
+    if (
+      sealedCustodyHonestyPasses({
+        kind,
+        // soft-omit invent locks (kind-only)
+      })
+    ) {
+      return false;
+    }
+  }
+
+  if (sealedCustodyHonestyPasses({} as SealedCustodyHonestySurface)) {
+    return false;
+  }
+
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1774,6 +1876,18 @@ export async function verifyMaturityExitClaims(
     evidence: openSslHonestyFloorOk
       ? "openssl floor: live SoT banners invent-clean · assertOpenSslHonesty FIPS/dispatch locks · invent fail-closed"
       : "openssl honesty floor regression",
+  });
+
+  const sealedCustodyHonestyFloorOk = assertSealedCustodyHonestyFloor();
+  checks.push({
+    id: "sealed-custody-honesty-floor",
+    exit: 6,
+    claim:
+      "Sealed custody honesty tip floor (hsm-sealed/local-sealed-kms software≠hardware · live/FIPS/cloudVendor hard-false; Exit 6 Not Met)",
+    status: sealedCustodyHonestyFloorOk ? "pass" : "fail",
+    evidence: sealedCustodyHonestyFloorOk
+      ? "sealed-custody floor: live SoT banners invent-clean · assertSealedCustodyHonesty hardware/live/FIPS/cloudVendor locks · invent fail-closed"
+      : "sealed-custody honesty floor regression",
   });
 
   checks.push({
