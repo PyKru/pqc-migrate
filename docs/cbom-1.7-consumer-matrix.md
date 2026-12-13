@@ -1,7 +1,7 @@
 # CycloneDX CBOM consumer matrix (CRI-CBOM-017)
 
 **Status:** documentation + local schema evidence only  
-**Date:** 2026-12-12  
+**Date:** 2026-12-13  
 **Product pin context:** dual CycloneDX **1.6** + **1.7** (schema patch **1.7.2**)
 
 This matrix records **what was checked in-repo** and what remains **NE** (not evidenced).  
@@ -40,7 +40,14 @@ This matrix records **what was checked in-repo** and what remains **NE** (not ev
 | Component `description` XML | Serialize+parse round-trip (CBOM-EX-037); no invent when absent | Subset only — not full CycloneDX XML |
 | Component `externalReferences` XML | Serialize+parse round-trip (CBOM-EX-038); no invent when absent | type/url/comment subset; preserves ingest `evidenceReference` URL fallback after XML RT |
 | Component `externalReferences` hashes/properties XML | Serialize+parse round-trip (CBOM-EX-045); no invent when absent | hashes alg/content + properties name/value on refs; preserves EX-038 url after RT; field-fidelity cycle stays **CBOM-EX-035** |
-| Component `group` / `purl` / `licenses` XML | Serialize+parse round-trip (CBOM-EX-046); no invent when absent | SPDX id\|name license subset (not expression); not consumer certified; field-fidelity cycle stays **CBOM-EX-035** |
+| Component `group` / `purl` / `licenses` XML | Serialize+parse round-trip (CBOM-EX-046); no invent when absent | SPDX id\|name license subset; whitespace-only omit (EX-050); not consumer certified; field-fidelity cycle stays **CBOM-EX-035** |
+| Component `supplier` XML | Serialize+parse round-trip (CBOM-EX-047); no invent when absent | name/url organizationalEntity subset; not consumer certified |
+| License `expression` XML | Serialize+parse round-trip (CBOM-EX-048); no invent when absent | Complements EX-046 id\|name; never invent expression from id |
+| externalRef hashes/properties Wire→DTO | Typed ingest + fidelity axes (CBOM-EX-049); no invent when absent | Complements EX-045 XML; cycle stays **CBOM-EX-035** |
+| Component `group` / `purl` / `licenses` Wire→DTO | Typed ingest + fidelity axes (CBOM-EX-050); no invent when absent | Complements EX-046 XML; cycle stays **CBOM-EX-035** |
+| Convert identity periphery preserve | 1.6↔1.7 lossless for group/purl/licenses/supplier/ref-hashes (TRANSFORM-05) | Crypto loss locks unchanged |
+| Component `cpe` / `swid` XML | Serialize+parse round-trip (TRANSFORM-05 WP-CBOM-CPE); no invent when absent | Subset only — **never invent CPE from algorithm names**; not consumer certified |
+| Discovery manifest purl/license | Source-evidenced populate from package.json (TRANSFORM-05 WP-DISCOVERY-08) | Version/license only when manifest present; deps never inherit root license |
 | Component `description` Wire→DTO | Typed ingest + field-fidelity axis (CBOM-EX-039); no invent when absent | Complements XML locks (EX-037); bridge emits `classificationReasons` joined; field-fidelity cycle stays **CBOM-EX-035** |
 | Metadata `tools` XML | Serialize+parse round-trip (CBOM-EX-040); no invent when absent | type/name/version subset; preserves ingest `toolMeta` provenance after XML RT |
 | Metadata `component` XML | Serialize+parse round-trip (CBOM-EX-041); no invent when absent | type/name/version subset; strips tools before match so nested tool components are not mistaken for root metadata.component |

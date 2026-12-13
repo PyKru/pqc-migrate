@@ -34,6 +34,8 @@
  * bom-ref fallback only — never invent a tls:// URL. Cycle stays CBOM-EX-035.
  * EX-044: scores certificateFileExtension Wire→DTO (prefer wire
  * certificateFileExtension; else deprecated certificateExtension); no invent
+ * EX-049: scores externalReferences[0] hashes/properties Wire→DTO (no invent)
+ * EX-050: scores component group/purl/licenses Wire→DTO (no invent when omitted)
  * when both omitted. Cycle stays CBOM-EX-035.
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
@@ -91,6 +93,11 @@ export type CbomFieldFidelityAxis =
   | "certificateSignatureAlgorithm"
   | "negotiatedCipher"
   | "description"
+  | "group"
+  | "purl"
+  | "licenses"
+  | "externalReferenceHashes"
+  | "externalReferenceProperties"
   | "evidenceReference"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
@@ -741,6 +748,76 @@ function scoreAsset(
       wireDescription === undefined
         ? "wire omits description — DTO must not invent"
         : `dto=${dto.description ?? "∅"} wire=${wireDescription}`,
+  });
+
+  // CBOM-EX-050: group/purl/licenses Wire→DTO (cycle id stays CBOM-EX-035).
+  const wireGroup = wireComponent?.group;
+  findings.push({
+    axis: "group",
+    assetId: id,
+    ok:
+      wireGroup === undefined
+        ? dto.group === undefined
+        : dto.group === wireGroup,
+    detail:
+      wireGroup === undefined
+        ? "wire omits group — DTO must not invent"
+        : `dto=${dto.group ?? "∅"} wire=${wireGroup}`,
+  });
+  const wirePurl = wireComponent?.purl;
+  findings.push({
+    axis: "purl",
+    assetId: id,
+    ok:
+      wirePurl === undefined ? dto.purl === undefined : dto.purl === wirePurl,
+    detail:
+      wirePurl === undefined
+        ? "wire omits purl — DTO must not invent"
+        : `dto=${dto.purl ?? "∅"} wire=${wirePurl}`,
+  });
+  const wireLicenses = wireComponent?.licenses;
+  findings.push({
+    axis: "licenses",
+    assetId: id,
+    ok:
+      wireLicenses === undefined
+        ? dto.licenses === undefined
+        : JSON.stringify(dto.licenses ?? null) ===
+          JSON.stringify(wireLicenses),
+    detail:
+      wireLicenses === undefined
+        ? "wire omits licenses — DTO must not invent"
+        : `dto licenses match wire (${wireLicenses.length})`,
+  });
+
+  // CBOM-EX-049: externalRef[0] hashes/properties Wire→DTO.
+  const wireHashes = wireComponent?.externalReferences?.[0]?.hashes;
+  findings.push({
+    axis: "externalReferenceHashes",
+    assetId: id,
+    ok:
+      wireHashes === undefined
+        ? dto.externalReferenceHashes === undefined
+        : JSON.stringify(dto.externalReferenceHashes ?? null) ===
+          JSON.stringify(wireHashes),
+    detail:
+      wireHashes === undefined
+        ? "wire omits externalRef hashes — DTO must not invent"
+        : `dto hashes match wire (${wireHashes.length})`,
+  });
+  const wireRefProps = wireComponent?.externalReferences?.[0]?.properties;
+  findings.push({
+    axis: "externalReferenceProperties",
+    assetId: id,
+    ok:
+      wireRefProps === undefined
+        ? dto.externalReferenceProperties === undefined
+        : JSON.stringify(dto.externalReferenceProperties ?? null) ===
+          JSON.stringify(wireRefProps),
+    detail:
+      wireRefProps === undefined
+        ? "wire omits externalRef properties — DTO must not invent"
+        : `dto properties match wire (${wireRefProps.length})`,
   });
 
   // CBOM-EX-043: evidenceReference Wire→DTO (cycle id stays CBOM-EX-035).
