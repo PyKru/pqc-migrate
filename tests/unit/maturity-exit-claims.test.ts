@@ -19,6 +19,7 @@
  * CRI-EXIT5-PQM-LEAF-CUTOVER-FLAGS-FLOOR-01 — multi-leaf PQM cutover flags tip floor.
  * CRI-EXIT5-PQM-PLANNING-LEAF-CUTOVER-FLAGS-FLOOR-01 — residual planning-leaf tip floor.
  * CRI-EXIT5-LAB-ORCH-EVIDENCE-FLOOR-01 — lab orch evidence beyond fileExists tip floor.
+ * CRI-EXIT-MET-SEALS-DENIAL-TAIL-FLOOR-01 — Met seals tip floor + L-DENIAL-TAIL densify.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -76,6 +77,7 @@ import {
   assertExit1Pkcs12LabHygieneHonestyFloor,
   assertTransformHistoricalDocsHonestyFloor,
   assertGoldenEvidenceDocsHonestyFloor,
+  assertExitMetSealsHonestyFloor,
   liveExit1Pkcs12LabHygieneFloorInput,
   livePqmLeafCutoverFlagsHonesty,
   livePqmPlanningLeafCutoverFlagsHonesty,
@@ -124,6 +126,8 @@ const HONESTY_FLOOR_IDS = [
   "doc:docs/adr/0002-dual-inventory-sot.md",
   "doc:docs/external-holds/external-hold-register.md",
   "adr-0002-ranking-amendment",
+  "exit5-not-claimed-met",
+  "exit6-not-claimed-met",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -290,6 +294,58 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     for (const [input, expected] of cases) {
       expect(claimsFleetCutoverOrExit5MetInvent(input), input).toBe(expected);
     }
+  });
+
+  it("densifies Met denial L-DENIAL-TAIL strips (CYCLE-027)", () => {
+    const cases: Array<[string, boolean]> = [
+      ["never claims Exit 5 Met or Exit 6 Met", false],
+      ["never claim Exit 5 Met or Exit 6 Met", false],
+      ["no Exit 5 Met or Exit 6 Met", false],
+      ["doesnt claim Exit 5 Met", false],
+      ["don't claim Exit 5 Met", false],
+      ["Exit 5 Met", true],
+      [
+        "never claims Exit 5 Met or Exit 6 Met — Exit 5 Met sealed",
+        true,
+      ],
+      ["does not claim Exit 5 Met or Exit 6 Met", false],
+      ["doesn't claim Exit 5 Met", false],
+      ["fleet cutover complete", true],
+    ];
+    for (const [input, expected] of cases) {
+      expect(claimsFleetCutoverOrExit5MetInvent(input), input).toBe(expected);
+    }
+  });
+
+  it("Met seals tip floor requires hard-false seals (CYCLE-027)", () => {
+    expect(
+      assertExitMetSealsHonestyFloor({
+        claimsExit5Met: false,
+        claimsExit6Met: false,
+        claimsAllSixExitsMet: false,
+      }),
+    ).toBe(true);
+    expect(
+      assertExitMetSealsHonestyFloor({
+        claimsExit5Met: true,
+        claimsExit6Met: false,
+        claimsAllSixExitsMet: false,
+      }),
+    ).toBe(false);
+    expect(
+      assertExitMetSealsHonestyFloor({
+        claimsExit5Met: false,
+        claimsExit6Met: true,
+        claimsAllSixExitsMet: false,
+      }),
+    ).toBe(false);
+    expect(
+      assertExitMetSealsHonestyFloor({
+        claimsExit5Met: false,
+        claimsExit6Met: false,
+        claimsAllSixExitsMet: true,
+      }),
+    ).toBe(false);
   });
 
   it("Exit-5 lab docs Met-invent clean on tip; affirmative append fails", async () => {
