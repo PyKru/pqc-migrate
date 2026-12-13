@@ -17,6 +17,7 @@
  * CRI-SEALED-CUSTODY-HONESTY-FLOOR-01 — sealed custody software≠hardware tip floor.
  * CRI-SOFTHSM-HONESTY-FLOOR-01 — SoftHSM fixture honesty tip floor densify.
  * CRI-EXIT5-PQM-LEAF-CUTOVER-FLAGS-FLOOR-01 — multi-leaf PQM cutover flags tip floor.
+ * CRI-EXIT5-PQM-PLANNING-LEAF-CUTOVER-FLAGS-FLOOR-01 — residual planning-leaf tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -66,7 +67,10 @@ import {
   assertSoftHsmHonestyFloor,
   assertPqmLeafCutoverFlagsHonesty,
   assertPqmLeafCutoverFlagsHonestyFloor,
+  assertPqmPlanningLeafCutoverFlagsHonesty,
+  assertPqmPlanningLeafCutoverFlagsHonestyFloor,
   livePqmLeafCutoverFlagsHonesty,
+  livePqmPlanningLeafCutoverFlagsHonesty,
   assertPurePqDestinationHonesty,
   assertPurePqDestinationHonestyFloor,
   assertReassessEvidenceHonestyFloor,
@@ -100,6 +104,7 @@ const HONESTY_FLOOR_IDS = [
   "sealed-custody-honesty-floor",
   "exit6-softhsm-ne-hardware",
   "exit5-orch-cutover-flags-false",
+  "exit5-pqm-planning-leaf-cutover-flags-false",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -838,6 +843,36 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
       assertPqmLeafCutoverFlagsHonesty({
         ...live,
         restoreImpliesCutover: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("pqm planning-leaf cutover flags floor pins residual seals and rejects invent", () => {
+    expect(assertPqmPlanningLeafCutoverFlagsHonestyFloor()).toBe(true);
+    const live = livePqmPlanningLeafCutoverFlagsHonesty();
+    expect(assertPqmPlanningLeafCutoverFlagsHonesty(live)).toBe(true);
+    expect(
+      assertPqmPlanningLeafCutoverFlagsHonesty({
+        ...live,
+        assessmentImpliesCutover: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertPqmPlanningLeafCutoverFlagsHonesty({
+        ...live,
+        unLeaksPastHarvests: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertPqmPlanningLeafCutoverFlagsHonesty({
+        ...live,
+        typesImplyFleetOrchestration: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertPqmPlanningLeafCutoverFlagsHonesty({
+        ...live,
+        hybridRole: "production",
       }),
     ).toBe(false);
   });
