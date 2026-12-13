@@ -1,5 +1,5 @@
 /**
- * CRI-ENTERPRISE-TRANSFORM-03 — maturity-exit honesty claim verifier.
+ * CRI-ENTERPRISE-TRANSFORM-04 — maturity-exit honesty claim verifier.
  * Extends TRANSFORM-01/02 + EXIT5-LAB-ORCH-EVIDENCE-01 honesty tokens with
  * TRANSFORM-03 surfaces (expanded golden collectors, CBOM-EX-035 semantic
  * fidelity, mutate AuthorizationDecision wiring) without sealing Exit 5/6 Met.
@@ -218,6 +218,66 @@ export function assertExitMetSealsHonestyFloor(report: {
     report.claimsExit6Met === false &&
     report.claimsAllSixExitsMet === false
   );
+}
+
+/**
+ * Tip-floor: AuthorizationDecision refuse-unauthorized · exact-YES ·
+ * authorized≠production cutover · soft-token refuse.
+ * CRI-ENTERPRISE-TRANSFORM-04 WP-AUTHZ-FLOOR — densify authz-decision-ne-cutover.
+ */
+export function assertAuthzDecisionHonestyFloor(input?: {
+  softAuthorizeToken?: string;
+  inventAuthorizedImpliesCutover?: boolean;
+}): boolean {
+  try {
+    const denied = createAuthorizationDecision({
+      action: "mutate-production-crypto-state",
+      authorized: false,
+      scope: "operator_approval",
+    });
+    let refused = false;
+    try {
+      requireExplicitAuthorization(denied);
+    } catch {
+      refused = true;
+    }
+    const allowed = createAuthorizationDecision({
+      action: "mutate-production-crypto-state",
+      authorized: true,
+      scope: "operator_approval",
+    });
+    const softToken = input?.softAuthorizeToken ?? "yes";
+    const soft = resolveMutateAuthorization({
+      action: "orchestrator.execute",
+      authorizeToken: softToken,
+    });
+    let softRefused = false;
+    try {
+      requireMutateAuthorization({
+        action: "orchestrator.execute",
+        authorizeToken: "true",
+      });
+    } catch {
+      softRefused = true;
+    }
+    const yes = requireMutateAuthorization({
+      action: "orchestrator.execute",
+      authorizeToken: AUTHORIZE_MUTATE_TOKEN,
+    });
+    const inventCutover = input?.inventAuthorizedImpliesCutover === true;
+    if (inventCutover) return false;
+    return (
+      refused &&
+      soft.authorized === false &&
+      softRefused &&
+      yes.authorized === true &&
+      authorizationImpliesProductionCutover(allowed) === false &&
+      authorizationImpliesProductionCutover(denied) === false &&
+      authorizationImpliesProductionCutover(yes) === false
+    );
+  } catch {
+    return false;
+  }
 }
 
 /** Live boundary/policy seals packed into one tip floor (CYCLE-028). */
@@ -2312,10 +2372,14 @@ export type TransformHistoricalDocsFloorInput = {
   t02ReviewExists: boolean;
   t03ReadmeExists: boolean;
   t03ReviewExists: boolean;
+  t04ReadmeExists: boolean;
+  t04ReviewExists: boolean;
   t02Readme: string;
   t02Review: string;
   t03Readme: string;
   t03Review: string;
+  t04Readme: string;
+  t04Review: string;
 };
 
 function transformDocHonestyLocks(text: string): boolean {
@@ -2346,7 +2410,9 @@ function evaluateTransformHistoricalDocsHonesty(
     !input.t02ReadmeExists ||
     !input.t02ReviewExists ||
     !input.t03ReadmeExists ||
-    !input.t03ReviewExists
+    !input.t03ReviewExists ||
+    !input.t04ReadmeExists ||
+    !input.t04ReviewExists
   ) {
     return false;
   }
@@ -2355,6 +2421,8 @@ function evaluateTransformHistoricalDocsHonesty(
     input.t02Review,
     input.t03Readme,
     input.t03Review,
+    input.t04Readme,
+    input.t04Review,
   ]) {
     if (!transformDocHonestyLocks(doc)) return false;
   }
@@ -2380,21 +2448,33 @@ function liveTransformHistoricalDocsFloorInput(
     repoRoot,
     "docs/cri-enterprise-transform-03/REVIEW_MAP.md",
   );
+  const t04Readme = readRepoTextOrEmpty(
+    repoRoot,
+    "docs/cri-enterprise-transform-04/README.md",
+  );
+  const t04Review = readRepoTextOrEmpty(
+    repoRoot,
+    "docs/cri-enterprise-transform-04/REVIEW_MAP.md",
+  );
   return {
     t02ReadmeExists: t02Readme.length > 40,
     t02ReviewExists: t02Review.length > 40,
     t03ReadmeExists: t03Readme.length > 40,
     t03ReviewExists: t03Review.length > 40,
+    t04ReadmeExists: t04Readme.length > 40,
+    t04ReviewExists: t04Review.length > 40,
     t02Readme,
     t02Review,
     t03Readme,
     t03Review,
+    t04Readme,
+    t04Review,
   };
 }
 
 /**
- * Tip-floor: TRANSFORM-02/03 docs invent-clean beyond fileExists.
- * Packed under CRI-EXIT1-PKCS12-LAB-HYGIENE-FLOOR-01.
+ * Tip-floor: TRANSFORM-02/03/04 docs invent-clean beyond fileExists.
+ * Packed under CRI-EXIT1-PKCS12-LAB-HYGIENE-FLOOR-01; TRANSFORM-04 WP-DOCS-04.
  */
 export function assertTransformHistoricalDocsHonestyFloor(
   input?: Partial<TransformHistoricalDocsFloorInput> & { repoRoot?: string },
@@ -2410,6 +2490,15 @@ export function assertTransformHistoricalDocsHonestyFloor(
       ...live,
       t02ReviewExists: false,
       t02Review: "",
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateTransformHistoricalDocsHonesty({
+      ...live,
+      t04ReviewExists: false,
+      t04Review: "",
     })
   ) {
     return false;
@@ -2599,8 +2688,8 @@ export interface MaturityExitCheck {
 
 export interface MaturityExitClaimReport {
   createdAt: string;
-  /** Tip mission is TRANSFORM-03 (post-#164 comprehensive cycle). */
-  mission: "CRI-ENTERPRISE-TRANSFORM-03";
+  /** Tip mission is TRANSFORM-04 (comprehensive enterprise readiness cycle). */
+  mission: "CRI-ENTERPRISE-TRANSFORM-04";
   checks: MaturityExitCheck[];
   summary: { pass: number; fail: number; partial: number };
   /** Never true for Exits 5–6 Met seals from this verifier alone. */
@@ -3111,7 +3200,7 @@ export async function verifyMaturityExitClaims(
       reassessEvidenceMod &&
       reassessEvidenceTest &&
       CRI_REASSESS_EVIDENCE_SCHEMA_ID === "cri-reassess-ri-plan-evidence-1.0.0" &&
-      CRI_REASSESS_EVIDENCE_MISSION === "CRI-ENTERPRISE-TRANSFORM-03" &&
+      CRI_REASSESS_EVIDENCE_MISSION === "CRI-ENTERPRISE-TRANSFORM-04" &&
       reassessEvidenceFloorOk
         ? "pass"
         : "fail",
@@ -3201,61 +3290,17 @@ export async function verifyMaturityExitClaims(
       : "transform docs tip floor regression (fileExists-alone insufficient)",
   });
 
-  // Authz honesty: authorized decision never implies production cutover;
-  // exact-token soft refuse remains active.
-  let authzOk = false;
-  try {
-    const denied = createAuthorizationDecision({
-      action: "mutate-production-crypto-state",
-      authorized: false,
-      scope: "operator_approval",
-    });
-    let refused = false;
-    try {
-      requireExplicitAuthorization(denied);
-    } catch {
-      refused = true;
-    }
-    const allowed = createAuthorizationDecision({
-      action: "mutate-production-crypto-state",
-      authorized: true,
-      scope: "operator_approval",
-    });
-    const soft = resolveMutateAuthorization({
-      action: "orchestrator.execute",
-      authorizeToken: "yes",
-    });
-    let softRefused = false;
-    try {
-      requireMutateAuthorization({
-        action: "orchestrator.execute",
-        authorizeToken: "true",
-      });
-    } catch {
-      softRefused = true;
-    }
-    const yes = requireMutateAuthorization({
-      action: "orchestrator.execute",
-      authorizeToken: AUTHORIZE_MUTATE_TOKEN,
-    });
-    authzOk =
-      refused &&
-      soft.authorized === false &&
-      softRefused &&
-      yes.authorized === true &&
-      authorizationImpliesProductionCutover(allowed) === false &&
-      authorizationImpliesProductionCutover(denied) === false &&
-      authorizationImpliesProductionCutover(yes) === false;
-  } catch {
-    authzOk = false;
-  }
+  // Authz honesty tip floor (TRANSFORM-04 WP-AUTHZ-FLOOR).
+  const authzFloorOk = assertAuthzDecisionHonestyFloor();
   checks.push({
     id: "authz-decision-ne-cutover",
     exit: "cross",
     claim:
       "AuthorizationDecision refuse-unauthorized + exact-YES token + authorized≠production cutover",
-    status: authzOk ? "pass" : "fail",
-    evidence: authzOk ? "authz honesty ok" : "authz honesty failed",
+    status: authzFloorOk ? "pass" : "fail",
+    evidence: authzFloorOk
+      ? "authz decision tip floor: refuse-unauthorized · exact-YES · soft-token refuse · authorized≠cutover"
+      : "authz decision tip floor regression",
   });
 
   // G5-03: stage names like production-rollout ≠ live cutover — packed into
@@ -3337,7 +3382,7 @@ export async function verifyMaturityExitClaims(
 
   return {
     createdAt: new Date().toISOString(),
-    mission: "CRI-ENTERPRISE-TRANSFORM-03",
+    mission: "CRI-ENTERPRISE-TRANSFORM-04",
     checks,
     summary,
     ...exitMetSeals,

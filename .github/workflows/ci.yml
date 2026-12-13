@@ -154,6 +154,23 @@ jobs:
       - name: TRANSFORM-03 goldens + CBOM-EX-035 + authz mutate + verifier (non-Met)
         run: npm run test:enterprise-transform-03
 
+  # CRI-ENTERPRISE-TRANSFORM-04 — comprehensive enterprise readiness (CRCR-230).
+  # Mission bump · CBOM-EX-045 · authz tip floor · identity/provenance · Exits 5–6 Not Met.
+  enterprise-transform-04:
+    name: Enterprise transform 04 honesty spine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: TRANSFORM-04 goldens + CBOM-EX-045 + authz floor + verifier (non-Met)
+        run: npm run test:enterprise-transform-04
+      - name: Diagnose maturity-exit claims (Met hard-false)
+        run: npm run diagnose:maturity-exit-claims
+
   # CBOM-EX-037 — component description XML RT + no-invent (post-#165 micro-slice).
   cbom-ex-037:
     name: CBOM-EX-037 component description XML
@@ -265,6 +282,20 @@ jobs:
       - run: npm ci
       - name: certificateFileExtension Wire→DTO + no-invent
         run: npm run test:cbom-ex-044
+
+  # CBOM-EX-045 — externalReferences hashes/properties XML RT (cycle stays CBOM-EX-035).
+  cbom-ex-045:
+    name: CBOM-EX-045 externalRef hashes/properties XML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: externalReferences hashes/properties XML RT + no-invent
+        run: npm run test:cbom-ex-045
 
   # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
   softhsm-honesty:

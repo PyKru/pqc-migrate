@@ -38,7 +38,8 @@ This matrix records **what was checked in-repo** and what remains **NE** (not ev
 | `algorithmMeaning` / `conflicts` / `certificateSignatureAlgorithm` / `negotiatedCipher` Wire→DTO | Typed ingest + field-fidelity axes (CBOM-EX-035); no invent when absent | Bridge already emits; DTO lag closed |
 | Certificate `relatedCryptographicAssets` XML | Serialize+parse round-trip (CBOM-EX-036); no invent when absent | Complements EX-027/EX-034 related locks |
 | Component `description` XML | Serialize+parse round-trip (CBOM-EX-037); no invent when absent | Subset only — not full CycloneDX XML |
-| Component `externalReferences` XML | Serialize+parse round-trip (CBOM-EX-038); no invent when absent | type/url/comment subset; preserves ingest `evidenceReference` URL fallback after XML RT; hashes/properties on refs **NE** |
+| Component `externalReferences` XML | Serialize+parse round-trip (CBOM-EX-038); no invent when absent | type/url/comment subset; preserves ingest `evidenceReference` URL fallback after XML RT |
+| Component `externalReferences` hashes/properties XML | Serialize+parse round-trip (CBOM-EX-045); no invent when absent | hashes alg/content + properties name/value on refs; preserves EX-038 url after RT; field-fidelity cycle stays **CBOM-EX-035** |
 | Component `description` Wire→DTO | Typed ingest + field-fidelity axis (CBOM-EX-039); no invent when absent | Complements XML locks (EX-037); bridge emits `classificationReasons` joined; field-fidelity cycle stays **CBOM-EX-035** |
 | Metadata `tools` XML | Serialize+parse round-trip (CBOM-EX-040); no invent when absent | type/name/version subset; preserves ingest `toolMeta` provenance after XML RT |
 | Metadata `component` XML | Serialize+parse round-trip (CBOM-EX-041); no invent when absent | type/name/version subset; strips tools before match so nested tool components are not mistaken for root metadata.component |
