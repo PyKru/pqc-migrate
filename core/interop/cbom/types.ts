@@ -341,6 +341,12 @@ export interface CbomIngestedAsset {
    */
   certificateFormat?: string;
   /**
+   * From certificateProperties.certificateFileExtension when present
+   * (CBOM-EX-044); falls back to deprecated certificateExtension.
+   * Never invented — complements XML locks (EX-022).
+   */
+  certificateFileExtension?: string;
+  /**
    * From certificateProperties.serialNumber when present (CBOM-EX-031).
    * Certificate serial (distinct from BOM serialNumber on provenance).
    * Never invented.

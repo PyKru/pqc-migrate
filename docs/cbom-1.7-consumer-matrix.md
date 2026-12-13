@@ -44,6 +44,7 @@ This matrix records **what was checked in-repo** and what remains **NE** (not ev
 | Metadata `component` XML | Serialize+parse round-trip (CBOM-EX-041); no invent when absent | type/name/version subset; strips tools before match so nested tool components are not mistaken for root metadata.component |
 | Metadata `properties` XML | Serialize+parse round-trip (CBOM-EX-042); no invent when absent | name/value subset; strips tools+component first; locks `pqcmigrate:private-keys-included` evidence claim after XML RT |
 | Component `evidenceReference` Wire→DTO | Typed ingest + field-fidelity axis (CBOM-EX-043); no invent tls:// when omitted | Complements XML locks (EX-038); bridge emits `externalReferences[0].url` from endpoint; bom-ref fallback only when absent; field-fidelity cycle stays **CBOM-EX-035** |
+| Certificate `certificateFileExtension` Wire→DTO | Typed ingest + field-fidelity axis (CBOM-EX-044); no invent when omitted | Complements XML locks (EX-022); prefer `certificateFileExtension` over deprecated `certificateExtension`; estate export emits when source path evidences extension; field-fidelity cycle stays **CBOM-EX-035** |
 | Protocol `type` / `version` / related XML | Serialize+parse round-trip (CBOM-EX-034); no invent when absent | Complements EX-007 cipherSuites |
 | `key-wrap` primitive | Mapped when algorithm name implies wrap | Becomes `other` on 1.6 conversion (lossy) |
 
