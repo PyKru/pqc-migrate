@@ -26,6 +26,9 @@
  * CBOM-EX-040: lock serialize+parse metadata.tools.components
  * (type/name/version) — never invent when absent; preserves ingest
  * toolMeta provenance after XML RT.
+ * CBOM-EX-041: lock serialize+parse metadata.component
+ * (type/name/version) — never invent when absent; strip tools first
+ * so nested tool components are not mistaken for root metadata.component.
  */
 
 import {
@@ -584,6 +587,32 @@ function parseCryptoRefArray(protoXml: string): string[] | undefined {
 }
 
 /**
+ * CBOM-EX-041 — restore root metadata.component dropped by prior subset parse.
+ * Strips tools first so nested tools/components/component are not matched.
+ * Requires type + name; version optional. Never invent when absent.
+ */
+function parseMetadataRootComponent(
+  metadataXml: string,
+): NonNullable<CbomDocument["metadata"]["component"]> | undefined {
+  const withoutTools = metadataXml.replace(
+    /<tools\b[\s\S]*?<\/tools>/,
+    "",
+  );
+  const blocks = allBlocks(`<m>${withoutTools}</m>`, "component");
+  if (blocks.length === 0) return undefined;
+  const b = blocks[0]!;
+  const type = attr(b, "type");
+  const name = textContent(b, "name");
+  if (!type || !name) return undefined;
+  const version = textContent(b, "version");
+  return {
+    type,
+    name,
+    ...(version ? { version } : {}),
+  };
+}
+
+/**
  * CBOM-EX-040 — restore metadata.tools.components dropped by prior subset parse.
  * Scoped under tools/components only (never confuses metadata.component).
  * Requires type + name; version optional. Never invent empty tools.
@@ -850,6 +879,8 @@ export function parseCbomFromXml(xml: string): CbomDocument {
 
   // CBOM-EX-040: restore metadata.tools only when wire present — never invent.
   const tools = parseMetadataTools(metadataBlock);
+  // CBOM-EX-041: restore metadata.component only when wire present — never invent.
+  const metadataComponent = parseMetadataRootComponent(metadataBlock);
   return {
     bomFormat: CBOM_BOM_FORMAT,
     specVersion,
@@ -858,6 +889,7 @@ export function parseCbomFromXml(xml: string): CbomDocument {
     metadata: {
       timestamp,
       ...(tools ? { tools } : {}),
+      ...(metadataComponent ? { component: metadataComponent } : {}),
       properties: metaProps.length ? metaProps : undefined,
     },
     components,
