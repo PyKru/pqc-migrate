@@ -53,17 +53,42 @@ const HINTS: Array<{
   },
 ];
 
-function namesFromPackageJson(doc: unknown): string[] {
-  const out: string[] = [];
+/** Manifest-evidenced dependency identity (TRANSFORM-05 WP-DISCOVERY-08). */
+export type ManifestDepIdentity = {
+  name: string;
+  /** Declared version/range string when present — never invent. */
+  version?: string;
+};
+
+function depsFromPackageJson(doc: unknown): ManifestDepIdentity[] {
+  const out: ManifestDepIdentity[] = [];
   if (!doc || typeof doc !== "object") return out;
   const record = doc as Record<string, unknown>;
-  for (const section of ["dependencies", "devDependencies", "optionalDependencies"]) {
+  for (const section of [
+    "dependencies",
+    "devDependencies",
+    "optionalDependencies",
+  ]) {
     const value = record[section];
     if (value && typeof value === "object" && !Array.isArray(value)) {
-      out.push(...Object.keys(value as Record<string, unknown>));
+      for (const [name, ver] of Object.entries(
+        value as Record<string, unknown>,
+      )) {
+        const version =
+          typeof ver === "string" && ver.trim() ? ver.trim() : undefined;
+        out.push(version ? { name, version } : { name });
+      }
     }
   }
   return out;
+}
+
+/** Root package.json license string when present — never invent. */
+function rootLicenseFromPackageJson(doc: unknown): string | undefined {
+  if (!doc || typeof doc !== "object") return undefined;
+  const license = (doc as Record<string, unknown>).license;
+  if (typeof license === "string" && license.trim()) return license.trim();
+  return undefined;
 }
 
 function namesFromRequirements(text: string): string[] {
@@ -150,89 +175,133 @@ export const dependenciesCollector: DiscoveryCollector = {
             throw err;
           }
 
-          let names: string[] = [];
+          let deps: ManifestDepIdentity[] = [];
+          let packageDoc: unknown = null;
           if (file.endsWith("package.json")) {
-            let doc: unknown = null;
             try {
-              doc = JSON.parse(text);
+              packageDoc = JSON.parse(text);
             } catch {
-              doc = null;
+              packageDoc = null;
             }
-            names = namesFromPackageJson(doc);
+            deps = depsFromPackageJson(packageDoc);
           } else if (file.endsWith("requirements.txt")) {
-            names = namesFromRequirements(text);
+            deps = namesFromRequirements(text).map((name) => ({ name }));
           } else if (file.endsWith("pyproject.toml")) {
-            names = [...text.matchAll(/["']([A-Za-z0-9_.-]+)["']\s*[>=<]/g)].map(
-              (m) => m[1]!,
-            );
+            deps = [
+              ...text.matchAll(/["']([A-Za-z0-9_.-]+)["']\s*[>=<]/g),
+            ].map((m) => ({ name: m[1]! }));
           }
-          for (const name of names) {
+
+          const pushDepObservation = (input: {
+            name: string;
+            version?: string;
+            license?: string;
+            sourceSuffix: string;
+            hint: (typeof HINTS)[number];
+          }) => {
+            const depCal = calibrateConfidence({
+              collectorId: "dependencies",
+              observationKind: "INFERRED",
+              method: "manifest-parse",
+            });
+            const draft = applyClassification({
+              assetType: "dependency" as const,
+              algorithm: `${input.hint.algorithm}:${input.name}`,
+              algorithmFamily: familyOf(input.hint.algorithm),
+              roles: input.hint.roles,
+              sourceLocation: file,
+              discoverySources: ["dependencies"],
+              observationKind: "INFERRED" as const,
+              quantumClassification: "UNKNOWN" as const,
+              migrationPriority: 0,
+              classificationReasons: [] as string[],
+              evidence: [
+                {
+                  collectorId: "dependencies",
+                  collectorVersion: COLLECTOR_VERSION,
+                  runId: ctx.runId,
+                  observedAt: ctx.nowIso,
+                  scopeId: ctx.scope.scopeId,
+                  method: "manifest-parse",
+                  observationKind: "INFERRED",
+                  sourceReference: `${file}#${input.sourceSuffix}`,
+                  contentFingerprint: fingerprintBytes(
+                    `${file}:${input.sourceSuffix}`,
+                  ),
+                  confidence: depCal.confidence,
+                  confidenceBand: depCal.band,
+                  confidenceBasis: depCal.basis,
+                  notes: [
+                    ...confidenceNotes(depCal),
+                    input.hint.note,
+                    DEPENDENCIES_MANIFEST_ONLY_NOTE,
+                  ],
+                } satisfies DiscoveryEvidence,
+              ],
+              metadata: {
+                packageName: input.name,
+                manifestOnly: "true",
+                runtimeUseAsserted: "false",
+                // WP-DISCOVERY-08: version/license only when manifest-evidenced.
+                ...(input.version ? { packageVersion: input.version } : {}),
+                ...(input.license ? { packageLicense: input.license } : {}),
+              },
+            });
+            const asset = {
+              ...draft,
+              roles: [...draft.roles],
+              evidence: draft.evidence as DiscoveryEvidence[],
+              classificationReasons: [...draft.classificationReasons],
+              discoverySources: [...draft.discoverySources],
+            };
+            assertDependenciesHonesty({
+              observationKind: asset.observationKind,
+              metadata: asset.metadata,
+              notes: asset.evidence.flatMap((e) => e.notes ?? []),
+            });
+            const observationId = fingerprintBytes(
+              `dependencies|${file}|${input.sourceSuffix}`,
+            ).slice(0, 32);
+            observations.push({
+              observationId,
+              provisionalId: observationId.slice(0, 16),
+              asset,
+            });
+          };
+
+          for (const dep of deps) {
             for (const hint of HINTS) {
-              if (!hint.pattern.test(name)) continue;
-              const depCal = calibrateConfidence({
-                collectorId: "dependencies",
-                observationKind: "INFERRED",
-                method: "manifest-parse",
+              if (!hint.pattern.test(dep.name)) continue;
+              pushDepObservation({
+                name: dep.name,
+                version: dep.version,
+                sourceSuffix: dep.name,
+                hint,
               });
-              const draft = applyClassification({
-                assetType: "dependency" as const,
-                algorithm: `${hint.algorithm}:${name}`,
-                algorithmFamily: familyOf(hint.algorithm),
-                roles: hint.roles,
-                sourceLocation: file,
-                discoverySources: ["dependencies"],
-                observationKind: "INFERRED" as const,
-                quantumClassification: "UNKNOWN" as const,
-                migrationPriority: 0,
-                classificationReasons: [] as string[],
-                evidence: [
-                  {
-                    collectorId: "dependencies",
-                    collectorVersion: COLLECTOR_VERSION,
-                    runId: ctx.runId,
-                    observedAt: ctx.nowIso,
-                    scopeId: ctx.scope.scopeId,
-                    method: "manifest-parse",
-                    observationKind: "INFERRED",
-                    sourceReference: `${file}#${name}`,
-                    contentFingerprint: fingerprintBytes(`${file}:${name}`),
-                    confidence: depCal.confidence,
-                    confidenceBand: depCal.band,
-                    confidenceBasis: depCal.basis,
-                    notes: [
-                      ...confidenceNotes(depCal),
-                      hint.note,
-                      DEPENDENCIES_MANIFEST_ONLY_NOTE,
-                    ],
-                  } satisfies DiscoveryEvidence,
-                ],
-                metadata: {
-                  packageName: name,
-                  manifestOnly: "true",
-                  runtimeUseAsserted: "false",
-                },
-              });
-              const observationId = fingerprintBytes(
-                `dependencies|${file}|${name}`,
-              ).slice(0, 32);
-              const asset = {
-                ...draft,
-                roles: [...draft.roles],
-                evidence: draft.evidence as DiscoveryEvidence[],
-                classificationReasons: [...draft.classificationReasons],
-                discoverySources: [...draft.discoverySources],
-              };
-              // L-DEPS-INVENT-SOT: fail-closed invent assert at emission.
-              assertDependenciesHonesty({
-                observationKind: asset.observationKind,
-                metadata: asset.metadata,
-                notes: asset.evidence.flatMap((e) => e.notes ?? []),
-              });
-              observations.push({
-                observationId,
-                provisionalId: observationId.slice(0, 16),
-                asset,
-              });
+            }
+          }
+
+          // Self-package: root name/version/license when name matches a hint.
+          if (packageDoc && typeof packageDoc === "object") {
+            const record = packageDoc as Record<string, unknown>;
+            const selfName =
+              typeof record.name === "string" ? record.name.trim() : "";
+            const selfVersion =
+              typeof record.version === "string" && record.version.trim()
+                ? record.version.trim()
+                : undefined;
+            const selfLicense = rootLicenseFromPackageJson(packageDoc);
+            if (selfName) {
+              for (const hint of HINTS) {
+                if (!hint.pattern.test(selfName)) continue;
+                pushDepObservation({
+                  name: selfName,
+                  version: selfVersion,
+                  license: selfLicense,
+                  sourceSuffix: `self:${selfName}`,
+                  hint,
+                });
+              }
             }
           }
         } catch (err) {

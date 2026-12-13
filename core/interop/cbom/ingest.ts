@@ -293,6 +293,41 @@ function normalizeCryptoComponent(
   const negotiatedCipher = p.get("pqcmigrate:negotiatedCipher");
   // CBOM-EX-039: component.description Wire→DTO — never invent.
   const description = component.description;
+  // CBOM-EX-050: group/purl/licenses Wire→DTO — never invent.
+  const group = component.group?.trim() || undefined;
+  const purl = component.purl?.trim() || undefined;
+  const licenses = component.licenses?.length
+    ? component.licenses
+        .map((lic) => ({
+          ...(lic.id?.trim() ? { id: lic.id.trim() } : {}),
+          ...(lic.name?.trim() ? { name: lic.name.trim() } : {}),
+          ...(lic.expression?.trim()
+            ? { expression: lic.expression.trim() }
+            : {}),
+        }))
+        .filter((lic) => Boolean(lic.id || lic.name || lic.expression))
+    : undefined;
+  // CBOM-EX-047: supplier on wire → DTO when present — never invent.
+  const supplier =
+    component.supplier &&
+    (component.supplier.name?.trim() || component.supplier.url?.trim())
+      ? {
+          ...(component.supplier.name?.trim()
+            ? { name: component.supplier.name.trim() }
+            : {}),
+          ...(component.supplier.url?.trim()
+            ? { url: component.supplier.url.trim() }
+            : {}),
+        }
+      : undefined;
+  // CBOM-EX-049: first externalRef hashes/properties Wire→DTO — never invent.
+  const firstRef = component.externalReferences?.[0];
+  const externalReferenceHashes = firstRef?.hashes?.length
+    ? firstRef.hashes.map((h) => ({ alg: h.alg, content: h.content }))
+    : undefined;
+  const externalReferenceProperties = firstRef?.properties?.length
+    ? firstRef.properties.map((p) => ({ name: p.name, value: p.value }))
+    : undefined;
 
   return {
     id,
@@ -363,6 +398,12 @@ function normalizeCryptoComponent(
       : {}),
     ...(negotiatedCipher ? { negotiatedCipher } : {}),
     ...(description ? { description } : {}),
+    ...(group ? { group } : {}),
+    ...(purl ? { purl } : {}),
+    ...(licenses?.length ? { licenses } : {}),
+    ...(supplier ? { supplier } : {}),
+    ...(externalReferenceHashes ? { externalReferenceHashes } : {}),
+    ...(externalReferenceProperties ? { externalReferenceProperties } : {}),
   };
 }
 

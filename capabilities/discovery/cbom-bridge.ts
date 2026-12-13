@@ -306,12 +306,27 @@ function assetToComponent(
     };
   }
 
+  // TRANSFORM-05 WP-DISCOVERY-08: purl/version/licenses only when
+  // manifest-evidenced on the inventory asset — never invent from alg names.
+  const packageName = asset.metadata?.packageName?.trim();
+  const packageVersion = asset.metadata?.packageVersion?.trim();
+  const packageLicense = asset.metadata?.packageLicense?.trim();
+  const purl = packageName
+    ? npmPackageUrl(packageName, packageVersion)
+    : undefined;
+  const licenses = packageLicense
+    ? licenseChoicesFromManifest(packageLicense)
+    : undefined;
+
   return {
     component: {
       type: "cryptographic-asset",
       "bom-ref": bomRef,
       name: asset.negotiatedKeyExchange ?? asset.algorithm ?? asset.assetType,
       description: asset.classificationReasons.join("; ") || undefined,
+      ...(packageVersion ? { version: packageVersion } : {}),
+      ...(purl ? { purl } : {}),
+      ...(licenses ? { licenses } : {}),
       cryptoProperties,
       properties: props,
       externalReferences: asset.endpoint
@@ -326,6 +341,40 @@ function assetToComponent(
     },
     signatureAlgorithmRef,
   };
+}
+
+/** Build pkg:npm purl from evidenced name (+ optional version). Never invent. */
+function npmPackageUrl(name: string, version?: string): string {
+  let pathPart: string;
+  if (name.startsWith("@")) {
+    const slash = name.indexOf("/");
+    if (slash > 1) {
+      const scope = name.slice(0, slash);
+      const pkg = name.slice(slash + 1);
+      pathPart = `${encodeURIComponent(scope)}/${encodeURIComponent(pkg)}`;
+    } else {
+      pathPart = encodeURIComponent(name);
+    }
+  } else {
+    pathPart = encodeURIComponent(name);
+  }
+  return version
+    ? `pkg:npm/${pathPart}@${encodeURIComponent(version)}`
+    : `pkg:npm/${pathPart}`;
+}
+
+/**
+ * Map a manifest license string to CycloneDX licenseChoice subset.
+ * Simple SPDX tokens → id; compound expressions → expression. Never invent.
+ */
+function licenseChoicesFromManifest(
+  license: string,
+): NonNullable<CbomComponent["licenses"]> {
+  const trimmed = license.trim();
+  if (/(\sOR\s|\sAND\s|\sWITH\s)/i.test(trimmed) || trimmed.includes("(")) {
+    return [{ expression: trimmed }];
+  }
+  return [{ id: trimmed }];
 }
 
 function uuidFromSeed(seed: string): string {

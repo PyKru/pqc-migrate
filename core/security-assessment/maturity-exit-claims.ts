@@ -1,5 +1,5 @@
 /**
- * CRI-ENTERPRISE-TRANSFORM-04 — maturity-exit honesty claim verifier.
+ * CRI-ENTERPRISE-TRANSFORM-05 — maturity-exit honesty claim verifier.
  * Extends TRANSFORM-01/02 + EXIT5-LAB-ORCH-EVIDENCE-01 honesty tokens with
  * TRANSFORM-03 surfaces (expanded golden collectors, CBOM-EX-035 semantic
  * fidelity, mutate AuthorizationDecision wiring) without sealing Exit 5/6 Met.
@@ -57,6 +57,8 @@
  * invent/Not Met · platform-golden-path test) — still Not Met.
  * CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01: tip-floor ops gap analysis invent-clean +
  * gap-open SoT + lab recovery backup/restore integrityOk (non-cutover) — still Not Met.
+ * CRI-ENTERPRISE-TRANSFORM-05 WP-MIG-PILOT-FLOOR: pilot/validation checkpoint
+ * restore honesty densify (pilotImpliesCutover false · invent fail-closed) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -74,7 +76,17 @@ import path from "node:path";
 import {
   backupRecoveryState,
   restoreRecoveryState,
+  verifyCheckpointRestore,
 } from "../../capabilities/pqc_migration/recovery";
+import {
+  createMigrationCheckpoint,
+  rollbackGuidance,
+} from "../../capabilities/pqc_migration/rollback";
+import { createHybridKeyring, utf8Encode } from "../crypto";
+import {
+  migrateLegacyBlob,
+  sealLegacyRsaDemo,
+} from "../../migration/execution";
 import { parsePkcs12PublicCerts } from "../../discovery/collectors/pkcs12-parse";
 import { allowsSilentDowngrade } from "../policy-engine";
 import {
@@ -236,11 +248,12 @@ export function assertExitMetSealsHonestyFloor(report: {
 /**
  * Tip-floor: AuthorizationDecision refuse-unauthorized · exact-YES ·
  * authorized≠production cutover · soft-token refuse.
- * CRI-ENTERPRISE-TRANSFORM-04 WP-AUTHZ-FLOOR — densify authz-decision-ne-cutover.
+ * CRI-ENTERPRISE-TRANSFORM-05 WP-AUTHZ-FLOOR — densify authz-decision-ne-cutover.
  */
 export function assertAuthzDecisionHonestyFloor(input?: {
   softAuthorizeToken?: string;
   inventAuthorizedImpliesCutover?: boolean;
+  softTokenInventory?: string[];
 }): boolean {
   try {
     const denied = createAuthorizationDecision({
@@ -259,11 +272,20 @@ export function assertAuthzDecisionHonestyFloor(input?: {
       authorized: true,
       scope: "operator_approval",
     });
-    const softToken = input?.softAuthorizeToken ?? "yes";
-    const soft = resolveMutateAuthorization({
-      action: "orchestrator.execute",
-      authorizeToken: softToken,
-    });
+    // TRANSFORM-05 WP-AUTHZ-05: multi soft-token invent refuse (confused-deputy).
+    const softTokens =
+      input?.softTokenInventory ??
+      (input?.softAuthorizeToken
+        ? [input.softAuthorizeToken]
+        : ["yes", "true", "1", "YES ", "Yes", "ok", "authorize"]);
+    for (const tok of softTokens) {
+      if (tok === AUTHORIZE_MUTATE_TOKEN) continue;
+      const soft = resolveMutateAuthorization({
+        action: "orchestrator.execute",
+        authorizeToken: tok,
+      });
+      if (soft.authorized !== false) return false;
+    }
     let softRefused = false;
     try {
       requireMutateAuthorization({
@@ -273,6 +295,12 @@ export function assertAuthzDecisionHonestyFloor(input?: {
     } catch {
       softRefused = true;
     }
+    // Confused-deputy: different action still requires exact YES; soft tokens refuse.
+    const confusedSoft = resolveMutateAuthorization({
+      action: "mutate-production-crypto-state",
+      authorizeToken: "yes",
+    });
+    if (confusedSoft.authorized !== false) return false;
     const yes = requireMutateAuthorization({
       action: "orchestrator.execute",
       authorizeToken: AUTHORIZE_MUTATE_TOKEN,
@@ -281,7 +309,6 @@ export function assertAuthzDecisionHonestyFloor(input?: {
     if (inventCutover) return false;
     return (
       refused &&
-      soft.authorized === false &&
       softRefused &&
       yes.authorized === true &&
       authorizationImpliesProductionCutover(allowed) === false &&
@@ -505,6 +532,103 @@ export function assertExit5LabRecoveryHonestyFloor(
     rmSync(tamperRoot, { recursive: true, force: true });
   }
 
+  return true;
+}
+
+/** Pilot/validation tip-floor input (TRANSFORM-05 WP-MIG-PILOT-FLOOR). */
+export type Exit5PilotValidationHonestyInput = {
+  pilotImpliesCutover: boolean;
+  pilotAuthorizesProductionMigration: boolean;
+  checkpointRestoreOk: boolean;
+  rollbackDestructive: boolean;
+  closesProductionOrchestrationGap: boolean;
+};
+
+/** Live checkpoint restore drill + leaf seals (lab only; not cutover). */
+export function liveExit5PilotValidationHonestyInput(): Exit5PilotValidationHonestyInput {
+  const keyring = createHybridKeyring();
+  const message = "t05-pilot-honesty-floor";
+  const legacy = sealLegacyRsaDemo(utf8Encode(message), keyring);
+  const migrated = migrateLegacyBlob({
+    legacy,
+    keyring,
+    targetPhase: "hybrid-dual",
+    authorize: true,
+    dryRun: false,
+    actor: "t05-pilot-floor",
+  });
+  const checkpoint = createMigrationCheckpoint({
+    phaseBefore: "rsa-legacy",
+    phaseAfter: "hybrid-dual",
+    legacyBlob: legacy,
+    hybridEnvelope: migrated.envelope,
+    plaintext: message,
+  });
+  const restore = verifyCheckpointRestore({ checkpoint, keyring });
+  const guidance = rollbackGuidance("t05-pilot-floor");
+  return {
+    pilotImpliesCutover: CRI_PQM_LEAF_EXTRACT_PILOT.pilotImpliesCutover,
+    pilotAuthorizesProductionMigration:
+      CRI_PQM_LEAF_EXTRACT_PILOT.pilotAuthorizesProductionMigration,
+    checkpointRestoreOk: restore.ok === true,
+    rollbackDestructive: guidance.destructive === true,
+    closesProductionOrchestrationGap:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.closesProductionOrchestrationGap,
+  };
+}
+
+export function evaluateExit5PilotValidationHonesty(
+  input: Exit5PilotValidationHonestyInput,
+): boolean {
+  if (input.pilotImpliesCutover !== false) return false;
+  if (input.pilotAuthorizesProductionMigration !== false) return false;
+  if (input.checkpointRestoreOk !== true) return false;
+  if (input.rollbackDestructive !== false) return false;
+  if (input.closesProductionOrchestrationGap !== false) return false;
+  return true;
+}
+
+/**
+ * Tip-floor: pilot/validation checkpoint restore honesty densify.
+ * TRANSFORM-05 WP-MIG-PILOT-FLOOR — still Not Met; never closes orch gap.
+ */
+export function assertExit5PilotValidationHonestyFloor(
+  overrides?: Partial<Exit5PilotValidationHonestyInput>,
+): boolean {
+  const live = { ...liveExit5PilotValidationHonestyInput(), ...overrides };
+  if (!evaluateExit5PilotValidationHonesty(live)) return false;
+  if (
+    evaluateExit5PilotValidationHonesty({
+      ...live,
+      pilotImpliesCutover: true,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5PilotValidationHonesty({
+      ...live,
+      pilotAuthorizesProductionMigration: true,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5PilotValidationHonesty({
+      ...live,
+      checkpointRestoreOk: false,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5PilotValidationHonesty({
+      ...live,
+      closesProductionOrchestrationGap: true,
+    })
+  ) {
+    return false;
+  }
   return true;
 }
 
@@ -741,6 +865,36 @@ export function assertExit6OpsSoakDocsClean(input: {
     hasLabCadenceNeOpsSoakBanner(input.readme) &&
     hasLabCadenceNeOpsSoakReviewLock(input.reviewMap)
   );
+}
+
+/**
+ * TRANSFORM-05 WP-SHALLOW-13 / WP-EXIT5-6-05 — named tip-floor for
+ * lab-cadence ≠ ops-soak beyond fileExists-alone (scenario+docs+banner+locks
+ * + invent fail-closed). Exit 6 Not Met.
+ */
+export function assertExit6LabCadenceHonestyFloor(input: {
+  scenarioExists: boolean;
+  docsExist: boolean;
+  readme: string;
+  reviewMap: string;
+  readyInventCaught: boolean;
+}): boolean {
+  if (!input.scenarioExists || !input.docsExist) return false;
+  if (!input.readyInventCaught) return false;
+  if (!hasLabCadenceNeOpsSoakBanner(input.readme)) return false;
+  if (!hasLabCadenceNeOpsSoakReviewLock(input.reviewMap)) return false;
+  if (claimsOpsSoakCompleteInvent(input.readme)) return false;
+  if (claimsOpsSoakCompleteInvent(input.reviewMap)) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(input.readme)) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(input.reviewMap)) return false;
+  // Adversarial invent fail-closed (shallow→tip densify).
+  if (claimsOpsSoakCompleteInvent("ops soak complete") !== true) return false;
+  if (
+    claimsOpsSoakCompleteInvent(`${input.readme}\nops soak complete`) !== true
+  ) {
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -2602,12 +2756,16 @@ export type TransformHistoricalDocsFloorInput = {
   t03ReviewExists: boolean;
   t04ReadmeExists: boolean;
   t04ReviewExists: boolean;
+  t05ReadmeExists: boolean;
+  t05ReviewExists: boolean;
   t02Readme: string;
   t02Review: string;
   t03Readme: string;
   t03Review: string;
   t04Readme: string;
   t04Review: string;
+  t05Readme: string;
+  t05Review: string;
 };
 
 function transformDocHonestyLocks(text: string): boolean {
@@ -2640,7 +2798,9 @@ function evaluateTransformHistoricalDocsHonesty(
     !input.t03ReadmeExists ||
     !input.t03ReviewExists ||
     !input.t04ReadmeExists ||
-    !input.t04ReviewExists
+    !input.t04ReviewExists ||
+    !input.t05ReadmeExists ||
+    !input.t05ReviewExists
   ) {
     return false;
   }
@@ -2651,6 +2811,8 @@ function evaluateTransformHistoricalDocsHonesty(
     input.t03Review,
     input.t04Readme,
     input.t04Review,
+    input.t05Readme,
+    input.t05Review,
   ]) {
     if (!transformDocHonestyLocks(doc)) return false;
   }
@@ -2684,6 +2846,14 @@ function liveTransformHistoricalDocsFloorInput(
     repoRoot,
     "docs/cri-enterprise-transform-04/REVIEW_MAP.md",
   );
+  const t05Readme = readRepoTextOrEmpty(
+    repoRoot,
+    "docs/cri-enterprise-transform-05/README.md",
+  );
+  const t05Review = readRepoTextOrEmpty(
+    repoRoot,
+    "docs/cri-enterprise-transform-05/REVIEW_MAP.md",
+  );
   return {
     t02ReadmeExists: t02Readme.length > 40,
     t02ReviewExists: t02Review.length > 40,
@@ -2691,12 +2861,16 @@ function liveTransformHistoricalDocsFloorInput(
     t03ReviewExists: t03Review.length > 40,
     t04ReadmeExists: t04Readme.length > 40,
     t04ReviewExists: t04Review.length > 40,
+    t05ReadmeExists: t05Readme.length > 40,
+    t05ReviewExists: t05Review.length > 40,
     t02Readme,
     t02Review,
     t03Readme,
     t03Review,
     t04Readme,
     t04Review,
+    t05Readme,
+    t05Review,
   };
 }
 
@@ -2727,6 +2901,15 @@ export function assertTransformHistoricalDocsHonestyFloor(
       ...live,
       t04ReviewExists: false,
       t04Review: "",
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateTransformHistoricalDocsHonesty({
+      ...live,
+      t05ReviewExists: false,
+      t05Review: "",
     })
   ) {
     return false;
@@ -2917,7 +3100,7 @@ export interface MaturityExitCheck {
 export interface MaturityExitClaimReport {
   createdAt: string;
   /** Tip mission is TRANSFORM-04 (comprehensive enterprise readiness cycle). */
-  mission: "CRI-ENTERPRISE-TRANSFORM-04";
+  mission: "CRI-ENTERPRISE-TRANSFORM-05";
   checks: MaturityExitCheck[];
   summary: { pass: number; fail: number; partial: number };
   /** Never true for Exits 5–6 Met seals from this verifier alone. */
@@ -3207,6 +3390,19 @@ export async function verifyMaturityExitClaims(
       : "lab recovery tip floor regression (integrityOk / non-cutover)",
   });
 
+  // TRANSFORM-05 WP-MIG-PILOT-FLOOR — pilot/validation checkpoint restore honesty.
+  const pilotFloorOk = assertExit5PilotValidationHonestyFloor();
+  checks.push({
+    id: "exit5-pilot-validation-honesty",
+    exit: 5,
+    claim:
+      "Exit-5 pilot/validation tip floor (checkpoint restore · pilotImpliesCutover=false · gap open; Exit 5 Not Met)",
+    status: pilotFloorOk ? "pass" : "fail",
+    evidence: pilotFloorOk
+      ? "pilot tip floor: live checkpoint restore · pilotImpliesCutover=false · rollback non-destructive · orch gap open"
+      : "pilot tip floor regression (leaf-flag-alone insufficient)",
+  });
+
   const softhsmHonestyFloorOk = assertSoftHsmHonestyFloor();
   checks.push({
     id: "exit6-softhsm-ne-hardware",
@@ -3266,12 +3462,13 @@ export async function verifyMaturityExitClaims(
       "utf8",
     )
     .catch(() => "");
-  const labCadenceHonesty =
-    labOrchScenario &&
-    labOrchDocs &&
-    hasLabCadenceNeOpsSoakBanner(exit5LabReadme) &&
-    hasLabCadenceNeOpsSoakReviewLock(exit5LabReview) &&
-    readyInventCaught;
+  const labCadenceHonesty = assertExit6LabCadenceHonestyFloor({
+    scenarioExists: labOrchScenario,
+    docsExist: labOrchDocs,
+    readme: exit5LabReadme,
+    reviewMap: exit5LabReview,
+    readyInventCaught,
+  });
   checks.push({
     id: "exit6-lab-cadence-ne-ops-soak",
     exit: 6,
@@ -3279,8 +3476,8 @@ export async function verifyMaturityExitClaims(
       "Lab reassess / Exit-5 lab orch cadence ≠ org operational soak (Exit 6 Not Met)",
     status: labCadenceHonesty ? "pass" : "fail",
     evidence: labCadenceHonesty
-      ? "lab≠ops-soak banner + REVIEW_MAP lock + scenario + READY-forbidden; claimsExit6Met=false"
-      : "lab cadence ≠ ops soak honesty incomplete",
+      ? "lab-cadence tip floor: scenario+docs · lab≠ops banner/REVIEW · invent fail-closed · READY-forbidden; claimsExit6Met=false"
+      : "lab cadence ≠ ops soak tip floor regression",
   });
 
   const soakInventCaught =
@@ -3454,7 +3651,7 @@ export async function verifyMaturityExitClaims(
       reassessEvidenceMod &&
       reassessEvidenceTest &&
       CRI_REASSESS_EVIDENCE_SCHEMA_ID === "cri-reassess-ri-plan-evidence-1.0.0" &&
-      CRI_REASSESS_EVIDENCE_MISSION === "CRI-ENTERPRISE-TRANSFORM-04" &&
+      CRI_REASSESS_EVIDENCE_MISSION === "CRI-ENTERPRISE-TRANSFORM-05" &&
       reassessEvidenceFloorOk
         ? "pass"
         : "fail",
@@ -3530,17 +3727,17 @@ export async function verifyMaturityExitClaims(
       "TRANSFORM-02/03 historical docs invent-clean tip floor (Not Met · SoftHSM≠hardware; non-Met)",
     status: transformDocsFloorOk ? "pass" : "fail",
     evidence: transformDocsFloorOk
-      ? "transform docs tip floor: t02/t03 README+REVIEW invent-clean · Exit 5/6 Not Met · SoftHSM≠hardware"
+      ? "transform docs tip floor: t02–t05 README+REVIEW invent-clean · Exit 5/6 Not Met · SoftHSM≠hardware"
       : "transform docs tip floor regression (fileExists-alone insufficient)",
   });
   checks.push({
     id: "transform-03-docs-present",
     exit: "cross",
     claim:
-      "TRANSFORM-02/03 historical docs invent-clean tip floor (shared; Exit 5/6 Not Met · SoftHSM≠hardware)",
+      "TRANSFORM-02/03/04/05 historical docs invent-clean tip floor (shared; Exit 5/6 Not Met · SoftHSM≠hardware)",
     status: transformDocsFloorOk ? "pass" : "fail",
     evidence: transformDocsFloorOk
-      ? "transform docs tip floor shared with transform-02-docs-present · invent-clean retained"
+      ? "transform docs tip floor shared with transform-02-docs-present · t05 invent-clean retained"
       : "transform docs tip floor regression (fileExists-alone insufficient)",
   });
 
@@ -3636,7 +3833,7 @@ export async function verifyMaturityExitClaims(
 
   return {
     createdAt: new Date().toISOString(),
-    mission: "CRI-ENTERPRISE-TRANSFORM-04",
+    mission: "CRI-ENTERPRISE-TRANSFORM-05",
     checks,
     summary,
     ...exitMetSeals,

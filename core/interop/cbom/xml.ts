@@ -36,6 +36,11 @@
  * CBOM-EX-046: lock serialize+parse component group / purl / licenses
  * (SPDX id|name subset) — never invent when absent; strip licenses before
  * name/group/purl so nested license name/id are not mistaken for identity.
+ * CBOM-EX-047: lock serialize+parse component supplier (name/url subset).
+ * CBOM-EX-048: lock serialize+parse license expression under licenses.
+ * CBOM-EX-050: whitespace-only omit hygiene for group/purl on emit.
+ * TRANSFORM-05 WP-CBOM-CPE: lock serialize+parse component cpe / swid subset
+ * (never invent CPE from algorithm names; omit when absent).
  */
 
 import {
@@ -46,7 +51,9 @@ import {
   type CbomComponent,
   type CbomDocument,
   type CbomLicenseChoice,
+  type CbomOrganizationalEntity,
   type CbomProperty,
+  type CbomSwidTag,
   type CbomRelatedCryptographicAsset,
   type CbomSpecVersion,
   type CbomValidationIssue,
@@ -119,8 +126,8 @@ function hashesXml(
 }
 
 /**
- * CBOM-EX-046 — licenses (SPDX id and/or name subset). Never invent.
- * Skip empty choices; omit whole block if none. Expression-only deferred.
+ * CBOM-EX-046/048 — licenses (SPDX id and/or name and/or expression).
+ * Never invent. Skip empty/whitespace choices; omit whole block if none.
  */
 function licensesXml(
   licenses: CbomLicenseChoice[] | undefined,
@@ -128,9 +135,17 @@ function licensesXml(
   if (!licenses?.length) return "";
   const inner = licenses
     .map((lic) => {
+      // CBOM-EX-048: expression is a sibling choice under <licenses>, not
+      // nested inside <license>.
+      const expression = lic.expression?.trim();
+      if (expression) {
+        return el("expression", {}, esc(expression));
+      }
       const parts: string[] = [];
-      if (lic.id) parts.push(el("id", {}, esc(lic.id)));
-      if (lic.name) parts.push(el("name", {}, esc(lic.name)));
+      const id = lic.id?.trim();
+      const name = lic.name?.trim();
+      if (id) parts.push(el("id", {}, esc(id)));
+      if (name) parts.push(el("name", {}, esc(name)));
       if (!parts.length) return "";
       return el("license", {}, parts.join(""));
     })
@@ -138,6 +153,23 @@ function licensesXml(
     .join("");
   if (!inner) return "";
   return el("licenses", {}, inner);
+}
+
+/**
+ * CBOM-EX-047 — supplier organizationalEntity subset (name + optional url).
+ * Never invent. Omit whitespace-only name/url.
+ */
+function supplierXml(
+  supplier: CbomOrganizationalEntity | undefined,
+): string {
+  if (!supplier) return "";
+  const parts: string[] = [];
+  const name = supplier.name?.trim();
+  const url = supplier.url?.trim();
+  if (name) parts.push(el("name", {}, esc(name)));
+  if (url) parts.push(el("url", {}, esc(url)));
+  if (!parts.length) return "";
+  return el("supplier", {}, parts.join(""));
 }
 
 /**
@@ -339,9 +371,13 @@ function protocolPropsXml(
 
 function componentXml(component: CbomComponent): string {
   const parts: string[] = [];
-  // CBOM-EX-046: emit group only when present — never invent empty string.
-  if (component.group) {
-    parts.push(el("group", {}, esc(component.group)));
+  // CBOM-EX-047: emit supplier only when present — never invent.
+  const supplierBlock = supplierXml(component.supplier);
+  if (supplierBlock) parts.push(supplierBlock);
+  // CBOM-EX-046/050: emit group only when non-whitespace — never invent.
+  const groupTrimmed = component.group?.trim();
+  if (groupTrimmed) {
+    parts.push(el("group", {}, esc(groupTrimmed)));
   }
   parts.push(el("name", {}, esc(component.name)));
   if (component.version) parts.push(el("version", {}, esc(component.version)));
@@ -349,13 +385,21 @@ function componentXml(component: CbomComponent): string {
   if (component.description) {
     parts.push(el("description", {}, esc(component.description)));
   }
-  // CBOM-EX-046: emit licenses only when present — never invent empty array.
+  // CBOM-EX-046/048: emit licenses only when present — never invent empty array.
   const licensesBlock = licensesXml(component.licenses);
   if (licensesBlock) parts.push(licensesBlock);
-  // CBOM-EX-046: emit purl only when present — never invent empty string.
-  if (component.purl) {
-    parts.push(el("purl", {}, esc(component.purl)));
+  // CBOM-EX-046/050: emit purl only when non-whitespace — never invent.
+  const purlTrimmed = component.purl?.trim();
+  if (purlTrimmed) {
+    parts.push(el("purl", {}, esc(purlTrimmed)));
   }
+  // TRANSFORM-05 WP-CBOM-CPE: emit cpe/swid only when present — never invent.
+  const cpeTrimmed = component.cpe?.trim();
+  if (cpeTrimmed) {
+    parts.push(el("cpe", {}, esc(cpeTrimmed)));
+  }
+  const swidBlock = swidXml(component.swid);
+  if (swidBlock) parts.push(swidBlock);
   if (component.cryptoProperties) {
     const cp = component.cryptoProperties;
     const cryptoParts: string[] = [
@@ -751,14 +795,16 @@ function parseHashes(
 }
 
 /**
- * CBOM-EX-046 — restore component licenses (id and/or name). Never invent [].
+ * CBOM-EX-046/048 — restore component licenses (id/name and/or expression).
+ * Never invent [].
  */
 function parseLicenses(
   componentXml: string,
 ): CbomLicenseChoice[] | undefined {
   const container = textContent(componentXml, "licenses");
   if (!container) return undefined;
-  const licenses = allBlocks(`<l>${container}</l>`, "license")
+  const wrapped = `<l>${container}</l>`;
+  const fromLicense = allBlocks(wrapped, "license")
     .map((b) => {
       const id = textContent(b, "id");
       const name = textContent(b, "name");
@@ -769,7 +815,75 @@ function parseLicenses(
       };
     })
     .filter((lic): lic is CbomLicenseChoice => lic !== null);
+  // CBOM-EX-048: expression siblings under licenses.
+  const fromExpression: CbomLicenseChoice[] = [];
+  for (const b of allBlocks(wrapped, "expression")) {
+    const expression = b
+      .replace(/<expression\b[^>]*>/, "")
+      .replace(/<\/expression>/, "")
+      .trim();
+    if (!expression) continue;
+    fromExpression.push({ expression: decodeXml(expression) });
+  }
+  const licenses = [...fromLicense, ...fromExpression];
   return licenses.length > 0 ? licenses : undefined;
+}
+
+/**
+ * TRANSFORM-05 WP-CBOM-CPE — SWID tag subset emit (tagId+name required).
+ * Never invent empty tags.
+ */
+function swidXml(swid: CbomSwidTag | undefined): string {
+  if (!swid) return "";
+  const tagId = swid.tagId?.trim();
+  const name = swid.name?.trim();
+  if (!tagId || !name) return "";
+  const attrs: Record<string, string> = { tagId, name };
+  const version = swid.version?.trim();
+  if (version) attrs.version = version;
+  return el("swid", attrs, "");
+}
+
+/**
+ * TRANSFORM-05 WP-CBOM-CPE — restore cpe string. Never invent.
+ */
+function parseCpe(componentXml: string): string | undefined {
+  const cpe = textContent(componentXml, "cpe")?.trim();
+  return cpe || undefined;
+}
+
+/**
+ * TRANSFORM-05 WP-CBOM-CPE — restore swid tagId+name (+ optional version).
+ */
+function parseSwid(componentXml: string): CbomSwidTag | undefined {
+  const match = componentXml.match(/<swid\b[^>]*\/?>/);
+  if (!match) return undefined;
+  const tag = match[0]!;
+  const tagId = attr(tag, "tagId")?.trim();
+  const name = attr(tag, "name")?.trim();
+  const version = attr(tag, "version")?.trim();
+  if (!tagId || !name) return undefined;
+  return version
+    ? { tagId, name, version }
+    : { tagId, name };
+}
+
+/**
+ * CBOM-EX-047 — restore component supplier (name + optional url). Never invent.
+ */
+function parseSupplier(
+  componentXml: string,
+): CbomOrganizationalEntity | undefined {
+  const container = textContent(componentXml, "supplier");
+  if (!container) return undefined;
+  const wrapped = `<s>${container}</s>`;
+  const name = textContent(wrapped, "name");
+  const url = textContent(wrapped, "url");
+  if (!name && !url) return undefined;
+  return {
+    ...(name ? { name } : {}),
+    ...(url ? { url } : {}),
+  };
 }
 
 /**
@@ -852,16 +966,20 @@ export function parseCbomFromXml(xml: string): CbomDocument {
   const components: CbomComponent[] = componentBlocks.map((block) => {
     const type = attr(block, "type") ?? "cryptographic-asset";
     const bomRef = attr(block, "bom-ref") ?? "";
-    // CBOM-EX-046: strip licenses (+ crypto) before identity fields so nested
-    // license <name>/<id> are not mistaken for component name/group/purl.
+    // CBOM-EX-046/047: strip licenses + supplier (+ crypto) before identity
+    // fields so nested <name> tags are not mistaken for component name/group.
     const withoutLicensesOrCrypto = block
       .replace(/<licenses\b[\s\S]*?<\/licenses>/, "")
+      .replace(/<supplier\b[\s\S]*?<\/supplier>/, "")
       .replace(/<cryptoProperties\b[\s\S]*?<\/cryptoProperties>/, "");
     const name = textContent(withoutLicensesOrCrypto, "name") ?? "";
     const description = textContent(withoutLicensesOrCrypto, "description");
     const group = textContent(withoutLicensesOrCrypto, "group");
     const purl = textContent(withoutLicensesOrCrypto, "purl");
     const licenses = parseLicenses(block);
+    const supplier = parseSupplier(block);
+    const cpe = parseCpe(withoutLicensesOrCrypto);
+    const swid = parseSwid(withoutLicensesOrCrypto);
     const cryptoBlock = textContent(block, "cryptoProperties");
     let cryptoProperties: CbomComponent["cryptoProperties"];
     if (cryptoBlock) {
@@ -1003,10 +1121,13 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       ...(version ? { version } : {}),
       // CBOM-EX-037: restore description only when wire present — never invent.
       ...(description ? { description } : {}),
-      // CBOM-EX-046: restore group/purl/licenses only when wire present — never invent.
+      // CBOM-EX-046/047: restore group/purl/licenses/supplier only when wire present.
       ...(group ? { group } : {}),
       ...(purl ? { purl } : {}),
       ...(licenses ? { licenses } : {}),
+      ...(supplier ? { supplier } : {}),
+      ...(cpe ? { cpe } : {}),
+      ...(swid ? { swid } : {}),
       cryptoProperties,
       properties: propsSection ? parseProperties(propsSection) : undefined,
       ...(externalReferences ? { externalReferences } : {}),

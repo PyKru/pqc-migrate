@@ -1,5 +1,5 @@
 /**
- * CRI-ENTERPRISE-TRANSFORM-04 — reassess→RI→plan evidence schema lock
+ * CRI-ENTERPRISE-TRANSFORM-05 — reassess→RI→plan evidence schema lock
  * (carried forward from TRANSFORM-02/03 W8).
  *
  * Machine-checks the honesty envelope of a DiscoveryReassessResult without
@@ -17,7 +17,7 @@ export const CRI_REASSESS_EVIDENCE_SCHEMA_ID =
   "cri-reassess-ri-plan-evidence-1.0.0" as const;
 
 export const CRI_REASSESS_EVIDENCE_MISSION =
-  "CRI-ENTERPRISE-TRANSFORM-04" as const;
+  "CRI-ENTERPRISE-TRANSFORM-05" as const;
 
 export type ReassessEvidenceEnvelope = {
   schemaId: typeof CRI_REASSESS_EVIDENCE_SCHEMA_ID;

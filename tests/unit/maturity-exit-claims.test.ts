@@ -1,5 +1,5 @@
 /**
- * CRI-ENTERPRISE-TRANSFORM-04 — maturity exit claim verifier.
+ * CRI-ENTERPRISE-TRANSFORM-05 — maturity exit claim verifier.
  * CRI-HONESTY-REGRESSION-FLOOR-01 — tip honesty/authz check-id floor.
  * CRI-EXIT6-SOAK-INVENT-SYNONYM-01 — soak invent near-miss synonyms.
  * CRI-RSA-URGENCY-BANNER-HONESTY-DENSITY-01 — banner not-a-claim + invent pin.
@@ -75,6 +75,7 @@ import {
   assertExit5LabOrchEvidenceHonestyFloor,
   assertExit5OpsGapAnalysisHonestyFloor,
   assertExit5LabRecoveryHonestyFloor,
+  assertExit5PilotValidationHonestyFloor,
   assertExit4MultiPostureGoldenHonestyFloor,
   assertExit3RankingFeedHonestyFloor,
   assertExit1Pkcs12LabHygieneHonestyFloor,
@@ -123,6 +124,7 @@ const HONESTY_FLOOR_IDS = [
   "exit5-lab-orch-scenario-present",
   "exit5-ops-gap-analysis-honesty",
   "exit5-lab-recovery-backup-integrity",
+  "exit5-pilot-validation-honesty",
   "exit3-ranking-test",
   "exit4-multi-posture-test",
   "exit1-pkcs12-lab-hygiene",
@@ -165,10 +167,10 @@ function emptyDiscoveryFixture(): DiscoveryReport {
   };
 }
 
-describe("CRI-ENTERPRISE-TRANSFORM-04 maturity exit claims", () => {
+describe("CRI-ENTERPRISE-TRANSFORM-05 maturity exit claims", () => {
   it("passes honesty locks without sealing Exits 5–6 or all-six Met", async () => {
     const report = await verifyMaturityExitClaims(process.cwd());
-    expect(report.mission).toBe("CRI-ENTERPRISE-TRANSFORM-04");
+    expect(report.mission).toBe("CRI-ENTERPRISE-TRANSFORM-05");
     expect(report.claimsAllSixExitsMet).toBe(false);
     expect(report.claimsExit5Met).toBe(false);
     expect(report.claimsExit6Met).toBe(false);
@@ -1076,6 +1078,20 @@ describe("CRI-ENTERPRISE-TRANSFORM-04 maturity exit claims", () => {
     expect(
       assertExit5LabRecoveryHonestyFloor({
         integrityOk: false,
+      }),
+    ).toBe(false);
+  });
+
+  it("exit5 pilot validation floor binds checkpoint restore non-cutover and rejects adversarial", () => {
+    expect(assertExit5PilotValidationHonestyFloor()).toBe(true);
+    expect(
+      assertExit5PilotValidationHonestyFloor({
+        pilotImpliesCutover: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertExit5PilotValidationHonestyFloor({
+        closesProductionOrchestrationGap: true,
       }),
     ).toBe(false);
   });

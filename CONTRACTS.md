@@ -4,7 +4,7 @@
 **Parent blueprint:** [`docs/design/architecture.md`](./docs/design/architecture.md)  
 **Rule:** Implementers must match these contracts. Changing a contract requires updating this file, the TypeScript source of truth named below, and tests in the same change. This document does **not** redefine architecture — it freezes the detail gaps (schemas, facades, formulas, state machines, RBAC, HTTP).
 
-**Honesty (TRANSFORM-04):** SoftHSM ≠ hardware · `claimsExit5Met` / `claimsExit6Met` / `claimsAllSixExitsMet` hard-false · invent CLOSED · JWKS Phase 3 STOPPED · authorized Decision ≠ production cutover · CycloneDX is interchange not the internal domain model. See `docs/cri-enterprise-transform-04/` and `npm run diagnose:maturity-exit-claims`.
+**Honesty (TRANSFORM-05):** SoftHSM ≠ hardware · `claimsExit5Met` / `claimsExit6Met` / `claimsAllSixExitsMet` hard-false · invent CLOSED · JWKS Phase 3 STOPPED · authorized Decision ≠ production cutover · production orchestration gap remains open · CycloneDX is interchange not the internal domain model. See `docs/cri-enterprise-transform-05/` and `npm run diagnose:maturity-exit-claims`.
 
 Encoding: all binary crypto fields in JSON are **standard Base64** (Node `Buffer` / `toBase64`). Timestamps are ISO-8601 UTC strings.
 

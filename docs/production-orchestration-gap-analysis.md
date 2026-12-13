@@ -2,7 +2,7 @@
 
 **Honesty tip (CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01 / CYCLE-029):** production orchestration gap remains open · Exit 5 Not Met · Exit 6 Not Met · SoftHSM ≠ hardware · `closesProductionOrchestrationGap === false` · invent CLOSED · this document does not grant fleet orchestration.
 
-**Assessment date (UTC):** 2026-11-30 (historical IV method) · **Tip refresh:** post-#202 `main` @ `787afb0da05835f803d7753a6cf94a3a20d7c50d`  
+**Assessment date (UTC):** 2026-11-30 (historical IV method) · **Tip refresh:** TRANSFORM-05 baseline `main` @ `5f2c7d44a6d8fde143234377c7b29b22adf30459`  
 **Package:** `0.1.0`  
 **Method:** Implementation inspection + independent `demo:migration-readiness` reproduction (`demoId` `d1582f54-6a87-4cb7-8832-53c781c097c0`, 22/22).  
 **Constraint:** Honesty densification only — does **not** close the production orchestration gap or seal Exit 5/6 Met.

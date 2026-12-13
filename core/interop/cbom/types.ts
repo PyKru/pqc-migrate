@@ -41,14 +41,35 @@ export interface CbomHash {
 }
 
 /**
- * CycloneDX license choice subset (CBOM-EX-046) — SPDX id and/or named license.
- * Expression-only licenseChoice deferred (EX-047+). Never invent when absent.
+ * CycloneDX license choice subset (CBOM-EX-046/048) — SPDX id and/or named
+ * license and/or SPDX expression. Never invent when absent.
  */
 export interface CbomLicenseChoice {
   /** SPDX license id when known — never invent. */
   id?: string;
   /** Named license when SPDX id absent — never invent. */
   name?: string;
+  /** SPDX license expression (CBOM-EX-048) — never invent. */
+  expression?: string;
+}
+
+/**
+ * CycloneDX organizationalEntity subset for supplier (CBOM-EX-047).
+ * Name + optional url only — never invent when absent.
+ */
+export interface CbomOrganizationalEntity {
+  name?: string;
+  url?: string;
+}
+
+/**
+ * CycloneDX SWID tag subset (TRANSFORM-05 WP-CBOM-CPE).
+ * Required tagId + name; optional version. Never invent when absent.
+ */
+export interface CbomSwidTag {
+  tagId: string;
+  name: string;
+  version?: string;
 }
 
 export interface CbomRelatedCryptographicAsset {
@@ -146,11 +167,25 @@ export interface CbomComponent {
   /** Package URL — optional; never invent when absent (CBOM-EX-046). */
   purl?: string;
   /**
-   * License choices (SPDX id and/or name subset) — optional (CBOM-EX-046).
-   * Prefer omit over empty array. Never invent when absent.
-   * Expression-only licenseChoice deferred (EX-047+).
+   * License choices (SPDX id and/or name and/or expression) — optional
+   * (CBOM-EX-046/048). Prefer omit over empty array. Never invent when absent.
    */
   licenses?: CbomLicenseChoice[];
+  /**
+   * CycloneDX supplier organizationalEntity subset — optional (CBOM-EX-047).
+   * Never invent when absent.
+   */
+  supplier?: CbomOrganizationalEntity;
+  /**
+   * Well-formed CPE name (2.2/2.3) — optional subset (TRANSFORM-05 WP-CBOM-CPE).
+   * Never invent from algorithm names.
+   */
+  cpe?: string;
+  /**
+   * ISO-IEC 19770-2 SWID tag subset (tagId + name + optional version) —
+   * optional (TRANSFORM-05 WP-CBOM-CPE). Never invent when absent.
+   */
+  swid?: CbomSwidTag;
   cryptoProperties?: CbomCryptoProperties;
   properties?: CbomProperty[];
   externalReferences?: Array<{
@@ -433,6 +468,30 @@ export interface CbomIngestedAsset {
    * Discovery bridge emits classificationReasons joined; never invented.
    */
   description?: string;
+  /**
+   * From component.group when present (CBOM-EX-050). Never invented.
+   */
+  group?: string;
+  /**
+   * From component.purl when present (CBOM-EX-050). Never invented.
+   */
+  purl?: string;
+  /**
+   * From component.licenses when present (CBOM-EX-050). Never invented.
+   */
+  licenses?: CbomLicenseChoice[];
+  /**
+   * From component.supplier when present (CBOM-EX-047). Never invented.
+   */
+  supplier?: CbomOrganizationalEntity;
+  /**
+   * From externalReferences[0].hashes when present (CBOM-EX-049). Never invented.
+   */
+  externalReferenceHashes?: CbomHash[];
+  /**
+   * From externalReferences[0].properties when present (CBOM-EX-049). Never invented.
+   */
+  externalReferenceProperties?: CbomProperty[];
 }
 
 export interface CbomIngestResult {
