@@ -16,6 +16,7 @@
  * CRI-OPENSSL-HONESTY-FLOOR-01 — OpenSSL classical≠PQ-exec / FIPS tip floor.
  * CRI-SEALED-CUSTODY-HONESTY-FLOOR-01 — sealed custody software≠hardware tip floor.
  * CRI-SOFTHSM-HONESTY-FLOOR-01 — SoftHSM fixture honesty tip floor densify.
+ * CRI-EXIT5-PQM-LEAF-CUTOVER-FLAGS-FLOOR-01 — multi-leaf PQM cutover flags tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -63,6 +64,9 @@ import {
   assertOpenSslHonestyFloor,
   assertSealedCustodyHonestyFloor,
   assertSoftHsmHonestyFloor,
+  assertPqmLeafCutoverFlagsHonesty,
+  assertPqmLeafCutoverFlagsHonestyFloor,
+  livePqmLeafCutoverFlagsHonesty,
   assertPurePqDestinationHonesty,
   assertPurePqDestinationHonestyFloor,
   assertReassessEvidenceHonestyFloor,
@@ -95,6 +99,7 @@ const HONESTY_FLOOR_IDS = [
   "openssl-honesty-floor",
   "sealed-custody-honesty-floor",
   "exit6-softhsm-ne-hardware",
+  "exit5-orch-cutover-flags-false",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -811,5 +816,29 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
       false,
     );
     expect(noteClaimsSoftHsmHardwareInvent("SoftHSM is hardware")).toBe(true);
+  });
+
+  it("pqm leaf cutover flags floor pins multi-leaf hard-false and rejects invent", () => {
+    expect(assertPqmLeafCutoverFlagsHonestyFloor()).toBe(true);
+    const live = livePqmLeafCutoverFlagsHonesty();
+    expect(assertPqmLeafCutoverFlagsHonesty(live)).toBe(true);
+    expect(
+      assertPqmLeafCutoverFlagsHonesty({
+        ...live,
+        pilotImpliesCutover: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertPqmLeafCutoverFlagsHonesty({
+        ...live,
+        bindImpliesFleetOrchestration: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertPqmLeafCutoverFlagsHonesty({
+        ...live,
+        restoreImpliesCutover: true,
+      }),
+    ).toBe(false);
   });
 });

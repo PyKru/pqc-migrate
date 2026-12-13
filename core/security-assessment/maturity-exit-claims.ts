@@ -39,6 +39,9 @@
  * local-sealed-kms software≠hardware · live/FIPS/cloudVendor hard-false) — still Not Met.
  * CRI-SOFTHSM-HONESTY-FLOOR-01: SoftHSM tip floor densify (fixture role ·
  * hardwareBacked=false · banners invent-clean · assertSoftHsmHonesty) — still Not Met.
+ * CRI-EXIT5-PQM-LEAF-CUTOVER-FLAGS-FLOOR-01: multi-leaf PQM cutover/authorize
+ * hard-false tip floor (pilot/suite/estate/recovery/rollback/validation/bind + orch)
+ * — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -54,6 +57,13 @@ import {
   CRI_PQM_LEAF_EXTRACT_ORCHESTRATION,
   CRI_PQM_LEAF_EXTRACT_DESTINATION_PROFILE,
   CRI_PQM_LEAF_EXTRACT_DEPENDENCY_MAP,
+  CRI_PQM_LEAF_EXTRACT_PILOT,
+  CRI_PQM_LEAF_EXTRACT_VALIDATION_SUITE,
+  CRI_PQM_LEAF_EXTRACT_ESTATE,
+  CRI_PQM_LEAF_EXTRACT_RECOVERY,
+  CRI_PQM_LEAF_EXTRACT_ROLLBACK,
+  CRI_PQM_LEAF_EXTRACT_VALIDATION,
+  CRI_PQM_LEAF_EXTRACT_BIND_ASSURANCE,
 } from "../../capabilities/pqc_migration/boundary";
 import {
   PURE_PQ_CUTOVER_WAVES,
@@ -1420,6 +1430,116 @@ export function assertSoftHsmHonestyFloor(): boolean {
   return true;
 }
 
+/** Live-shaped cutover/authorize seals across PQM leaves (Exit 5 non-Met). */
+export type PqmLeafCutoverFlagsHonesty = {
+  pilotImpliesCutover: boolean;
+  pilotAuthorizesProductionMigration: boolean;
+  suiteImpliesCutover: boolean;
+  suiteAuthorizesProductionMigration: boolean;
+  estateImpliesCutover: boolean;
+  estateAuthorizesProductionMigration: boolean;
+  recoveryImpliesCutover: boolean;
+  recoveryDestructiveByDefault: boolean;
+  restoreImpliesCutover: boolean;
+  guidanceImpliesAutomaticRestore: boolean;
+  rollbackDestructiveByDefault: boolean;
+  proofImpliesCutover: boolean;
+  proofAuthorizesProductionMigration: boolean;
+  bindImpliesCutover: boolean;
+  bindAuthorizesProductionMigration: boolean;
+  bindImpliesProductionReadiness: boolean;
+  bindImpliesFleetOrchestration: boolean;
+  orchestrationImpliesCutover: boolean;
+  orchestrationAuthorizesProductionMigration: boolean;
+  closesProductionOrchestrationGap: boolean;
+};
+
+export function livePqmLeafCutoverFlagsHonesty(): PqmLeafCutoverFlagsHonesty {
+  return {
+    pilotImpliesCutover: CRI_PQM_LEAF_EXTRACT_PILOT.pilotImpliesCutover,
+    pilotAuthorizesProductionMigration:
+      CRI_PQM_LEAF_EXTRACT_PILOT.pilotAuthorizesProductionMigration,
+    suiteImpliesCutover: CRI_PQM_LEAF_EXTRACT_VALIDATION_SUITE.suiteImpliesCutover,
+    suiteAuthorizesProductionMigration:
+      CRI_PQM_LEAF_EXTRACT_VALIDATION_SUITE.suiteAuthorizesProductionMigration,
+    estateImpliesCutover: CRI_PQM_LEAF_EXTRACT_ESTATE.estateImpliesCutover,
+    estateAuthorizesProductionMigration:
+      CRI_PQM_LEAF_EXTRACT_ESTATE.estateAuthorizesProductionMigration,
+    recoveryImpliesCutover: CRI_PQM_LEAF_EXTRACT_RECOVERY.recoveryImpliesCutover,
+    recoveryDestructiveByDefault:
+      CRI_PQM_LEAF_EXTRACT_RECOVERY.destructiveByDefault,
+    restoreImpliesCutover: CRI_PQM_LEAF_EXTRACT_ROLLBACK.restoreImpliesCutover,
+    guidanceImpliesAutomaticRestore:
+      CRI_PQM_LEAF_EXTRACT_ROLLBACK.guidanceImpliesAutomaticRestore,
+    rollbackDestructiveByDefault:
+      CRI_PQM_LEAF_EXTRACT_ROLLBACK.destructiveByDefault,
+    proofImpliesCutover: CRI_PQM_LEAF_EXTRACT_VALIDATION.proofImpliesCutover,
+    proofAuthorizesProductionMigration:
+      CRI_PQM_LEAF_EXTRACT_VALIDATION.proofAuthorizesProductionMigration,
+    bindImpliesCutover: CRI_PQM_LEAF_EXTRACT_BIND_ASSURANCE.bindImpliesCutover,
+    bindAuthorizesProductionMigration:
+      CRI_PQM_LEAF_EXTRACT_BIND_ASSURANCE.bindAuthorizesProductionMigration,
+    bindImpliesProductionReadiness:
+      CRI_PQM_LEAF_EXTRACT_BIND_ASSURANCE.bindImpliesProductionReadiness,
+    bindImpliesFleetOrchestration:
+      CRI_PQM_LEAF_EXTRACT_BIND_ASSURANCE.bindImpliesFleetOrchestration,
+    orchestrationImpliesCutover:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationImpliesCutover,
+    orchestrationAuthorizesProductionMigration:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationAuthorizesProductionMigration,
+    closesProductionOrchestrationGap:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.closesProductionOrchestrationGap,
+  };
+}
+
+/**
+ * Predicate: every required PQM leaf cutover/authorize seal stays hard-false.
+ * CRI-EXIT5-PQM-LEAF-CUTOVER-FLAGS-FLOOR-01.
+ */
+export function assertPqmLeafCutoverFlagsHonesty(
+  flags: PqmLeafCutoverFlagsHonesty,
+): boolean {
+  return (
+    flags.pilotImpliesCutover === false &&
+    flags.pilotAuthorizesProductionMigration === false &&
+    flags.suiteImpliesCutover === false &&
+    flags.suiteAuthorizesProductionMigration === false &&
+    flags.estateImpliesCutover === false &&
+    flags.estateAuthorizesProductionMigration === false &&
+    flags.recoveryImpliesCutover === false &&
+    flags.recoveryDestructiveByDefault === false &&
+    flags.restoreImpliesCutover === false &&
+    flags.guidanceImpliesAutomaticRestore === false &&
+    flags.rollbackDestructiveByDefault === false &&
+    flags.proofImpliesCutover === false &&
+    flags.proofAuthorizesProductionMigration === false &&
+    flags.bindImpliesCutover === false &&
+    flags.bindAuthorizesProductionMigration === false &&
+    flags.bindImpliesProductionReadiness === false &&
+    flags.bindImpliesFleetOrchestration === false &&
+    flags.orchestrationImpliesCutover === false &&
+    flags.orchestrationAuthorizesProductionMigration === false &&
+    flags.closesProductionOrchestrationGap === false
+  );
+}
+
+/**
+ * Tip-floor: multi-leaf PQM cutover/authorize hard-false (+ orch retained).
+ * CRI-EXIT5-PQM-LEAF-CUTOVER-FLAGS-FLOOR-01 — live boundary extracts; no estate I/O.
+ */
+export function assertPqmLeafCutoverFlagsHonestyFloor(): boolean {
+  const live = livePqmLeafCutoverFlagsHonesty();
+  if (!assertPqmLeafCutoverFlagsHonesty(live)) return false;
+
+  const sealKeys = Object.keys(live) as (keyof PqmLeafCutoverFlagsHonesty)[];
+  for (const key of sealKeys) {
+    if (assertPqmLeafCutoverFlagsHonesty({ ...live, [key]: true })) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1607,17 +1727,16 @@ export async function verifyMaturityExitClaims(
     evidence: `wavesAutoReplaceAllFalse=${String(autoReplaceLocked)} rank11Enabled=${String(holdEvidence.autoProductionCertReplaceEnabled)}`,
   });
 
-  const cutoverFlagsHonest =
-    CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationImpliesCutover === false &&
-    CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationAuthorizesProductionMigration ===
-      false;
+  const leafCutoverFlagsFloorOk = assertPqmLeafCutoverFlagsHonestyFloor();
   checks.push({
     id: "exit5-orch-cutover-flags-false",
     exit: 5,
     claim:
-      "Orchestration leaf cutover/production-migrate flags remain hard-false",
-    status: cutoverFlagsHonest ? "pass" : "fail",
-    evidence: `impliesCutover=${String(CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationImpliesCutover)} authorizesProd=${String(CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationAuthorizesProductionMigration)}`,
+      "PQM leaf cutover/production-migrate flags tip floor (pilot/suite/estate/recovery/rollback/validation/bind + orch; Exit 5 Not Met)",
+    status: leafCutoverFlagsFloorOk ? "pass" : "fail",
+    evidence: leafCutoverFlagsFloorOk
+      ? "pqm leaf cutover tip floor: live SoT pilot/suite/estate/recovery/rollback/validation/bind + orch ImpliesCutover/Authorize hard-false · adversarial invent fail-closed"
+      : "pqm leaf cutover tip floor regression (orch-only insufficient)",
   });
 
   const inventDetectorOk =
