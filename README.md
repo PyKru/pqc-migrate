@@ -153,12 +153,12 @@ Feature SoT: [`docs/cri-docs-01/documentation-truth-matrix.md`](./docs/cri-docs-
 
 ## Testing and verification
 
-Measured on tip **`5e6af1b`** (re-run before citing): **1256** passed · **0** skipped · **203** files (`npm test`).
+Historical tip **`5e6af1b`** once measured **1256** passed / **203** files — **not** carried as current tip posture. Re-run `npm test` before citing counts. See `docs/cri-enterprise-completion-01/` (COMPLETION-01 suite honesty).
 
 | Area | Command | Tip probe |
 |------|---------|-----------|
-| Full suite | `npm test` | 1256 / 0 skipped |
-| Module boundaries | `npm run boundaries` | edges **580** / Phase-0 **352**; unexpected empty |
+| Full suite | `npm test` | Re-measure at HEAD (do not invent green from historical 1256) |
+| Module boundaries | `npm run boundaries` | unexpected empty after COMPLETION-01 allowlist honesty |
 | P0.1 containment | `npm run test:assurance:p0-1` | **19/19** |
 | Migration readiness | `npm run demo:migration-readiness` | **26/26** |
 | Migration assurance | `npm run demo:migration-assurance` | **5/5** |

@@ -92,6 +92,8 @@ function assetToComponent(
 ): { component: CbomComponent; signatureAlgorithmRef?: string } {
   const bomRef = `pqcmigrate:discovery:${asset.assetId}`;
   const props = [
+    // COMPLETION-01: survive Model-B assetId at CBOM interchange (evidenced only).
+    { name: "pqcmigrate:assetId", value: asset.assetId },
     { name: "pqcmigrate:observationKind", value: asset.observationKind },
     {
       name: "pqcmigrate:quantumClassification",

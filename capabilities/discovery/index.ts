@@ -131,6 +131,19 @@ export type {
 /** B42 leaf extract — inventory → CycloneDX CBOM bridge (ADV-DISC-001/008). */
 export { discoveryInventoryToCbom } from "./cbom-bridge";
 
+/** COMPLETION-01 — synthetic Model-B → CBOM → RI → lab exposure evidence chain. */
+export {
+  CRI_EVIDENCE_CHAIN_ID,
+  buildSyntheticEvidenceChain,
+  assertEvidenceChainRefuseCrossModelMerge,
+  assertLabExposureHonesty,
+  evidenceChainFailClosedReasons,
+} from "./evidence-chain";
+export type {
+  EvidenceChainResult,
+  LabExposureRecord,
+} from "./evidence-chain";
+
 /** CRI-DISCOVERY-PLAN-GOLDEN-PATH-01 — Model B inventory → assess → plan bridge. */
 export {
   CRI_DISCOVERY_PLAN_GOLDEN_PATH_ID,

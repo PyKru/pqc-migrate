@@ -186,6 +186,22 @@ jobs:
       - name: Diagnose maturity-exit claims (Met hard-false)
         run: npm run diagnose:maturity-exit-claims
 
+  # CRI-ENTERPRISE-COMPLETION-01 — suite repair + evidence chain (CRCR-235).
+  enterprise-completion-01:
+    name: Enterprise completion 01 spine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Boundaries + honesty API + JWKS + evidence chain + retention
+        run: npm run test:enterprise-completion-01
+      - name: Diagnose maturity-exit claims (Met hard-false)
+        run: npm run diagnose:maturity-exit-claims
+
   # CBOM-EX-037 — component description XML RT + no-invent (post-#165 micro-slice).
   cbom-ex-037:
     name: CBOM-EX-037 component description XML

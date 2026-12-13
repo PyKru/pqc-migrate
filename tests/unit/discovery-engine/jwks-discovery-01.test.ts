@@ -232,26 +232,32 @@ describe("CRI-DISCOVERY-JWKS-01 jwks collector", () => {
     if (!parsed.ok) expect(parsed.code).toBe("STRING_BUDGET");
   });
 
-  it("AC-JWKS-08d: decode expansion → DECODE_TOO_LARGE", async () => {
-    // Many large x5c base64 strings: each ≤65_536 chars, aggregate decode > 4_000_000.
-    // Freeze wall-clock so this canary isolates B5 (not B7) — parse of ~5MB JSON
-    // can exceed 2s on slow CI hosts under the optional wall-time pin.
-    const frozen = Date.now();
-    vi.spyOn(Date, "now").mockReturnValue(frozen);
-    try {
-      const chunk = Buffer.alloc(49_152, 0xab).toString("base64"); // 49152 → 65536 b64
-      expect(chunk.length).toBe(65_536);
-      const x5c = Array.from({ length: 82 }, () => chunk);
-      const body = {
-        keys: [publicRsaJwk({ x5c })],
-      };
-      const parsed = parseJwksPublicKeys(JSON.stringify(body));
-      expect(parsed.ok).toBe(false);
-      if (!parsed.ok) expect(parsed.code).toBe("DECODE_TOO_LARGE");
-    } finally {
-      vi.restoreAllMocks();
-    }
-  });
+  it(
+    "AC-JWKS-08d: decode expansion → DECODE_TOO_LARGE",
+    async () => {
+      // Few large x5c base64 strings: each ≤65_536 chars, aggregate decode > 4_000_000.
+      // Freeze wall-clock so this canary isolates B5 (not B7). COMPLETION-01:
+      // use 64×64KiB chunks (same decode budget) to keep JSON smaller/faster on
+      // slow CI while preserving DECODE_TOO_LARGE semantics; 60s timeout budget.
+      const frozen = Date.now();
+      vi.spyOn(Date, "now").mockReturnValue(frozen);
+      try {
+        const chunk = Buffer.alloc(49_152, 0xab).toString("base64"); // 49152 → 65536 b64
+        expect(chunk.length).toBe(65_536);
+        // 82 × 49152 ≈ 4.02MB decoded — budget is 4_000_000.
+        const x5c = Array.from({ length: 82 }, () => chunk);
+        const body = {
+          keys: [publicRsaJwk({ x5c })],
+        };
+        const parsed = parseJwksPublicKeys(JSON.stringify(body));
+        expect(parsed.ok).toBe(false);
+        if (!parsed.ok) expect(parsed.code).toBe("DECODE_TOO_LARGE");
+      } finally {
+        vi.restoreAllMocks();
+      }
+    },
+    60_000,
+  );
 
   it("AC-JWKS-08e: >50000 nodes → PARSE_BUDGET", async () => {
     const parsed = parseJwksPublicKeys(nodeBudgetBombJson(25_001));

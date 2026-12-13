@@ -300,7 +300,7 @@ export function applyRiRiskFeedToAssessment(
     organizationScore,
     quantumReadiness: Math.max(0, 100 - organizationScore),
     categoryDistribution,
-    disclaimer: `${assessment.disclaimer} RI applicability annotations and lab priority ranking deltas were operator-authorized; they do not declare production vulnerabilities, org CONFIRMED exposure, or CONTINUOUS_INGESTION_READY. Ranking deltas are planning priority only — not classical-break evidence.`,
+    disclaimer: `${assessment.disclaimer} RI applicability annotations and lab priority ranking deltas were operator-authorized for display only; they do not declare production vulnerabilities, org CONFIRMED exposure, or CONTINUOUS_INGESTION_READY. Ranking deltas are planning priority only — not classical-break evidence.`,
   };
 }
 
