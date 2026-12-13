@@ -122,6 +122,7 @@
     "test:enterprise-transform-03": "vitest run tests/unit/maturity-exit-claims.test.ts tests/unit/interop/cbom-field-fidelity-semantic.test.ts tests/unit/interop/cbom-xml-cert-related-assets.test.ts tests/unit/interop/cbom-field-fidelity.test.ts tests/unit/enterprise-transform-03-authz-mutate.test.ts tests/unit/cli-authorize-mutate.test.ts tests/unit/discovery-engine/enterprise-transform-03-identity-golden.test.ts tests/unit/enterprise-transform-policy-ri-feed.test.ts tests/integration/platform-golden-path.test.ts tests/integration/platform-multi-posture-golden.test.ts tests/integration/exit5-lab-orch-evidence.test.ts tests/unit/discovery-engine/reassess-evidence-schema.test.ts",
     "test:cbom-ex-037": "vitest run tests/unit/interop/cbom-xml-component-description.test.ts",
     "test:cbom-ex-038": "vitest run tests/unit/interop/cbom-xml-external-references.test.ts",
+    "test:cbom-ex-039": "vitest run tests/unit/interop/cbom-field-fidelity-description.test.ts",
     "diagnose:maturity-exit-claims": "tsx scripts/maturity-exit-claims-diagnose.ts",
     "test:discovery-honesty-api": "vitest run tests/unit/discovery-honesty-api.test.ts",
     "test:discovery-honesty-dashboard": "vitest run tests/unit/discovery-honesty-dashboard.test.ts",

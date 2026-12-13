@@ -182,6 +182,20 @@ jobs:
       - name: Component externalReferences XML RT + no-invent
         run: npm run test:cbom-ex-038
 
+  # CBOM-EX-039 — component description Wire→DTO (cycle stays CBOM-EX-035).
+  cbom-ex-039:
+    name: CBOM-EX-039 description Wire→DTO
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Description Wire→DTO fidelity + no-invent
+        run: npm run test:cbom-ex-039
+
   # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
   softhsm-honesty:
     name: SoftHSM software-fixture honesty
