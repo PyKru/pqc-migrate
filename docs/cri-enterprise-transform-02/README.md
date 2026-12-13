@@ -23,7 +23,7 @@
 
 ## Explicit non-claims
 
-- Exit 5 Met / Exit 6 Met / all-six Met — **false**
+- `claimsExit5Met` / `claimsExit6Met` / `claimsAllSixExitsMet` remain hard-false (Exit 5 Not Met · Exit 6 Not Met)
 - SoftHSM ≠ hardware · JWKS Phase 3 STOPPED · invent stream CLOSED
 - `closesProductionOrchestrationGap === false` retained
 - No SSO / K8s / dashboard / microservice theater as readiness

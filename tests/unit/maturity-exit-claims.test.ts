@@ -73,6 +73,9 @@ import {
   assertExit5LabOrchEvidenceHonestyFloor,
   assertExit4MultiPostureGoldenHonestyFloor,
   assertExit3RankingFeedHonestyFloor,
+  assertExit1Pkcs12LabHygieneHonestyFloor,
+  assertTransformHistoricalDocsHonestyFloor,
+  liveExit1Pkcs12LabHygieneFloorInput,
   livePqmLeafCutoverFlagsHonesty,
   livePqmPlanningLeafCutoverFlagsHonesty,
   assertPurePqDestinationHonesty,
@@ -112,6 +115,9 @@ const HONESTY_FLOOR_IDS = [
   "exit5-lab-orch-scenario-present",
   "exit3-ranking-test",
   "exit4-multi-posture-test",
+  "exit1-pkcs12-lab-hygiene",
+  "transform-02-docs-present",
+  "transform-03-docs-present",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -930,6 +936,45 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(
       assertExit3RankingFeedHonestyFloor({
         deltaExact: 0,
+      }),
+    ).toBe(false);
+  });
+
+  it("exit1 pkcs12 lab hygiene floor binds fixtures+parse and rejects invent", async () => {
+    const live = await liveExit1Pkcs12LabHygieneFloorInput();
+    expect(assertExit1Pkcs12LabHygieneHonestyFloor(live)).toBe(true);
+    expect(
+      assertExit1Pkcs12LabHygieneHonestyFloor({
+        ...live,
+        ecdsaExists: false,
+      }),
+    ).toBe(false);
+    expect(
+      assertExit1Pkcs12LabHygieneHonestyFloor({
+        ...live,
+        rsaParse: { ...live.rsaParse, keyBagPresent: true },
+      }),
+    ).toBe(false);
+    expect(
+      assertExit1Pkcs12LabHygieneHonestyFloor({
+        ...live,
+        hygieneTestExists: false,
+        hygieneTestSrc: "",
+      }),
+    ).toBe(false);
+  });
+
+  it("transform historical docs floor invent-clean and rejects Met invent", () => {
+    expect(assertTransformHistoricalDocsHonestyFloor()).toBe(true);
+    expect(
+      assertTransformHistoricalDocsHonestyFloor({
+        t02ReviewExists: false,
+        t02Review: "",
+      }),
+    ).toBe(false);
+    expect(
+      assertTransformHistoricalDocsHonestyFloor({
+        t03Readme: "Exit 5 Met sealed today",
       }),
     ).toBe(false);
   });
