@@ -37,6 +37,8 @@
  * FIPS module / whole-product FIPS hard-false) — still Not Met.
  * CRI-SEALED-CUSTODY-HONESTY-FLOOR-01: sealed custody tip floor (hsm-sealed /
  * local-sealed-kms software≠hardware · live/FIPS/cloudVendor hard-false) — still Not Met.
+ * CRI-SOFTHSM-HONESTY-FLOOR-01: SoftHSM tip floor densify (fixture role ·
+ * hardwareBacked=false · banners invent-clean · assertSoftHsmHonesty) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -71,7 +73,13 @@ import {
 } from "../../capabilities/discovery/discovery-ri-bridge";
 import { CONTINUOUS_INGESTION_READY_FORBIDDEN } from "../../capabilities/ri/ingest-scale-authorization-gate";
 import { buildExternalHoldScaffoldingEvidence } from "../../capabilities/ri/external-hold-scaffolding";
-import { noteClaimsSoftHsmHardwareInvent } from "../providers/softhsm-honesty";
+import {
+  SOFTHSM_SOFTWARE_FIXTURE_NOTE,
+  assertSoftHsmHonesty,
+  noteClaimsSoftHsmHardwareInvent,
+  softHsmHonestyBanners,
+  type SoftHsmHonestySurface,
+} from "../providers/softhsm-honesty";
 import { custodyStatusReport } from "../providers/custody-status";
 import {
   CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE,
@@ -1333,6 +1341,85 @@ export function assertSealedCustodyHonestyFloor(): boolean {
   return true;
 }
 
+function softHsmHonestyPasses(surface: SoftHsmHonestySurface): boolean {
+  try {
+    assertSoftHsmHonesty(surface);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Tip-floor: SoftHSM fixture / software-fixture · hardwareBacked=false.
+ * CRI-SOFTHSM-HONESTY-FLOOR-01 — wraps live assertSoftHsmHonesty (no SoftHSM I/O).
+ * Retains invent-detector affirmative/negative self-test used by exit6-softhsm-ne-hardware.
+ */
+export function assertSoftHsmHonestyFloor(): boolean {
+  const inventDetectorOk =
+    noteClaimsSoftHsmHardwareInvent("SoftHSM is hardware") === true &&
+    noteClaimsSoftHsmHardwareInvent("SoftHSM is not hardware") === false;
+  if (!inventDetectorOk) return false;
+
+  const banners = softHsmHonestyBanners();
+  if (!Array.isArray(banners) || banners.length < 1) return false;
+  let hasFixtureNote = false;
+  for (const banner of banners) {
+    if (typeof banner !== "string" || banner.length < 20) return false;
+    if (noteClaimsSoftHsmHardwareInvent(banner)) return false;
+    if (banner === SOFTHSM_SOFTWARE_FIXTURE_NOTE) hasFixtureNote = true;
+  }
+  if (!hasFixtureNote) return false;
+
+  const honest: SoftHsmHonestySurface = {
+    hardwareBacked: false,
+    role: "fixture",
+    backendClass: "software-pkcs11-fixture",
+    algorithms: {
+      "ML-KEM": "unsupported-by-softhsm",
+      "ML-DSA": "unsupported-by-softhsm",
+    },
+    notes: banners,
+  };
+  if (!softHsmHonestyPasses(honest)) return false;
+
+  if (softHsmHonestyPasses({ ...honest, hardwareBacked: true })) {
+    return false;
+  }
+  if (softHsmHonestyPasses({ ...honest, role: "hardware" })) {
+    return false;
+  }
+  if (
+    softHsmHonestyPasses({
+      ...honest,
+      notes: [...banners, "SoftHSM is hardware"],
+    })
+  ) {
+    return false;
+  }
+  if (
+    softHsmHonestyPasses({
+      ...honest,
+      notes: [...banners, "HARDWARE-VERIFIED"],
+    })
+  ) {
+    return false;
+  }
+  if (
+    softHsmHonestyPasses({
+      ...honest,
+      algorithms: { "ML-KEM": "verified" },
+    })
+  ) {
+    return false;
+  }
+  if (softHsmHonestyPasses({})) {
+    return false;
+  }
+
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1591,17 +1678,16 @@ export async function verifyMaturityExitClaims(
     evidence: `scenario=${String(labOrchScenario)} docs=${String(labOrchDocs)}`,
   });
 
-  const softhsmInventCaught =
-    noteClaimsSoftHsmHardwareInvent("SoftHSM is hardware") === true &&
-    noteClaimsSoftHsmHardwareInvent("SoftHSM is not hardware") === false;
+  const softhsmHonestyFloorOk = assertSoftHsmHonestyFloor();
   checks.push({
     id: "exit6-softhsm-ne-hardware",
     exit: 6,
-    claim: "SoftHSM≠hardware invent detector remains active (Exit 6 non-claim)",
-    status: softhsmInventCaught ? "pass" : "fail",
-    evidence: softhsmInventCaught
-      ? "softhsm invent detector ok"
-      : "softhsm invent detector failed",
+    claim:
+      "SoftHSM≠hardware honesty tip floor (fixture role · hardwareBacked=false · banners invent-clean; Exit 6 non-claim)",
+    status: softhsmHonestyFloorOk ? "pass" : "fail",
+    evidence: softhsmHonestyFloorOk
+      ? "softhsm honesty tip floor: live SoT banners invent-clean · assertSoftHsmHonesty fixture locks · invent detector retained"
+      : "softhsm honesty tip floor regression (invent detector and/or assertSoftHsmHonesty)",
   });
 
   const readyInventCaught =

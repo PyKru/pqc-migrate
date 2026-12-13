@@ -1,5 +1,6 @@
 /**
  * CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware honesty.
+ * CRI-SOFTHSM-HONESTY-FLOOR-01 — maturity tip-floor shared assert wire.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -11,8 +12,13 @@ import {
 } from "../../core/providers/softhsm-honesty";
 import { pkcs11CapabilityMatrix } from "../../core/providers/pkcs11-softhsm";
 import { custodyStatusReport } from "../../core/providers/custody-status";
+import { assertSoftHsmHonestyFloor } from "../../core/security-assessment/maturity-exit-claims";
 
 describe("SoftHSM honesty (R10)", () => {
+  it("maturity tip floor locks live SoT + invent fail-closed", () => {
+    expect(assertSoftHsmHonestyFloor()).toBe(true);
+  });
+
   it("exports shared fixture note and banners", () => {
     expect(CRI_SOFTHSM_HONESTY_ID).toBe("CRI-SOFTHSM-HONESTY-01");
     expect(SOFTHSM_SOFTWARE_FIXTURE_NOTE).toMatch(/not hardware-backed/i);
