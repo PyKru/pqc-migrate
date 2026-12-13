@@ -32,6 +32,17 @@ import {
 import type { AssuranceSubjectBinding } from "../../migration/assurance/subject-binding";
 import type { ReadinessStepResult } from "./readiness-types";
 
+/**
+ * Frozen honesty limitations for readiness→assurance bind (CYCLE-016 tip floor).
+ * Single SoT — `bindReadinessToAssurance` and maturity diagnose both pin these.
+ */
+export const READINESS_ASSURANCE_BIND_LIMITATIONS: readonly string[] = [
+  "Local-first single-operation assurance bind — not fleet orchestration.",
+  "Does not auto-replace production certificates or keys.",
+  "ASSURE-P01-IR closed P0.1 filesystem containment PASS_WITH_LIMITATIONS only — this bind remains local-first single-op and is not production readiness, host-compromise-resistant HMAC, or Bench v4 completion.",
+  "Synthetic subjectBinding (demo estate) — not an organizational assessment grant.",
+] as const;
+
 export interface ReadinessAssuranceBindOptions {
   /** Demo outDir — assurance runs nest under `<outDir>/assurance`. */
   outDir: string;
@@ -92,12 +103,7 @@ export function bindReadinessToAssurance(
     `readiness-assurance-bind:${opts.demoId.slice(0, 12)}`;
   const subjectBinding = subjectForDemo(opts);
   const steps: ReadinessStepResult[] = [];
-  const limitations = [
-    "Local-first single-operation assurance bind — not fleet orchestration.",
-    "Does not auto-replace production certificates or keys.",
-    "ASSURE-P01-IR closed P0.1 filesystem containment PASS_WITH_LIMITATIONS only — this bind remains local-first single-op and is not production readiness, host-compromise-resistant HMAC, or Bench v4 completion.",
-    "Synthetic subjectBinding (demo estate) — not an organizational assessment grant.",
-  ];
+  const limitations = [...READINESS_ASSURANCE_BIND_LIMITATIONS];
 
   const happy = runAssuranceMigration({
     root: assuranceRoot,
