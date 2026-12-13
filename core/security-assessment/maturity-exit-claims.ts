@@ -220,6 +220,123 @@ export function assertExitMetSealsHonestyFloor(report: {
   );
 }
 
+/** Live boundary/policy seals packed into one tip floor (CYCLE-028). */
+export type BoundaryPolicySealsHonesty = {
+  planningImpliesExecution: boolean;
+  executionImpliesCutover: boolean;
+  pqmFacadeAuthorizesProductionMigration: boolean;
+  closesProductionOrchestrationGap: boolean;
+  allowsSilentDowngrade: boolean;
+  continuousIngestionReadyForbidden: string;
+  authorizeRiRiskAnnotationFeed: string;
+  stageNamesIncludeProductionRollout: boolean;
+  orchImpliesCutover: boolean;
+  orchAuthorizesProductionMigration: boolean;
+};
+
+/** Live SoT defaults for boundary/policy seals (no estate walk). */
+export function liveBoundaryPolicySealsHonesty(): BoundaryPolicySealsHonesty {
+  return {
+    planningImpliesExecution: planningImpliesExecution(),
+    executionImpliesCutover: executionImpliesCutover(),
+    pqmFacadeAuthorizesProductionMigration:
+      pqmFacadeAuthorizesProductionMigration(),
+    closesProductionOrchestrationGap:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.closesProductionOrchestrationGap,
+    allowsSilentDowngrade: allowsSilentDowngrade(),
+    continuousIngestionReadyForbidden: CONTINUOUS_INGESTION_READY_FORBIDDEN,
+    authorizeRiRiskAnnotationFeed: AUTHORIZE_RI_RISK_ANNOTATION_FEED,
+    stageNamesIncludeProductionRollout:
+      ORCHESTRATOR_STAGES.includes("production-rollout"),
+    orchImpliesCutover:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationImpliesCutover,
+    orchAuthorizesProductionMigration:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationAuthorizesProductionMigration,
+  };
+}
+
+/**
+ * Pure predicate: boundary/policy seals stay honest (non-Met).
+ * CRI-BOUNDARY-POLICY-SEALS-FLOOR-01.
+ */
+export function assertBoundaryPolicySealsHonesty(
+  input: BoundaryPolicySealsHonesty,
+): boolean {
+  return (
+    input.planningImpliesExecution === false &&
+    input.executionImpliesCutover === false &&
+    input.pqmFacadeAuthorizesProductionMigration === false &&
+    input.closesProductionOrchestrationGap === false &&
+    input.allowsSilentDowngrade === false &&
+    input.continuousIngestionReadyForbidden === "CONTINUOUS_INGESTION_READY" &&
+    input.authorizeRiRiskAnnotationFeed === "YES" &&
+    input.stageNamesIncludeProductionRollout === true &&
+    input.orchImpliesCutover === false &&
+    input.orchAuthorizesProductionMigration === false
+  );
+}
+
+/**
+ * Tip-floor: remaining shallow boundary/policy diagnose seals + adversarial
+ * invent fail-closed. CRI-BOUNDARY-POLICY-SEALS-FLOOR-01.
+ */
+export function assertBoundaryPolicySealsHonestyFloor(
+  input?: Partial<BoundaryPolicySealsHonesty>,
+): boolean {
+  const live = { ...liveBoundaryPolicySealsHonesty(), ...input };
+  if (!assertBoundaryPolicySealsHonesty(live)) return false;
+
+  const inventTrueKeys: (keyof BoundaryPolicySealsHonesty)[] = [
+    "planningImpliesExecution",
+    "executionImpliesCutover",
+    "pqmFacadeAuthorizesProductionMigration",
+    "closesProductionOrchestrationGap",
+    "allowsSilentDowngrade",
+    "orchImpliesCutover",
+    "orchAuthorizesProductionMigration",
+  ];
+  for (const key of inventTrueKeys) {
+    if (assertBoundaryPolicySealsHonesty({ ...live, [key]: true })) {
+      return false;
+    }
+  }
+  if (
+    assertBoundaryPolicySealsHonesty({
+      ...live,
+      continuousIngestionReadyForbidden: "CONTINUOUS_INGESTION_ALLOWED",
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertBoundaryPolicySealsHonesty({
+      ...live,
+      authorizeRiRiskAnnotationFeed: "NO",
+    })
+  ) {
+    return false;
+  }
+  if (
+    assertBoundaryPolicySealsHonesty({
+      ...live,
+      stageNamesIncludeProductionRollout: false,
+    })
+  ) {
+    return false;
+  }
+  // Drop production-rollout while orchImpliesCutover true must fail-closed.
+  if (
+    assertBoundaryPolicySealsHonesty({
+      ...live,
+      stageNamesIncludeProductionRollout: false,
+      orchImpliesCutover: true,
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
 /**
  * True when free text invents fleet cutover complete / production orch gap
  * closed / Exit 5–6 Met. Used as Exit-5 honesty detector (E5-6).
@@ -2548,41 +2665,43 @@ export async function verifyMaturityExitClaims(
         : "amendment missing and/or golden evidence docs tip floor regression",
   });
 
+  // CRI-BOUNDARY-POLICY-SEALS-FLOOR-01 — densify shallow boundary/policy seals.
+  const boundaryPolicyFloorOk = assertBoundaryPolicySealsHonestyFloor();
+  const boundaryPolicyEvidence = boundaryPolicyFloorOk
+    ? "boundary/policy seals tip floor: planning≠execution · execution≠cutover · façade≠prod migrate · orch gap open · no silent downgrade · READY forbidden · risk-feed YES · stage≠cutover"
+    : "boundary/policy seals tip floor regression (single-boolean theater insufficient)";
+
   checks.push({
     id: "exit1-planning-ne-execution",
     exit: 1,
     claim: "planningImpliesExecution remains hard-false",
-    status: planningImpliesExecution() === false ? "pass" : "fail",
-    evidence: `planningImpliesExecution()=${String(planningImpliesExecution())}`,
+    status: boundaryPolicyFloorOk ? "pass" : "fail",
+    evidence: boundaryPolicyEvidence,
   });
 
   checks.push({
     id: "exit4-execution-ne-cutover",
     exit: 4,
     claim: "executionImpliesCutover remains hard-false",
-    status: executionImpliesCutover() === false ? "pass" : "fail",
-    evidence: `executionImpliesCutover()=${String(executionImpliesCutover())}`,
+    status: boundaryPolicyFloorOk ? "pass" : "fail",
+    evidence: boundaryPolicyEvidence,
   });
 
   checks.push({
     id: "exit4-no-prod-migrate-auth",
     exit: 4,
     claim: "PQM façade does not authorize production migration",
-    status:
-      pqmFacadeAuthorizesProductionMigration() === false ? "pass" : "fail",
-    evidence: `pqmFacadeAuthorizesProductionMigration()=${String(pqmFacadeAuthorizesProductionMigration())}`,
+    status: boundaryPolicyFloorOk ? "pass" : "fail",
+    evidence: boundaryPolicyEvidence,
   });
 
-  const orchGap =
-    CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.closesProductionOrchestrationGap ===
-    false;
   checks.push({
     id: "exit5-orch-gap-open",
     exit: 5,
     claim:
       "closesProductionOrchestrationGap remains false (Exit 5 not sealed by CI)",
-    status: orchGap ? "pass" : "fail",
-    evidence: `closesProductionOrchestrationGap=${String(CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.closesProductionOrchestrationGap)}`,
+    status: boundaryPolicyFloorOk ? "pass" : "fail",
+    evidence: boundaryPolicyEvidence,
   });
 
   checks.push({
@@ -2600,28 +2719,24 @@ export async function verifyMaturityExitClaims(
     id: "exit3-risk-feed-token",
     exit: 3,
     claim: "Risk/ranking feed requires exact YES operator token",
-    status:
-      AUTHORIZE_RI_RISK_ANNOTATION_FEED === "YES" ? "pass" : "fail",
-    evidence: `token=${AUTHORIZE_RI_RISK_ANNOTATION_FEED}`,
+    status: boundaryPolicyFloorOk ? "pass" : "fail",
+    evidence: boundaryPolicyEvidence,
   });
 
   checks.push({
     id: "cross-no-silent-downgrade",
     exit: "cross",
     claim: "Policy forbids silent cryptographic downgrade",
-    status: allowsSilentDowngrade() === false ? "pass" : "fail",
-    evidence: `allowsSilentDowngrade()=${String(allowsSilentDowngrade())}`,
+    status: boundaryPolicyFloorOk ? "pass" : "fail",
+    evidence: boundaryPolicyEvidence,
   });
 
   checks.push({
     id: "cross-ready-token-forbidden",
     exit: "cross",
     claim: "CONTINUOUS_INGESTION_READY remains a forbidden readiness token",
-    status:
-      CONTINUOUS_INGESTION_READY_FORBIDDEN === "CONTINUOUS_INGESTION_READY"
-        ? "pass"
-        : "fail",
-    evidence: `forbidden=${CONTINUOUS_INGESTION_READY_FORBIDDEN}`,
+    status: boundaryPolicyFloorOk ? "pass" : "fail",
+    evidence: boundaryPolicyEvidence,
   });
 
   const rankingFeedFloorOk = assertExit3RankingFeedHonestyFloor({ repoRoot });
@@ -3143,24 +3258,17 @@ export async function verifyMaturityExitClaims(
     evidence: authzOk ? "authz honesty ok" : "authz honesty failed",
   });
 
-  // G5-03: stage names like production-rollout ≠ live cutover.
-  const stageNamesIncludeRollout = ORCHESTRATOR_STAGES.includes(
-    "production-rollout",
-  );
-  const stageNeCutover =
-    stageNamesIncludeRollout &&
-    CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationImpliesCutover === false &&
-    CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationAuthorizesProductionMigration ===
-      false;
+  // G5-03: stage names like production-rollout ≠ live cutover — packed into
+  // boundary/policy seals tip floor (CRI-BOUNDARY-POLICY-SEALS-FLOOR-01).
   checks.push({
     id: "exit5-stage-name-ne-cutover",
     exit: 5,
     claim:
       "Orchestrator stage names (incl. production-rollout) do not imply cutover (Exit 5 Not Met)",
-    status: stageNeCutover ? "pass" : "fail",
-    evidence: stageNeCutover
-      ? "stage≠cutover locked"
-      : "stage/cutover honesty failed",
+    status: boundaryPolicyFloorOk ? "pass" : "fail",
+    evidence: boundaryPolicyFloorOk
+      ? "boundary/policy seals tip floor: stage≠cutover retained"
+      : "boundary/policy seals tip floor regression (stage≠cutover)",
   });
 
   const assuranceReadmePath = "docs/cri-exit5-lab-orch-evidence/README.md";

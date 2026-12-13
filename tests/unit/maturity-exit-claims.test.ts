@@ -20,6 +20,7 @@
  * CRI-EXIT5-PQM-PLANNING-LEAF-CUTOVER-FLAGS-FLOOR-01 — residual planning-leaf tip floor.
  * CRI-EXIT5-LAB-ORCH-EVIDENCE-FLOOR-01 — lab orch evidence beyond fileExists tip floor.
  * CRI-EXIT-MET-SEALS-DENIAL-TAIL-FLOOR-01 — Met seals tip floor + L-DENIAL-TAIL densify.
+ * CRI-BOUNDARY-POLICY-SEALS-FLOOR-01 — boundary/policy seals tip floor densify.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -78,6 +79,7 @@ import {
   assertTransformHistoricalDocsHonestyFloor,
   assertGoldenEvidenceDocsHonestyFloor,
   assertExitMetSealsHonestyFloor,
+  assertBoundaryPolicySealsHonestyFloor,
   liveExit1Pkcs12LabHygieneFloorInput,
   livePqmLeafCutoverFlagsHonesty,
   livePqmPlanningLeafCutoverFlagsHonesty,
@@ -128,6 +130,14 @@ const HONESTY_FLOOR_IDS = [
   "adr-0002-ranking-amendment",
   "exit5-not-claimed-met",
   "exit6-not-claimed-met",
+  "exit1-planning-ne-execution",
+  "exit4-execution-ne-cutover",
+  "exit4-no-prod-migrate-auth",
+  "exit5-orch-gap-open",
+  "exit3-risk-feed-token",
+  "cross-no-silent-downgrade",
+  "cross-ready-token-forbidden",
+  "exit5-stage-name-ne-cutover",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -344,6 +354,60 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         claimsExit5Met: false,
         claimsExit6Met: false,
         claimsAllSixExitsMet: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("boundary/policy seals tip floor binds live SoT and rejects invent (CYCLE-028)", () => {
+    expect(assertBoundaryPolicySealsHonestyFloor()).toBe(true);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        planningImpliesExecution: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        executionImpliesCutover: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        pqmFacadeAuthorizesProductionMigration: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        closesProductionOrchestrationGap: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        allowsSilentDowngrade: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        continuousIngestionReadyForbidden: "CONTINUOUS_INGESTION_ALLOWED",
+      }),
+    ).toBe(false);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        authorizeRiRiskAnnotationFeed: "NO",
+      }),
+    ).toBe(false);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        stageNamesIncludeProductionRollout: false,
+      }),
+    ).toBe(false);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        orchImpliesCutover: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertBoundaryPolicySealsHonestyFloor({
+        orchAuthorizesProductionMigration: true,
       }),
     ).toBe(false);
   });
