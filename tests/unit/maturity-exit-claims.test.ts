@@ -12,6 +12,7 @@
  * CRI-RSA-URGENCY-PURE-PQ-DESTINATION-FLOOR-01 — Wave 2 pure-PQ destination tip floor.
  * CRI-EXIT6-REASSESS-EVIDENCE-FLOOR-01 — Exit 6 reassess evidence envelope tip floor.
  * CRI-ASSURE-BIND-LOCAL-FIRST-FLOOR-01 — readiness→assurance bind local-first tip floor.
+ * CRI-CLOUD-KMS-HONESTY-FLOOR-01 — Cloud KMS mock≠live / LIVE·GATE·FIPS tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -27,12 +28,17 @@ import {
   buildHistoricalRsaPlaybook,
 } from "../../capabilities/pqc_migration/historical-playbook";
 import { CONTINUOUS_INGESTION_READY_FORBIDDEN } from "../../capabilities/ri/ingest-scale-authorization-gate";
+import {
+  CLOUD_KMS_MOCK_NOT_LIVE_NOTE,
+  noteClaimsCloudKmsInvent,
+} from "../../core/providers/cloud-kms-honesty";
 import { custodyStatusReport } from "../../core/providers/custody-status";
 import type { DiscoveryReport } from "../../migration/discovery";
 import {
   assertAuthzCliMutateHelperPresent,
   assertBindAssuranceHonesty,
   assertBindAssuranceHonestyFloor,
+  assertCloudKmsHonestyFloor,
   assertCustodyRealismHonesty,
   assertCustodyRealismHonestyFloor,
   assertExit5LabDocsMetInventClean,
@@ -67,6 +73,7 @@ const HONESTY_FLOOR_IDS = [
   "rsa-urgency-pure-pq-destination-honesty",
   "exit6-reassess-evidence-schema",
   "assure-bind-local-first-honesty",
+  "cloud-kms-honesty-floor",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -753,5 +760,11 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         subjectBinding: { synthetic: false },
       }),
     ).toBe(false);
+  });
+
+  it("cloud-kms honesty floor pins SoT banners and rejects LIVE/GATE/FIPS invent", () => {
+    expect(assertCloudKmsHonestyFloor()).toBe(true);
+    expect(noteClaimsCloudKmsInvent(CLOUD_KMS_MOCK_NOT_LIVE_NOTE)).toBe(false);
+    expect(noteClaimsCloudKmsInvent("LIVE-SERVICE-VERIFIED")).toBe(true);
   });
 });
