@@ -33,6 +33,9 @@
  * (name/value) — never invent when absent; strip tools+component first
  * so nested property tags cannot contaminate root metadata.properties
  * (evidence integrity for pqcmigrate:private-keys-included etc.).
+ * CBOM-EX-046: lock serialize+parse component group / purl / licenses
+ * (SPDX id|name subset) — never invent when absent; strip licenses before
+ * name/group/purl so nested license name/id are not mistaken for identity.
  */
 
 import {
@@ -42,6 +45,7 @@ import {
   type CbomCipherSuite,
   type CbomComponent,
   type CbomDocument,
+  type CbomLicenseChoice,
   type CbomProperty,
   type CbomRelatedCryptographicAsset,
   type CbomSpecVersion,
@@ -112,6 +116,28 @@ function hashesXml(
     .map((h) => el("hash", { alg: h.alg }, esc(h.content)))
     .join("");
   return el("hashes", {}, inner);
+}
+
+/**
+ * CBOM-EX-046 — licenses (SPDX id and/or name subset). Never invent.
+ * Skip empty choices; omit whole block if none. Expression-only deferred.
+ */
+function licensesXml(
+  licenses: CbomLicenseChoice[] | undefined,
+): string {
+  if (!licenses?.length) return "";
+  const inner = licenses
+    .map((lic) => {
+      const parts: string[] = [];
+      if (lic.id) parts.push(el("id", {}, esc(lic.id)));
+      if (lic.name) parts.push(el("name", {}, esc(lic.name)));
+      if (!parts.length) return "";
+      return el("license", {}, parts.join(""));
+    })
+    .filter((block) => block.length > 0)
+    .join("");
+  if (!inner) return "";
+  return el("licenses", {}, inner);
 }
 
 /**
@@ -313,11 +339,22 @@ function protocolPropsXml(
 
 function componentXml(component: CbomComponent): string {
   const parts: string[] = [];
+  // CBOM-EX-046: emit group only when present — never invent empty string.
+  if (component.group) {
+    parts.push(el("group", {}, esc(component.group)));
+  }
   parts.push(el("name", {}, esc(component.name)));
   if (component.version) parts.push(el("version", {}, esc(component.version)));
   // CBOM-EX-037: emit description only when present — never invent.
   if (component.description) {
     parts.push(el("description", {}, esc(component.description)));
+  }
+  // CBOM-EX-046: emit licenses only when present — never invent empty array.
+  const licensesBlock = licensesXml(component.licenses);
+  if (licensesBlock) parts.push(licensesBlock);
+  // CBOM-EX-046: emit purl only when present — never invent empty string.
+  if (component.purl) {
+    parts.push(el("purl", {}, esc(component.purl)));
   }
   if (component.cryptoProperties) {
     const cp = component.cryptoProperties;
@@ -714,6 +751,28 @@ function parseHashes(
 }
 
 /**
+ * CBOM-EX-046 — restore component licenses (id and/or name). Never invent [].
+ */
+function parseLicenses(
+  componentXml: string,
+): CbomLicenseChoice[] | undefined {
+  const container = textContent(componentXml, "licenses");
+  if (!container) return undefined;
+  const licenses = allBlocks(`<l>${container}</l>`, "license")
+    .map((b) => {
+      const id = textContent(b, "id");
+      const name = textContent(b, "name");
+      if (!id && !name) return null;
+      return {
+        ...(id ? { id } : {}),
+        ...(name ? { name } : {}),
+      };
+    })
+    .filter((lic): lic is CbomLicenseChoice => lic !== null);
+  return licenses.length > 0 ? licenses : undefined;
+}
+
+/**
  * CBOM-EX-038 — restore component externalReferences dropped by prior subset.
  * Requires reference@type + url; comment optional.
  * CBOM-EX-045 — optional hashes/properties. Never invent empty arrays.
@@ -793,8 +852,16 @@ export function parseCbomFromXml(xml: string): CbomDocument {
   const components: CbomComponent[] = componentBlocks.map((block) => {
     const type = attr(block, "type") ?? "cryptographic-asset";
     const bomRef = attr(block, "bom-ref") ?? "";
-    const name = textContent(block, "name") ?? "";
-    const description = textContent(block, "description");
+    // CBOM-EX-046: strip licenses (+ crypto) before identity fields so nested
+    // license <name>/<id> are not mistaken for component name/group/purl.
+    const withoutLicensesOrCrypto = block
+      .replace(/<licenses\b[\s\S]*?<\/licenses>/, "")
+      .replace(/<cryptoProperties\b[\s\S]*?<\/cryptoProperties>/, "");
+    const name = textContent(withoutLicensesOrCrypto, "name") ?? "";
+    const description = textContent(withoutLicensesOrCrypto, "description");
+    const group = textContent(withoutLicensesOrCrypto, "group");
+    const purl = textContent(withoutLicensesOrCrypto, "purl");
+    const licenses = parseLicenses(block);
     const cryptoBlock = textContent(block, "cryptoProperties");
     let cryptoProperties: CbomComponent["cryptoProperties"];
     if (cryptoBlock) {
@@ -924,13 +991,9 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       if (oid) cryptoProperties.oid = oid;
     }
     const propsSection = textContent(block, "properties");
-    // CBOM-EX-009: component version only — strip nested cryptoProperties so
-    // protocolProperties.version is not mistaken for component.version.
-    const withoutCrypto = block.replace(
-      /<cryptoProperties\b[\s\S]*?<\/cryptoProperties>/,
-      "",
-    );
-    const version = textContent(withoutCrypto, "version");
+    // CBOM-EX-009 / EX-046: component version only — strip nested crypto +
+    // licenses so protocol/license nested tags are not mistaken for version.
+    const version = textContent(withoutLicensesOrCrypto, "version");
     // CBOM-EX-038: restore externalReferences only when wire present — never invent.
     const externalReferences = parseExternalReferences(block);
     return {
@@ -940,6 +1003,10 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       ...(version ? { version } : {}),
       // CBOM-EX-037: restore description only when wire present — never invent.
       ...(description ? { description } : {}),
+      // CBOM-EX-046: restore group/purl/licenses only when wire present — never invent.
+      ...(group ? { group } : {}),
+      ...(purl ? { purl } : {}),
+      ...(licenses ? { licenses } : {}),
       cryptoProperties,
       properties: propsSection ? parseProperties(propsSection) : undefined,
       ...(externalReferences ? { externalReferences } : {}),

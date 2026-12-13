@@ -40,6 +40,17 @@ export interface CbomHash {
   content: string;
 }
 
+/**
+ * CycloneDX license choice subset (CBOM-EX-046) — SPDX id and/or named license.
+ * Expression-only licenseChoice deferred (EX-047+). Never invent when absent.
+ */
+export interface CbomLicenseChoice {
+  /** SPDX license id when known — never invent. */
+  id?: string;
+  /** Named license when SPDX id absent — never invent. */
+  name?: string;
+}
+
 export interface CbomRelatedCryptographicAsset {
   /** Relationship / role type (string per CycloneDX 1.7; not a closed enum). */
   type?: string;
@@ -130,6 +141,16 @@ export interface CbomComponent {
   name: string;
   version?: string;
   description?: string;
+  /** CycloneDX group — optional; never invent when absent (CBOM-EX-046). */
+  group?: string;
+  /** Package URL — optional; never invent when absent (CBOM-EX-046). */
+  purl?: string;
+  /**
+   * License choices (SPDX id and/or name subset) — optional (CBOM-EX-046).
+   * Prefer omit over empty array. Never invent when absent.
+   * Expression-only licenseChoice deferred (EX-047+).
+   */
+  licenses?: CbomLicenseChoice[];
   cryptoProperties?: CbomCryptoProperties;
   properties?: CbomProperty[];
   externalReferences?: Array<{
