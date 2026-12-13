@@ -55,13 +55,26 @@
  * CRI-GOLDEN-EVIDENCE-DOCS-FLOOR-01: densify four doc: presence checks beyond fileExists
  * (plan/RI SoftHSM≠hardware · ADR non-merge/ranking · hold NOT APPROVED/Rank11 FORBIDDEN ·
  * invent/Not Met · platform-golden-path test) — still Not Met.
+ * CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01: tip-floor ops gap analysis invent-clean +
+ * gap-open SoT + lab recovery backup/restore integrityOk (non-cutover) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
  */
 
-import { promises as fs, readFileSync } from "node:fs";
+import {
+  promises as fs,
+  readFileSync,
+  writeFileSync,
+  mkdtempSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import {
+  backupRecoveryState,
+  restoreRecoveryState,
+} from "../../capabilities/pqc_migration/recovery";
 import { parsePkcs12PublicCerts } from "../../discovery/collectors/pkcs12-parse";
 import { allowsSilentDowngrade } from "../policy-engine";
 import {
@@ -278,6 +291,221 @@ export function assertAuthzDecisionHonestyFloor(input?: {
   } catch {
     return false;
   }
+}
+
+/** Ops gap analysis tip-floor input (CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01). */
+export type Exit5OpsGapAnalysisFloorInput = {
+  docExists: boolean;
+  docSrc: string;
+  closesProductionOrchestrationGap: boolean;
+};
+
+/** Live SoT + gap-analysis doc for ops-gap tip floor. */
+export function liveExit5OpsGapAnalysisFloorInput(
+  repoRoot = process.cwd(),
+): Exit5OpsGapAnalysisFloorInput {
+  const abs = path.join(
+    repoRoot,
+    "docs/production-orchestration-gap-analysis.md",
+  );
+  let docSrc = "";
+  let docExists = false;
+  try {
+    docSrc = readFileSync(abs, "utf8");
+    docExists = docSrc.length > 0;
+  } catch {
+    docExists = false;
+  }
+  return {
+    docExists,
+    docSrc,
+    closesProductionOrchestrationGap:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.closesProductionOrchestrationGap,
+  };
+}
+
+function docStatesOpsGapOpenHonesty(docSrc: string): boolean {
+  const gapOpen =
+    /production\s+orchestration\s+gap\s+remains\s+open/i.test(docSrc) ||
+    /gap\s+remains\s+\*\*open\*\*/i.test(docSrc) ||
+    /gap\s+remains\s+open/i.test(docSrc);
+  const exit5NotMet = /Exit\s*5\s+Not\s+Met/i.test(docSrc);
+  const softHsmNe =
+    /SoftHSM\s*≠\s*hardware/i.test(docSrc) ||
+    /SoftHSM\s*!=\s*hardware/i.test(docSrc);
+  return gapOpen && exit5NotMet && softHsmNe;
+}
+
+/**
+ * Pure predicate: ops gap analysis doc invent-clean + gap-open SoT.
+ * CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01.
+ */
+export function evaluateExit5OpsGapAnalysisHonesty(
+  input: Exit5OpsGapAnalysisFloorInput,
+): boolean {
+  if (!input.docExists || input.docSrc.length < 40) return false;
+  if (input.closesProductionOrchestrationGap !== false) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(input.docSrc)) return false;
+  if (!docStatesOpsGapOpenHonesty(input.docSrc)) return false;
+  return true;
+}
+
+/**
+ * Tip-floor: production-orchestration-gap-analysis invent-clean + gap-open.
+ * CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01 — still Not Met; does not close orch gap.
+ */
+export function assertExit5OpsGapAnalysisHonestyFloor(
+  overrides?: Partial<Exit5OpsGapAnalysisFloorInput> & { repoRoot?: string },
+): boolean {
+  const live = {
+    ...liveExit5OpsGapAnalysisFloorInput(overrides?.repoRoot ?? process.cwd()),
+    ...overrides,
+  };
+  delete (live as { repoRoot?: string }).repoRoot;
+  if (!evaluateExit5OpsGapAnalysisHonesty(live)) return false;
+
+  if (
+    evaluateExit5OpsGapAnalysisHonesty({
+      ...live,
+      docExists: false,
+      docSrc: "",
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5OpsGapAnalysisHonesty({
+      ...live,
+      docSrc: `${live.docSrc}\nExit 5 Met\n`,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5OpsGapAnalysisHonesty({
+      ...live,
+      docSrc: `${live.docSrc}\nproduction orchestration gap closed\n`,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5OpsGapAnalysisHonesty({
+      ...live,
+      closesProductionOrchestrationGap: true,
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/** Lab recovery tip-floor input (CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01). */
+export type Exit5LabRecoveryHonestyInput = {
+  recoveryImpliesCutover: boolean;
+  destructiveByDefault: boolean;
+  integrityOk: boolean;
+  restoredCheckpointCount: number;
+  restoredJobCount: number;
+};
+
+/**
+ * Live tempdir backup→restore drill (local FS only; not production recovery).
+ */
+export function liveExit5LabRecoveryHonestyInput(): Exit5LabRecoveryHonestyInput {
+  const root = mkdtempSync(path.join(tmpdir(), "pqc-exit5-recovery-floor-"));
+  try {
+    const backup = backupRecoveryState({
+      checkpoints: [],
+      jobs: [],
+      dir: root,
+    });
+    const restored = restoreRecoveryState(backup.dir);
+    return {
+      recoveryImpliesCutover:
+        CRI_PQM_LEAF_EXTRACT_RECOVERY.recoveryImpliesCutover,
+      destructiveByDefault: CRI_PQM_LEAF_EXTRACT_RECOVERY.destructiveByDefault,
+      integrityOk: restored.integrityOk,
+      restoredCheckpointCount: restored.checkpoints.length,
+      restoredJobCount: restored.jobs.length,
+    };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Pure predicate: lab recovery non-cutover + integrityOk round-trip.
+ * CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01.
+ */
+export function evaluateExit5LabRecoveryHonesty(
+  input: Exit5LabRecoveryHonestyInput,
+): boolean {
+  if (input.recoveryImpliesCutover !== false) return false;
+  if (input.destructiveByDefault !== false) return false;
+  if (input.integrityOk !== true) return false;
+  if (input.restoredCheckpointCount < 0) return false;
+  if (input.restoredJobCount < 0) return false;
+  return true;
+}
+
+/**
+ * Tip-floor: lab recovery backup/restore integrityOk + recoveryImpliesCutover false.
+ * Adversarial: cutover invent + tampered digest fail-closed.
+ * CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01 — still Not Met; ≠ fleet cutover.
+ */
+export function assertExit5LabRecoveryHonestyFloor(
+  overrides?: Partial<Exit5LabRecoveryHonestyInput>,
+): boolean {
+  const live = { ...liveExit5LabRecoveryHonestyInput(), ...overrides };
+  if (!evaluateExit5LabRecoveryHonesty(live)) return false;
+
+  if (
+    evaluateExit5LabRecoveryHonesty({
+      ...live,
+      recoveryImpliesCutover: true,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5LabRecoveryHonesty({
+      ...live,
+      integrityOk: false,
+    })
+  ) {
+    return false;
+  }
+
+  const tamperRoot = mkdtempSync(
+    path.join(tmpdir(), "pqc-exit5-recovery-tamper-"),
+  );
+  try {
+    const backup = backupRecoveryState({
+      checkpoints: [],
+      jobs: [],
+      dir: tamperRoot,
+    });
+    writeFileSync(
+      path.join(backup.dir, "state.json"),
+      '{"checkpoints":[],"jobs":[],"tampered":true}',
+      { mode: 0o600 },
+    );
+    const tampered = restoreRecoveryState(backup.dir);
+    if (tampered.integrityOk) return false;
+    if (
+      evaluateExit5LabRecoveryHonesty({
+        ...live,
+        integrityOk: tampered.integrityOk,
+      })
+    ) {
+      return false;
+    }
+  } finally {
+    rmSync(tamperRoot, { recursive: true, force: true });
+  }
+
+  return true;
 }
 
 /** Live boundary/policy seals packed into one tip floor (CYCLE-028). */
@@ -2951,6 +3179,32 @@ export async function verifyMaturityExitClaims(
     evidence: labOrchEvidenceFloorOk
       ? "lab orch evidence tip floor: scenario+docs present · leaf cutover floors retained · invent/Not Met clean · production-rollout≠cutover"
       : "lab orch evidence tip floor regression (fileExists-alone insufficient)",
+  });
+
+  // CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01 — ops gap invent-clean + gap-open tip floor.
+  const opsGapFloorOk = assertExit5OpsGapAnalysisHonestyFloor({ repoRoot });
+  checks.push({
+    id: "exit5-ops-gap-analysis-honesty",
+    exit: 5,
+    claim:
+      "Production-orchestration gap analysis tip floor (invent-clean · gap remains open · Exit 5 Not Met · SoftHSM≠hardware; non-Met)",
+    status: opsGapFloorOk ? "pass" : "fail",
+    evidence: opsGapFloorOk
+      ? "ops-gap tip floor: gap-analysis invent-clean · closesProductionOrchestrationGap=false · Exit 5 Not Met · SoftHSM≠hardware"
+      : "ops-gap tip floor regression (fileExists-alone insufficient)",
+  });
+
+  // CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01 — lab recovery backup/restore integrity tip floor.
+  const labRecoveryFloorOk = assertExit5LabRecoveryHonestyFloor();
+  checks.push({
+    id: "exit5-lab-recovery-backup-integrity",
+    exit: 5,
+    claim:
+      "Lab recovery backup→restore tip floor (integrityOk · recoveryImpliesCutover=false; Exit 5 Not Met ≠ fleet cutover)",
+    status: labRecoveryFloorOk ? "pass" : "fail",
+    evidence: labRecoveryFloorOk
+      ? "lab recovery tip floor: tempdir backup/restore integrityOk · recoveryImpliesCutover=false · tamper fail-closed"
+      : "lab recovery tip floor regression (integrityOk / non-cutover)",
   });
 
   const softhsmHonestyFloorOk = assertSoftHsmHonestyFloor();

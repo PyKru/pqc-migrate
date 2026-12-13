@@ -1,10 +1,11 @@
 # Production-orchestration gap analysis
 
-**Assessment date (UTC):** 2026-11-30  
-**Repository:** `main` @ `c63336da0dda0596e1e980f62e97c62edd79e443`  
+**Honesty tip (CRI-EXIT5-OPS-GAP-RECOVERY-FLOOR-01 / CYCLE-029):** production orchestration gap remains open · Exit 5 Not Met · Exit 6 Not Met · SoftHSM ≠ hardware · `closesProductionOrchestrationGap === false` · invent CLOSED · this document does not grant fleet orchestration.
+
+**Assessment date (UTC):** 2026-11-30 (historical IV method) · **Tip refresh:** post-#202 `main` @ `787afb0da05835f803d7753a6cf94a3a20d7c50d`  
 **Package:** `0.1.0`  
 **Method:** Implementation inspection + independent `demo:migration-readiness` reproduction (`demoId` `d1582f54-6a87-4cb7-8832-53c781c097c0`, 22/22).  
-**Constraint:** Documentation only — no production code changes in this assignment.
+**Constraint:** Honesty densification only — does **not** close the production orchestration gap or seal Exit 5/6 Met.
 
 **Central standard:** Distinguish what the **readiness demo proves** from what **modules exist** and from what **production orchestration would require**.
 
@@ -162,3 +163,14 @@ Classifications used below:
 5. **CBOM exists but is not the readiness evidence backbone** yet.
 
 These remain the gates between a compelling reproducible demo and a trustworthy **production orchestration** platform. The assurance bind does not authorize Phase 3, BENCH-03/04, continuous ingest/scale, or automatic production cert/key replace.
+
+---
+
+## Honesty close (CYCLE-029)
+
+| Claim | Status |
+|-------|--------|
+| Production orchestration gap status | Remains open (`closesProductionOrchestrationGap === false`) |
+| Exit 5 / Exit 6 | Exit 5 Not Met · Exit 6 Not Met (hard-false seals) |
+| SoftHSM vs hardware HSM | SoftHSM ≠ hardware |
+| Lab recovery backup/restore integrity | Lab drills only — not production recovery / fleet cutover |

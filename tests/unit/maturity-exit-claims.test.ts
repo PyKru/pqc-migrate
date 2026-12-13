@@ -73,6 +73,8 @@ import {
   assertPqmPlanningLeafCutoverFlagsHonesty,
   assertPqmPlanningLeafCutoverFlagsHonestyFloor,
   assertExit5LabOrchEvidenceHonestyFloor,
+  assertExit5OpsGapAnalysisHonestyFloor,
+  assertExit5LabRecoveryHonestyFloor,
   assertExit4MultiPostureGoldenHonestyFloor,
   assertExit3RankingFeedHonestyFloor,
   assertExit1Pkcs12LabHygieneHonestyFloor,
@@ -119,6 +121,8 @@ const HONESTY_FLOOR_IDS = [
   "exit5-orch-cutover-flags-false",
   "exit5-pqm-planning-leaf-cutover-flags-false",
   "exit5-lab-orch-scenario-present",
+  "exit5-ops-gap-analysis-honesty",
+  "exit5-lab-recovery-backup-integrity",
   "exit3-ranking-test",
   "exit4-multi-posture-test",
   "exit1-pkcs12-lab-hygiene",
@@ -1037,6 +1041,41 @@ describe("CRI-ENTERPRISE-TRANSFORM-04 maturity exit claims", () => {
     expect(
       assertExit5LabOrchEvidenceHonestyFloor({
         orchImpliesCutover: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("exit5 ops gap analysis floor binds invent-clean gap-open SoT and rejects invent", () => {
+    expect(assertExit5OpsGapAnalysisHonestyFloor()).toBe(true);
+    expect(
+      assertExit5OpsGapAnalysisHonestyFloor({
+        docExists: false,
+        docSrc: "",
+      }),
+    ).toBe(false);
+    expect(
+      assertExit5OpsGapAnalysisHonestyFloor({
+        closesProductionOrchestrationGap: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertExit5OpsGapAnalysisHonestyFloor({
+        docSrc:
+          "Exit 5 Met — production orchestration gap closed — SoftHSM ≠ hardware",
+      }),
+    ).toBe(false);
+  });
+
+  it("exit5 lab recovery floor binds integrityOk non-cutover and rejects adversarial", () => {
+    expect(assertExit5LabRecoveryHonestyFloor()).toBe(true);
+    expect(
+      assertExit5LabRecoveryHonestyFloor({
+        recoveryImpliesCutover: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertExit5LabRecoveryHonestyFloor({
+        integrityOk: false,
       }),
     ).toBe(false);
   });
