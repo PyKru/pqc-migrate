@@ -13,6 +13,7 @@
  * CRI-EXIT6-REASSESS-EVIDENCE-FLOOR-01 — Exit 6 reassess evidence envelope tip floor.
  * CRI-ASSURE-BIND-LOCAL-FIRST-FLOOR-01 — readiness→assurance bind local-first tip floor.
  * CRI-CLOUD-KMS-HONESTY-FLOOR-01 — Cloud KMS mock≠live / LIVE·GATE·FIPS tip floor.
+ * CRI-OPENSSL-HONESTY-FLOOR-01 — OpenSSL classical≠PQ-exec / FIPS tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -32,6 +33,10 @@ import {
   CLOUD_KMS_MOCK_NOT_LIVE_NOTE,
   noteClaimsCloudKmsInvent,
 } from "../../core/providers/cloud-kms-honesty";
+import {
+  OPENSSL_CLASSICAL_NOT_PQC_NOTE,
+  noteClaimsOpenSslInvent,
+} from "../../core/providers/openssl-honesty";
 import { custodyStatusReport } from "../../core/providers/custody-status";
 import type { DiscoveryReport } from "../../migration/discovery";
 import {
@@ -45,6 +50,7 @@ import {
   assertExit6OpsSoakDocsClean,
   assertHistoricalPlaybookHonesty,
   assertHistoricalPlaybookHonestyFloor,
+  assertOpenSslHonestyFloor,
   assertPurePqDestinationHonesty,
   assertPurePqDestinationHonestyFloor,
   assertReassessEvidenceHonestyFloor,
@@ -74,6 +80,7 @@ const HONESTY_FLOOR_IDS = [
   "exit6-reassess-evidence-schema",
   "assure-bind-local-first-honesty",
   "cloud-kms-honesty-floor",
+  "openssl-honesty-floor",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -766,5 +773,11 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(assertCloudKmsHonestyFloor()).toBe(true);
     expect(noteClaimsCloudKmsInvent(CLOUD_KMS_MOCK_NOT_LIVE_NOTE)).toBe(false);
     expect(noteClaimsCloudKmsInvent("LIVE-SERVICE-VERIFIED")).toBe(true);
+  });
+
+  it("openssl honesty floor pins SoT banners and rejects FIPS/PQ-exec invent", () => {
+    expect(assertOpenSslHonestyFloor()).toBe(true);
+    expect(noteClaimsOpenSslInvent(OPENSSL_CLASSICAL_NOT_PQC_NOTE)).toBe(false);
+    expect(noteClaimsOpenSslInvent("PQC executes through OpenSSL")).toBe(true);
   });
 });
