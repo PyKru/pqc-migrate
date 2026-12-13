@@ -33,6 +33,8 @@
  * floor (not fleet · no auto-replace · PASS_WITH_LIMITATIONS · synthetic) — still Not Met.
  * CRI-CLOUD-KMS-HONESTY-FLOOR-01: Cloud KMS tip floor (mock≠live · LocalStack≠prod ·
  * LIVE/GATE/FIPS seals hard-false) — still Not Met.
+ * CRI-OPENSSL-HONESTY-FLOOR-01: OpenSSL tip floor (classical≠PQ-exec · detect≠dispatch ·
+ * FIPS module / whole-product FIPS hard-false) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -78,6 +80,13 @@ import {
   noteClaimsCloudKmsInvent,
   type CloudKmsHonestySurface,
 } from "../providers/cloud-kms-honesty";
+import { ACTIVE_PQC_EXECUTION_BACKEND } from "../providers/execution-backend";
+import {
+  assertOpenSslHonesty,
+  noteClaimsOpenSslInvent,
+  openSslHonestyBanners,
+  type OpenSslHonestySurface,
+} from "../providers/openssl-honesty";
 import {
   CRI_REASSESS_EVIDENCE_SCHEMA_ID,
   CRI_REASSESS_EVIDENCE_MISSION,
@@ -1157,6 +1166,71 @@ export function assertCloudKmsHonestyFloor(): boolean {
   return true;
 }
 
+function openSslHonestyPasses(surface: OpenSslHonestySurface): boolean {
+  try {
+    assertOpenSslHonesty(surface);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Tip-floor: OpenSSL classical≠PQ-exec / detect≠dispatch / FIPS seals.
+ * CRI-OPENSSL-HONESTY-FLOOR-01 — wraps live assertOpenSslHonesty (no binary I/O).
+ */
+export function assertOpenSslHonestyFloor(): boolean {
+  const banners = openSslHonestyBanners();
+  if (!Array.isArray(banners) || banners.length < 4) return false;
+  for (const banner of banners) {
+    if (typeof banner !== "string" || banner.length < 20) return false;
+    if (noteClaimsOpenSslInvent(banner)) return false;
+  }
+
+  const honest: OpenSslHonestySurface = {
+    pqcBackend: ACTIVE_PQC_EXECUTION_BACKEND,
+    fips1403ModuleValidated: false,
+    oqsDetectionChangesDispatch: false,
+    wholeProductFips1403Claimed: false,
+    executedThroughOpenSsl: false,
+    openSslPqExecOptIn: false,
+    notes: banners,
+  };
+  if (!openSslHonestyPasses(honest)) return false;
+
+  if (openSslHonestyPasses({ ...honest, fips1403ModuleValidated: true })) {
+    return false;
+  }
+  if (openSslHonestyPasses({ ...honest, oqsDetectionChangesDispatch: true })) {
+    return false;
+  }
+  if (openSslHonestyPasses({ ...honest, wholeProductFips1403Claimed: true })) {
+    return false;
+  }
+  if (
+    openSslHonestyPasses({
+      ...honest,
+      executedThroughOpenSsl: true,
+      openSslPqExecOptIn: false,
+    })
+  ) {
+    return false;
+  }
+  if (
+    openSslHonestyPasses({
+      ...honest,
+      notes: [...banners, "PQC executes through OpenSSL"],
+    })
+  ) {
+    return false;
+  }
+  if (openSslHonestyPasses({})) {
+    return false;
+  }
+
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1688,6 +1762,18 @@ export async function verifyMaturityExitClaims(
     evidence: cloudKmsHonestyFloorOk
       ? "cloud-kms floor: live SoT banners invent-clean · assertCloudKmsHonesty mock locks · invent fail-closed"
       : "cloud-kms honesty floor regression",
+  });
+
+  const openSslHonestyFloorOk = assertOpenSslHonestyFloor();
+  checks.push({
+    id: "openssl-honesty-floor",
+    exit: 6,
+    claim:
+      "OpenSSL honesty tip floor (classical≠PQ-exec · detect≠dispatch · FIPS module/whole-product hard-false; Exit 6 Not Met)",
+    status: openSslHonestyFloorOk ? "pass" : "fail",
+    evidence: openSslHonestyFloorOk
+      ? "openssl floor: live SoT banners invent-clean · assertOpenSslHonesty FIPS/dispatch locks · invent fail-closed"
+      : "openssl honesty floor regression",
   });
 
   checks.push({

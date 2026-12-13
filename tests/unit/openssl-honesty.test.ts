@@ -1,5 +1,6 @@
 /**
  * CRI-OPENSSL-HONESTY-01 — R10 OpenSSL classical≠PQ / detect≠execute honesty.
+ * CRI-OPENSSL-HONESTY-FLOOR-01 — maturity tip-floor shared assert wire.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -23,8 +24,13 @@ import {
   summarizeOpenSslProbeResponse,
 } from "../../src/lib/openssl-honesty-dashboard";
 import { ACTIVE_PQC_EXECUTION_BACKEND } from "../../core/providers/execution-backend";
+import { assertOpenSslHonestyFloor } from "../../core/security-assessment/maturity-exit-claims";
 
 describe("OpenSSL honesty (R10)", () => {
+  it("maturity tip floor locks live SoT + invent fail-closed", () => {
+    expect(assertOpenSslHonestyFloor()).toBe(true);
+  });
+
   it("exports shared notes and banners", () => {
     expect(CRI_OPENSSL_HONESTY_ID).toBe("CRI-OPENSSL-HONESTY-01");
     expect(OPENSSL_CLASSICAL_NOT_PQC_NOTE).toMatch(/≠ PQC execution/i);
