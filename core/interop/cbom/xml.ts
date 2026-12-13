@@ -23,6 +23,9 @@
  * CBOM-EX-038: lock serialize+parse component externalReferences
  * (type/url/comment) — never invent when absent; preserves ingest
  * evidenceReference fallback from externalReferences[0].url after XML RT.
+ * CBOM-EX-040: lock serialize+parse metadata.tools.components
+ * (type/name/version) — never invent when absent; preserves ingest
+ * toolMeta provenance after XML RT.
  */
 
 import {
@@ -581,6 +584,36 @@ function parseCryptoRefArray(protoXml: string): string[] | undefined {
 }
 
 /**
+ * CBOM-EX-040 — restore metadata.tools.components dropped by prior subset parse.
+ * Scoped under tools/components only (never confuses metadata.component).
+ * Requires type + name; version optional. Never invent empty tools.
+ */
+function parseMetadataTools(
+  metadataXml: string,
+): NonNullable<CbomDocument["metadata"]["tools"]> | undefined {
+  const toolsSection = textContent(`<m>${metadataXml}</m>`, "tools");
+  if (!toolsSection) return undefined;
+  const componentsInner = textContent(`<t>${toolsSection}</t>`, "components");
+  if (!componentsInner) return undefined;
+  const components = allBlocks(`<c>${componentsInner}</c>`, "component")
+    .map((b) => {
+      const type = attr(b, "type");
+      const name = textContent(b, "name");
+      if (!type || !name) return null;
+      const version = textContent(b, "version");
+      return {
+        type,
+        name,
+        ...(version ? { version } : {}),
+      };
+    })
+    .filter(
+      (c): c is { type: string; name: string; version?: string } => c !== null,
+    );
+  return components.length > 0 ? { components } : undefined;
+}
+
+/**
  * CBOM-EX-038 — restore component externalReferences dropped by prior subset.
  * Requires reference@type + url; comment optional. Never invent empty arrays.
  */
@@ -815,6 +848,8 @@ export function parseCbomFromXml(xml: string): CbomDocument {
         })
     : undefined;
 
+  // CBOM-EX-040: restore metadata.tools only when wire present — never invent.
+  const tools = parseMetadataTools(metadataBlock);
   return {
     bomFormat: CBOM_BOM_FORMAT,
     specVersion,
@@ -822,6 +857,7 @@ export function parseCbomFromXml(xml: string): CbomDocument {
     version: versionRaw ? Number(versionRaw) || 1 : 1,
     metadata: {
       timestamp,
+      ...(tools ? { tools } : {}),
       properties: metaProps.length ? metaProps : undefined,
     },
     components,
