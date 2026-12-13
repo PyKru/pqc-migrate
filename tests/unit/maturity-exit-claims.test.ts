@@ -71,6 +71,8 @@ import {
   assertPqmPlanningLeafCutoverFlagsHonesty,
   assertPqmPlanningLeafCutoverFlagsHonestyFloor,
   assertExit5LabOrchEvidenceHonestyFloor,
+  assertExit4MultiPostureGoldenHonestyFloor,
+  assertExit3RankingFeedHonestyFloor,
   livePqmLeafCutoverFlagsHonesty,
   livePqmPlanningLeafCutoverFlagsHonesty,
   assertPurePqDestinationHonesty,
@@ -108,6 +110,8 @@ const HONESTY_FLOOR_IDS = [
   "exit5-orch-cutover-flags-false",
   "exit5-pqm-planning-leaf-cutover-flags-false",
   "exit5-lab-orch-scenario-present",
+  "exit3-ranking-test",
+  "exit4-multi-posture-test",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -891,6 +895,41 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(
       assertExit5LabOrchEvidenceHonestyFloor({
         orchImpliesCutover: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("exit4 multi-posture golden floor binds planning/downgrade SoT and rejects invent", () => {
+    expect(assertExit4MultiPostureGoldenHonestyFloor()).toBe(true);
+    expect(
+      assertExit4MultiPostureGoldenHonestyFloor({
+        goldenExists: false,
+        goldenSrc: "",
+      }),
+    ).toBe(false);
+    expect(
+      assertExit4MultiPostureGoldenHonestyFloor({
+        planningImpliesExecution: true,
+      }),
+    ).toBe(false);
+    expect(
+      assertExit4MultiPostureGoldenHonestyFloor({
+        allowsSilentDowngrade: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("exit3 ranking feed floor binds delta SoT and rejects stripped refs", () => {
+    expect(assertExit3RankingFeedHonestyFloor()).toBe(true);
+    expect(
+      assertExit3RankingFeedHonestyFloor({
+        rankingExists: false,
+        rankingSrc: "",
+      }),
+    ).toBe(false);
+    expect(
+      assertExit3RankingFeedHonestyFloor({
+        deltaExact: 0,
       }),
     ).toBe(false);
   });

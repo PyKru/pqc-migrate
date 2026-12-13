@@ -46,6 +46,9 @@
  * readiness leaf cutover tip floor (sibling; does not weaken CYCLE-021) — still Not Met.
  * CRI-EXIT5-LAB-ORCH-EVIDENCE-FLOOR-01: densify exit5-lab-orch-scenario-present beyond
  * fileExists (scenario+docs + leaf floors + invent/Not Met + stage≠cutover) — still Not Met.
+ * CRI-EXIT4-MULTI-POSTURE-GOLDEN-FLOOR-01: densify exit4-multi-posture-test + exit3-ranking-test
+ * beyond fileExists (golden/ranking source honesty + live planning/downgrade/ranking SoT +
+ * invent/Not Met) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -1748,6 +1751,203 @@ function liveExit5LabOrchEvidenceFloorInput(
   };
 }
 
+export type Exit4MultiPostureGoldenFloorInput = {
+  goldenSrc: string;
+  goldenExists: boolean;
+  planningImpliesExecution: boolean;
+  allowsSilentDowngrade: boolean;
+};
+
+function evaluateExit4MultiPostureGoldenHonesty(
+  input: Exit4MultiPostureGoldenFloorInput,
+): boolean {
+  if (!input.goldenExists) return false;
+  if (input.planningImpliesExecution !== false) return false;
+  if (input.allowsSilentDowngrade !== false) return false;
+  if (!/\bassertPlanningProjectionHonesty\b/.test(input.goldenSrc)) return false;
+  if (!/\bmergesDualInventory\b/.test(input.goldenSrc)) return false;
+  if (!/\bplanningImpliesExecution\b/.test(input.goldenSrc)) return false;
+  if (!/\ballowsSilentDowngrade\b/.test(input.goldenSrc)) return false;
+  if (!/\bbaseline\b/.test(input.goldenSrc)) return false;
+  if (!/\belevated\b/.test(input.goldenSrc)) return false;
+  if (!/\bemergency\b/.test(input.goldenSrc)) return false;
+  // RSA not-classically-broken disclaimer / postureBanner honesty path.
+  if (
+    !/\bpostureBanner\b/.test(input.goldenSrc) &&
+    !/\bdisclaimer\b/.test(input.goldenSrc)
+  ) {
+    return false;
+  }
+  if (
+    !/classically broken/i.test(input.goldenSrc) &&
+    !/operator-selected/i.test(input.goldenSrc)
+  ) {
+    return false;
+  }
+  if (claimsFleetCutoverOrExit5MetInvent(input.goldenSrc)) return false;
+  if (/\bExit\s*4\s+Met\b/i.test(input.goldenSrc)) return false;
+  return true;
+}
+
+function liveExit4MultiPostureGoldenFloorInput(
+  repoRoot = process.cwd(),
+): Exit4MultiPostureGoldenFloorInput {
+  const goldenRel = "tests/integration/platform-multi-posture-golden.test.ts";
+  const goldenSrc = readRepoTextOrEmpty(repoRoot, goldenRel);
+  return {
+    goldenSrc,
+    goldenExists: goldenSrc.length > 40,
+    planningImpliesExecution: planningImpliesExecution(),
+    allowsSilentDowngrade: allowsSilentDowngrade(),
+  };
+}
+
+/**
+ * Tip-floor: Exit 4 multi-posture golden beyond fileExists.
+ * CRI-EXIT4-MULTI-POSTURE-GOLDEN-FLOOR-01 — golden honesty + planning≠execution + anti-downgrade.
+ */
+export function assertExit4MultiPostureGoldenHonestyFloor(
+  overrides?: Partial<Exit4MultiPostureGoldenFloorInput> & { repoRoot?: string },
+): boolean {
+  const live = {
+    ...liveExit4MultiPostureGoldenFloorInput(overrides?.repoRoot ?? process.cwd()),
+    ...overrides,
+  };
+  delete (live as { repoRoot?: string }).repoRoot;
+  if (!evaluateExit4MultiPostureGoldenHonesty(live)) return false;
+
+  if (
+    evaluateExit4MultiPostureGoldenHonesty({
+      ...live,
+      goldenExists: false,
+      goldenSrc: "",
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit4MultiPostureGoldenHonesty({
+      ...live,
+      goldenSrc: live.goldenSrc.replace(
+        /assertPlanningProjectionHonesty/g,
+        "assertSomethingElse",
+      ),
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit4MultiPostureGoldenHonesty({
+      ...live,
+      goldenSrc: `${live.goldenSrc}\nExit 5 Met\n`,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit4MultiPostureGoldenHonesty({
+      ...live,
+      planningImpliesExecution: true,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit4MultiPostureGoldenHonesty({
+      ...live,
+      allowsSilentDowngrade: true,
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
+export type Exit3RankingFeedFloorInput = {
+  rankingSrc: string;
+  rankingExists: boolean;
+  deltaExact: number;
+  deltaPartial: number;
+};
+
+function evaluateExit3RankingFeedHonesty(
+  input: Exit3RankingFeedFloorInput,
+): boolean {
+  if (!input.rankingExists) return false;
+  if (input.deltaExact !== 12) return false;
+  if (input.deltaPartial !== 6) return false;
+  const hasDeltaConsts =
+    /\bRI_RANKING_DELTA_EXACT\b/.test(input.rankingSrc) &&
+    /\bRI_RANKING_DELTA_PARTIAL_PARAMS\b/.test(input.rankingSrc);
+  const hasHelpers =
+    /\brankingDeltaForMatchQuality\b/.test(input.rankingSrc) ||
+    /\bbuildRankingDeltas\b/.test(input.rankingSrc);
+  if (!hasDeltaConsts && !hasHelpers) return false;
+  // Prefer both constants when present path is used; helpers alone OK.
+  if (hasDeltaConsts) return true;
+  return hasHelpers;
+}
+
+function liveExit3RankingFeedFloorInput(
+  repoRoot = process.cwd(),
+): Exit3RankingFeedFloorInput {
+  const rankingRel =
+    "tests/unit/discovery-engine/discovery-ri-ranking-feed.test.ts";
+  const rankingSrc = readRepoTextOrEmpty(repoRoot, rankingRel);
+  return {
+    rankingSrc,
+    rankingExists: rankingSrc.length > 40,
+    deltaExact: RI_RANKING_DELTA_EXACT,
+    deltaPartial: RI_RANKING_DELTA_PARTIAL_PARAMS,
+  };
+}
+
+/**
+ * Tip-floor: Exit 3 RI ranking feed beyond fileExists.
+ * CRI-EXIT4-MULTI-POSTURE-GOLDEN-FLOOR-01 (packed) — ranking deltas SoT + source refs.
+ */
+export function assertExit3RankingFeedHonestyFloor(
+  overrides?: Partial<Exit3RankingFeedFloorInput> & { repoRoot?: string },
+): boolean {
+  const live = {
+    ...liveExit3RankingFeedFloorInput(overrides?.repoRoot ?? process.cwd()),
+    ...overrides,
+  };
+  delete (live as { repoRoot?: string }).repoRoot;
+  if (!evaluateExit3RankingFeedHonesty(live)) return false;
+
+  if (
+    evaluateExit3RankingFeedHonesty({
+      ...live,
+      rankingExists: false,
+      rankingSrc: "",
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit3RankingFeedHonesty({
+      ...live,
+      rankingSrc: live.rankingSrc
+        .replace(/RI_RANKING_DELTA_EXACT/g, "RI_RANKING_DELTA_OTHER")
+        .replace(/RI_RANKING_DELTA_PARTIAL_PARAMS/g, "RI_RANKING_DELTA_OTHER2")
+        .replace(/rankingDeltaForMatchQuality/g, "rankingDeltaOther")
+        .replace(/buildRankingDeltas/g, "buildRankingOther"),
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit3RankingFeedHonesty({
+      ...live,
+      deltaExact: 0,
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
 /**
  * Tip-floor: Exit 5 lab orch evidence beyond fileExists.
  * CRI-EXIT5-LAB-ORCH-EVIDENCE-FLOOR-01 — scenario+docs + leaf floors + invent/Not Met + stage≠cutover.
@@ -1949,27 +2149,29 @@ export async function verifyMaturityExitClaims(
     evidence: `forbidden=${CONTINUOUS_INGESTION_READY_FORBIDDEN}`,
   });
 
-  const rankingTest = await fileExists(
-    repoRoot,
-    "tests/unit/discovery-engine/discovery-ri-ranking-feed.test.ts",
-  );
-  const multiPostureTest = await fileExists(
-    repoRoot,
-    "tests/integration/platform-multi-posture-golden.test.ts",
-  );
+  const rankingFeedFloorOk = assertExit3RankingFeedHonestyFloor({ repoRoot });
   checks.push({
     id: "exit3-ranking-test",
     exit: 3,
-    claim: "RI ranking feed unit test present",
-    status: rankingTest ? "pass" : "fail",
-    evidence: rankingTest ? "present" : "missing",
+    claim:
+      "Exit-3 RI ranking feed tip floor (deltas SoT + ranking source honesty; non-Met)",
+    status: rankingFeedFloorOk ? "pass" : "fail",
+    evidence: rankingFeedFloorOk
+      ? "ranking tip floor: RI_RANKING_DELTA_EXACT=12 · PARTIAL=6 · source refs retained · adversarial invent fail-closed"
+      : "ranking tip floor regression (fileExists-alone insufficient)",
+  });
+  const multiPostureFloorOk = assertExit4MultiPostureGoldenHonestyFloor({
+    repoRoot,
   });
   checks.push({
     id: "exit4-multi-posture-test",
     exit: 4,
-    claim: "Multi-posture golden integration test present",
-    status: multiPostureTest ? "pass" : "fail",
-    evidence: multiPostureTest ? "present" : "missing",
+    claim:
+      "Exit-4 multi-posture golden tip floor (planning≠execution · dual-inventory refuse · anti-downgrade · invent/Not Met)",
+    status: multiPostureFloorOk ? "pass" : "fail",
+    evidence: multiPostureFloorOk
+      ? "multi-posture tip floor: golden source honesty · planningImpliesExecution=false · allowsSilentDowngrade=false · invent/Not Met clean"
+      : "multi-posture tip floor regression (fileExists-alone insufficient)",
   });
 
   // CRI-EXIT5-LAB-ORCH-EVIDENCE-01 — Exit-5 honesty locks (still Not Met).
