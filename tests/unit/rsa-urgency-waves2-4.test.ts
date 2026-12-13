@@ -5,6 +5,7 @@ import { assessEncryptedData } from "../../migration/discovery/encrypted-data";
 import { assessDiscovery } from "../../migration/assessment";
 import {
   planFromAssessment,
+  PURE_PQ_CUTOVER_WAVES,
   PURE_PQ_DESTINATION,
   buildHistoricalRsaPlaybook,
 } from "../../migration/planning";
@@ -21,6 +22,7 @@ import {
 import {
   assertCustodyRealismHonesty,
   assertHistoricalPlaybookHonesty,
+  assertPurePqDestinationHonesty,
   claimsFleetCutoverOrExit5MetInvent,
   claimsOpsSoakCompleteInvent,
 } from "../../core/security-assessment/maturity-exit-claims";
@@ -36,6 +38,12 @@ const estate = path.join(root, "examples/enterprise-estate");
 
 describe("Waves 2–4 RSA urgency readiness", () => {
   it("Wave 2: destination profile is pure-PQ with hybrid transition-only", () => {
+    expect(
+      assertPurePqDestinationHonesty({
+        destination: PURE_PQ_DESTINATION,
+        cutoverWaves: PURE_PQ_CUTOVER_WAVES,
+      }),
+    ).toBe(true);
     expect(PURE_PQ_DESTINATION.kem).toBe("ML-KEM-768");
     expect(PURE_PQ_DESTINATION.signature).toBe("ML-DSA-65");
     expect(PURE_PQ_DESTINATION.aead).toBe("AES-256-GCM");
@@ -63,6 +71,12 @@ describe("Waves 2–4 RSA urgency readiness", () => {
     expect(plan.cutoverWaves.every((w) => w.autoReplaceCerts === false)).toBe(
       true,
     );
+    expect(
+      assertPurePqDestinationHonesty({
+        destination: plan.destinationProfile ?? PURE_PQ_DESTINATION,
+        cutoverWaves: plan.cutoverWaves,
+      }),
+    ).toBe(true);
     expect(plan.classicalDependencies.length).toBeGreaterThan(0);
     expect(plan.notes.some((n) => /classical-dependent/i.test(n))).toBe(true);
     expect(plan.recommendedPhase).toBe("hybrid-dual");
