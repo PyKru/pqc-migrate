@@ -29,6 +29,10 @@
  * CBOM-EX-041: lock serialize+parse metadata.component
  * (type/name/version) — never invent when absent; strip tools first
  * so nested tool components are not mistaken for root metadata.component.
+ * CBOM-EX-042: lock serialize+parse metadata.properties
+ * (name/value) — never invent when absent; strip tools+component first
+ * so nested property tags cannot contaminate root metadata.properties
+ * (evidence integrity for pqcmigrate:private-keys-included etc.).
  */
 
 import {
@@ -613,6 +617,29 @@ function parseMetadataRootComponent(
 }
 
 /**
+ * CBOM-EX-042 — restore metadata.properties with scoped parse.
+ * Prior subset scanned every <property> under metadata (latent contamination
+ * if tools/component ever nested properties). Strip tools + root component
+ * first, then read only the top-level <properties> container. Never invent.
+ */
+function parseMetadataProperties(
+  metadataXml: string,
+): CbomProperty[] | undefined {
+  const withoutTools = metadataXml.replace(
+    /<tools\b[\s\S]*?<\/tools>/,
+    "",
+  );
+  const withoutComponent = withoutTools.replace(
+    /<component\b[\s\S]*?<\/component>/,
+    "",
+  );
+  const propsSection = textContent(`<m>${withoutComponent}</m>`, "properties");
+  if (!propsSection) return undefined;
+  const props = parseProperties(propsSection);
+  return props.length > 0 ? props : undefined;
+}
+
+/**
  * CBOM-EX-040 — restore metadata.tools.components dropped by prior subset parse.
  * Scoped under tools/components only (never confuses metadata.component).
  * Requires type + name; version optional. Never invent empty tools.
@@ -689,7 +716,8 @@ export function parseCbomFromXml(xml: string): CbomDocument {
 
   const metadataBlock = textContent(xml, "metadata") ?? "";
   const timestamp = textContent(`<m>${metadataBlock}</m>`, "timestamp") ?? "";
-  const metaProps = parseProperties(metadataBlock);
+  // CBOM-EX-042: scoped metadata.properties (strip tools+component first).
+  const metaProps = parseMetadataProperties(metadataBlock);
 
   // Strip metadata so nested tools/components is not mistaken for BOM components.
   const withoutMetadata = xml.replace(
@@ -890,7 +918,7 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       timestamp,
       ...(tools ? { tools } : {}),
       ...(metadataComponent ? { component: metadataComponent } : {}),
-      properties: metaProps.length ? metaProps : undefined,
+      ...(metaProps ? { properties: metaProps } : {}),
     },
     components,
     dependencies,
