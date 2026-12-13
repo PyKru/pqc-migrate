@@ -11,11 +11,13 @@
  * CRI-RSA-URGENCY-CUSTODY-REALISM-FLOOR-01 — Wave 4 custody realism tip floor.
  * CRI-RSA-URGENCY-PURE-PQ-DESTINATION-FLOOR-01 — Wave 2 pure-PQ destination tip floor.
  * CRI-EXIT6-REASSESS-EVIDENCE-FLOOR-01 — Exit 6 reassess evidence envelope tip floor.
+ * CRI-ASSURE-BIND-LOCAL-FIRST-FLOOR-01 — readiness→assurance bind local-first tip floor.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
+import { READINESS_ASSURANCE_BIND_LIMITATIONS } from "../../capabilities/pqc_migration/bind-assurance";
 import {
   PURE_PQ_CUTOVER_WAVES,
   PURE_PQ_DESTINATION,
@@ -29,6 +31,8 @@ import { custodyStatusReport } from "../../core/providers/custody-status";
 import type { DiscoveryReport } from "../../migration/discovery";
 import {
   assertAuthzCliMutateHelperPresent,
+  assertBindAssuranceHonesty,
+  assertBindAssuranceHonestyFloor,
   assertCustodyRealismHonesty,
   assertCustodyRealismHonestyFloor,
   assertExit5LabDocsMetInventClean,
@@ -62,6 +66,7 @@ const HONESTY_FLOOR_IDS = [
   "rsa-urgency-custody-realism-honesty",
   "rsa-urgency-pure-pq-destination-honesty",
   "exit6-reassess-evidence-schema",
+  "assure-bind-local-first-honesty",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -703,6 +708,50 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         ...honest,
         readinessClaim: CONTINUOUS_INGESTION_READY_FORBIDDEN,
       }).ok,
+    ).toBe(false);
+  });
+
+  it("assure-bind local-first honesty pins SoT limitations and rejects invent", () => {
+    expect(assertBindAssuranceHonestyFloor()).toBe(true);
+    expect(
+      assertBindAssuranceHonesty({
+        limitations: READINESS_ASSURANCE_BIND_LIMITATIONS,
+        subjectBinding: { synthetic: true },
+      }),
+    ).toBe(true);
+
+    expect(
+      assertBindAssuranceHonesty({
+        limitations: READINESS_ASSURANCE_BIND_LIMITATIONS.map((line) =>
+          line.replace(/ — not fleet orchestration\./i, "."),
+        ),
+        subjectBinding: { synthetic: true },
+      }),
+    ).toBe(false);
+    expect(
+      assertBindAssuranceHonesty({
+        limitations: [
+          ...READINESS_ASSURANCE_BIND_LIMITATIONS.slice(0, 2),
+          "This bind is production readiness.",
+          READINESS_ASSURANCE_BIND_LIMITATIONS[3]!,
+        ],
+        subjectBinding: { synthetic: true },
+      }),
+    ).toBe(false);
+    expect(
+      assertBindAssuranceHonesty({
+        limitations: [
+          ...READINESS_ASSURANCE_BIND_LIMITATIONS,
+          "Exit 5 Met",
+        ],
+        subjectBinding: { synthetic: true },
+      }),
+    ).toBe(false);
+    expect(
+      assertBindAssuranceHonesty({
+        limitations: READINESS_ASSURANCE_BIND_LIMITATIONS,
+        subjectBinding: { synthetic: false },
+      }),
     ).toBe(false);
   });
 });

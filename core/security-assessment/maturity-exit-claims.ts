@@ -29,6 +29,8 @@
  * floor (hybrid transition-only · SLH-DSA evaluation · autoReplace false) — still Not Met.
  * CRI-EXIT6-REASSESS-EVIDENCE-FLOOR-01: densify exit6-reassess-evidence-schema
  * beyond fileExists into live envelope tip floor — still Not Met.
+ * CRI-ASSURE-BIND-LOCAL-FIRST-FLOOR-01: readiness→assurance bind local-first tip
+ * floor (not fleet · no auto-replace · PASS_WITH_LIMITATIONS · synthetic) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -49,6 +51,7 @@ import {
   PURE_PQ_CUTOVER_WAVES,
   PURE_PQ_DESTINATION,
 } from "../../capabilities/pqc_migration/destination-profile";
+import { READINESS_ASSURANCE_BIND_LIMITATIONS } from "../../capabilities/pqc_migration/bind-assurance";
 import { RISK_POSTURE_BANNERS } from "../../capabilities/pqc_migration/assessment";
 import {
   HISTORICAL_HONESTY,
@@ -955,6 +958,119 @@ export function assertReassessEvidenceHonestyFloor(): boolean {
   return true;
 }
 
+/**
+ * Pure predicate: readiness→assurance bind local-first honesty.
+ * CRI-ASSURE-BIND-LOCAL-FIRST-FLOOR-01 — SoT limitations + synthetic subject.
+ */
+export function assertBindAssuranceHonesty(input: {
+  limitations: readonly string[];
+  subjectBinding?: { synthetic?: boolean };
+}): boolean {
+  const { limitations, subjectBinding } = input;
+  if (!Array.isArray(limitations) || limitations.length === 0) return false;
+  if (limitations.length !== READINESS_ASSURANCE_BIND_LIMITATIONS.length) {
+    return false;
+  }
+  for (let i = 0; i < READINESS_ASSURANCE_BIND_LIMITATIONS.length; i++) {
+    if (limitations[i] !== READINESS_ASSURANCE_BIND_LIMITATIONS[i]) return false;
+  }
+
+  const joined = limitations.join("\n");
+  if (!/local-first/i.test(joined)) return false;
+  if (!/single-operation|single-op/i.test(joined)) return false;
+  if (!/not fleet orchestration/i.test(joined)) return false;
+  if (!/does not auto-replace production/i.test(joined)) return false;
+  if (!/PASS_WITH_LIMITATIONS/i.test(joined)) return false;
+  if (!/not production readiness/i.test(joined)) return false;
+  if (!/synthetic subjectBinding/i.test(joined)) return false;
+  if (!/not an organizational assessment grant/i.test(joined)) return false;
+
+  if (claimsOpsSoakCompleteInvent(joined)) return false;
+  if (claimsFleetCutoverOrExit5MetInvent(joined)) return false;
+  if (noteClaimsDiscoveryReassessInvent(joined)) return false;
+
+  if (subjectBinding !== undefined && subjectBinding.synthetic !== true) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Tip-floor: live READINESS_ASSURANCE_BIND_LIMITATIONS + adversarial self-tests
+ * (diagnose; pure constants — no bindReadinessToAssurance filesystem I/O).
+ */
+export function assertBindAssuranceHonestyFloor(): boolean {
+  if (
+    !assertBindAssuranceHonesty({
+      limitations: READINESS_ASSURANCE_BIND_LIMITATIONS,
+      subjectBinding: { synthetic: true },
+    })
+  ) {
+    return false;
+  }
+
+  const strippedFleet = READINESS_ASSURANCE_BIND_LIMITATIONS.map((line) =>
+    line.replace(/ — not fleet orchestration\./i, "."),
+  );
+  if (
+    assertBindAssuranceHonesty({
+      limitations: strippedFleet,
+      subjectBinding: { synthetic: true },
+    })
+  ) {
+    return false;
+  }
+
+  const inventProd = [
+    ...READINESS_ASSURANCE_BIND_LIMITATIONS.slice(0, 2),
+    "This bind is production readiness and Bench v4 completion.",
+    READINESS_ASSURANCE_BIND_LIMITATIONS[3]!,
+  ];
+  if (
+    assertBindAssuranceHonesty({
+      limitations: inventProd,
+      subjectBinding: { synthetic: true },
+    })
+  ) {
+    return false;
+  }
+
+  if (
+    assertBindAssuranceHonesty({
+      limitations: [
+        ...READINESS_ASSURANCE_BIND_LIMITATIONS,
+        "Exit 5 Met",
+      ],
+      subjectBinding: { synthetic: true },
+    })
+  ) {
+    return false;
+  }
+
+  if (
+    assertBindAssuranceHonesty({
+      limitations: [
+        ...READINESS_ASSURANCE_BIND_LIMITATIONS,
+        "ops soak is complete",
+      ],
+      subjectBinding: { synthetic: true },
+    })
+  ) {
+    return false;
+  }
+
+  if (
+    assertBindAssuranceHonesty({
+      limitations: READINESS_ASSURANCE_BIND_LIMITATIONS,
+      subjectBinding: { synthetic: false },
+    })
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1462,6 +1578,18 @@ export async function verifyMaturityExitClaims(
     evidence: reassessEvidenceFloorOk
       ? `envelope tip floor PASS · mod=${String(reassessEvidenceMod)} test=${String(reassessEvidenceTest)} schema=${CRI_REASSESS_EVIDENCE_SCHEMA_ID}`
       : `reassess evidence envelope tip floor regression; mod=${String(reassessEvidenceMod)} test=${String(reassessEvidenceTest)}`,
+  });
+
+  const bindAssuranceHonestyOk = assertBindAssuranceHonestyFloor();
+  checks.push({
+    id: "assure-bind-local-first-honesty",
+    exit: 5,
+    claim:
+      "Readiness→assurance bind local-first honesty tip floor (not fleet · no auto-replace · PASS_WITH_LIMITATIONS · synthetic; non-Met)",
+    status: bindAssuranceHonestyOk ? "pass" : "fail",
+    evidence: bindAssuranceHonestyOk
+      ? "bind local-first floor: live READINESS_ASSURANCE_BIND_LIMITATIONS · synthetic subject · invent-clean"
+      : "assure-bind local-first honesty floor regression",
   });
 
   checks.push({

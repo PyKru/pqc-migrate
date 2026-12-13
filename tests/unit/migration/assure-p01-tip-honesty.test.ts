@@ -1,11 +1,17 @@
 /**
  * ASSURE-P01 tip honesty lock — milestone / Bench v4 gate language must mirror
  * store IR PASS_WITH_LIMITATIONS without inventing completion claims.
+ * CRI-ASSURE-BIND-LOCAL-FIRST-FLOOR-01 — bind limitations via shared SoT assert.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { READINESS_ASSURANCE_BIND_LIMITATIONS } from "../../../capabilities/pqc_migration/bind-assurance";
+import {
+  assertBindAssuranceHonesty,
+  assertBindAssuranceHonestyFloor,
+} from "../../../core/security-assessment/maturity-exit-claims";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -14,6 +20,25 @@ function readRepo(rel: string): string {
 }
 
 describe("ASSURE-P01 tip honesty", () => {
+  it("bind limitations SoT pins local-first honesty tip floor", () => {
+    expect(assertBindAssuranceHonestyFloor()).toBe(true);
+    expect(
+      assertBindAssuranceHonesty({
+        limitations: READINESS_ASSURANCE_BIND_LIMITATIONS,
+        subjectBinding: { synthetic: true },
+      }),
+    ).toBe(true);
+    expect(READINESS_ASSURANCE_BIND_LIMITATIONS.join("\n")).toMatch(
+      /PASS_WITH_LIMITATIONS/,
+    );
+    expect(READINESS_ASSURANCE_BIND_LIMITATIONS.join("\n")).toMatch(
+      /not fleet orchestration/i,
+    );
+    expect(READINESS_ASSURANCE_BIND_LIMITATIONS.join("\n")).toMatch(
+      /not production readiness/i,
+    );
+  });
+
   it("milestone records PASS_WITH_LIMITATIONS and clears P0.1 IR block on Bench v4", () => {
     const milestone = readRepo("docs/migration/next-assurance-milestone.md");
     expect(milestone).toMatch(/PASS_WITH_LIMITATIONS/);
