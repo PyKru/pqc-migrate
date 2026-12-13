@@ -1,5 +1,6 @@
 /**
  * CRI-CLOUD-KMS-HONESTY-01 — R10 cloud-kms mock≠live / LocalStack≠prod honesty.
+ * CRI-CLOUD-KMS-HONESTY-FLOOR-01 — maturity tip-floor shared assert wire.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
@@ -18,8 +19,13 @@ import {
 import { cloudKmsTrackStatus } from "../../core/providers/cloud-kms-adapter";
 import { custodyStatusReport } from "../../core/providers/custody-status";
 import { runCloudKmsSoakHarness } from "../../core/providers/cloud-kms-soak-harness";
+import { assertCloudKmsHonestyFloor } from "../../core/security-assessment/maturity-exit-claims";
 
 describe("Cloud KMS honesty (R10)", () => {
+  it("maturity tip floor locks live SoT + invent fail-closed", () => {
+    expect(assertCloudKmsHonestyFloor()).toBe(true);
+  });
+
   const prev: Record<string, string | undefined> = {};
 
   beforeEach(() => {

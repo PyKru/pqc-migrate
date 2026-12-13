@@ -31,6 +31,8 @@
  * beyond fileExists into live envelope tip floor — still Not Met.
  * CRI-ASSURE-BIND-LOCAL-FIRST-FLOOR-01: readiness→assurance bind local-first tip
  * floor (not fleet · no auto-replace · PASS_WITH_LIMITATIONS · synthetic) — still Not Met.
+ * CRI-CLOUD-KMS-HONESTY-FLOOR-01: Cloud KMS tip floor (mock≠live · LocalStack≠prod ·
+ * LIVE/GATE/FIPS seals hard-false) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -67,6 +69,15 @@ import { CONTINUOUS_INGESTION_READY_FORBIDDEN } from "../../capabilities/ri/inge
 import { buildExternalHoldScaffoldingEvidence } from "../../capabilities/ri/external-hold-scaffolding";
 import { noteClaimsSoftHsmHardwareInvent } from "../providers/softhsm-honesty";
 import { custodyStatusReport } from "../providers/custody-status";
+import {
+  CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE,
+  CLOUD_KMS_MOCK_NOT_LIVE_NOTE,
+  CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE,
+  assertCloudKmsHonesty,
+  cloudKmsHonestyBanners,
+  noteClaimsCloudKmsInvent,
+  type CloudKmsHonestySurface,
+} from "../providers/cloud-kms-honesty";
 import {
   CRI_REASSESS_EVIDENCE_SCHEMA_ID,
   CRI_REASSESS_EVIDENCE_MISSION,
@@ -1071,6 +1082,81 @@ export function assertBindAssuranceHonestyFloor(): boolean {
   return true;
 }
 
+function cloudKmsHonestyPasses(surface: CloudKmsHonestySurface): boolean {
+  try {
+    assertCloudKmsHonesty(surface);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Tip-floor: Cloud KMS mock≠live / LocalStack≠prod / LIVE·GATE·FIPS seals.
+ * CRI-CLOUD-KMS-HONESTY-FLOOR-01 — wraps live assertCloudKmsHonesty (no AWS I/O).
+ */
+export function assertCloudKmsHonestyFloor(): boolean {
+  const banners = [
+    CLOUD_KMS_MOCK_NOT_LIVE_NOTE,
+    CLOUD_KMS_LOCALSTACK_NOT_PROD_NOTE,
+    CLOUD_KMS_NO_FIPS_WHOLE_PRODUCT_NOTE,
+  ];
+  for (const banner of banners) {
+    if (typeof banner !== "string" || banner.length < 20) return false;
+    if (noteClaimsCloudKmsInvent(banner)) return false;
+  }
+
+  const honest: CloudKmsHonestySurface = {
+    backend: "mock",
+    live: false,
+    promotionEligible: false,
+    gatePromoted: false,
+    wholeProductFips1403Claimed: false,
+    liveServiceVerified: false,
+    notes: cloudKmsHonestyBanners({ backend: "mock" }),
+  };
+  if (!cloudKmsHonestyPasses(honest)) return false;
+
+  if (cloudKmsHonestyPasses({ ...honest, liveServiceVerified: true })) {
+    return false;
+  }
+  if (cloudKmsHonestyPasses({ ...honest, gatePromoted: true })) {
+    return false;
+  }
+  if (cloudKmsHonestyPasses({ ...honest, wholeProductFips1403Claimed: true })) {
+    return false;
+  }
+  if (cloudKmsHonestyPasses({ ...honest, live: true })) {
+    return false;
+  }
+  if (
+    cloudKmsHonestyPasses({
+      ...honest,
+      notes: [...(honest.notes ?? []), "LIVE-SERVICE-VERIFIED"],
+    })
+  ) {
+    return false;
+  }
+  if (cloudKmsHonestyPasses({})) {
+    return false;
+  }
+  if (
+    cloudKmsHonestyPasses({
+      backend: "mock",
+      live: false,
+      promotionEligible: false,
+      gatePromoted: false,
+      wholeProductFips1403Claimed: false,
+      // liveServiceVerified soft-omit
+      notes: cloudKmsHonestyBanners({ backend: "mock" }),
+    })
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1590,6 +1676,18 @@ export async function verifyMaturityExitClaims(
     evidence: bindAssuranceHonestyOk
       ? "bind local-first floor: live READINESS_ASSURANCE_BIND_LIMITATIONS · synthetic subject · invent-clean"
       : "assure-bind local-first honesty floor regression",
+  });
+
+  const cloudKmsHonestyFloorOk = assertCloudKmsHonestyFloor();
+  checks.push({
+    id: "cloud-kms-honesty-floor",
+    exit: 6,
+    claim:
+      "Cloud KMS honesty tip floor (mock≠live · LocalStack≠prod · LIVE/GATE/FIPS seals hard-false; Exit 6 Not Met)",
+    status: cloudKmsHonestyFloorOk ? "pass" : "fail",
+    evidence: cloudKmsHonestyFloorOk
+      ? "cloud-kms floor: live SoT banners invent-clean · assertCloudKmsHonesty mock locks · invent fail-closed"
+      : "cloud-kms honesty floor regression",
   });
 
   checks.push({
