@@ -34,6 +34,12 @@ export interface CbomProperty {
   value: string;
 }
 
+/** CycloneDX hash (alg + content) — used on externalReferences (CBOM-EX-045). */
+export interface CbomHash {
+  alg: string;
+  content: string;
+}
+
 export interface CbomRelatedCryptographicAsset {
   /** Relationship / role type (string per CycloneDX 1.7; not a closed enum). */
   type?: string;
@@ -130,6 +136,10 @@ export interface CbomComponent {
     type: string;
     url: string;
     comment?: string;
+    /** CBOM-EX-045 — optional hashes on references; never invent when absent. */
+    hashes?: CbomHash[];
+    /** CBOM-EX-045 — optional properties on references; never invent when absent. */
+    properties?: CbomProperty[];
   }>;
 }
 

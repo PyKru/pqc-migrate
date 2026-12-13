@@ -100,8 +100,23 @@ function relatedXml(
 }
 
 /**
+ * CBOM-EX-045 — hashes on externalReferences (alg + content). Never invent.
+ */
+function hashesXml(
+  hashes: NonNullable<
+    NonNullable<CbomComponent["externalReferences"]>[number]["hashes"]
+  > | undefined,
+): string {
+  if (!hashes?.length) return "";
+  const inner = hashes
+    .map((h) => el("hash", { alg: h.alg }, esc(h.content)))
+    .join("");
+  return el("hashes", {}, inner);
+}
+
+/**
  * CBOM-EX-038 — CycloneDX externalReferences (reference@type + url + optional comment).
- * Subset only — hashes/properties on references are out of scope.
+ * CBOM-EX-045 — optional hashes/properties on references (never invent when absent).
  */
 function externalReferencesXml(
   refs: NonNullable<CbomComponent["externalReferences"]> | undefined,
@@ -111,6 +126,10 @@ function externalReferencesXml(
     .map((r) => {
       const parts: string[] = [el("url", {}, esc(r.url))];
       if (r.comment) parts.push(el("comment", {}, esc(r.comment)));
+      if (r.hashes?.length) parts.push(hashesXml(r.hashes));
+      if (r.properties?.length) {
+        parts.push(el("properties", {}, propsXml(r.properties)));
+      }
       return el("reference", { type: r.type }, parts.join(""));
     })
     .join("");
@@ -670,8 +689,34 @@ function parseMetadataTools(
 }
 
 /**
+ * CBOM-EX-045 — restore hashes inside a reference block. Never invent.
+ */
+function parseHashes(
+  referenceXml: string,
+): NonNullable<
+  NonNullable<CbomComponent["externalReferences"]>[number]["hashes"]
+> | undefined {
+  const container = textContent(referenceXml, "hashes");
+  if (!container) return undefined;
+  const hashes = allBlocks(`<h>${container}</h>`, "hash")
+    .map((b) => {
+      const alg = attr(b, "alg");
+      const content = b
+        .replace(/<hash\b[^>]*>/, "")
+        .replace(/<\/hash>/, "");
+      if (!alg || !content.trim()) return null;
+      return { alg, content: decodeXml(content.trim()) };
+    })
+    .filter(
+      (h): h is { alg: string; content: string } => h !== null,
+    );
+  return hashes.length > 0 ? hashes : undefined;
+}
+
+/**
  * CBOM-EX-038 — restore component externalReferences dropped by prior subset.
- * Requires reference@type + url; comment optional. Never invent empty arrays.
+ * Requires reference@type + url; comment optional.
+ * CBOM-EX-045 — optional hashes/properties. Never invent empty arrays.
  */
 function parseExternalReferences(
   componentXml: string,
@@ -684,14 +729,29 @@ function parseExternalReferences(
       const url = textContent(b, "url");
       if (!type || !url) return null;
       const comment = textContent(b, "comment");
+      const hashes = parseHashes(b);
+      const propsSection = textContent(b, "properties");
+      const properties = propsSection
+        ? parseProperties(propsSection)
+        : undefined;
       return {
         type,
         url,
         ...(comment ? { comment } : {}),
+        ...(hashes ? { hashes } : {}),
+        ...(properties && properties.length > 0 ? { properties } : {}),
       };
     })
     .filter(
-      (r): r is { type: string; url: string; comment?: string } => r !== null,
+      (
+        r,
+      ): r is {
+        type: string;
+        url: string;
+        comment?: string;
+        hashes?: { alg: string; content: string }[];
+        properties?: { name: string; value: string }[];
+      } => r !== null,
     );
   return refs.length > 0 ? refs : undefined;
 }

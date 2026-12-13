@@ -1,5 +1,5 @@
 /**
- * CRI-ENTERPRISE-TRANSFORM-03 — maturity exit claim verifier.
+ * CRI-ENTERPRISE-TRANSFORM-04 — maturity exit claim verifier.
  * CRI-HONESTY-REGRESSION-FLOOR-01 — tip honesty/authz check-id floor.
  * CRI-EXIT6-SOAK-INVENT-SYNONYM-01 — soak invent near-miss synonyms.
  * CRI-RSA-URGENCY-BANNER-HONESTY-DENSITY-01 — banner not-a-claim + invent pin.
@@ -79,6 +79,7 @@ import {
   assertTransformHistoricalDocsHonestyFloor,
   assertGoldenEvidenceDocsHonestyFloor,
   assertExitMetSealsHonestyFloor,
+  assertAuthzDecisionHonestyFloor,
   assertBoundaryPolicySealsHonestyFloor,
   liveExit1Pkcs12LabHygieneFloorInput,
   livePqmLeafCutoverFlagsHonesty,
@@ -160,10 +161,10 @@ function emptyDiscoveryFixture(): DiscoveryReport {
   };
 }
 
-describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
+describe("CRI-ENTERPRISE-TRANSFORM-04 maturity exit claims", () => {
   it("passes honesty locks without sealing Exits 5–6 or all-six Met", async () => {
     const report = await verifyMaturityExitClaims(process.cwd());
-    expect(report.mission).toBe("CRI-ENTERPRISE-TRANSFORM-03");
+    expect(report.mission).toBe("CRI-ENTERPRISE-TRANSFORM-04");
     expect(report.claimsAllSixExitsMet).toBe(false);
     expect(report.claimsExit5Met).toBe(false);
     expect(report.claimsExit6Met).toBe(false);
@@ -354,6 +355,15 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
         claimsExit5Met: false,
         claimsExit6Met: false,
         claimsAllSixExitsMet: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("authz decision tip floor refuses soft tokens and invent cutover (TRANSFORM-04)", () => {
+    expect(assertAuthzDecisionHonestyFloor()).toBe(true);
+    expect(
+      assertAuthzDecisionHonestyFloor({
+        inventAuthorizedImpliesCutover: true,
       }),
     ).toBe(false);
   });
