@@ -132,9 +132,9 @@ Machine-readable snapshot: `npm run limitations:status` → `docs/evidence/limit
 
 ## Platform maturity exits (honesty — not certification)
 
-CRI platform maturity exits 1–6 are scored separately from CI green. See `docs/cri-enterprise-transform-05/` (supersedes TRANSFORM-04 tip mission) and `npm run diagnose:maturity-exit-claims`.
+CRI platform maturity exits 1–6 are scored separately from CI green. See `docs/cri-enterprise-completion-01/` (tip mission after TRANSFORM-05) and `npm run diagnose:maturity-exit-claims`.
 
-| Exit | Tip posture after TRANSFORM-05 | Notes |
+| Exit | Tip posture after COMPLETION-01 | Notes |
 |------|--------------------------------|-------|
 | 1–4 | Lab Met / near-Met / Partial per #162/#164 + expanded golden collectors + tip floors | Not whole-estate quantum-safe |
 | 5 Lab validation/recovery | **Not Met** | Lab orch + ops-gap/recovery + pilot tip floors; orch gap remains open; R5 Met pack grant absent |

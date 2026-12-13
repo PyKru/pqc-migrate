@@ -29,6 +29,19 @@ import type { CbomComponent, CbomDocument } from "../core/interop/cbom/types";
 
 export const CBOM_PROPERTY_BAG_GOLD_CYCLE_ID = "CBOM-EX-016" as const;
 
+/** Literal RegExp map for gold forbidden patterns (Semgrep-safe; no dynamic RegExp). */
+const GLOBAL_FORBIDDEN_LITERALS: Readonly<Record<string, RegExp>> = {
+  "BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY":
+    /BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY/i,
+};
+
+function matchesGlobalForbiddenPattern(pat: string, haystack: string): boolean {
+  const literal = GLOBAL_FORBIDDEN_LITERALS[pat];
+  if (literal) return literal.test(haystack);
+  // Unknown fixture pattern: substring match only (no dynamic RegExp).
+  return haystack.toLowerCase().includes(pat.toLowerCase());
+}
+
 export const CBOM_PROPERTY_BAG_FIXTURE_IDS = [
   "cert-tls-pair-v1",
   "ssh-tls-config-pair-v1",
@@ -420,8 +433,10 @@ export function scorePropertyBagGoldFixture(
   }
 
   for (const pat of expected.globalForbiddenPatterns ?? []) {
-    const re = new RegExp(pat, "i");
-    if (re.test(exportJson)) {
+    // COMPLETION-01 / Semgrep: never `new RegExp(variable)`. Fixture patterns
+    // use literal RegExp or case-insensitive substring fallback.
+    const matched = matchesGlobalForbiddenPattern(pat, exportJson);
+    if (matched) {
       findings.push({
         kind: "fp",
         assetId: "*",

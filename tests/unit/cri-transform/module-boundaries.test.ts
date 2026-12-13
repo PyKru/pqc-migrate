@@ -62,6 +62,10 @@ describe(CRI_TRANSFORM_BOUNDARY_SLICE, () => {
       "core>engines>capabilities>cri>discovery>infrastructure>core",
       "core>engines>capabilities>cri>migration>core",
       "engines>capabilities>cri>migration>engines",
+      // COMPLETION-01: core→capabilities tip-floor SoT imports.
+      "core>capabilities>core",
+      "core>capabilities>cri>discovery>infrastructure>core",
+      "core>capabilities>cri>migration>core",
     ]);
   });
 

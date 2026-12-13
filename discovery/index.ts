@@ -11,6 +11,7 @@ export * from "./orchestrator";
 export * from "./cbom-bridge";
 export * from "./discovery-plan-bridge";
 export * from "./discovery-ri-bridge";
+export * from "./evidence-chain";
 export * from "./discovery-reassess";
 export * from "./certificates-provenance";
 export * from "./ssh-provenance";

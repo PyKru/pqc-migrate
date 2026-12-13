@@ -2112,6 +2112,20 @@ export const ALLOWLISTED_VIOLATING_EDGES: readonly {
   },
   // TX-DEP-006 (cvr→migration) cleared by B62: store SoT moved under
   // capabilities/assurance and now uses allowlisted capabilities→migration.
+  {
+    from: "core",
+    to: "capabilities",
+    ledgerId: "TX-DEP-007",
+    rationale:
+      "COMPLETION-01: core/security-assessment/maturity-exit-claims tip floors import live PQM/discovery/RI SoT under capabilities (honesty diagnose). Invert later when floors move out of core; do not fake empty graph.",
+  },
+  {
+    from: "core",
+    to: "discovery",
+    ledgerId: "TX-DEP-008",
+    rationale:
+      "COMPLETION-01: maturity-exit-claims PKCS12 hygiene floor imports discovery/collectors/pkcs12-parse. Keep allowlisted until floor extract; no silent hide of edge.",
+  },
 ];
 
 /** Known package-level cycles observed at Phase 0 baseline HEAD (+ B18 transitional). */
@@ -2151,6 +2165,10 @@ export const KNOWN_PACKAGE_CYCLES: readonly string[] = [
   "core>engines>capabilities>cri>discovery>infrastructure>core",
   "core>engines>capabilities>cri>migration>core",
   "engines>capabilities>cri>migration>engines",
+  /** COMPLETION-01: core→capabilities tip-floor SoT imports shorten strangler. */
+  "core>capabilities>core",
+  "core>capabilities>cri>discovery>infrastructure>core",
+  "core>capabilities>cri>migration>core",
 ];
 
 const IMPORT_RE = /(?:from\s+|import\s*\(|require\s*\()\s*['"]([^'"]+)['"]/g;
