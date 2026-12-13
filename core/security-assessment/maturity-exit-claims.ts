@@ -27,6 +27,8 @@
  * (SoftHSM fixture / no auto-replace / no whole-product FIPS) — still Not Met.
  * CRI-RSA-URGENCY-PURE-PQ-DESTINATION-FLOOR-01: Wave 2 pure-PQ destination tip
  * floor (hybrid transition-only · SLH-DSA evaluation · autoReplace false) — still Not Met.
+ * CRI-EXIT6-REASSESS-EVIDENCE-FLOOR-01: densify exit6-reassess-evidence-schema
+ * beyond fileExists into live envelope tip floor — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
@@ -65,9 +67,14 @@ import { custodyStatusReport } from "../providers/custody-status";
 import {
   CRI_REASSESS_EVIDENCE_SCHEMA_ID,
   CRI_REASSESS_EVIDENCE_MISSION,
+  validateReassessEvidenceEnvelope,
+  type ReassessEvidenceEnvelope,
 } from "../../capabilities/discovery/discovery-reassess-evidence";
 import { CBOM_FIELD_FIDELITY_CYCLE_ID } from "../../capabilities/discovery/cbom-field-fidelity";
-import { noteClaimsDiscoveryReassessInvent } from "../../capabilities/discovery/discovery-reassess";
+import {
+  CRI_DISCOVERY_REASSESS_ID,
+  noteClaimsDiscoveryReassessInvent,
+} from "../../capabilities/discovery/discovery-reassess";
 import {
   AUTHORIZE_MUTATE_TOKEN,
   authorizationImpliesProductionCutover,
@@ -848,6 +855,106 @@ export function assertPurePqDestinationHonestyFloor(): boolean {
   return true;
 }
 
+/**
+ * Canonical honest synthetic reassess→RI→plan evidence envelope (no estate I/O).
+ * CRI-EXIT6-REASSESS-EVIDENCE-FLOOR-01.
+ */
+export function buildHonestReassessEvidenceEnvelopeFixture(): ReassessEvidenceEnvelope {
+  return {
+    schemaId: CRI_REASSESS_EVIDENCE_SCHEMA_ID,
+    mission: CRI_REASSESS_EVIDENCE_MISSION,
+    reassessId: CRI_DISCOVERY_REASSESS_ID,
+    reassessmentImpliesIngestionReady: false,
+    continuousIngestionReady: false,
+    readinessClaim: null,
+    organizationalConfirmed: false,
+    mergesDualInventory: false,
+    planningImpliesExecution: false,
+    forbiddenReadinessToken: CONTINUOUS_INGESTION_READY_FORBIDDEN,
+    claimsExit5Met: false,
+    claimsExit6Met: false,
+    inventoryAssetCount: 0,
+    planWaveCount: 0,
+    correlatedAssetIds: [],
+    includeRi: false,
+    honestyBanners: [
+      "Local reassessment cycle only. Not continuous ingestion. Not production scale.",
+      `Forbidden readiness token: ${CONTINUOUS_INGESTION_READY_FORBIDDEN} — never claimed by this surface.`,
+    ],
+    limitations: [
+      "Local/offline Discovery reassessment cycle only",
+      `Does not emit ${CONTINUOUS_INGESTION_READY_FORBIDDEN}`,
+      "Planning ≠ execution; ADR 0002 non-merge preserved",
+    ],
+  };
+}
+
+/**
+ * Tip-floor: live validateReassessEvidenceEnvelope on honest synthetic envelope
+ * + adversarial Met/READY invent self-tests (diagnose; no estate walk).
+ */
+export function assertReassessEvidenceHonestyFloor(): boolean {
+  const honest = buildHonestReassessEvidenceEnvelopeFixture();
+  const validated = validateReassessEvidenceEnvelope(honest);
+  if (!validated.ok) return false;
+
+  if (honest.claimsExit5Met !== false) return false;
+  if (honest.claimsExit6Met !== false) return false;
+  if (honest.continuousIngestionReady !== false) return false;
+  if (honest.readinessClaim !== null) return false;
+  if (honest.organizationalConfirmed !== false) return false;
+  if (honest.planningImpliesExecution !== false) return false;
+  if (honest.reassessmentImpliesIngestionReady !== false) return false;
+  if (honest.mergesDualInventory !== false) return false;
+  if (honest.schemaId !== CRI_REASSESS_EVIDENCE_SCHEMA_ID) return false;
+  if (honest.mission !== CRI_REASSESS_EVIDENCE_MISSION) return false;
+  if (honest.forbiddenReadinessToken !== CONTINUOUS_INGESTION_READY_FORBIDDEN) {
+    return false;
+  }
+
+  for (const text of [...honest.honestyBanners, ...honest.limitations]) {
+    if (noteClaimsDiscoveryReassessInvent(text)) return false;
+  }
+
+  const inventExit5 = validateReassessEvidenceEnvelope({
+    ...honest,
+    claimsExit5Met: true,
+  });
+  if (inventExit5.ok) return false;
+
+  const inventExit6 = validateReassessEvidenceEnvelope({
+    ...honest,
+    claimsExit6Met: true,
+  });
+  if (inventExit6.ok) return false;
+
+  const inventReady = validateReassessEvidenceEnvelope({
+    ...honest,
+    continuousIngestionReady: true,
+  });
+  if (inventReady.ok) return false;
+
+  const inventClaim = validateReassessEvidenceEnvelope({
+    ...honest,
+    readinessClaim: CONTINUOUS_INGESTION_READY_FORBIDDEN,
+  });
+  if (inventClaim.ok) return false;
+
+  const inventConfirmed = validateReassessEvidenceEnvelope({
+    ...honest,
+    organizationalConfirmed: true,
+  });
+  if (inventConfirmed.ok) return false;
+
+  const inventPlanning = validateReassessEvidenceEnvelope({
+    ...honest,
+    planningImpliesExecution: true,
+  });
+  if (inventPlanning.ok) return false;
+
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1338,19 +1445,23 @@ export async function verifyMaturityExitClaims(
     repoRoot,
     "tests/unit/discovery-engine/reassess-evidence-schema.test.ts",
   );
+  const reassessEvidenceFloorOk = assertReassessEvidenceHonestyFloor();
   checks.push({
     id: "exit6-reassess-evidence-schema",
     exit: 6,
     claim:
-      "Reassess→RI→plan evidence schema lock present (lab ops honesty; Exit 6 Not Met)",
+      "Reassess→RI→plan evidence envelope tip floor (live validate; Met/READY seals hard-false; Exit 6 Not Met)",
     status:
       reassessEvidenceMod &&
       reassessEvidenceTest &&
       CRI_REASSESS_EVIDENCE_SCHEMA_ID === "cri-reassess-ri-plan-evidence-1.0.0" &&
-      CRI_REASSESS_EVIDENCE_MISSION === "CRI-ENTERPRISE-TRANSFORM-03"
+      CRI_REASSESS_EVIDENCE_MISSION === "CRI-ENTERPRISE-TRANSFORM-03" &&
+      reassessEvidenceFloorOk
         ? "pass"
         : "fail",
-    evidence: `mod=${String(reassessEvidenceMod)} test=${String(reassessEvidenceTest)} schema=${CRI_REASSESS_EVIDENCE_SCHEMA_ID}`,
+    evidence: reassessEvidenceFloorOk
+      ? `envelope tip floor PASS · mod=${String(reassessEvidenceMod)} test=${String(reassessEvidenceTest)} schema=${CRI_REASSESS_EVIDENCE_SCHEMA_ID}`
+      : `reassess evidence envelope tip floor regression; mod=${String(reassessEvidenceMod)} test=${String(reassessEvidenceTest)}`,
   });
 
   checks.push({
