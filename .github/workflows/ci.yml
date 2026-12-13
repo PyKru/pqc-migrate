@@ -168,6 +168,20 @@ jobs:
       - name: Component description XML RT + no-invent
         run: npm run test:cbom-ex-037
 
+  # CBOM-EX-038 — component externalReferences XML RT + no-invent (evidence URL).
+  cbom-ex-038:
+    name: CBOM-EX-038 externalReferences XML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Component externalReferences XML RT + no-invent
+        run: npm run test:cbom-ex-038
+
   # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
   softhsm-honesty:
     name: SoftHSM software-fixture honesty

@@ -20,6 +20,9 @@
  * subjectPublicKeyRef (no invent when absent).
  * CBOM-EX-034: lock serialize+parse protocolProperties type / version /
  * relatedCryptographicAssets (no invent when absent).
+ * CBOM-EX-038: lock serialize+parse component externalReferences
+ * (type/url/comment) — never invent when absent; preserves ingest
+ * evidenceReference fallback from externalReferences[0].url after XML RT.
  */
 
 import {
@@ -84,6 +87,24 @@ function relatedXml(
     })
     .join("");
   return el("relatedCryptographicAssets", {}, inner);
+}
+
+/**
+ * CBOM-EX-038 — CycloneDX externalReferences (reference@type + url + optional comment).
+ * Subset only — hashes/properties on references are out of scope.
+ */
+function externalReferencesXml(
+  refs: NonNullable<CbomComponent["externalReferences"]> | undefined,
+): string {
+  if (!refs?.length) return "";
+  const inner = refs
+    .map((r) => {
+      const parts: string[] = [el("url", {}, esc(r.url))];
+      if (r.comment) parts.push(el("comment", {}, esc(r.comment)));
+      return el("reference", { type: r.type }, parts.join(""));
+    })
+    .join("");
+  return el("externalReferences", {}, inner);
 }
 
 function algorithmPropsXml(
@@ -293,6 +314,10 @@ function componentXml(component: CbomComponent): string {
   }
   if (component.properties?.length) {
     parts.push(el("properties", {}, propsXml(component.properties)));
+  }
+  // CBOM-EX-038: emit externalReferences only when present — never invent.
+  if (component.externalReferences?.length) {
+    parts.push(externalReferencesXml(component.externalReferences));
   }
   return el(
     "component",
@@ -556,6 +581,33 @@ function parseCryptoRefArray(protoXml: string): string[] | undefined {
 }
 
 /**
+ * CBOM-EX-038 — restore component externalReferences dropped by prior subset.
+ * Requires reference@type + url; comment optional. Never invent empty arrays.
+ */
+function parseExternalReferences(
+  componentXml: string,
+): NonNullable<CbomComponent["externalReferences"]> | undefined {
+  const container = textContent(componentXml, "externalReferences");
+  if (!container) return undefined;
+  const refs = allBlocks(`<x>${container}</x>`, "reference")
+    .map((b) => {
+      const type = attr(b, "type");
+      const url = textContent(b, "url");
+      if (!type || !url) return null;
+      const comment = textContent(b, "comment");
+      return {
+        type,
+        url,
+        ...(comment ? { comment } : {}),
+      };
+    })
+    .filter(
+      (r): r is { type: string; url: string; comment?: string } => r !== null,
+    );
+  return refs.length > 0 ? refs : undefined;
+}
+
+/**
  * Parse a CBOM XML document produced by serializeCbomToXml (subset parser).
  */
 export function parseCbomFromXml(xml: string): CbomDocument {
@@ -729,6 +781,8 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       "",
     );
     const version = textContent(withoutCrypto, "version");
+    // CBOM-EX-038: restore externalReferences only when wire present — never invent.
+    const externalReferences = parseExternalReferences(block);
     return {
       type,
       "bom-ref": bomRef,
@@ -738,6 +792,7 @@ export function parseCbomFromXml(xml: string): CbomDocument {
       ...(description ? { description } : {}),
       cryptoProperties,
       properties: propsSection ? parseProperties(propsSection) : undefined,
+      ...(externalReferences ? { externalReferences } : {}),
     };
   });
 
