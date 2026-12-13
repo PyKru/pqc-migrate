@@ -210,6 +210,20 @@ jobs:
       - name: Metadata tools XML RT + no-invent
         run: npm run test:cbom-ex-040
 
+  # CBOM-EX-041 — metadata.component XML RT (cycle stays CBOM-EX-035).
+  cbom-ex-041:
+    name: CBOM-EX-041 metadata.component XML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Metadata component XML RT + no-invent
+        run: npm run test:cbom-ex-041
+
   # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
   softhsm-honesty:
     name: SoftHSM software-fixture honesty

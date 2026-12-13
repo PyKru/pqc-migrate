@@ -40,7 +40,8 @@ This matrix records **what was checked in-repo** and what remains **NE** (not ev
 | Component `description` XML | Serialize+parse round-trip (CBOM-EX-037); no invent when absent | Subset only — not full CycloneDX XML |
 | Component `externalReferences` XML | Serialize+parse round-trip (CBOM-EX-038); no invent when absent | type/url/comment subset; preserves ingest `evidenceReference` URL fallback after XML RT; hashes/properties on refs **NE** |
 | Component `description` Wire→DTO | Typed ingest + field-fidelity axis (CBOM-EX-039); no invent when absent | Complements XML locks (EX-037); bridge emits `classificationReasons` joined; field-fidelity cycle stays **CBOM-EX-035** |
-| Metadata `tools` XML | Serialize+parse round-trip (CBOM-EX-040); no invent when absent | type/name/version subset; preserves ingest `toolMeta` provenance after XML RT; metadata.component deferred |
+| Metadata `tools` XML | Serialize+parse round-trip (CBOM-EX-040); no invent when absent | type/name/version subset; preserves ingest `toolMeta` provenance after XML RT |
+| Metadata `component` XML | Serialize+parse round-trip (CBOM-EX-041); no invent when absent | type/name/version subset; strips tools before match so nested tool components are not mistaken for root metadata.component |
 | Protocol `type` / `version` / related XML | Serialize+parse round-trip (CBOM-EX-034); no invent when absent | Complements EX-007 cipherSuites |
 | `key-wrap` primitive | Mapped when algorithm name implies wrap | Becomes `other` on 1.6 conversion (lossy) |
 
