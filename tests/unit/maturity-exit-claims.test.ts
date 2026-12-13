@@ -15,6 +15,7 @@
  * CRI-CLOUD-KMS-HONESTY-FLOOR-01 — Cloud KMS mock≠live / LIVE·GATE·FIPS tip floor.
  * CRI-OPENSSL-HONESTY-FLOOR-01 — OpenSSL classical≠PQ-exec / FIPS tip floor.
  * CRI-SEALED-CUSTODY-HONESTY-FLOOR-01 — sealed custody software≠hardware tip floor.
+ * CRI-SOFTHSM-HONESTY-FLOOR-01 — SoftHSM fixture honesty tip floor densify.
  */
 import { describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
@@ -42,6 +43,10 @@ import {
   SEALED_HSM_SOFTWARE_NOTE,
   noteClaimsSealedCustodyInvent,
 } from "../../core/providers/sealed-custody-honesty";
+import {
+  SOFTHSM_SOFTWARE_FIXTURE_NOTE,
+  noteClaimsSoftHsmHardwareInvent,
+} from "../../core/providers/softhsm-honesty";
 import { custodyStatusReport } from "../../core/providers/custody-status";
 import type { DiscoveryReport } from "../../migration/discovery";
 import {
@@ -57,6 +62,7 @@ import {
   assertHistoricalPlaybookHonestyFloor,
   assertOpenSslHonestyFloor,
   assertSealedCustodyHonestyFloor,
+  assertSoftHsmHonestyFloor,
   assertPurePqDestinationHonesty,
   assertPurePqDestinationHonestyFloor,
   assertReassessEvidenceHonestyFloor,
@@ -88,6 +94,7 @@ const HONESTY_FLOOR_IDS = [
   "cloud-kms-honesty-floor",
   "openssl-honesty-floor",
   "sealed-custody-honesty-floor",
+  "exit6-softhsm-ne-hardware",
 ] as const;
 
 function emptyDiscoveryFixture(): DiscoveryReport {
@@ -796,5 +803,13 @@ describe("CRI-ENTERPRISE-TRANSFORM-03 maturity exit claims", () => {
     expect(
       noteClaimsSealedCustodyInvent("HARDWARE-VERIFIED", "hsm-sealed"),
     ).toBe(true);
+  });
+
+  it("softhsm honesty floor pins SoT banners and rejects hardware/role invent", () => {
+    expect(assertSoftHsmHonestyFloor()).toBe(true);
+    expect(noteClaimsSoftHsmHardwareInvent(SOFTHSM_SOFTWARE_FIXTURE_NOTE)).toBe(
+      false,
+    );
+    expect(noteClaimsSoftHsmHardwareInvent("SoftHSM is hardware")).toBe(true);
   });
 });
