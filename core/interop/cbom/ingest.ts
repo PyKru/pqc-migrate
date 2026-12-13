@@ -262,6 +262,9 @@ function normalizeCryptoComponent(
   const notValidBefore = cp?.notValidBefore;
   const notValidAfter = cp?.notValidAfter;
   const certificateFormat = cp?.certificateFormat;
+  // CBOM-EX-044: prefer certificateFileExtension; deprecated certificateExtension fallback.
+  const certificateFileExtension =
+    cp?.certificateFileExtension ?? cp?.certificateExtension;
   const certificateSerialNumber = cp?.serialNumber;
   // CBOM-EX-032: TLS handshake companions + discoverySources — never invent.
   const offeredKeyExchangeGroups = parseCommaList(
@@ -344,6 +347,7 @@ function normalizeCryptoComponent(
     ...(notValidBefore ? { notValidBefore } : {}),
     ...(notValidAfter ? { notValidAfter } : {}),
     ...(certificateFormat ? { certificateFormat } : {}),
+    ...(certificateFileExtension ? { certificateFileExtension } : {}),
     ...(certificateSerialNumber ? { certificateSerialNumber } : {}),
     ...(offeredKeyExchangeGroups ? { offeredKeyExchangeGroups } : {}),
     ...(negotiatedSignatureScheme ? { negotiatedSignatureScheme } : {}),

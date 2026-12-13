@@ -32,6 +32,9 @@
  * EX-043: scores evidenceReference Wire→DTO from externalReferences[0].url
  * (or pqcmigrate:evidence-reference); when both omitted, DTO must equal
  * bom-ref fallback only — never invent a tls:// URL. Cycle stays CBOM-EX-035.
+ * EX-044: scores certificateFileExtension Wire→DTO (prefer wire
+ * certificateFileExtension; else deprecated certificateExtension); no invent
+ * when both omitted. Cycle stays CBOM-EX-035.
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
@@ -76,6 +79,7 @@ export type CbomFieldFidelityAxis =
   | "notValidBefore"
   | "notValidAfter"
   | "certificateFormat"
+  | "certificateFileExtension"
   | "certificateSerialNumber"
   | "offeredKeyExchangeGroups"
   | "negotiatedSignatureScheme"
@@ -543,6 +547,13 @@ function scoreAsset(
       axis: "certificateFormat",
       wire: wireCp?.certificateFormat,
       dto: dto.certificateFormat,
+    },
+    {
+      // CBOM-EX-044: prefer certificateFileExtension; deprecated alias fallback.
+      axis: "certificateFileExtension",
+      wire:
+        wireCp?.certificateFileExtension ?? wireCp?.certificateExtension,
+      dto: dto.certificateFileExtension,
     },
     {
       axis: "certificateSerialNumber",

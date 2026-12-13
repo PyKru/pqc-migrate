@@ -252,6 +252,20 @@ jobs:
       - name: evidenceReference Wire→DTO + no-invent URL
         run: npm run test:cbom-ex-043
 
+  # CBOM-EX-044 — certificateFileExtension Wire→DTO (cycle stays CBOM-EX-035).
+  cbom-ex-044:
+    name: CBOM-EX-044 cert fileExtension Wire→DTO
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: certificateFileExtension Wire→DTO + no-invent
+        run: npm run test:cbom-ex-044
+
   # CRI-SOFTHSM-HONESTY-01 — R10 SoftHSM ≠ hardware
   softhsm-honesty:
     name: SoftHSM software-fixture honesty

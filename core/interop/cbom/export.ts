@@ -201,6 +201,12 @@ function mapCertificateComponent(
         )
       : undefined;
 
+  // CBOM-EX-044: emit certificateFileExtension only when source path evidences it.
+  const fileExtMatch = /\.([A-Za-z0-9]+)$/.exec(cert.sourcePath ?? "");
+  const certificateFileExtension = fileExtMatch
+    ? fileExtMatch[1]!.toLowerCase()
+    : undefined;
+
   const certificateProperties =
     specVersion === "1.7"
       ? {
@@ -209,6 +215,9 @@ function mapCertificateComponent(
           notValidBefore: cert.validFrom,
           notValidAfter: cert.validTo,
           certificateFormat: "X.509",
+          ...(certificateFileExtension
+            ? { certificateFileExtension }
+            : {}),
           ...(signatureRef
             ? {
                 relatedCryptographicAssets: [
@@ -222,6 +231,10 @@ function mapCertificateComponent(
           issuerName: cert.issuer,
           notValidBefore: cert.validFrom,
           notValidAfter: cert.validTo,
+          // 1.6 uses deprecated certificateExtension.
+          ...(certificateFileExtension
+            ? { certificateExtension: certificateFileExtension }
+            : {}),
           ...(signatureRef ? { signatureAlgorithmRef: signatureRef } : {}),
         };
 
