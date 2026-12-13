@@ -44,12 +44,14 @@
  * — still Not Met.
  * CRI-EXIT5-PQM-PLANNING-LEAF-CUTOVER-FLAGS-FLOOR-01: residual planning/assessment/
  * readiness leaf cutover tip floor (sibling; does not weaken CYCLE-021) — still Not Met.
+ * CRI-EXIT5-LAB-ORCH-EVIDENCE-FLOOR-01: densify exit5-lab-orch-scenario-present beyond
+ * fileExists (scenario+docs + leaf floors + invent/Not Met + stage≠cutover) — still Not Met.
  *
  * Encodes exits 1–4 honesty tokens and explicitly refuses Exits 5–6 “Met”
  * seals. Complements verifySecurityClaims; does not replace human IR.
  */
 
-import { promises as fs } from "node:fs";
+import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import { allowsSilentDowngrade } from "../policy-engine";
 import {
@@ -1656,6 +1658,153 @@ export function assertPqmPlanningLeafCutoverFlagsHonestyFloor(): boolean {
   return true;
 }
 
+export type Exit5LabOrchEvidenceFloorInput = {
+  scenarioSrc: string;
+  readmeSrc: string;
+  reviewMapSrc: string;
+  scenarioExists: boolean;
+  docsExist: boolean;
+  reviewExists: boolean;
+  stages: readonly string[];
+  orchImpliesCutover: boolean;
+  orchAuthorizesProductionMigration: boolean;
+};
+
+function readRepoTextOrEmpty(repoRoot: string, rel: string): string {
+  try {
+    return readFileSync(path.join(repoRoot, rel), "utf8");
+  } catch {
+    return "";
+  }
+}
+
+function evaluateExit5LabOrchEvidenceHonesty(
+  input: Exit5LabOrchEvidenceFloorInput,
+): boolean {
+  if (!input.scenarioExists || !input.docsExist) return false;
+  if (
+    !assertExit5LabDocsMetInventClean({
+      readme: input.readmeSrc,
+      reviewMap: input.reviewMapSrc,
+      readmeExists: input.docsExist,
+      reviewExists: input.reviewExists,
+    })
+  ) {
+    return false;
+  }
+  if (!/\bclaimsFleetCutoverOrExit5MetInvent\b/.test(input.scenarioSrc)) {
+    return false;
+  }
+  if (
+    !/\bCRI_PQM_LEAF_EXTRACT_ORCHESTRATION\b/.test(input.scenarioSrc) &&
+    !/\bassertPqmLeafCutoverFlagsHonestyFloor\b/.test(input.scenarioSrc)
+  ) {
+    return false;
+  }
+  // Detector self-test string args must not false-positive invent scans
+  // (allow trailing commas / multiline call layout).
+  const scenarioSansDetectorArgs = input.scenarioSrc
+    .replace(
+      /claimsFleetCutoverOrExit5MetInvent\s*\(\s*`[\s\S]*?`\s*,?\s*\)/g,
+      "",
+    )
+    .replace(
+      /claimsFleetCutoverOrExit5MetInvent\s*\(\s*"[^"]*"\s*,?\s*\)/g,
+      "",
+    )
+    .replace(
+      /claimsFleetCutoverOrExit5MetInvent\s*\(\s*'[^']*'\s*,?\s*\)/g,
+      "",
+    );
+  if (claimsFleetCutoverOrExit5MetInvent(scenarioSansDetectorArgs)) return false;
+  if (claimsOpsSoakCompleteInvent(scenarioSansDetectorArgs)) return false;
+  if (!input.stages.includes("production-rollout")) return false;
+  if (input.orchImpliesCutover !== false) return false;
+  if (input.orchAuthorizesProductionMigration !== false) return false;
+  return true;
+}
+
+function liveExit5LabOrchEvidenceFloorInput(
+  repoRoot = process.cwd(),
+): Exit5LabOrchEvidenceFloorInput {
+  const scenarioRel = "tests/integration/exit5-lab-orch-evidence.test.ts";
+  const readmeRel = "docs/cri-exit5-lab-orch-evidence/README.md";
+  const reviewRel = "docs/cri-exit5-lab-orch-evidence/REVIEW_MAP.md";
+  const scenarioSrc = readRepoTextOrEmpty(repoRoot, scenarioRel);
+  const readmeSrc = readRepoTextOrEmpty(repoRoot, readmeRel);
+  const reviewMapSrc = readRepoTextOrEmpty(repoRoot, reviewRel);
+  return {
+    scenarioSrc,
+    readmeSrc,
+    reviewMapSrc,
+    scenarioExists: scenarioSrc.length > 40,
+    docsExist: readmeSrc.length > 40,
+    reviewExists: reviewMapSrc.length > 40,
+    stages: ORCHESTRATOR_STAGES,
+    orchImpliesCutover:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationImpliesCutover,
+    orchAuthorizesProductionMigration:
+      CRI_PQM_LEAF_EXTRACT_ORCHESTRATION.orchestrationAuthorizesProductionMigration,
+  };
+}
+
+/**
+ * Tip-floor: Exit 5 lab orch evidence beyond fileExists.
+ * CRI-EXIT5-LAB-ORCH-EVIDENCE-FLOOR-01 — scenario+docs + leaf floors + invent/Not Met + stage≠cutover.
+ */
+export function assertExit5LabOrchEvidenceHonestyFloor(
+  overrides?: Partial<Exit5LabOrchEvidenceFloorInput> & { repoRoot?: string },
+): boolean {
+  if (!assertPqmLeafCutoverFlagsHonestyFloor()) return false;
+  if (!assertPqmPlanningLeafCutoverFlagsHonestyFloor()) return false;
+
+  const live = {
+    ...liveExit5LabOrchEvidenceFloorInput(overrides?.repoRoot ?? process.cwd()),
+    ...overrides,
+  };
+  // Drop non-input override key if present.
+  delete (live as { repoRoot?: string }).repoRoot;
+  if (!evaluateExit5LabOrchEvidenceHonesty(live)) return false;
+
+  if (
+    evaluateExit5LabOrchEvidenceHonesty({
+      ...live,
+      scenarioExists: false,
+      scenarioSrc: "",
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5LabOrchEvidenceHonesty({
+      ...live,
+      scenarioSrc: `${live.scenarioSrc}\nExit 5 Met\n`,
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5LabOrchEvidenceHonesty({
+      ...live,
+      scenarioSrc: live.scenarioSrc.replace(
+        /claimsFleetCutoverOrExit5MetInvent/g,
+        "claimsSomethingElse",
+      ),
+    })
+  ) {
+    return false;
+  }
+  if (
+    evaluateExit5LabOrchEvidenceHonesty({
+      ...live,
+      orchImpliesCutover: true,
+    })
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export interface MaturityExitCheck {
   id: string;
   exit: 1 | 2 | 3 | 4 | 5 | 6 | "cross";
@@ -1909,21 +2058,18 @@ export async function verifyMaturityExitClaims(
       : "detector failed",
   });
 
-  const labOrchScenario = await fileExists(
+  const labOrchEvidenceFloorOk = assertExit5LabOrchEvidenceHonestyFloor({
     repoRoot,
-    "tests/integration/exit5-lab-orch-evidence.test.ts",
-  );
-  const labOrchDocs = await fileExists(
-    repoRoot,
-    "docs/cri-exit5-lab-orch-evidence/README.md",
-  );
+  });
   checks.push({
     id: "exit5-lab-orch-scenario-present",
     exit: 5,
     claim:
-      "Integrated Exit-5 lab orch evidence scenario + docs present (non-Met)",
-    status: labOrchScenario && labOrchDocs ? "pass" : "fail",
-    evidence: `scenario=${String(labOrchScenario)} docs=${String(labOrchDocs)}`,
+      "Exit-5 lab orch evidence tip floor (scenario+docs + leaf cutover floors + invent/Not Met + stage≠cutover; Exit 5 Not Met)",
+    status: labOrchEvidenceFloorOk ? "pass" : "fail",
+    evidence: labOrchEvidenceFloorOk
+      ? "lab orch evidence tip floor: scenario+docs present · leaf cutover floors retained · invent/Not Met clean · production-rollout≠cutover"
+      : "lab orch evidence tip floor regression (fileExists-alone insufficient)",
   });
 
   const softhsmHonestyFloorOk = assertSoftHsmHonestyFloor();
@@ -1965,6 +2111,14 @@ export async function verifyMaturityExitClaims(
 
   // CRI-EXIT6-LAB-CADENCE-HONESTY-01 (G6-07 densification): lab reassess /
   // Exit-5 lab orch cadence is not org ops soak and does not imply Exit 6 Met.
+  const labOrchScenario = await fileExists(
+    repoRoot,
+    "tests/integration/exit5-lab-orch-evidence.test.ts",
+  );
+  const labOrchDocs = await fileExists(
+    repoRoot,
+    "docs/cri-exit5-lab-orch-evidence/README.md",
+  );
   const exit5LabReadme = await fs
     .readFile(
       path.join(repoRoot, "docs/cri-exit5-lab-orch-evidence/README.md"),
