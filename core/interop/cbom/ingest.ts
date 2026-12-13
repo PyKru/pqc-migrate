@@ -288,6 +288,8 @@ function normalizeCryptoComponent(
     "pqcmigrate:certificateSignatureAlgorithm",
   );
   const negotiatedCipher = p.get("pqcmigrate:negotiatedCipher");
+  // CBOM-EX-039: component.description Wire→DTO — never invent.
+  const description = component.description;
 
   return {
     id,
@@ -356,6 +358,7 @@ function normalizeCryptoComponent(
       ? { certificateSignatureAlgorithm }
       : {}),
     ...(negotiatedCipher ? { negotiatedCipher } : {}),
+    ...(description ? { description } : {}),
   };
 }
 

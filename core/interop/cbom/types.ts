@@ -391,6 +391,11 @@ export interface CbomIngestedAsset {
    * Distinct from protocol cipherSuites / cipherSuiteNames. Never invented.
    */
   negotiatedCipher?: string;
+  /**
+   * From component.description when present (CBOM-EX-039).
+   * Discovery bridge emits classificationReasons joined; never invented.
+   */
+  description?: string;
 }
 
 export interface CbomIngestResult {

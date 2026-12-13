@@ -27,6 +27,8 @@
  * from namespaced wire props (no invent when omitted).
  * EX-035: scores algorithmMeaning / conflicts / certificateSignatureAlgorithm /
  * negotiatedCipher from namespaced wire props (no invent when omitted).
+ * EX-039: scores component.description Wire→DTO (no invent when omitted);
+ * field-fidelity cycle id remains CBOM-EX-035 (diagnose floor; no bump).
  */
 import { ingestCbom } from "../../core/interop/cbom/ingest";
 import { algorithmBomRef } from "../../core/interop/cbom/schema-map";
@@ -81,6 +83,7 @@ export type CbomFieldFidelityAxis =
   | "conflicts"
   | "certificateSignatureAlgorithm"
   | "negotiatedCipher"
+  | "description"
   | "evidenceSlotCount"
   | "evidenceSlotObservationIds"
   | "confidencePolicy"
@@ -708,6 +711,21 @@ function scoreAsset(
       wireNegCipher === undefined
         ? "wire omits negotiatedCipher — DTO must not invent"
         : `dto=${dto.negotiatedCipher ?? "∅"} wire=${wireNegCipher}`,
+  });
+
+  // CBOM-EX-039: component.description Wire→DTO (cycle id stays CBOM-EX-035).
+  const wireDescription = wireComponent?.description;
+  findings.push({
+    axis: "description",
+    assetId: id,
+    ok:
+      wireDescription === undefined
+        ? dto.description === undefined
+        : dto.description === wireDescription,
+    detail:
+      wireDescription === undefined
+        ? "wire omits description — DTO must not invent"
+        : `dto=${dto.description ?? "∅"} wire=${wireDescription}`,
   });
 
   const expectedSlots = asset.evidence.length;
